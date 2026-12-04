@@ -1,12 +1,18 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Legacy JS config: only the old cosmos-* palette/fonts used by the
-   inline-note and reference components. Replace with @theme tokens
-   during the redesign and delete tailwind.config.cjs. */
-@config "../../tailwind.config.cjs";
-
 /*
- * Intentionally minimal. The redesign (see design/concepts) will define its
- * own type, palette, and texture tokens here.
+ * Design tokens. The redesign (see design/concepts) will define its own type,
+ * palette, and texture tokens here.
  */
+@theme {
+  /* Legacy placeholders: only the shades the inline-note and reference
+     components still use. Remove once those components are restyled. */
+  --color-cosmos-accent: #ff5c8a;
+  --color-cosmos-accent-700: #c50239;
+  --color-cosmos-accent-800: #7c0225;
+  --color-cosmos-secondary: #4a6cf7;
+  --color-cosmos-dark-700: #07112a;
+  --color-cosmos-dark-900: #010409;
+  --color-cosmos-white: #ffffff;
+}
