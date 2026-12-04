@@ -7,14 +7,13 @@ const {
 
 const withDefault = (scale) => ({ DEFAULT: scale["500"], ...scale });
 
+// The cosmos-* palette/fonts are legacy tokens kept only so the inline-note
+// and reference components still compile; replace them with the redesign tokens.
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: "class",
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
-    backgroundSize: {
-      "gradient-dashed": "20px 2px, 100% 2px",
-    },
     extend: {
       boxShadow: {
         "cosmos-shadow": "0px 25px 50px -12px rgba(0, 0, 0, 0.3)",
@@ -35,9 +34,6 @@ module.exports = {
         "cosmos-accent": withDefault(cosmosAccent),
         "cosmos-dark": withDefault(cosmosDark),
         "cosmos-white": "#FFFFFF",
-      },
-      aspectRatio: {
-        "9/10": "9 / 16",
       },
     },
   },
