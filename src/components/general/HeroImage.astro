@@ -1,18 +1,26 @@
 ---
 import { Image } from "astro:assets";
+import type { StylePreset } from "../../config/images";
 import type { PostCollectionEntry } from "../../utils/types";
 import { getHeroImage, getAlt } from "../../utils/images";
 import { getHeroConfig } from "../../utils/hero";
 
-const { entry } = Astro.props as { entry: PostCollectionEntry };
+type Props = {
+  entry: PostCollectionEntry;
+  config?: StylePreset;
+};
+
+const { entry, config } = Astro.props as Props;
 const src = getHeroImage(entry);
 const alt = getAlt(entry);
-const cfg = getHeroConfig(entry);
+const cfg = config ?? getHeroConfig(entry);
+const overlay = cfg.overlay && Astro.slots.has("overlay") ? cfg.overlay : null;
+const hasOverlaySlot = Boolean(overlay);
 ---
 
 {
   src && (
-    <div class={cfg.wrapperClass}>
+    <div class={cfg.wrapperClass} data-hero-overlay={hasOverlaySlot ? "true" : undefined}>
       <Image
         src={src}
         alt={alt}
@@ -25,6 +33,14 @@ const cfg = getHeroConfig(entry);
         decoding="async"
         fetchpriority="high"
       />
+      {overlay && (
+        <div class={overlay.scrimClass} aria-hidden="true" />
+        <div class={overlay.containerClass}>
+          <div class={overlay.innerClass}>
+            <slot name="overlay" />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

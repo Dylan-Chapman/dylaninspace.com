@@ -1,19 +1,40 @@
----import "./inline-note.css";
+---
+// src/components/inline-note/InlineNoteReferenceItem.astro
+import InlineNoteCard from "./InlineNoteCard.astro";
 
 interface Props {
   marker?: string;
   label?: string;
+  id?: string;
 }
 
-const { marker = "i", label = `Footnote ${marker}` } = Astro.props as Props;
-
+const { marker = "i", label, id } = Astro.props as Props;
+const finalLabel = label ?? `Footnote ${marker}`;
 ---
-<article class="inline-note-rollup__item">
-  <div class="inline-note-rollup__marker" aria-hidden="true">{marker}</div>
-  <div class="inline-note-rollup__card inline-note-card inline-note-card--rollup" role="group" aria-label={label}>
+
+<article
+  class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4 md:items-stretch"
+>
+  <a
+    href={`#${id}`}
+    class:list={[
+      "text-xs font-semibold sm:text-sm",
+      "h-9 w-9 rounded-full",
+      "flex flex-shrink-0 items-center justify-center self-start",
+      "transition-colors duration-150",
+      "border border-cosmos-accent text-cosmos-accent bg-cosmos-dark-700",
+      "hover:border-cosmos-accent-700 hover:text-cosmos-accent-700 hover:bg-cosmos-dark-900",
+      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmos-accent",
+    ]}
+    aria-label={`Jump back to ${finalLabel} reference`}
+  >
+    {marker}
+  </a>
+  <InlineNoteCard
+    class="h-full w-full min-w-0"
+    role="group"
+    aria-label={finalLabel}
+  >
     <slot />
-  </div>
+  </InlineNoteCard>
 </article>
-
-
-

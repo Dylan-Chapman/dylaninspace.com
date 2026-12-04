@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 :root {
   --gradient-space: 20px;
   --gradient-height: 2px;
@@ -139,5 +138,8 @@ body::-webkit-scrollbar-thumb {
   margin-bottom: 0;
 }
 
-
-
+@layer components {
+  .site-gutter {
+    @apply px-7;
+  }
+}

@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div">;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<div
+  class:list={[
+    "backdrop-blur-sm whitespace-normal",
+    "border border-cosmos-secondary/80 border-double bg-cosmos-dark-900/90 text-cosmos-white/90",
+    "rounded-md px-6 py-4 text-[0.82rem]",
+    "prose-a:transition-colors",
+    "prose-a:text-cosmos-accent hover:prose-a:text-cosmos-accent-700 focus:prose-a:text-cosmos-accent-800",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</div>

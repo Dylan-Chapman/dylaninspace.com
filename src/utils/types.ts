@@ -48,11 +48,3 @@ export type SeriesList = {
   published: number;
   parts: SeriesPart[];
 };
-
-export type PresetName = "cover" | "contain" | "fullBleedContain";
-export type StylePreset = {
-  wrapperClass: string;
-  imgClass: string;
-  sizes: string;
-  widths: number[];
-};

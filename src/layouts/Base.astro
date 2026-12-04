@@ -55,11 +55,16 @@ const { postData } = Astro.props;
     <ClientRouter />
   </head>
 
-  <body
-    class="font-cosmos-inter bg-cosmos-dark text-cosmos-white transition-colors duration-300"
-  >
+  <body class="font-cosmos-inter bg-cosmos-dark-800 text-cosmos-white">
     <Header />
-    <slot />
+
+    <div class="relative flex justify-center px-0">
+      <div class="w-full">
+        <div class="mx-auto w-full max-w-screen-xl bg-cosmos-dark-700 pb-10">
+          <slot />
+        </div>
+      </div>
+    </div>
 
     <Footer />
   </body>

@@ -36,7 +36,7 @@ const remainingParts = Math.max(series.parts.length - partPreviews.length, 0);
 ---
 
 <article
-  class="series-card not-prose rounded-[32px] bg-cosmos-white/5 ring-1 ring-cosmos-white/10 p-8 lg:p-10 mb-12 last:mb-0"
+  class="series-card not-prose rounded-3xl ring-1 ring-cosmos-white/10 p-8 lg:p-10 mb-12 last:mb-0"
 >
   <div class="grid gap-8 lg:grid-cols-[minmax(0,240px)_1fr] items-start">
     <a
@@ -82,7 +82,9 @@ const remainingParts = Math.max(series.parts.length - partPreviews.length, 0);
     </a>
 
     <div class="flex flex-col gap-4 text-cosmos-white/80">
-      <h2 class="text-3xl font-cosmos-space font-bold leading-tight text-cosmos-white">
+      <h2
+        class="text-3xl font-cosmos-space font-bold leading-tight text-cosmos-white"
+      >
         <a
           href={href}
           class="transition-colors hover:text-cosmos-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmos-accent"
@@ -103,38 +105,35 @@ const remainingParts = Math.max(series.parts.length - partPreviews.length, 0);
       <ul class="mt-2 flex flex-col gap-2 text-sm">
         {
           partPreviews.map((part) => (
-            <li
-              class:list={[
-                "flex items-start gap-3 rounded-2xl bg-cosmos-white/5 px-4 py-3",
-                part.published ? "text-cosmos-white" : "text-cosmos-white/60",
-              ]}
-            >
-              <span
+            <li>
+              <a
+                href={part.href}
                 class:list={[
-                  "flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold",
+                  "px-4 py-3 flex items-start gap-3 rounded-2xl bg-cosmos-dark-600 transition-colors duration-150",
                   part.published
-                    ? "border-cosmos-accent/40 bg-cosmos-accent/10 text-cosmos-accent/90"
-                    : "border-cosmos-white/20 bg-transparent text-cosmos-white/50",
+                    ? "text-cosmos-dark-50 hover:text-cosmos-white hover:bg-cosmos-dark-800"
+                    : "text-cosmos-white/60",
                 ]}
               >
-                {String(part.position).padStart(2, "0")}
-              </span>
-              <div class="flex flex-col">
-                <span class="font-semibold text-cosmos-white">{part.title}</span>
-                <span class="text-[0.6rem] uppercase tracking-[0.35em] text-cosmos-white/40">
-                  {part.published ? "Published" : "Planned"}
+                <span
+                  class:list={[
+                    "flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold",
+                    part.published
+                      ? "border-cosmos-accent/40 bg-cosmos-accent/10 text-cosmos-accent/90"
+                      : "border-cosmos-white/20 bg-transparent text-cosmos-white/50",
+                  ]}
+                >
+                  {String(part.position).padStart(2, "0")}
                 </span>
-              </div>
+                <div class="flex flex-col">
+                  <span class="font-semibold">{part.title}</span>
+                  <span class="text-[0.6rem] uppercase tracking-[0.35em] text-cosmos-white/40">
+                    {part.published ? "Published" : "Planned"}
+                  </span>
+                </div>
+              </a>
             </li>
           ))
-        }
-        {
-          remainingParts > 0 && (
-            <li class="rounded-2xl border border-dashed border-cosmos-white/20 px-4 py-3 text-[0.6rem] uppercase tracking-[0.35em] text-cosmos-white/50">
-              +{remainingParts} more part{remainingParts === 1 ? "" : "s"}{" "}
-              planned
-            </li>
-          )
         }
       </ul>
     </div>

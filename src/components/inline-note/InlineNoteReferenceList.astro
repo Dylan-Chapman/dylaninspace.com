@@ -1,5 +1,4 @@
 ---
-import "./inline-note.css";
 interface Props {
   title?: string;
 }
@@ -11,15 +10,13 @@ const hasChildren = Astro.slots.has("default");
 {
   hasChildren && (
     <section
-      class="inline-note-rollup not-prose"
+      class="flex flex-col gap-8 sm:gap-4 prose-headings:mt-0"
       aria-label={title}
-      data-inline-note-rollup
+      data-reading-exclude
     >
-      <h2 class="inline-note-rollup__title">{title}</h2>
-      <div class="inline-note-rollup__items">
-        <slot />
-      </div>
+      <h3>{title}</h3>
+
+      <slot />
     </section>
   )
 }
-

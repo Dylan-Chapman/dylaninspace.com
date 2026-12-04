@@ -1,11 +1,12 @@
-import type { PostCollectionEntry, PresetName, StylePreset } from "./types";
+import type { PostCollectionEntry } from "./types";
+import type { PresetName, StylePreset } from "../config/images";
 import { stylePresets } from "../config/images";
 
 type PostCollection = PostCollectionEntry["collection"];
 
 const collectionDefaults: Record<PostCollection, PresetName> = {
-  blogPosts: "cover",
-  seriesPosts: "cover",
+  blogPosts: "coverScrim",
+  seriesPosts: "coverScrim",
   astrophotography: "fullBleedContain",
   page: "cover",
 };

@@ -1,4 +1,4 @@
-@tailwind base;
+/* @tailwind base;
 @tailwind components;
 
 @layer base {
@@ -44,7 +44,7 @@
   }
 
   .inline-note-card--popover,
-  .inline-note-card--rollup {
+  .inline-note-card--ref {
     @apply px-6 py-4;
   }
 
@@ -162,7 +162,7 @@
     }
   }
 
-  .inline-note-rollup {
+  .inline-note-ref {
     margin-top: clamp(3rem, 8vw, 4.75rem);
     padding-top: clamp(2rem, 6vw, 3.5rem);
     border-top: 1px solid var(--inline-note-divider);
@@ -170,23 +170,23 @@
     gap: clamp(1.75rem, 4vw, 2.5rem);
   }
 
-  .inline-note-rollup__title {
+  .inline-note-ref__title {
     font-size: clamp(1.05rem, 2vw, 1.35rem);
     color: var(--inline-note-foreground-muted);
     @apply font-cosmos-space uppercase tracking-[0.2em];
   }
 
-  .inline-note-rollup__items {
+  .inline-note-ref__items {
     @apply grid;
     gap: clamp(1.25rem, 3vw, 2rem);
   }
 
-  .inline-note-rollup__item {
+  .inline-note-ref__item {
     @apply flex items-start;
     gap: 1rem;
   }
 
-  .inline-note-rollup__marker {
+  .inline-note-ref__marker {
     flex: 0 0 var(--inline-note-marker-dimension);
     height: var(--inline-note-marker-dimension);
     @apply flex items-center justify-center rounded-full text-sm font-semibold;
@@ -195,22 +195,22 @@
     color: var(--inline-note-foreground-muted);
   }
 
-  .inline-note-rollup__card {
+  .inline-note-ref__card {
     position: relative;
     width: min(48ch, 100%);
   }
 
   @media (min-width: 768px) {
-    .inline-note-rollup__items {
+    .inline-note-ref__items {
       grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
     }
 
-    .inline-note-rollup__item {
+    .inline-note-ref__item {
       @apply items-stretch;
     }
 
-    .inline-note-rollup__card {
+    .inline-note-ref__card {
       height: 100%;
     }
   }
-}
+} */

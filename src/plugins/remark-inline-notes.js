@@ -5,7 +5,8 @@ const INLINE_NOTE_ROLLUP_IMPORT_NAME = "InlineNoteReferenceList";
 const INLINE_NOTE_ROLLUP_ITEM_IMPORT_NAME = "InlineNoteReferenceItem";
 const COMPONENT_IMPORT = "@/components/inline-note/InlineNotePopover.astro";
 const ROLLUP_IMPORT = "@/components/inline-note/InlineNoteReferenceList.astro";
-const ROLLUP_ITEM_IMPORT = "@/components/inline-note/InlineNoteReferenceItem.astro";
+const ROLLUP_ITEM_IMPORT =
+  "@/components/inline-note/InlineNoteReferenceItem.astro";
 
 const cloneNode = (node) => {
   if (typeof structuredClone === "function") {
@@ -47,13 +48,25 @@ const sanitizeForId = (value) => {
 const isInlineNoteNode = (node) =>
   node?.type === "mdxJsxTextElement" && node.name === INLINE_NOTE_IMPORT_NAME;
 
-const isWhitespaceTextNode = (node) =>
-  node?.type === "text" && !/\S/.test(node.value || "");
+const DROPPABLE_WS_CHARS = "\u00A0\u202F\u2009\u200A\u200B\u2060"; // NBSP, NNBSP, thin, hair, ZWSP, WORD JOINER
+const DROPPABLE_WS_ONLY_RE = new RegExp(`^[${DROPPABLE_WS_CHARS}]*$`, "u");
+const DROPPABLE_WS_TAIL_RE = new RegExp(`[${DROPPABLE_WS_CHARS}]+$`, "u");
+
+const isWhitespaceTextNode = (n) =>
+  n?.type === "text" && /^\s*$/u.test(n?.value || "");
+
+const isDroppableWsNode = (n) =>
+  n?.type === "text" && DROPPABLE_WS_ONLY_RE.test(n?.value || "");
+
+const trimDroppableTail = (s = "") => s.replace(DROPPABLE_WS_TAIL_RE, "");
 
 const wrapInlineNotesInParent = (parent) => {
-  if (!parent || !Array.isArray(parent.children) || parent.children.length === 0) {
+  if (
+    !parent ||
+    !Array.isArray(parent.children) ||
+    parent.children.length === 0
+  )
     return;
-  }
 
   const children = parent.children;
   const newChildren = [];
@@ -71,17 +84,25 @@ const wrapInlineNotesInParent = (parent) => {
       index + 1 < children.length &&
       isInlineNoteNode(children[index + 1])
     ) {
-      inlineNotes.push(children[index + 1]);
-      index += 1;
+      inlineNotes.push(children[++index]);
     }
 
     let precedingIndex = newChildren.length - 1;
-    while (precedingIndex >= 0 && isWhitespaceTextNode(newChildren[precedingIndex])) {
+    while (
+      precedingIndex >= 0 &&
+      isWhitespaceTextNode(newChildren[precedingIndex])
+    ) {
       precedingIndex -= 1;
+    }
+    while (
+      newChildren.length - 1 > precedingIndex &&
+      isDroppableWsNode(newChildren[newChildren.length - 1])
+    ) {
+      newChildren.pop();
     }
 
     if (precedingIndex < 0) {
-      newChildren.push(...inlineNotes);
+      inlineNotes.forEach((n) => newChildren.push(n));
       continue;
     }
 
@@ -90,29 +111,38 @@ const wrapInlineNotesInParent = (parent) => {
 
     if (precedingNode.type === "text") {
       const textValue = precedingNode.value ?? "";
-      const textMatch = textValue.match(/([\s\S]*?)(\S+)(\s*)$/);
+      const m = textValue.match(/([\s\S]*?)(\S+)(\s*)$/u);
+      if (m) {
+        const [, prefix, trailingToken, trailingSpaces] = m;
 
-      if (!textMatch) {
-        newChildren.push(...inlineNotes);
-        continue;
-      }
+        // keep author's ASCII spaces/tabs, drop weird non-breaking/zero-width
+        const preservedTail = trimDroppableTail(trailingSpaces);
 
-      const [, prefix, trailingToken] = textMatch;
+        if (prefix || preservedTail) {
+          precedingNode.value = prefix + preservedTail;
+        } else {
+          newChildren.splice(precedingIndex, 1);
+        }
 
-      if (prefix) {
-        precedingNode.value = prefix;
+        // last visible token
+        wrapperChildren.push({ type: "text", value: trailingToken });
+
+        // if author typed a regular space before the note, preserve it *visually*
+        if (preservedTail) {
+          wrapperChildren.push({ type: "text", value: preservedTail });
+        }
       } else {
+        // move the preceding node into the wrapper as-is
         newChildren.splice(precedingIndex, 1);
+        wrapperChildren.push(precedingNode);
       }
-
-      wrapperChildren.push({ type: "text", value: trailingToken });
     } else {
       newChildren.splice(precedingIndex, 1);
       wrapperChildren.push(precedingNode);
     }
 
+    // append the inline note(s) directly—no joiners, no spaces
     inlineNotes.forEach((inlineNote) => {
-      wrapperChildren.push({ type: "text", value: "\u202f" });
       wrapperChildren.push(inlineNote);
     });
 
@@ -159,7 +189,9 @@ const remarkInlineNotes = () => {
       if (inlineImportInserted) {
         return;
       }
-      tree.children.unshift(createImportNode(INLINE_NOTE_IMPORT_NAME, COMPONENT_IMPORT));
+      tree.children.unshift(
+        createImportNode(INLINE_NOTE_IMPORT_NAME, COMPONENT_IMPORT)
+      );
       inlineImportInserted = true;
     };
 
@@ -172,7 +204,10 @@ const remarkInlineNotes = () => {
       }
       if (!rollupItemImportInserted) {
         tree.children.unshift(
-          createImportNode(INLINE_NOTE_ROLLUP_ITEM_IMPORT_NAME, ROLLUP_ITEM_IMPORT)
+          createImportNode(
+            INLINE_NOTE_ROLLUP_ITEM_IMPORT_NAME,
+            ROLLUP_ITEM_IMPORT
+          )
         );
         rollupItemImportInserted = true;
       }
@@ -190,7 +225,9 @@ const remarkInlineNotes = () => {
     });
 
     if (references.length === 0) {
-      tree.children = tree.children.filter((child) => child.type !== "footnoteDefinition");
+      tree.children = tree.children.filter(
+        (child) => child.type !== "footnoteDefinition"
+      );
       return;
     }
 
@@ -216,11 +253,12 @@ const remarkInlineNotes = () => {
       }
 
       const rawLabel = definition.label || node.label || node.identifier || "";
-      const hasDescriptiveLabel = rawLabel && rawLabel !== marker && !/^\d+$/.test(rawLabel);
+      const hasDescriptiveLabel =
+        rawLabel && rawLabel !== marker && !/^\d+$/.test(rawLabel);
       const labelSuffix = hasDescriptiveLabel ? `: ${rawLabel}` : "";
       const accessibleLabel = `Footnote ${marker}${labelSuffix}`;
-      const generatedIdBase = sanitizeForId(rawLabel || marker);
-      const noteId = generatedIdBase ? `inline-note-${generatedIdBase}` : `inline-note-${marker}`;
+      // Use the footnote identifier (key) for the ID to ensure consistency
+      const noteId = `inline-note-${sanitizeForId(key)}`;
 
       const inlineNode = {
         type: "mdxJsxTextElement",
@@ -251,6 +289,7 @@ const remarkInlineNotes = () => {
         usedDefinitions.set(key, {
           marker,
           label: accessibleLabel,
+          id: noteId,
           definition: cloneNode(definition),
         });
       }
@@ -258,7 +297,9 @@ const remarkInlineNotes = () => {
 
     parentsToWrap.forEach(wrapInlineNotesInParent);
 
-    tree.children = tree.children.filter((child) => child.type !== "footnoteDefinition");
+    tree.children = tree.children.filter(
+      (child) => child.type !== "footnoteDefinition"
+    );
 
     if (usedDefinitions.size > 0) {
       ensureRollupImports();
@@ -269,7 +310,7 @@ const remarkInlineNotes = () => {
         if (!entry) {
           continue;
         }
-        const { marker, label, definition } = entry;
+        const { marker, label, id, definition } = entry;
         rollupChildren.push({
           type: "mdxJsxFlowElement",
           name: INLINE_NOTE_ROLLUP_ITEM_IMPORT_NAME,
@@ -283,6 +324,11 @@ const remarkInlineNotes = () => {
               type: "mdxJsxAttribute",
               name: "label",
               value: label,
+            },
+            {
+              type: "mdxJsxAttribute",
+              name: "id",
+              value: id,
             },
           ],
           children: (definition.children || []).map(cloneNode),
@@ -302,5 +348,3 @@ const remarkInlineNotes = () => {
 };
 
 export default remarkInlineNotes;
-
-

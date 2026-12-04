@@ -4,11 +4,18 @@ import BlogEntryCard from "../components/general/BlogEntryCard.astro";
 import RecentEntries from "../components/general/RecentEntries.astro";
 import SeriesAttribution from "../components/general/SeriesAttribution.astro";
 import Breadcrumbs from "../components/general/Breadcrumbs.astro";
-import { createSeriesInfoGetter, loadSeriesCollections } from "../utils/post";
+import {
+  createSeriesInfoGetter,
+  estimateReadingTime,
+  loadSeriesCollections,
+} from "../utils/post";
 import { getSeriesHref } from "../utils/paths";
 import { render } from "astro:content";
 import type { PostCollectionEntry, SeriesInfo } from "../utils/types";
 import HeroImage from "../components/general/HeroImage.astro";
+import { getHeroConfig } from "../utils/hero";
+import type { StylePreset } from "../config/images";
+import { formatSeriesPlacement } from "../utils/seriesCopy";
 
 type Props = {
   entry: PostCollectionEntry;
@@ -21,8 +28,24 @@ const { Content } = await render(entry);
 const showReadingMeta =
   entry.collection === "blogPosts" || entry.collection === "seriesPosts";
 
+const readingTime = showReadingMeta ? estimateReadingTime(entry.body) : null;
+const hasReadingTime = Boolean(readingTime?.label);
+
 const { allSeriesPosts, allSeriesMeta } = await loadSeriesCollections();
 const getInfo = createSeriesInfoGetter(allSeriesPosts, allSeriesMeta);
+const heroCfg: StylePreset = getHeroConfig(entry);
+const hasOverlay = Boolean(heroCfg.overlay);
+const entryIntro =
+  "intro" in entry.data && typeof entry.data.intro === "string"
+    ? entry.data.intro
+    : undefined;
+const overlaySeriesPlacement =
+  seriesInfo?.isSeries && heroCfg.overlay
+    ? formatSeriesPlacement(seriesInfo)
+    : null;
+const overlaySeriesLinkClass = heroCfg.overlay
+  ? "text-white hover:text-cosmos-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmos-accent underline decoration-white/40 underline-offset-4 transition-colors duration-200"
+  : "";
 
 const breadcrumbs: { label: string; href?: string }[] = [
   { label: "Home", href: "/" },
@@ -51,19 +74,37 @@ breadcrumbs.push({ label: entry.data.title });
 
 <Base postData={entry}>
   <article
-    class="px-7 pt-10 mx-auto w-full"
+    class="mx-auto w-full"
     data-reading-article={showReadingMeta ? "true" : undefined}
   >
-    <Breadcrumbs items={breadcrumbs} class="mb-6" />
-    <HeroImage entry={entry} />
+    <!-- <Breadcrumbs items={breadcrumbs} class="mb-6 mx-auto prose lg:prose-xl prose-invert" /> -->
+    <HeroImage entry={entry} config={heroCfg}>
+      {heroCfg.overlay && overlaySeriesPlacement && seriesInfo?.isSeries && (
+        <p slot="overlay" class={heroCfg.overlay.metaClass ?? ""}>
+          <span>{overlaySeriesPlacement}</span>
+          <span aria-hidden="true" class="opacity-60 px-2">&bull;</span>
+          <a href={getSeriesHref(seriesInfo.key)} class={overlaySeriesLinkClass}>
+            {seriesInfo.title}
+          </a>
+        </p>
+      )}
+      {heroCfg.overlay && (
+        <h1 slot="overlay" class={heroCfg.overlay.titleClass}>
+          {entry.data.title}
+        </h1>
+      )}
+      <!-- {heroCfg.overlay && entryIntro && (
+        <p slot="overlay" class={heroCfg.overlay.subtitleClass}>{entryIntro}</p>
+      )} -->
+    </HeroImage>
 
     <div
-      class="lg:px-0 pt-10 mb-5 mx-auto prose lg:prose-xl prose-invert [&>*:first-child]:mt-0"
+      class="site-gutter lg:px-0 pt-4 mb-5 mx-auto prose lg:prose-xl prose-invert [&>*:first-child]:mt-0"
       data-reading-target
     >
-      <h1 class="!mb-3">{entry.data.title}</h1>
+      {!hasOverlay && <h1 class="!mb-3">{entry.data.title}</h1>}
       {
-        seriesInfo?.isSeries && seriesInfo.title && (
+        !hasOverlay && seriesInfo?.isSeries && seriesInfo.title && (
           <p class="text-base italic80 !mt-1 !mb-6 leading-snug">
             <SeriesAttribution seriesInfo={seriesInfo} />
           </p>
@@ -71,10 +112,16 @@ breadcrumbs.push({ label: entry.data.title });
       }
       {showReadingMeta && (
         <p
-          class="text-sm uppercase tracking-[0.35em] text-cosmos-dark-100 !mt-10 !mb-5"
+          class="text-sm uppercase tracking-[0.1em] text-cosmos-dark-100 !mt-6 !mb-4"
           data-reading-time-container
         >
-          <span data-reading-time>Calculating read time...</span>
+          <span
+            data-reading-time
+            aria-hidden={!hasReadingTime ? "true" : undefined}
+            aria-label={hasReadingTime ? readingTime?.ariaLabel : undefined}
+          >
+            {hasReadingTime ? readingTime?.label : ""}
+          </span>
         </p>
       )}
       {showReadingMeta && (
@@ -120,81 +167,46 @@ breadcrumbs.push({ label: entry.data.title });
       (() => {
         const initKey = "__readingProgressCtrl";
 
+        const debounce = (func, wait) => {
+          let timeout;
+          return (...args) => {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, args), wait);
+          };
+        };
+
         const setup = () => {
           const article = document.querySelector("[data-reading-article]");
-          const progress = article
-            ? article.querySelector("[data-reading-progress]")
-            : null;
-          const time = article
-            ? article.querySelector("[data-reading-time]")
-            : null;
-          const target = article
-            ? article.querySelector("[data-reading-target]")
-            : null;
-          const content = article
-            ? article.querySelector("[data-reading-content]")
-            : null;
+          const progress = article ? article.querySelector("[data-reading-progress]") : null;
+          const target = article ? article.querySelector("[data-reading-target]") : null;
+          const content = article ? article.querySelector("[data-reading-content]") : null;
 
           if (!article || !progress || !content || !target) {
             window[initKey] = undefined;
             return;
           }
 
-          progress.style.transform = "scaleX(0)";
-          progress.setAttribute("aria-valuenow", "0");
-
-          const computeReadTime = () => {
-            const text =
-              content.innerText || content.textContent || "";
-            const trimmed = text.trim();
-            const words = trimmed ? trimmed.split(/\s+/).length : 0;
-
-            if (!time) {
-              return;
-            }
-
-            if (words === 0) {
-              time.textContent = "";
-              time.setAttribute("aria-hidden", "true");
-              time.removeAttribute("aria-label");
-              return;
-            }
-
-            const wordsPerMinute = 180;
-            const minutes = Math.max(1, Math.round(words / wordsPerMinute));
-            time.textContent = `~${minutes} minutes to read at a careful pace`;
-            time.removeAttribute("aria-hidden");
-            time.setAttribute("aria-label", `${minutes} minute read`);
-          };
-
-          computeReadTime();
-
-          let start = 0;
-          let end = 0;
-          let ticking = false;
+          let start = 0, end = 0, ticking = false;
 
           const recomputeBounds = () => {
             const rect = target.getBoundingClientRect();
+            const excludedHeight = Array.from(target.querySelectorAll("[data-reading-exclude]")).reduce((sum, el) => sum + el.offsetHeight, 0);
+            const contentHeight = target.offsetHeight - excludedHeight;
             start = window.scrollY + rect.top;
-            end = start + target.offsetHeight - window.innerHeight;
+            end = start + contentHeight - window.innerHeight;
           };
 
           const render = () => {
             ticking = false;
-
             if (end <= start) {
               progress.style.transform = "scaleX(1)";
               progress.setAttribute("aria-valuenow", "100");
               return;
             }
-
             const value = (window.scrollY - start) / (end - start);
             const clamped = Math.min(Math.max(value, 0), 1);
             progress.style.transform = `scaleX(${clamped})`;
-            progress.setAttribute(
-              "aria-valuenow",
-              String(Math.round(clamped * 100))
-            );
+            progress.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
           };
 
           const requestTick = () => {
@@ -204,21 +216,25 @@ breadcrumbs.push({ label: entry.data.title });
             }
           };
 
-          const onResize = () => {
+          const handleMutation = () => {
             recomputeBounds();
             render();
           };
-
-          recomputeBounds();
-          render();
+          const debouncedMutationHandler = debounce(handleMutation, 150);
+          const debouncedResizeHandler = debounce(handleMutation, 150);
+          
+          handleMutation();
 
           window.addEventListener("scroll", requestTick, { passive: true });
-          window.addEventListener("resize", onResize);
+          window.addEventListener("resize", debouncedResizeHandler);
+          const observer = new MutationObserver(debouncedMutationHandler);
+          observer.observe(content, { childList: true, subtree: true, attributes: true });
 
           window[initKey] = {
             cleanup() {
               window.removeEventListener("scroll", requestTick);
-              window.removeEventListener("resize", onResize);
+              window.removeEventListener("resize", debouncedResizeHandler);
+              observer.disconnect();
             },
           };
         };
@@ -236,11 +252,8 @@ breadcrumbs.push({ label: entry.data.title });
         } else {
           run();
         }
-
         document.addEventListener("astro:page-load", run);
       })();
     </script>
   )}
 </Base>
-
-

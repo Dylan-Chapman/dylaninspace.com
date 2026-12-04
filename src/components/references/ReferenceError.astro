@@ -1,0 +1,15 @@
+---
+interface Props {
+  sourceName?: string;
+  message?: string;
+}
+const { sourceName = "Source", message = "Could not retrieve data." } =
+  Astro.props;
+---
+
+<div
+  class="not-prose rounded-lg border border-red-500/30 bg-red-900/20 p-4 text-sm text-red-300"
+>
+  <strong class="font-semibold text-red-200">{sourceName} Error:</strong>
+  {message}
+</div>

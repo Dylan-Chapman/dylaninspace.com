@@ -13,6 +13,9 @@ const heroPreset = () =>
     )
     .optional();
 
+const devContentEnabled =
+  process.env.CONTENT_SCOPE === "dev" || process.env.NODE_ENV !== "production";
+
 // Fields shared by ALL content types
 const commonFields = ({ image }) => ({
   title: z.string(),
@@ -31,6 +34,21 @@ const postFields = ({ image }) => ({
   pubDate: z.coerce.date().optional(),
 });
 
+// Dev-note fields
+const devNoteFields = () => ({
+  title: z.string(),
+  status: z.enum([
+    "brainstorming",
+    "researching",
+    "drafting",
+    "reviewing",
+    "done",
+  ]).default("brainstorming"),
+  completed: z.boolean().default(false),
+  created: z.coerce.date().optional(),
+  updated: z.coerce.date().optional(),
+});
+
 // Page-specific fields
 const pageFields = ({ image }) => ({
   ...commonFields({ image }),
@@ -39,8 +57,8 @@ const pageFields = ({ image }) => ({
 
 const blogPosts = defineCollection({
   loader: glob({
-    pattern: "**/[^_]*.{md,mdx}",
-    base: "./src/content/blog/posts",
+    base: "./src/content/blog",
+    pattern: ["**/[^_]*.{md,mdx}", "!series/**"],
   }),
   schema: ({ image }) => z.object(postFields({ image })),
 });
@@ -133,6 +151,14 @@ const astrophotography = defineCollection({
     }),
 });
 
+const devNotes = defineCollection({
+  loader: glob({
+    pattern: "**/[^_]*.{md,mdx}",
+    base: "./src/content/dev-notes",
+  }),
+  schema: () => z.object(devNoteFields()),
+});
+
 const page = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/page" }),
   schema: ({ image }) => z.object(pageFields({ image })),
@@ -144,4 +170,5 @@ export const collections = {
   seriesMeta,
   astrophotography,
   page,
+  ...(devContentEnabled ? { devNotes } : {}),
 };

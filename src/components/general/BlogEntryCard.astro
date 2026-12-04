@@ -24,7 +24,9 @@ const {
 } = Astro.props as Props;
 
 const { data } = entry;
-const href = getEntryHref(entry);
+const href = getEntryHref(entry, {
+  seriesKey: seriesInfo.isSeries ? seriesInfo.key : undefined,
+});
 const cardImage = getCardImage(entry);
 
 const collectionLabels: Record<PostCollectionEntry["collection"], string> = {
@@ -43,14 +45,11 @@ const showPartChip = Boolean(partLabel);
 const showSeriesMeta = seriesInfo.isSeries && !hideSeriesInfo;
 ---
 
+{JSON.stringify(entry)}
 <EntryCard href={href} title={data.title}>
   {
     cardImage && (
-      <a
-      slot="image"
-      href={href}
-      class="group relative block h-full w-full"
-    >
+      <a slot="image" href={href} class="group relative block h-full w-full">
         <Image
           src={cardImage}
           width="300"
@@ -63,22 +62,26 @@ const showSeriesMeta = seriesInfo.isSeries && !hideSeriesInfo;
     )
   }
 
-  {collectionLabel && (
-    <Chip slot="chips" variant="accent" size="sm">
-      {collectionLabel}
-    </Chip>
-  )}
+  {
+    collectionLabel && (
+      <Chip slot="chips" variant="accent" size="sm">
+        {collectionLabel}
+      </Chip>
+    )
+  }
 
-  {showPartChip && (
-    <Chip
-      slot="chips"
-      size="xs"
-      variant="custom"
-      class="bg-cosmos-white/5 text-cosmos-white/70"
-    >
-      {partLabel}
-    </Chip>
-  )}
+  {
+    showPartChip && (
+      <Chip
+        slot="chips"
+        size="xs"
+        variant="custom"
+        class="bg-cosmos-white/5 text-cosmos-white/70"
+      >
+        {partLabel}
+      </Chip>
+    )
+  }
 
   {
     showSeriesMeta && (
@@ -90,4 +93,3 @@ const showSeriesMeta = seriesInfo.isSeries && !hideSeriesInfo;
 
   {intro && <p class="text-cosmos-white/80">{intro}</p>}
 </EntryCard>
-
