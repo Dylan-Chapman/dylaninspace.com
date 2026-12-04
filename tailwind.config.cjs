@@ -11,8 +11,6 @@ const withDefault = (scale) => ({ DEFAULT: scale["500"], ...scale });
 // and reference components still compile; replace them with the redesign tokens.
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: "class",
-  content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
       boxShadow: {
@@ -37,5 +35,4 @@ module.exports = {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
 };

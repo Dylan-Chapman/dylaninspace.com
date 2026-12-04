@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Legacy JS config: only the old cosmos-* palette/fonts used by the
+   inline-note and reference components. Replace with @theme tokens
+   during the redesign and delete tailwind.config.cjs. */
+@config "../../tailwind.config.cjs";
 
 /*
  * Intentionally minimal. The redesign (see design/concepts) will define its

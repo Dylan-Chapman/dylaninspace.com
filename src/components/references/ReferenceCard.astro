@@ -22,7 +22,7 @@ const {
 <div class="flex items-center gap-4">
   {
     thumbnail?.src && (
-      <div class="h-20 w-20 flex-shrink-0 not-prose">
+      <div class="h-20 w-20 shrink-0 not-prose">
         <img
           src={thumbnail.src}
           alt={thumbnail.alt}
@@ -33,7 +33,7 @@ const {
     )
   }
   <div class="flex-1">
-    <h4 class="!mt-0 text-lg leading-tight text-cosmos-white">{title}</h4>
+    <h4 class="mt-0! text-lg leading-tight text-cosmos-white">{title}</h4>
     {
       badgeText && (
         <span
