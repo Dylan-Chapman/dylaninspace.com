@@ -4,5 +4,5 @@ export default {
   description: "",
   url: "https://dylaninspace.com",
   place: "Oklahoma, Earth",
-  coordinates: "35.47° N · 97.52° W",
+  coordinates: "35° N · 97° W",
 };

@@ -49,7 +49,7 @@ When asked to review the design of a page or feature, question the decisions the
 - **Restraint:** each page has at most one atmospheric moment. Decoration that doesn't help the reader is removed, following the keep/drop list in `docs/spec.md`.
 - **Empty and edge states:** an empty archive, an entry with no image, a very long title, and a note with a long quotation all look intentional.
 - **Consistency:** similar things look and behave the same way across pages and use the existing components.
-- **Convenience:** keyboard use, links that can be shared, the feed, and narrow screens are handled where readers would want them.
+- **Convenience:** keyboard use, links that can be shared, and narrow screens are handled where readers would want them.
 - **Missed opportunities:** point out obvious behavior a reader would expect that is missing, even if nobody asked for it.
 
 ### Code reviews
@@ -60,5 +60,5 @@ When reviewing a branch, look beyond correctness for:
 - **Reuse:** existing components, helpers, and Astro or Tailwind features are used instead of new versions of the same thing.
 - **Duplication:** repeated markup, text or class strings are moved into shared components. Styling goes through the theme tokens and semantic utilities in `src/css/style.css` (`text-ink`, `border-rule`, `label`), not one-off colors or long class strings copied between pages.
 - **Simplicity:** nothing is more general, layered or configurable than the current need requires. Client-side JavaScript is added only when the page can't work without it.
-- **Generated art:** a change to how glyphs, torn edges or other seeded art is drawn changes it on every page that uses it. Make that change on purpose and look over the result before committing.
+- **Generated art:** a change to how glyphs, deckled edges, the horizon or other seeded art is drawn changes it on every page that uses it. Make that change on purpose and look over the result before committing.
 - **Comments and text:** comments and page text follow the "Human-facing language" rules above. Flag comments that narrate the code.

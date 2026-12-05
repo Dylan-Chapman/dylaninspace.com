@@ -1,0 +1,37 @@
+---
+/**
+ * The SVG filters that give paper its deckled edge, placed once per page.
+ * Each roughens the edge of whatever it is applied to by a few pixels. There
+ * are several, each from its own noise, so that neighboring pieces of paper
+ * don't tear the same way; Paper picks one from its seed.
+ */
+export const PAPER_EDGE_COUNT = 3;
+---
+
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+  {Array.from({ length: PAPER_EDGE_COUNT }, (_, i) => (
+    <filter
+      id={`paper-edge-${i}`}
+      x="-5%"
+      y="-10%"
+      width="110%"
+      height="120%"
+      color-interpolation-filters="sRGB"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035"
+        numOctaves="2"
+        seed={i * 7 + 3}
+        result="noise"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="6"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  ))}
+</svg>

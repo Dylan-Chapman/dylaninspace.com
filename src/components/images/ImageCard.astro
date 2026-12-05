@@ -1,5 +1,6 @@
 ---
 /** A photograph mounted on paper, with a mono caption and an optional link beside it. */
+import Paper from "@/components/common/Paper.astro";
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
@@ -21,7 +22,7 @@ const {
 } = Astro.props;
 ---
 
-<figure class="bg-paper-50 p-3 shadow-[0_1px_0_var(--color-paper-300),0_12px_30px_-18px_rgb(0_0_0/0.45)]">
+<Paper as="figure" seed={caption} class="p-3">
   <Image
     src={src}
     alt={alt}
@@ -37,4 +38,4 @@ const {
       </a>
     )}
   </figcaption>
-</figure>
+</Paper>

@@ -31,20 +31,5 @@ const phase = moonPhase(date ?? new Date());
 </div>
 
 <script>
-  import { moonPhase, moonPath } from "@/utils/moon";
-
-  const update = () => {
-    const phase = moonPhase(new Date());
-    document.querySelectorAll("[data-moon]").forEach((el) => {
-      el.querySelector("[data-moon-lit]")?.setAttribute(
-        "d",
-        moonPath(phase.age),
-      );
-      el.querySelector("[data-moon-name]")!.textContent = phase.name;
-      el.querySelector("[data-moon-illum]")!.textContent =
-        `${phase.illuminationPct}% illuminated`;
-    });
-  };
-  update();
-  document.addEventListener("astro:page-load", update);
+  import "@/utils/moon-live";
 </script>

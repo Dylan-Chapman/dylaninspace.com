@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 import SeoHead from "../components/general/SeoHead.astro";
+import PaperEdges from "../components/art/PaperEdges.astro";
 import "../css/style.css";
 
 const { postData } = Astro.props;
@@ -13,7 +14,10 @@ const { postData } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <Font cssVariable="--font-eb-garamond" preload={[{ weight: "400 800", style: "normal", subset: "latin" }]} />
+    <Font
+      cssVariable="--font-eb-garamond"
+      preload={[{ weight: "400 800", style: "normal", subset: "latin" }]}
+    />
     <Font cssVariable="--font-plex-mono" />
     <slot name="head" />
     <SeoHead postData={postData} />
@@ -21,6 +25,7 @@ const { postData } = Astro.props;
   </head>
 
   <body>
+    <PaperEdges />
     <slot />
   </body>
 </html>

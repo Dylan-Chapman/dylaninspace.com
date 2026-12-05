@@ -1,0 +1,75 @@
+---
+/**
+ * Low hills along the bottom of the dusk sky, drawn from a seed, each row
+ * darker as it comes nearer. The nearest row is the color of the page below
+ * it, so the sky ends without a visible edge.
+ */
+import { random, seedFrom, r2 } from "@/utils/random";
+
+interface Props {
+  seed?: string;
+  class?: string;
+}
+
+const { seed = "horizon", class: className } = Astro.props;
+const rng = random(seedFrom(seed));
+
+const width = 1600;
+const height = 180;
+
+// Far hills are higher and rougher (a distant tree line); near ones are smooth.
+const rows = [
+  {
+    level: 0.38,
+    swell: 22,
+    roughness: 0.9,
+    color: "var(--color-night-700)",
+    opacity: 0.6,
+  },
+  {
+    level: 0.58,
+    swell: 16,
+    roughness: 0.5,
+    color: "var(--color-night-800)",
+    opacity: 0.9,
+  },
+  {
+    level: 0.8,
+    swell: 10,
+    roughness: 0,
+    color: "var(--color-night-900)",
+    opacity: 1,
+  },
+];
+
+const hills = rows.map(({ level, swell, roughness, color, opacity }) => {
+  const waves = Array.from({ length: 3 }, (_, i) => ({
+    cycles: rng.range(0.8, 2.4) * (i + 1),
+    phase: rng.range(0, Math.PI * 2),
+    amplitude: swell / (i + 1),
+  }));
+  let d = `M0 ${height}`;
+  for (let x = 0; x <= width; x += 8) {
+    let y = level * height;
+    for (const w of waves) {
+      y +=
+        w.amplitude * Math.sin((x / width) * Math.PI * 2 * w.cycles + w.phase);
+    }
+    y += rng.range(-roughness, roughness);
+    d += `L${x} ${r2(y)}`;
+  }
+  return { d: `${d}L${width} ${height}Z`, color, opacity };
+});
+---
+
+<svg
+  class:list={["block w-full", className]}
+  viewBox={`0 0 ${width} ${height}`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  style={`height: clamp(72px, 11vw, ${height}px)`}
+>
+  {hills.map(({ d, color, opacity }) => (
+    <path d={d} fill={color} opacity={opacity} />
+  ))}
+</svg>

@@ -1,26 +1,54 @@
 ---
-import MoonPhase from "@/components/art/MoonPhase.astro";
+/**
+ * The foot of every page: a line broken by the moon's eight phases, with
+ * today's brighter than the rest and named below it, then where the site is
+ * written from and a link to the archive.
+ */
+import { moonPath, moonPhase, SYNODIC_MONTH } from "@/utils/moon";
 import config from "@/config.mjs";
+
+const phase = moonPhase(new Date());
+const steps = Array.from({ length: 8 }, (_, i) => (i / 8) * SYNODIC_MONTH);
 ---
 
-<footer class="surface-sky">
-  <div class="page-width flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-rule py-8">
-    <p class="label text-ink-muted">
-      {config.place}
-      <br />
-      {config.coordinates}
+<footer class="surface-sky mt-24" data-moon>
+  <div class="page-width pb-10">
+    <div class="flex items-center gap-3 text-ink sm:gap-4" aria-hidden="true">
+      <span class="h-px flex-1 bg-rule"></span>
+      {steps.map((age, i) => (
+        <svg
+          viewBox="-1.2 -1.2 2.4 2.4"
+          class="size-3 opacity-45 data-today:size-5 data-today:text-accent data-today:opacity-100"
+          data-moon-step={i}
+          data-today={i === phase.step ? "" : undefined}
+        >
+          <circle
+            r="1"
+            fill="currentColor"
+            fill-opacity="0.2"
+            stroke="currentColor"
+            stroke-width="0.14"
+          />
+          <path d={moonPath(age)} fill="currentColor" />
+        </svg>
+      ))}
+      <span class="h-px flex-1 bg-rule"></span>
+    </div>
+    <p class="label mt-3 text-center text-ink-muted">
+      <span data-moon-name>{phase.name}</span> ·{" "}
+      <span data-moon-illum>{phase.illuminationPct}% illuminated</span>
     </p>
-    <MoonPhase />
-    <p class="label text-ink-muted">
+    <div class="label mt-10 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 text-ink-muted">
+      <p>
+        {config.place} · {config.coordinates}
+      </p>
       <a href="/archive" class="hover:text-accent">
         Archive
       </a>
-      <span aria-hidden="true" class="mx-2">
-        ·
-      </span>
-      <a href="/rss.xml" class="hover:text-accent">
-        RSS
-      </a>
-    </p>
+    </div>
   </div>
 </footer>
+
+<script>
+  import "@/utils/moon-live";
+</script>

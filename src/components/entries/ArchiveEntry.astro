@@ -3,6 +3,7 @@
  * One row of the archive: a paper card with the entry's date, title, details, a
  * line of text and its glyph. It is a list item, so place it inside an <ol>.
  */
+import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import { dateParts } from "@/utils/format";
 
@@ -21,7 +22,7 @@ const { title, href, date, details, excerpt, slug } = Astro.props;
 const { day, month, year } = dateParts(date);
 ---
 
-<li class="surface-paper paper-grain">
+<Paper as="li" seed={slug}>
   <a
     href={href}
     class="group grid grid-cols-[3.5rem_1fr] items-center gap-5 p-5 sm:grid-cols-[4rem_1fr_7rem] sm:gap-6 sm:p-6"
@@ -47,4 +48,4 @@ const { day, month, year } = dateParts(date);
     </span>
     <Glyph seed={slug} rings={12} class="hidden w-28 text-ink-700 sm:block" />
   </a>
-</li>
+</Paper>

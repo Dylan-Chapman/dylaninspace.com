@@ -1,8 +1,10 @@
 ---
 /**
- * A piece of writing: its header, then its text in the slot. On screens at
- * least 80rem wide the column leaves room on the right for notes.
+ * A piece of writing on a sheet of paper: its header, then its text in the
+ * slot. On screens at least 80rem wide the sheet widens to leave room on the
+ * right for notes.
  */
+import Paper from "@/components/common/Paper.astro";
 import { formatDate } from "@/utils/format";
 
 interface Props {
@@ -17,7 +19,11 @@ interface Props {
 const { title, subtitle, kind, date, length } = Astro.props;
 ---
 
-<article class="piece mx-auto px-6 py-16 md:px-10">
+<Paper
+  as="article"
+  seed={title}
+  class="mx-auto max-w-176 px-6 py-14 md:px-14 md:py-20 min-[80rem]:max-w-272 min-[80rem]:pr-96"
+>
   <header>
     <a href="/writing" class="label text-ink-muted hover:text-accent">
       ← All writing
@@ -39,16 +45,4 @@ const { title, subtitle, kind, date, length } = Astro.props;
   <div class="piece-body mt-10">
     <slot />
   </div>
-</article>
-
-<style>
-  .piece {
-    max-width: 40rem;
-  }
-  @media (width >= 80rem) {
-    .piece {
-      max-width: 64rem;
-      padding-right: 24rem;
-    }
-  }
-</style>
+</Paper>

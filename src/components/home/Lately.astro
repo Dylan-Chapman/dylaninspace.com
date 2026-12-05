@@ -1,14 +1,23 @@
 ---
-/** The home page's short rose passage about what Dylan has been thinking about lately. */
-import Glyph from "@/components/art/Glyph.astro";
+/**
+ * The home page's short passage about what Dylan has been thinking about
+ * lately, on a piece of rose paper beside an engraving of tonight's moon.
+ */
+import Paper from "@/components/common/Paper.astro";
+import EngravedMoon from "@/components/art/EngravedMoon.astro";
 ---
 
-<aside class="flex items-center gap-6 bg-rose-200 p-6 text-ink-900">
-  <div>
-    <p class="label text-ink-700">Lately —</p>
-    <p class="mt-3 font-serif text-lg leading-snug italic">
+<Paper
+  as="aside"
+  tone="rose"
+  seed="lately"
+  class="flex items-center gap-5 p-6 -rotate-[0.6deg] sm:p-7"
+>
+  <div class="flex-1">
+    <p class="label text-ink-muted">Lately —</p>
+    <p class="mt-3 font-serif text-xl leading-snug italic">
       <slot />
     </p>
   </div>
-  <Glyph seed="lately" rings={8} hideOrbit class="w-20 shrink-0 text-ink-700" />
-</aside>
+  <EngravedMoon class="w-18 shrink-0 text-ink-700 sm:w-28" />
+</Paper>

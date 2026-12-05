@@ -1,4 +1,4 @@
-const SYNODIC_MONTH = 29.530588853; // days
+export const SYNODIC_MONTH = 29.530588853; // days
 // A reference new moon: 2000-01-06 18:14 UTC.
 const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const DAY = 86_400_000;
@@ -20,8 +20,15 @@ export function moonPhase(date: Date) {
   const age = ((days % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
   const fraction = age / SYNODIC_MONTH;
   const illumination = (1 - Math.cos(fraction * 2 * Math.PI)) / 2;
-  const name = NAMES[Math.round(fraction * 8) % 8];
-  return { age, fraction, name, illuminationPct: Math.round(illumination * 100) };
+  // Which of the eight named phases is nearest, counting from the new moon.
+  const step = Math.round(fraction * 8) % 8;
+  return {
+    age,
+    fraction,
+    step,
+    name: NAMES[step],
+    illuminationPct: Math.round(illumination * 100),
+  };
 }
 
 /**

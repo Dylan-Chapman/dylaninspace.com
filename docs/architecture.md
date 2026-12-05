@@ -13,26 +13,28 @@ src/pages/                 one file per route. [design].astro is the design spec
                            dev server (npm run dev → /design)
 src/layouts/               the HTML document: head, fonts, SEO tags and page transitions
 src/components/site/       the header and footer that every page shares
-src/components/home/       parts used only on the home page: the hero with its dusk sky and torn edge,
-                           and the "Lately" passage
+src/components/home/       parts used only on the home page: the hero with its dusk sky and hills, and
+                           the "Lately" passage
 src/components/entries/    lists of entries: the short list with kind and date, and the archive's rows
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
                            figures inside it
 src/components/images/     the image card and the observation log
-src/components/common/     small parts that any page uses: section labels and page titles
-src/components/art/        generated art: glyphs, the torn edge, the moon phase. Each is drawn from a seed
-                           or a date and imports only from utils
+src/components/common/     small parts that any page uses: paper, section labels and page titles
+src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon, the moon. Each
+                           is drawn from a seed or a date and imports only from utils
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
 src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the moon's
-                           phase, and fetching and caching reference card text
+                           phase and the browser script that keeps today's moon current, and fetching
+                           and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
-src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, and the site's own
-                           utilities (label, paper-grain)
+src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
+                           the site's own utilities (label, page-width, accent-rule)
 src/assets/                images processed by astro:assets. Placeholders by other people go in
-                           src/assets/placeholders/ with a CREDITS.md listing each file's source and license
+                           src/assets/placeholders/ with a CREDITS.md listing each file's source and license.
+                           textures/ holds the SVG textures of the sky and paper, used from style.css
 src/config.mjs             the site's title, URL, place and coordinates
 src/content.config.ts      content collections (none yet)
 design/                    reference material that is not built: the concept images and the Markdown style guide
@@ -58,8 +60,11 @@ surface and on any page.
   Components use the semantic tokens (`text-ink`, `text-ink-muted`, `border-rule`, `text-accent`,
   `bg-surface`) so the same component works on sky and on paper. Raw palette colors (`bg-rose-200`,
   `text-clay-600`) are for the few places that must look the same on both.
-- **Surfaces.** A section gets `surface-sky` or `surface-paper`, which set the semantic tokens for
-  everything inside it. Surfaces can be nested: a paper card inside a sky section.
+- **Surfaces.** The page itself is sky. Anything on paper uses the `Paper` component, which sets the
+  paper surface's tokens for what is inside it and draws the paper behind it: its color, texture,
+  shadow and a deckled edge. The edges are SVG filters that `Base.astro` places once on every page;
+  each piece of paper picks one from its seed. A piece's callouts are drawn the same way from CSS,
+  since they come from Markdown.
 - **Repeated class strings become components.** When the same group of classes appears in two places,
   it becomes a component or an `@utility`. `page-width` sets every page's content width and side
   padding, `label` the small mono text, and `accent-rule` the short line under a title.
@@ -71,7 +76,7 @@ surface and on any page.
 
 ## Generated art
 
-Glyphs and the torn edge are drawn at build time from a seed with `utils/random.ts`, so a page's art
+Glyphs, the deckled edges and the horizon are drawn at build time from a seed with `utils/random.ts`, so a page's art
 is the same on every build. A glyph's seed is its entry's slug. Changing how an art component draws
 changes it on every page that uses it, so look over the specimen page before committing such a change.
 

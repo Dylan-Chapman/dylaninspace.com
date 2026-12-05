@@ -1,0 +1,104 @@
+---
+/**
+ * Today's moon drawn like an engraving: an outlined disc with its dark side
+ * shaded in fine lines, and a faint orbit with two small bodies passing
+ * behind it. Drawn for the day the site is built, then updated in the browser.
+ * Draws in currentColor; size it with CSS.
+ */
+import { moonPhase, moonPath } from "@/utils/moon";
+
+interface Props {
+  class?: string;
+  /** Names the drawing's shading and mask, so it must be unique on the page. */
+  id?: string;
+}
+
+const { class: className, id = "engraved-moon" } = Astro.props;
+const phase = moonPhase(new Date());
+
+// The orbit is an ellipse around the moon, tilted; its back half passes behind the disc.
+const orbit = { rx: 54, ry: 14, tilt: -14 };
+const onOrbit = (degrees: number) => {
+  const t = (degrees * Math.PI) / 180;
+  return { cx: 60 + orbit.rx * Math.cos(t), cy: 50 + orbit.ry * Math.sin(t) };
+};
+---
+
+<svg viewBox="0 0 120 100" class={className} aria-hidden="true" data-moon>
+  <defs>
+    <pattern
+      id={`${id}-hatch`}
+      width="2.6"
+      height="2.6"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(-35)"
+    >
+      <line
+        x1="0"
+        y1="0"
+        x2="0"
+        y2="2.6"
+        stroke="currentColor"
+        stroke-width="0.8"
+      />
+    </pattern>
+    <mask id={`${id}-dark`}>
+      <g transform="translate(60 50) scale(24)">
+        <circle r="1" fill="white" />
+        <path d={moonPath(phase.age)} fill="black" data-moon-lit />
+      </g>
+    </mask>
+    <mask id={`${id}-behind`}>
+      <rect width="120" height="100" fill="white" />
+      <circle cx="60" cy="50" r="26" fill="black" />
+    </mask>
+  </defs>
+
+  <g
+    transform={`rotate(${orbit.tilt} 60 50)`}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="0.6"
+  >
+    <path
+      d={`M${60 - orbit.rx} 50 A${orbit.rx} ${orbit.ry} 0 0 1 ${60 + orbit.rx} 50`}
+      mask={`url(#${id}-behind)`}
+      opacity="0.6"
+    />
+    <circle {...onOrbit(205)} r="1.6" fill="currentColor" stroke="none" />
+  </g>
+
+  <rect
+    x="36"
+    y="26"
+    width="48"
+    height="48"
+    fill={`url(#${id}-hatch)`}
+    mask={`url(#${id}-dark)`}
+  />
+  <circle
+    cx="60"
+    cy="50"
+    r="24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="0.9"
+  />
+
+  <g
+    transform={`rotate(${orbit.tilt} 60 50)`}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="0.6"
+  >
+    <path
+      d={`M${60 - orbit.rx} 50 A${orbit.rx} ${orbit.ry} 0 0 0 ${60 + orbit.rx} 50`}
+      opacity="0.6"
+    />
+    <circle {...onOrbit(32)} r="2.4" fill="currentColor" stroke="none" />
+  </g>
+</svg>
+
+<script>
+  import "@/utils/moon-live";
+</script>

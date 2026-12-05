@@ -4,10 +4,9 @@
 /*
  * Design tokens.
  *
- * Two surfaces share one vocabulary: an atmospheric "sky" (dark indigo) and a
- * material "paper" (warm cream). Sections lean toward one or the other by how
- * much of each they show, not by mixing the colors. Components use the
- * semantic tokens (surface / ink / rule / accent) so they work on either.
+ * Two surfaces share one vocabulary: the "sky" (dark indigo) that fills every
+ * page, and "paper" (warm cream) laid on top of it in pieces. Components use
+ * the semantic tokens (surface / ink / rule / accent) so they work on either.
  */
 @theme static {
   /* Type */
@@ -84,14 +83,17 @@
     --accent: var(--color-clay-600);
   }
 
+  /* The sky has no fill of its own: the page behind it is already sky. */
   .surface-sky,
   .surface-paper {
-    background-color: var(--surface);
     color: var(--ink);
+  }
+  .surface-paper {
+    background-color: var(--surface);
   }
 
   html {
-    background-color: var(--color-night-900);
+    background: url("../assets/textures/sky.svg") var(--color-night-900);
     color: var(--ink);
     font-family: var(--font-serif);
     text-rendering: optimizeLegibility;
@@ -101,12 +103,6 @@
   ::selection {
     background: color-mix(in oklab, var(--color-clay-400) 45%, transparent);
   }
-}
-
-/* Paper fiber: low-contrast noise layered over a paper surface. */
-@utility paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 1.5 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-blend-mode: multiply;
 }
 
 /* Small uppercase mono used for labels, dates and metadata. */
@@ -146,6 +142,54 @@
 }
 
 /*
+ * A piece of paper laid on the sky. The paper is drawn behind the content, so
+ * the deckled edge, which roughens everything it applies to, never touches
+ * the text. --paper-edge names one of the edge filters placed on every page.
+ * A piece's callouts are rose paper too.
+ */
+@layer components {
+  .paper,
+  .piece-body blockquote {
+    --paper-light: var(--color-paper-50);
+    --paper-dark: var(--color-paper-200);
+    --paper-edge: url(#paper-edge-0);
+    --paper-shadow: drop-shadow(0 0.6rem 0.8rem rgb(0 0 0 / 0.4));
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 3px;
+      /* Lighter in the middle and warmer toward the edges, like aged paper. */
+      background:
+        url("../assets/textures/paper.svg"),
+        radial-gradient(
+          140% 130% at 45% 40%,
+          var(--paper-light) 35%,
+          var(--paper-dark)
+        );
+      box-shadow: inset 0 0 1.75rem -0.5rem
+        color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 35%);
+      filter: var(--paper-edge) var(--paper-shadow);
+    }
+  }
+
+  .paper-rose,
+  .piece-body blockquote {
+    --paper-light: color-mix(
+      in oklab,
+      var(--color-rose-200),
+      var(--color-paper-50) 35%
+    );
+    --paper-dark: var(--color-rose-300);
+  }
+}
+
+/*
  * The text of a piece. Pieces are MDX, so their paragraphs, quotations and
  * figures are styled here rather than in a component.
  */
@@ -177,11 +221,13 @@
       font-size: var(--text-2xl);
     }
 
-    /* A callout: a passage set apart on rose. */
+    /* A callout: a passage set apart on a piece of rose paper. */
     & blockquote {
+      --paper-edge: url(#paper-edge-1);
+      /* Paper on paper casts a smaller, warmer shadow than paper on the sky. */
+      --paper-shadow: drop-shadow(0 0.2rem 0.3rem rgb(74 52 30 / 0.25));
       margin-block: 2.5rem;
       padding: 1.5rem 2rem;
-      background-color: var(--color-rose-200);
       color: var(--color-ink-900);
       font-style: italic;
     }

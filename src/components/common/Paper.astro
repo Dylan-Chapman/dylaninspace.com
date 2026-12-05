@@ -1,0 +1,37 @@
+---
+/**
+ * A piece of paper laid on the sky: a card, the Lately passage or the sheet a
+ * piece is written on. Its edges are deckled, its color is lighter in the middle, and
+ * the content inside uses the paper surface's colors.
+ */
+import { PAPER_EDGE_COUNT } from "@/components/art/PaperEdges.astro";
+import { seedFrom } from "@/utils/random";
+
+interface Props {
+  as?: "div" | "section" | "article" | "aside" | "li" | "figure";
+  /** Cream paper by default; rose for the Lately passage and callouts. */
+  tone?: "cream" | "rose";
+  /** Chooses which deckled edge the paper gets, so neighbors differ. */
+  seed?: string;
+  class?: string;
+}
+
+const {
+  as: Tag = "div",
+  tone = "cream",
+  seed = "paper",
+  class: className,
+} = Astro.props;
+const edge = seedFrom(seed) % PAPER_EDGE_COUNT;
+---
+
+<Tag
+  class:list={[
+    "surface-paper paper",
+    tone === "rose" && "paper-rose",
+    className,
+  ]}
+  style={`--paper-edge: url(#paper-edge-${edge})`}
+>
+  <slot />
+</Tag>

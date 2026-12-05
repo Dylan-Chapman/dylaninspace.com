@@ -15,6 +15,7 @@ import Piece from "@/components/pieces/Piece.astro";
 import Figure from "@/components/pieces/Figure.astro";
 import PageTitle from "@/components/common/PageTitle.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
+import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import { Image } from "astro:assets";
 import rosette from "@/assets/images/rosette.jpg";
@@ -131,9 +132,9 @@ const observationLog = [
     </p>
   </HomeHero>
 
-  <section class="surface-paper paper-grain">
-    <div class="page-width grid gap-12 py-16 md:grid-cols-2">
-      <div>
+  <section class="relative -mt-16 md:-mt-24">
+    <div class="page-width grid items-start gap-10 md:grid-cols-2">
+      <Paper seed="recent-writing" class="p-6 md:p-8">
         <SectionLabel ruled>Recent writing</SectionLabel>
         <EntryList entries={recent} />
         <a
@@ -142,8 +143,8 @@ const observationLog = [
         >
           More writing →
         </a>
-      </div>
-      <div class="space-y-8">
+      </Paper>
+      <div class="space-y-10">
         <ImageCard
           src={rosette}
           alt={rosetteAlt}
@@ -160,8 +161,8 @@ const observationLog = [
   </section>
 
   <!-- Foundations -->
-  <section class="surface-paper border-t border-rule">
-    <div class="page-width py-16">
+  <section class="page-width mt-24">
+    <Paper seed="foundations" class="p-6 md:p-12">
       <SectionLabel>Foundations · Color</SectionLabel>
       <div class="mt-8 grid gap-10 md:grid-cols-3">
         {Object.entries(swatches).map(([group, names]) => (
@@ -213,12 +214,12 @@ const observationLog = [
           </p>
         </div>
       </div>
-    </div>
+    </Paper>
   </section>
 
   <!-- Glyphs -->
-  <section class="surface-paper paper-grain border-t border-rule">
-    <div class="page-width py-16">
+  <section class="page-width mt-16">
+    <Paper seed="glyphs" class="p-6 md:p-12">
       <SectionLabel>
         Generated glyphs · one per entry, drawn from its slug
       </SectionLabel>
@@ -230,17 +231,17 @@ const observationLog = [
           </li>
         ))}
       </ul>
-    </div>
+    </Paper>
   </section>
 
   <!-- Archive -->
   <section class="surface-sky">
-    <div class="mx-auto max-w-4xl px-6 py-16 md:px-10">
+    <div class="mx-auto max-w-4xl px-6 py-24 md:px-10">
       <PageTitle
         title="Archive"
         lede="Everything I’ve written and photographed, newest first."
       />
-      <ol class="mt-10 space-y-3">
+      <ol class="mt-10 space-y-5">
         {archive.map((entry) => (
           <ArchiveEntry {...entry} href="#" />
         ))}
@@ -249,7 +250,7 @@ const observationLog = [
   </section>
 
   <!-- A piece -->
-  <section class="surface-paper paper-grain border-t border-rule">
+  <section class="px-3 sm:px-6">
     <Piece
       title="The boundaries of an individual"
       subtitle="On processes, patterns, and the problem of where things begin and end."
@@ -293,8 +294,8 @@ const observationLog = [
   </section>
 
   <!-- An astrophotography image -->
-  <section class="surface-sky bg-night-950">
-    <div class="page-width grid gap-10 py-16 md:grid-cols-[1.4fr_1fr]">
+  <section class="surface-sky">
+    <div class="page-width grid gap-10 pt-24 md:grid-cols-[1.4fr_1fr]">
       <div>
         <p class="label text-ink-muted">Astrophotography · January 2023</p>
         <h2 class="mt-3 font-serif text-5xl tracking-tight">
