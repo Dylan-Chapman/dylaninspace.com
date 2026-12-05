@@ -1,12 +1,15 @@
 ---
 /**
  * The shell for an image: its heading beside the entry's glyph, the photograph
- * as wide as the page, then its text in the slot. An astrophotography image
- * adds its observation log beside the text.
+ * as wide as the page on the sky, then its text in the slot on a piece of
+ * paper. An astrophotography image adds its observation log on a second,
+ * narrower piece beside the text, or below it on narrow screens. An image with
+ * no text and no log ends with the photograph.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Page from "@/layouts/Page.astro";
+import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import Glyph from "@/components/art/Glyph.astro";
@@ -30,6 +33,7 @@ interface Props {
 
 const { title, lede, kind, date, slug, image, log, moon, description } =
   Astro.props;
+const hasText = Astro.slots.has("default");
 ---
 
 <Page title={title} description={description ?? lede}>
@@ -58,16 +62,29 @@ const { title, lede, kind, date, slug, image, log, moon, description } =
       fetchpriority="high"
       class="w-full ring-1 ring-rule"
     />
-    <div
-      class:list={[
-        "mt-12 grid gap-12",
-        log && "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]",
-      ]}
-    >
-      <div class="reading-width space-y-4 font-serif text-xl leading-relaxed">
-        <slot />
+    {(hasText || log) && (
+      <div
+        class:list={[
+          "mt-10 grid items-start gap-8",
+          hasText && log && "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+        ]}
+      >
+        {hasText && (
+          <Paper seed={slug} class:list={[!log && "max-w-3xl", "md:p-10"]}>
+            <div class="reading-width space-y-4 font-serif text-xl leading-relaxed">
+              <slot />
+            </div>
+          </Paper>
+        )}
+        {log && (
+          <ObservationLog
+            details={log}
+            moon={moon}
+            seed={`${slug}-log`}
+            class:list={[!hasText && "max-w-md"]}
+          />
+        )}
       </div>
-      {log && <ObservationLog details={log} moon={moon} />}
-    </div>
+    )}
   </div>
 </Page>

@@ -40,7 +40,7 @@ parts of them are kept and others are deliberately dropped (§4).
 | Writing  | Sky, with the list on paper                                          | Every piece, newest first                                                                       |
 | A piece  | A sheet of paper on the sky                                          | Title, subtitle, kind, date and length, the text with notes, figures and callouts               |
 | Images   | Sky                                                                  | Every image, newest first, shown large                                                          |
-| An image | Sky                                                                  | The image, its text, and for astrophotography the observation log and the moon phase that night |
+| An image | Sky, with the text and log on paper                                  | The image, its text, and for astrophotography the observation log and the moon phase that night |
 | Archive  | Sky, with each entry on paper                                        | Every entry with its date, kind, a line of text and its glyph                                   |
 | About    | A sheet of paper on the sky                                          | Who Dylan is                                                                                    |
 

@@ -1,8 +1,10 @@
 ---
 /**
- * The details listed beside an astrophotography image, in order, and the moon
- * on the given night when there is one.
+ * The observation log of an astrophotography image, on its own piece of
+ * paper: the details, in order, and the moon on the given night when there is
+ * one.
  */
+import Paper from "@/components/common/Paper.astro";
 import MoonPhase from "@/components/art/MoonPhase.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
@@ -11,14 +13,21 @@ import { formatDate } from "@/utils/format";
 interface Props {
   details: { label: string; value: string }[];
   moon?: Date;
+  /** Decides how the paper's deckled edge falls. */
+  seed?: string;
   class?: string;
 }
 
-const { details, moon, class: className } = Astro.props;
+const {
+  details,
+  moon,
+  seed = "observation-log",
+  class: className,
+} = Astro.props;
 ---
 
-<div class={className}>
-  <SectionLabel as="h3">Observation log</SectionLabel>
+<Paper as="aside" seed={seed} class={className}>
+  <SectionLabel>Observation log</SectionLabel>
   <DetailList items={details} class="mt-5" />
   {moon && (
     <div class="mt-10">
@@ -26,4 +35,4 @@ const { details, moon, class: className } = Astro.props;
       <MoonPhase date={moon} class="mt-4" />
     </div>
   )}
-</div>
+</Paper>

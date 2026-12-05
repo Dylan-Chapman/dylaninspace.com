@@ -1,8 +1,11 @@
 ---
 /**
- * The moon on a given date: a drawn disc, the phase name and how much is lit.
- * Without a date it shows today's moon, rendered for the build date and then
- * updated in the browser so it is never out of date.
+ * The moon on a given date, as it looks in the sky: a small square of night
+ * with the lit part in starlight, then the phase name and how much is
+ * lit. The night around the moon keeps a full moon bright and a new moon dark
+ * on paper as well as on the sky. Without a date it shows today's moon,
+ * rendered for the build date and then updated in the browser so it is never
+ * out of date.
  */
 import { moonPhase, moonPath } from "@/utils/moon";
 
@@ -19,9 +22,16 @@ const phase = moonPhase(date ?? new Date());
   class:list={["flex items-center gap-4", className]}
   data-moon={date ? undefined : ""}
 >
-  <svg viewBox="-1.1 -1.1 2.2 2.2" class="size-9 shrink-0" aria-hidden="true">
-    <circle r="1" fill="var(--color-night-700)" />
-    <path d={moonPath(phase.age)} fill="var(--color-starlight)" data-moon-lit />
+  <svg viewBox="-1 -1 2 2" class="size-11 shrink-0" aria-hidden="true">
+    <rect x="-1" y="-1" width="2" height="2" fill="var(--color-night-900)" />
+    <g transform="scale(0.6)">
+      <circle r="1" fill="var(--color-night-700)" />
+      <path
+        d={moonPath(phase.age)}
+        fill="var(--color-starlight)"
+        data-moon-lit
+      />
+    </g>
   </svg>
   <p class="label text-ink-muted">
     <span data-moon-name>{phase.name}</span>

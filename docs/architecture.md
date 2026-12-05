@@ -71,8 +71,9 @@ and a new page only supplies its content:
   the hills.
 - `IndexPage`: a heading on the sky, then a list, for a section page or the archive.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper.
-- `ImagePage`: a heading beside the entry's glyph, the photograph as wide as the page, then its text
-  and, for astrophotography, the observation log.
+- `ImagePage`: a heading beside the entry's glyph, the photograph as wide as the page on the sky, then
+  its text on a piece of paper and, for astrophotography, the observation log on a narrower piece
+  beside it (below it on phones).
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
