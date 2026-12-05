@@ -276,19 +276,20 @@
     &::after {
       --in: var(--paper-rim);
       /* Lighter in the middle and warmer toward the edges, like aged paper,
-         with soft patches of warmer color and the scanned grain on top. */
+         with the scanned grain on top. */
       background:
         url("../assets/textures/fiber.webp"),
-        url("../assets/textures/paper.svg"),
         radial-gradient(
           140% 130% at 45% 40%,
           var(--paper-light) 35%,
           var(--paper-dark)
         );
       background-clip: padding-box;
-      background-blend-mode: overlay, normal, normal;
-      box-shadow: inset 0 0 2.25rem -0.5rem
-        color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 45%);
+      background-blend-mode: overlay, normal;
+      /* A warm shade that fades inward from the edge. It starts as deep in
+         as the deckled edge can cut, so the cut never removes it. */
+      box-shadow: inset 0 0 1.5rem var(--deckle-depth)
+        color-mix(in oklab, var(--color-clay-600) 35%, transparent);
     }
   }
 

@@ -54,7 +54,7 @@ broken by the moon's eight phases with today's marked, then the place and a link
 **Kept from the concept images:**
 
 - Sky behind every page, with what is read laid on it in pieces of paper. Paper has slightly deckled edges, is
-  lighter in the middle and warmer toward the edges, and has a faint mottled texture. The sky and the paper share
+  lighter in the middle, and a warm shade fades in from its edges. The sky and the paper share
   one fine grain, scanned from real paper, so the sky reads as dark paper and the pieces lie flat on it with only
   a small shadow.
 - Rose paper for the Lately passage and for callouts. Lately has an engraving of tonight's moon beside it.
