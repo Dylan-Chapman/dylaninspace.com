@@ -137,6 +137,11 @@
   }
 }
 
+/* The widest a column of running text gets, so lines stay comfortable to read. */
+@utility reading-width {
+  max-width: 40rem;
+}
+
 /* The short accent line under a page's title. */
 @utility accent-rule {
   height: 2px;

@@ -1,0 +1,70 @@
+---
+/**
+ * The shell for an image: its heading beside the entry's glyph, the photograph
+ * as wide as the page, then its text in the slot. An astrophotography image
+ * adds its observation log beside the text.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Page from "@/layouts/Page.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
+import ObservationLog from "@/components/images/ObservationLog.astro";
+import Glyph from "@/components/art/Glyph.astro";
+
+interface Props {
+  title: string;
+  lede?: string;
+  /** Small mono text above the title, such as "Astrophotography · January 2023". */
+  label?: string;
+  /** The entry's slug, which its glyph is drawn from. */
+  slug: string;
+  image: { src: ImageMetadata; alt: string };
+  /** The observation log, for astrophotography. */
+  log?: { label: string; value: string }[];
+  /** The night the observation log shows the moon for. */
+  moon?: Date;
+  description?: string;
+}
+
+const { title, lede, label, slug, image, log, moon, description } = Astro.props;
+---
+
+<Page title={title} description={description ?? lede}>
+  <PageHeading
+    slot="heading"
+    size="entry"
+    back={{ href: "/images", label: "All images" }}
+    label={label}
+    title={title}
+    lede={lede}
+  >
+    <Glyph
+      slot="art"
+      seed={slug}
+      rings={16}
+      class="hidden w-56 justify-self-end text-rose-200/70 md:block"
+    />
+  </PageHeading>
+  <div class="page-width">
+    <Image
+      src={image.src}
+      alt={image.alt}
+      widths={[800, 1400, 2000]}
+      sizes="(min-width: 72rem) 67rem, 100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="w-full ring-1 ring-rule"
+    />
+    <div
+      class:list={[
+        "mt-12 grid gap-12",
+        log && "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]",
+      ]}
+    >
+      <div class="reading-width space-y-4 font-serif text-xl leading-relaxed">
+        <slot />
+      </div>
+      {log && <ObservationLog details={log} moon={moon} />}
+    </div>
+  </div>
+</Page>

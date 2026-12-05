@@ -1,0 +1,139 @@
+---
+/**
+ * Each page shell filled with sample content, one shell per page, so a shell
+ * can be checked as a whole page at any width. Built only by the dev server
+ * (npm run dev → /design/home, /design/archive, /design/piece, /design/image).
+ */
+import HomePage from "@/layouts/HomePage.astro";
+import IndexPage from "@/layouts/IndexPage.astro";
+import PiecePage from "@/layouts/PiecePage.astro";
+import ImagePage from "@/layouts/ImagePage.astro";
+import Paper from "@/components/common/Paper.astro";
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import ImageCard from "@/components/images/ImageCard.astro";
+import Lately from "@/components/home/Lately.astro";
+import Figure from "@/components/pieces/Figure.astro";
+import Glyph from "@/components/art/Glyph.astro";
+import { archive, observationLog, recent, rosetteImage } from "./_samples";
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return ["home", "archive", "piece", "image"].map((shell) => ({
+    params: { shell },
+  }));
+}
+
+const { shell } = Astro.params;
+---
+
+{shell === "home" && (
+  <HomePage
+    label="A personal website"
+    title="Some things I’ve been thinking about."
+    lede="Writing, photographs, and other attempts to understand this strange world."
+  >
+    <div class="grid items-start gap-10 md:grid-cols-2">
+      <Paper seed="recent-writing" class="p-6 md:p-8">
+        <SectionLabel ruled>Recent writing</SectionLabel>
+        <EntryList entries={recent} />
+        <a
+          href="/writing"
+          class="mt-6 inline-block font-serif text-lg text-ink-muted italic hover:text-accent"
+        >
+          All writing →
+        </a>
+      </Paper>
+      <div class="space-y-10">
+        <ImageCard
+          {...rosetteImage}
+          caption="Rosette Nebula — NGC 2237"
+          link={{ href: "/images", label: "All images →" }}
+        />
+        <Lately>
+          Lately I’ve been thinking about what it means to be a collection of
+          processes, and how strange it is that those processes can feel like a
+          self at all.
+        </Lately>
+      </div>
+    </div>
+  </HomePage>
+)}
+
+{shell === "archive" && (
+  <IndexPage
+    title="Archive"
+    lede="Everything I’ve written and photographed, newest first."
+  >
+    <ol class="max-w-4xl space-y-5">
+      {archive.map((entry) => (
+        <ArchiveEntry {...entry} href="#" />
+      ))}
+    </ol>
+  </IndexPage>
+)}
+
+{shell === "piece" && (
+  <PiecePage
+    title="The boundaries of an individual"
+    subtitle="On processes, patterns, and the problem of where things begin and end."
+    kind="Essay"
+    date={new Date("2026-12-02")}
+    length="~8,400 words"
+  >
+    <p>
+      The notion of an individual is so familiar that it is easy to forget how
+      strange it is. A useful starting point is to treat an individual as a
+      relatively well-separated, persistent process that maintains its
+      organization through time.<sup class="note-ref">1</sup>
+    </p>
+    <aside class="sidenote">
+      <span class="note-num">1</span> Roughly the sense of a dynamically
+      metastable system; see Moreno &amp; Bar-Yam (2019).
+    </aside>
+    <p>
+      The boundary of the individual is not a hard wall, but a regime in which
+      the system’s internal dynamics are dominant over external perturbations.
+      This framing allows for a spectrum of individuality: a cell, an organism,
+      and a galaxy all maintain coherent patterns at different scales.
+    </p>
+    <Figure
+      caption="Fig. 1 — A persistent, organized process. (Placeholder figure.)"
+      framed
+    >
+      <Glyph seed="lorenz-figure" rings={20} class="h-full text-ink-700" />
+    </Figure>
+    <blockquote>
+      Boundaries are not lines, but thresholds: places where a pattern becomes
+      salient, useful, and relatively stable.
+    </blockquote>
+    <p>
+      If individuality is a matter of a process maintaining itself, then its
+      boundaries are relational: they depend on the kinds of interactions we
+      care about.
+    </p>
+  </PiecePage>
+)}
+
+{shell === "image" && (
+  <ImagePage
+    title="The Rosette Nebula"
+    lede="Six winter nights from the backyard."
+    label="Astrophotography · January 2023"
+    slug="rosette-nebula"
+    image={rosetteImage}
+    log={observationLog}
+    moon={new Date("2023-01-08")}
+  >
+    <p>
+      The Rosette is a cloud of hydrogen about five thousand light-years away,
+      lit from inside by the young stars it formed. Its center has been blown
+      clear by their light, which is why it looks like a flower.
+    </p>
+    <p>
+      This is six nights of narrowband data, mapped so that sulfur shows as red,
+      hydrogen as gold and oxygen as teal.
+    </p>
+  </ImagePage>
+)}

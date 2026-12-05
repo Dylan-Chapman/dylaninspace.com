@@ -1,0 +1,27 @@
+---
+/**
+ * The shell for a piece: its sheet of paper on the sky, at the page's width.
+ * The piece's heading is on the paper, so there is none on the sky above it.
+ */
+import Page from "@/layouts/Page.astro";
+import Piece from "@/components/pieces/Piece.astro";
+
+type Props = {
+  title: string;
+  subtitle?: string;
+  kind: string;
+  date: Date;
+  length?: string;
+  description?: string;
+};
+
+const { description, ...piece } = Astro.props;
+---
+
+<Page title={piece.title} description={description ?? piece.subtitle}>
+  <div class="page-width">
+    <Piece {...piece}>
+      <slot />
+    </Piece>
+  </div>
+</Page>

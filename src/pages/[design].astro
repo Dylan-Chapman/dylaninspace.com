@@ -1,28 +1,42 @@
 ---
 /**
- * Design specimen: the theme and the site's components with sample content, in
- * a real browser with real fonts. Built only by the dev server (npm run dev → /design).
+ * Design specimen: the theme, the generated glyphs and links to each page
+ * shell filled with sample content, in a real browser with real fonts. Built
+ * only by the dev server (npm run dev → /design).
  */
-import Base from "@/layouts/Base.astro";
-import SiteFooter from "@/components/site/SiteFooter.astro";
-import HomeHero from "@/components/home/HomeHero.astro";
-import Lately from "@/components/home/Lately.astro";
-import EntryList from "@/components/entries/EntryList.astro";
-import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
-import ImageCard from "@/components/images/ImageCard.astro";
-import ObservationLog from "@/components/images/ObservationLog.astro";
-import Piece from "@/components/pieces/Piece.astro";
-import Figure from "@/components/pieces/Figure.astro";
-import PageTitle from "@/components/common/PageTitle.astro";
+import IndexPage from "@/layouts/IndexPage.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
-import { Image } from "astro:assets";
-import rosette from "@/assets/images/rosette.jpg";
+import { archive } from "./design/_samples";
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { design: "design" } }] : [];
 }
+
+const shells = [
+  {
+    href: "/design/home",
+    name: "Home",
+    about: "The dusk sky, the introduction and paper overlapping the hills",
+  },
+  {
+    href: "/design/archive",
+    name: "Section page",
+    about: "A heading on the sky and a list, here the archive",
+  },
+  {
+    href: "/design/piece",
+    name: "Piece",
+    about:
+      "A sheet of paper with the heading, text, notes, a figure and a callout",
+  },
+  {
+    href: "/design/image",
+    name: "Image",
+    about: "The photograph, its text and an observation log",
+  },
+];
 
 const swatches = {
   Sky: [
@@ -51,117 +65,40 @@ const swatches = {
   ],
 };
 
-const recent = [
-  {
-    title: "The boundaries of an individual",
-    href: "#",
-    kind: "Essay",
-    date: new Date("2026-12-02"),
-  },
-  {
-    title: "On the strangeness of experience",
-    href: "#",
-    kind: "Reflection",
-    date: new Date("2026-11-18"),
-  },
-  {
-    title: "A few notes on possibility",
-    href: "#",
-    kind: "Essay",
-    date: new Date("2026-11-09"),
-  },
-];
-
-const archive = [
-  {
-    slug: "the-boundaries-of-an-individual",
-    title: "The boundaries of an individual",
-    date: new Date("2026-12-02"),
-    details: "Essay · 9 min read",
-    excerpt:
-      "At what point does a collection of interacting things become a thing in its own right?",
-  },
-  {
-    slug: "a-few-notes-on-possibility",
-    title: "A few notes on possibility",
-    date: new Date("2026-11-09"),
-    details: "Essay · 4 min read",
-    excerpt:
-      "Some tentative thoughts on modal realism, alternate histories, and the shape of what could be.",
-  },
-  {
-    slug: "on-the-subjective-worlds-of-others",
-    title: "On the subjective worlds of others",
-    date: new Date("2026-10-14"),
-    details: "Reflection · 14 min read",
-    excerpt: "What might it be like to be a bat, a tree, or a bacterium?",
-  },
-];
-
 const glyphSeeds = [
   ...archive.map((entry) => entry.slug),
   "on-the-strangeness-of-experience",
   "m31-andromeda",
   "rosette-nebula",
 ];
-
-const rosetteAlt =
-  "The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center.";
-
-const observationLog = [
-  { label: "Object", value: "NGC 2237 · Caldwell 49" },
-  { label: "Type", value: "Emission nebula + open cluster" },
-  { label: "Filters", value: "SII · Hα · OIII (SHO)" },
-  { label: "Sessions", value: "6 nights, Jan 2023" },
-  { label: "Telescope", value: "AT115EDT" },
-  { label: "Camera", value: "ASI1600MM Pro" },
-  { label: "Mount", value: "Atlas EQ-G" },
-  { label: "Site", value: "Stillwater, OK (backyard)" },
-];
 ---
 
-<Base postData={{ data: { title: "Design specimen" } }}>
-  <!-- Home -->
-  <HomeHero>
-    <p class="label text-ink-muted">A personal website</p>
-    <h1 class="mt-5 font-serif text-5xl leading-[1.05] font-normal tracking-tight md:text-7xl">
-      Some things I’ve been thinking about.
-    </h1>
-    <p class="mt-6 max-w-md font-serif text-xl text-ink-muted italic md:text-2xl">
-      Writing, photographs, and other attempts to understand this strange world.
-    </p>
-  </HomeHero>
-
-  <section class="relative -mt-16 md:-mt-24">
-    <div class="page-width grid items-start gap-10 md:grid-cols-2">
-      <Paper seed="recent-writing" class="p-6 md:p-8">
-        <SectionLabel ruled>Recent writing</SectionLabel>
-        <EntryList entries={recent} />
-        <a
-          href="/writing"
-          class="mt-6 inline-block font-serif text-lg text-ink-muted italic hover:text-accent"
-        >
-          More writing →
-        </a>
-      </Paper>
-      <div class="space-y-10">
-        <ImageCard
-          src={rosette}
-          alt={rosetteAlt}
-          caption="Rosette Nebula — NGC 2237"
-          link={{ href: "/images", label: "All images →" }}
-        />
-        <Lately>
-          Lately I’ve been thinking about what it means to be a collection of
-          processes, and how strange it is that those processes can feel like a
-          self at all.
-        </Lately>
-      </div>
-    </div>
+<IndexPage
+  title="Design specimen"
+  lede="The theme, the glyphs and every page shell, with sample content."
+>
+  <section>
+    <Paper seed="shells" class="p-6 md:p-12">
+      <SectionLabel>Page shells</SectionLabel>
+      <ul class="mt-6 grid gap-x-10 md:grid-cols-2">
+        {shells.map((shell) => (
+          <li class="border-b border-rule">
+            <a href={shell.href} class="group block py-5">
+              <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
+                {shell.name} →
+              </span>
+              <span class="mt-1 block font-serif text-ink-muted italic">
+                {shell.about}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Paper>
   </section>
 
   <!-- Foundations -->
-  <section class="page-width mt-24">
+  <section class="mt-16">
     <Paper seed="foundations" class="p-6 md:p-12">
       <SectionLabel>Foundations · Color</SectionLabel>
       <div class="mt-8 grid gap-10 md:grid-cols-3">
@@ -218,7 +155,7 @@ const observationLog = [
   </section>
 
   <!-- Glyphs -->
-  <section class="page-width mt-16">
+  <section class="mt-16">
     <Paper seed="glyphs" class="p-6 md:p-12">
       <SectionLabel>
         Generated glyphs · one per entry, drawn from its slug
@@ -233,92 +170,4 @@ const observationLog = [
       </ul>
     </Paper>
   </section>
-
-  <!-- Archive -->
-  <section class="surface-sky">
-    <div class="mx-auto max-w-4xl px-6 py-24 md:px-10">
-      <PageTitle
-        title="Archive"
-        lede="Everything I’ve written and photographed, newest first."
-      />
-      <ol class="mt-10 space-y-5">
-        {archive.map((entry) => (
-          <ArchiveEntry {...entry} href="#" />
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- A piece -->
-  <section class="px-3 sm:px-6">
-    <Piece
-      title="The boundaries of an individual"
-      subtitle="On processes, patterns, and the problem of where things begin and end."
-      kind="Essay"
-      date={new Date("2026-12-02")}
-      length="~8,400 words"
-    >
-      <p>
-        The notion of an individual is so familiar that it is easy to forget how
-        strange it is. A useful starting point is to treat an individual as a
-        relatively well-separated, persistent process that maintains its
-        organization through time.<sup class="note-ref">1</sup>
-      </p>
-      <aside class="sidenote">
-        <span class="note-num">1</span> Roughly the sense of a dynamically
-        metastable system; see Moreno &amp; Bar-Yam (2019).
-      </aside>
-      <p>
-        The boundary of the individual is not a hard wall, but a regime in which
-        the system’s internal dynamics are dominant over external perturbations.
-        This framing allows for a spectrum of individuality: a cell, an
-        organism, and a galaxy all maintain coherent patterns at different
-        scales.
-      </p>
-      <Figure
-        caption="Fig. 1 — A persistent, organized process. (Placeholder figure.)"
-        framed
-      >
-        <Glyph seed="lorenz-figure" rings={20} class="h-full text-ink-700" />
-      </Figure>
-      <blockquote>
-        Boundaries are not lines, but thresholds: places where a pattern becomes
-        salient, useful, and relatively stable.
-      </blockquote>
-      <p>
-        If individuality is a matter of a process maintaining itself, then its
-        boundaries are relational: they depend on the kinds of interactions we
-        care about.
-      </p>
-    </Piece>
-  </section>
-
-  <!-- An astrophotography image -->
-  <section class="surface-sky">
-    <div class="page-width grid gap-10 pt-24 md:grid-cols-[1.4fr_1fr]">
-      <div>
-        <p class="label text-ink-muted">Astrophotography · January 2023</p>
-        <h2 class="mt-3 font-serif text-5xl tracking-tight">
-          The Rosette Nebula
-        </h2>
-        <p class="mt-2 font-serif text-xl text-ink-muted italic">
-          Six winter nights from the backyard.
-        </p>
-        <Image
-          src={rosette}
-          alt={rosetteAlt}
-          widths={[800, 1400, 2000]}
-          sizes="(min-width: 72rem) 40rem, 100vw"
-          class="mt-8 w-full ring-1 ring-rule"
-        />
-      </div>
-      <ObservationLog
-        details={observationLog}
-        moon={new Date("2023-01-08")}
-        class="self-end"
-      />
-    </div>
-  </section>
-
-  <SiteFooter />
-</Base>
+</IndexPage>

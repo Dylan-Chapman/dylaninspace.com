@@ -7,7 +7,7 @@
  */
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
-import PageTitle from "@/components/common/PageTitle.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import Paper from "@/components/common/Paper.astro";
 import { studies } from "@/components/art/glyph-studies/catalog";
@@ -28,7 +28,7 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
   <div class="surface-sky min-h-screen pb-24">
     <SiteHeader />
     <div class="page-width pt-12">
-      <PageTitle
+      <PageHeading
         title="Glyph explorer"
         lede="Look through seeds until a drawing suits an entry, then copy its form and seed for that entry."
       />

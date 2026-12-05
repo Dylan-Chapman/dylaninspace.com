@@ -1,0 +1,63 @@
+---
+/**
+ * Every page of the site: the header, the page's heading, what the page holds,
+ * and the footer, all on the sky. The page shells for the home page, section
+ * pages, pieces and images are built on this, so they share the same edges and
+ * spacing.
+ *
+ * Slots:
+ * - "heading": usually a PageHeading, set at the page's width.
+ * - default: what the page holds. It starts right under the heading, so it can
+ *   pull itself up to overlap whatever is behind the heading.
+ * - "backdrop": art drawn behind the header and the heading only, such as the
+ *   home page's dusk sky. It grows with them, however tall the heading is.
+ */
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/site/SiteHeader.astro";
+import SiteFooter from "@/components/site/SiteFooter.astro";
+
+interface Props {
+  /** The page's title in the browser tab and in links to it; the site's own title when left out. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const hasBackdrop = Astro.slots.has("backdrop");
+const hasHeading = Astro.slots.has("heading");
+---
+
+<Base postData={{ data: { title, description } }}>
+  <!--
+    The page is a grid of four rows: header, heading, what the page holds, and
+    footer. The main area spans the heading and content rows and shares them
+    with the page through a subgrid, so the backdrop can cover exactly the
+    header and heading rows.
+  -->
+  <div class="isolate grid min-h-dvh grid-rows-[auto_auto_1fr_auto]">
+    {hasBackdrop && (
+      <div
+        class="relative -z-10 col-start-1 row-span-2 row-start-1 overflow-hidden"
+        aria-hidden="true"
+      >
+        <slot name="backdrop" />
+      </div>
+    )}
+    <div class="col-start-1 row-start-1">
+      <SiteHeader />
+    </div>
+    <main class="col-start-1 row-span-2 row-start-2 grid min-w-0 grid-rows-subgrid">
+      {hasHeading && (
+        <div class="page-width w-full pt-14 pb-12 md:pt-20 md:pb-16">
+          <slot name="heading" />
+        </div>
+      )}
+      <div class:list={["min-w-0", !hasHeading && "pt-10 md:pt-14"]}>
+        <slot />
+      </div>
+    </main>
+    <div class="col-start-1 row-start-4">
+      <SiteFooter />
+    </div>
+  </div>
+</Base>

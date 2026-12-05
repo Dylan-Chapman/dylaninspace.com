@@ -1,0 +1,63 @@
+---
+/**
+ * The heading at the top of every page: an optional link back, a label, the
+ * title, a line under it saying more, and the short accent rule. Art put in the
+ * "art" slot sits to the right of the text on screens at least 48rem wide, and
+ * below it on narrower ones. Works on sky and on paper.
+ */
+interface Props {
+  title: string;
+  /** Small mono text above the title, such as "Essay · 02 Dec 2026". */
+  label?: string;
+  /** A line under the title saying more about the page. */
+  lede?: string;
+  /** Where the link above everything goes, such as all writing from a piece. */
+  back?: { href: string; label: string };
+  /**
+   * "page" for the home page and section pages; "entry" sets the title smaller,
+   * for a piece's or an image's own page.
+   */
+  size?: "page" | "entry";
+}
+
+const { title, label, lede, back, size = "page" } = Astro.props;
+const hasArt = Astro.slots.has("art");
+---
+
+<header
+  class:list={[hasArt && "grid items-center gap-10 md:grid-cols-[1.2fr_1fr]"]}
+>
+  <div>
+    {back && (
+      <a
+        href={back.href}
+        class="label mb-6 inline-block text-ink-muted hover:text-accent"
+      >
+        ← {back.label}
+      </a>
+    )}
+    {label && <p class="label mb-4 text-ink-muted">{label}</p>}
+    <h1
+      class:list={[
+        "font-serif font-normal tracking-tight",
+        size === "page"
+          ? "text-5xl leading-[1.05] md:text-7xl"
+          : "text-4xl leading-tight md:text-5xl",
+      ]}
+    >
+      {title}
+    </h1>
+    {lede && (
+      <p
+        class:list={[
+          "mt-4 max-w-2xl font-serif text-ink-muted italic",
+          size === "page" ? "text-xl md:text-2xl" : "text-xl",
+        ]}
+      >
+        {lede}
+      </p>
+    )}
+    <div class="accent-rule mt-6"></div>
+  </div>
+  {hasArt && <slot name="art" />}
+</header>

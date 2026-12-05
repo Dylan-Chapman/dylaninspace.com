@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { seedFrom } from "@/utils/random";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
-import PageTitle from "@/components/common/PageTitle.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import Paper from "@/components/common/Paper.astro";
 import GlyphStudy from "@/components/art/glyph-studies/GlyphStudy.astro";
@@ -149,7 +149,7 @@ const archive: { slug: string; title: string; kind: string; form: Form }[] = [
   <div class="surface-sky min-h-screen pb-24">
     <SiteHeader />
     <div class="page-width pt-12">
-      <PageTitle
+      <PageHeading
         title="Glyph studies"
         lede="Candidate forms for entry glyphs, each drawn from a slug."
       />

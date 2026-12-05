@@ -9,19 +9,23 @@ scripts that a page can't work without, such as updating the moon phase and open
 ## Folders
 
 ```text
-src/pages/                 one file per route. [design].astro is the design specimen, [glyphs].astro
-                           compares candidate glyph forms and glyphs/[explore].astro looks through seeds
-                           for one; all three are built only by the dev server (npm run dev → /design,
+src/pages/                 one file per route. [design].astro is the design specimen, design/[shell].astro
+                           shows each page shell with sample content, [glyphs].astro compares candidate
+                           glyph forms and glyphs/[explore].astro looks through seeds for one; all of these
+                           are built only by the dev server (npm run dev → /design, /design/home,
                            /glyphs, /glyphs/explore)
-src/layouts/               the HTML document: head, fonts, SEO tags and page transitions
+src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
+                           Page.astro puts the header, a page's heading, what it holds and the footer on
+                           the sky. The page shells build on Page: HomePage, IndexPage (a section page or
+                           the archive), PiecePage and ImagePage
 src/components/site/       the header and footer that every page shares
-src/components/home/       parts used only on the home page: the hero with its dusk sky and hills, and
-                           the "Lately" passage
+src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
+                           "Lately" passage
 src/components/entries/    lists of entries: the short list with kind and date, and the archive's rows
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
                            figures inside it
 src/components/images/     the image card and the observation log
-src/components/common/     small parts that any page uses: paper, section labels and page titles
+src/components/common/     small parts that any page uses: paper, section labels and the page heading
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon, the moon. Each
                            is drawn from a seed or a date and imports only from utils
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
@@ -56,6 +60,24 @@ imports, such as `moon.ts`, must not import Node modules either; the reference c
 write their cache with Node, so they run only at build time. Art components import only from `utils`, so they can be used on any
 surface and on any page.
 
+## Page shells
+
+Every page is built on one of four shells in `src/layouts/`, so pages share the same edges and spacing
+and a new page only supplies its content:
+
+- `HomePage`: the introduction and the site's glyph on the dusk sky, then the content, which overlaps
+  the hills.
+- `IndexPage`: a heading on the sky, then a list, for a section page or the archive.
+- `PiecePage`: the piece's sheet of paper, with its heading on the paper.
+- `ImagePage`: a heading beside the entry's glyph, the photograph as wide as the page, then its text
+  and, for astrophotography, the observation log.
+
+Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
+grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
+`PageHeading`: an optional link back, a label, the title, a line under it and the accent rule, with
+optional art to its right. Spacing between those parts belongs to `Page` and the shells, not to the
+pages.
+
 ## Styling
 
 - **Tokens first.** Colors, fonts and the label size are theme tokens in `@theme` in `style.css`.
@@ -74,7 +96,8 @@ surface and on any page.
   way from CSS, since they come from Markdown.
 - **Repeated class strings become components.** When the same group of classes appears in two places,
   it becomes a component or an `@utility`. `page-width` sets every page's content width and side
-  padding, `label` the small mono text, and `accent-rule` the short line under a title.
+  padding, `reading-width` the widest a column of running text gets, `label` the small mono text, and
+  `accent-rule` the short line under a title.
 - **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links,
   quotations (shown as callouts), figures and notes are styled by `.piece-body` in `style.css`
   rather than inside a component. Its first paragraph gets the drop cap.
@@ -108,10 +131,12 @@ and preloads the upright Latin EB Garamond only.
 
 ## Where common changes go
 
-- **A new section page:** a file in `src/pages/`, its link in the navigation in `SiteHeader.astro`,
-  and its term in `docs/glossary.md`.
+- **A new section page:** a file in `src/pages/` built on `IndexPage`, its link in the navigation in
+  `SiteHeader.astro`, and its term in `docs/glossary.md`.
 - **A new kind of entry:** a collection in `src/content.config.ts` with its frontmatter schema, a
-  page for the list and one for each entry, and its place in the archive.
+  page for the list and one for each entry built on the shells, and its place in the archive.
+- **A new kind of page that no shell fits:** a new shell in `src/layouts/` built on `Page`, and its
+  sample on `design/[shell].astro`.
 - **A new color or token:** `@theme` in `style.css`, and its swatch on the specimen page.
 - **A new piece of generated art:** a component in `components/art/` that takes a seed, using
   `utils/random.ts`, and an example on the specimen page.

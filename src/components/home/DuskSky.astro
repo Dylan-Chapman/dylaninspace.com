@@ -1,0 +1,50 @@
+---
+/**
+ * The home page's dusk sky, the site's one atmospheric moment: a glow along
+ * low hills, drawn behind the header and the introduction. It fills whatever
+ * holds it, and its bottom fades into the page so the sky has no edge.
+ */
+import Horizon from "@/components/art/Horizon.astro";
+---
+
+<div class="fade-out absolute inset-0">
+  <div class="dusk absolute inset-0"></div>
+  <Horizon class="absolute inset-x-0 bottom-0" />
+</div>
+
+<style>
+  /* The nearest hills fade into the page, so the sky has no bottom edge. */
+  .fade-out {
+    mask-image: linear-gradient(
+      to bottom,
+      black calc(100% - 3rem),
+      transparent
+    );
+  }
+
+  /* Stands in for a painted dusk until there is one: a glow along the horizon. */
+  .dusk {
+    background:
+      radial-gradient(
+        80% 30% at 32% 88%,
+        color-mix(in oklab, var(--color-clay-400) 75%, transparent),
+        transparent 75%
+      ),
+      radial-gradient(
+        110% 50% at 30% 95%,
+        color-mix(in oklab, var(--color-clay-500) 55%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        60% 35% at 82% 90%,
+        color-mix(in oklab, var(--color-rose-300) 45%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        to bottom,
+        var(--color-night-950),
+        var(--color-night-800) 65%,
+        var(--color-night-700)
+      );
+  }
+</style>

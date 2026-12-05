@@ -87,5 +87,5 @@ broken by the moon's eight phases with today's marked, then the place and a link
 
 - The kinds of piece to start with (essay, reflection, others) and whether a kind needs its own look.
 - Whether an image entry can hold several photographs.
-- What the home hero shows instead of the gradient and generated hills that stand in for a painted dusk.
+- What the home page's sky shows instead of the gradient and generated hills that stand in for a painted dusk.
 - Where the site is hosted and how it is deployed.

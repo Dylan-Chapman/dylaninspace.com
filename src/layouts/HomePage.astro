@@ -1,0 +1,37 @@
+---
+/**
+ * The home page shell: the introduction beside the site's glyph on the dusk
+ * sky, then what's in the slot, laid at the page's width so that it overlaps
+ * the hills.
+ */
+import Page from "@/layouts/Page.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
+import DuskSky from "@/components/home/DuskSky.astro";
+import Glyph from "@/components/art/Glyph.astro";
+
+interface Props {
+  label?: string;
+  title: string;
+  lede?: string;
+}
+
+const { label, title, lede } = Astro.props;
+---
+
+<Page>
+  <DuskSky slot="backdrop" />
+  <!-- The extra room under the heading leaves the hills showing above the paper. -->
+  <div slot="heading" class="pb-16 md:pb-24">
+    <PageHeading label={label} title={title} lede={lede}>
+      <Glyph
+        slot="art"
+        seed="dylaninspace"
+        rings={22}
+        class="mx-auto w-64 text-rose-200/85 md:w-full md:max-w-sm"
+      />
+    </PageHeading>
+  </div>
+  <div class="page-width -mt-16 md:-mt-24">
+    <slot />
+  </div>
+</Page>

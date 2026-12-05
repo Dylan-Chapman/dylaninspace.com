@@ -1,0 +1,23 @@
+---
+/**
+ * The shell for a section page or the archive: a heading on the sky, then the
+ * list in the slot at the page's width.
+ */
+import Page from "@/layouts/Page.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
+
+interface Props {
+  title: string;
+  lede?: string;
+  description?: string;
+}
+
+const { title, lede, description } = Astro.props;
+---
+
+<Page title={title} description={description ?? lede}>
+  <PageHeading slot="heading" title={title} lede={lede} />
+  <div class="page-width">
+    <slot />
+  </div>
+</Page>
