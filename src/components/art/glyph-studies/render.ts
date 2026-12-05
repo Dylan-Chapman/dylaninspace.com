@@ -4,7 +4,7 @@
  * Glyph studies only: a prototype for choosing a direction.
  */
 import { random, seedFrom } from "@/utils/random";
-import type { Detail } from "./forms";
+import type { Detail, Drawing } from "./forms";
 import { forms, type Form } from "./catalog";
 import { nums } from "./geometry";
 
@@ -18,12 +18,16 @@ export interface StudyOptions {
    * and the glyph's lines broken where the front half crosses them.
    */
   orbit?: Orbit;
+  /** Draw from the form's wider ranges, for forms that have them. */
+  wide?: boolean;
   class?: string;
 }
 
-function draw(form: Form, seed: string, detail: Detail, id: string) {
+type Draw = (rng: ReturnType<typeof random>, detail: Detail, options: { wide?: boolean }) => Drawing;
+
+function draw(form: Form, seed: string, detail: Detail, id: string, wide = false) {
   const rng = random(seedFrom(seed));
-  return form === "diagram" ? forms.diagram(rng, detail, id) : forms[form](rng, detail);
+  return form === "diagram" ? forms.diagram(rng, detail, id) : (forms[form] as Draw)(rng, detail, { wide });
 }
 
 const open = (className: string) =>
@@ -31,9 +35,9 @@ const open = (className: string) =>
   `stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`;
 
 export function renderStudy(form: Form, seed: string, options: StudyOptions = {}): string {
-  const { detail = "small", orbit = "none", class: className = "" } = options;
-  const id = "gs" + seedFrom(`${form}:${seed}:${detail}:${orbit}`).toString(36);
-  const drawing = draw(form, seed, detail, id);
+  const { detail = "small", orbit = "none", wide = false, class: className = "" } = options;
+  const id = "gs" + seedFrom(`${form}:${seed}:${detail}:${orbit}:${wide}`).toString(36);
+  const drawing = draw(form, seed, detail, id, wide);
 
   let defs = "";
   let orbitBack = "";

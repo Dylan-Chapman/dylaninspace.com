@@ -40,12 +40,17 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
         <div class="mt-3 flex flex-wrap gap-2">
           {studies.map(({ form, name, setAside }) => (
             <label class:list={[chip, setAside && "text-ink-muted"]} title={setAside ? "Set aside in review" : undefined}>
-              <input class="sr-only" type="radio" name="form" value={form} checked={form === "ribbon"} />
+              <input class="sr-only" type="radio" name="form" value={form} checked={form === studies[0].form} />
               {name}
             </label>
           ))}
         </div>
       </fieldset>
+      <label class="flex w-fit cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 has-disabled:cursor-default has-disabled:opacity-40">
+        <input id="wide" type="checkbox" class="size-4 self-center accent-ink" />
+        <span class="label">Wider range</span>
+        <span class="font-serif text-ink-muted italic">More unusual drawings, and more that don’t work. Only some forms have one.</span>
+      </label>
       <label class="block max-w-md">
         <span class="label text-ink-muted">Seed</span>
         <input

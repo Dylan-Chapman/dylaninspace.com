@@ -153,3 +153,71 @@ export function rotate([x, y]: Pt, angle: number, [cx, cy]: Pt = [100, 100]): Pt
 }
 
 export const fmt = num;
+
+/**
+ * Lines where a grid of values crosses a level (marching squares).
+ * `values[j][i]` is the value at column i and row j, and `toPoint` turns a
+ * possibly fractional grid position into a point. Very short lines are left
+ * out, and every other crossing is kept, which is plenty for a smooth curve.
+ * A line is closed when it comes back to where it started.
+ */
+export function contourLines(
+  values: number[][],
+  level: number,
+  toPoint: (i: number, j: number) => Pt,
+): { points: Pt[]; closed: boolean }[] {
+  const rows = values.length - 1;
+  const cols = values[0].length - 1;
+  // Where the level crosses each grid edge, keyed by the edge.
+  const point = (key: string): Pt => {
+    const [kind, si, sj] = key.split(",");
+    const [i, j] = [+si, +sj];
+    const [v0, v1] = kind === "h" ? [values[j][i], values[j][i + 1]] : [values[j][i], values[j + 1][i]];
+    const f = (level - v0) / (v1 - v0);
+    return kind === "h" ? toPoint(i + f, j) : toPoint(i, j + f);
+  };
+  const links = new Map<string, string[]>();
+  const link = (a: string, b: string) => {
+    links.set(a, [...(links.get(a) ?? []), b]);
+    links.set(b, [...(links.get(b) ?? []), a]);
+  };
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const V = values;
+      const c =
+        (V[j][i] >= level ? 8 : 0) |
+        (V[j][i + 1] >= level ? 4 : 0) |
+        (V[j + 1][i + 1] >= level ? 2 : 0) |
+        (V[j + 1][i] >= level ? 1 : 0);
+      const T = `h,${i},${j}`;
+      const B = `h,${i},${j + 1}`;
+      const Lf = `v,${i},${j}`;
+      const Rt = `v,${i + 1},${j}`;
+      const table: Record<number, [string, string][]> = {
+        1: [[Lf, B]], 2: [[B, Rt]], 3: [[Lf, Rt]], 4: [[T, Rt]], 5: [[Lf, T], [B, Rt]],
+        6: [[T, B]], 7: [[Lf, T]], 8: [[Lf, T]], 9: [[T, B]], 10: [[Lf, B], [T, Rt]],
+        11: [[T, Rt]], 12: [[Lf, Rt]], 13: [[B, Rt]], 14: [[Lf, B]],
+      };
+      for (const [a, b] of table[c] ?? []) link(a, b);
+    }
+  // Walk the links into lines.
+  const lines: { points: Pt[]; closed: boolean }[] = [];
+  const used = new Set<string>();
+  for (const start of links.keys()) {
+    if (used.has(start)) continue;
+    const chain = [start];
+    used.add(start);
+    let cur = start;
+    for (;;) {
+      const next = links.get(cur)!.find((n) => !used.has(n));
+      if (!next) break;
+      chain.push(next);
+      used.add(next);
+      cur = next;
+    }
+    if (chain.length < 6) continue;
+    const closed = links.get(cur)!.includes(start);
+    lines.push({ points: chain.filter((_, i) => i % 2 === 0).map(point), closed });
+  }
+  return lines;
+}

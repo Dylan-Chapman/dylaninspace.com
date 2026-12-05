@@ -5,7 +5,7 @@
  */
 import type { Detail, Drawing } from "./forms";
 import type { Pt } from "./geometry";
-import { circle, dots, fit, nums, polyline, rotate, segments, smooth } from "./geometry";
+import { circle, contourLines, dots, fit, nums, polyline, rotate, segments, smooth } from "./geometry";
 
 type Rng = {
   next: () => number;
@@ -122,51 +122,7 @@ export function terrain(rng: Rng, detail: Detail): Drawing {
   const contours: Pt[][] = [];
   for (let k = 0; k < levels; k++) {
     const L = top * (0.06 + (0.9 * k) / levels);
-    // Where the contour crosses each grid edge, keyed by the edge.
-    const point = (key: string): Pt => {
-      const [kind, si, sj] = key.split(",");
-      const [i, j] = [+si, +sj];
-      const [v0, v1] = kind === "h" ? [V[j][i], V[j][i + 1]] : [V[j][i], V[j + 1][i]];
-      const f = (L - v0) / (v1 - v0);
-      return kind === "h" ? [at(i + f), at(j)] : [at(i), at(j + f)];
-    };
-    const links = new Map<string, string[]>();
-    const link = (a: string, b: string) => {
-      links.set(a, [...(links.get(a) ?? []), b]);
-      links.set(b, [...(links.get(b) ?? []), a]);
-    };
-    for (let j = 0; j < G; j++)
-      for (let i = 0; i < G; i++) {
-        const c =
-          (V[j][i] >= L ? 8 : 0) | (V[j][i + 1] >= L ? 4 : 0) | (V[j + 1][i + 1] >= L ? 2 : 0) | (V[j + 1][i] >= L ? 1 : 0);
-        const T = `h,${i},${j}`;
-        const B = `h,${i},${j + 1}`;
-        const Lf = `v,${i},${j}`;
-        const Rt = `v,${i + 1},${j}`;
-        const table: Record<number, [string, string][]> = {
-          1: [[Lf, B]], 2: [[B, Rt]], 3: [[Lf, Rt]], 4: [[T, Rt]], 5: [[Lf, T], [B, Rt]],
-          6: [[T, B]], 7: [[Lf, T]], 8: [[Lf, T]], 9: [[T, B]], 10: [[Lf, B], [T, Rt]],
-          11: [[T, Rt]], 12: [[Lf, Rt]], 13: [[B, Rt]], 14: [[Lf, B]],
-        };
-        for (const [a, b] of table[c] ?? []) link(a, b);
-      }
-    // Walk the links into lines.
-    const used = new Set<string>();
-    for (const start of links.keys()) {
-      if (used.has(start)) continue;
-      const chain = [start];
-      used.add(start);
-      let cur = start;
-      for (;;) {
-        const next = links.get(cur)!.find((n) => !used.has(n));
-        if (!next) break;
-        chain.push(next);
-        used.add(next);
-        cur = next;
-      }
-      if (chain.length < 6) continue;
-      contours.push(chain.filter((_, i) => i % 2 === 0).map(point));
-    }
+    for (const line of contourLines(V, L, (i, j) => [at(i), at(j)])) contours.push(line.points);
   }
   const paths = fit(contours, 170).map((pts) => smooth(pts, true));
   return {

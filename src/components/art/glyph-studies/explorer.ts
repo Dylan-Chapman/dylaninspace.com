@@ -4,19 +4,22 @@
  * relies on the element ids in the explorer page. Glyph studies only.
  */
 import { renderStudy } from "./render";
-import { forms, type Form } from "./catalog";
+import { forms, studies, type Form } from "./catalog";
 
-type Pick = { form: Form; seed: string };
+/** A chosen glyph. `wide` means it was drawn from the form's wider ranges. */
+type Pick = { form: Form; seed: string; wide?: boolean };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const controls = $<HTMLFormElement>("controls");
 const seedInput = $<HTMLInputElement>("seed");
+const wideInput = $<HTMLInputElement>("wide");
 const candidates = $("candidates");
 const status = $("status");
 const shortlistSection = $("shortlist-section");
 const shortlistList = $("shortlist");
 
 const isForm = (value: string): value is Form => Object.hasOwn(forms, value);
+const hasWideRange = (form: Form) => studies.some((s) => s.form === form && s.wideRange);
 // Seeds can come from the page address, so escape them before adding them to markup.
 const esc = (text: string) =>
   text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,22 +32,27 @@ const newSeed = () => {
 };
 const moreSeeds = () => Array.from({ length: perPage }, newSeed);
 
-const state = { form: "ribbon" as Form, seed: "", seeds: moreSeeds() };
+const state = { form: studies[0].form, seed: "", wide: false, seeds: moreSeeds() };
+// The wider range applies only to forms that have one.
+const current = (seed = state.seed): Pick => ({ form: state.form, seed, wide: state.wide && hasWideRange(state.form) });
 
-// The page address names the chosen glyph, as #form/seed, so a choice can be
-// reloaded or shared.
+// The page address names the chosen glyph, as #form/seed or #wide/form/seed,
+// so a choice can be reloaded or shared.
 function readAddress(): Pick | undefined {
   try {
-    const [form, ...rest] = decodeURIComponent(location.hash.slice(1)).split("/");
+    const parts = decodeURIComponent(location.hash.slice(1)).split("/");
+    const wide = parts[0] === "wide";
+    const [form, ...rest] = wide ? parts.slice(1) : parts;
     const seed = rest.join("/");
-    if (isForm(form) && seed) return { form, seed };
+    if (isForm(form) && seed) return { form, seed, wide };
   } catch {
     // A malformed address shows the default instead.
   }
 }
 
 const draw = (pick: Pick, detail: "small" | "large", className: string) =>
-  renderStudy(pick.form, pick.seed, { detail, class: className });
+  renderStudy(pick.form, pick.seed, { detail, wide: pick.wide, class: className });
+const describe = (p: Pick) => `${p.form}${p.wide ? " (wide)" : ""} · ${p.seed}`;
 
 function renderCandidates() {
   candidates.innerHTML = state.seeds
@@ -52,7 +60,7 @@ function renderCandidates() {
       (seed) =>
         `<li><button type="button" data-seed="${esc(seed)}" aria-pressed="${seed === state.seed}" ` +
         `class="group block w-full rounded-md p-1 text-ink-700 hover:bg-ink/5 aria-pressed:bg-ink/8 aria-pressed:ring-1 aria-pressed:ring-ink/40">` +
-        draw({ form: state.form, seed }, "small", "w-full") +
+        draw(current(seed), "small", "w-full") +
         `<span class="label mt-1 block truncate normal-case text-ink-muted">${esc(seed)}</span></button></li>`,
     )
     .join("");
@@ -65,14 +73,16 @@ function markChosen() {
 }
 
 function renderChosen() {
-  const pick = { form: state.form, seed: state.seed };
+  const pick = current();
+  wideInput.disabled = !hasWideRange(state.form);
   $("large-paper").innerHTML = draw(pick, "large", "w-full");
   $("small-paper").innerHTML = draw(pick, "small", "w-full");
   $("large-sky").innerHTML = draw(pick, "large", "w-full");
   // Quoted, so a seed like "0042" or "yes" stays a string in YAML.
-  $("snippet").textContent = `glyph:\n  form: ${pick.form}\n  seed: ${JSON.stringify(pick.seed)}`;
+  $("snippet").textContent =
+    `glyph:\n  form: ${pick.form}\n  seed: ${JSON.stringify(pick.seed)}` + (pick.wide ? "\n  wide: true" : "");
   if (document.activeElement !== seedInput) seedInput.value = pick.seed;
-  history.replaceState(null, "", `#${pick.form}/${encodeURIComponent(pick.seed)}`);
+  history.replaceState(null, "", `#${pick.wide ? "wide/" : ""}${pick.form}/${encodeURIComponent(pick.seed)}`);
 }
 
 function choose(seed: string) {
@@ -84,6 +94,7 @@ function choose(seed: string) {
 // Switch to a pick's form, putting its seed first in the grid if it isn't there.
 function show(pick: Pick) {
   state.form = pick.form;
+  state.wide = wideInput.checked = Boolean(pick.wide);
   if (!state.seeds.includes(pick.seed)) state.seeds = [pick.seed, ...state.seeds].slice(0, perPage);
   controls.querySelector<HTMLInputElement>(`input[value="${pick.form}"]`)!.checked = true;
   renderCandidates();
@@ -111,9 +122,9 @@ function renderShortlist() {
         `<li class="relative text-rose-200/85">` +
         `<button type="button" data-open="${i}" class="block w-full rounded-md p-1 hover:bg-starlight/5">` +
         draw(p, "small", "w-full") +
-        `<span class="label mt-1 block normal-case text-ink-muted">${p.form} · ${esc(p.seed)}</span></button>` +
+        `<span class="label mt-1 block normal-case text-ink-muted">${esc(describe(p))}</span></button>` +
         `<button type="button" data-remove="${i}" class="label absolute top-0 right-0 px-2 py-1 text-ink-muted hover:text-ink" ` +
-        `aria-label="Remove ${p.form} ${esc(p.seed)} from the shortlist">×</button></li>`,
+        `aria-label="Remove ${esc(describe(p))} from the shortlist">×</button></li>`,
     )
     .join("");
 }
@@ -121,9 +132,10 @@ function renderShortlist() {
 controls.addEventListener("submit", (e) => e.preventDefault());
 controls.addEventListener("change", (e) => {
   const target = e.target as HTMLInputElement;
-  if (target.name !== "form" || !isForm(target.value)) return;
-  // The seeds stay the same, so one seed can be compared across forms.
-  state.form = target.value;
+  if (target === wideInput) state.wide = wideInput.checked;
+  // The seeds stay the same, so one seed can be compared across forms and ranges.
+  else if (target.name === "form" && isForm(target.value)) state.form = target.value;
+  else return;
   renderCandidates();
   renderChosen();
 });
@@ -160,13 +172,13 @@ $("copy").addEventListener("click", async (e) => {
 });
 
 $("keep").addEventListener("click", () => {
-  const pick = { form: state.form, seed: state.seed };
-  if (!shortlist.some((p) => p.form === pick.form && p.seed === pick.seed)) {
+  const pick = current();
+  if (!shortlist.some((p) => p.form === pick.form && p.seed === pick.seed && Boolean(p.wide) === pick.wide)) {
     shortlist = [...shortlist, pick];
     saveShortlist();
     renderShortlist();
   }
-  status.textContent = `${pick.form} ${pick.seed} is on the shortlist`;
+  status.textContent = `${describe(pick)} is on the shortlist`;
 });
 
 shortlistList.addEventListener("click", (e) => {
@@ -187,5 +199,5 @@ window.addEventListener("hashchange", () => {
   if (pick) show(pick);
 });
 
-show(readAddress() ?? { form: "ribbon", seed: state.seeds[0] });
+show(readAddress() ?? { form: state.form, seed: state.seeds[0] });
 renderShortlist();

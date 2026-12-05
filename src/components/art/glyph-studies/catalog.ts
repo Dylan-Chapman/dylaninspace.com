@@ -1,6 +1,17 @@
 /** Every candidate form for entry glyphs, by name. Glyph studies only. */
-import { cells, chords, diagram, harmonograph, phase, ribbon, rings } from "./forms";
+import { cells, chords, diagram, harmonograph, ribbon, rings } from "./forms";
 import { chart, flow, knot, moire, orrery, phyllotaxis, rosette, terrain } from "./more-forms";
+import {
+  phase,
+  phaseAttractor,
+  phaseCycle,
+  phaseEcology,
+  phaseEnergy,
+  phaseLinear,
+  phasePendulum,
+  phaseSection,
+  phaseWells,
+} from "./phase-portraits";
 
 export const forms = {
   ribbon,
@@ -10,6 +21,14 @@ export const forms = {
   rings,
   harmonograph,
   phase,
+  "phase-cycle": phaseCycle,
+  "phase-wells": phaseWells,
+  "phase-pendulum": phasePendulum,
+  "phase-energy": phaseEnergy,
+  "phase-ecology": phaseEcology,
+  "phase-linear": phaseLinear,
+  "phase-attractor": phaseAttractor,
+  "phase-section": phaseSection,
   rosette,
   knot,
   terrain,
@@ -27,10 +46,66 @@ export interface Study {
   about: string;
   /** Held up less well in review: kept for comparison, listed after the rest. */
   setAside?: boolean;
+  /** The form can also draw from wider ranges, for choosing glyphs by hand. */
+  wideRange?: boolean;
 }
 
 /** The forms in the order to show them, strongest first. */
 export const studies: Study[] = [
+  {
+    form: "phase",
+    name: "Phase portrait",
+    about: "How a dynamical system moves through its states, drawn as a textbook would. The seed picks one of the systems below.",
+    wideRange: true,
+  },
+  {
+    form: "phase-cycle",
+    name: "Limit cycle",
+    about: "Van der Pol’s oscillator and FitzHugh and Nagumo’s neuron: every path winds onto one loop, with the nullclines dotted.",
+    wideRange: true,
+  },
+  {
+    form: "phase-wells",
+    name: "Double well",
+    about: "A damped particle settling into one of two valleys, or three in the wider range. The separatrices from the hilltops spiral between them.",
+    wideRange: true,
+  },
+  {
+    form: "phase-pendulum",
+    name: "Pendulum",
+    about: "Swinging, going over the top, or, with friction, settling in one of a row of valleys.",
+    wideRange: true,
+  },
+  {
+    form: "phase-energy",
+    name: "Energy levels",
+    about: "A particle in a valley of random shape. Each path is a level of energy, and the heavy ones pass through the hilltops.",
+    wideRange: true,
+  },
+  {
+    form: "phase-ecology",
+    name: "Populations",
+    about: "Predators and prey cycling around their balance, or two competing species living together or one winning.",
+    wideRange: true,
+  },
+  {
+    form: "phase-linear",
+    name: "Linear flow",
+    about: "The textbook gallery: saddles, nodes and spirals, with the straight-line paths drawn heavier.",
+    wideRange: true,
+  },
+  {
+    form: "phase-attractor",
+    name: "Strange attractor",
+    about: "One long path of a chaotic system, Lorenz’s, Rössler’s or Aizawa’s, seen from a seeded angle. The wider range adds Halvorsen’s.",
+    wideRange: true,
+  },
+  {
+    form: "phase-section",
+    name: "Poincaré section",
+    about: "Where the orbits of a kicked rotor land, step by step: smooth curves and islands, with chaos between them.",
+    wideRange: true,
+  },
   {
     form: "ribbon",
     name: "Ribbon",
@@ -90,12 +165,6 @@ export const studies: Study[] = [
     name: "Diagram",
     about:
       "A wireframe sphere, an overlapping circle with the overlap hatched, and a dotted line with nodes.",
-  },
-  {
-    form: "phase",
-    setAside: true,
-    name: "Phase portrait",
-    about: "Paths of a self-sustaining oscillator spiraling in and out onto the one loop they all settle on.",
   },
   {
     form: "phyllotaxis",

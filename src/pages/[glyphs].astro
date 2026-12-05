@@ -155,7 +155,7 @@ const archive: { slug: string; title: string; kind: string; form: Form }[] = [
       />
     </div>
 
-    {studies.map(({ form, name, about }) => (
+    {studies.map(({ form, name, about, wideRange }) => (
       <section class="page-width mt-16" id={form}>
         {form === firstSetAside && (
           <SectionLabel class="mb-6">Set aside · too alike from one entry to the next, or muddy when small</SectionLabel>
@@ -173,6 +173,18 @@ const archive: { slug: string; title: string; kind: string; form: Form }[] = [
               </li>
             ))}
           </ul>
+          {wideRange && (
+            <>
+              <p class="label mt-8 text-ink-muted">Wider range · the same slugs, for choosing by hand</p>
+              <ul class="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+                {slugs.map((seed) => (
+                  <li>
+                    <GlyphStudy form={form} seed={seed} wide class="mx-auto w-full max-w-36 text-ink-700" />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </Paper>
         <ul class="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
           {slugs.map((seed) => (

@@ -13,7 +13,7 @@ type Props = {
   detail?: Detail;
   class?: string;
 } & (
-  | { form: Form; seed: string; orbit?: Orbit }
+  | { form: Form; seed: string; orbit?: Orbit; wide?: boolean }
   | { layers: Layer[]; threads?: [number, number][] }
 );
 
@@ -21,7 +21,12 @@ const { detail, class: className } = Astro.props;
 const svg =
   "layers" in Astro.props
     ? renderLayers(Astro.props.layers, { detail, threads: Astro.props.threads, class: className })
-    : renderStudy(Astro.props.form, Astro.props.seed, { detail, orbit: Astro.props.orbit, class: className });
+    : renderStudy(Astro.props.form, Astro.props.seed, {
+        detail,
+        orbit: Astro.props.orbit,
+        wide: Astro.props.wide,
+        class: className,
+      });
 ---
 
 <Fragment set:html={svg} />
