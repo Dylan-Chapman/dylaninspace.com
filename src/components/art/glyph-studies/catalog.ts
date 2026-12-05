@@ -20,3 +20,99 @@ export const forms = {
   chart,
 };
 export type Form = keyof typeof forms;
+
+export interface Study {
+  form: Form;
+  name: string;
+  about: string;
+  /** Held up less well in review: kept for comparison, listed after the rest. */
+  setAside?: boolean;
+}
+
+/** The forms in the order to show them, strongest first. */
+export const studies: Study[] = [
+  {
+    form: "ribbon",
+    name: "Ribbon",
+    about:
+      "Parallel strands follow a wandering closed loop and pinch together where the band twists.",
+  },
+  {
+    form: "chords",
+    name: "String art",
+    about: "Straight chords between points on a Lissajous curve, with the curve itself drawn over them.",
+  },
+  {
+    form: "harmonograph",
+    name: "Harmonograph",
+    about: "The trace of two damped pendulums, slowly turning as they lose energy.",
+  },
+  {
+    form: "cells",
+    name: "Cells",
+    about: "Radiolarian-like cells with spokes, pores and dotted rims, linked by threads.",
+  },
+  {
+    form: "rings",
+    name: "Contour rings",
+    about: "The current glyph, redrawn with smooth curves through fewer points.",
+  },
+  {
+    form: "terrain",
+    name: "Terrain",
+    about: "Contour lines of a small island with a few peaks.",
+  },
+  {
+    form: "orrery",
+    name: "Orrery",
+    about: "Planets on eccentric orbits around a star, one orbit dotted, some planets with moons.",
+  },
+  {
+    form: "chart",
+    name: "Star chart",
+    about: "A round patch of sky with a coordinate grid, stars in three sizes, and a figure joining the bright ones.",
+  },
+  {
+    form: "rosette",
+    setAside: true,
+    name: "Rosette",
+    about: "A spirograph curve with a lighter second pass inside it, like the engraved patterns on banknotes.",
+  },
+  {
+    form: "knot",
+    setAside: true,
+    name: "Knot",
+    about: "A torus knot drawn as a band of a few strands, seen at a tilt.",
+  },
+  {
+    form: "diagram",
+    setAside: true,
+    name: "Diagram",
+    about:
+      "A wireframe sphere, an overlapping circle with the overlap hatched, and a dotted line with nodes.",
+  },
+  {
+    form: "phase",
+    setAside: true,
+    name: "Phase portrait",
+    about: "Paths of a self-sustaining oscillator spiraling in and out onto the one loop they all settle on.",
+  },
+  {
+    form: "phyllotaxis",
+    setAside: true,
+    name: "Phyllotaxis",
+    about: "Seeds packed at a fixed turn, as in a sunflower head, and joined along one family of spirals.",
+  },
+  {
+    form: "flow",
+    setAside: true,
+    name: "Flow",
+    about: "Evenly spaced streamlines around a few whirlpools, inside a round window.",
+  },
+  {
+    form: "moire",
+    setAside: true,
+    name: "Moiré",
+    about: "Two sets of rings with nearby centers, whose overlap draws broad soft bands.",
+  },
+];

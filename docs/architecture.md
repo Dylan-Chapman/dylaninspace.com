@@ -9,8 +9,10 @@ scripts that a page can't work without, such as updating the moon phase and open
 ## Folders
 
 ```text
-src/pages/                 one file per route. [design].astro is the design specimen, built only by the
-                           dev server (npm run dev → /design)
+src/pages/                 one file per route. [design].astro is the design specimen, [glyphs].astro
+                           compares candidate glyph forms and glyphs/[explore].astro looks through seeds
+                           for one; all three are built only by the dev server (npm run dev → /design,
+                           /glyphs, /glyphs/explore)
 src/layouts/               the HTML document: head, fonts, SEO tags and page transitions
 src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the hero with its dusk sky and hills, and

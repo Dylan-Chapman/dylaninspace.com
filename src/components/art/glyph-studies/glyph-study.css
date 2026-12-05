@@ -1,0 +1,16 @@
+/* Lines and dots stay the same width on screen at any glyph size, so a small
+   glyph in a list is as dark as a large one. Mask shapes are not drawn here,
+   so they still scale with the glyph. */
+.glyph-study > path,
+.glyph-study > g :is(path, circle, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+.glyph-study .dot {
+  stroke-width: 1.6px;
+}
+.glyph-study .dot-m {
+  stroke-width: 2.4px;
+}
+.glyph-study .node {
+  stroke-width: 3.2px;
+}
