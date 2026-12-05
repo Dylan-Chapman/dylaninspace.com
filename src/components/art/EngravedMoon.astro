@@ -1,20 +1,23 @@
 ---
 /**
- * Today's moon drawn like an engraving: an outlined disc with its dark side
- * shaded in fine lines, and a faint orbit with two small bodies passing
- * behind it. Drawn for the day the site is built, then updated in the browser.
+ * Today's moon drawn like an engraving: the hatched disc that every moon on
+ * paper shares, and a faint orbit with two small bodies passing behind it. Drawn for the day the site is built, then updated in the browser.
  * Draws in currentColor; size it with CSS.
  */
-import { moonPhase, moonPath } from "@/utils/moon";
+import { moonPhase } from "@/utils/moon";
+import HatchedMoon from "@/components/art/HatchedMoon.astro";
 
 interface Props {
   class?: string;
-  /** Names the drawing's shading and mask, so it must be unique on the page. */
+  /** Names the drawing's shading and masks, so it must be unique on the page. */
   id?: string;
 }
 
 const { class: className, id = "engraved-moon" } = Astro.props;
 const phase = moonPhase(new Date());
+
+// Where the moon's disc sits in the drawing.
+const moon = { cx: 60, cy: 50, r: 24 };
 
 // The orbit is an ellipse around the moon, tilted; its back half passes behind the disc.
 const orbit = { rx: 54, ry: 14, tilt: -14 };
@@ -26,28 +29,6 @@ const onOrbit = (degrees: number) => {
 
 <svg viewBox="0 0 120 100" class={className} aria-hidden="true" data-moon>
   <defs>
-    <pattern
-      id={`${id}-hatch`}
-      width="2.6"
-      height="2.6"
-      patternUnits="userSpaceOnUse"
-      patternTransform="rotate(-35)"
-    >
-      <line
-        x1="0"
-        y1="0"
-        x2="0"
-        y2="2.6"
-        stroke="currentColor"
-        stroke-width="0.8"
-      />
-    </pattern>
-    <mask id={`${id}-dark`}>
-      <g transform="translate(60 50) scale(24)">
-        <circle r="1" fill="white" />
-        <path d={moonPath(phase.age)} fill="black" data-moon-lit />
-      </g>
-    </mask>
     <mask id={`${id}-behind`}>
       <rect width="120" height="100" fill="white" />
       <circle cx="60" cy="50" r="26" fill="black" />
@@ -68,21 +49,13 @@ const onOrbit = (degrees: number) => {
     <circle {...onOrbit(205)} r="1.6" fill="currentColor" stroke="none" />
   </g>
 
-  <rect
-    x="36"
-    y="26"
-    width="48"
-    height="48"
-    fill={`url(#${id}-hatch)`}
-    mask={`url(#${id}-dark)`}
-  />
-  <circle
-    cx="60"
-    cy="50"
-    r="24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="0.9"
+  <HatchedMoon
+    id={id}
+    age={phase.age}
+    x={moon.cx - moon.r}
+    y={moon.cy - moon.r}
+    width={moon.r * 2}
+    height={moon.r * 2}
   />
 
   <g

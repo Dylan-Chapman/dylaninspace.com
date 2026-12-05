@@ -1,0 +1,58 @@
+---
+/**
+ * The moon's disc drawn like a pencil sketch: an outline with the dark side
+ * shaded in fine diagonal lines, in the text color. Every moon on paper uses
+ * it, so they all share one shading. It is its own small SVG, so it can stand
+ * alone or be placed inside a larger drawing with x, y, width and height, which
+ * give the square the disc fills.
+ *
+ * The lit part is marked data-moon-lit, so a script can move it to today's
+ * phase in the browser.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { moonPath } from "@/utils/moon";
+
+interface Props extends HTMLAttributes<"svg"> {
+  /** Days since the last new moon. */
+  age: number;
+  /** Names the shading and the mask, so it must be unique on the page. */
+  id: string;
+}
+
+const { age, id, ...attributes } = Astro.props;
+---
+
+{/* The disc fills the box exactly, so its outline spills just past it. */}
+<svg viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true" {...attributes}>
+  <defs>
+    <pattern
+      id={`${id}-hatch`}
+      width="0.16"
+      height="0.16"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(-35)"
+    >
+      <line
+        x1="0"
+        y1="0"
+        x2="0"
+        y2="0.16"
+        stroke="currentColor"
+        stroke-width="0.06"
+      />
+    </pattern>
+    <mask id={`${id}-dark`}>
+      <circle r="1" fill="white" />
+      <path d={moonPath(age)} fill="black" data-moon-lit />
+    </mask>
+  </defs>
+  <rect
+    x="-1"
+    y="-1"
+    width="2"
+    height="2"
+    fill={`url(#${id}-hatch)`}
+    mask={`url(#${id}-dark)`}
+  />
+  <circle r="1" fill="none" stroke="currentColor" stroke-width="0.07" />
+</svg>
