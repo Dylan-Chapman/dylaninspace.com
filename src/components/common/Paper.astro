@@ -4,14 +4,13 @@
  * piece is written on. Its edges are deckled, its color is lighter in the middle, and
  * the content inside uses the paper surface's colors.
  */
-import { PAPER_EDGE_COUNT } from "@/components/art/PaperEdges.astro";
 import { seedFrom } from "@/utils/random";
 
 interface Props {
   as?: "div" | "section" | "article" | "aside" | "li" | "figure";
   /** Cream paper by default; rose for the Lately passage and callouts. */
   tone?: "cream" | "rose";
-  /** Chooses which deckled edge the paper gets, so neighbors differ. */
+  /** Decides how the deckled edge falls, so that neighbors differ. */
   seed?: string;
   class?: string;
 }
@@ -22,7 +21,9 @@ const {
   seed = "paper",
   class: className,
 } = Astro.props;
-const edge = seedFrom(seed) % PAPER_EDGE_COUNT;
+// The edge strips repeat, so any shift gives a whole edge; this one starts
+// each piece of paper somewhere different along them.
+const shift = seedFrom(seed) % 1000;
 ---
 
 <Tag
@@ -31,7 +32,7 @@ const edge = seedFrom(seed) % PAPER_EDGE_COUNT;
     tone === "rose" && "paper-rose",
     className,
   ]}
-  style={`--paper-edge: url(#paper-edge-${edge})`}
+  style={`--paper-shift: ${shift}px`}
 >
   <slot />
 </Tag>

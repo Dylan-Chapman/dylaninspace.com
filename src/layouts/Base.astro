@@ -19,13 +19,13 @@ const { postData } = Astro.props;
       preload={[{ weight: "400 800", style: "normal", subset: "latin" }]}
     />
     <Font cssVariable="--font-plex-mono" />
+    <PaperEdges />
     <slot name="head" />
     <SeoHead postData={postData} />
     <ClientRouter />
   </head>
 
   <body>
-    <PaperEdges />
     <slot />
   </body>
 </html>
