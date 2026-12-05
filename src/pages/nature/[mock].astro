@@ -1,8 +1,8 @@
 ---
 /**
- * Whole pages with the strongest nature studies in place, to judge them at
- * full size and at any width. Built only by the dev server (npm run dev →
- * /nature/home, /nature/piece, /nature/about).
+ * Whole pages with nature studies in place, to judge them at full size and at
+ * any width. Built only by the dev server (npm run dev → /nature/home,
+ * /nature/writing, /nature/piece, /nature/about).
  */
 import Page from "@/layouts/Page.astro";
 import PiecePage from "@/layouts/PiecePage.astro";
@@ -15,12 +15,14 @@ import ImageCard from "@/components/images/ImageCard.astro";
 import Lately from "@/components/home/Lately.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import NatureStudy from "@/components/art/nature-studies/NatureStudy.astro";
-import GrassyDusk from "./_GrassyDusk.astro";
-import { recent, rosetteImage } from "../design/_samples";
+import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import DuskSky from "@/components/home/DuskSky.astro";
+import DimHills from "./_DimHills.astro";
+import { archive, recent, rosetteImage } from "../design/_samples";
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
-  return ["home", "piece", "about"].map((mock) => ({ params: { mock } }));
+  return ["home", "writing", "piece", "about"].map((mock) => ({ params: { mock } }));
 }
 
 const { mock } = Astro.params;
@@ -28,7 +30,7 @@ const { mock } = Astro.params;
 
 {mock === "home" && (
   <Page>
-    <GrassyDusk slot="backdrop" />
+    <DuskSky slot="backdrop" />
     <div slot="heading" class="pb-16 md:pb-24">
       <PageHeading
         label="A personal website"
@@ -65,6 +67,22 @@ const { mock } = Astro.params;
           </Lately>
         </div>
       </div>
+    </div>
+  </Page>
+)}
+
+{mock === "writing" && (
+  <Page title="Writing">
+    <DimHills slot="backdrop" />
+    <div slot="heading" class="pb-10 md:pb-16">
+      <PageHeading title="Writing" lede="Essays and reflections, newest first." />
+    </div>
+    <div class="page-width">
+      <ol class="max-w-4xl space-y-5">
+        {archive.map((entry) => (
+          <ArchiveEntry {...entry} href="#" />
+        ))}
+      </ol>
     </div>
   </Page>
 )}

@@ -4,12 +4,20 @@
  * low hills, drawn behind the header and the introduction. It fills whatever
  * holds it, and its bottom fades into the page so the sky has no edge.
  */
+import type { ComponentProps } from "astro/types";
 import Horizon from "@/components/art/Horizon.astro";
+
+interface Props {
+  /** The plants on the hills, when they should differ from the horizon's own. */
+  plants?: ComponentProps<typeof Horizon>["plants"];
+}
+
+const { plants } = Astro.props;
 ---
 
 <div class="fade-out absolute inset-0">
   <div class="dusk absolute inset-0"></div>
-  <Horizon class="absolute inset-x-0 bottom-0" />
+  <Horizon class="absolute inset-x-0 bottom-0" plants={plants} />
   <div class="grain absolute inset-0"></div>
 </div>
 

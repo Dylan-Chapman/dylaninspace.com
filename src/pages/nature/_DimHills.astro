@@ -1,0 +1,37 @@
+---
+/**
+ * A quieter version of the home page's dusk for a section page's heading, for
+ * the nature studies page: the same hills and reeds, with only a faint light
+ * behind them, fading into the page below.
+ */
+import Horizon from "@/components/art/Horizon.astro";
+---
+
+<div class="fade-out absolute inset-0">
+  <div class="glow absolute inset-0"></div>
+  <Horizon
+    seed="section"
+    class="absolute inset-x-0 bottom-0 opacity-90"
+    plants={[
+      { at: 0.03, kind: "reeds" },
+      { at: 0.75, kind: "seedhead" },
+      { at: 0.97, kind: "tuft" },
+    ]}
+  />
+</div>
+
+<style>
+  .fade-out {
+    mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+  }
+  /* A faint band of light low in the sky, much dimmer than the home page's dusk. */
+  .glow {
+    background:
+      radial-gradient(
+        90% 35% at 60% 92%,
+        color-mix(in oklab, var(--color-clay-500) 22%, transparent),
+        transparent 75%
+      ),
+      linear-gradient(to bottom, transparent 40%, var(--color-night-800));
+  }
+</style>

@@ -1,7 +1,7 @@
 /**
  * Small nature drawings for the nature studies page, drawn from a seed like the
- * glyphs: a pressed sprig, a grass stem, a seed head, a single leaf, and grass
- * tufts in silhouette for the home page's hills.
+ * glyphs: a pressed sprig, a grass stem, a seed head, a sprig on its side and a
+ * single leaf. The grass on the home page's hills is drawn by Reeds instead.
  *
  * Drawings on paper use the same pencil-like shading as the moon: an outline,
  * with the side away from the light shaded in fine diagonal lines. The light
@@ -22,7 +22,7 @@ export type Drawing = {
   fine: string[];
   /** Areas shaded in diagonal lines. */
   shade: string[];
-  /** Areas filled solid, such as silhouettes. */
+  /** Areas filled solid. */
   fills: string[];
 };
 
@@ -31,9 +31,7 @@ export type Kind =
   | "grass"
   | "seedhead"
   | "leaf"
-  | "branch"
-  | "tuft"
-  | "reeds";
+  | "branch";
 
 const empty = (width: number, height: number): Drawing => ({
   width,
@@ -251,55 +249,12 @@ function branch(rng: Rng): Drawing {
   return d;
 }
 
-/**
- * A tuft of grass in silhouette, filled solid, rising from the bottom middle of
- * its box: tapering blades and a few seed stems.
- */
-function tuft(rng: Rng, tall = false): Drawing {
-  const H = tall ? 220 : 100;
-  const d = empty(80, H);
-  const bx = 40;
-  const blades = rng.int(8, 13);
-  for (let i = 0; i < blades; i++) {
-    const x = bx + rng.range(-12, 12);
-    const h = rng.range(18, 46) * (tall ? 1.5 : 1);
-    const lean = rng.range(-0.7, 0.7) + (x - bx) / 30;
-    const tip = { x: x + lean * h * 0.6, y: H - h };
-    const w = rng.range(1.2, 2.2);
-    const ctrl = { x: x + lean * h * 0.15, y: H - h * 0.55 };
-    d.fills.push(
-      `M${p({ x: x - w, y: H })}Q${p({ x: ctrl.x - w * 0.6, y: ctrl.y })} ${p(tip)}Q${p({ x: ctrl.x + w * 0.6, y: ctrl.y })} ${p({ x: x + w, y: H })}Z`,
-    );
-  }
-  const stems = tall ? rng.int(3, 4) : rng.int(1, 3);
-  for (let i = 0; i < stems; i++) {
-    const x = bx + rng.range(-8, 8);
-    const lean = rng.range(-0.3, 0.3) * (tall ? 1.6 : 1);
-    const top = { x: x + lean * (tall ? 60 : 70), y: tall ? rng.range(6, 110) : rng.range(4, 26) };
-    const { curve, d: stemPath } = stem(rng, { x, y: H }, top, lean * 18);
-    // Stems are drawn as lines in the fill color, at the silhouette's weight.
-    d.lines.push(stemPath);
-    const heads = rng.int(5, 8);
-    let side = 1;
-    for (let j = 0; j < heads; j++) {
-      const at = along(curve, 0.7 + (j / heads) * 0.3);
-      const a = at.angle + side * 0.35;
-      const l = rng.range(5, 7);
-      d.fills.push(leaf(at, a, l, l * 0.28, 0).outline);
-      side = -side;
-    }
-  }
-  return d;
-}
-
 const kinds: Record<Kind, (rng: Rng) => Drawing> = {
   sprig,
   grass,
   seedhead,
   leaf: singleLeaf,
   branch,
-  tuft,
-  reeds: (rng) => tuft(rng, true),
 };
 
 export function draw(kind: Kind, seed: string): Drawing {

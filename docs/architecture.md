@@ -28,7 +28,7 @@ src/components/pieces/     a piece's article (its header and the column its text
 src/components/images/     the image card and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows and lists of details
-src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon, the moon. Each
+src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
                            is drawn from a seed or a date and imports only from utils
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
 src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles

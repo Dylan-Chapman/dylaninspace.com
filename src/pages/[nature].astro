@@ -18,7 +18,9 @@ import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import NatureStudy from "@/components/art/nature-studies/NatureStudy.astro";
 import type { Kind } from "@/components/art/nature-studies/draw";
 import { moonPhase } from "@/utils/moon";
-import GrassyDusk from "./nature/_GrassyDusk.astro";
+import Reeds from "@/components/art/Reeds.astro";
+import FooterGround from "./nature/_FooterGround.astro";
+import DimHills from "./nature/_DimHills.astro";
 import { recent } from "./design/_samples";
 
 export function getStaticPaths() {
@@ -64,12 +66,17 @@ const lastWord = "asking.";
     <div class="page-width pt-12">
       <PageHeading
         title="Nature studies"
-        lede="Small plant drawings in the moon’s pencil style: first on their own, then beside what the site does now in each place they could go."
+        lede="Plants drawn two ways: in silhouette on the sky, as part of the world, and in the moon’s pencil style on paper, as something written down."
       />
       <ul class="mt-10 max-w-3xl space-y-2 font-serif text-lg text-ink-muted">
         <li>
-          <a class="underline underline-offset-4 hover:text-accent" href="/nature/home">The home page with reeds on the hills</a>{" "}
-          (compare <a class="underline underline-offset-4 hover:text-accent" href="/design/home">the home page now</a>)
+          <a class="underline underline-offset-4 hover:text-accent" href="/design/home">The home page with reeds on the hills</a> (now on the real page)
+        </li>
+        <li>
+          <a class="underline underline-offset-4 hover:text-accent" href="/nature/home">The home page with a seed head among the reeds</a>
+        </li>
+        <li>
+          <a class="underline underline-offset-4 hover:text-accent" href="/nature/writing">The Writing page with dim hills behind its heading</a>
         </li>
         <li>
           <a class="underline underline-offset-4 hover:text-accent" href="/nature/piece">A piece with a sprig between sections and a leaf at its end</a>
@@ -82,7 +89,15 @@ const lastWord = "asking.";
 
     {/* The drawings on their own. */}
     <section class="page-width mt-20" id="drawings">
-      <SectionLabel class="mb-6">The drawings</SectionLabel>
+      <SectionLabel class="mb-6">On the sky, in silhouette</SectionLabel>
+      <ul class="grid grid-cols-3 items-end gap-6 lg:grid-cols-6">
+        {(["tuft", "tuft", "reeds", "reeds", "seedhead", "seedhead"] as const).map((kind, i) => (
+          <li class="flex justify-center">
+            <Reeds kind={kind} seed={seeds[i]} class={`${kind === "tuft" ? "w-20" : "w-16"} text-starlight/80`} />
+          </li>
+        ))}
+      </ul>
+      <SectionLabel class="mt-16 mb-6">On paper, in pencil</SectionLabel>
       <div class="space-y-8">
         {studies.map(({ kind, name, shownAt, class: c }) => (
           <Paper seed={kind} class="p-6 md:p-10">
@@ -96,52 +111,105 @@ const lastWord = "asking.";
             </ul>
           </Paper>
         ))}
-        <div>
-          <h2 class="font-serif text-2xl">Grass and reeds in silhouette, for the hills</h2>
-          <ul class="mt-6 grid grid-cols-3 items-end gap-6 lg:grid-cols-6">
-            {seeds.map((seed, i) => (
-              <li class="flex justify-center">
-                <NatureStudy
-                  kind={i < 3 ? "tuft" : "reeds"}
-                  seed={seed}
-                  id={`tuft-${seed}`}
-                  class={`${i < 3 ? "w-20" : "w-16"} text-starlight/80`}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
 
-    {/* 1. The home page's hills. */}
-    <section class="page-width mt-24" id="hills">
-      <SectionLabel class="mb-6">1 · Reeds on the home page’s hills</SectionLabel>
+    <h2 class="page-width mt-28 font-serif text-4xl">On the sky</h2>
+
+    {/* The home page's hills. */}
+    <section class="page-width mt-10" id="hills">
+      <SectionLabel class="mb-6">Reeds on the home page’s hills</SectionLabel>
       <div class="space-y-6">
         <figure>
-          <div class="relative h-96 overflow-hidden"><DuskSky /></div>
-          <figcaption class="caption mt-3 text-ink-muted">Now</figcaption>
+          <div class="relative h-96 overflow-hidden"><DuskSky plants={[]} /></div>
+          <figcaption class="caption mt-3 text-ink-muted">Before</figcaption>
         </figure>
         <figure>
-          <div class="relative h-96 overflow-hidden">
-            <GrassyDusk at={[{ x: 0.03, kind: "reeds" }, { x: 0.07, kind: "tuft" }, { x: 0.9, kind: "tuft" }, { x: 0.95, kind: "reeds" }]} />
-          </div>
-          <figcaption class="caption mt-3 text-ink-muted">With reeds and grass, in the color of the nearest hills</figcaption>
+          <div class="relative h-96 overflow-hidden"><DuskSky /></div>
+          <figcaption class="caption mt-3 text-ink-muted">Now, with reeds, grass and a seed head in the color of the nearest hills</figcaption>
         </figure>
       </div>
       <div class="verdict" data-verdict="keep">
-        <strong>{verdictLabel.keep}.</strong> It adds nothing to read and nothing new to look at: it makes the one
-        atmospheric moment the page already has a little more like a real dusk, which is what the spec’s open question
-        asks the sky to become. The reeds are silhouettes, not pencil drawings, so they belong to the sky, not to the
-        paper. On the real page the cards cover the middle of the hills, so the reeds only show at the edges, rising
-        behind the paper; on phones they are nearly hidden. That restraint is the point.
+        <strong>On the real page.</strong> It adds nothing to read and nothing new to look at: it makes the one
+        atmospheric moment the page already has a little more like a real dusk. The cards cover the middle of the
+        hills, so the reeds only show at the edges, rising behind the paper; on phones only a few stems and the seed head show.
+        <span class="mt-3 block"><ArrowLink href="/design/home">The home page</ArrowLink></span>
+      </div>
+    </section>
+
+    {/* A seed head among the reeds. */}
+    <section class="page-width mt-24" id="seedhead">
+      <SectionLabel class="mb-6">A seed head among the reeds</SectionLabel>
+      <div class="space-y-6">
+        <figure>
+          <div class="relative h-96 overflow-hidden">
+            <DuskSky
+              plants={[
+                { at: 0.02, kind: "reeds" },
+                { at: 0.045, kind: "tuft" },
+                { at: 0.965, kind: "reeds" },
+              ]}
+            />
+          </div>
+          <figcaption class="caption mt-3 text-ink-muted">Reeds and grass only</figcaption>
+        </figure>
+        <figure>
+          <div class="relative h-96 overflow-hidden"><DuskSky /></div>
+          <figcaption class="caption mt-3 text-ink-muted">With a seed head at the left, its seeds blowing toward the light</figcaption>
+        </figure>
+      </div>
+      <div class="verdict" data-verdict="keep">
+        <strong>On the real page.</strong> It stands just above the reeds, against the brightest part of the glow, so
+        it is the one plant you notice first, and it is still small. The loose seeds give the scene a direction, the
+        same way the wind would. One is enough: a second seed head would start to look like a pattern.
         <span class="mt-3 block"><ArrowLink href="/nature/home">The whole home page</ArrowLink></span>
       </div>
     </section>
 
+    {/* Grass on the footer's line. */}
+    <section class="page-width mt-24" id="footer">
+      <SectionLabel class="mb-6">Grass standing on the footer’s line</SectionLabel>
+      <div class="space-y-14 py-6">
+        <figure>
+          <FooterGround tone="dark" seed="footer-dark" />
+          <figcaption class="caption mt-6 text-ink-muted">In silhouette, darker than the sky</figcaption>
+        </figure>
+        <figure>
+          <FooterGround tone="light" seed="footer-light" />
+          <figcaption class="caption mt-6 text-ink-muted">In the color of the line</figcaption>
+        </figure>
+      </div>
+      <div class="verdict" data-verdict="drop">
+        <strong>{verdictLabel.drop}.</strong> A silhouette needs light behind it, and the footer has none, so the dark
+        grass is nearly invisible. The light grass is easy to see, but it is line work on the sky, which the rule for
+        drawings on the sky leaves out. And the footer is on every page: it should show the moon and nothing else.
+      </div>
+    </section>
+
+    {/* Dim hills behind a section page's heading. */}
+    <section class="page-width mt-24" id="section-hills">
+      <SectionLabel class="mb-6">Dim hills behind a section page’s heading</SectionLabel>
+      <figure>
+        <div class="relative h-80 overflow-hidden">
+          <DimHills />
+          <div class="relative px-0 pt-16">
+            <PageHeading title="Writing" lede="Essays and reflections, newest first." />
+          </div>
+        </div>
+      </figure>
+      <div class="verdict" data-verdict="drop">
+        <strong>{verdictLabel.drop}.</strong> With only a faint glow behind them, the hills and plants are hard to see
+        at all. Making the glow bright enough to show them would give every section page its own dusk, and the spec
+        keeps that for the home page alone.
+        <span class="mt-3 block"><ArrowLink href="/nature/writing">The whole Writing page</ArrowLink></span>
+      </div>
+    </section>
+
+    <h2 class="page-width mt-28 font-serif text-4xl">On paper</h2>
+
     {/* 2. A break between sections of a piece. */}
-    <section class="page-width mt-24" id="section-break">
-      <SectionLabel class="mb-6">2 · A break between sections of a piece</SectionLabel>
+    <section class="page-width mt-10" id="section-break">
+      <SectionLabel class="mb-6">A break between sections of a piece</SectionLabel>
       <div class="grid gap-8 xl:grid-cols-3">
         {(["sprig", "asterisks", "space"] as const).map((kind, i) => (
           <figure>
@@ -178,7 +246,7 @@ const lastWord = "asking.";
 
     {/* 3. The end of a piece. */}
     <section class="page-width mt-24" id="end-mark">
-      <SectionLabel class="mb-6">3 · A mark at the end of a piece</SectionLabel>
+      <SectionLabel class="mb-6">A mark at the end of a piece</SectionLabel>
       <div class="grid gap-8 xl:grid-cols-3">
         {(["leaf", "moon", "square"] as const).map((kind) => (
           <figure>
@@ -223,7 +291,7 @@ const lastWord = "asking.";
 
     {/* 4. Beside a section label. */}
     <section class="page-width mt-24" id="label">
-      <SectionLabel class="mb-6">4 · Beside a section label</SectionLabel>
+      <SectionLabel class="mb-6">Beside a section label</SectionLabel>
       <div class="grid gap-8 md:grid-cols-2">
         <figure>
           <Paper seed="label-plain">
@@ -251,7 +319,7 @@ const lastWord = "asking.";
 
     {/* 5. Beside a page heading. */}
     <section class="page-width mt-24" id="heading">
-      <SectionLabel class="mb-6">5 · Beside the About page’s heading</SectionLabel>
+      <SectionLabel class="mb-6">Beside the About page’s heading</SectionLabel>
       <Paper seed="heading" class="p-6 md:p-12">
         <PageHeading label="About" title="Dylan Chapman" lede="Writing, photographs, and other attempts to understand this strange world.">
           <NatureStudy slot="art" kind="sprig" seed="about" id="heading-sprig" shownAt={150} class="mx-auto w-28 text-ink-700 md:w-36" />
@@ -268,7 +336,7 @@ const lastWord = "asking.";
 
     {/* 6. An empty archive. */}
     <section class="page-width mt-24" id="empty">
-      <SectionLabel class="mb-6">6 · An empty archive or list</SectionLabel>
+      <SectionLabel class="mb-6">An empty archive or list</SectionLabel>
       <div class="grid gap-8 md:grid-cols-2">
         <figure>
           <Paper seed="empty-plain" class="py-12 text-center">
@@ -301,9 +369,13 @@ const lastWord = "asking.";
       <Paper seed="recommendation" tone="rose" class="max-w-3xl">
         <div class="space-y-4 font-serif text-lg leading-relaxed">
           <p>
-            Keep the spec’s rule against sprigs on paper, with one exception outside it: reeds and grass on the home
-            page’s hills. They are part of the dusk, not something added to the paper, so they don’t make a second
-            atmospheric moment.
+            Nature belongs on the sky, and only where there is light to stand against: the home page’s dusk. The reeds,
+            grass and one seed head on its hills are now on the real page, drawn as silhouettes. They are part of the
+            dusk, so they don’t make a second atmospheric moment.
+          </p>
+          <p>
+            Away from the dusk, silhouettes disappear into the dark, and anything brighter would be line work on the
+            sky. So the footer and the section pages stay as they are.
           </p>
           <p>
             On paper, the drawings that look calm are the ones with a job (a break, an end mark), and for both the site

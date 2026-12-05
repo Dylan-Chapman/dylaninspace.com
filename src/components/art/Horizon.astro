@@ -2,16 +2,35 @@
 /**
  * Low hills along the bottom of the dusk sky, drawn from a seed, each row
  * darker as it comes nearer. The nearest row is the color of the page below
- * it, so the sky ends without a visible edge.
+ * it, so the sky ends without a visible edge. A few reeds and tufts of grass
+ * stand on the nearest hills, in the same color, so they show only where the
+ * sky is behind them.
  */
 import { random, seedFrom, r2 } from "@/utils/random";
+import Reeds from "@/components/art/Reeds.astro";
+
+type Plant = { at: number; kind: "tuft" | "reeds" | "seedhead" };
 
 interface Props {
   seed?: string;
+  /**
+   * Where plants stand, as fractions of the width. The home page's cards cover
+   * the middle of the hills, so they stand near the ends.
+   */
+  plants?: Plant[];
   class?: string;
 }
 
-const { seed = "horizon", class: className } = Astro.props;
+const {
+  seed = "horizon",
+  plants = [
+    { at: 0.02, kind: "reeds" },
+    { at: 0.045, kind: "seedhead" },
+    { at: 0.07, kind: "tuft" },
+    { at: 0.965, kind: "reeds" },
+  ],
+  class: className,
+} = Astro.props;
 const rng = random(seedFrom(seed));
 
 const width = 1600;
@@ -48,28 +67,66 @@ const hills = rows.map(({ level, swell, roughness, color, opacity }) => {
     phase: rng.range(0, Math.PI * 2),
     amplitude: swell / (i + 1),
   }));
+  // The height of the row's smooth curve at x, without its roughness.
+  const top = (x: number) =>
+    waves.reduce(
+      (y, w) =>
+        y + w.amplitude * Math.sin((x / width) * Math.PI * 2 * w.cycles + w.phase),
+      level * height,
+    );
   let d = `M0 ${height}`;
   for (let x = 0; x <= width; x += 8) {
-    let y = level * height;
-    for (const w of waves) {
-      y +=
-        w.amplitude * Math.sin((x / width) * Math.PI * 2 * w.cycles + w.phase);
-    }
-    y += rng.range(-roughness, roughness);
-    d += `L${x} ${r2(y)}`;
+    d += `L${x} ${r2(top(x) + rng.range(-roughness, roughness))}`;
   }
-  return { d: `${d}L${width} ${height}Z`, color, opacity };
+  return { d: `${d}L${width} ${height}Z`, color, opacity, top };
 });
+
+// Each plant stands on the nearest row, measured up from the bottom, so it
+// stays on the hill however the hills are stretched to fit the page.
+const nearest = hills[hills.length - 1];
+const placed = plants.map(({ at, kind }, i) => ({
+  kind,
+  seed: `${seed}-${i}`,
+  left: at * 100,
+  bottom: ((height - nearest.top(at * width)) / height) * 100,
+}));
 ---
 
-<svg
-  class:list={["block w-full", className]}
-  viewBox={`0 0 ${width} ${height}`}
-  preserveAspectRatio="none"
+<div
+  class={className}
   aria-hidden="true"
   style={`height: clamp(72px, 11vw, ${height}px)`}
 >
-  {hills.map(({ d, color, opacity }) => (
-    <path d={d} fill={color} opacity={opacity} />
-  ))}
-</svg>
+  <div class="relative h-full">
+    <svg
+      class="absolute inset-0 size-full"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+    >
+      {hills.map(({ d, color, opacity }) => (
+        <path d={d} fill={color} opacity={opacity} />
+      ))}
+    </svg>
+    {placed.map(({ kind, seed, left, bottom }) => (
+      <Reeds
+        kind={kind}
+        seed={seed}
+        class={`plant absolute ${kind}`}
+        style={`left: ${left}%; bottom: ${bottom}%`}
+      />
+    ))}
+  </div>
+</div>
+
+<style>
+  /* Plants are the color of the nearest hills, and their bases sink a little
+     into them so they look rooted. Reeds are the tallest. */
+  div :global(.plant) {
+    width: clamp(36px, 5vw, 76px);
+    translate: -50% 6%;
+    color: var(--color-night-900);
+  }
+  div :global(:is(.reeds, .seedhead)) {
+    width: clamp(44px, 6vw, 96px);
+  }
+</style>

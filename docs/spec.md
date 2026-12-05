@@ -51,6 +51,15 @@ broken by the moon's eight phases with today's marked, then the place and a link
 
 **Type:** EB Garamond for text and headings; IBM Plex Mono for labels, dates, captions and navigation.
 
+**Drawings on the sky and on paper:** the sky is the world, and paper is where things about it are written down.
+
+- Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as
+  filled shapes and silhouettes, without outlines or shading lines.
+- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one
+  records something real: an entry (its glyph), a date (the moon) or an observation. Glyphs are made things, so
+  they can also be shown on the sky, as on the home page.
+- A drawing that is neither part of the world nor a record of something is decoration, and is left out.
+
 **Kept from the concept images:**
 
 - Sky behind every page, with what is read laid on it in pieces of paper. Paper has slightly deckled edges, is
@@ -58,7 +67,8 @@ broken by the moon's eight phases with today's marked, then the place and a link
   one fine grain, scanned from real paper, so the sky reads as dark paper and the pieces lie flat on it with only
   a small shadow.
 - Rose paper for the Lately passage and for callouts. Lately has an engraving of tonight's moon beside it.
-- At most one atmospheric moment per page. On the home page it is the dusk sky ending in low hills.
+- At most one atmospheric moment per page. On the home page it is the dusk sky ending in low hills, with a few
+  reeds and tufts of grass standing on them in silhouette.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened beside the text on narrow ones.
@@ -72,7 +82,8 @@ broken by the moon's eight phases with today's marked, then the place and a link
 - Paper as flat bands across the page. Paper is always a piece laid on the sky.
 - Speckled noise textures.
 - Collage-textured tiles.
-- Tape, sprigs, jellyfish and similar decoration.
+- Tape, jellyfish and similar decoration, and plants drawn on paper only to decorate it, such as a sprig beside a
+  label or a heading.
 - Tiny mono text on dark backgrounds. Mono text on sky is at least the label size, in the muted starlight color.
 
 ## 5. Images and placeholders
