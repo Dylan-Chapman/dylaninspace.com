@@ -76,7 +76,7 @@ broken by the moon's eight phases with today's marked, then the place and a link
   reeds and tufts of grass standing on them in silhouette.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
-- Notes in the right margin of a piece on wide screens, opened beside the text on narrow ones.
+- Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.
 - Figures and images with mono captions.
 - The observation log for astrophotography.
 

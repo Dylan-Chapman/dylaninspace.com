@@ -1,0 +1,23 @@
+---
+/** One note in the list at the end of a piece, numbered with a link back to where it's referred to. */
+interface Props {
+  number: string;
+  /** The id of the note's first place in the text. */
+  id: string;
+}
+
+const { number, id } = Astro.props;
+---
+
+<li class="flex gap-4">
+  <a
+    href={`#${id}`}
+    class="w-5 shrink-0 font-mono text-sm leading-[inherit] no-underline"
+    aria-label={`Note ${number}, back to the text`}
+  >
+    {number}
+  </a>
+  <div class="min-w-0 space-y-3">
+    <slot />
+  </div>
+</li>

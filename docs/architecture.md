@@ -4,7 +4,7 @@ How the code is arranged and which rules keep it that way. What the site is for 
 [`spec.md`](spec.md); the words it uses are in [`glossary.md`](glossary.md).
 
 The site is static: Astro builds every page to HTML at build time, and the browser runs only small
-scripts that a page can't work without, such as updating the moon phase and opening notes.
+scripts that a page can't work without, such as updating the moon phase. Notes open without a script.
 
 ## Folders
 
@@ -24,8 +24,8 @@ src/components/home/       parts used only on the home page: the dusk sky with i
                            "Lately" passage
 src/components/entries/    lists of entries: the list of pieces with their tags and dates, and the
                            archive's rows
-src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
-                           figures inside it
+src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
+                           figures inside it, and notes with the list of them at the end
 src/components/images/     the image card, an image's row in the list of images, and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
@@ -33,7 +33,6 @@ src/components/common/     small parts that any page uses: paper, the page headi
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
                            is drawn from a seed or a date and imports only from utils. glyph-explorer/
                            holds the glyph explorer's script and its list of forms
-src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
 src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
@@ -151,9 +150,14 @@ explorer is a decision rather than a calculation, so its form and seed can be wr
 
 Pieces are written in MDX. The Markdown processor is Sätteri, configured in `astro.config.mjs`:
 
-- `plugins/inline-notes.js` turns Markdown footnotes (`[^1]`) into notes: a numbered popover where the
-  footnote is referenced, and the list of notes at the end of the piece. It runs on MDX files only,
-  since it inserts components.
+- `plugins/notes.js` turns Markdown footnotes (`[^1]`) into notes: a `Note` where the footnote is
+  referred to, and a `NoteList` at the end of the piece. It runs on MDX files only, since it inserts
+  components. A note is shown inside the paragraph that refers to it, so it can hold only paragraphs
+  of text; a list or a code block in one stops the build with an error.
+- A note's number is the label of a hidden checkbox, and checking it shows the note, so notes open
+  without JavaScript. Notes move into the right margin only where the text's column has the class
+  `notes-in-margin`, which `Piece` adds; an image's text has no room beside it, so its notes always
+  open under the line.
 - `plugins/external-links.js` opens links to other sites in a new tab.
 - Smart punctuation is on, so pieces get curly quotes and real dashes from straight ones.
 

@@ -1,0 +1,39 @@
+---
+/**
+ * A note's number in the text, followed by the note itself. The note is
+ * inside the paragraph that refers to it, so on narrow screens it opens under
+ * the line when its number is chosen, and in a piece on wide screens it sits
+ * in the right margin beside that line. Both work without JavaScript: the
+ * number is the label of a hidden checkbox, and the styles in `.piece-body`
+ * show the note when the box is checked.
+ *
+ * Markdown footnotes become notes automatically; this component is for pages
+ * written in Astro.
+ */
+interface Props {
+  number: string;
+  /** The id that the list of notes at the end links back to. */
+  id: string;
+}
+
+const { number, id } = Astro.props;
+const toggle = `${id}-toggle`;
+---
+
+<span class="note" id={id}>
+  <input
+    type="checkbox"
+    class="note-toggle sr-only"
+    id={toggle}
+    aria-label={`Note ${number}`}
+  />
+  <label for={toggle} class="note-ref" aria-hidden="true">
+    {number}
+  </label>
+  <span class="note-text">
+    <span class="note-num" aria-hidden="true">
+      {number}
+    </span>
+    <slot />
+  </span>
+</span>

@@ -1,0 +1,11 @@
+---
+/** Every note in a piece, listed at its end. */
+import SectionLabel from "@/components/common/SectionLabel.astro";
+---
+
+<section class="mt-16 text-base leading-normal text-ink-muted">
+  <SectionLabel class="mt-0!">Notes</SectionLabel>
+  <ol class="mt-6 space-y-4">
+    <slot />
+  </ol>
+</section>

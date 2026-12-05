@@ -1,22 +1,20 @@
-// Sätteri mdast plugin: turn GFM footnotes into inline popovers plus a
-// rolled-up list of notes at the end of the document (MDX only).
+// Sätteri mdast plugin: turn Markdown footnotes into notes (MDX only).
 //
 //   A claim[^src] ...
 //   [^src]: The note text.
 //
-// becomes `<InlineNotePopover>` at each reference (wrapped with the preceding
-// word so the marker never wraps onto its own line) and an
-// `<InlineNoteReferenceList>` of `<InlineNoteReferenceItem>`s at the end.
+// becomes a `<Note>` where the footnote is referred to, holding the note's
+// text, and a `<NoteList>` of every note at the end of the piece. Each `<Note>`
+// is kept together with the word before it, so its number never wraps onto a
+// line of its own.
 
-const POPOVER = "InlineNotePopover";
-const LIST = "InlineNoteReferenceList";
-const ITEM = "InlineNoteReferenceItem";
+const NOTE = "Note";
+const LIST = "NoteList";
+const ITEM = "NoteListItem";
 
-const IMPORTS = [
-  `import ${POPOVER} from "@/components/inline-note/InlineNotePopover.astro";`,
-  `import ${LIST} from "@/components/inline-note/InlineNoteReferenceList.astro";`,
-  `import ${ITEM} from "@/components/inline-note/InlineNoteReferenceItem.astro";`,
-].join("\n");
+const IMPORTS = [NOTE, LIST, ITEM]
+  .map((name) => `import ${name} from "@/components/pieces/${name}.astro";`)
+  .join("\n");
 
 const sanitizeForId = (value) =>
   value
@@ -45,6 +43,22 @@ const jsx = (type, name, attributes, children) => ({
   children,
 });
 
+// A note is shown inside the paragraph that refers to it, where only text can
+// go, so its paragraphs become spans. Anything else, such as a list, would
+// break that paragraph apart.
+const inlineText = (key, children) =>
+  children.flatMap((child, index) => {
+    if (child.type !== "paragraph") {
+      throw new Error(
+        `Note [^${key}] holds a ${child.type}, but a note can only hold paragraphs of text.`,
+      );
+    }
+    const text = child.children.map(clone);
+    return index === 0
+      ? text
+      : [jsx("mdxJsxTextElement", "span", { class: "note-paragraph" }, text)];
+  });
+
 /** Depth-first walk in document order, yielding [node, parent, siblings, index]. */
 function* walk(node, parent, siblings, index) {
   yield [node, parent, siblings, index];
@@ -60,8 +74,8 @@ function* walk(node, parent, siblings, index) {
 const TRAILING_TOKEN = /^([\s\S]*?)(\S+)(\s*)$/u;
 
 /** @type {import("satteri").MdastPluginDefinition} */
-export const inlineNotes = {
-  name: "inline-notes",
+export const notes = {
+  name: "notes",
   before(root, ctx) {
     if (ctx.sourceFormat !== "mdx") return;
 
@@ -76,34 +90,31 @@ export const inlineNotes = {
     }
     if (definitions.size === 0) return;
 
-    // Number notes by first reference; reuse the number on repeat references.
+    // Number notes in the order they're first referred to, and give a note
+    // referred to again the same number.
     const notes = new Map();
-    const popoverFor = (ref) => {
+    const noteFor = (ref) => {
       const key = ref.identifier.toLowerCase();
       const definition = definitions.get(key);
       if (!definition) return null;
       if (!notes.has(key)) {
-        const marker = String(notes.size + 1);
-        const rawLabel = definition.label || ref.label || ref.identifier;
-        const descriptive = rawLabel && !/^\d+$/.test(rawLabel);
         notes.set(key, {
-          marker,
-          label: `Footnote ${marker}${descriptive ? `: ${rawLabel}` : ""}`,
-          id: `inline-note-${sanitizeForId(key)}`,
+          number: String(notes.size + 1),
+          id: `note-${sanitizeForId(key)}`,
           children: definition.children.map(clone),
+          text: inlineText(key, definition.children),
           uses: 0,
         });
       }
       const note = notes.get(key);
-      const { marker, label, children } = note;
-      // Repeat references need their own element id; the list links to the first.
+      // Each place a note is referred to needs its own id; the list links to the first.
       note.uses += 1;
       const id = note.uses === 1 ? note.id : `${note.id}-${note.uses}`;
       return jsx(
         "mdxJsxTextElement",
-        POPOVER,
-        { marker, label, id },
-        children.map(clone),
+        NOTE,
+        { number: note.number, id },
+        note.text.map(clone),
       );
     };
 
@@ -121,8 +132,8 @@ export const inlineNotes = {
         handled.add(siblings[i]);
       }
 
-      const popovers = run.map(popoverFor).filter(Boolean);
-      if (popovers.length === 0) continue;
+      const inserted = run.map(noteFor).filter(Boolean);
+      if (inserted.length === 0) continue;
       for (const ref of run) ctx.removeNode(ref);
 
       const previous = siblings[start - 1];
@@ -130,35 +141,35 @@ export const inlineNotes = {
         jsx(
           "mdxJsxTextElement",
           "span",
-          { class: "inline-note-group whitespace-nowrap" },
+          { class: "whitespace-nowrap" },
           children,
         );
 
       if (!previous) {
-        ctx.insertChildAt(parent, start, popovers);
+        ctx.insertChildAt(parent, start, inserted);
       } else if (previous.type === "text") {
         const match = previous.value.match(TRAILING_TOKEN);
         if (!match) {
-          ctx.insertAfter(previous, popovers);
+          ctx.insertAfter(previous, inserted);
           continue;
         }
         const [, before, token, space] = match;
         const replacement = [];
         if (before) replacement.push({ type: "text", value: before });
         replacement.push(
-          wrap([{ type: "text", value: token + space }, ...popovers]),
+          wrap([{ type: "text", value: token + space }, ...inserted]),
         );
         ctx.replaceNode(previous, replacement);
       } else {
-        ctx.replaceNode(previous, wrap([clone(previous), ...popovers]));
+        ctx.replaceNode(previous, wrap([clone(previous), ...inserted]));
       }
     }
 
     for (const definition of definitions.values()) ctx.removeNode(definition);
     if (notes.size === 0) return;
 
-    const items = [...notes.values()].map(({ marker, label, id, children }) =>
-      jsx("mdxJsxFlowElement", ITEM, { marker, label, id }, children),
+    const items = [...notes.values()].map(({ number, id, children }) =>
+      jsx("mdxJsxFlowElement", ITEM, { number, id }, children),
     );
     ctx.appendChild(root, jsx("mdxJsxFlowElement", LIST, {}, items));
     ctx.prependChild(root, { raw: IMPORTS });

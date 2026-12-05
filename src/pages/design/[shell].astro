@@ -16,6 +16,7 @@ import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
 import ImageCard from "@/components/images/ImageCard.astro";
 import Lately from "@/components/home/Lately.astro";
 import Figure from "@/components/pieces/Figure.astro";
+import Note from "@/components/pieces/Note.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import { archive, observationLog, recent, rosetteImage } from "./_samples";
 
@@ -87,12 +88,13 @@ const { shell } = Astro.params;
       The notion of an individual is so familiar that it is easy to forget how
       strange it is. A useful starting point is to treat an individual as a
       relatively well-separated, persistent process that maintains its
-      organization through time.<sup class="note-ref">1</sup>
+      organization through <span class="whitespace-nowrap">time.<Note
+          number="1"
+          id="note-1"
+          >Roughly the sense of a dynamically metastable system; see Moreno
+          &amp; Bar-Yam (2019).</Note
+        ></span>
     </p>
-    <aside class="sidenote">
-      <span class="note-num">1</span> Roughly the sense of a dynamically
-      metastable system; see Moreno &amp; Bar-Yam (2019).
-    </aside>
     <p>
       The boundary of the individual is not a hard wall, but a regime in which
       the system’s internal dynamics are dominant over external perturbations.

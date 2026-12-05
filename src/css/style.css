@@ -45,8 +45,8 @@
   --text-label--letter-spacing: 0.18em;
   --text-label--line-height: 1.4;
 
-  /* Legacy placeholders: only the shades the inline-note and reference
-     components still use. Remove once those components are restyled. */
+  /* Legacy placeholders: only the shades the reference components still use.
+     Remove once those components are restyled. */
   --color-cosmos-accent: #ff5c8a;
   --color-cosmos-accent-700: #c50239;
   --color-cosmos-accent-800: #7c0225;
@@ -354,6 +354,17 @@
     & > :is(p, ul, ol):not(:first-child) {
       margin-top: 1.1em;
     }
+    & > ul {
+      list-style: disc;
+      padding-left: 1.25em;
+    }
+    & > ol {
+      list-style: decimal;
+      padding-left: 1.25em;
+    }
+    & > :is(ul, ol) > li::marker {
+      color: var(--ink-muted);
+    }
     & a {
       color: var(--accent);
       text-decoration: underline;
@@ -391,33 +402,95 @@
       margin-block: 2.5rem;
     }
 
-    /* Notes: a ruled block after the paragraph, or in the right margin on wide screens. */
+    /* Notes. A note's number sits in the text and the note follows it inside
+       the paragraph, hidden until the number is chosen; then it opens under
+       the line, ruled on its left. */
     & .note-ref,
     & .note-num {
       font-family: var(--font-mono);
       color: var(--accent);
+      font-style: normal;
+      font-weight: normal;
     }
     & .note-ref {
-      font-size: 0.7em;
+      position: relative;
       margin-left: 0.1em;
+      font-size: 0.7em;
+      line-height: 0;
+      vertical-align: super;
+      cursor: pointer;
+    }
+    /* The number is small, so it takes taps from a little around it too. */
+    & .note-ref::after {
+      content: "";
+      position: absolute;
+      inset: -0.9em -0.5em;
+    }
+    /* Two notes in a row, such as 2 and 3, shouldn't read as 23. */
+    & .note + .note .note-ref {
+      margin-left: 0.3em;
+    }
+    & .note-toggle:checked + .note-ref {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    & .note-toggle:focus-visible + .note-ref {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     & .note-num {
-      margin-right: 0.35em;
+      margin-right: 0.5em;
     }
-    & .sidenote {
-      margin: 1em 0;
+    & .note-text {
+      display: none;
+      float: left;
+      clear: both;
+      width: 100%;
+      margin: 0.5em 0 0.75em;
       padding-left: 1rem;
       border-left: 1px solid var(--rule);
-      font-size: 1rem;
-      line-height: 1.45;
       color: var(--ink-muted);
+      font-size: 1rem;
+      font-style: normal;
+      font-weight: normal;
+      line-height: 1.5;
+      white-space: normal;
     }
+    & .note-toggle:checked ~ .note-text {
+      display: block;
+    }
+    & .note-paragraph {
+      display: block;
+      margin-top: 0.5em;
+    }
+
+    /* In a piece on wide screens, every note sits in the right margin beside
+       the line that refers to it. The negative right margin moves it past the
+       column without taking any room from the text, and notes close together
+       stack instead of overlapping. */
     @media (width >= 80rem) {
-      & .sidenote {
-        float: right;
-        clear: right;
-        width: 15rem;
-        margin: -4.5em -19rem 0 0;
+      &.notes-in-margin {
+        & .note-toggle {
+          display: none;
+        }
+        & .note-ref {
+          cursor: auto;
+        }
+        & .note-ref::after {
+          content: none;
+        }
+        & .note-text {
+          display: block;
+          float: right;
+          clear: right;
+          width: 15rem;
+          margin: 0.35rem -19rem 1rem 0;
+        }
+        /* A callout's padding moves its right edge in, so its notes reach
+           further to line up with the others. */
+        & blockquote .note-text {
+          margin-right: -21rem;
+        }
       }
     }
   }
