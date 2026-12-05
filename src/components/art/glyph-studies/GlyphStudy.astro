@@ -1,0 +1,45 @@
+---
+/**
+ * One glyph study: a candidate form for entry glyphs drawn from a seed, or
+ * several combined into one glyph. Shown only on the dev-only glyph studies
+ * page while a direction is chosen.
+ */
+import type { Detail } from "./forms";
+import type { Form } from "./catalog";
+import { renderLayers, renderStudy, type Layer, type Orbit } from "./render";
+
+type Props = {
+  detail?: Detail;
+  class?: string;
+} & (
+  | { form: Form; seed: string; orbit?: Orbit }
+  | { layers: Layer[]; threads?: [number, number][] }
+);
+
+const { detail, class: className } = Astro.props;
+const svg =
+  "layers" in Astro.props
+    ? renderLayers(Astro.props.layers, { detail, threads: Astro.props.threads, class: className })
+    : renderStudy(Astro.props.form, Astro.props.seed, { detail, orbit: Astro.props.orbit, class: className });
+---
+
+<Fragment set:html={svg} />
+
+<style is:global>
+  /* Lines and dots stay the same width on screen at any glyph size, so a
+     small glyph in a list is as dark as a large one. Mask shapes are not
+     drawn here, so they still scale with the glyph. */
+  .glyph-study > path,
+  .glyph-study > g :is(path, circle, ellipse) {
+    vector-effect: non-scaling-stroke;
+  }
+  .glyph-study .dot {
+    stroke-width: 1.6px;
+  }
+  .glyph-study .dot-m {
+    stroke-width: 2.4px;
+  }
+  .glyph-study .node {
+    stroke-width: 3.2px;
+  }
+</style>
