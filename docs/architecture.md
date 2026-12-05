@@ -11,9 +11,10 @@ scripts that a page can't work without, such as updating the moon phase and open
 ```text
 src/pages/                 one file per route. [design].astro is the design specimen, design/[shell].astro
                            shows each page shell with sample content, [glyphs].astro compares candidate
-                           glyph forms and glyphs/[explore].astro looks through seeds for one; all of these
-                           are built only by the dev server (npm run dev → /design, /design/home,
-                           /glyphs, /glyphs/explore)
+                           glyph forms and glyphs/[explore].astro looks through seeds for one, and
+                           [nature].astro and nature/[mock].astro try small plant drawings in place; all of
+                           these are built only by the dev server (npm run dev → /design, /design/home,
+                           /glyphs, /glyphs/explore, /nature, /nature/home)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page or
