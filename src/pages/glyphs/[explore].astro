@@ -20,6 +20,8 @@ const chip =
   "label cursor-pointer rounded-full border border-rule px-3 py-1.5 hover:border-ink " +
   "has-checked:border-ink has-checked:bg-ink has-checked:text-surface " +
   "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
+const toggle =
+  "flex w-fit cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 has-disabled:cursor-default has-disabled:opacity-40";
 const button =
   "label rounded-full border border-rule px-4 py-2 hover:border-ink";
 ---
@@ -55,18 +57,31 @@ const button =
           ))}
         </div>
       </fieldset>
-      <label class="flex w-fit cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 has-disabled:cursor-default has-disabled:opacity-40">
-        <input
-          id="wide"
-          type="checkbox"
-          class="size-4 self-center accent-ink"
-        />
-        <span class="label">Wider range</span>
-        <span class="font-serif text-ink-muted italic">
-          More unusual drawings, and more that don’t work. Only some forms have
-          one.
-        </span>
-      </label>
+      <div class="space-y-3">
+        <label class={toggle}>
+          <input
+            id="wide"
+            type="checkbox"
+            class="size-4 self-center accent-ink"
+          />
+          <span class="label">Wider range</span>
+          <span class="font-serif text-ink-muted italic">
+            More unusual drawings, and more that don’t work. Only some forms
+            have one.
+          </span>
+        </label>
+        <label class={toggle}>
+          <input
+            id="hide-orbit"
+            type="checkbox"
+            class="size-4 self-center accent-ink"
+          />
+          <span class="label">Hide orbit</span>
+          <span class="font-serif text-ink-muted italic">
+            Leave out the orbit and its moon. The drawing stays the same.
+          </span>
+        </label>
+      </div>
       <label class="block max-w-md">
         <span class="label text-ink-muted">Seed</span>
         <input

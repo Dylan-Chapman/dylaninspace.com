@@ -6,14 +6,18 @@
 import { renderStudy } from "./render";
 import { forms, studies, type Form } from "./catalog";
 
-/** A chosen glyph. `wide` means it was drawn from the form's wider ranges. */
-type Pick = { form: Form; seed: string; wide?: boolean };
+/**
+ * A chosen glyph. `wide` means it was drawn from the form's wider ranges, and
+ * `hideOrbit` that it's shown without its orbit.
+ */
+type Pick = { form: Form; seed: string; wide?: boolean; hideOrbit?: boolean };
 
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 const controls = $<HTMLFormElement>("controls");
 const seedInput = $<HTMLInputElement>("seed");
 const wideInput = $<HTMLInputElement>("wide");
+const hideOrbitInput = $<HTMLInputElement>("hide-orbit");
 const candidates = $("candidates");
 const status = $("status");
 const shortlistSection = $("shortlist-section");
@@ -38,6 +42,7 @@ const state = {
   form: studies[0].form,
   seed: "",
   wide: false,
+  hideOrbit: false,
   seeds: moreSeeds(),
 };
 // The wider range applies only to forms that have one.
@@ -45,31 +50,40 @@ const current = (seed = state.seed): Pick => ({
   form: state.form,
   seed,
   wide: state.wide && hasWideRange(state.form),
+  hideOrbit: state.hideOrbit,
 });
 
-// The page address names the chosen glyph, as #form/seed or #wide/form/seed,
-// so a choice can be reloaded or shared.
+// The page address names the chosen glyph, as #form/seed, so a choice can be
+// reloaded or shared. "wide/" and "no-orbit/" come before the form when they
+// apply, as in #wide/no-orbit/phase/a1b2.
+const address = (p: Pick) =>
+  `#${p.wide ? "wide/" : ""}${p.hideOrbit ? "no-orbit/" : ""}${p.form}/${encodeURIComponent(p.seed)}`;
+
 function readAddress(): Pick | undefined {
   try {
     const parts = decodeURIComponent(location.hash.slice(1)).split("/");
     const wide = parts[0] === "wide";
-    const [form, ...rest] = wide ? parts.slice(1) : parts;
+    if (wide) parts.shift();
+    const hideOrbit = parts[0] === "no-orbit";
+    if (hideOrbit) parts.shift();
+    const [form, ...rest] = parts;
     const seed = rest.join("/");
-    if (isForm(form) && seed) return { form, seed, wide };
+    if (isForm(form) && seed) return { form, seed, wide, hideOrbit };
   } catch {
     // A malformed address shows the default instead.
   }
 }
 
-// Drawn as an entry's glyph is, with its orbit, at the most and least detail.
+// Drawn as an entry's glyph is, at the most and least detail.
 const draw = (pick: Pick, size: "small" | "large", className: string) =>
   renderStudy(pick.form, pick.seed, {
     detail: size === "large" ? 1 : 0,
-    orbit: true,
+    orbit: !pick.hideOrbit,
     wide: pick.wide,
     class: className,
   });
-const describe = (p: Pick) => `${p.form}${p.wide ? " (wide)" : ""} · ${p.seed}`;
+const describe = (p: Pick) =>
+  `${p.form}${p.wide ? " (wide)" : ""}${p.hideOrbit ? " (no orbit)" : ""} · ${p.seed}`;
 
 function renderCandidates() {
   candidates.innerHTML = state.seeds
@@ -100,13 +114,10 @@ function renderChosen() {
   // Quoted, so a seed like "0042" or "yes" stays a string in YAML.
   $("snippet").textContent =
     `glyph:\n  form: ${pick.form}\n  seed: ${JSON.stringify(pick.seed)}` +
-    (pick.wide ? "\n  wide: true" : "");
+    (pick.wide ? "\n  wide: true" : "") +
+    (pick.hideOrbit ? "\n  hide-orbit: true" : "");
   if (document.activeElement !== seedInput) seedInput.value = pick.seed;
-  history.replaceState(
-    null,
-    "",
-    `#${pick.wide ? "wide/" : ""}${pick.form}/${encodeURIComponent(pick.seed)}`,
-  );
+  history.replaceState(null, "", address(pick));
 }
 
 function choose(seed: string) {
@@ -119,6 +130,7 @@ function choose(seed: string) {
 function show(pick: Pick) {
   state.form = pick.form;
   state.wide = wideInput.checked = Boolean(pick.wide);
+  state.hideOrbit = hideOrbitInput.checked = Boolean(pick.hideOrbit);
   if (!state.seeds.includes(pick.seed))
     state.seeds = [pick.seed, ...state.seeds].slice(0, perPage);
   controls.querySelector<HTMLInputElement>(
@@ -163,6 +175,7 @@ controls.addEventListener("submit", (e) => e.preventDefault());
 controls.addEventListener("change", (e) => {
   const target = e.target as HTMLInputElement;
   if (target === wideInput) state.wide = wideInput.checked;
+  else if (target === hideOrbitInput) state.hideOrbit = hideOrbitInput.checked;
   // The seeds stay the same, so one seed can be compared across forms and ranges.
   else if (target.name === "form" && isForm(target.value))
     state.form = target.value;
@@ -212,7 +225,8 @@ $("keep").addEventListener("click", () => {
       (p) =>
         p.form === pick.form &&
         p.seed === pick.seed &&
-        Boolean(p.wide) === pick.wide,
+        Boolean(p.wide) === pick.wide &&
+        Boolean(p.hideOrbit) === pick.hideOrbit,
     )
   ) {
     shortlist = [...shortlist, pick];
