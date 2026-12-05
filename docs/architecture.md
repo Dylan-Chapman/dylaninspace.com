@@ -41,7 +41,8 @@ src/css/style.css          Tailwind, the theme tokens, the sky and paper surface
                            the site's own utilities (label, page-width, accent-rule)
 src/assets/                images processed by astro:assets. Placeholders by other people go in
                            src/assets/placeholders/ with a CREDITS.md listing each file's source and license.
-                           textures/ holds the SVG textures of the sky and paper, used from style.css
+                           textures/ holds the textures of the sky and paper, used from style.css: noise
+                           drawn as SVG, and a scanned paper grain credited in its own CREDITS.md
 src/config.mjs             the site's title, URL, place and coordinates
 src/content.config.ts      content collections (none yet)
 design/                    reference material that is not built: the concept images and the Markdown style guide
@@ -88,7 +89,9 @@ pages.
 - **Surfaces.** The page itself is sky. Anything on paper uses the `Paper` component, which sets the
   paper surface's tokens for what is inside it and draws the paper behind it: its color, texture,
   shadow and a deckled edge. The paper is drawn on two layers behind the content, the front one set
-  in a pixel so that a thin lighter rim follows the edge. The deckled edge is a CSS mask:
+  in a pixel so that a thin dark rim follows the edge. The sky and the paper are blended with the same
+  scanned grain (`fiber.webp`), so they look like one paper stock in two colors; the paper lies flat,
+  with only a small shadow. The home page's dusk sky gets the same grain. The deckled edge is a CSS mask:
   `PaperEdges`, which `Base.astro` places once in every page's head, draws four thin uneven strips as
   small vector images, and the mask repeats them along each side and cuts them out.
   Each piece of paper starts the strips at a different point (`--paper-shift`, from its seed), so

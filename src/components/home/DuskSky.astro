@@ -10,6 +10,7 @@ import Horizon from "@/components/art/Horizon.astro";
 <div class="fade-out absolute inset-0">
   <div class="dusk absolute inset-0"></div>
   <Horizon class="absolute inset-x-0 bottom-0" />
+  <div class="grain absolute inset-0"></div>
 </div>
 
 <style>
@@ -22,9 +23,12 @@ import Horizon from "@/components/art/Horizon.astro";
     );
   }
 
-  /* Stands in for a painted dusk until there is one: a glow along the horizon. */
+  /* Stands in for a painted dusk until there is one: a glow along the horizon.
+     The sky's texture goes on top of the glow, so the dusk looks like part of
+     the same sky as the rest of the page. */
   .dusk {
     background:
+      url("../../assets/textures/sky.svg"),
       radial-gradient(
         80% 30% at 32% 88%,
         color-mix(in oklab, var(--color-clay-400) 75%, transparent),
@@ -46,5 +50,14 @@ import Horizon from "@/components/art/Horizon.astro";
         var(--color-night-800) 65%,
         var(--color-night-700)
       );
+  }
+
+  /* The page's paper grain, over the hills as well as the sky. Blended this
+     way, grain shows most on middle tones, so it is fainter here than on the
+     rest of the sky to keep the bright glow from looking rough. */
+  .grain {
+    background: url("../../assets/textures/fiber.webp");
+    mix-blend-mode: overlay;
+    opacity: 0.55;
   }
 </style>

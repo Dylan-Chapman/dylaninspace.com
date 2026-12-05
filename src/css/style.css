@@ -106,7 +106,14 @@
   }
 
   html {
-    background: url("../assets/textures/sky.svg") var(--color-night-900);
+    /* The sky is blended with the same scanned paper grain as the paper, so the
+       two look like sheets of one paper stock, dark and cream. The grain is
+       gray around a middle gray, so it adds texture without changing the
+       color. */
+    background:
+      url("../assets/textures/fiber.webp"), url("../assets/textures/sky.svg"),
+      var(--color-night-900);
+    background-blend-mode: overlay, normal;
     color: var(--ink);
     font-family: var(--font-serif);
     text-rendering: optimizeLegibility;
@@ -174,9 +181,10 @@
  * content, reaching a few pixels past it on every side. Its deckled edge is
  * made by cutting a thin uneven strip from each side; the strips are defined
  * on every page as --deckle-top, --deckle-right and so on. --paper-shift
- * moves where the strips start, so that neighbors' edges differ. The shadow
- * belongs to the element itself, a plain rectangle hidden under the edge.
- * A piece's callouts are rose paper too.
+ * moves where the strips start, so that neighbors' edges differ. The paper
+ * lies flat on the sky, so its shadow is small: just enough to show where it
+ * touches. The shadow belongs to the element itself, a plain rectangle hidden
+ * under the edge. A piece's callouts are rose paper too.
  */
 @layer components {
   .paper,
@@ -193,19 +201,17 @@
     );
     --paper-shift: 0px;
     --paper-rim: 1px;
-    --paper-shadow:
-      0 0.5rem 1.1rem -0.1rem rgb(0 0 0 / 0.45),
-      0 0.1rem 0.25rem rgb(0 0 0 / 0.25);
+    --paper-rim-color: color-mix(in oklab, var(--paper-dark), black 45%);
+    --paper-shadow: 0 0.1rem 0.3rem rgb(0 0 0 / 0.35);
     position: relative;
     isolation: isolate;
     background-color: transparent;
     border-radius: 3px;
     box-shadow: var(--paper-shadow);
 
-    /* The paper is two layers: a lighter one behind, and the paper itself in
-       front with its edge set in by --paper-rim, so that a thin lighter line
-       follows the deckled edge, like the paper's thickness catching the
-       light. */
+    /* The paper is two layers: a darker one behind, and the paper itself in
+       front with its edge set in by --paper-rim, so that a thin dark line
+       follows the deckled edge, like the torn fibers at a paper's edge. */
     &::before,
     &::after {
       content: "";
@@ -264,13 +270,15 @@
     }
 
     &::before {
-      background-color: color-mix(in oklab, var(--paper-light), white 30%);
+      background-color: var(--paper-rim-color);
     }
 
     &::after {
       --in: var(--paper-rim);
-      /* Lighter in the middle and warmer toward the edges, like aged paper. */
+      /* Lighter in the middle and warmer toward the edges, like aged paper,
+         with soft patches of warmer color and the scanned grain on top. */
       background:
+        url("../assets/textures/fiber.webp"),
         url("../assets/textures/paper.svg"),
         radial-gradient(
           140% 130% at 45% 40%,
@@ -278,6 +286,7 @@
           var(--paper-dark)
         );
       background-clip: padding-box;
+      background-blend-mode: overlay, normal, normal;
       box-shadow: inset 0 0 2.25rem -0.5rem
         color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 45%);
     }
@@ -342,7 +351,13 @@
     /* A callout: a passage set apart on a piece of rose paper. */
     & blockquote {
       --paper-shift: 160px;
-      /* Paper on paper casts a smaller, warmer shadow than paper on the sky. */
+      /* Paper on paper casts a warmer shadow than paper on the sky, and its
+         rim is only a little darker than the paper, so it doesn't look outlined. */
+      --paper-rim-color: color-mix(
+        in oklab,
+        var(--paper-dark),
+        var(--color-clay-600) 30%
+      );
       --paper-shadow: 0 0.2rem 0.4rem rgb(74 52 30 / 0.25);
       margin-block: 2.5rem;
       padding: 1.5rem 2rem;
