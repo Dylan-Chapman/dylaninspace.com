@@ -9,7 +9,7 @@
  * much of each they show, not by mixing the colors. Components use the
  * semantic tokens (surface / ink / rule / accent) so they work on either.
  */
-@theme {
+@theme static {
   /* Type */
   --font-serif: var(--font-eb-garamond), Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -103,7 +103,7 @@
   }
 }
 
-/* Paper fibre: low-contrast noise layered over a paper surface. */
+/* Paper fiber: low-contrast noise layered over a paper surface. */
 @utility paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 1.5 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-blend-mode: multiply;
@@ -116,4 +116,108 @@
   letter-spacing: var(--text-label--letter-spacing);
   line-height: var(--text-label--line-height);
   text-transform: uppercase;
+}
+
+/* The width and side padding of every page's content. */
+@utility page-width {
+  margin-inline: auto;
+  max-width: var(--container-6xl);
+  padding-inline: --spacing(6);
+  @variant md {
+    padding-inline: --spacing(10);
+  }
+}
+
+/* The short accent line under a page's title. */
+@utility accent-rule {
+  height: 2px;
+  width: --spacing(16);
+  background-color: var(--accent);
+}
+
+@utility dropcap {
+  &::first-letter {
+    float: left;
+    font-size: 3.6em;
+    line-height: 0.85;
+    margin: 0.06em 0.12em 0 0;
+    color: var(--accent);
+  }
+}
+
+/*
+ * The text of a piece. Pieces are MDX, so their paragraphs, quotations and
+ * figures are styled here rather than in a component.
+ */
+@layer components {
+  .piece-body {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: var(--leading-relaxed);
+
+    & > p:first-of-type {
+      @apply dropcap;
+    }
+    & > :is(p, ul, ol):not(:first-child) {
+      margin-top: 1.1em;
+    }
+    & a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+    & h2 {
+      margin-top: 2em;
+      font-size: var(--text-3xl);
+      line-height: var(--leading-tight);
+    }
+    & h3 {
+      margin-top: 1.6em;
+      font-size: var(--text-2xl);
+    }
+
+    /* A callout: a passage set apart on rose. */
+    & blockquote {
+      margin-block: 2.5rem;
+      padding: 1.5rem 2rem;
+      background-color: var(--color-rose-200);
+      color: var(--color-ink-900);
+      font-style: italic;
+    }
+
+    & figure {
+      margin-block: 2.5rem;
+    }
+
+    /* Notes: a ruled block after the paragraph, or in the right margin on wide screens. */
+    & .note-ref,
+    & .note-num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+    & .note-ref {
+      font-size: 0.7em;
+      margin-left: 0.1em;
+    }
+    & .note-num {
+      margin-right: 0.35em;
+    }
+    & .sidenote {
+      margin: 1em 0;
+      padding-left: 1rem;
+      border-left: 1px solid var(--rule);
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    @media (width >= 80rem) {
+      & .sidenote {
+        float: right;
+        clear: right;
+        width: 15rem;
+        margin: -4.5em -19rem 0 0;
+      }
+    }
+  }
 }

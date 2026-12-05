@@ -1,0 +1,52 @@
+---
+/**
+ * The top of the home page: the site's one atmospheric moment. The header and
+ * the introduction in the slot sit on a dusk sky beside the site's glyph, and
+ * the sky ends in the torn edge.
+ */
+import SiteHeader from "@/components/site/SiteHeader.astro";
+import Glyph from "@/components/art/Glyph.astro";
+import TornEdge from "@/components/art/TornEdge.astro";
+---
+
+<section class="surface-sky relative overflow-hidden">
+  <div class="dusk absolute inset-0" aria-hidden="true"></div>
+  <div class="relative">
+    <SiteHeader />
+    <div class="page-width grid items-center gap-10 pt-16 pb-24 md:grid-cols-[1.2fr_1fr] md:pt-20 md:pb-32">
+      <div>
+        <slot />
+        <div class="accent-rule mt-8"></div>
+      </div>
+      <Glyph
+        seed="dylaninspace"
+        rings={22}
+        class="mx-auto w-64 text-starlight/70 md:w-full md:max-w-sm"
+      />
+    </div>
+  </div>
+  <TornEdge class="absolute right-0 bottom-0 left-0" />
+</section>
+
+<style>
+  /* Stands in for a painted dusk until there is one: a glow along the horizon. */
+  .dusk {
+    background:
+      radial-gradient(
+        120% 60% at 30% 100%,
+        color-mix(in oklab, var(--color-clay-400) 55%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        80% 50% at 85% 95%,
+        color-mix(in oklab, var(--color-rose-300) 30%, transparent),
+        transparent 60%
+      ),
+      linear-gradient(
+        to bottom,
+        var(--color-night-950),
+        var(--color-night-800) 70%,
+        var(--color-night-700)
+      );
+  }
+</style>

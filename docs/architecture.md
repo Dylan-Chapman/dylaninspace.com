@@ -13,6 +13,13 @@ src/pages/                 one file per route. [design].astro is the design spec
                            dev server (npm run dev → /design)
 src/layouts/               the HTML document: head, fonts, SEO tags and page transitions
 src/components/site/       the header and footer that every page shares
+src/components/home/       parts used only on the home page: the hero with its dusk sky and torn edge,
+                           and the "Lately" passage
+src/components/entries/    lists of entries: the short list with kind and date, and the archive's rows
+src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
+                           figures inside it
+src/components/images/     the image card and the observation log
+src/components/common/     small parts that any page uses: section labels and page titles
 src/components/art/        generated art: glyphs, the torn edge, the moon phase. Each is drawn from a seed
                            or a date and imports only from utils
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
@@ -37,10 +44,10 @@ public/                    files served as they are, such as the favicon
 Code may import only from its own folder and the folders listed after it:
 
 ```text
-pages  →  layouts  →  components/site  →  other components  →  components/art  →  utils
+pages  →  layouts  →  site  →  home, entries, pieces, images  →  common  →  art  →  utils
 ```
 
-`utils` imports nothing else from the site and nothing from Astro. Files that a browser script
+Each name after `layouts` is a folder in `components/`. `utils` imports nothing else from the site and nothing from Astro. Files that a browser script
 imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and
 write their cache with Node, so they run only at build time. Art components import only from `utils`, so they can be used on any
 surface and on any page.
@@ -54,7 +61,13 @@ surface and on any page.
 - **Surfaces.** A section gets `surface-sky` or `surface-paper`, which set the semantic tokens for
   everything inside it. Surfaces can be nested: a paper card inside a sky section.
 - **Repeated class strings become components.** When the same group of classes appears in two places,
-  it becomes a component or an `@utility`.
+  it becomes a component or an `@utility`. `page-width` sets every page's content width and side
+  padding, `label` the small mono text, and `accent-rule` the short line under a title.
+- **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links,
+  quotations (shown as callouts), figures and notes are styled by `.piece-body` in `style.css`
+  rather than inside a component. Its first paragraph gets the drop cap.
+- **Every palette color is always available** as a CSS variable (`@theme static`), so CSS and the
+  specimen can use colors that no class uses yet.
 
 ## Generated art
 

@@ -1,0 +1,23 @@
+---
+/** An image, chart or drawing in a piece, with its caption under it. */
+interface Props {
+  caption: string;
+  /** Sets the figure on a pale paper panel, for drawings without their own background. */
+  framed?: boolean;
+}
+
+const { caption, framed = false } = Astro.props;
+---
+
+<figure>
+  <div
+    class:list={[
+      framed && "flex aspect-[16/9] items-center justify-center bg-paper-50",
+    ]}
+  >
+    <slot />
+  </div>
+  <figcaption class="mt-3 font-mono text-xs text-ink-muted">
+    {caption}
+  </figcaption>
+</figure>

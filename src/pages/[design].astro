@@ -1,16 +1,23 @@
 ---
 /**
- * Design specimen: tokens, type and the building blocks of the redesign, in a
- * real browser with real fonts. Built only in dev (`npm run dev` → /design).
+ * Design specimen: the theme and the site's components with sample content, in
+ * a real browser with real fonts. Built only by the dev server (npm run dev → /design).
  */
-import { Image } from "astro:assets";
 import Base from "@/layouts/Base.astro";
-import SiteHeader from "@/components/site/SiteHeader.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
+import HomeHero from "@/components/home/HomeHero.astro";
+import Lately from "@/components/home/Lately.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import ImageCard from "@/components/images/ImageCard.astro";
+import ObservationLog from "@/components/images/ObservationLog.astro";
+import Piece from "@/components/pieces/Piece.astro";
+import Figure from "@/components/pieces/Figure.astro";
+import PageTitle from "@/components/common/PageTitle.astro";
+import SectionLabel from "@/components/common/SectionLabel.astro";
 import Glyph from "@/components/art/Glyph.astro";
-import TornEdge from "@/components/art/TornEdge.astro";
+import { Image } from "astro:assets";
 import rosette from "@/assets/images/rosette.jpg";
-import MoonPhase from "@/components/art/MoonPhase.astro";
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { design: "design" } }] : [];
@@ -18,366 +25,299 @@ export function getStaticPaths() {
 
 const swatches = {
   Sky: [
-    ["night-950", "#141722"],
-    ["night-900", "#1c2030"],
-    ["night-800", "#252a3d"],
-    ["night-700", "#343a52"],
-    ["dusk-400", "#7d7f95"],
-    ["starlight", "#eee3d0"],
+    "night-950",
+    "night-900",
+    "night-800",
+    "night-700",
+    "dusk-400",
+    "starlight",
   ],
   Paper: [
-    ["paper-50", "#f6efe2"],
-    ["paper-100", "#eee4d0"],
-    ["paper-200", "#e0d3ba"],
-    ["paper-300", "#cdbd9e"],
-    ["ink-700", "#4a4740"],
-    ["ink-900", "#2a2925"],
+    "paper-50",
+    "paper-100",
+    "paper-200",
+    "paper-300",
+    "ink-700",
+    "ink-900",
   ],
   Accents: [
-    ["clay-400", "#d98b6f"],
-    ["clay-600", "#a2563f"],
-    ["rose-200", "#ecc7b6"],
-    ["rose-300", "#e2ad98"],
-    ["sage-300", "#b7c0a4"],
-    ["sage-500", "#8a977a"],
+    "clay-400",
+    "clay-600",
+    "rose-200",
+    "rose-300",
+    "sage-300",
+    "sage-500",
   ],
 };
 
 const recent = [
-  { title: "The boundaries of an individual", date: "02 Dec 2026", type: "Essay" },
-  { title: "On the strangeness of experience", date: "18 Nov 2026", type: "Reflection" },
-  { title: "A few notes on possibility", date: "09 Nov 2026", type: "Essay" },
+  {
+    title: "The boundaries of an individual",
+    href: "#",
+    kind: "Essay",
+    date: new Date("2026-12-02"),
+  },
+  {
+    title: "On the strangeness of experience",
+    href: "#",
+    kind: "Reflection",
+    date: new Date("2026-11-18"),
+  },
+  {
+    title: "A few notes on possibility",
+    href: "#",
+    kind: "Essay",
+    date: new Date("2026-11-09"),
+  },
 ];
 
 const archive = [
   {
-    day: "02", month: "Dec", year: "2026",
+    slug: "the-boundaries-of-an-individual",
     title: "The boundaries of an individual",
-    meta: "Essay · 9 min read",
-    excerpt: "At what point does a collection of interacting things become a thing in its own right?",
+    date: new Date("2026-12-02"),
+    details: "Essay · 9 min read",
+    excerpt:
+      "At what point does a collection of interacting things become a thing in its own right?",
   },
   {
-    day: "09", month: "Nov", year: "2026",
+    slug: "a-few-notes-on-possibility",
     title: "A few notes on possibility",
-    meta: "Essay · 4 min read",
-    excerpt: "Some tentative thoughts on modal realism, alternate histories, and the shape of what could be.",
+    date: new Date("2026-11-09"),
+    details: "Essay · 4 min read",
+    excerpt:
+      "Some tentative thoughts on modal realism, alternate histories, and the shape of what could be.",
   },
   {
-    day: "14", month: "Oct", year: "2026",
+    slug: "on-the-subjective-worlds-of-others",
     title: "On the subjective worlds of others",
-    meta: "Reflection · 14 min read",
+    date: new Date("2026-10-14"),
+    details: "Reflection · 14 min read",
     excerpt: "What might it be like to be a bat, a tree, or a bacterium?",
   },
 ];
 
 const glyphSeeds = [
-  "the-boundaries-of-an-individual",
-  "a-few-notes-on-possibility",
+  ...archive.map((entry) => entry.slug),
   "on-the-strangeness-of-experience",
-  "on-the-subjective-worlds-of-others",
   "m31-andromeda",
   "rosette-nebula",
 ];
 
-const observation = [
-  ["Object", "NGC 2237 · Caldwell 49"],
-  ["Type", "Emission nebula + open cluster"],
-  ["Filters", "SII · Hα · OIII (SHO)"],
-  ["Sessions", "6 nights, Jan 2023"],
-  ["Telescope", "AT115EDT"],
-  ["Camera", "ASI1600MM Pro"],
-  ["Mount", "Atlas EQ-G"],
-  ["Site", "Stillwater, OK (backyard)"],
+const rosetteAlt =
+  "The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center.";
+
+const observationLog = [
+  { label: "Object", value: "NGC 2237 · Caldwell 49" },
+  { label: "Type", value: "Emission nebula + open cluster" },
+  { label: "Filters", value: "SII · Hα · OIII (SHO)" },
+  { label: "Sessions", value: "6 nights, Jan 2023" },
+  { label: "Telescope", value: "AT115EDT" },
+  { label: "Camera", value: "ASI1600MM Pro" },
+  { label: "Mount", value: "Atlas EQ-G" },
+  { label: "Site", value: "Stillwater, OK (backyard)" },
 ];
 ---
 
 <Base postData={{ data: { title: "Design specimen" } }}>
-  <!-- 1. Home hero: the one atmospheric moment, ending in the one torn edge -->
-  <section class="surface-sky relative overflow-hidden">
-    <div class="hero-sky absolute inset-0" aria-hidden="true"></div>
-    <div class="relative">
-      <SiteHeader />
-      <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-16 pb-24 md:grid-cols-[1.2fr_1fr] md:px-10 md:pt-20 md:pb-32">
-        <div>
-          <p class="label text-ink-muted">A personal website</p>
-          <h1 class="mt-5 font-serif text-5xl leading-[1.05] font-normal tracking-tight md:text-7xl">
-            Some things I’ve been thinking about.
-          </h1>
-          <p class="mt-6 max-w-md font-serif text-xl italic text-ink-muted md:text-2xl">
-            Writing, photographs, and other attempts to understand this strange world.
-          </p>
-          <div class="mt-8 h-0.5 w-16 bg-accent"></div>
-        </div>
-        <Glyph seed="dylaninspace" rings={22} class="mx-auto w-64 text-starlight/70 md:w-full md:max-w-sm" />
-      </div>
-    </div>
-    <TornEdge class="absolute right-0 bottom-0 left-0" />
-  </section>
+  <!-- Home -->
+  <HomeHero>
+    <p class="label text-ink-muted">A personal website</p>
+    <h1 class="mt-5 font-serif text-5xl leading-[1.05] font-normal tracking-tight md:text-7xl">
+      Some things I’ve been thinking about.
+    </h1>
+    <p class="mt-6 max-w-md font-serif text-xl text-ink-muted italic md:text-2xl">
+      Writing, photographs, and other attempts to understand this strange world.
+    </p>
+  </HomeHero>
 
-  <!-- 2. Paper: home content -->
   <section class="surface-paper paper-grain">
-    <div class="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-2 md:px-10">
+    <div class="page-width grid gap-12 py-16 md:grid-cols-2">
       <div>
-        <h2 class="label flex items-center gap-4 text-ink-muted">Recent writing <span class="h-px w-12 bg-rule"></span></h2>
-        <ul class="mt-6">
-          {
-            recent.map((item) => (
-              <li class="border-b border-rule">
-                <a href="#" class="group flex items-baseline justify-between gap-4 py-5">
-                  <span>
-                    <span class="block font-serif text-2xl leading-tight group-hover:text-accent">{item.title}</span>
-                    <span class="label mt-2 block text-ink-muted">{item.type} · {item.date}</span>
-                  </span>
-                  <span class="text-accent transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <a href="#" class="font-serif mt-6 inline-block text-lg italic text-ink-muted hover:text-accent">more writing →</a>
+        <SectionLabel ruled>Recent writing</SectionLabel>
+        <EntryList entries={recent} />
+        <a
+          href="/writing"
+          class="mt-6 inline-block font-serif text-lg text-ink-muted italic hover:text-accent"
+        >
+          More writing →
+        </a>
       </div>
-
       <div class="space-y-8">
-        <figure class="bg-paper-50 p-3 shadow-[0_1px_0_var(--color-paper-300),0_12px_30px_-18px_rgb(0_0_0/0.45)]">
-          <Image src={rosette} alt="The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center." widths={[480, 800, 1200]} sizes="(min-width: 768px) 36rem, 100vw" class="aspect-[16/10] w-full object-cover" />
-          <figcaption class="label mt-3 flex justify-between text-ink-muted">
-            <span>Rosette Nebula — NGC 2237</span><span>Collected light ↗</span>
-          </figcaption>
-        </figure>
-
-        <aside class="flex items-center gap-6 bg-rose-200 p-6 text-ink-900">
-          <div>
-            <p class="label text-ink-700">Lately —</p>
-            <p class="mt-3 font-serif text-lg leading-snug italic">
-              Lately I’ve been thinking about what it means to be a collection of
-              processes, and how strange it is that those processes can feel like a self at all.
-            </p>
-          </div>
-          <Glyph seed="lately" rings={8} orbit={false} class="w-20 shrink-0 text-ink-700" />
-        </aside>
+        <ImageCard
+          src={rosette}
+          alt={rosetteAlt}
+          caption="Rosette Nebula — NGC 2237"
+          link={{ href: "/images", label: "All images →" }}
+        />
+        <Lately>
+          Lately I’ve been thinking about what it means to be a collection of
+          processes, and how strange it is that those processes can feel like a
+          self at all.
+        </Lately>
       </div>
     </div>
   </section>
 
-  <!-- 3. Foundations -->
+  <!-- Foundations -->
   <section class="surface-paper border-t border-rule">
-    <div class="mx-auto max-w-6xl px-6 py-16 md:px-10">
-      <h2 class="label text-ink-muted">Foundations · Color</h2>
+    <div class="page-width py-16">
+      <SectionLabel>Foundations · Color</SectionLabel>
       <div class="mt-8 grid gap-10 md:grid-cols-3">
-        {
-          Object.entries(swatches).map(([group, list]) => (
-            <div>
-              <h3 class="font-serif text-xl">{group}</h3>
-              <ul class="mt-4 space-y-2">
-                {list.map(([name, hex]) => (
-                  <li class="flex items-center gap-3">
-                    <span class="size-9 shrink-0 border border-rule" style={`background:${hex}`} />
-                    <span class="label text-ink">{name}</span>
-                    <span class="label ml-auto text-ink-muted">{hex}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
+        {Object.entries(swatches).map(([group, names]) => (
+          <div>
+            <h3 class="font-serif text-xl">{group}</h3>
+            <ul class="mt-4 space-y-2">
+              {names.map((name) => (
+                <li class="flex items-center gap-3">
+                  <span
+                    class="size-9 shrink-0 border border-rule"
+                    style={`background: var(--color-${name})`}
+                  />
+                  <span class="label text-ink">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
-      <h2 class="label mt-20 text-ink-muted">Foundations · Type</h2>
-      <div class="mt-8 grid gap-12 md:grid-cols-[1fr_1fr]">
+      <SectionLabel class="mt-20">Foundations · Type</SectionLabel>
+      <div class="mt-8 grid gap-12 md:grid-cols-2">
         <div class="space-y-5">
           <p class="font-serif text-6xl leading-none tracking-tight">Archive</p>
-          <p class="font-serif text-4xl leading-tight tracking-tight">The boundaries of an individual</p>
-          <p class="font-serif text-2xl leading-snug italic text-ink-700">On processes, patterns, and the problem of where things begin and end.</p>
-          <p class="font-serif text-2xl">1. A working notion of individuality</p>
+          <p class="font-serif text-4xl leading-tight tracking-tight">
+            The boundaries of an individual
+          </p>
+          <p class="font-serif text-2xl leading-snug text-ink-700 italic">
+            On processes, patterns, and the problem of where things begin and
+            end.
+          </p>
+          <p class="font-serif text-2xl">
+            1. A working notion of individuality
+          </p>
           <p class="label text-ink-muted">Essay · 02 Dec 2026 · ~8,400 words</p>
           <p class="label text-ink-muted">Writing / Images / About</p>
         </div>
-        <div class="font-serif text-lg leading-relaxed text-ink-900">
-          <p class="dropcap">
-            The notion of an individual, a bounded, coherent thing that persists through time, is so
-            familiar that it is easy to forget how strange it is. We encounter individuals everywhere:
-            organisms, minds, stars, galaxies, even the electron. But the more closely we look, the more
-            the boundaries soften.
+        <div class="piece-body text-ink-900">
+          <p>
+            The notion of an individual, a bounded, coherent thing that persists
+            through time, is so familiar that it is easy to forget how strange
+            it is. We encounter individuals everywhere: organisms, minds, stars,
+            galaxies, even the electron.
           </p>
-          <p class="mt-4">
-            <em>Italic for emphasis</em>, <strong>bold used sparingly</strong>, and{" "}
-            <a href="#" class="text-accent underline decoration-1 underline-offset-4">a link in running text</a>.
-            Figures: 0123456789. Quotes “like this” and ‘this’ — and dashes – both kinds.
+          <p>
+            <em>Italic for emphasis</em>, <strong>bold used sparingly</strong>,
+            and <a href="#">a link in running text</a>. Figures: 0123456789.
+            Quotes “like this” and ‘this’ — and dashes – both kinds.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Glyphs -->
+  <!-- Glyphs -->
   <section class="surface-paper paper-grain border-t border-rule">
-    <div class="mx-auto max-w-6xl px-6 py-16 md:px-10">
-      <h2 class="label text-ink-muted">Generative glyphs · one per entry, seeded by its slug</h2>
+    <div class="page-width py-16">
+      <SectionLabel>
+        Generated glyphs · one per entry, drawn from its slug
+      </SectionLabel>
       <ul class="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
-        {
-          glyphSeeds.map((seed) => (
-            <li class="text-center">
-              <Glyph seed={seed} class="mx-auto w-full max-w-40 text-ink-700" />
-              <p class="label mt-2 text-ink-muted">{seed.replaceAll("-", " ")}</p>
-            </li>
-          ))
-        }
+        {glyphSeeds.map((seed) => (
+          <li class="text-center">
+            <Glyph seed={seed} class="mx-auto w-full max-w-40 text-ink-700" />
+            <p class="label mt-2 text-ink-muted">{seed.replaceAll("-", " ")}</p>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
 
-  <!-- 5. Archive rows: sky page, paper entries -->
+  <!-- Archive -->
   <section class="surface-sky">
     <div class="mx-auto max-w-4xl px-6 py-16 md:px-10">
-      <h2 class="font-serif text-6xl tracking-tight">Archive</h2>
-      <p class="mt-3 max-w-md font-serif text-xl italic text-ink-muted">A chronological record of writings, photographs, and other notes.</p>
+      <PageTitle
+        title="Archive"
+        lede="Everything I’ve written and photographed, newest first."
+      />
       <ol class="mt-10 space-y-3">
-        {
-          archive.map((e) => (
-            <li class="surface-paper paper-grain">
-              <a href="#" class="group grid grid-cols-[3.5rem_1fr] items-center gap-5 p-5 sm:grid-cols-[4rem_1fr_7rem] sm:gap-6 sm:p-6">
-                <span class="label border-r border-rule pr-4 text-ink-muted">{e.day}<br />{e.month}<br />{e.year}</span>
-                <span>
-                  <span class="block font-serif text-2xl leading-tight group-hover:text-accent">{e.title}</span>
-                  <span class="label mt-1 block text-ink-muted">{e.meta}</span>
-                  <span class="mt-2 block font-serif italic text-ink-700">{e.excerpt}</span>
-                </span>
-                <Glyph seed={e.title} rings={12} class="hidden w-28 text-ink-700 sm:block" />
-              </a>
-            </li>
-          ))
-        }
+        {archive.map((entry) => (
+          <ArchiveEntry {...entry} href="#" />
+        ))}
       </ol>
     </div>
   </section>
 
-  <!-- 6. Essay: paper page, margin notes on wide screens -->
+  <!-- A piece -->
   <section class="surface-paper paper-grain border-t border-rule">
-    <article class="essay mx-auto px-6 py-16 md:px-10">
-      <p class="label text-ink-muted">← All writing</p>
-      <h2 class="mt-6 font-serif text-5xl leading-tight tracking-tight">The boundaries of an individual</h2>
-      <p class="mt-3 font-serif text-xl italic text-ink-700">On processes, patterns, and the problem of where things begin and end.</p>
-      <p class="label mt-4 text-ink-muted">Essay · 02 Dec 2026 · ~8,400 words</p>
-      <div class="mt-6 h-0.5 w-16 bg-accent"></div>
-
-      <div class="prose-body mt-10 font-serif text-xl leading-relaxed">
-        <p class="dropcap">
-          The notion of an individual is so familiar that it is easy to forget how strange it is. A
-          useful starting point is to treat an individual as a relatively well-separated, persistent
-          process that maintains its organization through time.<sup class="note-ref">1</sup>
-        </p>
-        <aside class="sidenote">
-          <span class="note-num">1</span> Roughly the sense of a dynamically metastable system; see
-          Moreno &amp; Bar-Yam (2019).
-        </aside>
-        <p>
-          The boundary of the individual is not a hard wall, but a regime in which the system’s internal
-          dynamics are dominant over external perturbations. This framing allows for a spectrum of
-          individuality: a cell, an organism, and a galaxy all maintain coherent patterns at different
-          scales.
-        </p>
-        <figure class="my-10">
-          <div class="flex aspect-[16/9] items-center justify-center bg-paper-50">
-            <Glyph seed="lorenz-figure" rings={20} class="h-full text-ink-700" />
-          </div>
-          <figcaption class="label mt-3 normal-case tracking-normal text-ink-muted">
-            Fig. 1 — A persistent, organized process. (Placeholder figure.)
-          </figcaption>
-        </figure>
-        <blockquote class="my-10 bg-rose-200 px-8 py-6 text-xl italic text-ink-900">
-          Boundaries are not lines, but thresholds: places where a pattern becomes salient, useful, and
-          relatively stable.
-        </blockquote>
-        <p>
-          If individuality is a matter of a process maintaining itself, then its boundaries are
-          relational: they depend on the kinds of interactions we care about.
-        </p>
-      </div>
-    </article>
+    <Piece
+      title="The boundaries of an individual"
+      subtitle="On processes, patterns, and the problem of where things begin and end."
+      kind="Essay"
+      date={new Date("2026-12-02")}
+      length="~8,400 words"
+    >
+      <p>
+        The notion of an individual is so familiar that it is easy to forget how
+        strange it is. A useful starting point is to treat an individual as a
+        relatively well-separated, persistent process that maintains its
+        organization through time.<sup class="note-ref">1</sup>
+      </p>
+      <aside class="sidenote">
+        <span class="note-num">1</span> Roughly the sense of a dynamically
+        metastable system; see Moreno &amp; Bar-Yam (2019).
+      </aside>
+      <p>
+        The boundary of the individual is not a hard wall, but a regime in which
+        the system’s internal dynamics are dominant over external perturbations.
+        This framing allows for a spectrum of individuality: a cell, an
+        organism, and a galaxy all maintain coherent patterns at different
+        scales.
+      </p>
+      <Figure
+        caption="Fig. 1 — A persistent, organized process. (Placeholder figure.)"
+        framed
+      >
+        <Glyph seed="lorenz-figure" rings={20} class="h-full text-ink-700" />
+      </Figure>
+      <blockquote>
+        Boundaries are not lines, but thresholds: places where a pattern becomes
+        salient, useful, and relatively stable.
+      </blockquote>
+      <p>
+        If individuality is a matter of a process maintaining itself, then its
+        boundaries are relational: they depend on the kinds of interactions we
+        care about.
+      </p>
+    </Piece>
   </section>
 
-  <!-- 7. Observation log: the atmospheric end -->
+  <!-- An astrophotography image -->
   <section class="surface-sky bg-night-950">
-    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-[1.4fr_1fr] md:px-10">
+    <div class="page-width grid gap-10 py-16 md:grid-cols-[1.4fr_1fr]">
       <div>
         <p class="label text-ink-muted">Astrophotography · January 2023</p>
-        <h2 class="mt-3 font-serif text-5xl tracking-tight">The Rosette Nebula</h2>
-        <p class="mt-2 font-serif text-xl italic text-ink-muted">Six winter nights from the backyard.</p>
-        <Image src={rosette} alt="The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center." widths={[800, 1400, 2000]} sizes="(min-width: 72rem) 40rem, 100vw" class="mt-8 w-full ring-1 ring-rule" />
+        <h2 class="mt-3 font-serif text-5xl tracking-tight">
+          The Rosette Nebula
+        </h2>
+        <p class="mt-2 font-serif text-xl text-ink-muted italic">
+          Six winter nights from the backyard.
+        </p>
+        <Image
+          src={rosette}
+          alt={rosetteAlt}
+          widths={[800, 1400, 2000]}
+          sizes="(min-width: 72rem) 40rem, 100vw"
+          class="mt-8 w-full ring-1 ring-rule"
+        />
       </div>
-      <div class="self-end">
-        <h3 class="label border-b border-rule pb-2 text-ink-muted">Observation details</h3>
-        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
-          {
-            observation.map(([k, v]) => (
-              <>
-                <dt class="label text-ink-muted">{k}</dt>
-                <dd class="font-serif text-lg leading-tight">{v}</dd>
-              </>
-            ))
-          }
-        </dl>
-        <div class="mt-10"><MoonPhase /></div>
-      </div>
+      <ObservationLog
+        details={observationLog}
+        moon={new Date("2023-01-08")}
+        class="self-end"
+      />
     </div>
   </section>
 
   <SiteFooter />
 </Base>
-
-<style>
-  /* Stand-in for the painted dusk: a horizon glow, nothing more. */
-  .hero-sky {
-    background:
-      radial-gradient(120% 60% at 30% 100%, color-mix(in oklab, var(--color-clay-400) 55%, transparent), transparent 60%),
-      radial-gradient(80% 50% at 85% 95%, color-mix(in oklab, var(--color-rose-300) 30%, transparent), transparent 60%),
-      linear-gradient(to bottom, var(--color-night-950), var(--color-night-800) 70%, var(--color-night-700));
-  }
-
-  .dropcap::first-letter {
-    float: left;
-    font-size: 3.6em;
-    line-height: 0.85;
-    margin: 0.06em 0.12em 0 0;
-    color: var(--color-clay-600);
-  }
-
-  /* Essay column with a right margin for notes on wide screens. */
-  .essay {
-    max-width: 40rem;
-  }
-  .prose-body > p:not(:first-child) {
-    margin-top: 1.1em;
-  }
-  .note-ref {
-    font-family: var(--font-mono);
-    font-size: 0.7em;
-    color: var(--color-clay-600);
-    margin-left: 0.1em;
-  }
-  .note-num {
-    font-family: var(--font-mono);
-    color: var(--color-clay-600);
-    margin-right: 0.35em;
-  }
-  .sidenote {
-    margin: 1em 0;
-    padding-left: 1rem;
-    border-left: 1px solid var(--rule);
-    font-size: 1rem;
-    line-height: 1.45;
-    color: var(--ink-muted);
-  }
-  @media (min-width: 80rem) {
-    .essay {
-      max-width: 64rem;
-      padding-right: 24rem;
-    }
-    .sidenote {
-      float: right;
-      clear: right;
-      width: 15rem;
-      margin: -4.5em -19rem 0 0;
-    }
-  }
-</style>

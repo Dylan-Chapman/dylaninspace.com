@@ -2,7 +2,7 @@
 /**
  * The one torn-paper edge: where the sky gives way to paper. Fills with the
  * paper color and sits at the top of the paper section, overlapping the sky.
- * Two layers: the torn fibre (lighter, slightly proud) and the paper body.
+ * Two layers: the torn fiber (lighter, slightly proud) and the paper body.
  */
 import { random, seedFrom, r2 } from "@/utils/random";
 
@@ -28,14 +28,15 @@ const edge = (jitter: number, lift: number) => {
   const pts: string[] = [];
   for (let x = 0; x <= width; x += step) {
     let y = height * 0.55 - lift;
-    for (const s of swell) y += s.amp * Math.sin((x / width) * Math.PI * 2 * s.freq + s.phase);
+    for (const s of swell)
+      y += s.amp * Math.sin((x / width) * Math.PI * 2 * s.freq + s.phase);
     y += rng.range(-jitter, jitter);
     pts.push(`L${x} ${r2(y)}`);
   }
   return `M0 ${height}` + pts.join("") + `L${width} ${height}Z`;
 };
 
-const fibre = edge(3.2, 3);
+const fiber = edge(3.2, 3);
 const body = edge(1.6, 0);
 ---
 
@@ -46,6 +47,6 @@ const body = edge(1.6, 0);
   aria-hidden="true"
   style={`height: clamp(24px, 3vw, ${height}px)`}
 >
-  <path d={fibre} fill="var(--color-paper-50)" />
+  <path d={fiber} fill="var(--color-paper-50)" />
   <path d={body} fill="var(--color-paper-100)" />
 </svg>

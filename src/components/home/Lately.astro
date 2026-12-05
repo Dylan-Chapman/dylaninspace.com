@@ -1,0 +1,14 @@
+---
+/** The home page's short rose passage about what Dylan has been thinking about lately. */
+import Glyph from "@/components/art/Glyph.astro";
+---
+
+<aside class="flex items-center gap-6 bg-rose-200 p-6 text-ink-900">
+  <div>
+    <p class="label text-ink-700">Lately —</p>
+    <p class="mt-3 font-serif text-lg leading-snug italic">
+      <slot />
+    </p>
+  </div>
+  <Glyph seed="lately" rings={8} hideOrbit class="w-20 shrink-0 text-ink-700" />
+</aside>

@@ -1,0 +1,40 @@
+---
+/** A photograph mounted on paper, with a mono caption and an optional link beside it. */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
+  link?: { href: string; label: string };
+  /** How wide the card is shown, for choosing which image width to load. */
+  sizes?: string;
+}
+
+const {
+  src,
+  alt,
+  caption,
+  link,
+  sizes = "(min-width: 768px) 36rem, 100vw",
+} = Astro.props;
+---
+
+<figure class="bg-paper-50 p-3 shadow-[0_1px_0_var(--color-paper-300),0_12px_30px_-18px_rgb(0_0_0/0.45)]">
+  <Image
+    src={src}
+    alt={alt}
+    widths={[480, 800, 1200]}
+    sizes={sizes}
+    class="aspect-[16/10] w-full object-cover"
+  />
+  <figcaption class="label mt-3 flex justify-between gap-4 text-ink-muted">
+    <span>{caption}</span>
+    {link && (
+      <a href={link.href} class="shrink-0 hover:text-accent">
+        {link.label}
+      </a>
+    )}
+  </figcaption>
+</figure>

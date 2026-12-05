@@ -1,0 +1,36 @@
+---
+/** A short list of entries, one per row with its kind and date, such as the home page's recent writing. */
+import { formatDate, joinDetails } from "@/utils/format";
+
+interface Props {
+  entries: { title: string; href: string; kind: string; date: Date }[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ul>
+  {entries.map((entry) => (
+    <li class="border-b border-rule">
+      <a
+        href={entry.href}
+        class="group flex items-baseline justify-between gap-4 py-5"
+      >
+        <span>
+          <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
+            {entry.title}
+          </span>
+          <span class="label mt-2 block text-ink-muted">
+            {joinDetails(entry.kind, formatDate(entry.date))}
+          </span>
+        </span>
+        <span
+          class="text-accent transition-transform group-hover:translate-x-1"
+          aria-hidden="true"
+        >
+          →
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

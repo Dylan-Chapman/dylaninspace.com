@@ -1,0 +1,54 @@
+---
+/**
+ * A piece of writing: its header, then its text in the slot. On screens at
+ * least 80rem wide the column leaves room on the right for notes.
+ */
+import { formatDate } from "@/utils/format";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  kind: string;
+  date: Date;
+  /** How long the piece is, such as "~8,400 words". */
+  length?: string;
+}
+
+const { title, subtitle, kind, date, length } = Astro.props;
+---
+
+<article class="piece mx-auto px-6 py-16 md:px-10">
+  <header>
+    <a href="/writing" class="label text-ink-muted hover:text-accent">
+      ← All writing
+    </a>
+    <h1 class="mt-6 font-serif text-5xl leading-tight tracking-tight">
+      {title}
+    </h1>
+    {subtitle && (
+      <p class="mt-3 font-serif text-xl text-ink-700 italic">{subtitle}</p>
+    )}
+    <p class="label mt-4 text-ink-muted">
+      <span>{kind}</span> ·{" "}
+      <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+      {length && <span> · {length}</span>}
+    </p>
+    <div class="accent-rule mt-6"></div>
+  </header>
+
+  <div class="piece-body mt-10">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .piece {
+    max-width: 40rem;
+  }
+  @media (width >= 80rem) {
+    .piece {
+      max-width: 64rem;
+      padding-right: 24rem;
+    }
+  }
+</style>

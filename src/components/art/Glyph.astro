@@ -3,7 +3,7 @@
  * A generative line-art mark, seeded by a string (usually an entry's slug), so
  * every entry gets its own drawing and it never changes between builds.
  *
- * Nested contour rings around a deformed center, with an optional orbit.
+ * Nested contour rings around a deformed center, with an orbit and its moon unless hideOrbit is set.
  * Draws in currentColor; size it with CSS.
  */
 import { random, seedFrom, r2 } from "@/utils/random";
@@ -11,12 +11,18 @@ import { random, seedFrom, r2 } from "@/utils/random";
 interface Props {
   seed: string;
   rings?: number;
-  orbit?: boolean;
+  hideOrbit?: boolean;
   class?: string;
   title?: string;
 }
 
-const { seed, rings = 16, orbit = true, class: className, title } = Astro.props;
+const {
+  seed,
+  rings = 16,
+  hideOrbit = false,
+  class: className,
+  title,
+} = Astro.props;
 const rng = random(seedFrom(seed));
 
 const size = 200;
@@ -40,7 +46,8 @@ const ring = (t: number) => {
     const a = (s / steps) * Math.PI * 2;
     let r = 1;
     for (const h of harmonics) {
-      r += h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
+      r +=
+        h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
     }
     const rr = base * r;
     // Inner rings sit off-center, outer rings relax back to the middle.
@@ -73,14 +80,26 @@ const moon = {
 >
   {title && <title>{title}</title>}
   <g stroke-width="0.6" stroke-linejoin="round">
-    {paths.map((d, i) => <path d={d} opacity={0.35 + (0.65 * i) / rings} />)}
+    {paths.map((d, i) => (
+      <path d={d} opacity={0.35 + (0.65 * i) / rings} />
+    ))}
   </g>
-  {
-    orbit && (
-      <g transform={`rotate(${r2(tilt)} ${c} ${c})`}>
-        <ellipse cx={c} cy={c} rx={r2(orbitRx)} ry={r2(orbitRy)} stroke-width="0.6" />
-        <circle cx={r2(moon.x)} cy={r2(moon.y)} r="2.6" fill="var(--accent)" stroke="none" />
-      </g>
-    )
-  }
+  {!hideOrbit && (
+    <g transform={`rotate(${r2(tilt)} ${c} ${c})`}>
+      <ellipse
+        cx={c}
+        cy={c}
+        rx={r2(orbitRx)}
+        ry={r2(orbitRy)}
+        stroke-width="0.6"
+      />
+      <circle
+        cx={r2(moon.x)}
+        cy={r2(moon.y)}
+        r="2.6"
+        fill="var(--accent)"
+        stroke="none"
+      />
+    </g>
+  )}
 </svg>

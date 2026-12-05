@@ -7,26 +7,24 @@ const nav = [
 const path = Astro.url.pathname;
 ---
 
-<header class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-rule px-6 pt-8 pb-4 md:px-10">
+<header class="page-width flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-rule pt-8 pb-4">
   <a href="/" class="font-serif text-2xl tracking-tight text-ink no-underline">
     Dylan Chapman
   </a>
   <nav aria-label="Main">
     <ul class="label flex items-center gap-3 text-ink-muted">
-      {
-        nav.map((item, i) => (
-          <li class="flex items-center gap-3">
-            {i > 0 && <span aria-hidden="true">/</span>}
-            <a
-              href={item.href}
-              class="text-ink no-underline transition-colors hover:text-accent aria-[current=page]:text-accent"
-              aria-current={path.startsWith(item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
+      {nav.map((item, i) => (
+        <li class="flex items-center gap-3">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          <a
+            href={item.href}
+            class="text-ink no-underline transition-colors hover:text-accent aria-[current=page]:text-accent"
+            aria-current={path.startsWith(item.href) ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
     </ul>
   </nav>
 </header>
