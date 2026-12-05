@@ -33,9 +33,9 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
 src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
 src/components/general/    the SEO head tags
-src/utils/                 plain functions with no Astro imports: the seeded random numbers, the moon's
-                           phase and the browser script that keeps today's moon current, and fetching
-                           and caching reference card text
+src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
+                           forms, the moon's phase and the browser script that keeps today's moon current,
+                           and fetching and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -127,8 +127,16 @@ Glyphs, the deckled edges and the horizon are drawn at build time from a seed wi
 is the same on every build. A glyph's seed is its entry's slug. Changing how an art component draws
 changes it on every page that uses it, so look over the specimen page before committing such a change.
 
+A glyph is drawn in one of the forms in `utils/glyphs/`, contour rings unless it is given another. Its
+`detail`, from 0 to 1, sets how many lines it draws: 0 for a small glyph in a list, 1 for a large one
+standing alone. The glyph explorer at `/glyphs/explore` looks through seeds for a form, and the forms
+still being considered stay in `components/art/glyph-studies/` until one is chosen. Once glyphs are
+chosen by hand, a form's code decides how they look, so change a form only on purpose and compare
+glyphs in the explorer before and after.
+
 Values that can be worked out from an entry, such as its glyph, reading time or the moon phase on a
-date, are calculated when needed and never written into frontmatter.
+date, are calculated when needed and never written into frontmatter. A glyph chosen by hand in the
+explorer is a decision rather than a calculation, so its form and seed can be written there.
 
 ## Notes and Markdown
 

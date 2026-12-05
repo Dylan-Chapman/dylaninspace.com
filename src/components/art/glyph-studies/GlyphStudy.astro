@@ -1,26 +1,28 @@
 ---
 /**
- * One glyph study: a candidate form for entry glyphs drawn from a seed, or
- * several combined into one glyph. Shown only on the dev-only glyph studies
- * page while a direction is chosen.
+ * One glyph study: a form drawn from a seed, or several combined into one
+ * glyph. Shown only on the dev-only glyph studies page.
  */
-import type { Detail } from "./forms";
+import type { Detail } from "@/utils/glyphs/glyph";
 import type { Form } from "./catalog";
-import "./glyph-study.css";
-import { renderLayers, renderStudy, type Layer, type Orbit } from "./render";
+import { renderLayers, renderStudy, type Layer } from "./render";
 
 type Props = {
   detail?: Detail;
   class?: string;
 } & (
-  | { form: Form; seed: string; orbit?: Orbit; wide?: boolean }
+  | { form: Form; seed: string; orbit?: boolean; wide?: boolean }
   | { layers: Layer[]; threads?: [number, number][] }
 );
 
 const { detail, class: className } = Astro.props;
 const svg =
   "layers" in Astro.props
-    ? renderLayers(Astro.props.layers, { detail, threads: Astro.props.threads, class: className })
+    ? renderLayers(Astro.props.layers, {
+        detail,
+        threads: Astro.props.threads,
+        class: className,
+      })
     : renderStudy(Astro.props.form, Astro.props.seed, {
         detail,
         orbit: Astro.props.orbit,
@@ -30,4 +32,3 @@ const svg =
 ---
 
 <Fragment set:html={svg} />
-

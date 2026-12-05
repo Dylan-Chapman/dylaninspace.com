@@ -1,6 +1,5 @@
 /**
- * Helpers for writing compact SVG path data. Glyph studies only: these are
- * prototypes for choosing a direction, not the production glyph.
+ * Helpers for drawing glyphs and writing compact SVG path data.
  *
  * Coordinates are rounded to one decimal place. A glyph is drawn in a
  * 200-unit box and shown at most about 400 pixels wide, so a tenth of a unit
@@ -79,7 +78,11 @@ export function smooth(points: Pt[], closed = false): string {
     cur = p2;
   }
   return (
-    "M" + nums(P[0]) + first + (rest.length ? "s" + nums(rest) : "") + (closed ? "z" : "")
+    "M" +
+    nums(P[0]) +
+    first +
+    (rest.length ? "s" + nums(rest) : "") +
+    (closed ? "z" : "")
   );
 }
 
@@ -90,7 +93,12 @@ export function polyline(points: Pt[], closed = false): string {
   for (let i = 1; i < P.length; i++) {
     deltas.push(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
   }
-  return "M" + nums(P[0]) + (deltas.length ? "l" + nums(deltas) : "") + (closed ? "z" : "");
+  return (
+    "M" +
+    nums(P[0]) +
+    (deltas.length ? "l" + nums(deltas) : "") +
+    (closed ? "z" : "")
+  );
 }
 
 /** Separate straight segments, such as spokes or hatching, in one path. */
@@ -122,7 +130,13 @@ export function circle(cx: number, cy: number, r: number): string {
 }
 
 /** Points evenly spaced around a circle. */
-export function ringPoints(cx: number, cy: number, r: number, count: number, start = 0): Pt[] {
+export function ringPoints(
+  cx: number,
+  cy: number,
+  r: number,
+  count: number,
+  start = 0,
+): Pt[] {
   return Array.from({ length: count }, (_, i) => {
     const a = start + (i / count) * Math.PI * 2;
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as Pt;
@@ -144,15 +158,19 @@ export function fit(groups: Pt[][], size = 168): Pt[][] {
     }
   const k = size / Math.max(x1 - x0, y1 - y0);
   const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
-  return groups.map((g) => g.map(([x, y]) => [100 + (x - mx) * k, 100 + (y - my) * k] as Pt));
+  return groups.map((g) =>
+    g.map(([x, y]) => [100 + (x - mx) * k, 100 + (y - my) * k] as Pt),
+  );
 }
 
-export function rotate([x, y]: Pt, angle: number, [cx, cy]: Pt = [100, 100]): Pt {
+export function rotate(
+  [x, y]: Pt,
+  angle: number,
+  [cx, cy]: Pt = [100, 100],
+): Pt {
   const [c, s] = [Math.cos(angle), Math.sin(angle)];
   return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
 }
-
-export const fmt = num;
 
 /**
  * Lines where a grid of values crosses a level (marching squares).
@@ -172,7 +190,10 @@ export function contourLines(
   const point = (key: string): Pt => {
     const [kind, si, sj] = key.split(",");
     const [i, j] = [+si, +sj];
-    const [v0, v1] = kind === "h" ? [values[j][i], values[j][i + 1]] : [values[j][i], values[j + 1][i]];
+    const [v0, v1] =
+      kind === "h"
+        ? [values[j][i], values[j][i + 1]]
+        : [values[j][i], values[j + 1][i]];
     const f = (level - v0) / (v1 - v0);
     return kind === "h" ? toPoint(i + f, j) : toPoint(i, j + f);
   };
@@ -194,9 +215,26 @@ export function contourLines(
       const Lf = `v,${i},${j}`;
       const Rt = `v,${i + 1},${j}`;
       const table: Record<number, [string, string][]> = {
-        1: [[Lf, B]], 2: [[B, Rt]], 3: [[Lf, Rt]], 4: [[T, Rt]], 5: [[Lf, T], [B, Rt]],
-        6: [[T, B]], 7: [[Lf, T]], 8: [[Lf, T]], 9: [[T, B]], 10: [[Lf, B], [T, Rt]],
-        11: [[T, Rt]], 12: [[Lf, Rt]], 13: [[B, Rt]], 14: [[Lf, B]],
+        1: [[Lf, B]],
+        2: [[B, Rt]],
+        3: [[Lf, Rt]],
+        4: [[T, Rt]],
+        5: [
+          [Lf, T],
+          [B, Rt],
+        ],
+        6: [[T, B]],
+        7: [[Lf, T]],
+        8: [[Lf, T]],
+        9: [[T, B]],
+        10: [
+          [Lf, B],
+          [T, Rt],
+        ],
+        11: [[T, Rt]],
+        12: [[Lf, Rt]],
+        13: [[B, Rt]],
+        14: [[Lf, B]],
       };
       for (const [a, b] of table[c] ?? []) link(a, b);
     }
@@ -217,7 +255,10 @@ export function contourLines(
     }
     if (chain.length < 6) continue;
     const closed = links.get(cur)!.includes(start);
-    lines.push({ points: chain.filter((_, i) => i % 2 === 0).map(point), closed });
+    lines.push({
+      points: chain.filter((_, i) => i % 2 === 0).map(point),
+      closed,
+    });
   }
   return lines;
 }

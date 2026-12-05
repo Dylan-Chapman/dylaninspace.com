@@ -1,7 +1,7 @@
 /**
  * Phase portraits: how a dynamical system moves through its states, drawn the
  * way a textbook draws them. Each family is a real system with its parameters
- * taken from the seed. Glyph studies only: prototypes for choosing a direction.
+ * taken from the seed.
  *
  * The marks follow the usual conventions:
  * - a filled dot is a stable fixed point or a center, and an open circle is
@@ -16,14 +16,23 @@
  * it, the ranges open up and rarer variants appear, which finds more unusual
  * drawings for choosing by hand, along with more that don't work.
  */
-import type { Detail, Drawing } from "./forms";
-import { circle, contourLines, dots, segments, smooth, type Pt } from "./geometry";
-
-type Rng = {
-  next: () => number;
-  range: (min: number, max: number) => number;
-  int: (min: number, max: number) => number;
-};
+import {
+  type Detail,
+  type Drawing,
+  type Rng,
+  TAU,
+  mix,
+  pick,
+  scaled,
+} from "./drawing";
+import {
+  circle,
+  contourLines,
+  dots,
+  segments,
+  smooth,
+  type Pt,
+} from "./geometry";
 
 export interface PhaseOptions {
   /** Draw from wider ranges of parameters and rarer variants. */
@@ -37,13 +46,13 @@ type Frame = "none" | "box" | "circle" | "axes";
 type Weight = "light" | "main" | "heavy";
 type Kind = "stable" | "unstable" | "saddle" | "center";
 
-const TAU = Math.PI * 2;
-const pick = <T>(rng: Rng, list: T[]) => list[Math.floor(rng.next() * list.length)];
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 // Take a number from a narrow range, or from a wider one when `wide` is set.
-const ranges = (rng: Rng, wide: boolean) => (narrow: [number, number], loose: [number, number]) =>
-  wide ? rng.range(...loose) : rng.range(...narrow);
+const ranges =
+  (rng: Rng, wide: boolean) =>
+  (narrow: [number, number], loose: [number, number]) =>
+    wide ? rng.range(...loose) : rng.range(...narrow);
 
 /** One fourth-order Runge–Kutta step. */
 function rk4(f: Field, p: Pt, h: number): Pt {
@@ -64,7 +73,12 @@ function jacobian(f: Field, p: Pt): [number, number, number, number] {
   const [bx, by] = f([p[0] - e, p[1]]);
   const [cx, cy] = f([p[0], p[1] + e]);
   const [dx, dy] = f([p[0], p[1] - e]);
-  return [(ax - bx) / (2 * e), (cx - dx) / (2 * e), (ay - by) / (2 * e), (cy - dy) / (2 * e)];
+  return [
+    (ax - bx) / (2 * e),
+    (cx - dx) / (2 * e),
+    (ay - by) / (2 * e),
+    (cy - dy) / (2 * e),
+  ];
 }
 
 function classify(f: Field, p: Pt): Kind {
@@ -89,7 +103,12 @@ function saddleDirections(f: Field, p: Pt): { rate: number; dir: Pt }[] {
 }
 
 /** Where f changes sign on [lo, hi], found by bisection. */
-function roots(f: (x: number) => number, lo: number, hi: number, steps = 400): number[] {
+function roots(
+  f: (x: number) => number,
+  lo: number,
+  hi: number,
+  steps = 400,
+): number[] {
   const found: number[] = [];
   let [x0, f0] = [lo, f(lo)];
   for (let i = 1; i <= steps; i++) {
@@ -161,10 +180,15 @@ function portrait(box: Box, frame: Frame, field?: Field) {
   };
 
   // Cut a path into the runs that are kept, ending each run on the boundary.
-  const clip = (pts: Pt[], closed: boolean): { runs: Pt[][]; whole: boolean } => {
+  const clip = (
+    pts: Pt[],
+    closed: boolean,
+  ): { runs: Pt[][]; whole: boolean } => {
     const firstOut = pts.findIndex((p) => !keep(p));
     if (firstOut < 0) return { runs: [pts], whole: closed };
-    const P = closed ? [...pts.slice(firstOut), ...pts.slice(0, firstOut), pts[firstOut]] : pts;
+    const P = closed
+      ? [...pts.slice(firstOut), ...pts.slice(0, firstOut), pts[firstOut]]
+      : pts;
     const runs: Pt[][] = [];
     let cur: Pt[] | null = null;
     for (let i = 0; i < P.length; i++) {
@@ -178,10 +202,14 @@ function portrait(box: Box, frame: Frame, field?: Field) {
       }
     }
     if (cur) runs.push(cur);
-    return { runs: runs.filter((r) => r.length > 1 && length(r) > 2), whole: false };
+    return {
+      runs: runs.filter((r) => r.length > 1 && length(r) > 2),
+      whole: false,
+    };
   };
 
-  const length = (pts: Pt[]) => pts.slice(1).reduce((n, p, i) => n + dist(p, pts[i]), 0);
+  const length = (pts: Pt[]) =>
+    pts.slice(1).reduce((n, p, i) => n + dist(p, pts[i]), 0);
 
   // An arrowhead partway along a path, pointing the way the path runs.
   const arrowAt = (pts: Pt[], fraction: number) => {
@@ -195,7 +223,13 @@ function portrait(box: Box, frame: Frame, field?: Field) {
         const [ux, uy] = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
         for (const turn of [0.45, -0.45]) {
           const [c, s] = [Math.cos(turn), Math.sin(turn)];
-          arrows.push([tip, [tip[0] - 4.2 * (ux * c - uy * s), tip[1] - 4.2 * (ux * s + uy * c)]]);
+          arrows.push([
+            tip,
+            [
+              tip[0] - 4.2 * (ux * c - uy * s),
+              tip[1] - 4.2 * (ux * s + uy * c),
+            ],
+          ]);
         }
         return;
       }
@@ -207,9 +241,14 @@ function portrait(box: Box, frame: Frame, field?: Field) {
   const orient = (run: Pt[]) => {
     if (!field) return run;
     const m = Math.floor(run.length / 2);
-    const [a, b] = [run[Math.max(0, m - 1)], run[Math.min(run.length - 1, m + 1)]];
+    const [a, b] = [
+      run[Math.max(0, m - 1)],
+      run[Math.min(run.length - 1, m + 1)],
+    ];
     const [fx, fy] = field(unmap(run[m]));
-    return (b[0] - a[0]) * fx * sx - (b[1] - a[1]) * fy * sy < 0 ? [...run].reverse() : run;
+    return (b[0] - a[0]) * fx * sx - (b[1] - a[1]) * fy * sy < 0
+      ? [...run].reverse()
+      : run;
   };
 
   return {
@@ -232,10 +271,28 @@ function portrait(box: Box, frame: Frame, field?: Field) {
      */
     trace(
       start: Pt,
-      o: { time: number; h?: number; backward?: boolean; gap?: number; stopNear?: Pt[]; stopRadius?: number; limit?: number },
+      o: {
+        time: number;
+        h?: number;
+        backward?: boolean;
+        gap?: number;
+        stopNear?: Pt[];
+        stopRadius?: number;
+        limit?: number;
+      },
     ): Pt[] {
-      const { time, h = 0.01, backward = false, gap = 2.4, stopNear = [], stopRadius = 1.4, limit = Infinity } = o;
-      const f: Field = backward ? (p) => field!(p).map((v) => -v) as Pt : field!;
+      const {
+        time,
+        h = 0.01,
+        backward = false,
+        gap = 2.4,
+        stopNear = [],
+        stopRadius = 1.4,
+        limit = Infinity,
+      } = o;
+      const f: Field = backward
+        ? (p) => field!(p).map((v) => -v) as Pt
+        : field!;
       const targets = [...(backward ? sources : stable), ...stopNear];
       let p = start;
       const out = [map(p)];
@@ -263,8 +320,22 @@ function portrait(box: Box, frame: Frame, field?: Field) {
       return backward ? out.reverse() : out;
     },
     /** Add a path given in glyph coordinates. */
-    add(pts: Pt[], weight: Weight, o: { closed?: boolean; arrows?: number; arrowAt?: number; orient?: boolean } = {}) {
-      const { closed = false, arrows: count = 0, arrowAt: at = 0.5, orient: turn = false } = o;
+    add(
+      pts: Pt[],
+      weight: Weight,
+      o: {
+        closed?: boolean;
+        arrows?: number;
+        arrowAt?: number;
+        orient?: boolean;
+      } = {},
+    ) {
+      const {
+        closed = false,
+        arrows: count = 0,
+        arrowAt: at = 0.5,
+        orient: turn = false,
+      } = o;
       if (pts.length < 2) return;
       const { runs, whole } = clip(pts, closed);
       for (let run of runs) {
@@ -289,7 +360,10 @@ function portrait(box: Box, frame: Frame, field?: Field) {
           const d = dist(prev, p);
           let t = step - carry;
           while (t <= d) {
-            dotted.push([prev[0] + ((p[0] - prev[0]) * t) / d, prev[1] + ((p[1] - prev[1]) * t) / d]);
+            dotted.push([
+              prev[0] + ((p[0] - prev[0]) * t) / d,
+              prev[1] + ((p[1] - prev[1]) * t) / d,
+            ]);
             t += step;
           }
           carry = d - (t - step);
@@ -313,11 +387,28 @@ function portrait(box: Box, frame: Frame, field?: Field) {
       let silhouette = `<circle cx="100" cy="100" r="84" fill="#000"/>`;
       if (frame === "box") {
         frameSvg = `<path d="M${LO} ${LO}h${SIZE}v${SIZE}h-${SIZE}z" opacity=".45"/>`;
-        if (detail === "large") {
+        if (detail >= 0.5) {
           const ticks: [Pt, Pt][] = [];
           for (let k = 1; k < 6; k++) {
             const t = LO + (SIZE * k) / 6;
-            ticks.push([[t, HI], [t, HI - 2.5]], [[LO, t], [LO + 2.5, t]], [[t, LO], [t, LO + 2.5]], [[HI, t], [HI - 2.5, t]]);
+            ticks.push(
+              [
+                [t, HI],
+                [t, HI - 2.5],
+              ],
+              [
+                [LO, t],
+                [LO + 2.5, t],
+              ],
+              [
+                [t, LO],
+                [t, LO + 2.5],
+              ],
+              [
+                [HI, t],
+                [HI - 2.5, t],
+              ],
+            );
           }
           frameSvg += `<path d="${segments(ticks)}" opacity=".45"/>`;
         }
@@ -328,14 +419,35 @@ function portrait(box: Box, frame: Frame, field?: Field) {
       } else if (frame === "axes") {
         // Axes through the origin where it is in view, otherwise along the
         // left and bottom edges, with arrowheads at their positive ends.
-        const o = map([Math.min(Math.max(0, x0), x1), Math.min(Math.max(0, y0), y1)]);
+        const o = map([
+          Math.min(Math.max(0, x0), x1),
+          Math.min(Math.max(0, y0), y1),
+        ]);
         const axes: [Pt, Pt][] = [
-          [[LO, o[1]], [HI + 4, o[1]]],
-          [[o[0], HI], [o[0], LO - 4]],
-          [[HI + 4, o[1]], [HI, o[1] - 2.2]],
-          [[HI + 4, o[1]], [HI, o[1] + 2.2]],
-          [[o[0], LO - 4], [o[0] - 2.2, LO]],
-          [[o[0], LO - 4], [o[0] + 2.2, LO]],
+          [
+            [LO, o[1]],
+            [HI + 4, o[1]],
+          ],
+          [
+            [o[0], HI],
+            [o[0], LO - 4],
+          ],
+          [
+            [HI + 4, o[1]],
+            [HI, o[1] - 2.2],
+          ],
+          [
+            [HI + 4, o[1]],
+            [HI, o[1] + 2.2],
+          ],
+          [
+            [o[0], LO - 4],
+            [o[0] - 2.2, LO],
+          ],
+          [
+            [o[0], LO - 4],
+            [o[0] + 2.2, LO],
+          ],
         ];
         frameSvg = `<path d="${segments(axes)}" opacity=".5"/>`;
         silhouette = `<rect x="${LO}" y="${LO}" width="${SIZE}" height="${SIZE}" fill="#000"/>`;
@@ -344,12 +456,20 @@ function portrait(box: Box, frame: Frame, field?: Field) {
       return {
         body:
           frameSvg +
-          (dotted.length ? `<path class="dot" d="${dots(dotted)}" opacity=".7"/>` : "") +
-          (layers.light.length ? `<path d="${layers.light.join("")}" opacity=".5"/>` : "") +
+          (dotted.length
+            ? `<path class="dot" d="${dots(dotted)}" opacity=".7"/>`
+            : "") +
+          (layers.light.length
+            ? `<path d="${layers.light.join("")}" opacity=".5"/>`
+            : "") +
           (layers.main.length ? `<path d="${layers.main.join("")}"/>` : "") +
-          (layers.heavy.length ? `<path d="${layers.heavy.join("")}" stroke-width="1.15"/>` : "") +
+          (layers.heavy.length
+            ? `<path d="${layers.heavy.join("")}" stroke-width="1.15"/>`
+            : "") +
           (arrows.length ? `<path d="${segments(arrows)}"/>` : "") +
-          (scatter.length ? `<path class="dot" d="${dots(scatter)}" opacity=".85"/>` : "") +
+          (scatter.length
+            ? `<path class="dot" d="${dots(scatter)}" opacity=".85"/>`
+            : "") +
           (stable.length ? `<path class="node" d="${dots(stable)}"/>` : "") +
           (opens ? `<path d="${opens}"/>` : ""),
         silhouette,
@@ -390,8 +510,16 @@ function separatrices(
 ) {
   for (const { rate, dir } of saddleDirections(field, saddle)) {
     for (const sign of [1, -1]) {
-      const start: Pt = [saddle[0] + sign * dir[0] * scale, saddle[1] + sign * dir[1] * scale];
-      if (rate < 0) P.add(P.trace(start, { ...o, stopRadius: undefined, backward: true }), "heavy", { arrows: 1, arrowAt: 0.85 });
+      const start: Pt = [
+        saddle[0] + sign * dir[0] * scale,
+        saddle[1] + sign * dir[1] * scale,
+      ];
+      if (rate < 0)
+        P.add(
+          P.trace(start, { ...o, stopRadius: undefined, backward: true }),
+          "heavy",
+          { arrows: 1, arrowAt: 0.85 },
+        );
       else P.add(P.trace(start, o), "main", { arrows: 1, arrowAt: 0.3 });
     }
   }
@@ -404,10 +532,18 @@ const nudge = (box: Box) => ((box[2] - box[0]) * (OPEN + 2)) / SIZE;
 /* Limit cycles: every path winds onto one loop                        */
 /* ------------------------------------------------------------------ */
 
-export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseCycle(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
-  const variant = pick(rng, wide ? ["oscillator", "relaxation", "neuron", "resting neuron"] : ["oscillator", "relaxation", "neuron"]);
+  const variant = pick(
+    rng,
+    wide
+      ? ["oscillator", "relaxation", "neuron", "resting neuron"]
+      : ["oscillator", "relaxation", "neuron"],
+  );
 
   let field: Field;
   let rest: Pt = [0, 0];
@@ -425,18 +561,27 @@ export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
     // along the cubic nullcline and then jump across.
     const mu = span([2, 4], [1, 9]);
     field = ([x, y]) => [mu * (y - (x ** 3 / 3 - x)), -x / mu];
-    nullclines = [sample(-3, 3, (x) => [x, x ** 3 / 3 - x]), sample(-3, 3, (y) => [0, y])];
+    nullclines = [
+      sample(-3, 3, (x) => [x, x ** 3 / 3 - x]),
+      sample(-3, 3, (y) => [0, y]),
+    ];
   } else {
     // FitzHugh and Nagumo's model of a neuron: a fast voltage and a slow
     // recovery. With enough input current it fires again and again; with
     // none it rests, and only a large enough kick sends it around once.
     const [a, b] = [0.7, 0.8];
     const eps = span([0.06, 0.1], [0.03, 0.18]);
-    const current = variant === "neuron" ? span([0.45, 0.9], [0.34, 1.3]) : span([0, 0.2], [0, 0.3]);
+    const current =
+      variant === "neuron"
+        ? span([0.45, 0.9], [0.34, 1.3])
+        : span([0, 0.2], [0, 0.3]);
     field = ([v, w]) => [v - v ** 3 / 3 - w + current, eps * (v + a - b * w)];
     const v = roots((v) => v - v ** 3 / 3 + current - (v + a) / b, -3, 3)[0];
     rest = [v, (v + a) / b];
-    nullclines = [sample(-3, 3, (v) => [v, v - v ** 3 / 3 + current]), sample(-3, 3, (v) => [v, (v + a) / b])];
+    nullclines = [
+      sample(-3, 3, (v) => [v, v - v ** 3 / 3 + current]),
+      sample(-3, 3, (v) => [v, (v + a) / b]),
+    ];
   }
 
   // Find the cycle's extent by running past the transient, then frame it.
@@ -446,14 +591,25 @@ export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
   let [lx, ly, hx, hy] = [p[0], p[1], p[0], p[1]];
   for (let i = 0; i < 30000; i++) {
     p = rk4(field, p, h);
-    [lx, ly, hx, hy] = [Math.min(lx, p[0]), Math.min(ly, p[1]), Math.max(hx, p[0]), Math.max(hy, p[1])];
+    [lx, ly, hx, hy] = [
+      Math.min(lx, p[0]),
+      Math.min(ly, p[1]),
+      Math.max(hx, p[0]),
+      Math.max(hy, p[1]),
+    ];
   }
   const resting = hx - lx < 0.2;
   if (resting) [lx, ly, hx, hy] = [-2.1, rest[1] - 1.1, 2.1, rest[1] + 1.4];
   const [mx, my] = [(lx + hx) / 2, (ly + hy) / 2];
-  const [rx, ry] = [((hx - lx) / 2) * span([1.3, 1.45], [1.15, 1.8]), ((hy - ly) / 2) * span([1.25, 1.4], [1.1, 1.8])];
+  const [rx, ry] = [
+    ((hx - lx) / 2) * span([1.3, 1.45], [1.15, 1.8]),
+    ((hy - ly) / 2) * span([1.25, 1.4], [1.1, 1.8]),
+  ];
   const box: Box = [mx - rx, my - ry, mx + rx, my + ry];
-  const frame: Frame = pick(rng, wide ? ["none", "box", "circle", "axes"] : ["none", "none", "box"]);
+  const frame: Frame = pick(
+    rng,
+    wide ? ["none", "box", "circle", "axes"] : ["none", "none", "box"],
+  );
   const P = portrait(box, frame, field);
   P.fixed(rest);
   for (const line of nullclines) P.dotted(line);
@@ -461,10 +617,14 @@ export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
   if (resting) {
     // Paths from the edge settle at rest; kicks past the threshold make one
     // long excursion first.
-    for (const s of edgeStarts(box, large ? 8 : 5, rng.next())) P.add(P.trace(s, { time: 200, h }), "light", { arrows: 1 });
-    for (let k = 0; k < (large ? 4 : 2); k++) {
+    for (const s of edgeStarts(box, scaled(detail, 5, 8), rng.next()))
+      P.add(P.trace(s, { time: 200, h }), "light", { arrows: 1 });
+    for (let k = 0; k < scaled(detail, 2, 4); k++) {
       const kick: Pt = [rest[0] + 0.55 + 0.35 * k, rest[1]];
-      P.add(P.trace(kick, { time: 300, h }), "main", { arrows: 2, arrowAt: 0.2 });
+      P.add(P.trace(kick, { time: 300, h }), "main", {
+        arrows: 2,
+        arrowAt: 0.2,
+      });
     }
     return P.draw(detail);
   }
@@ -482,13 +642,17 @@ export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
   P.add(cycle, "heavy", { closed: true, arrows: 2, arrowAt: rng.next() });
 
   const toCycle = { time: 200, h, stopNear: cycle, stopRadius: 1.6 };
-  for (const s of edgeStarts(box, large ? 10 : 6, rng.next())) P.add(P.trace(s, toCycle), "light", { arrows: 1, arrowAt: 0.35 });
+  for (const s of edgeStarts(box, scaled(detail, 6, 10), rng.next()))
+    P.add(P.trace(s, toCycle), "light", { arrows: 1, arrowAt: 0.35 });
   // A few paths spiral out from the unstable resting state, starting just
   // outside its open circle.
   const center = P.map(rest);
-  for (let k = 0; k < (large ? 3 : 2); k++) {
-    const a = (k / (large ? 3 : 2)) * TAU + rng.next();
-    const s = P.unmap([center[0] + 5 * Math.cos(a), center[1] + 5 * Math.sin(a)]);
+  for (let k = 0; k < scaled(detail, 2, 3); k++) {
+    const a = (k / scaled(detail, 2, 3)) * TAU + rng.next();
+    const s = P.unmap([
+      center[0] + 5 * Math.cos(a),
+      center[1] + 5 * Math.sin(a),
+    ]);
     P.add(P.trace(s, toCycle), "light", { arrows: 1 });
   }
   return P.draw(detail);
@@ -498,16 +662,21 @@ export function phaseCycle(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
 /* Double well: a damped particle settling into one of two valleys     */
 /* ------------------------------------------------------------------ */
 
-export function phaseWells(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseWells(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
   // Duffing's equation without forcing; the tilt makes one valley deeper.
   // The wider range adds a third valley in the middle.
   const triple = wide && rng.next() < 0.4;
   const damping = span([0.15, 0.3], [0.06, 0.5]);
   const tilt = span([-0.08, 0.08], [-0.25, 0.25]);
   const inner = rng.range(0.25, 0.45);
-  const force = triple ? (x: number) => -3 * x * (x * x - inner) * (x * x - 1) + tilt / 2 : (x: number) => x - x ** 3 + tilt;
+  const force = triple
+    ? (x: number) => -3 * x * (x * x - inner) * (x * x - 1) + tilt / 2
+    : (x: number) => x - x ** 3 + tilt;
   // Three shallow valleys need more friction, or the paths wind round too often.
   const friction = triple ? Math.max(damping, 0.2) : damping;
   const field: Field = ([x, y]) => [y, force(x) - friction * y];
@@ -515,15 +684,27 @@ export function phaseWells(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
   const box: Box = triple
     ? [-1.6 * zoom, -1.25 * zoom, 1.6 * zoom, 1.25 * zoom]
     : [-1.85 * zoom, -1.45 * zoom, 1.85 * zoom, 1.45 * zoom];
-  const P = portrait(box, pick(rng, wide ? ["box", "circle", "axes", "none"] : ["box", "circle"]), field);
+  const P = portrait(
+    box,
+    pick(rng, wide ? ["box", "circle", "axes", "none"] : ["box", "circle"]),
+    field,
+  );
   const points = roots(force, -2, 2).map((x) => [x, 0] as Pt);
   for (const q of points) P.fixed(q);
   // Paths stop short of the valley floors and after a couple of turns, so the
   // spirals don't fill in solid.
-  for (const s of edgeStarts(box, large ? 6 : 4, rng.next()))
-    P.add(P.trace(s, { time: 80, gap: 3, stopRadius: 12, limit: 150 }), "light", { arrows: 1, arrowAt: 0.3 });
+  for (const s of edgeStarts(box, scaled(detail, 4, 6), rng.next()))
+    P.add(
+      P.trace(s, { time: 80, gap: 3, stopRadius: 12, limit: 150 }),
+      "light",
+      { arrows: 1, arrowAt: 0.3 },
+    );
   for (const q of points.filter((q) => classify(field, q) === "saddle"))
-    separatrices(P, field, q, nudge(box), { time: span([30, 45], [15, 80]), stopRadius: 4, limit: 220 });
+    separatrices(P, field, q, nudge(box), {
+      time: span([30, 45], [15, 80]),
+      stopRadius: 4,
+      limit: 220,
+    });
   return P.draw(detail);
 }
 
@@ -531,9 +712,12 @@ export function phaseWells(rng: Rng, detail: Detail, { wide = false }: PhaseOpti
 /* Pendulum: swinging, going over the top, or settling                 */
 /* ------------------------------------------------------------------ */
 
-export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phasePendulum(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
   const variant = pick(rng, ["frictionless", "damped"]);
 
   if (variant === "frictionless") {
@@ -544,10 +728,16 @@ export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseO
     const top = span([2.2, 3], [1.5, 4.5]);
     const ymax = Math.sqrt(2 * (top + 1)) * 1.04;
     const box: Box = [-reach, -ymax, reach, ymax];
-    const P = portrait(box, pick(rng, wide ? ["box", "circle", "axes", "none"] : ["box", "axes"]), ([x, y]) => [y, -Math.sin(x)]);
-    const cells = Array.from({ length: 7 }, (_, i) => i - 3).filter((n) => Math.abs(2 * Math.PI * n) < reach + Math.PI);
-    const swings = wide ? rng.int(1, 4) : large ? 3 : 2;
-    const overs = wide ? rng.int(1, 3) : large ? 2 : 1;
+    const P = portrait(
+      box,
+      pick(rng, wide ? ["box", "circle", "axes", "none"] : ["box", "axes"]),
+      ([x, y]) => [y, -Math.sin(x)],
+    );
+    const cells = Array.from({ length: 7 }, (_, i) => i - 3).filter(
+      (n) => Math.abs(2 * Math.PI * n) < reach + Math.PI,
+    );
+    const swings = wide ? rng.int(1, 4) : scaled(detail, 2, 3);
+    const overs = wide ? rng.int(1, 3) : scaled(detail, 1, 2);
     for (const n of cells) {
       const c = 2 * Math.PI * n;
       P.fixed([c, 0], "center");
@@ -559,7 +749,11 @@ export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseO
         const oval = Array.from({ length: 72 }, (_, i) => {
           const s = (i / 72) * TAU;
           const x = xs * Math.sin(s);
-          return P.map([c + x, Math.sign(Math.cos(s)) * Math.sqrt(Math.max(0, 2 * (H + Math.cos(x))))]);
+          return P.map([
+            c + x,
+            Math.sign(Math.cos(s)) *
+              Math.sqrt(Math.max(0, 2 * (H + Math.cos(x)))),
+          ]);
         });
         P.add(oval, "main", { closed: true, arrows: 1, arrowAt: 0.15 });
       }
@@ -594,7 +788,11 @@ export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseO
   const reach = Math.PI * span([1.3, 1.9], [1, 2.8]);
   const ymax = span([2.4, 3], [1.8, 4]);
   const box: Box = [-reach, -ymax, reach, ymax];
-  const P = portrait(box, pick(rng, wide ? ["box", "circle", "axes"] : ["box", "axes"]), field);
+  const P = portrait(
+    box,
+    pick(rng, wide ? ["box", "circle", "axes"] : ["box", "axes"]),
+    field,
+  );
   const settle = Math.asin(torque);
   const saddles: Pt[] = [];
   for (let n = -3; n <= 3; n++) {
@@ -603,9 +801,13 @@ export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseO
     P.fixed(s);
     if (Math.abs(s[0]) < reach + 1) saddles.push(s);
   }
-  for (const s of edgeStarts(box, large ? 10 : 6, rng.next()))
-    P.add(P.trace(s, { time: 80, stopRadius: 8 }), "light", { arrows: 1, arrowAt: 0.3 });
-  for (const s of saddles) separatrices(P, field, s, nudge(box), { time: 40, stopRadius: 4 });
+  for (const s of edgeStarts(box, scaled(detail, 6, 10), rng.next()))
+    P.add(P.trace(s, { time: 80, stopRadius: 8 }), "light", {
+      arrows: 1,
+      arrowAt: 0.3,
+    });
+  for (const s of saddles)
+    separatrices(P, field, s, nudge(box), { time: 40, stopRadius: 4 });
   return P.draw(detail);
 }
 
@@ -614,19 +816,26 @@ export function phasePendulum(rng: Rng, detail: Detail, { wide = false }: PhaseO
 /* ------------------------------------------------------------------ */
 
 const polyFromRoots = (rs: number[]) =>
-  rs.reduce<number[]>((c, r) => {
-    const out = new Array(c.length + 1).fill(0);
-    c.forEach((a, i) => {
-      out[i + 1] += a;
-      out[i] -= r * a;
-    });
-    return out;
-  }, [1]);
+  rs.reduce<number[]>(
+    (c, r) => {
+      const out = new Array(c.length + 1).fill(0);
+      c.forEach((a, i) => {
+        out[i + 1] += a;
+        out[i] -= r * a;
+      });
+      return out;
+    },
+    [1],
+  );
 const integrate = (c: number[]) => [0, ...c.map((a, i) => a / (i + 1))];
-const evaluate = (c: number[], x: number) => c.reduceRight((acc, a) => acc * x + a, 0);
+const evaluate = (c: number[], x: number) =>
+  c.reduceRight((acc, a) => acc * x + a, 0);
 
-export function phaseEnergy(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
-  const large = detail === "large";
+export function phaseEnergy(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   // The force is a polynomial with seeded roots; each root is a resting
   // state, a center at the bottom of a valley or a saddle on a hilltop. With
   // an odd number of roots every motion stays bounded; with an even number
@@ -635,21 +844,30 @@ export function phaseEnergy(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
   const apart = wide ? 0.28 : 0.45;
   let rs: number[] = [];
   for (let tries = 0; tries < 60; tries++) {
-    rs = Array.from({ length: count }, () => rng.range(-1, 1)).sort((a, b) => a - b);
+    rs = Array.from({ length: count }, () => rng.range(-1, 1)).sort(
+      (a, b) => a - b,
+    );
     if (rs.every((r, i) => i === 0 || r - rs[i - 1] > apart)) break;
   }
   const sign = count % 2 === 0 && rng.next() < 0.5 ? -1 : 1;
   const force = polyFromRoots(rs).map((a) => a * sign);
   const V = integrate(force);
   const Vx = (x: number) => evaluate(V, x);
-  const curvature = (x: number) => evaluate(force.slice(1).map((a, i) => a * (i + 1)), x);
+  const curvature = (x: number) =>
+    evaluate(
+      force.slice(1).map((a, i) => a * (i + 1)),
+      x,
+    );
   const valleys = rs.filter((r) => curvature(r) > 0);
   const hills = rs.filter((r) => curvature(r) < 0);
   const bottom = Math.min(...valleys.map(Vx));
   const passes = hills.map(Vx);
   const highest = passes.length ? Math.max(...passes) : bottom + 1;
   const bounded = count % 2 === 1;
-  const top = highest + (highest - bottom) * (bounded ? ranges(rng, wide)([0.45, 0.7], [0.2, 1.2]) : 0.25);
+  const top =
+    highest +
+    (highest - bottom) *
+      (bounded ? ranges(rng, wide)([0.45, 0.7], [0.2, 1.2]) : 0.25);
 
   // Widen the view until the energy at each edge is above the top level,
   // so the outer paths close inside it.
@@ -664,33 +882,58 @@ export function phaseEnergy(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
   const ymax = Math.sqrt(2 * (top - bottom)) * 1.1;
   const box: Box = [mx - wx, -ymax, mx + wx, ymax];
   const field: Field = ([x, y]) => [y, -evaluate(force, x)];
-  const P = portrait(box, pick(rng, wide ? ["none", "box", "circle", "axes"] : ["none", "none", "axes"]), field);
+  const P = portrait(
+    box,
+    pick(
+      rng,
+      wide ? ["none", "box", "circle", "axes"] : ["none", "none", "axes"],
+    ),
+    field,
+  );
   for (const r of valleys) P.fixed([r, 0], "center");
   for (const r of hills) P.fixed([r, 0], "saddle");
 
-  const G = large ? 84 : 64;
+  const G = scaled(detail, 64, 84);
   const values = Array.from({ length: G + 1 }, (_, j) =>
     Array.from({ length: G + 1 }, (_, i) => {
-      const [x, y] = [box[0] + ((box[2] - box[0]) * i) / G, box[1] + ((box[3] - box[1]) * j) / G];
+      const [x, y] = [
+        box[0] + ((box[2] - box[0]) * i) / G,
+        box[1] + ((box[3] - box[1]) * j) / G,
+      ];
       return (y * y) / 2 + Vx(x);
     }),
   );
   const toPoint = (i: number, j: number): Pt =>
-    P.map([box[0] + ((box[2] - box[0]) * i) / G, box[1] + ((box[3] - box[1]) * j) / G]);
-  const levels = wide ? rng.int(4, 10) : large ? 9 : 6;
+    P.map([
+      box[0] + ((box[2] - box[0]) * i) / G,
+      box[1] + ((box[3] - box[1]) * j) / G,
+    ]);
+  const levels = wide ? rng.int(4, 10) : scaled(detail, 6, 9);
   const range = top - bottom;
   for (let k = 0; k < levels; k++) {
     // Space the levels closer together low in the valleys and further apart
     // near the top, where steep walls would otherwise crowd the lines.
     let L = bottom + range * ((k + 0.6) / levels) ** 1.6;
     // Keep ordinary levels away from the separatrices, which are drawn on their own.
-    for (const s of passes) if (Math.abs(L - s) < range * 0.04) L = s + range * 0.04 * Math.sign(L - s || 1);
+    for (const s of passes)
+      if (Math.abs(L - s) < range * 0.04)
+        L = s + range * 0.04 * Math.sign(L - s || 1);
     for (const line of contourLines(values, L, toPoint))
-      P.add(line.points, "main", { closed: line.closed, orient: true, arrows: k % 2 ? 1 : 0, arrowAt: 0.2 });
+      P.add(line.points, "main", {
+        closed: line.closed,
+        orient: true,
+        arrows: k % 2 ? 1 : 0,
+        arrowAt: 0.2,
+      });
   }
   for (const s of passes)
     for (const line of contourLines(values, s + range * 1e-4, toPoint))
-      P.add(line.points, "heavy", { closed: line.closed, orient: true, arrows: 1, arrowAt: 0.5 });
+      P.add(line.points, "heavy", {
+        closed: line.closed,
+        orient: true,
+        arrows: 1,
+        arrowAt: 0.5,
+      });
   return P.draw(detail);
 }
 
@@ -698,9 +941,12 @@ export function phaseEnergy(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
 /* Populations: predators and prey, or two species competing           */
 /* ------------------------------------------------------------------ */
 
-export function phaseEcology(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseEcology(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
   const variant = pick(rng, ["predators", "competition"]);
 
   if (variant === "predators") {
@@ -708,24 +954,37 @@ export function phaseEcology(rng: Rng, detail: Detail, { wide = false }: PhaseOp
     // balance point, each path a level of a conserved quantity.
     const r = span([0.7, 1.4], [0.35, 2.6]);
     const field: Field = ([x, y]) => [x * (1 - y), r * y * (x - 1)];
-    const H = (x: number, y: number) => r * (x - Math.log(x) - 1) + (y - Math.log(y) - 1);
+    const H = (x: number, y: number) =>
+      r * (x - Math.log(x) - 1) + (y - Math.log(y) - 1);
     const reach = span([1.3, 1.8], [0.8, 3]);
     // How far each population reaches on the outermost path.
-    const far = (k: number) => roots((x) => k * (x - Math.log(x) - 1) - reach, 1, 40)[0] ?? 4;
+    const far = (k: number) =>
+      roots((x) => k * (x - Math.log(x) - 1) - reach, 1, 40)[0] ?? 4;
     const box: Box = [0, 0, far(r) * 1.12, far(1) * 1.12];
-    const P = portrait(box, pick(rng, wide ? ["axes", "box", "none"] : ["axes"]), field);
+    const P = portrait(
+      box,
+      pick(rng, wide ? ["axes", "box", "none"] : ["axes"]),
+      field,
+    );
     P.fixed([1, 1], "center");
-    const G = large ? 80 : 60;
+    const G = scaled(detail, 60, 80);
     const at = (i: number, j: number): Pt => [
       Math.max(1e-4, box[0] + ((box[2] - box[0]) * i) / G),
       Math.max(1e-4, box[1] + ((box[3] - box[1]) * j) / G),
     ];
-    const values = Array.from({ length: G + 1 }, (_, j) => Array.from({ length: G + 1 }, (_, i) => H(...at(i, j))));
-    const levels = wide ? rng.int(3, 9) : large ? 7 : 5;
+    const values = Array.from({ length: G + 1 }, (_, j) =>
+      Array.from({ length: G + 1 }, (_, i) => H(...at(i, j))),
+    );
+    const levels = wide ? rng.int(3, 9) : scaled(detail, 5, 7);
     for (let k = 1; k <= levels; k++) {
       const L = reach * (k / levels) ** 1.5;
       for (const line of contourLines(values, L, (i, j) => P.map(at(i, j))))
-        P.add(line.points, k === levels ? "heavy" : "main", { closed: line.closed, orient: true, arrows: 1, arrowAt: 0.1 });
+        P.add(line.points, k === levels ? "heavy" : "main", {
+          closed: line.closed,
+          orient: true,
+          arrows: 1,
+          arrowAt: 0.1,
+        });
     }
     return P.draw(detail);
   }
@@ -734,22 +993,43 @@ export function phaseEcology(rng: Rng, detail: Detail, { wide = false }: PhaseOp
   // back only a little they live together; when each holds the other back
   // strongly, one wins, and a separatrix divides who.
   const together = wide ? rng.next() < 0.5 : rng.next() < 0.4;
-  const a = together ? span([0.35, 0.7], [0.15, 0.9]) : span([1.3, 1.9], [1.1, 2.6]);
-  const b = together ? span([0.35, 0.7], [0.15, 0.9]) : span([1.3, 1.9], [1.1, 2.6]);
+  const a = together
+    ? span([0.35, 0.7], [0.15, 0.9])
+    : span([1.3, 1.9], [1.1, 2.6]);
+  const b = together
+    ? span([0.35, 0.7], [0.15, 0.9])
+    : span([1.3, 1.9], [1.1, 2.6]);
   const rho = span([0.7, 1.4], [0.3, 3]);
-  const field: Field = ([x, y]) => [x * (1 - x - a * y), rho * y * (1 - y - b * x)];
+  const field: Field = ([x, y]) => [
+    x * (1 - x - a * y),
+    rho * y * (1 - y - b * x),
+  ];
   const box: Box = [0, 0, 1.3, 1.3];
-  const P = portrait(box, pick(rng, wide ? ["axes", "box", "none"] : ["axes"]), field);
+  const P = portrait(
+    box,
+    pick(rng, wide ? ["axes", "box", "none"] : ["axes"]),
+    field,
+  );
   const inner: Pt = [(1 - a) / (1 - a * b), (1 - b) / (1 - a * b)];
   const points: Pt[] = [[0, 0], [1, 0], [0, 1], inner];
   for (const q of points) P.fixed(q);
   const starts = [
-    ...edgeStarts([0, 0, 1.3, 1.3], large ? 10 : 6, rng.next()).filter(([x, y]) => x > 0.1 && y > 0.1),
-    ...Array.from({ length: large ? 4 : 2 }, (_, k) => [0.02, 0.15 + (k * 0.9) / (large ? 4 : 2)] as Pt),
-    ...Array.from({ length: large ? 4 : 2 }, (_, k) => [0.15 + (k * 0.9) / (large ? 4 : 2), 0.02] as Pt),
+    ...edgeStarts([0, 0, 1.3, 1.3], scaled(detail, 6, 10), rng.next()).filter(
+      ([x, y]) => x > 0.1 && y > 0.1,
+    ),
+    ...Array.from(
+      { length: scaled(detail, 2, 4) },
+      (_, k) => [0.02, 0.15 + (k * 0.9) / scaled(detail, 2, 4)] as Pt,
+    ),
+    ...Array.from(
+      { length: scaled(detail, 2, 4) },
+      (_, k) => [0.15 + (k * 0.9) / scaled(detail, 2, 4), 0.02] as Pt,
+    ),
   ];
-  for (const s of starts) P.add(P.trace(s, { time: 80 }), "light", { arrows: 1, arrowAt: 0.4 });
-  if (classify(field, inner) === "saddle") separatrices(P, field, inner, nudge(box), { time: 60 });
+  for (const s of starts)
+    P.add(P.trace(s, { time: 80 }), "light", { arrows: 1, arrowAt: 0.4 });
+  if (classify(field, inner) === "saddle")
+    separatrices(P, field, inner, nudge(box), { time: 60 });
   return P.draw(detail);
 }
 
@@ -757,10 +1037,18 @@ export function phaseEcology(rng: Rng, detail: Detail, { wide = false }: PhaseOp
 /* Linear flows: the textbook gallery of saddles, nodes and spirals     */
 /* ------------------------------------------------------------------ */
 
-export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseLinear(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
-  const type = pick(rng, wide ? ["saddle", "node", "spiral", "center", "star"] : ["saddle", "node", "spiral"]);
+  const type = pick(
+    rng,
+    wide
+      ? ["saddle", "node", "spiral", "center", "star"]
+      : ["saddle", "node", "spiral"],
+  );
   // Two seeded directions; the flow stretches or turns along them.
   const t1 = rng.range(0, Math.PI);
   const t2 = t1 + span([0.75, 2.4], [0.35, 2.8]);
@@ -769,7 +1057,8 @@ export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
   const Pinv = [Pm[3] / det, -Pm[1] / det, -Pm[2] / det, Pm[0] / det];
   const flip = rng.next() < 0.5 ? -1 : 1;
   let M: number[];
-  if (type === "saddle") M = [span([0.5, 1.2], [0.2, 2]), 0, 0, -span([0.5, 1.2], [0.2, 2])];
+  if (type === "saddle")
+    M = [span([0.5, 1.2], [0.2, 2]), 0, 0, -span([0.5, 1.2], [0.2, 2])];
   else if (type === "node") {
     const slow = span([0.3, 0.6], [0.2, 0.8]) * flip;
     M = [slow, 0, 0, slow * span([2.2, 4], [1.3, 7])];
@@ -779,18 +1068,23 @@ export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
     M = [grow, -1, 1, grow];
   }
   const mul = (A: number[], B: number[]) => [
-    A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3],
-    A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3],
+    A[0] * B[0] + A[1] * B[2],
+    A[0] * B[1] + A[1] * B[3],
+    A[2] * B[0] + A[3] * B[2],
+    A[2] * B[1] + A[3] * B[3],
   ];
   const A = mul(mul(Pm, M), Pinv);
   const field: Field = ([x, y]) => [A[0] * x + A[1] * y, A[2] * x + A[3] * y];
   const box: Box = [-1, -1, 1, 1];
-  const frame: Frame = pick(rng, wide ? ["circle", "box", "axes", "none"] : ["circle", "circle", "box"]);
+  const frame: Frame = pick(
+    rng,
+    wide ? ["circle", "box", "axes", "none"] : ["circle", "circle", "box"],
+  );
   const P = portrait(box, frame, field);
   P.fixed([0, 0], type === "center" ? "center" : undefined);
 
   const spiral = type === "spiral" || type === "center";
-  const count = spiral ? (large ? 6 : 4) : large ? 16 : 10;
+  const count = spiral ? scaled(detail, 4, 6) : scaled(detail, 10, 16);
   // Spirals start inside the frame, so a slowly winding one still comes into
   // view; straight flows start at the corners too, to fill a square frame.
   const radius = spiral || frame === "circle" || frame === "none" ? 0.95 : 1.38;
@@ -802,7 +1096,11 @@ export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
       const r = (0.95 * (i + 1)) / count;
       const s: Pt = [r * Math.cos(offset * TAU), r * Math.sin(offset * TAU)];
       const lap = P.trace(s, { time: TAU * 1.02, h: 0.005 });
-      P.add(lap.slice(0, -1), "main", { closed: true, arrows: 1, arrowAt: (i * 0.37) % 1 });
+      P.add(lap.slice(0, -1), "main", {
+        closed: true,
+        arrows: 1,
+        arrowAt: (i * 0.37) % 1,
+      });
       continue;
     }
     const s: Pt = [radius * Math.cos(a), radius * Math.sin(a)];
@@ -813,10 +1111,21 @@ export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
   }
   if (type === "saddle" || type === "node") {
     // The two straight-line paths, along the directions the flow stretches.
-    for (const [k, theta] of [[0, t1], [3, t2]] as const) {
+    for (const [k, theta] of [
+      [0, t1],
+      [3, t2],
+    ] as const) {
       for (const sign of [1, -1]) {
-        const line = Array.from({ length: 30 }, (_, i) => P.map([sign * Math.cos(theta) * i * 0.06, sign * Math.sin(theta) * i * 0.06]));
-        P.add(M[k] < 0 ? line.reverse() : line, "heavy", { arrows: 1, arrowAt: 0.6 });
+        const line = Array.from({ length: 30 }, (_, i) =>
+          P.map([
+            sign * Math.cos(theta) * i * 0.06,
+            sign * Math.sin(theta) * i * 0.06,
+          ]),
+        );
+        P.add(M[k] < 0 ? line.reverse() : line, "heavy", {
+          arrows: 1,
+          arrowAt: 0.6,
+        });
       }
     }
   }
@@ -830,10 +1139,18 @@ export function phaseLinear(rng: Rng, detail: Detail, { wide = false }: PhaseOpt
 
 type Field3 = (p: number[]) => number[];
 
-export function phaseAttractor(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseAttractor(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
-  const name = pick(rng, wide ? ["lorenz", "rossler", "aizawa", "halvorsen"] : ["lorenz", "rossler", "aizawa"]);
+  const name = pick(
+    rng,
+    wide
+      ? ["lorenz", "rossler", "aizawa", "halvorsen"]
+      : ["lorenz", "rossler", "aizawa"],
+  );
   let f: Field3;
   let h = 0.01;
   let settle = 20;
@@ -846,7 +1163,10 @@ export function phaseAttractor(rng: Rng, detail: Detail, { wide = false }: Phase
     f = ([x, y, z]) => [s * (y - x), x * (r - z) - y, x * y - b * z];
     h = 0.004;
     const c = Math.sqrt(b * (r - 1));
-    fixed = [[c, c, r - 1], [-c, -c, r - 1]];
+    fixed = [
+      [c, c, r - 1],
+      [-c, -c, r - 1],
+    ];
     start = [1, 1, 1];
     // x and y rise and fall nearly together, so turning the view toward
     // negative yaw spreads the two wings apart into the familiar butterfly.
@@ -870,48 +1190,73 @@ export function phaseAttractor(rng: Rng, detail: Detail, { wide = false }: Phase
   } else {
     // Above about 1.45 the flow settles onto a single repeating loop.
     const a = rng.range(1.27, 1.45);
-    f = ([x, y, z]) => [-a * x - 4 * y - 4 * z - y * y, -a * y - 4 * z - 4 * x - z * z, -a * z - 4 * x - 4 * y - x * x];
+    f = ([x, y, z]) => [
+      -a * x - 4 * y - 4 * z - y * y,
+      -a * y - 4 * z - 4 * x - z * z,
+      -a * z - 4 * x - 4 * y - x * x,
+    ];
     h = 0.005;
     start = [-1.3, 0, 0];
   }
   const step3 = (p: number[]) => {
-    const add = (q: number[], k: number[], t: number) => q.map((v, i) => v + k[i] * t);
+    const add = (q: number[], k: number[], t: number) =>
+      q.map((v, i) => v + k[i] * t);
     const k1 = f(p);
     const k2 = f(add(p, k1, h / 2));
     const k3 = f(add(p, k2, h / 2));
     const k4 = f(add(p, k3, h));
-    return p.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+    return p.map(
+      (v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]),
+    );
   };
   // Seen from a seeded angle around the vertical axis and a seeded height.
   const project = ([x, y, z]: number[]): Pt => {
-    const [u, w] = [x * Math.cos(yaw) - y * Math.sin(yaw), x * Math.sin(yaw) + y * Math.cos(yaw)];
+    const [u, w] = [
+      x * Math.cos(yaw) - y * Math.sin(yaw),
+      x * Math.sin(yaw) + y * Math.cos(yaw),
+    ];
     return [u, z * Math.cos(pitch) - w * Math.sin(pitch)];
   };
   let p = start;
   for (let t = 0; t < settle; t += h) p = step3(p);
   const raw: Pt[] = [];
-  const steps = Math.round((large ? 3 : 1.5) * 20000 * Math.min(1, 0.004 / h) * (name === "lorenz" ? 1 : 2));
+  const steps = Math.round(
+    mix(detail, 1.5, 3) *
+      20000 *
+      Math.min(1, 0.004 / h) *
+      (name === "lorenz" ? 1 : 2),
+  );
   for (let i = 0; i < steps; i++) {
     p = step3(p);
     raw.push(project(p));
   }
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, y] of raw) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+  for (const [x, y] of raw)
+    [x0, y0, x1, y1] = [
+      Math.min(x0, x),
+      Math.min(y0, y),
+      Math.max(x1, x),
+      Math.max(y1, y),
+    ];
   const half = (Math.max(x1 - x0, y1 - y0) / 2) * 1.04;
   const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
   const box: Box = [mx - half, -my - half, mx + half, -my + half];
-  const P = portrait(box, pick(rng, wide ? ["none", "none", "circle", "box"] : ["none"]));
+  const P = portrait(
+    box,
+    pick(rng, wide ? ["none", "none", "circle", "box"] : ["none"]),
+  );
   // The state space's vertical axis points up, so flip the projection's y.
   const toGlyph = ([x, y]: Pt) => P.map([x, -y]);
-  for (const q of fixed) P.fixed(((v) => [v[0], -v[1]] as Pt)(project(q)), "unstable");
+  for (const q of fixed)
+    P.fixed(((v) => [v[0], -v[1]] as Pt)(project(q)), "unstable");
   // Keep points about three units apart, and stop at a fixed budget, which
   // decides the drawing's weight. An attractor's shape only shows once many
   // loops overlap, so the budget is larger than for the other systems.
-  const budget = (large ? 1800 : 800) * (name === "halvorsen" ? 1.5 : 1);
+  const budget = scaled(detail, 800, 1800) * (name === "halvorsen" ? 1.5 : 1);
   const path: Pt[] = [toGlyph(raw[0])];
   for (const q of raw) {
     const s = toGlyph(q);
-    if (dist(s, path[path.length - 1]) >= (large ? 2.6 : 3.4)) path.push(s);
+    if (dist(s, path[path.length - 1]) >= mix(detail, 3.4, 2.6)) path.push(s);
     if (path.length >= budget) break;
   }
   // Drawn light, so the line darkens where loops overlap and shows where the
@@ -924,22 +1269,29 @@ export function phaseAttractor(rng: Rng, detail: Detail, { wide = false }: Phase
 /* Poincaré section: where orbits of a kicked rotor land, step by step */
 /* ------------------------------------------------------------------ */
 
-export function phaseSection(rng: Rng, detail: Detail, { wide = false }: PhaseOptions = {}): Drawing {
+export function phaseSection(
+  rng: Rng,
+  detail: Detail,
+  { wide = false }: PhaseOptions = {},
+): Drawing {
   const span = ranges(rng, wide);
-  const large = detail === "large";
   // Chirikov's standard map. Below a kick strength of about one, most orbits
   // stay on smooth curves and islands; above it, chaos fills the gaps.
   const K = span([0.75, 1.05], [0.3, 1.8]);
   const box: Box = [0, 0, TAU, TAU];
-  const P = portrait(box, pick(rng, wide ? ["box", "circle", "none"] : ["box"]));
-  const orbits = large ? 26 : 15;
-  const steps = large ? 150 : 70;
+  const P = portrait(
+    box,
+    pick(rng, wide ? ["box", "circle", "none"] : ["box"]),
+  );
+  const orbits = scaled(detail, 15, 26);
+  const steps = scaled(detail, 70, 150);
   const shift = wide ? rng.range(0, TAU) : 0;
   const points: Pt[] = [];
   for (let k = 0; k < orbits; k++) {
-    let [theta, p] = k % 2 === 0
-      ? [Math.PI, ((k + rng.next()) / orbits) * TAU]
-      : [rng.range(0, TAU), rng.range(0, TAU)];
+    let [theta, p] =
+      k % 2 === 0
+        ? [Math.PI, ((k + rng.next()) / orbits) * TAU]
+        : [rng.range(0, TAU), rng.range(0, TAU)];
     for (let i = 0; i < steps; i++) {
       p = (((p + K * Math.sin(theta)) % TAU) + TAU) % TAU;
       theta = (((theta + p) % TAU) + TAU) % TAU;
@@ -953,8 +1305,21 @@ export function phaseSection(rng: Rng, detail: Detail, { wide = false }: PhaseOp
 }
 
 /** Every family of phase portrait, so the seed can pick one. */
-const families = [phaseCycle, phaseWells, phasePendulum, phaseEnergy, phaseEcology, phaseLinear, phaseAttractor, phaseSection];
+const families = [
+  phaseCycle,
+  phaseWells,
+  phasePendulum,
+  phaseEnergy,
+  phaseEcology,
+  phaseLinear,
+  phaseAttractor,
+  phaseSection,
+];
 
-export function phase(rng: Rng, detail: Detail, options: PhaseOptions = {}): Drawing {
+export function phase(
+  rng: Rng,
+  detail: Detail,
+  options: PhaseOptions = {},
+): Drawing {
   return pick(rng, families)(rng, detail, options);
 }

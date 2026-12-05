@@ -1,112 +1,50 @@
 ---
 /**
- * A generative line-art mark, seeded by a string (usually an entry's slug), so
- * every entry gets its own drawing and it never changes between builds.
+ * An entry's glyph: a line drawing in one of the glyph forms, drawn from a
+ * seed (usually the entry's slug), so every entry gets its own drawing and it
+ * never changes between builds. An orbit with its moon passes around it unless
+ * hide-orbit is set.
  *
- * Nested contour rings around a deformed center, with an orbit and its moon unless hideOrbit is set.
- * Draws in currentColor; size it with CSS. Its lines are the same width at
- * any size, so a small glyph in the archive is as dark as the large one on the
- * home page.
+ * A glyph chosen by hand in the glyph explorer passes its form, seed and wide
+ * setting here. Draws in currentColor; size it with CSS. Its lines are the
+ * same width at any size, so a small glyph in the archive is as dark as the
+ * large one on the home page.
  */
-import { random, seedFrom, r2 } from "@/utils/random";
+import {
+  defaultForm,
+  drawForm,
+  glyphSvg,
+  type Form,
+} from "@/utils/glyphs/glyph";
 
 interface Props {
   seed: string;
-  rings?: number;
-  hideOrbit?: boolean;
+  form?: Form;
+  /** Draw from the form's wider ranges, as chosen in the glyph explorer. */
+  wide?: boolean;
+  /** How many lines to draw, from 0 for a small glyph in a list to 1 for a large one standing alone. */
+  detail?: number;
+  "hide-orbit"?: boolean;
   class?: string;
+  /** Names the glyph for screen readers. Without one, the glyph is hidden from them. */
   title?: string;
 }
 
 const {
   seed,
-  rings = 16,
-  hideOrbit = false,
+  form = defaultForm,
+  wide = false,
+  detail = 0.5,
+  "hide-orbit": hideOrbit = false,
   class: className,
   title,
 } = Astro.props;
-const rng = random(seedFrom(seed));
 
-const size = 200;
-const c = size / 2;
-
-// A few low-frequency harmonics give each glyph its own silhouette.
-const harmonics = Array.from({ length: rng.int(3, 5) }, (_, i) => ({
-  k: i + 2,
-  amp: rng.range(0.05, 0.22) / (i * 0.6 + 1),
-  phase: rng.range(0, Math.PI * 2),
-  drift: rng.range(-0.9, 0.9),
-}));
-const twist = rng.range(-0.6, 0.6);
-const offset = { x: rng.range(-8, 8), y: rng.range(-8, 8) };
-
-const ring = (t: number) => {
-  const base = 14 + t * 64;
-  const steps = 96;
-  const pts: string[] = [];
-  for (let s = 0; s <= steps; s++) {
-    const a = (s / steps) * Math.PI * 2;
-    let r = 1;
-    for (const h of harmonics) {
-      r +=
-        h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
-    }
-    const rr = base * r;
-    // Inner rings sit off-center, outer rings relax back to the middle.
-    const x = c + offset.x * (1 - t) + rr * Math.cos(a);
-    const y = c + offset.y * (1 - t) + rr * Math.sin(a);
-    pts.push(`${s === 0 ? "M" : "L"}${r2(x)} ${r2(y)}`);
-  }
-  return pts.join("") + "Z";
-};
-
-const paths = Array.from({ length: rings }, (_, i) => ring(i / (rings - 1)));
-
-const tilt = rng.range(-35, 35);
-const orbitRx = rng.range(82, 96);
-const orbitRy = rng.range(22, 40);
-const moonAngle = rng.range(0, Math.PI * 2);
-const moon = {
-  x: c + orbitRx * Math.cos(moonAngle),
-  y: c + orbitRy * Math.sin(moonAngle),
-};
+const svg = glyphSvg(drawForm(form, seed, { detail, wide }), seed, {
+  hideOrbit,
+  class: className,
+  title,
+});
 ---
 
-<svg
-  viewBox={`-10 -10 ${size + 20} ${size + 20}`}
-  class={className}
-  fill="none"
-  stroke="currentColor"
-  role={title ? "img" : undefined}
-  aria-hidden={title ? undefined : "true"}
->
-  {title && <title>{title}</title>}
-  <g stroke-width="0.7" stroke-linejoin="round">
-    {paths.map((d, i) => (
-      <path
-        d={d}
-        opacity={0.45 + (0.55 * i) / rings}
-        vector-effect="non-scaling-stroke"
-      />
-    ))}
-  </g>
-  {!hideOrbit && (
-    <g transform={`rotate(${r2(tilt)} ${c} ${c})`}>
-      <ellipse
-        cx={c}
-        cy={c}
-        rx={r2(orbitRx)}
-        ry={r2(orbitRy)}
-        stroke-width="0.7"
-        vector-effect="non-scaling-stroke"
-      />
-      <circle
-        cx={r2(moon.x)}
-        cy={r2(moon.y)}
-        r="2.6"
-        fill="var(--accent)"
-        stroke="none"
-      />
-    </g>
-  )}
-</svg>
+<Fragment set:html={svg} />

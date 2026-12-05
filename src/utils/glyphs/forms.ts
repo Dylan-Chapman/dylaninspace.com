@@ -1,33 +1,28 @@
 /**
- * Candidate forms for entry glyphs, each drawn from a seed. Glyph studies
- * only: these are prototypes for choosing a direction, not the production
- * glyph.
- *
- * Every form draws into a 200-unit box centered on (100, 100) and returns:
- * - body: SVG elements drawn in currentColor
- * - silhouette: black shapes that cover the drawing, used to hide the back of
- *   an orbit where it passes behind
+ * The forms an entry's glyph can take, each drawn from a seed. A form's code
+ * decides every glyph drawn with it, including ones chosen by hand, so change
+ * it only on purpose and look over the glyph explorer before committing.
  */
+import {
+  type Detail,
+  type Drawing,
+  type Rng,
+  TAU,
+  mix,
+  pick,
+  scaled,
+} from "./drawing";
 import type { Pt } from "./geometry";
-import { circle, dots, fit, nums, polyline, ringPoints, rotate, segments, smooth } from "./geometry";
-
-type Rng = {
-  next: () => number;
-  range: (min: number, max: number) => number;
-  int: (min: number, max: number) => number;
-};
-
-/** Small glyphs (the archive, lists) draw fewer lines than large ones (the hero). */
-export type Detail = "small" | "large";
-
-export interface Drawing {
-  body: string;
-  silhouette: string;
-}
-
-const TAU = Math.PI * 2;
-const pick = <T>(rng: Rng, list: T[]) => list[Math.floor(rng.next() * list.length)];
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+import {
+  circle,
+  dots,
+  fit,
+  nums,
+  ringPoints,
+  rotate,
+  segments,
+  smooth,
+} from "./geometry";
 
 /* ------------------------------------------------------------------ */
 /* Ribbon: many parallel strands following a wandering closed loop,    */
@@ -84,7 +79,9 @@ export function ribbon(rng: Rng, detail: Detail): Drawing {
   };
 
   const samples = 360;
-  const raw = Array.from({ length: samples }, (_, i) => center((i / samples) * TAU));
+  const raw = Array.from({ length: samples }, (_, i) =>
+    center((i / samples) * TAU),
+  );
   const width = rng.range(15, 20);
   // Leave room around the loop for the band's half-width.
   const [line] = fit([raw], 172 - 2 * width);
@@ -94,9 +91,9 @@ export function ribbon(rng: Rng, detail: Detail): Drawing {
   const turns = rng.int(2, 3);
   const phase = rng.range(0, TAU);
   const swell = { k: rng.int(1, 2), p: rng.range(0, TAU) };
-  const strands = detail === "large" ? 18 : 11;
+  const strands = scaled(detail, 11, 18);
   const curl = rng.range(1.25, 1.57); // how far around the tube the strip reaches
-  const step = detail === "large" ? 5 : 6; // the smooth curve needs only some of the points
+  const step = scaled(detail, 6, 5); // the smooth curve needs only some of the points
 
   const at = (i: number) => line[((i % samples) + samples) % samples];
   const normals = line.map((_, i) => {
@@ -110,13 +107,22 @@ export function ribbon(rng: Rng, detail: Detail): Drawing {
   // narrowing gradual.
   const radius = line.map((_, i) => {
     const [a, b, c] = [at(i - 4), at(i), at(i + 4)];
-    const area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
-    const sides = Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(c[0] - b[0], c[1] - b[1]) * Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const area = Math.abs(
+      (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]),
+    );
+    const sides =
+      Math.hypot(b[0] - a[0], b[1] - a[1]) *
+      Math.hypot(c[0] - b[0], c[1] - b[1]) *
+      Math.hypot(c[0] - a[0], c[1] - a[1]);
     return area ? sides / (2 * area) : Infinity;
   });
   const limit = radius.map((_, i) => {
     let m = Infinity;
-    for (let j = -18; j <= 18; j++) m = Math.min(m, radius[(i + j + samples) % samples] * (1 + Math.abs(j) / 12));
+    for (let j = -18; j <= 18; j++)
+      m = Math.min(
+        m,
+        radius[(i + j + samples) % samples] * (1 + Math.abs(j) / 12),
+      );
     return m * 0.85;
   });
 
@@ -133,12 +139,18 @@ export function ribbon(rng: Rng, detail: Detail): Drawing {
       const t = (i / samples) * TAU;
       const full = width * (0.65 + 0.35 * Math.sin(swell.k * t + swell.p));
       const w = Math.min(full, limit[i]) * Math.sin(turns * t + phase + angle);
-      pts.push([line[i][0] + normals[i][0] * w, line[i][1] + normals[i][1] * w]);
+      pts.push([
+        line[i][0] + normals[i][0] * w,
+        line[i][1] + normals[i][1] * w,
+      ]);
     }
     paths.push(smooth(pts, true));
   }
 
-  const spine = smooth(line.filter((_, i) => i % step === 0), true);
+  const spine = smooth(
+    line.filter((_, i) => i % step === 0),
+    true,
+  );
   return {
     body: `<path d="${paths.join("")}" opacity=".85"/>`,
     silhouette: `<path d="${spine}" stroke="#000" stroke-width="${nums([width * 2 + 4])}"/>`,
@@ -151,13 +163,17 @@ export function ribbon(rng: Rng, detail: Detail): Drawing {
 /* ------------------------------------------------------------------ */
 
 export function chords(rng: Rng, detail: Detail): Drawing {
-  const n = detail === "large" ? 120 : 84;
+  const n = scaled(detail, 84, 120);
   const lower = rng.range(0.75, 1.1); // the second hoop's size against the first
   const height = rng.range(0.8, 1.3);
   // Twisting the hoops apart by close to half a turn pinches the threads
   // into a narrow waist; less leaves a wide one.
   const twist = rng.range(0.55, 0.92) * Math.PI;
-  const wobble = { k: rng.int(2, 3), a: rng.range(0, 0.12), p: rng.range(0, TAU) };
+  const wobble = {
+    k: rng.int(2, 3),
+    a: rng.range(0, 0.12),
+    p: rng.range(0, TAU),
+  };
   const hoop = (t: number, r: number, z: number, sign: number): number[] => {
     const rr = r * (1 + sign * wobble.a * Math.sin(wobble.k * t + wobble.p));
     return [rr * Math.cos(t), rr * Math.sin(t), z];
@@ -166,7 +182,10 @@ export function chords(rng: Rng, detail: Detail): Drawing {
   // Seen from a little above, then turned on the page.
   const tip = rng.range(0.25, 0.65);
   const turn = (rng.next() < 0.5 ? Math.PI / 2 : 0) + rng.range(-0.35, 0.35);
-  const view = ([x, y, z]: number[]): Pt => [x, -(y * Math.sin(tip) + z * Math.cos(tip))];
+  const view = ([x, y, z]: number[]): Pt => [
+    x,
+    -(y * Math.sin(tip) + z * Math.cos(tip)),
+  ];
 
   const threads: [Pt, Pt][] = [];
   const top: Pt[] = [];
@@ -176,129 +195,21 @@ export function chords(rng: Rng, detail: Detail): Drawing {
     const a = view(hoop(t, 1, height / 2, 1));
     const b = view(hoop(t + twist, lower, -height / 2, -1));
     threads.push([a, b]);
-    if (i % 2 === 0) top.push(a), bottom.push(b);
+    if (i % 2 === 0) (top.push(a), bottom.push(b));
   }
   const flat = threads.flat();
-  const [ends, topFit, bottomFit] = fit([flat, top, bottom], 172).map((g) => g.map((p) => rotate(p, turn)));
-  const pairs = threads.map((_, i) => [ends[2 * i], ends[2 * i + 1]] as [Pt, Pt]);
+  const [ends, topFit, bottomFit] = fit([flat, top, bottom], 172).map((g) =>
+    g.map((p) => rotate(p, turn)),
+  );
+  const pairs = threads.map(
+    (_, i) => [ends[2 * i], ends[2 * i + 1]] as [Pt, Pt],
+  );
   const hoops = smooth(topFit, true) + smooth(bottomFit, true);
 
   return {
     body: `<path d="${segments(pairs)}" opacity=".55"/><path d="${hoops}" opacity=".9"/>`,
     silhouette: `<path d="${hoops}" fill="#000" stroke="#000" stroke-width="6"/>`,
   };
-}
-
-/* ------------------------------------------------------------------ */
-/* Diagram: a wireframe sphere, an overlapping circle with the overlap  */
-/* hatched, and a dotted line with nodes, like a figure in an old       */
-/* geometry text.                                                      */
-/* ------------------------------------------------------------------ */
-
-export function diagram(rng: Rng, detail: Detail, id: string): Drawing {
-  const R = rng.range(30, 36);
-  const gap = rng.range(0.85, 1.25) * R; // distance between the two centers
-  const R2 = R * rng.range(0.85, 1.05);
-  const tail = rng.range(26, 40); // the dotted line beyond the second circle
-  const span = R + gap + R2 + tail;
-  const left = 100 - span / 2 + R * 0.15;
-  const A: Pt = [left + R, 100];
-  const B: Pt = [A[0] + gap, 100];
-  const end: Pt = [B[0] + R2 + tail, 100];
-
-  // Sphere: the pole leans toward the viewer by `lean` and sideways by `roll`.
-  const lean = rng.range(0.3, 0.6);
-  const roll = rng.range(-0.5, 0.5);
-  const pole = [Math.sin(roll) * Math.cos(lean), -Math.cos(roll) * Math.cos(lean), Math.sin(lean)];
-  const norm = (v: number[]) => {
-    const l = Math.hypot(...v);
-    return v.map((x) => x / l);
-  };
-  const cross = (u: number[], v: number[]) => [
-    u[1] * v[2] - u[2] * v[1],
-    u[2] * v[0] - u[0] * v[2],
-    u[0] * v[1] - u[1] * v[0],
-  ];
-  const e1 = norm(cross(pole, [0, 0, 1]));
-  const e2 = cross(pole, e1);
-  // A circle on the sphere with normal n, seen from the front, is an ellipse
-  // whose long axis is perpendicular to n's direction on the page.
-  const ellipse = (cx: number, cy: number, r: number, n: number[]) => {
-    const rot = (Math.atan2(n[1], n[0]) * 180) / Math.PI + 90;
-    return `<ellipse cx="${nums([cx])}" cy="${nums([cy])}" rx="${nums([r])}" ry="${nums([
-      r * Math.abs(n[2]),
-    ])}" transform="rotate(${nums([rot, cx, cy])})"/>`;
-  };
-  const meridians = detail === "large" ? 6 : 4;
-  let sphere = "";
-  for (let j = 0; j < meridians; j++) {
-    const l = (j / meridians) * Math.PI;
-    const n = [0, 1, 2].map((k) => Math.cos(l) * e1[k] + Math.sin(l) * e2[k]);
-    sphere += ellipse(A[0], A[1], R, n);
-  }
-  for (const lat of [-0.9, -0.45, 0, 0.45, 0.9].slice(detail === "large" ? 0 : 1, detail === "large" ? 5 : 4)) {
-    const c = [A[0] + pole[0] * R * Math.sin(lat), A[1] + pole[1] * R * Math.sin(lat)];
-    sphere += ellipse(c[0], c[1], R * Math.cos(lat), pole);
-  }
-
-  // The overlap of the sphere and the second circle, hatched.
-  const hatchAngle = rng.range(0.6, 1.0);
-  const hatch: [Pt, Pt][] = [];
-  const spacing = 2.4;
-  for (let k = -R; k <= R; k += spacing) {
-    const mid: Pt = [(A[0] + B[0]) / 2 + k, 100];
-    const dir: Pt = [Math.cos(hatchAngle) * R, Math.sin(hatchAngle) * R];
-    hatch.push([
-      [mid[0] - dir[0], mid[1] - dir[1]],
-      [mid[0] + dir[0], mid[1] + dir[1]],
-    ]);
-  }
-
-  // A dotted line through both centers, with nodes.
-  const along = (x0: number, x1: number, step: number): Pt[] =>
-    Array.from({ length: Math.floor((x1 - x0) / step) + 1 }, (_, i) => [x0 + i * step, 100] as Pt);
-  const dotted = [...along(A[0] - R - 6, A[0] - R - 2, 3), ...along(B[0] + R2 + 3, end[0] - 3, 3)];
-  const nodes: Pt[] = [A, B, end];
-  if (rng.next() < 0.6) nodes.push([B[0] + R2, 100]);
-  const outer = rng.next() < 0.5;
-  const outerDots = outer ? ringPoints(B[0], B[1], R2 + tail * 0.55, Math.round((R2 + tail * 0.55) * 1.6), 0) : [];
-
-  const angle = rng.range(-0.45, 0.45) + (rng.next() < 0.25 ? Math.PI / 2 : 0);
-  const deg = (angle * 180) / Math.PI;
-  // Turn the figure, then scale it so it fills the box and center it.
-  const reach = Math.max(R, R2, outer ? R2 + tail * 0.55 : 0);
-  const box = { x0: A[0] - R - 9, x1: outer ? Math.max(end[0], B[0] + reach) : end[0], y0: 100 - reach, y1: 100 + reach };
-  const [cx, cy] = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
-  const corners = [
-    [box.x0, box.y0],
-    [box.x1, box.y0],
-    [box.x0, box.y1],
-    [box.x1, box.y1],
-  ].map(([x, y]) => rotate([x, y], angle, [cx, cy]));
-  const extent = Math.max(
-    Math.max(...corners.map((p) => p[0])) - Math.min(...corners.map((p) => p[0])),
-    Math.max(...corners.map((p) => p[1])) - Math.min(...corners.map((p) => p[1])),
-  );
-  const place = `translate(100 100) rotate(${nums([deg])}) scale(${(176 / extent).toFixed(3)}) translate(${nums([-cx, -cy])})`;
-  const body =
-    `<defs><clipPath id="${id}-a"><circle cx="${nums([A[0]])}" cy="100" r="${nums([R])}"/></clipPath>` +
-    `<clipPath id="${id}-b"><circle cx="${nums([B[0]])}" cy="100" r="${nums([R2])}"/></clipPath></defs>` +
-    `<g transform="${place}">` +
-    `<circle cx="${nums([A[0]])}" cy="100" r="${nums([R])}"/>` +
-    `<g opacity=".75">${sphere}</g>` +
-    `<circle cx="${nums([B[0]])}" cy="100" r="${nums([R2])}"/>` +
-    `<g clip-path="url(#${id}-a)"><path clip-path="url(#${id}-b)" d="${segments(hatch)}" opacity=".7"/></g>` +
-    `<path class="dot" d="${dots([...dotted, ...outerDots])}" opacity=".8"/>` +
-    `<path d="M${nums([A[0] - R - 9, 100])}h${nums([end[0] - A[0] + R + 9])}" opacity=".35"/>` +
-    nodes
-      .map((p, i) => `<circle cx="${nums([p[0]])}" cy="100" r="${i === 2 ? 2.4 : 1.6}" fill="currentColor" stroke="none"/>`)
-      .join("") +
-    `</g>`;
-  const silhouette =
-    `<g transform="${place}" fill="#000">` +
-    `<circle cx="${nums([A[0]])}" cy="100" r="${nums([R + 3])}"/>` +
-    `<circle cx="${nums([B[0]])}" cy="100" r="${nums([R2 + 3])}"/></g>`;
-  return { body, silhouette };
 }
 
 /* ------------------------------------------------------------------ */
@@ -319,8 +230,13 @@ export function cells(rng: Rng, detail: Detail): Drawing {
       for (let attempt = 0; attempt < 12; attempt++) {
         const from = placed[rng.int(0, placed.length - 1)];
         const d = from.r + r + rng.range(14, 26);
-        const c: Pt = [from.c[0] + Math.cos(dir) * d, from.c[1] + Math.sin(dir) * d];
-        const clear = placed.every((p) => Math.hypot(p.c[0] - c[0], p.c[1] - c[1]) > p.r + r + 12);
+        const c: Pt = [
+          from.c[0] + Math.cos(dir) * d,
+          from.c[1] + Math.sin(dir) * d,
+        ];
+        const clear = placed.every(
+          (p) => Math.hypot(p.c[0] - c[0], p.c[1] - c[1]) > p.r + r + 12,
+        );
         if (clear) {
           placed.push({ c, r, style: rng.int(0, 2) });
           break;
@@ -338,17 +254,20 @@ export function cells(rng: Rng, detail: Detail): Drawing {
   ]);
   const fitted = fit([extents, placed.map((p) => p.c)], 176);
   const k = (fitted[0][1][0] - fitted[0][0][0]) / (placed[0].r * 2.7);
-  const cellsAt = placed.map((p, i) => ({ c: fitted[1][i], r: p.r * k, style: p.style }));
+  const cellsAt = placed.map((p, i) => ({
+    c: fitted[1][i],
+    r: p.r * k,
+    style: p.style,
+  }));
 
   let lines = "";
   let faint = "";
   const dotPts: Pt[] = [];
   const nodes: Pt[] = [];
-  const rich = detail === "large";
 
   for (const { c, r, style } of cellsAt) {
     const [x, y] = c;
-    const spokes = Math.round(r / (rich ? 2.2 : 3)) + 4;
+    const spokes = Math.round(r / mix(detail, 3, 2.2)) + 4;
     const start = rng.range(0, TAU);
     lines += circle(x, y, r);
     if (style === 0) {
@@ -393,7 +312,10 @@ export function cells(rng: Rng, detail: Detail): Drawing {
   for (let i = 1; i < cellsAt.length; i++) {
     const p = cellsAt[i];
     const q = cellsAt.reduce(
-      (best, o, j) => (j < i && Math.hypot(o.c[0] - p.c[0], o.c[1] - p.c[1]) < best.d ? { o, d: Math.hypot(o.c[0] - p.c[0], o.c[1] - p.c[1]) } : best),
+      (best, o, j) =>
+        j < i && Math.hypot(o.c[0] - p.c[0], o.c[1] - p.c[1]) < best.d
+          ? { o, d: Math.hypot(o.c[0] - p.c[0], o.c[1] - p.c[1]) }
+          : best,
       { o: cellsAt[0], d: Infinity },
     ).o;
     const [dx, dy] = [q.c[0] - p.c[0], q.c[1] - p.c[1]];
@@ -421,7 +343,7 @@ export function cells(rng: Rng, detail: Detail): Drawing {
 /* ------------------------------------------------------------------ */
 
 export function rings(rng: Rng, detail: Detail): Drawing {
-  const count = detail === "large" ? 20 : 12;
+  const count = scaled(detail, 12, 20);
   const harmonics = Array.from({ length: rng.int(3, 5) }, (_, i) => ({
     k: i + 2,
     amp: rng.range(0.05, 0.22) / (i * 0.6 + 1),
@@ -436,13 +358,22 @@ export function rings(rng: Rng, detail: Detail): Drawing {
     return Array.from({ length: steps }, (_, s) => {
       const a = (s / steps) * TAU;
       let r = 1;
-      for (const h of harmonics) r += h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
-      return [100 + offset.x * (1 - t) + base * r * Math.cos(a), 100 + offset.y * (1 - t) + base * r * Math.sin(a)] as Pt;
+      for (const h of harmonics)
+        r +=
+          h.amp *
+          Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
+      return [
+        100 + offset.x * (1 - t) + base * r * Math.cos(a),
+        100 + offset.y * (1 - t) + base * r * Math.sin(a),
+      ] as Pt;
     });
   };
   const all = Array.from({ length: count }, (_, i) => ring(i / (count - 1)));
   const body = all
-    .map((pts, i) => `<path d="${smooth(pts, true)}" opacity="${nums([0.45 + (0.55 * i) / count])}"/>`)
+    .map(
+      (pts, i) =>
+        `<path d="${smooth(pts, true)}" opacity="${nums([0.45 + (0.55 * i) / count])}"/>`,
+    )
     .join("");
   return {
     body,
@@ -466,11 +397,19 @@ export function harmonograph(rng: Rng, detail: Detail): Drawing {
   // Each axis has a second, slightly detuned swing, so the figure slowly turns.
   const terms = [
     { f: fx, a: 1, p: rng.range(0, TAU) },
-    { f: fx + rng.range(-0.015, 0.015), a: rng.range(0.25, 0.6), p: rng.range(0, TAU) },
+    {
+      f: fx + rng.range(-0.015, 0.015),
+      a: rng.range(0.25, 0.6),
+      p: rng.range(0, TAU),
+    },
     { f: fy, a: 1, p: rng.range(0, TAU) },
-    { f: fy + rng.range(-0.015, 0.015), a: rng.range(0.25, 0.6), p: rng.range(0, TAU) },
+    {
+      f: fy + rng.range(-0.015, 0.015),
+      a: rng.range(0.25, 0.6),
+      p: rng.range(0, TAU),
+    },
   ];
-  const cycles = detail === "large" ? 36 : 24;
+  const cycles = scaled(detail, 24, 36);
   const fmax = Math.max(fx, fy);
   const T = (cycles * TAU) / fmax;
   // By the end the swing has died down to a fifth or less, so the figure
@@ -483,8 +422,12 @@ export function harmonograph(rng: Rng, detail: Detail): Drawing {
     const t = (i / steps) * T;
     const e = Math.exp(-decay * t);
     pts.push([
-      e * (terms[0].a * Math.sin(terms[0].f * t + terms[0].p) + terms[1].a * Math.sin(terms[1].f * t + terms[1].p)),
-      e * (terms[2].a * Math.sin(terms[2].f * t + terms[2].p) + terms[3].a * Math.sin(terms[3].f * t + terms[3].p)),
+      e *
+        (terms[0].a * Math.sin(terms[0].f * t + terms[0].p) +
+          terms[1].a * Math.sin(terms[1].f * t + terms[1].p)),
+      e *
+        (terms[2].a * Math.sin(terms[2].f * t + terms[2].p) +
+          terms[3].a * Math.sin(terms[3].f * t + terms[3].p)),
     ]);
   }
   const [line] = fit([pts], 172);
@@ -494,3 +437,119 @@ export function harmonograph(rng: Rng, detail: Detail): Drawing {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Phyllotaxis: seeds packed at a fixed turn, as in a sunflower head,  */
+/* and joined along one family of spirals.                          */
+/* ------------------------------------------------------------------ */
+
+export function phyllotaxis(rng: Rng, detail: Detail): Drawing {
+  // The golden angle packs seeds most evenly; nearby angles show spokes or
+  // tighter spirals instead.
+  const angle =
+    (pick(rng, [137.508, 137.508, 99.502, 151.135]) + rng.range(-0.25, 0.25)) *
+    (Math.PI / 180);
+  const n = scaled(detail, rng.int(180, 260), 340);
+  const pts: Pt[] = Array.from({ length: n }, (_, i) => {
+    const r = 86 * Math.sqrt((i + 0.5) / n);
+    return [100 + r * Math.cos(i * angle), 100 + r * Math.sin(i * angle)];
+  });
+  const sizes = [
+    pts.slice(0, n / 3),
+    pts.slice(n / 3, (2 * n) / 3),
+    pts.slice((2 * n) / 3),
+  ];
+  // Join each seed in the outer three quarters to the one a Fibonacci number
+  // of places later, which traces one family of spirals.
+  const step = pick(rng, [13, 21, 34]);
+  const lines: [Pt, Pt][] = [];
+  for (let i = Math.floor(n / 4); i + step < n; i++)
+    lines.push([pts[i], pts[i + step]]);
+  const threads = `<path d="${segments(lines)}" opacity=".35"/>`;
+  return {
+    body:
+      threads +
+      `<path class="dot" d="${dots(sizes[0])}"/>` +
+      `<path class="dot-m" d="${dots(sizes[1])}"/>` +
+      `<path class="node" d="${dots(sizes[2])}"/>`,
+    silhouette: `<circle cx="100" cy="100" r="90" fill="#000"/>`,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Flow: evenly spaced streamlines around a few whirlpools, inside a   */
+/* round window.                                                       */
+/* ------------------------------------------------------------------ */
+
+export function flow(rng: Rng, detail: Detail): Drawing {
+  const swirls = Array.from({ length: rng.int(2, 4) }, () => ({
+    x: rng.range(-0.55, 0.55),
+    y: rng.range(-0.55, 0.55),
+    s: rng.range(0.4, 1) * (rng.next() < 0.5 ? -1 : 1),
+    pull: rng.range(-0.25, 0.25), // a little in or out, so some whirlpools spiral
+  }));
+  const drift = { x: rng.range(-0.15, 0.15), y: rng.range(-0.15, 0.15) };
+  const velocity = ([x, y]: Pt): Pt => {
+    let [u, v] = [drift.x, drift.y];
+    for (const w of swirls) {
+      const [dx, dy] = [x - w.x, y - w.y];
+      const d2 = dx * dx + dy * dy + 0.02;
+      u += ((w.s * -dy + w.pull * dx) / d2) * 0.1;
+      v += ((w.s * dx + w.pull * dy) / d2) * 0.1;
+    }
+    const len = Math.hypot(u, v) || 1;
+    return [u / len, v / len];
+  };
+
+  // Lines keep apart by marking the cells of a fine grid they pass through.
+  const sep = mix(detail, 0.1, 0.075);
+  const cell = sep / 2;
+  const owner = new Map<string, number>();
+  const keyOf = ([x, y]: Pt) =>
+    `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
+  const blocked = (p: Pt, id: number) => {
+    const [cx, cy] = [Math.floor(p[0] / cell), Math.floor(p[1] / cell)];
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) {
+        const o = owner.get(`${cx + i},${cy + j}`);
+        if (o !== undefined && o !== id) return true;
+      }
+    return false;
+  };
+  const lines: Pt[][] = [];
+  const h = 0.012;
+  for (let tries = 0; tries < 400 && lines.length < 60; tries++) {
+    const a = rng.range(0, TAU);
+    const rr = 0.92 * Math.sqrt(rng.next());
+    const seed: Pt = [rr * Math.cos(a), rr * Math.sin(a)];
+    const id = lines.length;
+    if (blocked(seed, id)) continue;
+    const grow = (dir: number) => {
+      const out: Pt[] = [];
+      let p = seed;
+      for (let i = 0; i < 400; i++) {
+        const v = velocity(p);
+        p = [p[0] + dir * h * v[0], p[1] + dir * h * v[1]];
+        if (Math.hypot(p[0], p[1]) > 0.95 || blocked(p, id)) break;
+        out.push(p);
+      }
+      return out;
+    };
+    const line = [...grow(-1).reverse(), seed, ...grow(1)];
+    if (line.length < 18) continue;
+    for (const p of line) owner.set(keyOf(p), id);
+    lines.push(line);
+  }
+  const d = lines
+    .map((l) =>
+      smooth(
+        l
+          .filter((_, i) => i % 4 === 0 || i === l.length - 1)
+          .map(([x, y]) => [100 + x * 90, 100 + y * 90] as Pt),
+      ),
+    )
+    .join("");
+  return {
+    body: `<path d="${d}" opacity=".8"/>`,
+    silhouette: `<circle cx="100" cy="100" r="86" fill="#000"/>`,
+  };
+}

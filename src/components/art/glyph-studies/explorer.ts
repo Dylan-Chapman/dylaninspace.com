@@ -9,7 +9,8 @@ import { forms, studies, type Form } from "./catalog";
 /** A chosen glyph. `wide` means it was drawn from the form's wider ranges. */
 type Pick = { form: Form; seed: string; wide?: boolean };
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const $ = <T extends HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
 const controls = $<HTMLFormElement>("controls");
 const seedInput = $<HTMLInputElement>("seed");
 const wideInput = $<HTMLInputElement>("wide");
@@ -19,7 +20,8 @@ const shortlistSection = $("shortlist-section");
 const shortlistList = $("shortlist");
 
 const isForm = (value: string): value is Form => Object.hasOwn(forms, value);
-const hasWideRange = (form: Form) => studies.some((s) => s.form === form && s.wideRange);
+const hasWideRange = (form: Form) =>
+  studies.some((s) => s.form === form && s.wideRange);
 // Seeds can come from the page address, so escape them before adding them to markup.
 const esc = (text: string) =>
   text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,9 +34,18 @@ const newSeed = () => {
 };
 const moreSeeds = () => Array.from({ length: perPage }, newSeed);
 
-const state = { form: studies[0].form, seed: "", wide: false, seeds: moreSeeds() };
+const state = {
+  form: studies[0].form,
+  seed: "",
+  wide: false,
+  seeds: moreSeeds(),
+};
 // The wider range applies only to forms that have one.
-const current = (seed = state.seed): Pick => ({ form: state.form, seed, wide: state.wide && hasWideRange(state.form) });
+const current = (seed = state.seed): Pick => ({
+  form: state.form,
+  seed,
+  wide: state.wide && hasWideRange(state.form),
+});
 
 // The page address names the chosen glyph, as #form/seed or #wide/form/seed,
 // so a choice can be reloaded or shared.
@@ -50,8 +61,14 @@ function readAddress(): Pick | undefined {
   }
 }
 
-const draw = (pick: Pick, detail: "small" | "large", className: string) =>
-  renderStudy(pick.form, pick.seed, { detail, wide: pick.wide, class: className });
+// Drawn as an entry's glyph is, with its orbit, at the most and least detail.
+const draw = (pick: Pick, size: "small" | "large", className: string) =>
+  renderStudy(pick.form, pick.seed, {
+    detail: size === "large" ? 1 : 0,
+    orbit: true,
+    wide: pick.wide,
+    class: className,
+  });
 const describe = (p: Pick) => `${p.form}${p.wide ? " (wide)" : ""} · ${p.seed}`;
 
 function renderCandidates() {
@@ -67,7 +84,9 @@ function renderCandidates() {
 }
 
 function markChosen() {
-  for (const b of candidates.querySelectorAll<HTMLButtonElement>("button[data-seed]")) {
+  for (const b of candidates.querySelectorAll<HTMLButtonElement>(
+    "button[data-seed]",
+  )) {
     b.setAttribute("aria-pressed", String(b.dataset.seed === state.seed));
   }
 }
@@ -80,9 +99,14 @@ function renderChosen() {
   $("large-sky").innerHTML = draw(pick, "large", "w-full");
   // Quoted, so a seed like "0042" or "yes" stays a string in YAML.
   $("snippet").textContent =
-    `glyph:\n  form: ${pick.form}\n  seed: ${JSON.stringify(pick.seed)}` + (pick.wide ? "\n  wide: true" : "");
+    `glyph:\n  form: ${pick.form}\n  seed: ${JSON.stringify(pick.seed)}` +
+    (pick.wide ? "\n  wide: true" : "");
   if (document.activeElement !== seedInput) seedInput.value = pick.seed;
-  history.replaceState(null, "", `#${pick.wide ? "wide/" : ""}${pick.form}/${encodeURIComponent(pick.seed)}`);
+  history.replaceState(
+    null,
+    "",
+    `#${pick.wide ? "wide/" : ""}${pick.form}/${encodeURIComponent(pick.seed)}`,
+  );
 }
 
 function choose(seed: string) {
@@ -95,8 +119,11 @@ function choose(seed: string) {
 function show(pick: Pick) {
   state.form = pick.form;
   state.wide = wideInput.checked = Boolean(pick.wide);
-  if (!state.seeds.includes(pick.seed)) state.seeds = [pick.seed, ...state.seeds].slice(0, perPage);
-  controls.querySelector<HTMLInputElement>(`input[value="${pick.form}"]`)!.checked = true;
+  if (!state.seeds.includes(pick.seed))
+    state.seeds = [pick.seed, ...state.seeds].slice(0, perPage);
+  controls.querySelector<HTMLInputElement>(
+    `input[value="${pick.form}"]`,
+  )!.checked = true;
   renderCandidates();
   choose(pick.seed);
 }
@@ -106,13 +133,16 @@ function show(pick: Pick) {
 const shortlistKey = "glyph-explorer-shortlist";
 const loadShortlist = (): Pick[] => {
   try {
-    return JSON.parse(localStorage.getItem(shortlistKey) ?? "[]").filter((p: Pick) => isForm(p.form));
+    return JSON.parse(localStorage.getItem(shortlistKey) ?? "[]").filter(
+      (p: Pick) => isForm(p.form),
+    );
   } catch {
     return [];
   }
 };
 let shortlist = loadShortlist();
-const saveShortlist = () => localStorage.setItem(shortlistKey, JSON.stringify(shortlist));
+const saveShortlist = () =>
+  localStorage.setItem(shortlistKey, JSON.stringify(shortlist));
 
 function renderShortlist() {
   shortlistSection.hidden = shortlist.length === 0;
@@ -134,7 +164,8 @@ controls.addEventListener("change", (e) => {
   const target = e.target as HTMLInputElement;
   if (target === wideInput) state.wide = wideInput.checked;
   // The seeds stay the same, so one seed can be compared across forms and ranges.
-  else if (target.name === "form" && isForm(target.value)) state.form = target.value;
+  else if (target.name === "form" && isForm(target.value))
+    state.form = target.value;
   else return;
   renderCandidates();
   renderChosen();
@@ -145,7 +176,9 @@ seedInput.addEventListener("input", () => {
 });
 
 candidates.addEventListener("click", (e) => {
-  const b = (e.target as Element).closest<HTMLButtonElement>("button[data-seed]");
+  const b = (e.target as Element).closest<HTMLButtonElement>(
+    "button[data-seed]",
+  );
   if (b?.dataset.seed) choose(b.dataset.seed);
 });
 
@@ -166,14 +199,22 @@ $("copy").addEventListener("click", async (e) => {
     // be copied by hand.
     getSelection()?.selectAllChildren(snippet);
     b.textContent = "Selected";
-    status.textContent = "Couldn’t copy. The text is selected, so press Ctrl+C or ⌘C.";
+    status.textContent =
+      "Couldn’t copy. The text is selected, so press Ctrl+C or ⌘C.";
   }
   setTimeout(() => (b.textContent = "Copy"), 1500);
 });
 
 $("keep").addEventListener("click", () => {
   const pick = current();
-  if (!shortlist.some((p) => p.form === pick.form && p.seed === pick.seed && Boolean(p.wide) === pick.wide)) {
+  if (
+    !shortlist.some(
+      (p) =>
+        p.form === pick.form &&
+        p.seed === pick.seed &&
+        Boolean(p.wide) === pick.wide,
+    )
+  ) {
     shortlist = [...shortlist, pick];
     saveShortlist();
     renderShortlist();

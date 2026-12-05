@@ -11,7 +11,6 @@ import PageHeading from "@/components/common/PageHeading.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import Paper from "@/components/common/Paper.astro";
 import { studies } from "@/components/art/glyph-studies/catalog";
-import "@/components/art/glyph-studies/glyph-study.css";
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { explore: "explore" } }] : [];
@@ -21,7 +20,8 @@ const chip =
   "label cursor-pointer rounded-full border border-rule px-3 py-1.5 hover:border-ink " +
   "has-checked:border-ink has-checked:bg-ink has-checked:text-surface " +
   "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
-const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink";
+const button =
+  "label rounded-full border border-rule px-4 py-2 hover:border-ink";
 ---
 
 <Base postData={{ data: { title: "Glyph explorer" } }}>
@@ -39,17 +39,33 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
         <legend class="label text-ink-muted">Form</legend>
         <div class="mt-3 flex flex-wrap gap-2">
           {studies.map(({ form, name, setAside }) => (
-            <label class:list={[chip, setAside && "text-ink-muted"]} title={setAside ? "Set aside in review" : undefined}>
-              <input class="sr-only" type="radio" name="form" value={form} checked={form === studies[0].form} />
+            <label
+              class:list={[chip, setAside && "text-ink-muted"]}
+              title={setAside ? "Set aside in review" : undefined}
+            >
+              <input
+                class="sr-only"
+                type="radio"
+                name="form"
+                value={form}
+                checked={form === studies[0].form}
+              />
               {name}
             </label>
           ))}
         </div>
       </fieldset>
       <label class="flex w-fit cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 has-disabled:cursor-default has-disabled:opacity-40">
-        <input id="wide" type="checkbox" class="size-4 self-center accent-ink" />
+        <input
+          id="wide"
+          type="checkbox"
+          class="size-4 self-center accent-ink"
+        />
         <span class="label">Wider range</span>
-        <span class="font-serif text-ink-muted italic">More unusual drawings, and more that don’t work. Only some forms have one.</span>
+        <span class="font-serif text-ink-muted italic">
+          More unusual drawings, and more that don’t work. Only some forms have
+          one.
+        </span>
       </label>
       <label class="block max-w-md">
         <span class="label text-ink-muted">Seed</span>
@@ -65,10 +81,15 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
     <div class="page-width mt-10 grid items-start gap-10 lg:grid-cols-[1fr_20rem]">
       <div>
         <Paper seed="explorer" class="p-5 md:p-8">
-          <ul id="candidates" class="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6"></ul>
+          <ul
+            id="candidates"
+            class="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6"
+          ></ul>
         </Paper>
         <div class="mt-6 text-center">
-          <button id="more" type="button" class={button}>More seeds</button>
+          <button id="more" type="button" class={button}>
+            More seeds
+          </button>
         </div>
       </div>
 
@@ -82,10 +103,17 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
         </Paper>
         <div id="large-sky" class="mx-auto max-w-64 text-rose-200/85"></div>
         <div>
-          <pre id="snippet" class="overflow-x-auto rounded border border-rule p-4 font-mono text-sm"></pre>
+          <pre
+            id="snippet"
+            class="overflow-x-auto rounded border border-rule p-4 font-mono text-sm"
+          ></pre>
           <div class="mt-3 flex flex-wrap gap-2">
-            <button id="copy" type="button" class={button}>Copy</button>
-            <button id="keep" type="button" class={button}>Add to shortlist</button>
+            <button id="copy" type="button" class={button}>
+              Copy
+            </button>
+            <button id="keep" type="button" class={button}>
+              Add to shortlist
+            </button>
           </div>
           <p id="status" class="sr-only" aria-live="polite"></p>
         </div>
@@ -94,7 +122,10 @@ const button = "label rounded-full border border-rule px-4 py-2 hover:border-ink
 
     <section id="shortlist-section" class="page-width mt-16" hidden>
       <SectionLabel>Shortlist · kept in this browser</SectionLabel>
-      <ul id="shortlist" class="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-8"></ul>
+      <ul
+        id="shortlist"
+        class="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-8"
+      ></ul>
     </section>
   </div>
 </Base>

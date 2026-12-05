@@ -318,6 +318,27 @@
 }
 
 /*
+ * Glyphs. Their lines and dots stay the same width on screen at any size, so a
+ * small glyph in a list is as dark as a large one. The shapes inside masks
+ * are left out, so they still scale with the glyph.
+ */
+@layer components {
+  .glyph > :is(path, circle, ellipse),
+  .glyph > g :is(path, circle, ellipse) {
+    vector-effect: non-scaling-stroke;
+  }
+  .glyph .dot {
+    stroke-width: 1.6px;
+  }
+  .glyph .dot-m {
+    stroke-width: 2.4px;
+  }
+  .glyph .node {
+    stroke-width: 3.2px;
+  }
+}
+
+/*
  * The text of a piece. Pieces are MDX, so their paragraphs, quotations and
  * figures are styled here rather than in a component.
  */
