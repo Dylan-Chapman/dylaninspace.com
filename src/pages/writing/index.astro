@@ -1,0 +1,25 @@
+---
+import IndexPage from "@/layouts/IndexPage.astro";
+import Paper from "@/components/common/Paper.astro";
+import EmptyState from "@/components/common/EmptyState.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+import { pieceHref, pieces, tagsOf } from "@/entries";
+
+const entries = (await pieces()).map((piece) => ({
+  title: piece.data.title,
+  href: pieceHref(piece),
+  kind: tagsOf(piece),
+  date: piece.data.date,
+  description: piece.data.description,
+}));
+---
+
+<IndexPage title="Writing" lede="Everything I’ve written, newest first.">
+  {entries.length > 0 ? (
+    <Paper seed="all-writing" class="max-w-4xl">
+      <EntryList entries={entries} />
+    </Paper>
+  ) : (
+    <EmptyState>Nothing has been written here yet.</EmptyState>
+  )}
+</IndexPage>

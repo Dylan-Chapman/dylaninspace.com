@@ -1,0 +1,74 @@
+/**
+ * The site's entries as pages and lists show them: the published pieces and
+ * images, newest first, with their links, glyphs, tags and reading times.
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+import type { GlyphChoice } from "@/utils/glyphs/glyph";
+
+export type Piece = CollectionEntry<"writing">;
+export type ImageEntry = CollectionEntry<"images">;
+type Entry = Piece | ImageEntry;
+
+// Drafts are shown by the dev server only, so they can be read in place
+// before they're published.
+const published = (entry: Entry) => import.meta.env.DEV || !entry.data.draft;
+const newestFirst = (a: { date: Date }, b: { date: Date }) =>
+  b.date.valueOf() - a.date.valueOf();
+
+export async function pieces(): Promise<Piece[]> {
+  const all = await getCollection("writing", published);
+  return all.sort((a, b) => newestFirst(a.data, b.data));
+}
+
+export async function images(): Promise<ImageEntry[]> {
+  const all = await getCollection("images", published);
+  return all.sort((a, b) => newestFirst(a.data, b.data));
+}
+
+export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
+export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
+
+/** The glyph chosen for an entry in the glyph explorer, or else one drawn from its slug. */
+export const glyphOf = (entry: Entry): GlyphChoice =>
+  entry.data.glyph ?? { seed: entry.id };
+
+/** An entry's tags as one label, such as "Nebula, Narrowband", or nothing when it has none. */
+export const tagsOf = (entry: Entry) => entry.data.tags.join(", ") || undefined;
+
+/** How long a piece takes to read, such as "9 min read", at about 230 words a minute. */
+export function readingTime(piece: Piece) {
+  const words = (piece.body ?? "")
+    // Leave out MDX's import lines and the tags of components and HTML.
+    .replace(/^(import|export) .*$/gm, "")
+    .replace(/<[^>]*>/g, " ")
+    .split(/\s+/)
+    .filter((word) => /\w/.test(word)).length;
+  return `${Math.max(1, Math.round(words / 230))} min read`;
+}
+
+/** Every entry for the archive, newest first, with what its row shows. */
+export async function archive() {
+  const rows = [
+    ...(await pieces()).map((piece) => ({
+      slug: piece.id,
+      title: piece.data.title,
+      href: pieceHref(piece),
+      date: piece.data.date,
+      kind: "Writing",
+      length: readingTime(piece),
+      excerpt: piece.data.description,
+      glyph: glyphOf(piece),
+    })),
+    ...(await images()).map((image) => ({
+      slug: image.id,
+      title: image.data.title,
+      href: imageHref(image),
+      date: image.data.date,
+      kind: "Image",
+      length: undefined,
+      excerpt: image.data.description,
+      glyph: glyphOf(image),
+    })),
+  ];
+  return rows.sort(newestFirst);
+}

@@ -1,7 +1,8 @@
 ---
 /**
- * The shell for a piece: its sheet of paper on the sky, at the page's width.
- * The piece's heading is on the paper, so there is none on the sky above it.
+ * The shell for a piece or the about page: its sheet of paper on the sky, at
+ * the page's width. The heading is on the paper, so there is none on the sky
+ * above it.
  */
 import Page from "@/layouts/Page.astro";
 import Piece from "@/components/pieces/Piece.astro";
@@ -9,9 +10,8 @@ import Piece from "@/components/pieces/Piece.astro";
 type Props = {
   title: string;
   subtitle?: string;
-  kind: string;
-  date: Date;
-  length?: string;
+  details?: { kind?: string; date?: Date; length?: string };
+  back?: { href: string; label: string };
   description?: string;
 };
 

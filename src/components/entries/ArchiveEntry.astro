@@ -8,6 +8,7 @@ import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import Details from "@/components/common/Details.astro";
 import { dateParts } from "@/utils/format";
+import type { GlyphChoice } from "@/utils/glyphs/glyph";
 
 interface Props {
   title: string;
@@ -17,11 +18,22 @@ interface Props {
   /** How long the entry is, such as "9 min read". */
   length?: string;
   excerpt?: string;
-  /** The entry's slug, which its glyph is drawn from. */
+  /** The entry's slug, which decides how its paper's deckled edge falls. */
   slug: string;
+  /** The entry's glyph, drawn from its slug unless one was chosen for it. */
+  glyph?: GlyphChoice;
 }
 
-const { title, href, date, kind, length, excerpt, slug } = Astro.props;
+const {
+  title,
+  href,
+  date,
+  kind,
+  length,
+  excerpt,
+  slug,
+  glyph = { seed: slug },
+} = Astro.props;
 const { day, month, year } = dateParts(date);
 ---
 
@@ -49,6 +61,6 @@ const { day, month, year } = dateParts(date);
         <span class="mt-2 block font-serif text-ink-700 italic">{excerpt}</span>
       )}
     </span>
-    <Glyph seed={slug} detail={0} class="hidden w-28 text-ink-700 sm:block" />
+    <Glyph {...glyph} detail={0} class="hidden w-28 text-ink-700 sm:block" />
   </a>
 </Paper>

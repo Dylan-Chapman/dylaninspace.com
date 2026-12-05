@@ -54,6 +54,18 @@ export type Form = keyof typeof forms;
 /** The form of every glyph that isn't given one. */
 export const defaultForm: Form = "rings";
 
+/**
+ * An entry's glyph as the entry gives it: the seed, usually its slug, and the
+ * form and settings chosen for it in the glyph explorer, if any.
+ */
+export interface GlyphChoice {
+  seed: string;
+  form?: Form;
+  /** Draw from the form's wider ranges, as chosen in the glyph explorer. */
+  wide?: boolean;
+  "hide-orbit"?: boolean;
+}
+
 export interface DrawOptions {
   /** From 0 for a small glyph in a list to 1 for a large one standing alone. */
   detail?: Detail;

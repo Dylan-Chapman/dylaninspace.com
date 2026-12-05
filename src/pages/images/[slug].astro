@@ -1,0 +1,32 @@
+---
+import { render } from "astro:content";
+import ImagePage from "@/layouts/ImagePage.astro";
+import Figure from "@/components/pieces/Figure.astro";
+import { glyphOf, images, tagsOf, type ImageEntry } from "@/entries";
+
+export async function getStaticPaths() {
+  return (await images()).map((image) => ({
+    params: { slug: image.id },
+    props: { image },
+  }));
+}
+
+const { image: entry } = Astro.props as { image: ImageEntry };
+const { title, subtitle, date, description, image, alt, log } = entry.data;
+const { Content } = await render(entry);
+---
+
+<ImagePage
+  title={title}
+  lede={subtitle}
+  description={description}
+  kind={tagsOf(entry)}
+  date={date}
+  slug={entry.id}
+  glyph={glyphOf(entry)}
+  image={{ src: image, alt }}
+  log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
+  moon={log && date}
+>
+  <Content components={{ Figure }} />
+</ImagePage>

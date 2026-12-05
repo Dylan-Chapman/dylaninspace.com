@@ -1,5 +1,8 @@
 ---
-/** A photograph mounted on paper, with a mono caption and an optional link beside it. */
+/**
+ * A photograph mounted on paper, with a mono caption and an optional link
+ * beside it. Given an href, the photograph links to the image's own page.
+ */
 import Paper from "@/components/common/Paper.astro";
 import ArrowLink from "@/components/common/ArrowLink.astro";
 import { Image } from "astro:assets";
@@ -9,6 +12,8 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   caption: string;
+  /** The image's own page. */
+  href?: string;
   link?: { href: string; label: string };
   /** How wide the card is shown, for choosing which image width to load. */
   sizes?: string;
@@ -18,19 +23,23 @@ const {
   src,
   alt,
   caption,
+  href,
   link,
   sizes = "(min-width: 768px) 36rem, 100vw",
 } = Astro.props;
+const Frame = href ? "a" : "div";
 ---
 
 <Paper as="figure" seed={caption} class="p-3">
-  <Image
-    src={src}
-    alt={alt}
-    widths={[480, 800, 1200]}
-    sizes={sizes}
-    class="aspect-[16/10] w-full object-cover"
-  />
+  <Frame href={href} class="block">
+    <Image
+      src={src}
+      alt={alt}
+      widths={[480, 800, 1200]}
+      sizes={sizes}
+      class="aspect-[16/10] w-full object-cover"
+    />
+  </Frame>
   <figcaption class="label mt-3 flex justify-between gap-4 text-ink-muted">
     <span>{caption}</span>
     {link && (

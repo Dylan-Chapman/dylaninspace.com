@@ -1,0 +1,30 @@
+---
+import IndexPage from "@/layouts/IndexPage.astro";
+import EmptyState from "@/components/common/EmptyState.astro";
+import ImageRow from "@/components/images/ImageRow.astro";
+import { imageHref, images, tagsOf } from "@/entries";
+
+const entries = await images();
+---
+
+<IndexPage
+  title="Images"
+  lede="Photographs, mostly of the night sky, newest first."
+>
+  {entries.length > 0 ? (
+    <ol class="space-y-16">
+      {entries.map((image, i) => (
+        <ImageRow
+          title={image.data.title}
+          href={imageHref(image)}
+          date={image.data.date}
+          kind={tagsOf(image)}
+          image={{ src: image.data.image, alt: image.data.alt }}
+          eager={i === 0}
+        />
+      ))}
+    </ol>
+  ) : (
+    <EmptyState>No photographs here yet.</EmptyState>
+  )}
+</IndexPage>

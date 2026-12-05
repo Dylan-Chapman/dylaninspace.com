@@ -1,4 +1,70 @@
-// Content collections for the redesigned site will be defined here.
-// The previous blog/series/astrophotography/dev-notes schemas are preserved
-// at the `archive/blog-v1` git tag.
-export const collections = {};
+/**
+ * The site's entries and its own text, each written as Markdown or MDX in
+ * src/content/. A file whose name starts with an underscore is left out, so
+ * the templates in each folder never become entries.
+ */
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+import { forms, type Form } from "@/utils/glyphs/glyph";
+
+/** What every entry has, whether it's a piece or an image. */
+const entry = {
+  title: z.string(),
+  /** A line under the title saying more. */
+  subtitle: z.string().optional(),
+  /** When it was published, or for an image, when it was taken. */
+  date: z.coerce.date(),
+  /** One sentence about the entry, shown in lists and in links shared elsewhere. */
+  description: z.string().optional(),
+  /** Words that say what the entry is or is about, such as "essay" or "nebula". */
+  tags: z.array(z.string()).default([]),
+  /** Shown only by the dev server, so an entry can be written before it's published. */
+  draft: z.boolean().default(false),
+  /**
+   * A glyph chosen in the glyph explorer. Without one, the entry's glyph is
+   * drawn from its slug in the default form.
+   */
+  glyph: z
+    .object({
+      form: z.enum(Object.keys(forms) as [Form, ...Form[]]),
+      seed: z.string(),
+      wide: z.boolean().default(false),
+      "hide-orbit": z.boolean().default(false),
+    })
+    .optional(),
+};
+
+const writing = defineCollection({
+  loader: glob({ base: "./src/content/writing", pattern: "**/[^_]*.mdx" }),
+  schema: z.object(entry),
+});
+
+const images = defineCollection({
+  loader: glob({ base: "./src/content/images", pattern: "**/[^_]*.mdx" }),
+  schema: ({ image }) =>
+    z.object({
+      ...entry,
+      /** The photograph, shown as wide as the page. */
+      image: image(),
+      /** What the photograph shows, for someone who can't see it. */
+      alt: z.string(),
+      /**
+       * The observation log of an astrophotography image, in the order to show
+       * it, such as `Telescope: AT115EDT`. The page adds the moon on the
+       * image's date.
+       */
+      log: z.record(z.string(), z.string()).optional(),
+    }),
+});
+
+/** The site's own text: the about page, and the Lately passage on the home page. */
+const site = defineCollection({
+  loader: glob({ base: "./src/content/site", pattern: "[^_]*.{md,mdx}" }),
+  schema: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+  }),
+});
+
+export const collections = { writing, images, site };

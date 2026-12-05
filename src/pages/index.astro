@@ -1,10 +1,62 @@
 ---
-import Base from "../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import HomePage from "@/layouts/HomePage.astro";
+import Paper from "@/components/common/Paper.astro";
+import ArrowLink from "@/components/common/ArrowLink.astro";
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+import ImageCard from "@/components/images/ImageCard.astro";
+import Lately from "@/components/home/Lately.astro";
+import { imageHref, images, pieceHref, pieces, tagsOf } from "@/entries";
+
+const recent = (await pieces()).slice(0, 3).map((piece) => ({
+  title: piece.data.title,
+  href: pieceHref(piece),
+  kind: tagsOf(piece),
+  date: piece.data.date,
+}));
+const [image] = await images();
+// Looked up in the list rather than by name, so a site without a Lately
+// passage builds without a warning.
+const lately = (await getCollection("site")).find(({ id }) => id === "lately");
+const LatelyText = lately && (await render(lately)).Content;
+const hasSide = image || lately;
 ---
 
-<Base>
-  <main class="mx-auto max-w-2xl px-6 py-24 font-serif">
-    <h1 class="text-4xl">Dylan Chapman</h1>
-    <p class="mt-4 italic">A new site is taking shape.</p>
-  </main>
-</Base>
+<HomePage
+  label="A personal website"
+  title="Some things I’ve been thinking about."
+  lede="Writing, photographs, and other attempts to understand this strange world."
+>
+  {(recent.length > 0 || hasSide) && (
+    <div class="grid items-start gap-10 md:grid-cols-2">
+      {recent.length > 0 && (
+        <Paper seed="recent-writing">
+          <SectionLabel>Recent writing</SectionLabel>
+          <EntryList entries={recent} />
+          <ArrowLink href="/writing" class="mt-6">
+            All writing
+          </ArrowLink>
+        </Paper>
+      )}
+      {hasSide && (
+        <div class="space-y-10">
+          {image && (
+            <ImageCard
+              src={image.data.image}
+              alt={image.data.alt}
+              caption={image.data.title}
+              href={imageHref(image)}
+              link={{ href: "/images", label: "All images" }}
+            />
+          )}
+          {LatelyText && (
+            <Lately>
+              <LatelyText />
+            </Lately>
+          )}
+        </div>
+      )}
+    </div>
+  )}
+</HomePage>

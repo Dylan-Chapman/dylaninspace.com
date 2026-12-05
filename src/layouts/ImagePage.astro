@@ -13,16 +13,19 @@ import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import Glyph from "@/components/art/Glyph.astro";
+import type { GlyphChoice } from "@/utils/glyphs/glyph";
 
 interface Props {
   title: string;
   lede?: string;
-  /** What kind of image it is, such as "Astrophotography". */
+  /** What kind of image it is, such as its tags. */
   kind?: string;
   /** When the photograph was taken. */
   date?: Date;
-  /** The entry's slug, which its glyph is drawn from. */
+  /** The entry's slug, which decides how its paper's deckled edges fall. */
   slug: string;
+  /** The entry's glyph, drawn from its slug unless one was chosen for it. */
+  glyph?: GlyphChoice;
   image: { src: ImageMetadata; alt: string };
   /** The observation log, for astrophotography. */
   log?: { label: string; value: string }[];
@@ -31,9 +34,21 @@ interface Props {
   description?: string;
 }
 
-const { title, lede, kind, date, slug, image, log, moon, description } =
-  Astro.props;
-const hasText = Astro.slots.has("default");
+const {
+  title,
+  lede,
+  kind,
+  date,
+  slug,
+  glyph = { seed: slug },
+  image,
+  log,
+  moon,
+  description,
+} = Astro.props;
+// Rendered first so that an image whose text is empty ends with its photograph.
+const text = (await Astro.slots.render("default")).trim();
+const hasText = text !== "";
 ---
 
 <Page title={title} description={description ?? lede}>
@@ -47,7 +62,7 @@ const hasText = Astro.slots.has("default");
   >
     <Glyph
       slot="art"
-      seed={slug}
+      {...glyph}
       detail={0.6}
       class="hidden w-56 justify-self-end text-rose-200/70 md:block"
     />
@@ -71,8 +86,8 @@ const hasText = Astro.slots.has("default");
       >
         {hasText && (
           <Paper seed={slug} class:list={[!log && "max-w-3xl", "md:p-10"]}>
-            <div class="reading-width space-y-4 font-serif text-xl leading-relaxed">
-              <slot />
+            <div class="reading-width piece-body">
+              <Fragment set:html={text} />
             </div>
           </Paper>
         )}

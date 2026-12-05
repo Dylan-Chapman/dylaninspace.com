@@ -5,8 +5,8 @@
  * never changes between builds. An orbit with its moon passes around it unless
  * hide-orbit is set.
  *
- * A glyph chosen by hand in the glyph explorer passes its form, seed and wide
- * setting here. Draws in currentColor; size it with CSS. Its lines are the
+ * A glyph chosen by hand in the glyph explorer passes its form, seed and
+ * settings here. Draws in currentColor; size it with CSS. Its lines are the
  * same width at any size, so a small glyph in the archive is as dark as the
  * large one on the home page.
  */
@@ -14,17 +14,12 @@ import {
   defaultForm,
   drawForm,
   glyphSvg,
-  type Form,
+  type GlyphChoice,
 } from "@/utils/glyphs/glyph";
 
-interface Props {
-  seed: string;
-  form?: Form;
-  /** Draw from the form's wider ranges, as chosen in the glyph explorer. */
-  wide?: boolean;
+interface Props extends GlyphChoice {
   /** How many lines to draw, from 0 for a small glyph in a list to 1 for a large one standing alone. */
   detail?: number;
-  "hide-orbit"?: boolean;
   class?: string;
   /** Names the glyph for screen readers. Without one, the glyph is hidden from them. */
   title?: string;

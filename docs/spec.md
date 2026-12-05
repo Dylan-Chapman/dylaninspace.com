@@ -1,6 +1,6 @@
 # Site Specification
 
-**Status:** Redesign in progress on the `redesign` branch. Nothing is deployed yet. The old site is kept at the git tag `archive/blog-v1`.  
+**Status:** Redesign in progress on the `redesign` branch. Nothing is deployed yet. The old site is kept at the git tag `archive/blog-v1`; none of its entries are brought over, so the new site starts empty.  
 **Design principle:** A quiet place to read Dylan's writing and look at Dylan's photographs, with the smallest site that does so.
 
 ## 1. Context
@@ -24,7 +24,8 @@ parts of them are kept and others are deliberately dropped (§4).
 ### Explicit non-goals for now
 
 - Projects and Notes sections. They may come back later; ask before adding them.
-- Series, tags pages, comments, likes, view counts or analytics.
+- Series, comments, likes, view counts or analytics.
+- Pages that list the entries with a tag. Tags are shown with each entry for now.
 - An RSS feed. For a site this size, the archive is enough.
 - A CMS or an admin page. Entries are MDX files in the repository.
 - A client-side framework such as React or Vue. Astro components and small scripts are enough.
@@ -38,11 +39,15 @@ parts of them are kept and others are deliberately dropped (§4).
 | -------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Home     | A dusk sky ending in low hills, with cards of paper overlapping them | A short introduction, the most recent pieces, a recent image, and a short "Lately" passage      |
 | Writing  | Sky, with the list on paper                                          | Every piece, newest first                                                                       |
-| A piece  | A sheet of paper on the sky                                          | Title, subtitle, kind, date and length, the text with notes, figures and callouts               |
+| A piece  | A sheet of paper on the sky                                          | Title, subtitle, tags, date and length, the text with notes, figures and callouts               |
 | Images   | Sky                                                                  | Every image, newest first, shown large                                                          |
 | An image | Sky, with the text and log on paper                                  | The image, its text, and for astrophotography the observation log and the moon phase that night |
-| Archive  | Sky, with each entry on paper                                        | Every entry with its date, kind, a line of text and its glyph                                   |
+| Archive  | Sky, with each entry on paper                                        | Every entry with its date, whether it is writing or an image, a line of text and its glyph      |
 | About    | A sheet of paper on the sky                                          | Who Dylan is                                                                                    |
+
+Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds. An image has one photograph at
+the top of its page; its text can go on to show how the photograph was made, with figures such as the separate
+color channels, the stretch, the curves or an annotated version.
 
 Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line
 broken by the moon's eight phases with today's marked, then the place and a link to the archive.
@@ -98,7 +103,5 @@ broken by the moon's eight phases with today's marked, then the place and a link
 
 ## 6. Open questions
 
-- The kinds of piece to start with (essay, reflection, others) and whether a kind needs its own look.
-- Whether an image entry can hold several photographs.
 - What the home page's sky shows instead of the gradient and generated hills that stand in for a painted dusk.
 - Where the site is hosted and how it is deployed.

@@ -1,9 +1,18 @@
 ---
-/** A short list of entries, one per row with its kind and date, such as the home page's recent writing. */
+/**
+ * A list of entries, one per row with its kind and date and, when given, a
+ * line about it: the home page's recent writing, or every piece.
+ */
 import Details from "@/components/common/Details.astro";
 
 interface Props {
-  entries: { title: string; href: string; kind: string; date: Date }[];
+  entries: {
+    title: string;
+    href: string;
+    kind?: string;
+    date: Date;
+    description?: string;
+  }[];
 }
 
 const { entries } = Astro.props;
@@ -21,6 +30,11 @@ const { entries } = Astro.props;
             {entry.title}
           </span>
           <Details kind={entry.kind} date={entry.date} class="mt-2" />
+          {entry.description && (
+            <span class="mt-2 block font-serif text-ink-700 italic">
+              {entry.description}
+            </span>
+          )}
         </span>
         <span
           class="text-accent transition-transform group-hover:translate-x-1"

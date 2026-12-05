@@ -1,0 +1,15 @@
+---
+import { getEntry, render } from "astro:content";
+import PiecePage from "@/layouts/PiecePage.astro";
+import Figure from "@/components/pieces/Figure.astro";
+
+const about = (await getEntry("site", "about"))!;
+const { Content } = await render(about);
+---
+
+<PiecePage
+  title={about.data.title ?? "About"}
+  description={about.data.description}
+>
+  <Content components={{ Figure }} />
+</PiecePage>

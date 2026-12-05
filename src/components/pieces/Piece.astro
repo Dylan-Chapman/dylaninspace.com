@@ -1,7 +1,7 @@
 ---
 /**
- * A piece of writing on a sheet of paper as wide as the page: its heading, then
- * its text in the slot, in one column. On screens at least 80rem wide the
+ * A piece of writing, or the about page, on a sheet of paper as wide as the
+ * page: its heading, then its text in the slot, in one column. On screens at least 80rem wide the
  * column moves to the left of the sheet, and notes sit in the space to its
  * right.
  */
@@ -11,13 +11,13 @@ import PageHeading from "@/components/common/PageHeading.astro";
 interface Props {
   title: string;
   subtitle?: string;
-  kind: string;
-  date: Date;
-  /** How long the piece is, such as "~8,400 words". */
-  length?: string;
+  /** The piece's tags, date and length, shown above its title. */
+  details?: { kind?: string; date?: Date; length?: string };
+  /** The link above everything, such as back to all writing. */
+  back?: { href: string; label: string };
 }
 
-const { title, subtitle, kind, date, length } = Astro.props;
+const { title, subtitle, details, back } = Astro.props;
 ---
 
 <!-- On phones the sheet reaches a little past the page's edges, to give the text more room. -->
@@ -29,8 +29,8 @@ const { title, subtitle, kind, date, length } = Astro.props;
   <div class="reading-width mx-auto min-[80rem]:mx-0">
     <PageHeading
       size="entry"
-      back={{ href: "/writing", label: "All writing" }}
-      details={{ kind, date, length }}
+      back={back}
+      details={details}
       title={title}
       lede={subtitle}
     />

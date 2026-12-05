@@ -9,12 +9,12 @@ scripts that a page can't work without, such as updating the moon phase and open
 ## Folders
 
 ```text
-src/pages/                 one file per route. [design].astro is the design specimen, design/[shell].astro
-                           shows each page shell with sample content, [glyphs].astro compares candidate
-                           glyph forms and glyphs/[explore].astro looks through seeds for one, and
-                           [nature].astro and nature/[mock].astro try small plant drawings in place; all of
-                           these are built only by the dev server (npm run dev → /design, /design/home,
-                           /glyphs, /glyphs/explore, /nature, /nature/home)
+src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
+                           per entry), the archive, about and the 404 page. [design].astro is the design
+                           specimen, design/[shell].astro shows each page shell with sample content, and
+                           glyphs/[explore].astro looks through seeds for an entry's glyph; these three are
+                           built only by the dev server (npm run dev → /design, /design/home,
+                           /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page or
@@ -22,14 +22,17 @@ src/layouts/               Base.astro is the HTML document: head, fonts, SEO tag
 src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
-src/components/entries/    lists of entries: the short list with kind and date, and the archive's rows
+src/components/entries/    lists of entries: the list of pieces with their tags and dates, and the
+                           archive's rows
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
                            figures inside it
-src/components/images/     the image card and the observation log
+src/components/images/     the image card, an image's row in the list of images, and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
-                           an entry's details line, links with arrows and lists of details
+                           an entry's details line, links with arrows, lists of details, and the line a
+                           list shows when it's empty
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
-                           is drawn from a seed or a date and imports only from utils
+                           is drawn from a seed or a date and imports only from utils. glyph-explorer/
+                           holds the glyph explorer's script and its list of forms
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
 src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
 src/components/general/    the SEO head tags
@@ -48,7 +51,13 @@ src/assets/                images processed by astro:assets. Placeholders by oth
 scripts/                   tools run by hand, not part of the site: make-grain.mjs makes the grain images
                            for the sky and paper (npm run grain)
 src/config.mjs             the site's title, URL, place and coordinates
-src/content.config.ts      content collections (none yet)
+src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
+                           per piece, images/ a folder per image holding its index.mdx and photographs, and
+                           site/ the about page and the Lately passage. Each entry folder has a
+                           _template.mdx to copy; files starting with an underscore are left out
+src/content.config.ts      the collections and the frontmatter each entry takes
+src/entries.ts             reading the collections for pages: published entries newest first, their
+                           links, glyphs, tags and reading times. Drafts are shown by the dev server only
 design/                    reference material that is not built: the concept images and the Markdown style guide
 public/                    files served as they are, such as the favicon
 ```
@@ -61,7 +70,7 @@ Code may import only from its own folder and the folders listed after it:
 pages  →  layouts  →  site  →  home, entries, pieces, images  →  common  →  art  →  utils
 ```
 
-Each name after `layouts` is a folder in `components/`. `utils` imports nothing else from the site and nothing from Astro. Files that a browser script
+Each name after `layouts` is a folder in `components/`. `src/entries.ts` is used by pages only. `utils` imports nothing else from the site and nothing from Astro. Files that a browser script
 imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and
 write their cache with Node, so they run only at build time. Art components import only from `utils`, so they can be used on any
 surface and on any page.
@@ -129,10 +138,10 @@ changes it on every page that uses it, so look over the specimen page before com
 
 A glyph is drawn in one of the forms in `utils/glyphs/`, contour rings unless it is given another. Its
 `detail`, from 0 to 1, sets how many lines it draws: 0 for a small glyph in a list, 1 for a large one
-standing alone. The glyph explorer at `/glyphs/explore` looks through seeds for a form, and the forms
-still being considered stay in `components/art/glyph-studies/` until one is chosen. Once glyphs are
-chosen by hand, a form's code decides how they look, so change a form only on purpose and compare
-glyphs in the explorer before and after.
+standing alone. The glyph explorer at `/glyphs/explore` looks through seeds for a form and copies the
+choice as frontmatter (`glyph:` with its form, seed and settings). Once glyphs are chosen by hand, a
+form's code decides how they look, so change a form only on purpose and compare glyphs in the explorer
+before and after.
 
 Values that can be worked out from an entry, such as its glyph, reading time or the moon phase on a
 date, are calculated when needed and never written into frontmatter. A glyph chosen by hand in the

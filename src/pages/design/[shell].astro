@@ -76,9 +76,12 @@ const { shell } = Astro.params;
   <PiecePage
     title="The boundaries of an individual"
     subtitle="On processes, patterns, and the problem of where things begin and end."
-    kind="Essay"
-    date={new Date("2026-12-02")}
-    length="~8,400 words"
+    details={{
+      kind: "Essay",
+      date: new Date("2026-12-02"),
+      length: "~8,400 words",
+    }}
+    back={{ href: "/writing", label: "All writing" }}
   >
     <p>
       The notion of an individual is so familiar that it is easy to forget how

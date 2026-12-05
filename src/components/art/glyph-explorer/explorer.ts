@@ -1,10 +1,10 @@
 /**
  * The glyph explorer's behavior in the browser: draws a grid of random seeds
  * for the chosen form, previews the chosen one, and keeps a shortlist. It
- * relies on the element ids in the explorer page. Glyph studies only.
+ * relies on the element ids in the explorer page. Glyph explorer only.
  */
-import { renderStudy } from "./render";
-import { forms, studies, type Form } from "./catalog";
+import { drawForm, forms, glyphSvg, type Form } from "@/utils/glyphs/glyph";
+import { listed } from "./catalog";
 
 /**
  * A chosen glyph. `wide` means it was drawn from the form's wider ranges, and
@@ -25,7 +25,7 @@ const shortlistList = $("shortlist");
 
 const isForm = (value: string): value is Form => Object.hasOwn(forms, value);
 const hasWideRange = (form: Form) =>
-  studies.some((s) => s.form === form && s.wideRange);
+  listed.some((l) => l.form === form && l.wideRange);
 // Seeds can come from the page address, so escape them before adding them to markup.
 const esc = (text: string) =>
   text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -39,7 +39,7 @@ const newSeed = () => {
 const moreSeeds = () => Array.from({ length: perPage }, newSeed);
 
 const state = {
-  form: studies[0].form,
+  form: listed[0].form,
   seed: "",
   wide: false,
   hideOrbit: false,
@@ -76,12 +76,14 @@ function readAddress(): Pick | undefined {
 
 // Drawn as an entry's glyph is, at the most and least detail.
 const draw = (pick: Pick, size: "small" | "large", className: string) =>
-  renderStudy(pick.form, pick.seed, {
-    detail: size === "large" ? 1 : 0,
-    orbit: !pick.hideOrbit,
-    wide: pick.wide,
-    class: className,
-  });
+  glyphSvg(
+    drawForm(pick.form, pick.seed, {
+      detail: size === "large" ? 1 : 0,
+      wide: pick.wide,
+    }),
+    pick.seed,
+    { hideOrbit: pick.hideOrbit, class: className },
+  );
 const describe = (p: Pick) =>
   `${p.form}${p.wide ? " (wide)" : ""}${p.hideOrbit ? " (no orbit)" : ""} · ${p.seed}`;
 

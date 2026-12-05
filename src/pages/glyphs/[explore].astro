@@ -10,7 +10,7 @@ import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import Paper from "@/components/common/Paper.astro";
-import { studies } from "@/components/art/glyph-studies/catalog";
+import { listed } from "@/components/art/glyph-explorer/catalog";
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { explore: "explore" } }] : [];
@@ -40,7 +40,7 @@ const button =
       <fieldset>
         <legend class="label text-ink-muted">Form</legend>
         <div class="mt-3 flex flex-wrap gap-2">
-          {studies.map(({ form, name, setAside }) => (
+          {listed.map(({ form, name, setAside }) => (
             <label
               class:list={[chip, setAside && "text-ink-muted"]}
               title={setAside ? "Set aside in review" : undefined}
@@ -50,7 +50,7 @@ const button =
                 type="radio"
                 name="form"
                 value={form}
-                checked={form === studies[0].form}
+                checked={form === listed[0].form}
               />
               {name}
             </label>
@@ -148,5 +148,5 @@ const button =
 <script>
   // Astro bundles every page's script, even for pages that aren't built, so
   // load the explorer only in development to keep it out of the built site.
-  if (import.meta.env.DEV) import("@/components/art/glyph-studies/explorer");
+  if (import.meta.env.DEV) import("@/components/art/glyph-explorer/explorer");
 </script>
