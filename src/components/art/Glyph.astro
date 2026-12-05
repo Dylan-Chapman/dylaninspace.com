@@ -4,7 +4,9 @@
  * every entry gets its own drawing and it never changes between builds.
  *
  * Nested contour rings around a deformed center, with an orbit and its moon unless hideOrbit is set.
- * Draws in currentColor; size it with CSS.
+ * Draws in currentColor; size it with CSS. Its lines are the same width at
+ * any size, so a small glyph in the archive is as dark as the large one on the
+ * home page.
  */
 import { random, seedFrom, r2 } from "@/utils/random";
 
@@ -79,9 +81,13 @@ const moon = {
   aria-hidden={title ? undefined : "true"}
 >
   {title && <title>{title}</title>}
-  <g stroke-width="0.6" stroke-linejoin="round">
+  <g stroke-width="0.7" stroke-linejoin="round">
     {paths.map((d, i) => (
-      <path d={d} opacity={0.35 + (0.65 * i) / rings} />
+      <path
+        d={d}
+        opacity={0.45 + (0.55 * i) / rings}
+        vector-effect="non-scaling-stroke"
+      />
     ))}
   </g>
   {!hideOrbit && (
@@ -91,7 +97,8 @@ const moon = {
         cy={c}
         rx={r2(orbitRx)}
         ry={r2(orbitRy)}
-        stroke-width="0.6"
+        stroke-width="0.7"
+        vector-effect="non-scaling-stroke"
       />
       <circle
         cx={r2(moon.x)}

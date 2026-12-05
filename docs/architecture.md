@@ -62,9 +62,10 @@ surface and on any page.
   `text-clay-600`) are for the few places that must look the same on both.
 - **Surfaces.** The page itself is sky. Anything on paper uses the `Paper` component, which sets the
   paper surface's tokens for what is inside it and draws the paper behind it: its color, texture,
-  shadow and a deckled edge. The paper is drawn on a layer behind the content, and the deckled edge
-  is a CSS mask: `PaperEdges`, which `Base.astro` places once in every page's head, draws four thin
-  uneven strips as small vector images, and the mask repeats them along each side and cuts them out.
+  shadow and a deckled edge. The paper is drawn on two layers behind the content, the front one set
+  in a pixel so that a thin lighter rim follows the edge. The deckled edge is a CSS mask:
+  `PaperEdges`, which `Base.astro` places once in every page's head, draws four thin uneven strips as
+  small vector images, and the mask repeats them along each side and cuts them out.
   Each piece of paper starts the strips at a different point (`--paper-shift`, from its seed), so
   neighbors differ. The shadow is a plain `box-shadow` on the element. Nothing here is redrawn while
   scrolling, and a tall sheet costs no more than a short card. A piece's callouts are drawn the same

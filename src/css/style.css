@@ -23,10 +23,10 @@
   --color-starlight-muted: #b4adbd;
 
   /* Paper (material) */
-  --color-paper-50: #f6efe2;
-  --color-paper-100: #eee4d0;
-  --color-paper-200: #e0d3ba;
-  --color-paper-300: #cdbd9e;
+  --color-paper-50: #f4e9d8;
+  --color-paper-100: #ecdcc5;
+  --color-paper-200: #e0cbb0;
+  --color-paper-300: #cdb393;
   --color-ink-900: #2a2925;
   --color-ink-700: #4a4740;
   --color-ink-500: #6f6a60;
@@ -70,7 +70,11 @@
   .surface-sky {
     --surface: var(--color-night-900);
     --ink: var(--color-starlight);
-    --ink-muted: var(--color-starlight-muted);
+    --ink-muted: color-mix(
+      in oklab,
+      var(--color-starlight-muted),
+      var(--color-rose-200) 35%
+    );
     --rule: color-mix(in oklab, var(--color-starlight) 28%, transparent);
     --accent: var(--color-clay-400);
   }
@@ -78,8 +82,12 @@
   .surface-paper {
     --surface: var(--color-paper-100);
     --ink: var(--color-ink-900);
-    --ink-muted: var(--color-ink-500);
-    --rule: color-mix(in oklab, var(--color-ink-900) 18%, transparent);
+    --ink-muted: color-mix(
+      in oklab,
+      var(--color-ink-700),
+      var(--color-ink-500) 35%
+    );
+    --rule: color-mix(in oklab, var(--color-ink-900) 24%, transparent);
     --accent: var(--color-clay-600);
   }
 
@@ -90,6 +98,11 @@
   }
   .surface-paper {
     background-color: var(--surface);
+  }
+  /* On paper, labels are a little heavier, so the small text doesn't look
+     faint against the cream. */
+  .surface-paper .label {
+    font-weight: 500;
   }
 
   html {
@@ -142,7 +155,7 @@
 }
 
 /*
- * A piece of paper laid on the sky. The paper is drawn on a layer behind the
+ * A piece of paper laid on the sky. The paper is drawn on layers behind the
  * content, reaching a few pixels past it on every side. Its deckled edge is
  * made by cutting a thin uneven strip from each side; the strips are defined
  * on every page as --deckle-top, --deckle-right and so on. --paper-shift
@@ -164,6 +177,7 @@
       var(--color-paper-300) 40%
     );
     --paper-shift: 0px;
+    --paper-rim: 1px;
     --paper-shadow:
       0 0.5rem 1.1rem -0.1rem rgb(0 0 0 / 0.45),
       0 0.1rem 0.25rem rgb(0 0 0 / 0.25);
@@ -173,33 +187,31 @@
     border-radius: 3px;
     box-shadow: var(--paper-shadow);
 
-    &::before {
+    /* The paper is two layers: a lighter one behind, and the paper itself in
+       front with its edge set in by --paper-rim, so that a thin lighter line
+       follows the deckled edge, like the paper's thickness catching the
+       light. */
+    &::before,
+    &::after {
       content: "";
       position: absolute;
-      inset: calc(var(--deckle-depth, 0px) * -1);
+      inset: calc(var(--deckle-depth, 0px) * -1 + var(--in));
       z-index: -1;
       /* The outermost pixel stays unpainted: where a mask meets the edge of a
          box at a fraction of a pixel, it can't fully hide what is painted
          there, and a faint line would show around the paper. */
       border: 1px solid transparent;
-      /* Lighter in the middle and warmer toward the edges, like aged paper. */
-      background:
-        url("../assets/textures/paper.svg"),
-        radial-gradient(
-          140% 130% at 45% 40%,
-          var(--paper-light) 35%,
-          var(--paper-dark)
-        );
       background-clip: padding-box;
-      box-shadow: inset 0 0 2.25rem -0.5rem
-        color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 45%);
       /* Everything, minus the four strips and the outside of each slightly
          rounded corner. Where two strips meet at a corner, the paper keeps
          only what is inside both lines. Each strip starts a little outside
-         the paper. */
+         the paper. The front layer starts its strips a little earlier, so
+         that its edge runs alongside the edge behind it. */
+      --in: 0px;
       --corner: 1rem;
       --outside-corner: #0000 calc(100% - 0.6px), #000;
       --out: calc(var(--deckle-outside) * -1);
+      --along: calc(var(--paper-shift) - var(--in));
       mask-image:
         linear-gradient(#000 0 0), var(--deckle-top), var(--deckle-right),
         var(--deckle-bottom), var(--deckle-left),
@@ -222,10 +234,10 @@
         var(--corner) var(--corner);
       mask-position:
         0 0,
-        left var(--paper-shift) top var(--out),
-        right var(--out) top var(--paper-shift),
-        left var(--paper-shift) bottom var(--out),
-        left var(--out) top var(--paper-shift),
+        left var(--along) top var(--out),
+        right var(--out) top var(--along),
+        left var(--along) bottom var(--out),
+        left var(--out) top var(--along),
         0 0,
         100% 0,
         100% 100%,
@@ -235,6 +247,25 @@
         no-repeat, no-repeat;
       mask-composite: subtract, add, add, add, add, add, add, add, add;
     }
+
+    &::before {
+      background-color: color-mix(in oklab, var(--paper-light), white 30%);
+    }
+
+    &::after {
+      --in: var(--paper-rim);
+      /* Lighter in the middle and warmer toward the edges, like aged paper. */
+      background:
+        url("../assets/textures/paper.svg"),
+        radial-gradient(
+          140% 130% at 45% 40%,
+          var(--paper-light) 35%,
+          var(--paper-dark)
+        );
+      background-clip: padding-box;
+      box-shadow: inset 0 0 2.25rem -0.5rem
+        color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 45%);
+    }
   }
 
   .paper-rose,
@@ -242,9 +273,13 @@
     --paper-light: color-mix(
       in oklab,
       var(--color-rose-200),
-      var(--color-paper-50) 35%
+      var(--color-rose-300) 45%
     );
-    --paper-dark: var(--color-rose-300);
+    --paper-dark: color-mix(
+      in oklab,
+      var(--color-rose-300),
+      var(--color-clay-400) 35%
+    );
   }
 }
 
