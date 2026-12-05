@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import PiecePage from "@/layouts/PiecePage.astro";
-import Figure from "@/components/pieces/Figure.astro";
+import { mdxComponents } from "@/components/pieces/mdx-components";
 import { pieces, readingTime, tagsOf, type Piece } from "@/entries";
 
 export async function getStaticPaths() {
@@ -23,5 +23,5 @@ const { Content } = await render(piece);
   details={{ kind: tagsOf(piece), date, length: readingTime(piece) }}
   back={{ href: "/writing", label: "All writing" }}
 >
-  <Content components={{ Figure }} />
+  <Content components={mdxComponents} />
 </PiecePage>

@@ -20,7 +20,7 @@ function extractTextFromHTML(html: string): string {
   // Remove script and style tags
   let text = html.replace(
     /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-    ""
+    "",
   );
   text = text.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "");
 
@@ -28,20 +28,45 @@ function extractTextFromHTML(html: string): string {
   text = text.replace(/<[^>]+>/g, " ");
 
   // Decode HTML entities
-  text = text
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&mdash;/g, "—")
-    .replace(/&ndash;/g, "–");
+  text = decodeEntities(text);
 
   // Clean up whitespace
   text = text.replace(/\s+/g, " ").trim();
 
   return text;
+}
+
+// The named entities that SEP articles use for punctuation.
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  mdash: "—",
+  ndash: "–",
+  hellip: "…",
+};
+
+function decodeEntities(text: string): string {
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (entity, name: string) => {
+      if (name[0] === "#") {
+        const code =
+          name[1].toLowerCase() === "x"
+            ? parseInt(name.slice(2), 16)
+            : parseInt(name.slice(1), 10);
+        return String.fromCodePoint(code);
+      }
+      return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
+    },
+  );
 }
 
 /**
@@ -50,7 +75,7 @@ function extractTextFromHTML(html: string): string {
 function extractPreamble(html: string, maxLength: number): string {
   // Try to find the preamble div (intro section before table of contents)
   const preambleMatch = html.match(
-    /<div id="preamble"[^>]*>([\s\S]*?)(?=<div id="toc"|<h2|<div class="footnotes")/i
+    /<div id="preamble"[^>]*>([\s\S]*?)(?=<div id="toc"|<h2|<div class="footnotes")/i,
   );
 
   if (preambleMatch) {
@@ -64,7 +89,7 @@ function extractPreamble(html: string, maxLength: number): string {
       if (lastPeriod > maxLength * 0.7) {
         text = truncated.substring(0, lastPeriod + 1);
       } else {
-        text = truncated + "...";
+        text = truncated.trimEnd() + "…";
       }
     }
 
@@ -90,7 +115,7 @@ function extractPreamble(html: string, maxLength: number): string {
       if (lastPeriod > maxLength * 0.7) {
         text = truncated.substring(0, lastPeriod + 1);
       } else {
-        text = truncated + "...";
+        text = truncated.trimEnd() + "…";
       }
     }
 
@@ -118,7 +143,7 @@ function extractMetadata(html: string): {
 
   // Try to find publication date
   const pubDateMatch = html.match(
-    /<span class="pubdate">(?:First published|Published)\s+([^<]+)<\/span>/i
+    /<span class="pubdate">(?:First published|Published)\s+([^<]+)<\/span>/i,
   );
   if (pubDateMatch) {
     pubDate = pubDateMatch[1].trim();
@@ -132,7 +157,7 @@ function extractMetadata(html: string): {
  */
 async function fetchFromSEP(
   slug: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<SEPPageContent> {
   const { maxLength = 500 } = options;
 

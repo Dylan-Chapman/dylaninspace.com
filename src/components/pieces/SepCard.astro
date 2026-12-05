@@ -1,0 +1,32 @@
+---
+/**
+ * A summary of an article in the Stanford Encyclopedia of Philosophy, fetched
+ * when the site is built: <SepCard article="consciousness-unity" />.
+ */
+import ReferenceCard from "./ReferenceCard.astro";
+import { fetchSEPPage } from "@/utils/references/sep";
+
+interface Props {
+  /** The last part of the article's address, such as "consciousness-unity". */
+  article: string;
+  /** About how many of its first sentences to show. */
+  sentences?: number;
+}
+
+const { article, sentences = 3 } = Astro.props;
+
+const source = "Stanford Encyclopedia of Philosophy";
+let card;
+try {
+  const page = await fetchSEPPage(article, { maxLength: sentences * 120 });
+  card = { title: page.title, href: page.url, summary: page.extract };
+} catch (error) {
+  card = {
+    title: article,
+    href: `https://plato.stanford.edu/entries/${article}/`,
+    error: error instanceof Error ? error.message : String(error),
+  };
+}
+---
+
+<ReferenceCard source={source} {...card} />

@@ -5,7 +5,6 @@ export interface WikipediaPageContent {
   pageId: number;
   extract: string;
   url: string;
-  thumbnail: string | null;
   exists: boolean;
   html?: string;
 }
@@ -27,9 +26,6 @@ interface WikipediaPage {
   pageid: number;
   extract?: string;
   fullurl?: string;
-  thumbnail?: {
-    source: string;
-  };
   missing?: boolean;
 }
 
@@ -70,7 +66,7 @@ function cleanExtract(text: string): string {
  */
 async function fetchFromWikipedia(
   title: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<WikipediaPageContent> {
   const { extract = true, html = false, sentences = 3 } = options;
 
@@ -78,18 +74,16 @@ async function fetchFromWikipedia(
     action: "query",
     format: "json",
     titles: title,
-    prop: "extracts|info|pageimages",
+    prop: "extracts|info",
     inprop: "url",
     exsentences: sentences.toString(),
     explaintext: extract ? "1" : "0",
     exsectionformat: "plain",
-    piprop: "thumbnail",
-    pithumbsize: "300",
     redirects: "1",
   });
 
   const response = await fetch(
-    `https://en.wikipedia.org/w/api.php?${params.toString()}`
+    `https://en.wikipedia.org/w/api.php?${params.toString()}`,
   );
 
   if (!response.ok) {
@@ -100,7 +94,8 @@ async function fetchFromWikipedia(
   const pages = data.query?.pages || {};
   const page = Object.values(pages)[0];
 
-  if (!page || page.missing) {
+  // A missing page has a "missing" field whose value is an empty string.
+  if (!page || "missing" in page) {
     throw new Error(`Wikipedia page not found: ${title}`);
   }
 
@@ -111,8 +106,7 @@ async function fetchFromWikipedia(
     url:
       page.fullurl ||
       `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-    thumbnail: page.thumbnail?.source || null,
-    exists: !page.missing,
+    exists: true,
   };
 
   // Fetch HTML content if requested
@@ -126,7 +120,7 @@ async function fetchFromWikipedia(
     });
 
     const htmlResponse = await fetch(
-      `https://en.wikipedia.org/w/api.php?${htmlParams.toString()}`
+      `https://en.wikipedia.org/w/api.php?${htmlParams.toString()}`,
     );
 
     if (htmlResponse.ok) {

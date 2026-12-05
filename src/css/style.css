@@ -44,16 +44,6 @@
   --text-label: 0.75rem;
   --text-label--letter-spacing: 0.18em;
   --text-label--line-height: 1.4;
-
-  /* Legacy placeholders: only the shades the reference components still use.
-     Remove once those components are restyled. */
-  --color-cosmos-accent: #ff5c8a;
-  --color-cosmos-accent-700: #c50239;
-  --color-cosmos-accent-800: #7c0225;
-  --color-cosmos-secondary: #4a6cf7;
-  --color-cosmos-dark-700: #07112a;
-  --color-cosmos-dark-900: #010409;
-  --color-cosmos-white: #ffffff;
 }
 
 /* Semantic tokens follow whichever surface an element sits on. */

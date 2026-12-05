@@ -1,0 +1,41 @@
+---
+/**
+ * A short summary of an article on another site, in a ruled box in a piece's
+ * text. The whole box links to the article. If the article couldn't be
+ * fetched when the site was built, the box shows only its title and link, and
+ * the dev server also says what went wrong.
+ */
+interface Props {
+  /** Where the article is, such as "Wikipedia". */
+  source: string;
+  title: string;
+  href: string;
+  /** The article's first few sentences. */
+  summary?: string;
+  /** Why the article couldn't be fetched. */
+  error?: string;
+}
+
+const { source, title, href, summary, error } = Astro.props;
+---
+
+<aside class="relative my-10 border border-rule px-5 py-5 transition-colors has-[a:hover]:border-ink sm:px-7 sm:py-6">
+  <p class="label text-ink-muted">{source}</p>
+  <p class="mt-2 text-2xl leading-tight">
+    {/* The link covers the whole box, so the box can be chosen anywhere. */}
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-ink no-underline after:absolute after:inset-0 hover:text-accent"
+    >
+      {title}&nbsp;<span aria-hidden="true">↗</span>
+    </a>
+  </p>
+  {summary && (
+    <p class="mt-3 text-base leading-normal text-ink-muted">{summary}</p>
+  )}
+  {import.meta.env.DEV && error && (
+    <p class="caption mt-3 text-accent">Couldn’t fetch this article: {error}</p>
+  )}
+</aside>

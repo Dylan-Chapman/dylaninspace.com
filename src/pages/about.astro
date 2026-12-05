@@ -1,7 +1,7 @@
 ---
 import { getEntry, render } from "astro:content";
 import PiecePage from "@/layouts/PiecePage.astro";
-import Figure from "@/components/pieces/Figure.astro";
+import { mdxComponents } from "@/components/pieces/mdx-components";
 
 const about = (await getEntry("site", "about"))!;
 const { Content } = await render(about);
@@ -11,5 +11,5 @@ const { Content } = await render(about);
   title={about.data.title ?? "About"}
   description={about.data.description}
 >
-  <Content components={{ Figure }} />
+  <Content components={mdxComponents} />
 </PiecePage>

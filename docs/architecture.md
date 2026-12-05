@@ -25,7 +25,10 @@ src/components/home/       parts used only on the home page: the dusk sky with i
 src/components/entries/    lists of entries: the list of pieces with their tags and dates, and the
                            archive's rows
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
-                           figures inside it, and notes with the list of them at the end
+                           and what an entry's text can hold: figures, notes with the list of them at
+                           the end, and reference cards for Wikipedia and Stanford Encyclopedia of
+                           Philosophy articles. mdx-components.ts lists the ones an entry can use
+                           without importing them
 src/components/images/     the image card, an image's row in the list of images, and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
@@ -33,7 +36,6 @@ src/components/common/     small parts that any page uses: paper, the page headi
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
                            is drawn from a seed or a date and imports only from utils. glyph-explorer/
                            holds the glyph explorer's script and its list of forms
-src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms, the moon's phase and the browser script that keeps today's moon current,

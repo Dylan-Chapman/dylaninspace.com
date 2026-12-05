@@ -1,0 +1,32 @@
+---
+/**
+ * A summary of a Wikipedia article, fetched when the site is built:
+ * <WikiCard article="Lorenz system" />.
+ */
+import ReferenceCard from "./ReferenceCard.astro";
+import { fetchWikipediaPage } from "@/utils/references/wikipedia";
+
+interface Props {
+  /** The article's title, as in its address. */
+  article: string;
+  /** How many of its first sentences to show. */
+  sentences?: number;
+}
+
+const { article, sentences = 3 } = Astro.props;
+
+const source = "Wikipedia";
+let card;
+try {
+  const page = await fetchWikipediaPage(article, { sentences });
+  card = { title: page.title, href: page.url, summary: page.extract };
+} catch (error) {
+  card = {
+    title: article,
+    href: `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replaceAll(" ", "_"))}`,
+    error: error instanceof Error ? error.message : String(error),
+  };
+}
+---
+
+<ReferenceCard source={source} {...card} />

@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
-import Figure from "@/components/pieces/Figure.astro";
+import { mdxComponents } from "@/components/pieces/mdx-components";
 import { glyphOf, images, tagsOf, type ImageEntry } from "@/entries";
 
 export async function getStaticPaths() {
@@ -28,5 +28,5 @@ const { Content } = await render(entry);
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   moon={log && date}
 >
-  <Content components={{ Figure }} />
+  <Content components={mdxComponents} />
 </ImagePage>
