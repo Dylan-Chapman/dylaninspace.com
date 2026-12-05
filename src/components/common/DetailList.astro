@@ -1,0 +1,21 @@
+---
+/**
+ * A list of details, each a label beside its value, such as the lines of an
+ * observation log.
+ */
+interface Props {
+  items: { label: string; value: string }[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<dl class:list={["grid grid-cols-[auto_1fr] gap-x-6 gap-y-3", className]}>
+  {items.map(({ label, value }) => (
+    <>
+      <dt class="label text-ink-muted">{label}</dt>
+      <dd class="font-serif text-lg leading-tight">{value}</dd>
+    </>
+  ))}
+</dl>

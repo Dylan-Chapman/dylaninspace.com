@@ -1,16 +1,17 @@
 ---
-/** The small mono heading over a list or part of a page, such as "Recent writing". */
+/**
+ * The small mono heading over a list or part of a page, such as "Recent
+ * writing", followed by a rule to the end of the line.
+ */
 interface Props {
   as?: "h2" | "h3" | "p";
-  /** Adds a short rule after the text. */
-  ruled?: boolean;
   class?: string;
 }
 
-const { as: Tag = "h2", ruled = false, class: className } = Astro.props;
+const { as: Tag = "h2", class: className } = Astro.props;
 ---
 
 <Tag class:list={["label flex items-center gap-4 text-ink-muted", className]}>
   <slot />
-  {ruled && <span class="h-px w-12 bg-rule" aria-hidden="true" />}
+  <span class="h-px min-w-8 flex-1 bg-rule" aria-hidden="true"></span>
 </Tag>

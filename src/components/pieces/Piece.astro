@@ -7,7 +7,6 @@
  */
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
-import { formatDate, joinDetails } from "@/utils/format";
 
 interface Props {
   title: string;
@@ -31,7 +30,7 @@ const { title, subtitle, kind, date, length } = Astro.props;
     <PageHeading
       size="entry"
       back={{ href: "/writing", label: "All writing" }}
-      label={joinDetails(kind, formatDate(date), length)}
+      details={{ kind, date, length }}
       title={title}
       lede={subtitle}
     />

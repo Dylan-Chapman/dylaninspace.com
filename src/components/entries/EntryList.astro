@@ -1,6 +1,6 @@
 ---
 /** A short list of entries, one per row with its kind and date, such as the home page's recent writing. */
-import { formatDate, joinDetails } from "@/utils/format";
+import Details from "@/components/common/Details.astro";
 
 interface Props {
   entries: { title: string; href: string; kind: string; date: Date }[];
@@ -20,9 +20,7 @@ const { entries } = Astro.props;
           <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
             {entry.title}
           </span>
-          <span class="label mt-2 block text-ink-muted">
-            {joinDetails(entry.kind, formatDate(entry.date))}
-          </span>
+          <Details kind={entry.kind} date={entry.date} class="mt-2" />
         </span>
         <span
           class="text-accent transition-transform group-hover:translate-x-1"

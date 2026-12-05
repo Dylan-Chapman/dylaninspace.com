@@ -28,7 +28,8 @@ export const archive = [
     slug: "the-boundaries-of-an-individual",
     title: "The boundaries of an individual",
     date: new Date("2026-12-02"),
-    details: "Essay · 9 min read",
+    kind: "Essay",
+    length: "9 min read",
     excerpt:
       "At what point does a collection of interacting things become a thing in its own right?",
   },
@@ -36,7 +37,8 @@ export const archive = [
     slug: "a-few-notes-on-possibility",
     title: "A few notes on possibility",
     date: new Date("2026-11-09"),
-    details: "Essay · 4 min read",
+    kind: "Essay",
+    length: "4 min read",
     excerpt:
       "Some tentative thoughts on modal realism, alternate histories, and the shape of what could be.",
   },
@@ -44,7 +46,8 @@ export const archive = [
     slug: "on-the-subjective-worlds-of-others",
     title: "On the subjective worlds of others",
     date: new Date("2026-10-14"),
-    details: "Reflection · 14 min read",
+    kind: "Reflection",
+    length: "14 min read",
     excerpt: "What might it be like to be a bat, a tree, or a bacterium?",
   },
 ];

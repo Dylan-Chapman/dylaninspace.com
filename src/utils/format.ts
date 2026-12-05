@@ -17,8 +17,3 @@ export function formatDate(date: Date) {
   const { day, month, year } = dateParts(date);
   return `${day} ${month} ${year}`;
 }
-
-/** Joins the details shown in a label, such as kind, date and length, leaving out empty ones. */
-export function joinDetails(...details: (string | undefined)[]) {
-  return details.filter(Boolean).join(" · ");
-}

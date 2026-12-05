@@ -1,0 +1,33 @@
+---
+/**
+ * A link in a label with an arrow, such as "All writing →". With `back`, the
+ * arrow points back before the text instead, as in "← All writing".
+ */
+interface Props {
+  href: string;
+  /** Points the arrow back, before the text. */
+  back?: boolean;
+  class?: string;
+}
+
+const { href, back = false, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    "label group inline-flex items-baseline gap-2 text-ink-muted transition-colors hover:text-accent",
+    className,
+  ]}
+>
+  {back && <span aria-hidden="true">←</span>}
+  <slot />
+  {!back && (
+    <span
+      class="transition-transform group-hover:translate-x-0.5"
+      aria-hidden="true"
+    >
+      →
+    </span>
+  )}
+</a>

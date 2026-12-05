@@ -1,28 +1,31 @@
 ---
 /**
- * One row of the archive: a paper card with the entry's date, title, details, a
- * line of text and its glyph. It is a list item, so place it inside an <ol>.
+ * One row of the archive: a paper card with the entry's date, title, kind and
+ * length, a line of text and its glyph. It is a list item, so place it inside
+ * an <ol>. The link fills the card, so the padding is the link's.
  */
 import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
+import Details from "@/components/common/Details.astro";
 import { dateParts } from "@/utils/format";
 
 interface Props {
   title: string;
   href: string;
   date: Date;
-  /** The kind and length, such as "Essay · 9 min read". */
-  details: string;
+  kind: string;
+  /** How long the entry is, such as "9 min read". */
+  length?: string;
   excerpt?: string;
   /** The entry's slug, which its glyph is drawn from. */
   slug: string;
 }
 
-const { title, href, date, details, excerpt, slug } = Astro.props;
+const { title, href, date, kind, length, excerpt, slug } = Astro.props;
 const { day, month, year } = dateParts(date);
 ---
 
-<Paper as="li" seed={slug}>
+<Paper as="li" seed={slug} class="p-0">
   <a
     href={href}
     class="group grid grid-cols-[3.5rem_1fr] items-center gap-5 p-5 sm:grid-cols-[4rem_1fr_7rem] sm:gap-6 sm:p-6"
@@ -41,7 +44,7 @@ const { day, month, year } = dateParts(date);
       <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
         {title}
       </span>
-      <span class="label mt-1 block text-ink-muted">{details}</span>
+      <Details kind={kind} length={length} class="mt-1" />
       {excerpt && (
         <span class="mt-2 block font-serif text-ink-700 italic">{excerpt}</span>
       )}

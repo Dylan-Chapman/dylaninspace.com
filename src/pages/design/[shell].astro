@@ -9,6 +9,7 @@ import IndexPage from "@/layouts/IndexPage.astro";
 import PiecePage from "@/layouts/PiecePage.astro";
 import ImagePage from "@/layouts/ImagePage.astro";
 import Paper from "@/components/common/Paper.astro";
+import ArrowLink from "@/components/common/ArrowLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import EntryList from "@/components/entries/EntryList.astro";
 import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
@@ -35,21 +36,18 @@ const { shell } = Astro.params;
     lede="Writing, photographs, and other attempts to understand this strange world."
   >
     <div class="grid items-start gap-10 md:grid-cols-2">
-      <Paper seed="recent-writing" class="p-6 md:p-8">
-        <SectionLabel ruled>Recent writing</SectionLabel>
+      <Paper seed="recent-writing">
+        <SectionLabel>Recent writing</SectionLabel>
         <EntryList entries={recent} />
-        <a
-          href="/writing"
-          class="mt-6 inline-block font-serif text-lg text-ink-muted italic hover:text-accent"
-        >
-          All writing →
-        </a>
+        <ArrowLink href="/writing" class="mt-6">
+          All writing
+        </ArrowLink>
       </Paper>
       <div class="space-y-10">
         <ImageCard
           {...rosetteImage}
           caption="Rosette Nebula — NGC 2237"
-          link={{ href: "/images", label: "All images →" }}
+          link={{ href: "/images", label: "All images" }}
         />
         <Lately>
           Lately I’ve been thinking about what it means to be a collection of
@@ -120,7 +118,8 @@ const { shell } = Astro.params;
   <ImagePage
     title="The Rosette Nebula"
     lede="Six winter nights from the backyard."
-    label="Astrophotography · January 2023"
+    kind="Astrophotography"
+    date={new Date("2023-01-08")}
     slug="rosette-nebula"
     image={rosetteImage}
     log={observationLog}

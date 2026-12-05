@@ -1,14 +1,19 @@
 ---
 /**
- * The heading at the top of every page: an optional link back, a label, the
- * title, a line under it saying more, and the short accent rule. Art put in the
+ * The heading at the top of every page: an optional link back, a label or an
+ * entry's details, the title, a line under it saying more, and the short accent rule. Art put in the
  * "art" slot sits to the right of the text on screens at least 48rem wide, and
  * below it on narrower ones. Works on sky and on paper.
  */
+import ArrowLink from "@/components/common/ArrowLink.astro";
+import Details from "@/components/common/Details.astro";
+
 interface Props {
   title: string;
-  /** Small mono text above the title, such as "Essay · 02 Dec 2026". */
+  /** Small mono text above the title, such as "A personal website". */
   label?: string;
+  /** An entry's kind, date and length, shown above its title. */
+  details?: { kind?: string; date?: Date; length?: string };
   /** A line under the title saying more about the page. */
   lede?: string;
   /** Where the link above everything goes, such as all writing from a piece. */
@@ -20,23 +25,23 @@ interface Props {
   size?: "page" | "entry";
 }
 
-const { title, label, lede, back, size = "page" } = Astro.props;
+const { title, label, details, lede, back, size = "page" } = Astro.props;
 const hasArt = Astro.slots.has("art");
 ---
 
-<header
+<div
   class:list={[hasArt && "grid items-center gap-10 md:grid-cols-[1.2fr_1fr]"]}
 >
   <div>
     {back && (
-      <a
-        href={back.href}
-        class="label mb-6 inline-block text-ink-muted hover:text-accent"
-      >
-        ← {back.label}
-      </a>
+      <div class="mb-6">
+        <ArrowLink href={back.href} back>
+          {back.label}
+        </ArrowLink>
+      </div>
     )}
     {label && <p class="label mb-4 text-ink-muted">{label}</p>}
+    {details && <Details {...details} class="mb-4" />}
     <h1
       class:list={[
         "font-serif font-normal tracking-tight",
@@ -60,4 +65,4 @@ const hasArt = Astro.slots.has("art");
     <div class="accent-rule mt-6"></div>
   </div>
   {hasArt && <slot name="art" />}
-</header>
+</div>

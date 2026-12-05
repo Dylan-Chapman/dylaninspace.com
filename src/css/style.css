@@ -142,6 +142,16 @@
   max-width: 40rem;
 }
 
+/* The short mono text under a figure: label-sized, but in sentence case, so a
+   whole sentence stays easy to read. */
+@utility caption {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
 /* The short accent line under a page's title. */
 @utility accent-rule {
   height: 2px;
@@ -270,6 +280,15 @@
       background-clip: padding-box;
       box-shadow: inset 0 0 2.25rem -0.5rem
         color-mix(in oklab, var(--paper-dark), var(--color-clay-600) 45%);
+    }
+  }
+
+  /* Room between the paper's edge and what's on it. A padding class on a
+     piece of paper replaces it, since utilities come after this layer. */
+  .paper {
+    padding: 1.5rem;
+    @media (width >= 48rem) {
+      padding: 2rem;
     }
   }
 

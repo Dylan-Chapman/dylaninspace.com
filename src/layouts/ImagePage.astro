@@ -14,8 +14,10 @@ import Glyph from "@/components/art/Glyph.astro";
 interface Props {
   title: string;
   lede?: string;
-  /** Small mono text above the title, such as "Astrophotography · January 2023". */
-  label?: string;
+  /** What kind of image it is, such as "Astrophotography". */
+  kind?: string;
+  /** When the photograph was taken. */
+  date?: Date;
   /** The entry's slug, which its glyph is drawn from. */
   slug: string;
   image: { src: ImageMetadata; alt: string };
@@ -26,7 +28,8 @@ interface Props {
   description?: string;
 }
 
-const { title, lede, label, slug, image, log, moon, description } = Astro.props;
+const { title, lede, kind, date, slug, image, log, moon, description } =
+  Astro.props;
 ---
 
 <Page title={title} description={description ?? lede}>
@@ -34,7 +37,7 @@ const { title, lede, label, slug, image, log, moon, description } = Astro.props;
     slot="heading"
     size="entry"
     back={{ href: "/images", label: "All images" }}
-    label={label}
+    details={{ kind, date }}
     title={title}
     lede={lede}
   >

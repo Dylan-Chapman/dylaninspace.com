@@ -1,0 +1,27 @@
+---
+/**
+ * An entry's kind, date and length in a label, such as
+ * "Essay · 02 Dec 2026 · 9 min read". Leaves out whichever isn't given.
+ */
+import { formatDate } from "@/utils/format";
+
+interface Props {
+  kind?: string;
+  date?: Date;
+  /** How long the entry is, such as "9 min read". */
+  length?: string;
+  class?: string;
+}
+
+const { kind, date, length, class: className } = Astro.props;
+---
+
+<p class:list={["label text-ink-muted", className]}>
+  {kind && <span>{kind}</span>}
+  {kind && date && " · "}
+  {date && (
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+  )}
+  {(kind || date) && length && " · "}
+  {length && <span>{length}</span>}
+</p>

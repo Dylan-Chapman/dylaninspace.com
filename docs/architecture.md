@@ -25,7 +25,8 @@ src/components/entries/    lists of entries: the short list with kind and date, 
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in) and
                            figures inside it
 src/components/images/     the image card and the observation log
-src/components/common/     small parts that any page uses: paper, section labels and the page heading
+src/components/common/     small parts that any page uses: paper, the page heading, section labels,
+                           an entry's details line, links with arrows and lists of details
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon, the moon. Each
                            is drawn from a seed or a date and imports only from utils
 src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
@@ -96,8 +97,13 @@ pages.
   way from CSS, since they come from Markdown.
 - **Repeated class strings become components.** When the same group of classes appears in two places,
   it becomes a component or an `@utility`. `page-width` sets every page's content width and side
-  padding, `reading-width` the widest a column of running text gets, `label` the small mono text, and
-  `accent-rule` the short line under a title.
+  padding, `reading-width` the widest a column of running text gets, `label` the small mono text,
+  `caption` the mono text under a figure, and `accent-rule` the short line under a title.
+- **Shared parts over hand-built ones.** An entry's kind, date and length go through `Details`, links
+  such as "All writing →" and "← All images" through `ArrowLink`, label-and-value lists through
+  `DetailList`, and every heading over part of a page through `SectionLabel`, which always ends in a
+  rule. Paper has its own padding; a padding class on it replaces that, and `p-0` removes it when
+  a link inside should fill the paper.
 - **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links,
   quotations (shown as callouts), figures and notes are styled by `.piece-body` in `style.css`
   rather than inside a component. Its first paragraph gets the drop cap.

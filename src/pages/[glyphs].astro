@@ -260,7 +260,7 @@ const archive: { slug: string; title: string; kind: string; form: Form }[] = [
       <SectionLabel>In the archive · form chosen by kind</SectionLabel>
       <ol class="mt-8 space-y-5">
         {archive.map((entry) => (
-          <Paper as="li" seed={entry.slug}>
+          <Paper as="li" seed={entry.slug} class="p-0">
             <div class="grid grid-cols-[1fr_auto] items-center gap-6 p-5 sm:p-6">
               <span>
                 <span class="block font-serif text-2xl leading-tight">{entry.title}</span>
