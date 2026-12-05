@@ -1,17 +1,21 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
 import SeoHead from "../components/general/SeoHead.astro";
 import "../css/style.css";
 
 const { postData } = Astro.props;
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-newsreader" preload />
+    <Font cssVariable="--font-plex-mono" />
+    <slot name="head" />
     <SeoHead postData={postData} />
     <ClientRouter />
   </head>

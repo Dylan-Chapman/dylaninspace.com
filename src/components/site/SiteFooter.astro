@@ -1,0 +1,18 @@
+---
+import MoonPhase from "@/components/art/MoonPhase.astro";
+import config from "@/config.mjs";
+---
+
+<footer class="surface-sky">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-rule px-6 py-8 md:px-10">
+    <p class="label text-ink-muted">
+      {config.place}<br />{config.coordinates}
+    </p>
+    <MoonPhase />
+    <p class="label text-ink-muted">
+      <a href="/archive" class="hover:text-accent">Archive</a>
+      <span aria-hidden="true" class="mx-2">·</span>
+      <a href="/rss.xml" class="hover:text-accent">RSS</a>
+    </p>
+  </div>
+</footer>

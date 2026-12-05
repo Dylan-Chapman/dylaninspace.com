@@ -2,10 +2,51 @@
 @plugin "@tailwindcss/typography";
 
 /*
- * Design tokens. The redesign (see design/concepts) will define its own type,
- * palette, and texture tokens here.
+ * Design tokens.
+ *
+ * Two surfaces share one vocabulary: an atmospheric "sky" (dark indigo) and a
+ * material "paper" (warm cream). Sections lean toward one or the other by how
+ * much of each they show, not by mixing the colors. Components use the
+ * semantic tokens (surface / ink / rule / accent) so they work on either.
  */
 @theme {
+  /* Type. --font-serif-active is switched on the specimen page only. */
+  --font-serif: var(--font-serif-active, var(--font-newsreader)), Georgia,
+    serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Sky (atmospheric) */
+  --color-night-950: #141722;
+  --color-night-900: #1c2030;
+  --color-night-800: #252a3d;
+  --color-night-700: #343a52;
+  --color-dusk-400: #7d7f95;
+  --color-starlight: #eee3d0;
+  --color-starlight-muted: #b4adbd;
+
+  /* Paper (material) */
+  --color-paper-50: #f6efe2;
+  --color-paper-100: #eee4d0;
+  --color-paper-200: #e0d3ba;
+  --color-paper-300: #cdbd9e;
+  --color-ink-900: #2a2925;
+  --color-ink-700: #4a4740;
+  --color-ink-500: #6f6a60;
+
+  /* Accents, shared by both surfaces */
+  --color-clay-400: #d98b6f;
+  --color-clay-500: #c0705a;
+  --color-clay-600: #a2563f;
+  --color-rose-200: #ecc7b6;
+  --color-rose-300: #e2ad98;
+  --color-sage-300: #b7c0a4;
+  --color-sage-500: #8a977a;
+
+  /* Mono labels: never below 12px */
+  --text-label: 0.75rem;
+  --text-label--letter-spacing: 0.18em;
+  --text-label--line-height: 1.4;
+
   /* Legacy placeholders: only the shades the inline-note and reference
      components still use. Remove once those components are restyled. */
   --color-cosmos-accent: #ff5c8a;
@@ -15,4 +56,65 @@
   --color-cosmos-dark-700: #07112a;
   --color-cosmos-dark-900: #010409;
   --color-cosmos-white: #ffffff;
+}
+
+/* Semantic tokens follow whichever surface an element sits on. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+}
+
+@layer base {
+  :root,
+  .surface-sky {
+    --surface: var(--color-night-900);
+    --ink: var(--color-starlight);
+    --ink-muted: var(--color-starlight-muted);
+    --rule: color-mix(in oklab, var(--color-starlight) 28%, transparent);
+    --accent: var(--color-clay-400);
+  }
+
+  .surface-paper {
+    --surface: var(--color-paper-100);
+    --ink: var(--color-ink-900);
+    --ink-muted: var(--color-ink-500);
+    --rule: color-mix(in oklab, var(--color-ink-900) 18%, transparent);
+    --accent: var(--color-clay-600);
+  }
+
+  .surface-sky,
+  .surface-paper {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+
+  html {
+    background-color: var(--color-night-900);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-clay-400) 45%, transparent);
+  }
+}
+
+/* Paper fibre: low-contrast noise layered over a paper surface. */
+@utility paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 1.5 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+}
+
+/* Small uppercase mono used for labels, dates and metadata. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--text-label--letter-spacing);
+  line-height: var(--text-label--line-height);
+  text-transform: uppercase;
 }

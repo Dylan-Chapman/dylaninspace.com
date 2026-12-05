@@ -1,0 +1,86 @@
+---
+/**
+ * A generative line-art mark, seeded by a string (usually an entry's slug), so
+ * every entry gets its own drawing and it never changes between builds.
+ *
+ * Nested contour rings around a deformed centre, with an optional orbit.
+ * Draws in currentColor; size it with CSS.
+ */
+import { random, seedFrom, r2 } from "@/utils/random";
+
+interface Props {
+  seed: string;
+  rings?: number;
+  orbit?: boolean;
+  class?: string;
+  title?: string;
+}
+
+const { seed, rings = 16, orbit = true, class: className, title } = Astro.props;
+const rng = random(seedFrom(seed));
+
+const size = 200;
+const c = size / 2;
+
+// A few low-frequency harmonics give each glyph its own silhouette.
+const harmonics = Array.from({ length: rng.int(3, 5) }, (_, i) => ({
+  k: i + 2,
+  amp: rng.range(0.05, 0.22) / (i * 0.6 + 1),
+  phase: rng.range(0, Math.PI * 2),
+  drift: rng.range(-0.9, 0.9),
+}));
+const twist = rng.range(-0.6, 0.6);
+const offset = { x: rng.range(-8, 8), y: rng.range(-8, 8) };
+
+const ring = (t: number) => {
+  const base = 14 + t * 64;
+  const steps = 96;
+  const pts: string[] = [];
+  for (let s = 0; s <= steps; s++) {
+    const a = (s / steps) * Math.PI * 2;
+    let r = 1;
+    for (const h of harmonics) {
+      r += h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
+    }
+    const rr = base * r;
+    // Inner rings sit off-centre, outer rings relax back to the middle.
+    const x = c + offset.x * (1 - t) + rr * Math.cos(a);
+    const y = c + offset.y * (1 - t) + rr * Math.sin(a);
+    pts.push(`${s === 0 ? "M" : "L"}${r2(x)} ${r2(y)}`);
+  }
+  return pts.join("") + "Z";
+};
+
+const paths = Array.from({ length: rings }, (_, i) => ring(i / (rings - 1)));
+
+const tilt = rng.range(-35, 35);
+const orbitRx = rng.range(82, 96);
+const orbitRy = rng.range(22, 40);
+const moonAngle = rng.range(0, Math.PI * 2);
+const moon = {
+  x: c + orbitRx * Math.cos(moonAngle),
+  y: c + orbitRy * Math.sin(moonAngle),
+};
+---
+
+<svg
+  viewBox={`-10 -10 ${size + 20} ${size + 20}`}
+  class={className}
+  fill="none"
+  stroke="currentColor"
+  role={title ? "img" : undefined}
+  aria-hidden={title ? undefined : "true"}
+>
+  {title && <title>{title}</title>}
+  <g stroke-width="0.6" stroke-linejoin="round">
+    {paths.map((d, i) => <path d={d} opacity={0.35 + (0.65 * i) / rings} />)}
+  </g>
+  {
+    orbit && (
+      <g transform={`rotate(${r2(tilt)} ${c} ${c})`}>
+        <ellipse cx={c} cy={c} rx={r2(orbitRx)} ry={r2(orbitRy)} stroke-width="0.6" />
+        <circle cx={r2(moon.x)} cy={r2(moon.y)} r="2.6" fill="var(--accent)" stroke="none" />
+      </g>
+    )
+  }
+</svg>

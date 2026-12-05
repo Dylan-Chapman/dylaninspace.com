@@ -1,0 +1,51 @@
+---
+/**
+ * The one torn-paper edge: where the sky gives way to paper. Fills with the
+ * paper colour and sits at the top of the paper section, overlapping the sky.
+ * Two layers: the torn fibre (lighter, slightly proud) and the paper body.
+ */
+import { random, seedFrom, r2 } from "@/utils/random";
+
+interface Props {
+  seed?: string;
+  class?: string;
+}
+
+const { seed = "torn-edge", class: className } = Astro.props;
+const rng = random(seedFrom(seed));
+
+const width = 1600;
+const height = 48;
+const step = 6;
+
+// A slow swell plus fine jitter reads as hand-torn rather than zigzag.
+const swell = Array.from({ length: 3 }, () => ({
+  freq: rng.range(1.5, 4.5),
+  phase: rng.range(0, Math.PI * 2),
+  amp: rng.range(3, 8),
+}));
+const edge = (jitter: number, lift: number) => {
+  const pts: string[] = [];
+  for (let x = 0; x <= width; x += step) {
+    let y = height * 0.55 - lift;
+    for (const s of swell) y += s.amp * Math.sin((x / width) * Math.PI * 2 * s.freq + s.phase);
+    y += rng.range(-jitter, jitter);
+    pts.push(`L${x} ${r2(y)}`);
+  }
+  return `M0 ${height}` + pts.join("") + `L${width} ${height}Z`;
+};
+
+const fibre = edge(3.2, 3);
+const body = edge(1.6, 0);
+---
+
+<svg
+  class:list={["block w-full", className]}
+  viewBox={`0 0 ${width} ${height}`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  style={`height: clamp(24px, 3vw, ${height}px)`}
+>
+  <path d={fibre} fill="var(--color-paper-50)" />
+  <path d={body} fill="var(--color-paper-100)" />
+</svg>
