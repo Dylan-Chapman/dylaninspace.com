@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">
+  <!-- Both layers only lighten the sky. In each color matrix, the last two
+       numbers set how strong the layer is: the first scales it, and the
+       second hides its faintest parts. Change them together to keep the
+       layer's shapes the same. -->
   <!-- Faint, slow clouds of lighter color, so the night sky isn't a flat fill. -->
   <filter id="haze" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="4" seed="2" stitchTiles="stitch" />
@@ -7,7 +11,7 @@
   <!-- Smaller, softer blotches, like the uneven dye of dark paper. -->
   <filter id="mottle" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="11" stitchTiles="stitch" />
-    <feColorMatrix values="0 0 0 0 0.6  0 0 0 0 0.62  0 0 0 0 0.75  0 0 0 0.09 -0.03" />
+    <feColorMatrix values="0 0 0 0 0.6  0 0 0 0 0.62  0 0 0 0 0.75  0 0 0 0.045 -0.015" />
   </filter>
   <rect width="100%" height="100%" filter="url(#haze)" />
   <rect width="100%" height="100%" filter="url(#mottle)" />

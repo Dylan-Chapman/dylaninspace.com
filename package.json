@@ -8,7 +8,8 @@
     "start": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "grain": "node scripts/make-grain.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6"
   }
 }

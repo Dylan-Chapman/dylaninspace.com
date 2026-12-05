@@ -10,3 +10,6 @@ credit.
 `fiber.webp` is a 600 × 600 pixel crop of the 1K color map, turned gray, with everything but the fine grain
 removed (the photo minus a blurred copy of itself, centered on middle gray), and its edges blended so it repeats
 without a seam.
+
+`grain-dark.webp` and `grain-light.webp` are made from `fiber.webp` by `npm run grain`, so they come from the same
+work and carry the same license.

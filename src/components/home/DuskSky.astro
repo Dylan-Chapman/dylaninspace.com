@@ -60,12 +60,11 @@ const { plants } = Astro.props;
       );
   }
 
-  /* The page's paper grain, over the hills as well as the sky. Blended this
-     way, grain shows most on middle tones, so it is fainter here than on the
-     rest of the sky to keep the bright glow from looking rough. */
+  /* The page's paper grain, over the hills as well as the sky. It is fainter
+     here than on the rest of the sky to keep the bright glow from looking
+     rough. */
   .grain {
-    background: url("../../assets/textures/fiber.webp");
-    mix-blend-mode: overlay;
+    background: url("../../assets/textures/grain-dark.webp");
     opacity: 0.55;
   }
 </style>
