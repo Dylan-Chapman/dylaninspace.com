@@ -3,7 +3,7 @@
  * Design specimen: tokens, type and the building blocks of the redesign, in a
  * real browser with real fonts. Built only in dev (`npm run dev` → /design).
  */
-import { Font, Image } from "astro:assets";
+import { Image } from "astro:assets";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
@@ -92,16 +92,6 @@ const observation = [
 ---
 
 <Base postData={{ data: { title: "Design specimen" } }}>
-  <Font slot="head" cssVariable="--font-eb-garamond" />
-
-  <!-- Specimen controls -->
-  <div class="surface-paper fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-sm border border-rule px-4 py-3 shadow-lg">
-    <span class="label text-ink-muted">Serif</span>
-    <button type="button" class="label text-accent aria-pressed:underline" data-serif="newsreader" aria-pressed="true">Newsreader</button>
-    <span class="label text-ink-muted" aria-hidden="true">/</span>
-    <button type="button" class="label text-ink aria-pressed:text-accent aria-pressed:underline" data-serif="eb-garamond" aria-pressed="false">EB Garamond</button>
-  </div>
-
   <!-- 1. Home hero: the one atmospheric moment, ending in the one torn edge -->
   <section class="surface-sky relative overflow-hidden">
     <div class="hero-sky absolute inset-0" aria-hidden="true"></div>
@@ -270,7 +260,7 @@ const observation = [
       <p class="label mt-4 text-ink-muted">Essay · 02 Dec 2026 · ~8,400 words</p>
       <div class="mt-6 h-0.5 w-16 bg-accent"></div>
 
-      <div class="prose-body mt-10 font-serif text-lg leading-relaxed">
+      <div class="prose-body mt-10 font-serif text-xl leading-relaxed">
         <p class="dropcap">
           The notion of an individual is so familiar that it is easy to forget how strange it is. A
           useful starting point is to treat an individual as a relatively well-separated, persistent
@@ -374,8 +364,8 @@ const observation = [
     margin: 1em 0;
     padding-left: 1rem;
     border-left: 1px solid var(--rule);
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.45;
     color: var(--ink-muted);
   }
   @media (min-width: 80rem) {
@@ -391,16 +381,3 @@ const observation = [
     }
   }
 </style>
-
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-serif]");
-  buttons.forEach((button) =>
-    button.addEventListener("click", () => {
-      document.documentElement.style.setProperty(
-        "--font-serif-active",
-        `var(--font-${button.dataset.serif})`,
-      );
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    }),
-  );
-</script>

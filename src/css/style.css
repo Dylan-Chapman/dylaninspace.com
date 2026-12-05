@@ -10,9 +10,8 @@
  * semantic tokens (surface / ink / rule / accent) so they work on either.
  */
 @theme {
-  /* Type. --font-serif-active is switched on the specimen page only. */
-  --font-serif: var(--font-serif-active, var(--font-newsreader)), Georgia,
-    serif;
+  /* Type */
+  --font-serif: var(--font-eb-garamond), Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   /* Sky (atmospheric) */

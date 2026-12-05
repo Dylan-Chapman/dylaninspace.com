@@ -13,7 +13,7 @@ const { postData } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <Font cssVariable="--font-newsreader" preload />
+    <Font cssVariable="--font-eb-garamond" preload={[{ weight: "400 800", style: "normal", subset: "latin" }]} />
     <Font cssVariable="--font-plex-mono" />
     <slot name="head" />
     <SeoHead postData={postData} />
