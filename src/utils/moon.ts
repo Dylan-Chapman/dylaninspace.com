@@ -25,7 +25,7 @@ export function moonPhase(date: Date) {
 }
 
 /**
- * SVG path (unit circle, centred at 0,0) of the lit part of the moon as seen
+ * SVG path (unit circle, centered at 0,0) of the lit part of the moon as seen
  * from the northern hemisphere: lit on the right while waxing.
  */
 export function moonPath(age: number) {

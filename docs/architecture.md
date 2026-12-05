@@ -1,0 +1,94 @@
+# Architecture
+
+How the code is arranged and which rules keep it that way. What the site is for is in
+[`spec.md`](spec.md); the words it uses are in [`glossary.md`](glossary.md).
+
+The site is static: Astro builds every page to HTML at build time, and the browser runs only small
+scripts that a page can't work without, such as updating the moon phase and opening notes.
+
+## Folders
+
+```text
+src/pages/                 one file per route. [design].astro is the design specimen, built only by the
+                           dev server (npm run dev → /design)
+src/layouts/               the HTML document: head, fonts, SEO tags and page transitions
+src/components/site/       the header and footer that every page shares
+src/components/art/        generated art: glyphs, the torn edge, the moon phase. Each is drawn from a seed
+                           or a date and imports only from utils
+src/components/inline-note/  the note popover, card and the list of notes at the end of a piece
+src/components/references/   reference cards for Wikipedia and Stanford Encyclopedia of Philosophy articles
+src/components/general/    the SEO head tags
+src/utils/                 plain functions with no Astro imports: the seeded random numbers, the moon's
+                           phase, and fetching and caching reference card text
+src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
+                           links to other sites in a new tab
+src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, and the site's own
+                           utilities (label, paper-grain)
+src/assets/                images processed by astro:assets. Placeholders by other people go in
+                           src/assets/placeholders/ with a CREDITS.md listing each file's source and license
+src/config.mjs             the site's title, URL, place and coordinates
+src/content.config.ts      content collections (none yet)
+design/                    reference material that is not built: the concept images and the Markdown style guide
+public/                    files served as they are, such as the favicon
+```
+
+## Import order
+
+Code may import only from its own folder and the folders listed after it:
+
+```text
+pages  →  layouts  →  components/site  →  other components  →  components/art  →  utils
+```
+
+`utils` imports nothing else from the site and nothing from Astro. Files that a browser script
+imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and
+write their cache with Node, so they run only at build time. Art components import only from `utils`, so they can be used on any
+surface and on any page.
+
+## Styling
+
+- **Tokens first.** Colors, fonts and the label size are theme tokens in `@theme` in `style.css`.
+  Components use the semantic tokens (`text-ink`, `text-ink-muted`, `border-rule`, `text-accent`,
+  `bg-surface`) so the same component works on sky and on paper. Raw palette colors (`bg-rose-200`,
+  `text-clay-600`) are for the few places that must look the same on both.
+- **Surfaces.** A section gets `surface-sky` or `surface-paper`, which set the semantic tokens for
+  everything inside it. Surfaces can be nested: a paper card inside a sky section.
+- **Repeated class strings become components.** When the same group of classes appears in two places,
+  it becomes a component or an `@utility`.
+
+## Generated art
+
+Glyphs and the torn edge are drawn at build time from a seed with `utils/random.ts`, so a page's art
+is the same on every build. A glyph's seed is its entry's slug. Changing how an art component draws
+changes it on every page that uses it, so look over the specimen page before committing such a change.
+
+Values that can be worked out from an entry, such as its glyph, reading time or the moon phase on a
+date, are calculated when needed and never written into frontmatter.
+
+## Notes and Markdown
+
+Pieces are written in MDX. The Markdown processor is Sätteri, configured in `astro.config.mjs`:
+
+- `plugins/inline-notes.js` turns Markdown footnotes (`[^1]`) into notes: a numbered popover where the
+  footnote is referenced, and the list of notes at the end of the piece. It runs on MDX files only,
+  since it inserts components.
+- `plugins/external-links.js` opens links to other sites in a new tab.
+- Smart punctuation is on, so pieces get curly quotes and real dashes from straight ones.
+
+## Fonts
+
+Fonts are downloaded from Fontsource when the site is built and served from the site itself, through
+Astro's Fonts API. `astro.config.mjs` lists them; `Base.astro` adds each one to the page with `<Font>`
+and preloads the upright Latin EB Garamond only.
+
+## Where common changes go
+
+- **A new section page:** a file in `src/pages/`, its link in the navigation in `SiteHeader.astro`,
+  and its term in `docs/glossary.md`.
+- **A new kind of entry:** a collection in `src/content.config.ts` with its frontmatter schema, a
+  page for the list and one for each entry, and its place in the archive.
+- **A new color or token:** `@theme` in `style.css`, and its swatch on the specimen page.
+- **A new piece of generated art:** a component in `components/art/` that takes a seed, using
+  `utils/random.ts`, and an example on the specimen page.
+- **A placeholder image:** the file in `src/assets/placeholders/` and a line in that folder's
+  `CREDITS.md` with the source, author and license.

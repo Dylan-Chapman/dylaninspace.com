@@ -1,0 +1,64 @@
+## Code and Standards
+
+- Read `docs/architecture.md` before adding or moving code: it lists what each folder holds, which folders may import from which, and where common changes go.
+- Read `docs/spec.md` before adding a page, section or feature: it lists what the site is for and what it deliberately leaves out.
+- Never manually edit lockfiles such as `package-lock.json`; those are package-manager-owned files.
+- Everything uses American spelling (`color`, `center`, `organize`, `gray`), code and prose alike.
+- Optional boolean props default to false and are named for what turning them on does, so adding the bare attribute changes the behavior (`hide-glyph`, `full-bleed`).
+
+### Running checks
+
+Run `npm run build` before committing. It fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site. Delete `src/utils/references/.cache` afterward if the build created it.
+
+### Human-facing language
+
+Page text, alt text, code comments and commit messages are read by someone who hasn't followed your implementation. Write as you would naturally explain something to a friend.
+
+- Use the words in `docs/glossary.md` for the site's concepts (writing, image, note, surface, glyph and so on), and not the ones it lists to avoid.
+- Use plain verbs and make relationships explicit. Avoid stacked nouns, metaphorical verbs ("carries", "owns", "surfaces", "lands"), and words borrowed from code when the reader wouldn't use them.
+- Lead with what something does or what the reader should do; constraints and implementation details come after.
+- A few extra words are better than a sentence the reader has to unpack. Terse is not the same as clear.
+- Published text uses typographic punctuation: curly quotes and apostrophes, en dashes for ranges, em dashes for breaks. Markdown and MDX get these from the processor's smart punctuation; type them directly in `.astro` files. Code, commit messages and docs use straight quotes.
+- Alt text describes what the image shows, for someone who can't see it, not what it is for.
+- Before finishing, read human-facing text on its own, without the code in mind. If it sounds unnatural, leaves relationships implicit, or requires a second read, rewrite it.
+
+Comments explain intent, non-obvious invariants, and required platform contracts, not the obvious mechanics of the code.
+
+- Write in present tense. Leave out refactor history and notes about minimum supported versions.
+- Don't point to another file or function as the source of truth; those references go stale.
+- If code has to work around a compatibility assumption, explain it once, next to the workaround.
+
+Examples:
+
+- ✗ "Glyph owns the per-entry seed and surfaces it as rings"
+  ✓ "Draw an entry's glyph from its slug, so the same entry always gets the same glyph"
+- ✗ "Notes sit in the margin when wide."
+  ✓ "On screens at least 80rem wide, notes move into the right margin beside the paragraph that refers to them."
+
+### Links
+
+- A link's text says where it goes ("All writing", "Collected light ↗"), never "here" or "read more".
+- Links to other sites open in a new tab and end with "↗" when they appear in labels or captions. In running text, the Markdown processor adds the new-tab attributes and no mark is needed.
+
+### Design reviews
+
+When asked to review the design of a page or feature, question the decisions themselves, not only how they were built. Earlier choices are open to challenge. Explain why an alternative would be better.
+
+- **The reader:** walk through what someone is actually trying to do, using realistic content: find a piece of writing, read it to the end, look at a photograph closely, find what's new since their last visit. Look for steps that could be removed.
+- **Reading comfort:** line length, text size and contrast work on both sky and paper, on a phone and on a wide screen.
+- **Restraint:** each page has at most one atmospheric moment. Decoration that doesn't help the reader is removed, following the keep/drop list in `docs/spec.md`.
+- **Empty and edge states:** an empty archive, an entry with no image, a very long title, and a note with a long quotation all look intentional.
+- **Consistency:** similar things look and behave the same way across pages and use the existing components.
+- **Convenience:** keyboard use, links that can be shared, the feed, and narrow screens are handled where readers would want them.
+- **Missed opportunities:** point out obvious behavior a reader would expect that is missing, even if nobody asked for it.
+
+### Code reviews
+
+When reviewing a branch, look beyond correctness for:
+
+- **Architecture:** code is in the folder `docs/architecture.md` assigns it, and imports follow its allowed directions.
+- **Reuse:** existing components, helpers, and Astro or Tailwind features are used instead of new versions of the same thing.
+- **Duplication:** repeated markup, text or class strings are moved into shared components. Styling goes through the theme tokens and semantic utilities in `src/css/style.css` (`text-ink`, `border-rule`, `label`), not one-off colors or long class strings copied between pages.
+- **Simplicity:** nothing is more general, layered or configurable than the current need requires. Client-side JavaScript is added only when the page can't work without it.
+- **Generated art:** a change to how glyphs, torn edges or other seeded art is drawn changes it on every page that uses it. Make that change on purpose and look over the result before committing.
+- **Comments and text:** comments and page text follow the "Human-facing language" rules above. Flag comments that narrate the code.

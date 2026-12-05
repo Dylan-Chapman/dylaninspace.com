@@ -3,7 +3,7 @@
  * A generative line-art mark, seeded by a string (usually an entry's slug), so
  * every entry gets its own drawing and it never changes between builds.
  *
- * Nested contour rings around a deformed centre, with an optional orbit.
+ * Nested contour rings around a deformed center, with an optional orbit.
  * Draws in currentColor; size it with CSS.
  */
 import { random, seedFrom, r2 } from "@/utils/random";
@@ -43,7 +43,7 @@ const ring = (t: number) => {
       r += h.amp * Math.sin(h.k * a + h.phase + h.drift * t * Math.PI + twist * t);
     }
     const rr = base * r;
-    // Inner rings sit off-centre, outer rings relax back to the middle.
+    // Inner rings sit off-center, outer rings relax back to the middle.
     const x = c + offset.x * (1 - t) + rr * Math.cos(a);
     const y = c + offset.y * (1 - t) + rr * Math.sin(a);
     pts.push(`${s === 0 ? "M" : "L"}${r2(x)} ${r2(y)}`);
