@@ -420,11 +420,11 @@
     & .note + .note .note-ref {
       margin-left: 0.3em;
     }
-    & .note-toggle:checked + .note-ref {
+    & .note-ref:has(.note-toggle:checked) {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    & .note-toggle:focus-visible + .note-ref {
+    & .note-ref:has(.note-toggle:focus-visible) {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -446,7 +446,7 @@
       line-height: 1.5;
       white-space: normal;
     }
-    & .note-toggle:checked ~ .note-text {
+    & .note-ref:has(.note-toggle:checked) + .note-text {
       display: block;
     }
     /* An open note at the end of a paragraph can reach past it, so whatever
@@ -467,6 +467,10 @@
        stack instead of overlapping. */
     @media (width >= 80rem) {
       &.notes-in-margin {
+        /* Make the text as tall as its notes, so that the last notes of a
+           short piece stay on the paper. */
+        display: flow-root;
+
         & .note-toggle {
           display: none;
         }
@@ -478,16 +482,8 @@
         & .note-ref::after {
           content: none;
         }
-        & .note-toggle:checked + .note-ref {
+        & .note-ref:has(.note-toggle:checked) {
           text-decoration: none;
-        }
-        /* Pointing at a number or its note darkens the note, to show which
-           goes with which when notes have stacked away from their lines. */
-        & .note-text {
-          transition: color 150ms;
-        }
-        & .note:has(.note-ref:hover, .note-text:hover) .note-text {
-          color: var(--ink);
         }
         & .note-text {
           display: block;
@@ -495,6 +491,12 @@
           clear: right;
           width: 15rem;
           margin: 0.35rem -19rem 1rem 0;
+          transition: color 150ms;
+        }
+        /* Pointing at a number or its note darkens the note, to show which
+           goes with which when notes have stacked away from their lines. */
+        & .note:has(.note-ref:hover, .note-text:hover) .note-text {
+          color: var(--ink);
         }
         /* A callout's padding moves its right edge in, so its notes reach
            further to line up with the others. */

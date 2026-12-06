@@ -17,8 +17,6 @@ import ImageCard from "@/components/images/ImageCard.astro";
 import Lately from "@/components/home/Lately.astro";
 import Figure from "@/components/pieces/Figure.astro";
 import Note from "@/components/pieces/Note.astro";
-import NoteList from "@/components/pieces/NoteList.astro";
-import NoteListItem from "@/components/pieces/NoteListItem.astro";
 import WikiCard from "@/components/pieces/WikiCard.astro";
 import SepCard from "@/components/pieces/SepCard.astro";
 import Glyph from "@/components/art/Glyph.astro";
@@ -95,7 +93,7 @@ const { shell } = Astro.params;
       organization through{" "}
       <span class="whitespace-nowrap">
         time.
-        <Note number="1" id="note-1">
+        <Note number="1">
           Roughly the sense of a dynamically metastable system; see Moreno &amp;
           Bar-Yam (2019).
         </Note>
@@ -108,7 +106,7 @@ const { shell } = Astro.params;
       and a galaxy all maintain coherent patterns at different{" "}
       <span class="whitespace-nowrap">
         scales.
-        <Note number="2" id="note-2">
+        <Note number="2">
           A galaxy holds together by gravity for billions of years, far longer
           than any cell.
           <span class="note-paragraph">
@@ -134,21 +132,6 @@ const { shell } = Astro.params;
       care about.
     </p>
     <SepCard article="identity-time" />
-    <NoteList>
-      <NoteListItem number="1" id="note-1">
-        <p>
-          Roughly the sense of a dynamically metastable system; see Moreno &amp;
-          Bar-Yam (2019).
-        </p>
-      </NoteListItem>
-      <NoteListItem number="2" id="note-2">
-        <p>
-          A galaxy holds together by gravity for billions of years, far longer
-          than any cell.
-        </p>
-        <p>A note can run to a second paragraph.</p>
-      </NoteListItem>
-    </NoteList>
   </PiecePage>
 )}
 

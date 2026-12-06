@@ -3,24 +3,12 @@
 //   A claim[^src] ...
 //   [^src]: The note text.
 //
-// becomes a `<Note>` where the footnote is referred to, holding the note's
-// text, and a `<NoteList>` of every note at the end of the piece. Each `<Note>`
-// is kept together with the word before it, so its number never wraps onto a
-// line of its own.
+// becomes a `<Note>` holding the note's text where the footnote is referred
+// to. Each `<Note>` is kept together with the word before it, so its number
+// never wraps onto a line of its own.
 
 const NOTE = "Note";
-const LIST = "NoteList";
-const ITEM = "NoteListItem";
-
-const IMPORTS = [NOTE, LIST, ITEM]
-  .map((name) => `import ${name} from "@/components/pieces/${name}.astro";`)
-  .join("\n");
-
-const sanitizeForId = (value) =>
-  value
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9_-]/g, "");
+const IMPORT = `import ${NOTE} from "@/components/pieces/${NOTE}.astro";`;
 
 // Detached deep copy, safe to hand back to Sätteri as new content.
 const clone = (node) => {
@@ -100,22 +88,11 @@ export const notes = {
       if (!notes.has(key)) {
         notes.set(key, {
           number: String(notes.size + 1),
-          id: `note-${sanitizeForId(key)}`,
-          children: definition.children.map(clone),
           text: inlineText(key, definition.children),
-          uses: 0,
         });
       }
-      const note = notes.get(key);
-      // Each place a note is referred to needs its own id; the list links to the first.
-      note.uses += 1;
-      const id = note.uses === 1 ? note.id : `${note.id}-${note.uses}`;
-      return jsx(
-        "mdxJsxTextElement",
-        NOTE,
-        { number: note.number, id },
-        note.text.map(clone),
-      );
+      const { number, text } = notes.get(key);
+      return jsx("mdxJsxTextElement", NOTE, { number }, text.map(clone));
     };
 
     // Group consecutive references per parent so `word[^a][^b]` shares one wrapper.
@@ -166,12 +143,6 @@ export const notes = {
     }
 
     for (const definition of definitions.values()) ctx.removeNode(definition);
-    if (notes.size === 0) return;
-
-    const items = [...notes.values()].map(({ number, id, children }) =>
-      jsx("mdxJsxFlowElement", ITEM, { number, id }, children),
-    );
-    ctx.appendChild(root, jsx("mdxJsxFlowElement", LIST, {}, items));
-    ctx.prependChild(root, { raw: IMPORTS });
+    if (notes.size > 0) ctx.prependChild(root, { raw: IMPORT });
   },
 };

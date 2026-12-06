@@ -25,9 +25,8 @@ src/components/home/       parts used only on the home page: the dusk sky with i
 src/components/entries/    lists of entries: the list of pieces with their tags and dates, and the
                            archive's rows
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
-                           and what an entry's text can hold: figures, notes with the list of them at
-                           the end, and reference cards for Wikipedia and Stanford Encyclopedia of
-                           Philosophy articles. mdx-components.ts lists the ones an entry can use
+                           and what an entry's text can hold: figures, notes, and reference cards for
+                           Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them
 src/components/images/     the image card, an image's row in the list of images, and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
@@ -152,14 +151,16 @@ explorer is a decision rather than a calculation, so its form and seed can be wr
 
 Pieces are written in MDX. The Markdown processor is Sätteri, configured in `astro.config.mjs`:
 
-- `plugins/notes.js` turns Markdown footnotes (`[^1]`) into notes: a `Note` where the footnote is
-  referred to, and a `NoteList` at the end of the piece. It runs on MDX files only, since it inserts
-  components. A note is shown inside the paragraph that refers to it, so it can hold only paragraphs
+- `plugins/notes.js` turns Markdown footnotes (`[^1]`) into notes: a `Note` holding the note's text
+  where the footnote is referred to. It runs on MDX files only, since it inserts components. A note is shown inside the paragraph that refers to it, so it can hold only paragraphs
   of text; a list or a code block in one stops the build with an error.
 - A note's number is the label of a hidden checkbox, and checking it shows the note, so notes open
   without JavaScript. Notes move into the right margin only where the text's column has the class
   `notes-in-margin`, which `Piece` adds; an image's text has no room beside it, so its notes always
   open under the line.
+- A piece has no list of its notes at the end: every note is already beside its line or opens where
+  it is referred to, so a list would only repeat them. Articles worth pointing to go in reference
+  cards in the text.
 - `plugins/external-links.js` opens links to other sites in a new tab.
 - Smart punctuation is on, so pieces get curly quotes and real dashes from straight ones.
 

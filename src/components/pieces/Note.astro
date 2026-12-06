@@ -12,28 +12,27 @@
  */
 interface Props {
   number: string;
-  /** The id that the list of notes at the end links back to. */
-  id: string;
 }
 
-const { number, id } = Astro.props;
-const toggle = `${id}-toggle`;
+const { number } = Astro.props;
 ---
 
-<span class="note" id={id}>
-  <input
-    type="checkbox"
-    class="note-toggle sr-only"
-    id={toggle}
-    aria-label={`Note ${number}`}
-  />
-  <label for={toggle} class="note-ref" aria-hidden="true">
-    {number}
+<span class="note">
+  <label class="note-ref">
+    <input
+      type="checkbox"
+      class="note-toggle sr-only"
+      aria-label={`Note ${number}`}
+    />
+    <span aria-hidden="true">{number}</span>
   </label>
   <span class="note-text">
     <span class="note-num" aria-hidden="true">
       {number}
     </span>
+    {/* Screen readers read the note in the middle of the paragraph, so say where it starts and ends. */}
+    <span class="sr-only">Note {number}: </span>
     <slot />
+    <span class="sr-only"> End of note.</span>
   </span>
 </span>
