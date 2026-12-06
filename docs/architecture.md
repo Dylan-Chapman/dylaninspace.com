@@ -237,7 +237,8 @@ distance, it suits objects nearer or farther than the Rosette too.
 
 Clicking or tapping a star chooses it without moving the reader. The script works out where each star
 is on the screen itself, since WebGL can't say what was drawn where, and picks the one whose light
-reaches nearest the pointer, so a bright star wins over a faint one drawn a little nearer. The chosen
+reaches nearest the pointer, so a bright star wins over a faint one drawn a little nearer. Stars too
+faint to notice can't be chosen, so in a crowded field there's still empty sky to drag from. The chosen
 star is marked in an SVG over the canvas rather than in WebGL, so the marks stay the same size on the
 screen and get a dark edge that keeps them visible against bright parts of the photograph: a ring with
 the star's distance beside it, and a dotted line along the line from Earth through the star, between

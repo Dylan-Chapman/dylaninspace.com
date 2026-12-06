@@ -141,9 +141,14 @@ const NEAR_EARTH = 5;
 // letting go is a click or a tap, which chooses a star, not a drag.
 const TAP = 6;
 // How far from a star, in pixels, beyond the edge of its light, a click or a
-// finger can be and still choose it.
-const CLICK_REACH = 10;
+// finger can be and still choose it. Only stars drawn at least as bright as
+// NOTICEABLE, from 0 to 1, can be chosen, and the edge of a star's light is
+// where it becomes fainter than that. Fainter stars are hard to see, and in
+// a field as crowded as the Milky Way they would leave no empty sky to drag
+// from.
+const CLICK_REACH = 4;
 const TOUCH_REACH = 22;
+const NOTICEABLE = 0.1;
 // The ring around a chosen star: how far it is from the star at least, and
 // how much further out than the star's light, in pixels. The tag with the
 // star's distance is this far out from the ring.
@@ -382,9 +387,11 @@ export async function openDepthView(
   }
 
   // How far a star's light reaches on the stage, in pixels, as the star
-  // shader draws it once the drawn stars have faded in, or 0 if it's too
-  // faint to draw. The shader can't report it, so this repeats its sums.
-  function reachOf(star: number, eye: number[]) {
+  // shader draws it once the drawn stars have faded in: out to where it's
+  // fainter than `faintest`, from 0 to 1, or 0 if even its middle is. The
+  // shader can't report it, so this repeats its sums.
+  function reachOf(star: number, eye: number[], faintest = 0.5 / 255) {
+    const edge = Math.max(faintest, 1 / 255);
     const at = starVertices.subarray(star * 7, star * 7 + 3);
     const fromEye = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);
     const magnitude =
@@ -403,10 +410,10 @@ export async function openDepthView(
       light += peak;
       reach = Math.max(
         reach,
-        drawn * Math.sqrt(2 * Math.log(Math.max(peak * 255, 1))),
+        drawn * Math.sqrt(2 * Math.log(Math.max(peak / edge, 1))),
       );
     }
-    return light * 255 < 0.5 ? 0 : reach / window.devicePixelRatio;
+    return light < faintest ? 0 : reach / window.devicePixelRatio;
   }
 
   function draw() {
@@ -497,7 +504,7 @@ export async function openDepthView(
         (eye[1] + (starVertices[at + 1] - eye[1]) * out - aim[1]) / scale;
       const off = Math.hypot(x - point[0], y - point[1]);
       if (off > reach + 50) continue;
-      const light = reachOf(star, eye);
+      const light = reachOf(star, eye, NOTICEABLE);
       if (light && off - light < best) [found, best] = [star, off - light];
     }
     return found;
