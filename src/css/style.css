@@ -470,11 +470,24 @@
         & .note-toggle {
           display: none;
         }
+        /* The note is always showing here, so choosing its number does
+           nothing, and the number doesn't look chosen either. */
         & .note-ref {
           cursor: auto;
         }
         & .note-ref::after {
           content: none;
+        }
+        & .note-toggle:checked + .note-ref {
+          text-decoration: none;
+        }
+        /* Pointing at a number or its note darkens the note, to show which
+           goes with which when notes have stacked away from their lines. */
+        & .note-text {
+          transition: color 150ms;
+        }
+        & .note:has(.note-ref:hover, .note-text:hover) .note-text {
+          color: var(--ink);
         }
         & .note-text {
           display: block;
