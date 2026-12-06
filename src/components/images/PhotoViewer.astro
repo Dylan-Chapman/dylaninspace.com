@@ -33,6 +33,10 @@ interface Props {
 const { full, alt, title, depth, class: className } = Astro.props;
 // The address of the page with the viewer open ends in #photograph.
 const id = "photograph";
+// The marks for a chosen star fade in when one is chosen. The ring around the
+// star under the mouse is shown either way.
+const chosenOnly =
+  "opacity-0 transition-opacity duration-200 group-data-chosen:opacity-100 motion-reduce:transition-none";
 ---
 
 <a
@@ -147,7 +151,7 @@ const id = "photograph";
             </p>
             <div
               data-star-marks
-              class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
+              class="group pointer-events-none absolute inset-0"
             >
               <svg
                 class="absolute inset-0 size-full"
@@ -156,26 +160,29 @@ const id = "photograph";
                 aria-hidden="true"
               >
                 {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
-                <g class="stroke-night-950/70">
-                  <path
-                    data-star-line
-                    stroke-width="6"
-                    stroke-dasharray="0 7"
-                  />
-                  <path data-star-ring stroke-width="4.5" />
+                <g class="stroke-night-950/50">
+                  <path data-star-hover stroke-width="3.5" />
                 </g>
-                <g class="stroke-ink">
+                <g class="stroke-ink/70">
+                  <path data-star-hover stroke-width="1" />
+                </g>
+                <g class={chosenOnly}>
+                  <path data-star-dot-edges class="fill-night-950/70" />
                   <path
-                    data-star-line
-                    stroke-width="2.5"
-                    stroke-dasharray="0 7"
+                    data-star-ring
+                    class="stroke-night-950/70"
+                    stroke-width="4.5"
                   />
-                  <path data-star-ring stroke-width="1.5" />
+                  <path data-star-dots class="fill-ink" />
+                  <path data-star-ring class="stroke-ink" stroke-width="1.5" />
                 </g>
               </svg>
               <p
                 data-star-tag
-                class="label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink"
+                class:list={[
+                  "label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink",
+                  chosenOnly,
+                ]}
               ></p>
             </div>
           </div>

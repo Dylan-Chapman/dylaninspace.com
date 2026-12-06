@@ -241,7 +241,10 @@ reaches nearest the pointer, so a bright star wins over a faint one drawn a litt
 star is marked in an SVG over the canvas rather than in WebGL, so the marks stay the same size on the
 screen and get a dark edge that keeps them visible against bright parts of the photograph: a ring with
 the star's distance beside it, and a dotted line along the line from Earth through the star, between
-the nearest and farthest distances it probably lies at. A panel over the bottom of the stage describes
+the nearest and farthest distances it probably lies at. The dots are evenly spaced in light-years and
+nearer ones are drawn larger, so the line looks like it runs away from the reader rather than across
+the screen. Before a click, a fainter ring marks the star under the mouse, and the cursor becomes a
+crosshair, which doesn't cover the star as the hand does. A panel over the bottom of the stage describes
 the star, and marks along the slider show those distances. The panel lies over the stage rather than
 taking room from it, because a smaller stage would change the view.
 
