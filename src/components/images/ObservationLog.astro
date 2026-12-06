@@ -49,7 +49,7 @@ const moons = nights.map((night) => {
     <div class="group/nights relative mt-10">
       <SectionLabel as="p">The moon on each night</SectionLabel>
       <ul class="mt-4 flex flex-wrap gap-1">
-        {moons.map(({ night, at, phase }) => (
+        {moons.map(({ night, phase }) => (
           <li>
             {/* The button only gives each moon something to point at, tap
                 or tab to, which shows its night in the line below. */}

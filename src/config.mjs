@@ -10,5 +10,9 @@ export default {
   longitude: -97,
   // The site's own glyph, shown on the home page and drawn as the favicon.
   // Choose one in the glyph explorer and copy its form, seed and settings here.
-  glyph: { form: "phase-attractor", seed: "4ocb", wide: true },
+  glyph: /** @type {import("./utils/glyphs/glyph").GlyphChoice} */ ({
+    form: "phase-attractor",
+    seed: "4ocb",
+    wide: true,
+  }),
 };
