@@ -11,7 +11,8 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 ```text
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
                            per entry), the archive, about and the 404 page, and files made when the site is
-                           built: the favicons and home screen icon, the share images (share/), the sitemap
+                           built: the favicons and home screen icon, the share images (share/), an
+                           image's stars for its depth view (images/<slug>/stars.bin), the sitemap
                            and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content,
                            design/stars/[slug].astro draws an image's stars over its photograph, and
@@ -34,7 +35,8 @@ src/components/pieces/     a piece's article (its header and the column its text
                            without importing them, and the one that serves images written in Markdown
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
-                           the viewer a photograph opens in, with its script
+                           the viewer a photograph opens in, with its script and the depth view, which
+                           the script loads only when it's opened
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -72,7 +74,8 @@ samples/                   sample entries that use every page and feature, inclu
                            which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
-                           links, glyphs, tags and reading times. Drafts are shown by the dev server only
+                           links, glyphs, tags and reading times, and where an image's stars are. Drafts
+                           are shown by the dev server only
 design/                    reference material that is not built: the concept images and the Markdown style guide
 public/                    files served as they are
 ```
@@ -109,7 +112,8 @@ and a new page only supplies its content:
   same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
-  closes it and a link with that ending opens it.
+  closes it and a link with that ending opens it. An image with star data adds a button that switches
+  the viewer to its depth view, whose address ends in `#depth` instead.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
@@ -210,6 +214,17 @@ as Gaia measured them. `utils/stars.ts` writes and reads it, so the script and t
 definition of the layout; change the layout only there, and bump its version so old files are refused.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after
 fetching: each bright star should sit in the middle of its ring.
+
+The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one
+get the depth view. The depth view (`components/images/depth-view.ts`) draws with WebGL2 and no
+library. It is the one place the site draws in 3D, so its code loads only when a reader opens it. It
+places the starless photograph, flat, at the object's distance, and each star along the line through
+its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
+It opens showing the photograph with its own stars and fades to the starless one with the stars drawn
+as soon as the reader moves. How brightly and widely a star is drawn was matched to the stars on the
+Rosette's photograph; a photograph processed very differently may need those numbers changed. The
+camera only travels along the line from Earth to the object and leans a little to either side, never
+turning, so the photograph always faces the reader.
 
 ## Fonts
 

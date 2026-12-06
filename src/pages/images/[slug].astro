@@ -6,6 +6,8 @@ import {
   imageHref,
   images,
   neighborsOf,
+  starFileOf,
+  starsHref,
   tagsOf,
   type ImageEntry,
 } from "@/entries";
@@ -33,6 +35,7 @@ const {
   log,
   exposures,
   taken,
+  depth,
 } = entry.data;
 const { Content } = await render(entry);
 ---
@@ -48,6 +51,16 @@ const { Content } = await render(entry);
   image={{ src: image, alt }}
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}
+  depth={
+    depth && starFileOf(entry)
+      ? {
+          starless: depth.starless,
+          stars: starsHref(entry),
+          distance: depth.distance,
+          plateSolve: depth["plate-solve"],
+        }
+      : undefined
+  }
   newer={newer}
   older={older}
 >

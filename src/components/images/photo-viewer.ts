@@ -16,6 +16,15 @@
  * where one pixel of the photograph is one pixel of the screen. Moving: drag,
  * or the arrow keys. Escape, the Close button or the browser's back button
  * closes it. A link to the page with #photograph at the end opens it.
+ *
+ * For an image with star data, the dialog's data-depth holds what the depth
+ * view needs, and a button (data-depth-toggle) switches between the
+ * photograph and the depth view. The depth view's code loads the first time
+ * it's opened. While it's open, the parts marked data-photo-only are hidden
+ * and those marked data-depth-only shown: its stage (data-depth-stage), the
+ * line shown while it loads (data-depth-loading), the slider for the distance
+ * from Earth (data-depth-slider) and where that distance is written
+ * (data-depth-distance). The address then ends in #depth instead.
  */
 import { navigate } from "astro:transitions/client";
 
@@ -46,6 +55,9 @@ function setUp(
   const toggle = dialog.querySelector<HTMLButtonElement>("[data-zoom-toggle]")!;
   const loading = dialog.querySelector<HTMLElement>("[data-loading]")!;
   const close = dialog.querySelector<HTMLButtonElement>("[data-close]")!;
+  const depthToggle = dialog.querySelector<HTMLButtonElement>(
+    "[data-depth-toggle]",
+  );
 
   const fullSrc = link.href;
   const width = Number(link.dataset.width);
@@ -136,9 +148,66 @@ function setUp(
   // While the viewer is open, the page's address ends in this, such as
   // /images/rosette#photograph, so the address can be shared to open it.
   const address = `#${dialog.id}`;
+  // With the depth view open, it ends in #depth.
+  const depthAddress = "#depth";
+  const isViewerAddress = (hash: string) =>
+    hash === address || (depthToggle !== null && hash === depthAddress);
   // Whether this page opened the viewer itself, adding the step to the
   // browser's history that the back button now goes back over.
   let addedStep = false;
+
+  let inDepth = false;
+  let depthView: Promise<{ close(): void } | undefined> | undefined;
+
+  function showDepth(on: boolean) {
+    if (!depthToggle || on === inDepth) return;
+    inDepth = on;
+    for (const part of dialog.querySelectorAll<HTMLElement>(
+      "[data-photo-only]",
+    ))
+      part.hidden = on;
+    for (const part of dialog.querySelectorAll<HTMLElement>(
+      "[data-depth-only]",
+    ))
+      part.hidden = !on;
+    depthToggle.setAttribute("aria-pressed", String(on));
+    if (!on) {
+      // A view still loading closes as soon as it's ready.
+      depthView?.then((view) => view?.close());
+      depthView = undefined;
+      return;
+    }
+    const depthLoading = dialog.querySelector<HTMLElement>(
+      "[data-depth-loading]",
+    )!;
+    depthLoading.textContent = "Loading the depth view…";
+    depthLoading.hidden = false;
+    depthView = import("./depth-view")
+      .then(({ openDepthView }) =>
+        openDepthView(
+          {
+            ...JSON.parse(dialog.dataset.depth!),
+            photograph: fullSrc,
+            width,
+            height,
+          },
+          {
+            stage: dialog.querySelector("[data-depth-stage]")!,
+            slider: dialog.querySelector("[data-depth-slider]")!,
+            distance: dialog.querySelector("[data-depth-distance]")!,
+          },
+        ),
+      )
+      .then((view) => {
+        depthLoading.hidden = true;
+        return view;
+      })
+      .catch((error) => {
+        console.error(error);
+        depthLoading.textContent = "The depth view didn’t load.";
+        return undefined;
+      });
+  }
 
   function open() {
     if (!loaded) {
@@ -192,9 +261,10 @@ function setUp(
   // Open or close the viewer to match the address, after a step back or
   // forward through the history.
   const followAddress = () => {
-    const wanted = location.hash === address;
+    const wanted = isViewerAddress(location.hash);
     if (wanted && !dialog.open) open();
     if (!wanted && dialog.open) dialog.close();
+    if (wanted) showDepth(location.hash === depthAddress);
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });
@@ -203,7 +273,8 @@ function setUp(
   dialog.addEventListener("close", () => {
     document.documentElement.style.overflow = "";
     resizes.disconnect();
-    if (location.hash !== address) return;
+    showDepth(false);
+    if (!isViewerAddress(location.hash)) return;
     // Closed with Escape or the Close button. Go back over the viewer's step,
     // so the back button then leaves the page as usual. A page that was
     // opened straight into the viewer has no step of its own to go back
@@ -217,8 +288,16 @@ function setUp(
     zoomTo(scale / STEP, undefined, true),
   );
   toggle.addEventListener("click", () => switchZoom());
+  // Switching to the depth view and back replaces the viewer's step in the
+  // history rather than adding another, so the back button still closes it.
+  depthToggle?.addEventListener("click", () => {
+    showDepth(!inDepth);
+    history.replaceState(history.state, "", inDepth ? depthAddress : address);
+  });
 
   dialog.addEventListener("keydown", (event) => {
+    // The depth view has keys of its own.
+    if (inDepth) return;
     if (event.target instanceof HTMLButtonElement && event.key === "Enter")
       return;
     const { w, h } = stageSize();

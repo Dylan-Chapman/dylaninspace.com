@@ -3,8 +3,11 @@
  * An image's photograph, which opens in a viewer that fills the screen when
  * it's clicked, so it can be zoomed in on and looked at closely. The
  * photograph shown on the page goes in the slot. Without JavaScript, clicking
- * it opens the full-size file instead.
+ * it opens the full-size file instead. An image with star data can switch the
+ * viewer to its depth view.
  */
+import type { PlateSolve } from "@/utils/stars";
+
 interface Props {
   /** The full-size file, and its size in pixels. */
   full: { src: string; width: number; height: number };
@@ -12,10 +15,22 @@ interface Props {
   alt: string;
   /** The image's title, shown at the top of the viewer. */
   title: string;
+  /**
+   * What the depth view needs, for an image with star data: the starless
+   * photograph at full size, where to fetch the stars, how far away the
+   * photographed object is in light-years, and the plate solve. Without it
+   * the viewer has no depth view.
+   */
+  depth?: {
+    starless: string;
+    stars: string;
+    distance: number;
+    plateSolve: PlateSolve;
+  };
   class?: string;
 }
 
-const { full, alt, title, class: className } = Astro.props;
+const { full, alt, title, depth, class: className } = Astro.props;
 // The address of the page with the viewer open ends in #photograph.
 const id = "photograph";
 ---
@@ -34,44 +49,62 @@ const id = "photograph";
 <dialog
   id={id}
   data-photo-viewer
+  data-depth={depth && JSON.stringify(depth)}
   aria-label={`${title}, at full size`}
   class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none bg-night-950 text-ink backdrop:bg-night-950"
 >
   <div class="flex h-full flex-col">
     <div class="label flex items-center gap-x-5 border-b border-rule px-4 py-3 text-ink-muted">
       <p class="min-w-0 truncate text-ink">{title}</p>
-      <p class="hidden shrink-0 lg:block">
+      <p data-photo-only class="hidden shrink-0 lg:block">
         Scroll or pinch to zoom · drag to move
       </p>
+      {depth && (
+        <p data-depth-only hidden class="hidden shrink-0 lg:block">
+          Scroll or pinch to travel · drag to look from one side
+        </p>
+      )}
       <div class="ml-auto flex shrink-0 items-center gap-1">
-        <button
-          type="button"
-          data-zoom-out
-          aria-label="Zoom out"
-          class="viewer-button"
-        >
-          −
-        </button>
-        <output
-          data-zoom-level
-          class="w-12 text-center"
-          aria-live="off"
-        ></output>
-        <button
-          type="button"
-          data-zoom-in
-          aria-label="Zoom in"
-          class="viewer-button"
-        >
-          +
-        </button>
-        <button
-          type="button"
-          data-zoom-toggle
-          class="viewer-button hidden sm:block"
-        >
-          Actual size
-        </button>
+        <div data-photo-only class="flex items-center gap-1">
+          <button
+            type="button"
+            data-zoom-out
+            aria-label="Zoom out"
+            class="viewer-button"
+          >
+            −
+          </button>
+          <output
+            data-zoom-level
+            class="w-12 text-center"
+            aria-live="off"
+          ></output>
+          <button
+            type="button"
+            data-zoom-in
+            aria-label="Zoom in"
+            class="viewer-button"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            data-zoom-toggle
+            class="viewer-button hidden sm:block"
+          >
+            Actual size
+          </button>
+        </div>
+        {depth && (
+          <button
+            type="button"
+            data-depth-toggle
+            aria-pressed="false"
+            class="viewer-button ml-3"
+          >
+            Depth view
+          </button>
+        )}
         <button type="button" data-close class="viewer-button ml-3">
           Close
         </button>
@@ -79,6 +112,7 @@ const id = "photograph";
     </div>
     <div
       data-stage
+      data-photo-only
       class="relative flex-1 cursor-zoom-in touch-none overflow-hidden select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
     >
       <img
@@ -95,6 +129,42 @@ const id = "photograph";
         Loading the full-size photograph…
       </p>
     </div>
+    {depth && (
+      <div data-depth-only hidden class="flex flex-1 flex-col">
+        <div
+          data-depth-stage
+          role="img"
+          aria-label={alt}
+          class="relative flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
+        >
+          <p
+            data-depth-loading
+            class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+          >
+            Loading the depth view…
+          </p>
+        </div>
+        <label class="label flex flex-col gap-2 border-t border-rule px-4 py-3 text-ink-muted sm:flex-row sm:items-center sm:gap-4">
+          <output
+            data-depth-distance
+            class="shrink-0 text-ink whitespace-nowrap"
+            aria-live="off"
+          >
+            At Earth
+          </output>
+          <input
+            data-depth-slider
+            type="range"
+            min="0"
+            max="1"
+            step="0.001"
+            value="0"
+            aria-label="Distance from Earth"
+            class="min-w-0 accent-accent sm:flex-1"
+          />
+        </label>
+      </div>
+    )}
   </div>
 </dialog>
 
@@ -105,6 +175,9 @@ const id = "photograph";
     transition: color 150ms;
   }
   .viewer-button:hover:not(:disabled) {
+    color: var(--accent);
+  }
+  .viewer-button[aria-pressed="true"] {
     color: var(--accent);
   }
   .viewer-button:disabled {

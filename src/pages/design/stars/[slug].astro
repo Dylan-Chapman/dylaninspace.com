@@ -9,26 +9,24 @@
  * `astro dev --mode samples`).
  */
 import fs from "node:fs";
-import path from "node:path";
 import { getImage } from "astro:assets";
-import { getCollection, type CollectionEntry } from "astro:content";
+import { images, starFileOf, type ImageEntry } from "@/entries";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 
 export async function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
-  const images = await getCollection("images");
-  return images.flatMap((image) => {
-    const stars =
-      image.filePath && path.join(path.dirname(image.filePath), "stars.bin");
-    if (!image.data.depth || !stars || !fs.existsSync(stars)) return [];
-    return [{ params: { slug: image.id }, props: { image, stars } }];
+  return (await images()).flatMap((image) => {
+    const stars = starFileOf(image);
+    return stars
+      ? [{ params: { slug: image.id }, props: { image, stars } }]
+      : [];
   });
 }
 
 interface Props {
-  image: CollectionEntry<"images">;
+  image: ImageEntry;
   stars: string;
 }
 

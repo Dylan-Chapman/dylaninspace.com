@@ -1,7 +1,10 @@
 /**
  * The site's entries as pages and lists show them: the published pieces and
- * images, newest first, with their links, glyphs, tags and reading times.
+ * images, newest first, with their links, glyphs, tags and reading times, and
+ * an image's star data for its depth view.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
@@ -28,6 +31,18 @@ export async function images(): Promise<ImageEntry[]> {
 
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
 export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
+
+/**
+ * Where on disk an image's stars are, if it has a depth view and
+ * `npm run stars` has fetched them into its folder.
+ */
+export function starFileOf(image: ImageEntry) {
+  if (!image.data.depth || !image.filePath) return undefined;
+  const file = path.join(path.dirname(image.filePath), "stars.bin");
+  return fs.existsSync(file) ? file : undefined;
+}
+/** The address the browser fetches an image's stars from. */
+export const starsHref = (image: ImageEntry) => `${imageHref(image)}/stars.bin`;
 
 /**
  * The entries just before and after one in a list sorted newest first, for the

@@ -21,6 +21,7 @@ import PhotoViewer from "@/components/images/PhotoViewer.astro";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
+import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
   title: string;
@@ -39,6 +40,17 @@ interface Props {
   /** The frames taken through each filter, listed in the log. */
   exposures?: ComponentProps<typeof ObservationLog>["exposures"];
   description?: string;
+  /**
+   * For an image with star data, what its depth view needs: the starless
+   * photograph, where to fetch the stars, how far away the photographed
+   * object is in light-years, and the plate solve.
+   */
+  depth?: {
+    starless: ImageMetadata;
+    stars: string;
+    distance: number;
+    plateSolve: PlateSolve;
+  };
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
   older?: EntryLink;
@@ -55,6 +67,7 @@ const {
   log,
   exposures,
   description,
+  depth,
   newer,
   older,
 } = Astro.props;
@@ -75,6 +88,11 @@ const share = {
 // The photograph at its full size, for the viewer. It loads only when the
 // viewer is opened.
 const full = await getImage({ src: image.src, format: "webp", quality: 90 });
+// The starless photograph at the same size, for the depth view. It loads
+// only when the depth view is opened.
+const starless =
+  depth &&
+  (await getImage({ src: depth.starless, format: "webp", quality: 90 }));
 
 // The photograph is as large as fits on the first screen: as wide as the
 // page, or as tall as the screen leaves room for under the site's header and
@@ -111,6 +129,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20r
           }}
           alt={image.alt}
           title={title}
+          depth={depth && starless && { ...depth, starless: starless.src }}
         >
           <Image
             src={image.src}
