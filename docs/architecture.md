@@ -29,7 +29,8 @@ src/components/entries/    lists of entries: the list of pieces with their tags 
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures, notes, and reference cards for
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
-                           without importing them
+                           without importing them, and the one that serves images written in Markdown
+                           at several widths
 src/components/images/     the image card, an image's row in the list of images, and the observation log
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a

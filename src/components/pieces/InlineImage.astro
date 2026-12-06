@@ -1,0 +1,17 @@
+---
+/**
+ * An image written in an entry's text with Markdown (`![alt](./file.jpg)`).
+ * It's served at several widths, so a browser downloads only as much as the
+ * text's column needs, and a phone never gets a full-size photograph.
+ */
+import { Image } from "astro:assets";
+import type { ComponentProps } from "astro/types";
+
+type Props = ComponentProps<typeof Image>;
+---
+
+<Image
+  {...Astro.props}
+  layout="constrained"
+  sizes="(min-width: 40rem) 40rem, 100vw"
+/>
