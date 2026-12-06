@@ -74,7 +74,7 @@ function readAddress(): Pick | undefined {
   }
 }
 
-// Drawn as an entry's glyph is, at the most and least detail.
+// Drawn as an entry's glyph is, at the detail of a small glyph in a list and of a large one standing alone.
 const draw = (pick: Pick, size: "small" | "large", className: string) =>
   glyphSvg(
     drawForm(pick.form, pick.seed, {

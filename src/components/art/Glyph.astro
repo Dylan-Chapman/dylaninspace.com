@@ -18,7 +18,7 @@ import {
 } from "@/utils/glyphs/glyph";
 
 interface Props extends GlyphChoice {
-  /** How many lines to draw, from 0 for a small glyph in a list to 1 for a large one standing alone. */
+  /** How many lines to draw: 0 for a small glyph in a list, 1 for a large one standing alone. Values below 0 draw fewer and values above 1 draw more. */
   detail?: number;
   class?: string;
   /** Names the glyph for screen readers. Without one, the glyph is hidden from them. */

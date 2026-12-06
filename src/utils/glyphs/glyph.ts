@@ -67,7 +67,7 @@ export interface GlyphChoice {
 }
 
 export interface DrawOptions {
-  /** From 0 for a small glyph in a list to 1 for a large one standing alone. */
+  /** 0 for a small glyph in a list, 1 for a large one standing alone, below 0 for a favicon. */
   detail?: Detail;
   /** Draw from the form's wider ranges, for forms that have them. */
   wide?: boolean;

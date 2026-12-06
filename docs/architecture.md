@@ -137,8 +137,9 @@ is the same on every build. A glyph's seed is its entry's slug. Changing how an 
 changes it on every page that uses it, so look over the specimen page before committing such a change.
 
 A glyph is drawn in one of the forms in `utils/glyphs/`, contour rings unless it is given another. Its
-`detail`, from 0 to 1, sets how many lines it draws: 0 for a small glyph in a list, 1 for a large one
-standing alone. The glyph explorer at `/glyphs/explore` looks through seeds for a form and copies the
+`detail` sets how many lines it draws: 0 for a small glyph in a list, 1 for a large one standing
+alone. Values below 0 draw fewer still, for a favicon, and values above 1 draw more. The glyph
+explorer at `/glyphs/explore` looks through seeds for a form and copies the
 choice as frontmatter (`glyph:` with its form, seed and settings). Once glyphs are chosen by hand, a
 form's code decides how they look, so change a form only on purpose and compare glyphs in the explorer
 before and after.
