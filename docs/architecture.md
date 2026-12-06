@@ -19,8 +19,8 @@ src/pages/                 one file per route: the home page, writing/ and image
                            /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
-                           the sky. The page shells build on Page: HomePage, IndexPage (a section page or
-                           the archive), PiecePage and ImagePage
+                           the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
+                           archive or the 404 page), PiecePage and ImagePage
 src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
@@ -87,10 +87,12 @@ and a new page only supplies its content:
 
 - `HomePage`: the introduction and the site's glyph on the dusk sky, then the content, which overlaps
   the hills.
-- `IndexPage`: a heading on the sky, then a list, for a section page or the archive.
+- `IndexPage`: a heading on the sky, then a list, for a section page or the archive, or links
+  elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece.
-- `ImagePage`: a heading beside the entry's glyph, the photograph as wide as the page on the sky, then
+- `ImagePage`: a heading beside the entry's glyph, the photograph on the sky, as wide as the page and
+  no taller than the screen, then
   its text on a piece of paper and, for astrophotography, the observation log on a narrower piece
   beside it (below it on phones), then links to the newer and older image. The photograph opens in
   the viewer, the one place the site needs JavaScript to work as intended; without it, the

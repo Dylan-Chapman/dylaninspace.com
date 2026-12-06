@@ -49,6 +49,7 @@ const { shell } = Astro.params;
       <div class="space-y-10">
         <ImageCard
           {...rosetteImage}
+          slug="rosette-nebula"
           caption="Rosette Nebula — NGC 2237"
           link={{ href: "/images", label: "All images" }}
         />
@@ -73,6 +74,7 @@ const { shell } = Astro.params;
 
 {shell === "piece" && (
   <PiecePage
+    slug="the-boundaries-of-an-individual"
     title="The boundaries of an individual"
     subtitle="On processes, patterns, and the problem of where things begin and end."
     details={{

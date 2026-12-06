@@ -12,6 +12,8 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   caption: string;
+  /** The entry's slug, which decides how its paper's deckled edge falls. */
+  slug: string;
   /** The image's own page. */
   href?: string;
   link?: { href: string; label: string };
@@ -23,6 +25,7 @@ const {
   src,
   alt,
   caption,
+  slug,
   href,
   link,
   sizes = "(min-width: 768px) 36rem, 100vw",
@@ -30,7 +33,7 @@ const {
 const Frame = href ? "a" : "div";
 ---
 
-<Paper as="figure" seed={caption} class="p-3">
+<Paper as="figure" seed={slug} class="p-3">
   <Frame href={href} class="block">
     <Image
       src={src}

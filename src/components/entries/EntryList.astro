@@ -18,7 +18,7 @@ interface Props {
 const { entries } = Astro.props;
 ---
 
-<ul>
+<ol>
   {entries.map((entry) => (
     <li class="border-b border-rule">
       <a
@@ -45,4 +45,4 @@ const { entries } = Astro.props;
       </a>
     </li>
   ))}
-</ul>
+</ol>

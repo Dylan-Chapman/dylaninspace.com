@@ -12,7 +12,7 @@ import { defaultForm, drawForm, glyphSvg, type GlyphChoice } from "./glyph";
 const INK = "#2a2925";
 const ROSE = "#ecc7b6";
 const CLAY = "#d98b6f";
-const SKY = "#1c2030";
+export const SKY = "#1c2030";
 
 // On the page a glyph's lines are 0.7 pixels wide at any size, and its dots
 // are drawn as short lines 1.6, 2.4 and 3.2 pixels wide.
@@ -177,6 +177,15 @@ export function touchIcon(choice: GlyphChoice) {
     orbit: true,
     tile: true,
   });
+}
+
+/**
+ * What a share image shows, for someone who can't see it. `whose` names the
+ * glyph, as in "The piece’s glyph".
+ */
+export function shareImageAlt(choice: GlyphChoice, whose: string) {
+  const orbit = choice["hide-orbit"] ? "" : ", with an orbit and its moon";
+  return `${whose}: a line drawing in rose on a dark blue sky${orbit}.`;
 }
 
 /**

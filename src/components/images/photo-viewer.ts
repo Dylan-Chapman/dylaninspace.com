@@ -52,6 +52,8 @@ function setUp(
   const height = Number(link.dataset.height);
   photo.style.width = `${width}px`;
   photo.style.height = `${height}px`;
+  // The photograph as the page shows it.
+  const shown = link.querySelector("img");
 
   // The photograph is drawn at `scale` CSS pixels per pixel of the file, with
   // its top left corner at (x, y) on the stage.
@@ -63,10 +65,13 @@ function setUp(
   const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
   // One pixel of the file to one pixel of the screen.
   const actual = () => 1 / window.devicePixelRatio;
-  // The whole photograph on the stage, but never enlarged past its actual size.
+  // The whole photograph on the stage. It isn't enlarged past its actual
+  // size, unless the page already shows it larger, so that opening the viewer
+  // never makes the photograph smaller than it was on the page.
   const fit = () => {
     const { w, h } = stageSize();
-    return Math.min(w / width, h / height, actual());
+    const onPage = shown ? shown.getBoundingClientRect().width / width : 0;
+    return Math.min(w / width, h / height, Math.max(actual(), onPage));
   };
   const most = () => Math.max(fit(), actual() * MOST_ZOOM);
   const atFit = () => scale <= fit() * 1.001;
@@ -139,7 +144,6 @@ function setUp(
     if (!loaded) {
       // Show the photograph the page already loaded while the full-size file
       // downloads, then swap it in once it's ready to draw.
-      const shown = link.querySelector("img");
       photo.src = shown?.currentSrc || fullSrc;
       loading.textContent = loadingText;
       loading.hidden = false;

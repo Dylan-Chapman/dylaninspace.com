@@ -2,7 +2,9 @@
 import { render } from "astro:content";
 import PiecePage from "@/layouts/PiecePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
+import { shareImageAlt } from "@/utils/glyphs/glyph-images";
 import {
+  glyphOf,
   neighborsOf,
   pieceHref,
   pieces,
@@ -27,6 +29,7 @@ const { Content } = await render(piece);
 ---
 
 <PiecePage
+  slug={piece.id}
   title={title}
   subtitle={subtitle}
   description={description}
@@ -36,7 +39,7 @@ const { Content } = await render(piece);
   older={older}
   share={{
     src: `/share/writing/${piece.id}.png`,
-    alt: "The piece’s glyph: a line drawing in rose on a dark blue sky, with an orbit and its moon.",
+    alt: shareImageAlt(glyphOf(piece), "The piece’s glyph"),
     width: 1200,
     height: 630,
   }}

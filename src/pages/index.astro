@@ -46,6 +46,7 @@ const hasSide = image || lately;
               src={image.data.image}
               alt={image.data.alt}
               caption={image.data.title}
+              slug={image.id}
               href={imageHref(image)}
               link={{ href: "/images", label: "All images" }}
             />

@@ -4,7 +4,12 @@ const nav = [
   { href: "/images", label: "Images" },
   { href: "/about", label: "About" },
 ];
-const path = Astro.url.pathname;
+// Built pages are folders, so their paths can end in a slash.
+const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
+// On a section's own page its link is the current page. On an entry in the
+// section, the link is marked as current without being the page itself.
+const current = (href: string) =>
+  path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined;
 ---
 
 <header class="page-width flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-rule pt-8 pb-4">
@@ -18,8 +23,8 @@ const path = Astro.url.pathname;
           {i > 0 && <span aria-hidden="true">/</span>}
           <a
             href={item.href}
-            class="text-ink no-underline transition-colors hover:text-accent aria-[current=page]:text-accent"
-            aria-current={path.startsWith(item.href) ? "page" : undefined}
+            class="text-ink no-underline transition-colors hover:text-accent aria-[current]:text-accent"
+            aria-current={current(item.href)}
           >
             {item.label}
           </a>

@@ -14,6 +14,8 @@ import type { ShareImage } from "@/components/general/SeoHead.astro";
 
 type Props = {
   title: string;
+  /** The piece's slug, or "about" for the about page. */
+  slug: string;
   subtitle?: string;
   details?: { kind?: string; date?: Date; length?: string };
   back?: { href: string; label: string };

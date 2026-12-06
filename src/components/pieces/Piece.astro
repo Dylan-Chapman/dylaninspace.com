@@ -10,6 +10,8 @@ import PageHeading from "@/components/common/PageHeading.astro";
 
 interface Props {
   title: string;
+  /** The entry's slug, which decides how its paper's deckled edge falls. */
+  slug: string;
   subtitle?: string;
   /** The piece's tags, date and length, shown above its title. */
   details?: { kind?: string; date?: Date; length?: string };
@@ -17,13 +19,13 @@ interface Props {
   back?: { href: string; label: string };
 }
 
-const { title, subtitle, details, back } = Astro.props;
+const { title, slug, subtitle, details, back } = Astro.props;
 ---
 
 <!-- On phones the sheet reaches a little past the page's edges, to give the text more room. -->
 <Paper
   as="article"
-  seed={title}
+  seed={slug}
   class="-mx-3 px-5 py-12 sm:mx-0 sm:px-10 md:px-14 md:py-20"
 >
   <div class="reading-width mx-auto min-[80rem]:mx-0">

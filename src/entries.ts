@@ -3,6 +3,7 @@
  * images, newest first, with their links, glyphs, tags and reading times.
  */
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { EntryLink } from "@/components/entries/EntryNeighbors.astro";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 
 export type Piece = CollectionEntry<"writing">;
@@ -27,9 +28,6 @@ export async function images(): Promise<ImageEntry[]> {
 
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
 export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
-
-/** A link to another entry, with its title as the link's text. */
-type EntryLink = { href: string; title: string };
 
 /**
  * The entries just before and after one in a list sorted newest first, for the

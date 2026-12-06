@@ -1,18 +1,14 @@
 ---
-import Page from "@/layouts/Page.astro";
-import PageHeading from "@/components/common/PageHeading.astro";
+import IndexPage from "@/layouts/IndexPage.astro";
 import ArrowLink from "@/components/common/ArrowLink.astro";
 ---
 
-<Page title="Page not found">
-  <PageHeading
-    slot="heading"
-    label="Not found"
-    title="There’s nothing at this address."
-    lede="It may have moved, or the link may have a typo in it."
-  />
-  <div class="page-width flex flex-wrap gap-x-8 gap-y-3">
+<IndexPage
+  title="Page not found"
+  lede="There’s nothing at this address. It may have moved, or the link may have a typo in it."
+>
+  <div class="flex flex-wrap gap-x-8 gap-y-3">
     <ArrowLink href="/">Home</ArrowLink>
     <ArrowLink href="/archive">The archive</ArrowLink>
   </div>
-</Page>
+</IndexPage>
