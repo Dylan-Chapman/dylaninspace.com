@@ -2,16 +2,28 @@
 import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
-import { glyphOf, images, tagsOf, type ImageEntry } from "@/entries";
+import {
+  glyphOf,
+  imageHref,
+  images,
+  neighborsOf,
+  tagsOf,
+  type ImageEntry,
+} from "@/entries";
 
 export async function getStaticPaths() {
-  return (await images()).map((image) => ({
+  const all = await images();
+  return all.map((image) => ({
     params: { slug: image.id },
-    props: { image },
+    props: { image, ...neighborsOf(all, image, imageHref) },
   }));
 }
 
-const { image: entry } = Astro.props as { image: ImageEntry };
+const {
+  image: entry,
+  newer,
+  older,
+} = Astro.props as { image: ImageEntry } & ReturnType<typeof neighborsOf>;
 const { title, subtitle, date, description, image, alt, log } = entry.data;
 const { Content } = await render(entry);
 ---
@@ -27,6 +39,8 @@ const { Content } = await render(entry);
   image={{ src: image, alt }}
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   moon={log && date}
+  newer={newer}
+  older={older}
 >
   <Content components={mdxComponents} />
 </ImagePage>

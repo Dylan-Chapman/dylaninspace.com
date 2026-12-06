@@ -1,0 +1,57 @@
+---
+/**
+ * The links at the end of a piece's or an image's page, so someone who has
+ * read to the end can go straight on: the newer and the older entry by their
+ * titles, and the whole list.
+ */
+import ArrowLink from "@/components/common/ArrowLink.astro";
+
+/** A link to another entry, with its title as the link's text. */
+export type EntryLink = { href: string; title: string };
+
+interface Props {
+  newer?: EntryLink;
+  older?: EntryLink;
+  /** The list the entry belongs to, such as all writing. */
+  all: { href: string; label: string };
+  /** What the links are, for screen readers, such as "More writing". */
+  label: string;
+}
+
+const { newer, older, all, label } = Astro.props;
+---
+
+<nav aria-label={label} class="mt-16 border-t border-rule pt-8">
+  {(newer || older) && (
+    <div class="mb-10 grid gap-8 sm:grid-cols-2">
+      {newer && (
+        <a href={newer.href} class="group block no-underline">
+          <span class="label block text-ink-muted" aria-hidden="true">
+            ← Newer
+          </span>
+          <span class="sr-only">Newer: </span>
+          <span class="mt-2 block font-serif text-2xl leading-snug text-ink transition-colors group-hover:text-accent">
+            {newer.title}
+          </span>
+        </a>
+      )}
+      {older && (
+        <a
+          href={older.href}
+          class="group block no-underline sm:col-start-2 sm:text-right"
+        >
+          <span class="label block text-ink-muted" aria-hidden="true">
+            Older →
+          </span>
+          <span class="sr-only">Older: </span>
+          <span class="mt-2 block font-serif text-2xl leading-snug text-ink transition-colors group-hover:text-accent">
+            {older.title}
+          </span>
+        </a>
+      )}
+    </div>
+  )}
+  <ArrowLink href={all.href} back>
+    {all.label}
+  </ArrowLink>
+</nav>

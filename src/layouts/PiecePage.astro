@@ -2,10 +2,14 @@
 /**
  * The shell for a piece or the about page: its sheet of paper on the sky, at
  * the page's width. The heading is on the paper, so there is none on the sky
- * above it.
+ * above it. A piece ends with links to the newer and older piece and back to
+ * all writing; the about page, which has no link back, ends with its text.
  */
 import Page from "@/layouts/Page.astro";
 import Piece from "@/components/pieces/Piece.astro";
+import EntryNeighbors, {
+  type EntryLink,
+} from "@/components/entries/EntryNeighbors.astro";
 import type { ShareImage } from "@/components/general/SeoHead.astro";
 
 type Props = {
@@ -15,9 +19,12 @@ type Props = {
   back?: { href: string; label: string };
   description?: string;
   share?: ShareImage;
+  /** The newer and older piece, linked at the end with the link back. */
+  newer?: EntryLink;
+  older?: EntryLink;
 };
 
-const { description, share, ...piece } = Astro.props;
+const { description, share, newer, older, ...piece } = Astro.props;
 ---
 
 <Page
@@ -30,5 +37,13 @@ const { description, share, ...piece } = Astro.props;
     <Piece {...piece}>
       <slot />
     </Piece>
+    {piece.back && (
+      <EntryNeighbors
+        label="More writing"
+        newer={newer}
+        older={older}
+        all={piece.back}
+      />
+    )}
   </div>
 </Page>

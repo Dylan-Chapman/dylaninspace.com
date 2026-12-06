@@ -2,16 +2,26 @@
 import { render } from "astro:content";
 import PiecePage from "@/layouts/PiecePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
-import { pieces, readingTime, tagsOf, type Piece } from "@/entries";
+import {
+  neighborsOf,
+  pieceHref,
+  pieces,
+  readingTime,
+  tagsOf,
+  type Piece,
+} from "@/entries";
 
 export async function getStaticPaths() {
-  return (await pieces()).map((piece) => ({
+  const all = await pieces();
+  return all.map((piece) => ({
     params: { slug: piece.id },
-    props: { piece },
+    props: { piece, ...neighborsOf(all, piece, pieceHref) },
   }));
 }
 
-const { piece } = Astro.props as { piece: Piece };
+const { piece, newer, older } = Astro.props as {
+  piece: Piece;
+} & ReturnType<typeof neighborsOf>;
 const { title, subtitle, date, description } = piece.data;
 const { Content } = await render(piece);
 ---
@@ -22,6 +32,8 @@ const { Content } = await render(piece);
   description={description}
   details={{ kind: tagsOf(piece), date, length: readingTime(piece) }}
   back={{ href: "/writing", label: "All writing" }}
+  newer={newer}
+  older={older}
   share={{
     src: `/share/writing/${piece.id}.png`,
     alt: "The piece’s glyph: a line drawing in rose on a dark blue sky, with an orbit and its moon.",

@@ -1,10 +1,12 @@
 ---
 /**
  * The shell for an image: its heading beside the entry's glyph, the photograph
- * as wide as the page on the sky, then its text in the slot on a piece of
- * paper. An astrophotography image adds its observation log on a second,
- * narrower piece beside the text, or below it on narrow screens. An image with
- * no text and no log ends with the photograph.
+ * as wide as the page on the sky, which opens in a viewer to look at closely,
+ * then its text in the slot on a piece of paper. An astrophotography image
+ * adds its observation log on a second, narrower piece beside the text, or
+ * below it on narrow screens. The page ends with links to the newer and older
+ * image; an image with no text and no log goes straight to them from the
+ * photograph.
  */
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -12,6 +14,10 @@ import Page from "@/layouts/Page.astro";
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
+import PhotoViewer from "@/components/images/PhotoViewer.astro";
+import EntryNeighbors, {
+  type EntryLink,
+} from "@/components/entries/EntryNeighbors.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 
@@ -32,6 +38,9 @@ interface Props {
   /** The night the observation log shows the moon for. */
   moon?: Date;
   description?: string;
+  /** The newer and older image, linked at the end of the page. */
+  newer?: EntryLink;
+  older?: EntryLink;
 }
 
 const {
@@ -45,6 +54,8 @@ const {
   log,
   moon,
   description,
+  newer,
+  older,
 } = Astro.props;
 // Rendered first so that an image whose text is empty ends with its photograph.
 const text = (await Astro.slots.render("default")).trim();
@@ -59,6 +70,10 @@ const share = {
   width: Number(shared.attributes.width),
   height: Number(shared.attributes.height),
 };
+
+// The photograph at its full size, for the viewer. It loads only when the
+// viewer is opened.
+const full = await getImage({ src: image.src, format: "webp", quality: 90 });
 ---
 
 <Page
@@ -83,15 +98,25 @@ const share = {
     />
   </PageHeading>
   <div class="page-width">
-    <Image
-      src={image.src}
+    <PhotoViewer
+      full={{
+        src: full.src,
+        width: image.src.width,
+        height: image.src.height,
+      }}
       alt={image.alt}
-      widths={[800, 1400, 2000]}
-      sizes="(min-width: 72rem) 67rem, 100vw"
-      loading="eager"
-      fetchpriority="high"
-      class="w-full ring-1 ring-rule"
-    />
+      title={title}
+    >
+      <Image
+        src={image.src}
+        alt={image.alt}
+        widths={[800, 1400, 2000]}
+        sizes="(min-width: 72rem) 67rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="w-full ring-1 ring-rule"
+      />
+    </PhotoViewer>
     {(hasText || log) && (
       <div
         class:list={[
@@ -116,5 +141,11 @@ const share = {
         )}
       </div>
     )}
+    <EntryNeighbors
+      label="More images"
+      newer={newer}
+      older={older}
+      all={{ href: "/images", label: "All images" }}
+    />
   </div>
 </Page>

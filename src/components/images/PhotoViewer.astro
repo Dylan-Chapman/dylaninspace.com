@@ -1,0 +1,115 @@
+---
+/**
+ * An image's photograph, which opens in a viewer that fills the screen when
+ * it's clicked, so it can be zoomed in on and looked at closely. The
+ * photograph shown on the page goes in the slot. Without JavaScript, clicking
+ * it opens the full-size file instead.
+ */
+interface Props {
+  /** The full-size file, and its size in pixels. */
+  full: { src: string; width: number; height: number };
+  /** What the photograph shows, for someone who can't see it. */
+  alt: string;
+  /** The image's title, shown at the top of the viewer. */
+  title: string;
+}
+
+const { full, alt, title } = Astro.props;
+const id = "photo-viewer";
+---
+
+<a
+  href={full.src}
+  class="block cursor-zoom-in"
+  data-photo-viewer-open={id}
+  data-width={full.width}
+  data-height={full.height}
+>
+  <slot />
+  <span class="sr-only">Open the photograph at full size</span>
+</a>
+
+<dialog
+  id={id}
+  data-photo-viewer
+  aria-label={`${title}, at full size`}
+  class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none bg-night-950 text-ink backdrop:bg-night-950"
+>
+  <div class="flex h-full flex-col">
+    <div class="label flex items-center gap-x-5 border-b border-rule px-4 py-3 text-ink-muted">
+      <p class="min-w-0 truncate text-ink">{title}</p>
+      <p class="hidden shrink-0 lg:block">
+        Scroll or pinch to zoom · drag to move
+      </p>
+      <div class="ml-auto flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          data-zoom-out
+          aria-label="Zoom out"
+          class="viewer-button"
+        >
+          −
+        </button>
+        <output
+          data-zoom-level
+          class="w-12 text-center"
+          aria-live="off"
+        ></output>
+        <button
+          type="button"
+          data-zoom-in
+          aria-label="Zoom in"
+          class="viewer-button"
+        >
+          +
+        </button>
+        <button
+          type="button"
+          data-zoom-toggle
+          class="viewer-button hidden sm:block"
+        >
+          Actual size
+        </button>
+        <button type="button" data-close class="viewer-button ml-3">
+          Close
+        </button>
+      </div>
+    </div>
+    <div
+      data-stage
+      class="relative flex-1 cursor-zoom-in touch-none overflow-hidden select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
+    >
+      <img
+        data-photo
+        alt={alt}
+        draggable="false"
+        class="absolute top-0 left-0 max-w-none origin-top-left"
+      />
+      <p
+        data-loading
+        hidden
+        class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+      >
+        Loading the full-size photograph…
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .viewer-button {
+    padding: 0.375rem 0.625rem;
+    color: var(--ink);
+    transition: color 150ms;
+  }
+  .viewer-button:hover:not(:disabled) {
+    color: var(--accent);
+  }
+  .viewer-button:disabled {
+    opacity: 0.35;
+  }
+</style>
+
+<script>
+  import "@/utils/photo-viewer";
+</script>

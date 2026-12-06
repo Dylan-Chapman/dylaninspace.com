@@ -85,6 +85,12 @@ const { shell } = Astro.params;
       length: "~8,400 words",
     }}
     back={{ href: "/writing", label: "All writing" }}
+    newer={{ href: "/writing", title: "A short note on the color of dusk" }}
+    older={{
+      href: "/writing",
+      title:
+        "What a lichen knows about the boundary between itself and the rock it grows on",
+    }}
   >
     <p>
       The notion of an individual is so familiar that it is easy to forget how
@@ -145,6 +151,7 @@ const { shell } = Astro.params;
     image={rosetteImage}
     log={observationLog}
     moon={new Date("2023-01-08")}
+    older={{ href: "/images", title: "The Pleiades over the barn" }}
   >
     <p>
       The Rosette is a cloud of hydrogen about five thousand light-years away,

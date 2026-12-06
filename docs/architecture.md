@@ -24,14 +24,15 @@ src/layouts/               Base.astro is the HTML document: head, fonts, SEO tag
 src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
-src/components/entries/    lists of entries: the list of pieces with their tags and dates, and the
-                           archive's rows
+src/components/entries/    lists of entries: the list of pieces with their tags and dates, the
+                           archive's rows, and the links at the end of an entry to the newer and older one
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures, notes, and reference cards for
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them, and the one that serves images written in Markdown
                            at several widths
-src/components/images/     the image card, an image's row in the list of images, and the observation log
+src/components/images/     the image card, an image's row in the list of images, the observation log, and
+                           the viewer a photograph opens in
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -41,7 +42,7 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, the moon's phase and the browser script that
-                           keeps today's moon current, and fetching and caching reference card text
+                           keeps today's moon current, the photograph viewer's browser script, and fetching and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -86,10 +87,13 @@ and a new page only supplies its content:
 - `HomePage`: the introduction and the site's glyph on the dusk sky, then the content, which overlaps
   the hills.
 - `IndexPage`: a heading on the sky, then a list, for a section page or the archive.
-- `PiecePage`: the piece's sheet of paper, with its heading on the paper.
+- `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
+  older piece.
 - `ImagePage`: a heading beside the entry's glyph, the photograph as wide as the page on the sky, then
   its text on a piece of paper and, for astrophotography, the observation log on a narrower piece
-  beside it (below it on phones).
+  beside it (below it on phones), then links to the newer and older image. The photograph opens in
+  the viewer, the one place the site needs JavaScript to work as intended; without it, the
+  photograph links to its full-size file.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with

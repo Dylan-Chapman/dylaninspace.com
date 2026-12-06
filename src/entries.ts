@@ -28,6 +28,25 @@ export async function images(): Promise<ImageEntry[]> {
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
 export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
 
+/** A link to another entry, with its title as the link's text. */
+type EntryLink = { href: string; title: string };
+
+/**
+ * The entries just before and after one in a list sorted newest first, for the
+ * links at the end of its page. The first entry has no newer one, and the last
+ * no older one.
+ */
+export function neighborsOf<T extends Entry>(
+  list: T[],
+  entry: T,
+  href: (entry: T) => string,
+): { newer?: EntryLink; older?: EntryLink } {
+  const i = list.findIndex((other) => other.id === entry.id);
+  const link = (other?: T) =>
+    other && { href: href(other), title: other.data.title };
+  return { newer: link(list[i - 1]), older: link(list[i + 1]) };
+}
+
 /** The glyph chosen for an entry in the glyph explorer, or else one drawn from its slug. */
 export const glyphOf = (entry: Entry): GlyphChoice =>
   entry.data.glyph ?? { seed: entry.id };
