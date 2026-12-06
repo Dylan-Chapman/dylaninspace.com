@@ -229,7 +229,9 @@ Rosette's photograph; a photograph processed very differently may need those num
 camera travels toward the object and moves sideways, never turning, so the photograph always faces
 the reader. It can move sideways only as far as keeps the photograph covering the screen, so at Earth
 it can't move at all, and coming back to Earth always returns it to where the photograph was taken
-from.
+from. When the reader drags, the second-nearest star in view keeps up with the pointer, so the
+nearest stars are easy to follow and the photograph moves more slowly behind them. This is worked out
+from each view's own stars, so it suits photographs at other distances without any setting.
 
 ## Fonts
 

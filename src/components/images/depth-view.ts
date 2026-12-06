@@ -17,11 +17,14 @@
  *
  * Dragging moves the reader sideways, without turning, so nearer stars pass
  * faster than the photograph behind them, as nearby trees pass faster than
- * distant hills seen from a train. The reader can move only as far as keeps
- * the photograph covering the stage. From Earth, where it just fits, that's
- * nowhere: dragging past the limit stretches a little and springs back. So
- * coming back to Earth always returns the reader to where the photograph was
- * taken from, and the view there is the photograph exactly.
+ * distant hills seen from a train. The stars nearest the reader keep up with
+ * the pointer, so they're easy to follow and to bring to the middle, and the
+ * photograph moves more slowly the further behind them it is. The reader can
+ * move only as far as keeps the photograph covering the stage. From Earth,
+ * where it just fits, that's nowhere: dragging past the limit stretches a
+ * little and springs back. So coming back to Earth always returns the reader
+ * to where the photograph was taken from, and the view there is the
+ * photograph exactly.
  *
  * At the start the view is the photograph itself, with the stars it was
  * taken with; as soon as the reader moves, it fades to the starless
@@ -64,10 +67,14 @@ const MOST_MAGNIFIED = 12;
 // logarithm: one turn of a mouse wheel brings it about 7% closer. Slow enough
 // that stars pass one by one, which shows how far apart they are.
 const ZOOM_PER_PIXEL = 0.00065;
-// Which stars keep up with the pointer when dragging, by their share of the
-// distance to the photograph. The photograph moves at this share of the
-// pointer's speed, and stars nearer than these move faster than the pointer.
-const DRAG_DEPTH = 1 / 3;
+// Which star keeps up with the pointer when dragging: the second nearest of
+// those in view in front of the photograph. Only the nearest can pass faster
+// than the pointer, so a single star unusually close by doesn't slow the
+// photograph down for every drag.
+const KEEPING_UP = 2;
+// However close that star is, the photograph moves at least this share of the
+// pointer's speed, so a drag always gets somewhere.
+const SLOWEST_DRAG = 0.05;
 // How far dragging past the limit moves the photograph at most, as a share of
 // the stage's height.
 const OVERDRAG = 0.05;
@@ -267,6 +274,58 @@ export async function openDepthView(
     ];
   }
 
+  // Where the reader is, looking at `aim` on the photograph from `fromEarth`.
+  // The reader moves sideways with the middle of the view. Travel alone
+  // follows the line from Earth to the middle of the photograph, so the
+  // reader's offset from that line is how far the middle of the view is from
+  // the middle of the photograph.
+  const eyeFor = (aim: number[], fromEarth: number) => {
+    const share = fromEarth / nebula;
+    return [
+      aim[0] - middle[0] * (1 - share),
+      aim[1] - middle[1] * (1 - share),
+      fromEarth,
+    ];
+  };
+
+  // How fast the photograph moves when dragging, as a share of the pointer's
+  // speed. Seen from the side, a star passes faster than the photograph by
+  // as much as it's nearer, so for a chosen star to keep up with the pointer,
+  // the photograph moves at that star's share of the distance to it.
+  function dragSpeed() {
+    const fromEarth = lightYearsFromEarth(wanted.along);
+    const [x, y] = within(wanted.along, wanted.x, wanted.y);
+    const aim = onPlane(x, y);
+    const eye = eyeFor(aim, fromEarth);
+    const ahead = nebula - fromEarth;
+    // Half the stage's width and height, in light-years at the photograph.
+    const across = photoPixelsPerPixel(wanted.along) * pixel * nebula;
+    const halfWidth = (canvas.clientWidth / 2) * across;
+    const halfHeight = (canvas.clientHeight / 2) * across;
+    // The nearest stars in view, as shares of the distance to the
+    // photograph, nearest first.
+    const nearest: number[] = [];
+    for (let i = 0; i < stars.count; i++) {
+      const z = starVertices[i * 7 + 2] - fromEarth;
+      if (z <= 0 || z >= ahead) continue;
+      const share = z / ahead;
+      if (nearest.length === KEEPING_UP && share >= nearest[KEEPING_UP - 1])
+        continue;
+      // Where the star appears against the photograph, from the middle of
+      // the view.
+      const seenX = (starVertices[i * 7] - eye[0]) / share + eye[0] - aim[0];
+      const seenY =
+        (starVertices[i * 7 + 1] - eye[1]) / share + eye[1] - aim[1];
+      if (Math.abs(seenX) > halfWidth || Math.abs(seenY) > halfHeight) continue;
+      nearest.push(share);
+      nearest.sort((a, b) => a - b);
+      nearest.length = Math.min(nearest.length, KEEPING_UP);
+    }
+    // With fewer stars in front, the farthest of them keeps up, and with
+    // none, the photograph itself does.
+    return Math.max(SLOWEST_DRAG, nearest.at(-1) ?? 1);
+  }
+
   function draw() {
     if (!canvas.width || !canvas.height) return;
     const fromEarth = lightYearsFromEarth(shown.along);
@@ -276,16 +335,7 @@ export async function openDepthView(
     const [x, y] = within(shown.along, shown.x, shown.y);
     const past = canvas.clientHeight * photoPixelsPerPixel(shown.along);
     const aim = onPlane(x + shown.pastX * past, y + shown.pastY * past);
-    // The reader moves sideways with the middle of the view. Travel alone
-    // follows the line from Earth to the middle of the photograph, so the
-    // reader's offset from that line is how far the middle of the view is
-    // from the middle of the photograph.
-    const share = fromEarth / nebula;
-    const eye = [
-      aim[0] - middle[0] * (1 - share),
-      aim[1] - middle[1] * (1 - share),
-      fromEarth,
-    ];
+    const eye = eyeFor(aim, fromEarth);
     const viewProjection = multiply(
       perspective(tanHalf, canvas.width / canvas.height, eye, aim),
       view(eye),
@@ -468,7 +518,15 @@ export async function openDepthView(
 
   // One pointer moves the reader sideways; two pinch to travel, spreading
   // apart to go closer, and move the reader as they move together.
-  let start = { x: 0, y: 0, spread: 0, along: 0, aimX: 0, aimY: 0 };
+  let start = {
+    x: 0,
+    y: 0,
+    spread: 0,
+    along: 0,
+    aimX: 0,
+    aimY: 0,
+    speed: 1,
+  };
   const spreadOf = () => {
     const [a, b] = [...pointers.values()];
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
@@ -486,6 +544,7 @@ export async function openDepthView(
       along: wanted.along,
       aimX: wanted.x,
       aimY: wanted.y,
+      speed: dragSpeed(),
     };
   };
 
@@ -517,7 +576,7 @@ export async function openDepthView(
         const [toX, toY] = fromMiddle(now);
         const before = photoPixelsPerPixel(start.along);
         const after = photoPixelsPerPixel(along);
-        const moved = after * DRAG_DEPTH;
+        const moved = after * start.speed;
         go(
           along,
           start.aimX + fromX * (before - after) - (toX - fromX) * moved,
@@ -529,8 +588,8 @@ export async function openDepthView(
       // Dragging right moves the reader left, so the view moves the way the
       // pointer does.
       const scale = photoPixelsPerPixel(wanted.along);
-      const x = start.aimX - (now.x - start.x) * scale * DRAG_DEPTH;
-      const y = start.aimY - (now.y - start.y) * scale * DRAG_DEPTH;
+      const x = start.aimX - (now.x - start.x) * scale * start.speed;
+      const y = start.aimY - (now.y - start.y) * scale * start.speed;
       go(wanted.along, x, y);
       // Past the limit, the view stretches less the further the drag goes.
       const most = OVERDRAG * canvas.clientHeight;
