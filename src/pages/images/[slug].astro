@@ -24,7 +24,8 @@ const {
   newer,
   older,
 } = Astro.props as { image: ImageEntry } & ReturnType<typeof neighborsOf>;
-const { title, subtitle, date, description, image, alt, log } = entry.data;
+const { title, subtitle, date, description, image, alt, log, taken } =
+  entry.data;
 const { Content } = await render(entry);
 ---
 
@@ -38,7 +39,7 @@ const { Content } = await render(entry);
   glyph={glyphOf(entry)}
   image={{ src: image, alt }}
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
-  moon={log && date}
+  nights={taken}
   newer={newer}
   older={older}
 >

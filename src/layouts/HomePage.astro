@@ -21,14 +21,18 @@ const { label, title, lede } = Astro.props;
 
 <Page>
   <DuskSky slot="backdrop" />
-  <!-- The extra room under the heading leaves the hills showing above the paper. -->
+  <!--
+    The extra room under the heading leaves the hills showing above the paper.
+    On phones the glyph is left out, so what's new on the site starts on the
+    first screen.
+  -->
   <div slot="heading" class="pb-16 md:pb-24">
     <PageHeading label={label} title={title} lede={lede}>
       <Glyph
         slot="art"
         {...config.glyph}
         size={384}
-        class="mx-auto w-64 text-rose-200/85 md:w-full md:max-w-sm"
+        class="mx-auto hidden w-full max-w-sm text-rose-200/85 md:block"
       />
     </PageHeading>
   </div>

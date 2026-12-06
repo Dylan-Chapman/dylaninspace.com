@@ -13,7 +13,7 @@ const entry = {
   title: z.string(),
   /** A line under the title saying more. */
   subtitle: z.string().optional(),
-  /** When it was published, or for an image, when it was taken. */
+  /** When it was published. */
   date: z.coerce.date(),
   /** One sentence about the entry, shown in lists and in links shared elsewhere. */
   description: z.string().optional(),
@@ -52,9 +52,18 @@ const images = defineCollection({
       /**
        * The observation log of an astrophotography image, in the order to show
        * it, such as `Telescope: AT115EDT`. The page adds the moon on the
-       * image's date.
+       * nights it was taken.
        */
       log: z.record(z.string(), z.string()).optional(),
+      /**
+       * When the photograph was taken: a date, or a list of them for several
+       * nights. For a night, give the date of its evening. An observation
+       * log shows the moon on each.
+       */
+      taken: z
+        .union([z.coerce.date(), z.array(z.coerce.date())])
+        .transform((taken) => [taken].flat())
+        .optional(),
     }),
 });
 

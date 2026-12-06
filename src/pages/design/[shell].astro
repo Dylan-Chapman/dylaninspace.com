@@ -12,7 +12,7 @@ import Paper from "@/components/common/Paper.astro";
 import ArrowLink from "@/components/common/ArrowLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import EntryList from "@/components/entries/EntryList.astro";
-import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import Archive from "@/components/entries/Archive.astro";
 import ImageCard from "@/components/images/ImageCard.astro";
 import Lately from "@/components/home/Lately.astro";
 import Figure from "@/components/pieces/Figure.astro";
@@ -67,11 +67,7 @@ const { shell } = Astro.params;
     title="Archive"
     lede="Everything I’ve written and photographed, newest first."
   >
-    <ol class="max-w-4xl space-y-5">
-      {archive.map((entry) => (
-        <ArchiveEntry {...entry} href="#" />
-      ))}
-    </ol>
+    <Archive entries={archive.map((entry) => ({ ...entry, href: "#" }))} />
   </IndexPage>
 )}
 
@@ -146,11 +142,18 @@ const { shell } = Astro.params;
     title="The Rosette Nebula"
     lede="Six winter nights from the backyard."
     kind="Astrophotography"
-    date={new Date("2023-01-08")}
+    date={new Date("2026-11-20")}
     slug="rosette-nebula"
     image={rosetteImage}
     log={observationLog}
-    moon={new Date("2023-01-08")}
+    nights={[
+      new Date("2023-01-03"),
+      new Date("2023-01-04"),
+      new Date("2023-01-06"),
+      new Date("2023-01-07"),
+      new Date("2023-01-08"),
+      new Date("2023-01-10"),
+    ]}
     older={{ href: "/images", title: "The Pleiades over the barn" }}
   >
     <p>

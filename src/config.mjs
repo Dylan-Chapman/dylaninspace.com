@@ -5,6 +5,9 @@ export default {
   url: "https://dylaninspace.com",
   place: "Oklahoma, Earth",
   coordinates: "35° N · 97° W",
+  // The same longitude as a number, west of Greenwich below zero. It sets
+  // when midnight falls on a night of observing, for the moon that night.
+  longitude: -97,
   // The site's own glyph, shown on the home page and drawn as the favicon.
   // Choose one in the glyph explorer and copy its form, seed and settings here.
   glyph: { form: "phase-attractor", seed: "4ocb", wide: true },

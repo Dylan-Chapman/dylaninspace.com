@@ -1,7 +1,7 @@
 ---
 import IndexPage from "@/layouts/IndexPage.astro";
 import EmptyState from "@/components/common/EmptyState.astro";
-import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import Archive from "@/components/entries/Archive.astro";
 import { archive } from "@/entries";
 
 const entries = await archive();
@@ -12,11 +12,7 @@ const entries = await archive();
   lede="Everything I’ve written and photographed, newest first."
 >
   {entries.length > 0 ? (
-    <ol class="max-w-4xl space-y-5">
-      {entries.map((entry) => (
-        <ArchiveEntry {...entry} />
-      ))}
-    </ol>
+    <Archive entries={entries} />
   ) : (
     <EmptyState>
       Nothing here yet. The first piece or photograph will be listed here.

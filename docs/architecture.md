@@ -25,7 +25,8 @@ src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
 src/components/entries/    lists of entries: the list of pieces with their tags and dates, the
-                           archive's rows, and the links at the end of an entry to the newer and older one
+                           archive with a sheet of paper for each year, and the links at the end of an
+                           entry to the newer and older one
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures, notes, and reference cards for
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use

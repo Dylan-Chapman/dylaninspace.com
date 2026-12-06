@@ -32,6 +32,23 @@ export function moonPhase(date: Date) {
 }
 
 /**
+ * The middle of the night that begins on the evening of a date, at a
+ * longitude (west of Greenwich below zero). A date written in frontmatter is
+ * read as midnight UTC at the start of that day, which in the Americas is
+ * still the evening before; the moon for a night of observing should be the
+ * one in that night's sky.
+ */
+export function nightOf(date: Date, longitude: number) {
+  const day = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
+  // Local midnight comes four minutes later for each degree west.
+  return new Date(day + (24 - longitude / 15) * 3_600_000);
+}
+
+/**
  * SVG path (unit circle, centered at 0,0) of the lit part of the moon as seen
  * from the northern hemisphere: lit on the right while waxing.
  */

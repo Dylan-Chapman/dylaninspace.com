@@ -50,6 +50,13 @@ export const archive = [
     length: "14 min read",
     excerpt: "What might it be like to be a bat, a tree, or a bacterium?",
   },
+  {
+    slug: "rosette-nebula",
+    title: "The Rosette Nebula",
+    date: new Date("2025-03-01"),
+    kind: "Image",
+    excerpt: "Six nights of narrowband light from a nursery of young stars.",
+  },
 ];
 
 export const rosetteImage = {

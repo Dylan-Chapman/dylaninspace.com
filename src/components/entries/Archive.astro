@@ -1,0 +1,35 @@
+---
+/**
+ * Every entry, newest first, on one sheet of paper per year with the year at
+ * the top. Each entry is a row showing its date, title, kind, a line of text
+ * and its glyph.
+ */
+import Paper from "@/components/common/Paper.astro";
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import ArchiveEntry from "@/components/entries/ArchiveEntry.astro";
+import { dateParts } from "@/utils/format";
+import type { ComponentProps } from "astro/types";
+
+type Entry = ComponentProps<typeof ArchiveEntry>;
+
+interface Props {
+  /** The entries, newest first. */
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+const years = Map.groupBy(entries, (entry) => dateParts(entry.date).year);
+---
+
+<div class="max-w-4xl space-y-10">
+  {[...years].map(([year, entries]) => (
+    <Paper as="section" seed={`archive-${year}`}>
+      <SectionLabel>{year}</SectionLabel>
+      <ol>
+        {entries.map((entry) => (
+          <ArchiveEntry {...entry} />
+        ))}
+      </ol>
+    </Paper>
+  ))}
+</div>

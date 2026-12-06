@@ -35,8 +35,8 @@ interface Props {
   image: { src: ImageMetadata; alt: string };
   /** The observation log, for astrophotography. */
   log?: { label: string; value: string }[];
-  /** The night the observation log shows the moon for. */
-  moon?: Date;
+  /** The nights the photograph was taken, whose moons the observation log shows. */
+  nights?: Date[];
   description?: string;
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
@@ -52,7 +52,7 @@ const {
   glyph = { seed: slug },
   image,
   log,
-  moon,
+  nights,
   description,
   newer,
   older,
@@ -114,7 +114,7 @@ const full = await getImage({ src: image.src, format: "webp", quality: 90 });
         sizes="(min-width: 72rem) 67rem, 100vw"
         loading="eager"
         fetchpriority="high"
-        class="w-full ring-1 ring-rule"
+        class="mx-auto max-h-[calc(100dvh-4rem)] w-auto ring-1 ring-rule"
       />
     </PhotoViewer>
     {(hasText || log) && (
@@ -134,7 +134,7 @@ const full = await getImage({ src: image.src, format: "webp", quality: 90 });
         {log && (
           <ObservationLog
             details={log}
-            moon={moon}
+            nights={nights}
             seed={`${slug}-log`}
             class:list={[!hasText && "max-w-md"]}
           />

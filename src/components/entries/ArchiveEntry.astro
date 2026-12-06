@@ -1,10 +1,9 @@
 ---
 /**
- * One row of the archive: a paper card with the entry's date, title, kind and
- * length, a line of text and its glyph. It is a list item, so place it inside
- * an <ol>. The link fills the card, so the padding is the link's.
+ * One row of the archive: the entry's day and month, title, kind and length,
+ * a line of text and its glyph. It is a list item, so place it inside an <ol>
+ * on a year's sheet of paper, which shows the year.
  */
-import Paper from "@/components/common/Paper.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import Details from "@/components/common/Details.astro";
 import { dateParts } from "@/utils/format";
@@ -18,7 +17,7 @@ interface Props {
   /** How long the entry is, such as "9 min read". */
   length?: string;
   excerpt?: string;
-  /** The entry's slug, which decides how its paper's deckled edge falls. */
+  /** The entry's slug, which its glyph is drawn from. */
   slug: string;
   /** The entry's glyph, drawn from its slug unless one was chosen for it. */
   glyph?: GlyphChoice;
@@ -34,13 +33,13 @@ const {
   slug,
   glyph = { seed: slug },
 } = Astro.props;
-const { day, month, year } = dateParts(date);
+const { day, month } = dateParts(date);
 ---
 
-<Paper as="li" seed={slug} class="p-0">
+<li class="border-b border-rule last:border-b-0">
   <a
     href={href}
-    class="group grid grid-cols-[3.5rem_1fr] items-center gap-5 p-5 sm:grid-cols-[4rem_1fr_7rem] sm:gap-6 sm:p-6"
+    class="group grid grid-cols-[3rem_1fr] items-center gap-5 py-5 sm:grid-cols-[3.5rem_1fr_6rem] sm:gap-6"
   >
     <time
       datetime={date.toISOString().slice(0, 10)}
@@ -49,8 +48,6 @@ const { day, month, year } = dateParts(date);
       {day}
       <br />
       {month}
-      <br />
-      {year}
     </time>
     <span>
       <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
@@ -61,6 +58,6 @@ const { day, month, year } = dateParts(date);
         <span class="mt-2 block font-serif text-ink-700 italic">{excerpt}</span>
       )}
     </span>
-    <Glyph {...glyph} size={112} class="hidden w-28 text-ink-700 sm:block" />
+    <Glyph {...glyph} size={96} class="hidden w-24 text-ink-700 sm:block" />
   </a>
-</Paper>
+</li>
