@@ -6,9 +6,9 @@
  * hide-orbit is set.
  *
  * A glyph chosen by hand in the glyph explorer passes its form, seed and
- * settings here. Draws in currentColor; size it with CSS. Its lines are the
- * same width at any size, so a small glyph in the archive is as dark as the
- * large one on the home page.
+ * settings here. Draws in currentColor; size it with CSS, and give its width
+ * in pixels as `size` too. Its lines are the same width at any size, so a
+ * small glyph draws fewer of them and is as dark as a large one.
  */
 import {
   defaultForm,
@@ -18,8 +18,8 @@ import {
 } from "@/utils/glyphs/glyph";
 
 interface Props extends GlyphChoice {
-  /** How many lines to draw: 0 for a small glyph in a list, 1 for a large one standing alone. Values below 0 draw fewer and values above 1 draw more. */
-  detail?: number;
+  /** The width in pixels the glyph is shown at, or the widest it gets if that changes with the screen. Sets how many lines it draws, not its width. */
+  size: number;
   class?: string;
   /** Names the glyph for screen readers. Without one, the glyph is hidden from them. */
   title?: string;
@@ -29,13 +29,13 @@ const {
   seed,
   form = defaultForm,
   wide = false,
-  detail = 0.5,
+  size,
   "hide-orbit": hideOrbit = false,
   class: className,
   title,
 } = Astro.props;
 
-const svg = glyphSvg(drawForm(form, seed, { detail, wide }), seed, {
+const svg = glyphSvg(drawForm(form, seed, { size, wide }), seed, {
   hideOrbit,
   class: className,
   title,

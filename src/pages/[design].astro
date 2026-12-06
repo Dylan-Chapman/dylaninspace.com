@@ -163,7 +163,11 @@ const glyphSeeds = [
       <ul class="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
         {glyphSeeds.map((seed) => (
           <li class="text-center">
-            <Glyph seed={seed} class="mx-auto w-full max-w-40 text-ink-700" />
+            <Glyph
+              seed={seed}
+              size={160}
+              class="mx-auto w-full max-w-40 text-ink-700"
+            />
             <p class="label mt-2 text-ink-muted">{seed.replaceAll("-", " ")}</p>
           </li>
         ))}

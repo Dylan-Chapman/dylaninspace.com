@@ -67,11 +67,30 @@ export interface GlyphChoice {
 }
 
 export interface DrawOptions {
-  /** 0 for a small glyph in a list, 1 for a large one standing alone, below 0 for a favicon. */
-  detail?: Detail;
+  /**
+   * The width in pixels the glyph is shown at, or the widest it gets if that
+   * changes with the screen. Its lines are the same width at any size, so a
+   * smaller glyph draws fewer of them to keep from becoming a smudge. This
+   * doesn't set the glyph's width on the page; CSS does.
+   */
+  size: number;
   /** Draw from the form's wider ranges, for forms that have them. */
   wide?: boolean;
 }
+
+// The widths each form's settings are chosen for: a glyph in an archive row
+// and the large one on the home page.
+const SMALL = 112;
+const LARGE = 384;
+
+/**
+ * The detail a form draws at for a glyph shown `size` pixels wide: 0 at the
+ * small width and 1 at the large one. Each doubling of the width adds the
+ * same amount of detail, and widths outside that range work too, such as a
+ * 16-pixel favicon.
+ */
+const detailFor = (size: number): Detail =>
+  Math.log(size / SMALL) / Math.log(LARGE / SMALL);
 
 type DrawForm = (
   rng: ReturnType<typeof random>,
@@ -83,9 +102,11 @@ type DrawForm = (
 export function drawForm(
   form: Form,
   seed: string,
-  { detail = 0.5, wide = false }: DrawOptions = {},
+  { size, wide = false }: DrawOptions,
 ): Drawing {
-  return (forms[form] as DrawForm)(random(seedFrom(seed)), detail, { wide });
+  return (forms[form] as DrawForm)(random(seedFrom(seed)), detailFor(size), {
+    wide,
+  });
 }
 
 export interface SvgOptions {

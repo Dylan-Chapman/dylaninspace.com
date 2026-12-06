@@ -74,11 +74,11 @@ function readAddress(): Pick | undefined {
   }
 }
 
-// Drawn as an entry's glyph is, at the detail of a small glyph in a list and of a large one standing alone.
+// Drawn as an entry's glyph is, at the widths of a glyph in an archive row and of the large one on the home page.
 const draw = (pick: Pick, size: "small" | "large", className: string) =>
   glyphSvg(
     drawForm(pick.form, pick.seed, {
-      detail: size === "large" ? 1 : 0,
+      size: size === "large" ? 384 : 112,
       wide: pick.wide,
     }),
     pick.seed,

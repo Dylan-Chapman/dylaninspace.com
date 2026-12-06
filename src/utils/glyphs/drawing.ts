@@ -12,10 +12,10 @@ import type { random } from "@/utils/random";
 export type Rng = ReturnType<typeof random>;
 
 /**
- * How many lines a glyph draws: 0 for a small glyph in a list, 1 for a large
- * one standing alone. A small glyph with every line would look like a dark
- * smudge, so it draws fewer. Values below 0 draw fewer still, for a favicon,
- * and values above 1 draw more.
+ * How many lines a form draws, worked out from the width the glyph is shown
+ * at: 0 for a glyph in an archive row and 1 for the large one on the home
+ * page. Each form chooses its settings for those two, and the rest are
+ * worked out from them.
  */
 export type Detail = number;
 
