@@ -15,9 +15,10 @@ src/pages/                 one file per route: the home page, writing/ and image
                            image's stars for its depth view (images/<slug>/stars.bin), the sitemap
                            and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content,
-                           design/stars/[slug].astro draws an image's stars over its photograph, and
-                           glyphs/[explore].astro looks through seeds for an entry's glyph; these four are
-                           built only by the dev server (npm run dev → /design, /design/home,
+                           with the sample Rosette's stars from design/samples/[file].ts for its depth
+                           view, design/stars/[slug].astro draws an image's stars over its photograph,
+                           and glyphs/[explore].astro looks through seeds for an entry's glyph; these
+                           are built only by the dev server (npm run dev → /design, /design/home,
                            /design/stars/<slug>, /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on

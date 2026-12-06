@@ -26,6 +26,7 @@ import {
   observationLog,
   observationNights,
   recent,
+  rosetteDepth,
   rosetteImage,
 } from "./_samples";
 
@@ -157,6 +158,7 @@ const { shell } = Astro.params;
     log={observationLog}
     exposures={observationExposures}
     taken={observationNights}
+    depth={rosetteDepth}
     older={{ href: "/images", title: "The Pleiades over the barn" }}
   >
     <p>

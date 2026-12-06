@@ -2,7 +2,8 @@
 /**
  * The shell for an image: a link back to all images, then the photograph, on
  * the sky, which opens in a viewer to look at closely, with the heading
- * beside it or under it, then
+ * beside it or under it. An image with star data adds a box under the
+ * heading that opens the viewer straight into its depth view. Then comes
  * its text in the slot on a sheet of paper as wide as the page, laid out like
  * a piece's: on screens at least 80rem wide the text moves to the left of
  * the sheet and its notes sit to its right. An astrophotography image adds
@@ -148,6 +149,29 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20r
             title={title}
             lede={lede}
           />
+          {depth && (
+            <div
+              data-depth-open
+              hidden
+              class="relative mt-8 max-w-sm border border-rule px-5 py-4 transition-colors has-[a:hover]:border-ink"
+            >
+              <p class="label text-ink-muted">Depth view</p>
+              <p class="mt-2 text-xl leading-tight">
+                {/* The link covers the whole box, so the box can be chosen anywhere. */}
+                <a
+                  href="#depth"
+                  class="text-ink no-underline after:absolute after:inset-0 hover:text-accent"
+                >
+                  Travel the {depth.distance.toLocaleString("en-US")}{" "}
+                  light-years from Earth&nbsp;<span aria-hidden="true">→</span>
+                </a>
+              </p>
+              <p class="mt-2 text-base leading-normal text-ink-muted">
+                Past the real stars in front of it, each at its distance from
+                Gaia.
+              </p>
+            </div>
+          )}
         </div>
       </div>
       {(hasText || log) && (

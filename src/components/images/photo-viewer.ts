@@ -26,7 +26,9 @@
  * from Earth (data-depth-slider) and where that distance is written
  * (data-depth-distance), and what shows a star the reader chooses: marks over
  * the stage (data-star-marks), a panel that describes it (data-star-about)
- * and marks along the slider (data-star-range).
+ * and marks along the slider (data-star-range). Anywhere on the page, a part
+ * marked data-depth-open, hidden until this script shows it, holds a link
+ * that opens the viewer straight into the depth view.
  *
  * The address then ends in #depth instead, followed, once the reader has left
  * Earth, by where they are: how many light-years from Earth, and the right
@@ -314,14 +316,29 @@ function setUp(
   // button, or swiping back on a phone, closes it instead of leaving the
   // page. The step changes only the part of the address after the #, because
   // Astro's page transitions load the page again on any other step back.
-  link.addEventListener("click", (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
-      return;
-    event.preventDefault();
-    open();
-    addedStep = true;
-    navigate(address);
-  });
+  const openFrom = (opener: HTMLAnchorElement, depth: boolean) =>
+    opener.addEventListener("click", (event) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey
+      )
+        return;
+      event.preventDefault();
+      open();
+      showDepth(depth);
+      addedStep = true;
+      navigate(depth ? depthAddress : address);
+    });
+  openFrom(link, false);
+  // The depth view's own link is shown only where it can work: with this
+  // script, and for an image with star data.
+  const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
+  if (depthOpener && depthToggle) {
+    depthOpener.hidden = false;
+    openFrom(depthOpener.querySelector("a")!, true);
+  }
 
   // Open or close the viewer to match the address, after a step back or
   // forward through the history.

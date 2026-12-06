@@ -1,6 +1,8 @@
 // Sample entries for the dev-only specimen pages. The underscore keeps this
 // file from becoming a page.
 import rosette from "@/assets/images/rosette.jpg";
+import rosetteStarless from "@/assets/images/rosette-starless.jpg";
+import { frontmatter as rosetteSample } from "../../../samples/images/the-rosette-nebula/index.mdx";
 
 export const recent = [
   {
@@ -62,6 +64,15 @@ export const archive = [
 export const rosetteImage = {
   src: rosette,
   alt: "The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center.",
+};
+
+// The sample Rosette's depth view, so the image shell shows it as an image
+// page with star data does. Its stars come from a dev-only route.
+export const rosetteDepth = {
+  starless: rosetteStarless,
+  stars: "/design/samples/rosette-stars.bin",
+  distance: rosetteSample.depth.distance as number,
+  plateSolve: rosetteSample.depth["plate-solve"],
 };
 
 export const observationLog = [
