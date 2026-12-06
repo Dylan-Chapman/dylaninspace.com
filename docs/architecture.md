@@ -113,7 +113,10 @@ and a new page only supplies its content:
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
   closes it and a link with that ending opens it. An image with star data adds a button that switches
-  the viewer to its depth view, whose address ends in `#depth` instead.
+  the viewer to its depth view, whose address ends in `#depth` instead. Once the reader leaves Earth,
+  the address also says where they are, such as `#depth?ly=3270&ra=98.0123&dec=4.9061` (light-years
+  from Earth, then the right ascension and declination of the middle of the view), so a copied
+  address or a link in an entry's text opens the depth view at that place.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
@@ -223,8 +226,10 @@ its pixel, at its own distance, so the view from Earth shows every star where th
 It opens showing the photograph with its own stars and fades to the starless one with the stars drawn
 as soon as the reader moves. How brightly and widely a star is drawn was matched to the stars on the
 Rosette's photograph; a photograph processed very differently may need those numbers changed. The
-camera only travels along the line from Earth to the object and leans a little to either side, never
-turning, so the photograph always faces the reader.
+camera travels toward the object and moves sideways, never turning, so the photograph always faces
+the reader. It can move sideways only as far as keeps the photograph covering the screen, so at Earth
+it can't move at all, and coming back to Earth always returns it to where the photograph was taken
+from.
 
 ## Fonts
 

@@ -24,9 +24,15 @@
  * and those marked data-depth-only shown: its stage (data-depth-stage), the
  * line shown while it loads (data-depth-loading), the slider for the distance
  * from Earth (data-depth-slider) and where that distance is written
- * (data-depth-distance). The address then ends in #depth instead.
+ * (data-depth-distance). The address then ends in #depth instead, followed,
+ * once the reader has left Earth, by where they are: how many light-years
+ * from Earth, and the right ascension and declination in degrees of the
+ * middle of the view, such as #depth?ly=3270&ra=98.0123&dec=4.9061. The
+ * address is kept up to date whenever the reader stops moving, so copying it
+ * shares the same view, and a link to it opens the depth view there.
  */
 import { navigate } from "astro:transitions/client";
+import type { Place } from "./depth-view";
 
 // How far past its actual size the photograph can be zoomed.
 const MOST_ZOOM = 2;
@@ -148,18 +154,44 @@ function setUp(
   // While the viewer is open, the page's address ends in this, such as
   // /images/rosette#photograph, so the address can be shared to open it.
   const address = `#${dialog.id}`;
-  // With the depth view open, it ends in #depth.
+  // With the depth view open, it ends in #depth, followed by where the reader
+  // is once they've left Earth.
   const depthAddress = "#depth";
+  const isDepthAddress = (hash: string) =>
+    depthToggle !== null &&
+    (hash === depthAddress || hash.startsWith(`${depthAddress}?`));
   const isViewerAddress = (hash: string) =>
-    hash === address || (depthToggle !== null && hash === depthAddress);
+    hash === address || isDepthAddress(hash);
+  const depthAddressOf = (place: Place | undefined) =>
+    place
+      ? `${depthAddress}?ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`
+      : depthAddress;
+  // The place in a depth view's address, if it names one in full.
+  const placeIn = (hash: string): Place | undefined => {
+    const values = new URLSearchParams(hash.slice(depthAddress.length + 1));
+    const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
+      Number(values.get(name) ?? NaN),
+    );
+    return [lightYears, ra, dec].every(Number.isFinite)
+      ? { lightYears, ra, dec }
+      : undefined;
+  };
   // Whether this page opened the viewer itself, adding the step to the
   // browser's history that the back button now goes back over.
   let addedStep = false;
 
   let inDepth = false;
-  let depthView: Promise<{ close(): void } | undefined> | undefined;
+  let depthView:
+    | Promise<{ goTo(place: Place): void; close(): void } | undefined>
+    | undefined;
 
-  function showDepth(on: boolean) {
+  // Shows or hides the depth view. Shown, it opens at `place`, or glides there
+  // if it's already open.
+  function showDepth(on: boolean, place?: Place) {
+    if (on && inDepth && place) {
+      depthView?.then((view) => view?.goTo(place));
+      return;
+    }
     if (!depthToggle || on === inDepth) return;
     inDepth = on;
     for (const part of dialog.querySelectorAll<HTMLElement>(
@@ -195,6 +227,14 @@ function setUp(
             stage: dialog.querySelector("[data-depth-stage]")!,
             slider: dialog.querySelector("[data-depth-slider]")!,
             distance: dialog.querySelector("[data-depth-distance]")!,
+          },
+          place,
+          // Changing the address in place adds no step to the history, so the
+          // back button still closes the viewer rather than retracing the
+          // reader's travels.
+          (rested) => {
+            if (inDepth && isDepthAddress(location.hash))
+              history.replaceState(history.state, "", depthAddressOf(rested));
           },
         ),
       )
@@ -264,7 +304,8 @@ function setUp(
     const wanted = isViewerAddress(location.hash);
     if (wanted && !dialog.open) open();
     if (!wanted && dialog.open) dialog.close();
-    if (wanted) showDepth(location.hash === depthAddress);
+    if (wanted)
+      showDepth(isDepthAddress(location.hash), placeIn(location.hash));
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });

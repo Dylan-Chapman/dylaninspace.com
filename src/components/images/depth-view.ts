@@ -27,7 +27,13 @@
  * taken with; as soon as the reader moves, it fades to the starless
  * photograph with the stars drawn.
  */
-import { readStars, NO_COLOR, type PlateSolve } from "@/utils/stars";
+import {
+  readStars,
+  pixelToSky,
+  skyToPixel,
+  NO_COLOR,
+  type PlateSolve,
+} from "@/utils/stars";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -72,11 +78,14 @@ const KEY_PAN = 0.1;
 // How much of the way the fade from the photograph to the drawn stars takes.
 const FADE = 0.025;
 // How quickly the view catches up with the reader's scrolling, springs back
-// after dragging past the limit, and follows a finger, in milliseconds. Travel glides for
-// a while after each turn of the wheel, rather than jumping.
+// after dragging past the limit, and follows a finger, in milliseconds.
+// Travel glides for a while after each turn of the wheel, rather than jumping.
 const EASE_MS = 400;
 const RETURN_MS = 450;
 const FOLLOW_MS = 30;
+// How long the reader has to stop moving, in milliseconds, before the view
+// reports where they are. The glide itself takes several seconds to finish.
+const REST_MS = 300;
 
 // How the processed photograph shows a star, measured on the Rosette: a
 // narrow core with a faint wide halo, in pixels of the photograph, and how
@@ -94,13 +103,35 @@ const STRETCH = 0.59;
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;
 
+// Closer to Earth than this, in light-years, the reader counts as at Earth.
+const NEAR_EARTH = 5;
+
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
 /**
- * Opens the depth view on the stage, once the photographs and stars have
- * loaded, and returns how to close it again.
+ * Where the reader is, in terms that stay true if the photograph is cropped
+ * or saved at another size: how far from Earth, in light-years, and the
+ * right ascension and declination, in degrees, of the point of the sky in
+ * the middle of the view.
  */
-export async function openDepthView(scene: Scene, controls: Controls) {
+export interface Place {
+  lightYears: number;
+  ra: number;
+  dec: number;
+}
+
+/**
+ * Opens the depth view on the stage, once the photographs and stars have
+ * loaded, and returns how to move the reader and how to close it again. It
+ * opens at Earth, or at `opening` if there is one. Whenever the reader stops
+ * moving, `onRest` is called with where they are, or `undefined` at Earth.
+ */
+export async function openDepthView(
+  scene: Scene,
+  controls: Controls,
+  opening?: Place,
+  onRest?: (place: Place | undefined) => void,
+) {
   const { stage, slider, distance: label } = controls;
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
@@ -184,6 +215,13 @@ export async function openDepthView(scene: Scene, controls: Controls) {
   ]);
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
   stage.prepend(canvas);
+  // Sizes the canvas's pixels to match the screen's.
+  const fitCanvas = () => {
+    const ratio = window.devicePixelRatio;
+    canvas.width = Math.round(canvas.clientWidth * ratio);
+    canvas.height = Math.round(canvas.clientHeight * ratio);
+  };
+  fitCanvas();
 
   // Where the reader is: how far along the way (0 at Earth, 1 as close as
   // they can come); which point of the photograph is in the middle of the
@@ -301,7 +339,7 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     }
 
     label.textContent =
-      fromEarth < 5
+      fromEarth < NEAR_EARTH
         ? "At Earth"
         : `${(Math.round(fromEarth / 10) * 10).toLocaleString("en-US")} light-years from Earth`;
     slider.setAttribute("aria-valuetext", label.textContent);
@@ -343,6 +381,7 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     if (!frame) frame = requestAnimationFrame(step);
   };
 
+  let resting = 0;
   // Moves the reader to a point along the way, with the middle of the view at
   // a point of the photograph, as near it as the photograph's edges allow.
   function go(along: number, x: number, y: number) {
@@ -350,6 +389,8 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     [wanted.x, wanted.y] = within(wanted.along, x, y);
     slider.value = String(wanted.along);
     redraw();
+    clearTimeout(resting);
+    resting = window.setTimeout(() => onRest?.(placeOf(wanted)), REST_MS);
   }
 
   // How far a point on the screen, as an event gives it, is from the middle
@@ -376,10 +417,25 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     );
   }
 
+  function placeOf({ along, x, y }: typeof wanted): Place | undefined {
+    const lightYears = Math.round(lightYearsFromEarth(along));
+    if (lightYears < NEAR_EARTH) return undefined;
+    const [ra, dec] = pixelToSky(solve, x, y);
+    return { lightYears, ra, dec };
+  }
+
+  // Travels to a place, gliding there unless `jump` is set.
+  function goTo(place: Place, jump = false) {
+    const closest = lightYearsFromEarth(1);
+    const lightYears = Math.min(closest, Math.max(0, place.lightYears));
+    const along =
+      Math.log(nebula / (nebula - lightYears)) / Math.log(MOST_MAGNIFIED);
+    go(along, ...skyToPixel(solve, place.ra, place.dec));
+    if (jump) Object.assign(shown, wanted);
+  }
+
   const resizes = new ResizeObserver(() => {
-    const ratio = window.devicePixelRatio;
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
+    fitCanvas();
     // A different shape of stage shows more or less of the photograph.
     go(wanted.along, wanted.x, wanted.y);
   });
@@ -533,15 +589,20 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     { signal },
   );
 
-  // The view always opens at Earth, showing the photograph as it is.
-  travelTo(0);
+  if (opening) goTo(opening, true);
+  else travelTo(0);
 
   return {
+    /** Glides to a place. */
+    goTo(place: Place) {
+      goTo(place);
+    },
     /** Stops drawing, removes the view and frees its memory on the GPU. */
     close() {
       stop.abort();
       resizes.disconnect();
       cancelAnimationFrame(frame);
+      clearTimeout(resting);
       gl!.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     },
