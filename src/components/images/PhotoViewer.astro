@@ -15,7 +15,8 @@ interface Props {
 }
 
 const { full, alt, title } = Astro.props;
-const id = "photo-viewer";
+// The address of the page with the viewer open ends in #photograph.
+const id = "photograph";
 ---
 
 <a
@@ -111,5 +112,5 @@ const id = "photo-viewer";
 </style>
 
 <script>
-  import "@/utils/photo-viewer";
+  import "./photo-viewer";
 </script>

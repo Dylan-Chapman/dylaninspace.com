@@ -14,8 +14,10 @@
  * Zooming: scroll, pinch, the buttons, or + and - on the keyboard. Double-click
  * or double-tap switches between the whole photograph and its actual size,
  * where one pixel of the photograph is one pixel of the screen. Moving: drag,
- * or the arrow keys. Escape closes it.
+ * or the arrow keys. Escape, the Close button or the browser's back button
+ * closes it. A link to the page with #photograph at the end opens it.
  */
+import { navigate } from "astro:transitions/client";
 
 // How far past its actual size the photograph can be zoomed.
 const MOST_ZOOM = 2;
@@ -31,7 +33,11 @@ const CLICK_SLOP_PX = 6;
 
 type Point = { x: number; y: number };
 
-function setUp(link: HTMLAnchorElement, dialog: HTMLDialogElement) {
+function setUp(
+  link: HTMLAnchorElement,
+  dialog: HTMLDialogElement,
+  leavingPage: AbortSignal,
+) {
   const stage = dialog.querySelector<HTMLElement>("[data-stage]")!;
   const photo = dialog.querySelector<HTMLImageElement>("[data-photo]")!;
   const level = dialog.querySelector<HTMLElement>("[data-zoom-level]")!;
@@ -121,12 +127,21 @@ function setUp(link: HTMLAnchorElement, dialog: HTMLDialogElement) {
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
 
+  const loadingText = loading.textContent;
+  // While the viewer is open, the page's address ends in this, such as
+  // /images/rosette#photograph, so the address can be shared to open it.
+  const address = `#${dialog.id}`;
+  // Whether this page opened the viewer itself, adding the step to the
+  // browser's history that the back button now goes back over.
+  let addedStep = false;
+
   function open() {
     if (!loaded) {
       // Show the photograph the page already loaded while the full-size file
       // downloads, then swap it in once it's ready to draw.
       const shown = link.querySelector("img");
       photo.src = shown?.currentSrc || fullSrc;
+      loading.textContent = loadingText;
       loading.hidden = false;
       const full = new Image();
       full.src = fullSrc;
@@ -157,16 +172,40 @@ function setUp(link: HTMLAnchorElement, dialog: HTMLDialogElement) {
     draw();
   });
 
+  // Opening the viewer adds a step to the browser's history, so the back
+  // button, or swiping back on a phone, closes it instead of leaving the
+  // page. The step changes only the part of the address after the #, because
+  // Astro's page transitions load the page again on any other step back.
   link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
       return;
     event.preventDefault();
     open();
+    addedStep = true;
+    navigate(address);
   });
+
+  // Open or close the viewer to match the address, after a step back or
+  // forward through the history.
+  const followAddress = () => {
+    const wanted = location.hash === address;
+    if (wanted && !dialog.open) open();
+    if (!wanted && dialog.open) dialog.close();
+  };
+  window.addEventListener("popstate", followAddress, { signal: leavingPage });
+  window.addEventListener("hashchange", followAddress, { signal: leavingPage });
+  followAddress();
 
   dialog.addEventListener("close", () => {
     document.documentElement.style.overflow = "";
     resizes.disconnect();
+    if (location.hash !== address) return;
+    // Closed with Escape or the Close button. Go back over the viewer's step,
+    // so the back button then leaves the page as usual. A page that was
+    // opened straight into the viewer has no step of its own to go back
+    // over, so it only takes the # part off its address.
+    if (addedStep) history.back();
+    else history.replaceState(history.state, "", location.pathname);
   });
   close.addEventListener("click", () => dialog.close());
   zoomIn.addEventListener("click", () => zoomTo(scale * STEP, undefined, true));
@@ -329,6 +368,11 @@ function setUp(link: HTMLAnchorElement, dialog: HTMLDialogElement) {
 // Astro sends this after the first load and after each page transition, which
 // brings in a new page with its own viewer.
 document.addEventListener("astro:page-load", () => {
+  // Stop listening to the browser's history once another page replaces this one.
+  const leaving = new AbortController();
+  document.addEventListener("astro:before-swap", () => leaving.abort(), {
+    once: true,
+  });
   for (const dialog of document.querySelectorAll<HTMLDialogElement>(
     "dialog[data-photo-viewer]",
   )) {
@@ -337,7 +381,7 @@ document.addEventListener("astro:page-load", () => {
     );
     if (link && !dialog.dataset.ready) {
       dialog.dataset.ready = "";
-      setUp(link, dialog);
+      setUp(link, dialog, leaving.signal);
     }
   }
 });

@@ -32,7 +32,7 @@ src/components/pieces/     a piece's article (its header and the column its text
                            without importing them, and the one that serves images written in Markdown
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
-                           the viewer a photograph opens in
+                           the viewer a photograph opens in, with its script
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -42,7 +42,7 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, the moon's phase and the browser script that
-                           keeps today's moon current, the photograph viewer's browser script, and fetching and caching reference card text
+                           keeps today's moon current, and fetching and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -93,7 +93,8 @@ and a new page only supplies its content:
   its text on a piece of paper and, for astrophotography, the observation log on a narrower piece
   beside it (below it on phones), then links to the newer and older image. The photograph opens in
   the viewer, the one place the site needs JavaScript to work as intended; without it, the
-  photograph links to its full-size file.
+  photograph links to its full-size file. While the viewer is open the address ends in `#photograph`,
+  so the back button closes it and a link with that ending opens it.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
