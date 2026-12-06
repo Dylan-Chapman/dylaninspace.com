@@ -2,6 +2,8 @@
 dist/
 # generated types
 .astro/
+# reference card text fetched when the site is built
+src/utils/references/.cache/
 
 # dependencies
 node_modules/

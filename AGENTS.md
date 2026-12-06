@@ -8,7 +8,7 @@
 
 ### Running checks
 
-Run `npm run build` before committing. It fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site. Delete `src/utils/references/.cache` afterward if the build created it.
+Run `npm run build` before committing. It fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
 
 ### Human-facing language
 
