@@ -449,6 +449,13 @@
     & .note-toggle:checked ~ .note-text {
       display: block;
     }
+    /* An open note at the end of a paragraph can reach past it, so whatever
+       comes next starts below the note. Notes in the margin float right, so
+       this leaves them alone. */
+    & > *,
+    & li {
+      clear: left;
+    }
     & .note-paragraph {
       display: block;
       margin-top: 0.5em;

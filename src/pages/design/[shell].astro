@@ -17,6 +17,10 @@ import ImageCard from "@/components/images/ImageCard.astro";
 import Lately from "@/components/home/Lately.astro";
 import Figure from "@/components/pieces/Figure.astro";
 import Note from "@/components/pieces/Note.astro";
+import NoteList from "@/components/pieces/NoteList.astro";
+import NoteListItem from "@/components/pieces/NoteListItem.astro";
+import WikiCard from "@/components/pieces/WikiCard.astro";
+import SepCard from "@/components/pieces/SepCard.astro";
 import Glyph from "@/components/art/Glyph.astro";
 import { archive, observationLog, recent, rosetteImage } from "./_samples";
 
@@ -88,19 +92,32 @@ const { shell } = Astro.params;
       The notion of an individual is so familiar that it is easy to forget how
       strange it is. A useful starting point is to treat an individual as a
       relatively well-separated, persistent process that maintains its
-      organization through <span class="whitespace-nowrap">time.<Note
-          number="1"
-          id="note-1"
-          >Roughly the sense of a dynamically metastable system; see Moreno
-          &amp; Bar-Yam (2019).</Note
-        ></span>
+      organization through{" "}
+      <span class="whitespace-nowrap">
+        time.
+        <Note number="1" id="note-1">
+          Roughly the sense of a dynamically metastable system; see Moreno &amp;
+          Bar-Yam (2019).
+        </Note>
+      </span>
     </p>
     <p>
       The boundary of the individual is not a hard wall, but a regime in which
       the system’s internal dynamics are dominant over external perturbations.
       This framing allows for a spectrum of individuality: a cell, an organism,
-      and a galaxy all maintain coherent patterns at different scales.
+      and a galaxy all maintain coherent patterns at different{" "}
+      <span class="whitespace-nowrap">
+        scales.
+        <Note number="2" id="note-2">
+          A galaxy holds together by gravity for billions of years, far longer
+          than any cell.
+          <span class="note-paragraph">
+            A note can run to a second paragraph.
+          </span>
+        </Note>
+      </span>
     </p>
+    <WikiCard article="Lorenz system" />
     <Figure
       caption="Fig. 1 — A persistent, organized process. (Placeholder figure.)"
       framed
@@ -116,6 +133,22 @@ const { shell } = Astro.params;
       boundaries are relational: they depend on the kinds of interactions we
       care about.
     </p>
+    <SepCard article="identity-time" />
+    <NoteList>
+      <NoteListItem number="1" id="note-1">
+        <p>
+          Roughly the sense of a dynamically metastable system; see Moreno &amp;
+          Bar-Yam (2019).
+        </p>
+      </NoteListItem>
+      <NoteListItem number="2" id="note-2">
+        <p>
+          A galaxy holds together by gravity for billions of years, far longer
+          than any cell.
+        </p>
+        <p>A note can run to a second paragraph.</p>
+      </NoteListItem>
+    </NoteList>
   </PiecePage>
 )}
 
