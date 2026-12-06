@@ -8,7 +8,7 @@
 
 ### Running checks
 
-Run `npm run build` before committing. It fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
+Run `npm run build` before committing. It checks types first, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
 
 ### Human-facing language
 
