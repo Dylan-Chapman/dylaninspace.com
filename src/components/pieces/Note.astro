@@ -20,9 +20,18 @@ interface Props {
 }
 
 const { number, "hide-in-margin": hideInMargin = false } = Astro.props;
+
+// Pointing at a number darkens its note in the margin. A note referred to
+// again is shown in the margin only at its first number, so pointing at a
+// later number darkens the note there.
+const darkenFirst = `.notes-in-margin:has([data-note="${number}"] .note-ref:hover) [data-note="${number}"]:not(.note-hide-in-margin) .note-text { color: var(--ink); }`;
 ---
 
-<span class:list={["note", hideInMargin && "note-hide-in-margin"]}>
+<span
+  class:list={["note", hideInMargin && "note-hide-in-margin"]}
+  data-note={number}
+>
+  {hideInMargin && <style is:inline set:html={darkenFirst} />}
   <label class="note-ref">
     <input
       type="checkbox"

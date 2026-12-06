@@ -4,6 +4,7 @@
  * when the site is built: <SepCard article="consciousness-unity" />.
  */
 import ReferenceCard from "./ReferenceCard.astro";
+import { MissingArticle } from "@/utils/references/reference-base";
 import { sepArticle } from "@/utils/references/sep";
 import type { ComponentProps } from "astro/types";
 
@@ -23,6 +24,11 @@ try {
   const page = await sepArticle(article, sentences * 120);
   card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
+  if (error instanceof MissingArticle) {
+    throw new Error(
+      `${error.message}. Check the article in <SepCard article="${article}" />.`,
+    );
+  }
   card = {
     source,
     title: article,

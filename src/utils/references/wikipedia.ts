@@ -1,5 +1,10 @@
 /** The start of a Wikipedia article, for a reference card. */
-import { fetchPage, savedArticle, type Article } from "./reference-base";
+import {
+  fetchPage,
+  MissingArticle,
+  savedArticle,
+  type Article,
+} from "./reference-base";
 
 interface QueryResponse {
   query?: {
@@ -44,7 +49,7 @@ export function wikipediaArticle(
     const data: QueryResponse = await response.json();
     const page = Object.values(data.query?.pages ?? {})[0];
     if (!page || "missing" in page) {
-      throw new Error(`Wikipedia has no article called "${title}"`);
+      throw new MissingArticle(`Wikipedia has no article called "${title}"`);
     }
     return {
       title: page.title,

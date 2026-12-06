@@ -1,15 +1,15 @@
 ---
 /**
  * The observation log of an astrophotography image, on its own piece of
- * paper: the details, in order, then the moon on each night the photograph
- * was taken, as it was at midnight where it was taken.
+ * paper: the details, in order, then a line for each night the photograph
+ * was taken, with the date and the moon as it was at midnight where it was
+ * taken.
  */
 import Paper from "@/components/common/Paper.astro";
-import MoonPhase from "@/components/art/MoonPhase.astro";
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
-import { dateParts, dateRange, formatDate } from "@/utils/format";
+import { formatDate } from "@/utils/format";
 import { moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
@@ -37,48 +37,33 @@ const moons = nights.map((night) => {
 <Paper as="aside" seed={seed} class={className}>
   <SectionLabel>Observation log</SectionLabel>
   <DetailList items={details} class="mt-5" />
-  {moons.length === 1 && (
+  {moons.length > 0 && (
     <div class="mt-10">
       <SectionLabel as="p">
-        The moon on the night of {formatDate(moons[0].night)}
+        {moons.length === 1 ? "The moon that night" : "The moon on each night"}
       </SectionLabel>
-      <MoonPhase date={moons[0].at} class="mt-4" />
-    </div>
-  )}
-  {moons.length > 1 && (
-    <div class="group/nights relative mt-10">
-      <SectionLabel as="p">The moon on each night</SectionLabel>
-      <ul class="mt-4 flex flex-wrap gap-1">
-        {moons.map(({ night, phase }) => {
-          const { day, month } = dateParts(night);
-          return (
-            <li class="group/moon p-1 text-ink-700 hover:text-ink">
+      <dl class="mt-5 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
+        {moons.map(({ night, phase }) => (
+          <>
+            <dt class="label text-ink-muted">
+              <time datetime={night.toISOString().slice(0, 10)}>
+                {formatDate(night)}
+              </time>
+            </dt>
+            <dd class="flex items-center gap-3 font-serif text-lg leading-tight">
               <HatchedMoon
                 id={`moon-${night.toISOString().slice(0, 10)}`}
                 age={phase.age}
-                class="size-7"
+                class="size-6 shrink-0"
                 aria-hidden="true"
               />
-              <span class="sr-only">
-                {formatDate(night)}: {phase.name}, {phase.illuminationPct}%
-                illuminated
+              <span>
+                {phase.name}, {phase.illuminationPct}% lit
               </span>
-              {/* Pointing at a moon shows its night in place of the line
-                  below. Screen readers read the sentence above instead. */}
-              <p
-                class="label invisible absolute inset-x-0 bottom-0 whitespace-nowrap text-ink group-hover/moon:visible"
-                aria-hidden="true"
-              >
-                {day} {month} · {phase.name} · {phase.illuminationPct}%
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-      {/* Under the moons: the nights they span, until one is pointed at. */}
-      <p class="label mt-3 text-ink-muted group-has-[li:hover]/nights:invisible">
-        {moons.length} nights, {dateRange(nights)}
-      </p>
+            </dd>
+          </>
+        ))}
+      </dl>
     </div>
   )}
 </Paper>

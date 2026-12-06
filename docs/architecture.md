@@ -54,16 +54,17 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            textures/ holds the textures of the sky and paper, used from style.css: the
                            sky's haze drawn as SVG, a scanned paper grain credited in its own CREDITS.md,
                            and the grain images made from it by scripts/make-grain.mjs
-scripts/                   tools run by hand, not part of the site: make-grain.mjs makes the grain images
-                           for the sky and paper (npm run grain)
+scripts/                   tools that aren't part of the site: make-grain.mjs makes the grain images for
+                           the sky and paper (npm run grain), and check-samples.mjs checks that the sample
+                           draft stays out of the built samples
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx and photographs, and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
-samples/                   sample entries that use every page and feature, built in place of the site's
-                           own entries by npm run build:samples, which the GitHub workflow runs on every
-                           push. They are never part of the site
+samples/                   sample entries that use every page and feature, including a draft and a very
+                           long title, built in place of the site's own entries by npm run build:samples,
+                           which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
                            links, glyphs, tags and reading times. Drafts are shown by the dev server only
@@ -95,12 +96,13 @@ and a new page only supplies its content:
   elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece.
-- `ImagePage`: the photograph on the sky, as wide as the page and short enough to fit on the first
-  screen, then the heading under it, then its text on a piece of paper and, for astrophotography,
-  the observation log on a narrower piece beside it (below it on phones), then links to the newer
-  and older image. The photograph opens in the viewer, the one place the site needs JavaScript to
-  work as intended; without it, the photograph links to its full-size file. While the viewer is open the address ends in `#photograph`,
-  so the back button closes it and a link with that ending opens it.
+- `ImagePage`: the photograph on the sky, at the left edge of the page and short enough that the
+  title under it still starts on the first screen, then the heading, then its text on a piece of
+  paper and, for astrophotography, the observation log on a narrower piece beside it (below it on
+  phones), then links to the newer and older image. The photograph opens in the viewer, the one
+  place the site needs JavaScript to work as intended; without it, the photograph links to its
+  full-size file. While the viewer is open the address ends in `#photograph`, so the back button
+  closes it and a link with that ending opens it.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
@@ -140,7 +142,8 @@ pages.
   a link inside should fill the paper.
 - **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links,
   quotations (shown as callouts), figures and notes are styled by `.piece-body` in `style.css`
-  rather than inside a component. Its first paragraph gets the drop cap.
+  rather than inside a component. In a piece, `with-dropcap` gives the first paragraph a drop cap;
+  an image's text, often only a few lines, has none.
 - **Every palette color is always available** as a CSS variable (`@theme static`), so CSS and the
   specimen can use colors that no class uses yet.
 

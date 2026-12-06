@@ -4,6 +4,7 @@
  * <WikiCard article="Lorenz system" />.
  */
 import ReferenceCard from "./ReferenceCard.astro";
+import { MissingArticle } from "@/utils/references/reference-base";
 import { wikipediaArticle } from "@/utils/references/wikipedia";
 import type { ComponentProps } from "astro/types";
 
@@ -22,6 +23,11 @@ try {
   const page = await wikipediaArticle(article, sentences);
   card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
+  if (error instanceof MissingArticle) {
+    throw new Error(
+      `${error.message}. Check the article in <WikiCard article="${article}" />.`,
+    );
+  }
   card = {
     source,
     title: article,

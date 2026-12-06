@@ -7,8 +7,9 @@
 // to. Each `<Note>` is kept together with the word before it, so its number
 // never wraps onto a line of its own.
 //
-// A reference with no definition stops the build, since the page would show
-// it as typed, and a definition nothing refers to gets a warning.
+// The build stops when a reference would show on the page as typed: one with
+// no definition, one inside another note's text, or one inside a link's text.
+// A definition nothing refers to gets a warning.
 
 import { fileURLToPath } from "node:url";
 
@@ -85,17 +86,37 @@ export const notes = {
       if (node.type === "footnoteDefinition") {
         definitions.set(node.identifier.toLowerCase(), node);
       } else if (node.type === "footnoteReference") {
+        // Markdown can't put a note inside a link's text, so it leaves the
+        // link's brackets and address as typed, right after the reference.
+        const next = siblings[index + 1];
+        if (next?.type === "text" && next.value.startsWith("](")) {
+          throw new Error(
+            `Note [^${node.identifier}]${file} is inside a link's text, which Markdown can't show. Move the reference after the link.`,
+          );
+        }
         references.push({ node, parent, siblings, index });
       } else if (node.type === "text") {
         const typo = node.value.match(UNDEFINED_REFERENCE);
         if (typo) {
           throw new Error(
-            `Note [^${typo[1]}]${file} has no definition. Add a line such as "[^${typo[1]}]: The note's text." or correct the reference.`,
+            `Note [^${typo[1]}]${file} has no definition. Add a line such as "[^${typo[1]}]: The note's text." or correct the reference. To show the brackets as typed, put them in backticks: \`[^${typo[1]}]\`.`,
           );
         }
       }
     }
     if (definitions.size === 0) return;
+
+    // A note is shown beside the line that refers to it, so a note can't hold
+    // another note.
+    for (const [key, definition] of definitions) {
+      for (const [node] of walk(definition)) {
+        if (node.type === "footnoteReference") {
+          throw new Error(
+            `Note [^${key}]${file} refers to note [^${node.identifier}], but a note can't hold another note. Refer to it from the main text instead.`,
+          );
+        }
+      }
+    }
 
     // Number notes in the order they're first referred to, and give a note
     // referred to again the same number. In the margin, only its first

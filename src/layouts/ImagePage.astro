@@ -69,10 +69,11 @@ const share = {
 // viewer is opened.
 const full = await getImage({ src: image.src, format: "webp", quality: 90 });
 
-// The photograph is as wide as the page, but never so tall that it runs off
-// the bottom of the screen when the page opens, so a tall photograph is
-// shown narrower. Its width then depends on the screen's height.
-const room = "100vh - 13rem";
+// The photograph is as wide as the page, but never so tall that the image's
+// title is pushed off the first screen, so a tall photograph is shown
+// narrower, at the left edge of the page like the heading under it. Its width
+// then depends on the screen's height.
+const room = "100vh - 20rem";
 const aspect = (image.src.width / image.src.height).toFixed(3);
 const sizes = `min(100vw, 67rem, calc((${room}) * ${aspect}))`;
 ---
@@ -105,10 +106,10 @@ const sizes = `min(100vw, 67rem, calc((${room}) * ${aspect}))`;
         sizes={sizes}
         loading="eager"
         fetchpriority="high"
-        class="max-h-[calc(100dvh-13rem)] w-auto ring-1 ring-rule"
+        class="max-h-[calc(100dvh-20rem)] w-auto ring-1 ring-rule"
       />
     </PhotoViewer>
-    <div class="mt-10 md:mt-12">
+    <div class="mt-8">
       <PageHeading
         size="entry"
         details={{ kind, date, taken }}

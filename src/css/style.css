@@ -337,7 +337,9 @@
     font-size: var(--text-xl);
     line-height: var(--leading-relaxed);
 
-    & > p:first-of-type {
+    /* A piece opens with a drop cap. An image's text, often only a few
+       lines, doesn't. */
+    &.with-dropcap > p:first-of-type {
       @apply dropcap;
     }
     & > :is(p, ul, ol):not(:first-child) {

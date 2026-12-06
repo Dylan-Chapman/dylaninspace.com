@@ -11,8 +11,10 @@ import Details from "@/components/common/Details.astro";
 interface Props {
   title: string;
   href: string;
+  /** When the image was published, shown only if it has no `taken` dates. */
   date: Date;
-  /** The nights the photograph was taken. */
+  /** The nights the photograph was taken. On the list, readers care more
+      about this than about when the image was published. */
   taken?: Date[];
   kind?: string;
   image: { src: ImageMetadata; alt: string };
@@ -36,6 +38,11 @@ const { title, href, date, taken, kind, image, eager = false } = Astro.props;
     <span class="mt-4 block font-serif text-3xl leading-tight group-hover:text-accent">
       {title}
     </span>
-    <Details kind={kind} date={date} taken={taken} class="mt-2" />
+    <Details
+      kind={kind}
+      date={taken?.length ? undefined : date}
+      taken={taken}
+      class="mt-2"
+    />
   </a>
 </li>

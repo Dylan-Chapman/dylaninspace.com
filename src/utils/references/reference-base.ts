@@ -4,8 +4,10 @@
  * build doesn't fetch it again every time and still works when the other site
  * can't be reached.
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import config from "@/config.mjs";
 
 // Saved with the installed packages, which are never committed.
 const SAVED = path.join(process.cwd(), "node_modules", ".cache", "references");
@@ -13,6 +15,8 @@ const SAVED = path.join(process.cwd(), "node_modules", ".cache", "references");
 // up the build. The card then shows only the article's title and link.
 const TIMEOUT_MS = 10_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Wikimedia asks programs that fetch its pages to say who they are.
+const USER_AGENT = `${new URL(config.url).hostname} reference cards (${config.url})`;
 
 export interface Article {
   title: string;
@@ -22,11 +26,19 @@ export interface Article {
 }
 
 /**
+ * The other site answered that there's no such article, which usually means
+ * a typo in the card. It stops the build, since the card would link to a
+ * page that doesn't exist.
+ */
+export class MissingArticle extends Error {}
+
+/**
  * An article's text, fetched by `fetchArticle` or read from the copy saved
  * within the last `days`. `key` names everything the text depends on, such as
  * the article and how much of it to show, so a card that asks for more of an
- * article doesn't get a shorter copy saved for another card. When fetching
- * fails, an older copy is used if there is one.
+ * article doesn't get a shorter copy saved for another card. When the other
+ * site can't be reached, an older copy is used if there is one, and the build
+ * log says so either way.
  */
 export async function savedArticle(
   source: string,
@@ -34,7 +46,7 @@ export async function savedArticle(
   days: number,
   fetchArticle: () => Promise<Article>,
 ): Promise<Article> {
-  const name = key.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+  const name = createHash("sha256").update(key).digest("hex").slice(0, 16);
   const file = path.join(SAVED, source, `${name}.json`);
   const saved: { savedAt: number; article: Article } | undefined = await fs
     .readFile(file, "utf-8")
@@ -50,10 +62,14 @@ export async function savedArticle(
     await fs.writeFile(file, JSON.stringify({ savedAt: Date.now(), article }));
     return article;
   } catch (error) {
-    if (!saved) throw error;
+    if (error instanceof MissingArticle) throw error;
+    const fallback = saved
+      ? "so the copy saved earlier is used"
+      : "so its card shows only the title";
     console.warn(
-      `Couldn't fetch ${key} from ${source}, so the copy saved earlier is used: ${String(error)}`,
+      `Couldn't fetch "${key}" from ${source}, ${fallback}: ${String(error)}`,
     );
+    if (!saved) throw error;
     return saved.article;
   }
 }
@@ -61,8 +77,12 @@ export async function savedArticle(
 /** Fetch a page, giving up after a while, and fail unless it was found. */
 export async function fetchPage(url: string) {
   const response = await fetch(url, {
+    headers: { "User-Agent": USER_AGENT },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (response.status === 404) {
+    throw new MissingArticle(`${url} doesn't exist`);
+  }
   if (!response.ok) {
     throw new Error(`${url} answered with ${response.status}`);
   }

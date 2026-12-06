@@ -7,7 +7,7 @@
     "dev": "astro dev --host",
     "start": "astro dev --host",
     "build": "astro check && astro build",
-    "build:samples": "astro build --mode samples --outDir dist-samples",
+    "build:samples": "astro build --mode samples --outDir dist-samples && node scripts/check-samples.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "grain": "node scripts/make-grain.mjs"
