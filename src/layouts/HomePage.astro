@@ -8,6 +8,7 @@ import Page from "@/layouts/Page.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import DuskSky from "@/components/home/DuskSky.astro";
 import Glyph from "@/components/art/Glyph.astro";
+import config from "@/config.mjs";
 
 interface Props {
   label?: string;
@@ -25,9 +26,7 @@ const { label, title, lede } = Astro.props;
     <PageHeading label={label} title={title} lede={lede}>
       <Glyph
         slot="art"
-        form="phase-attractor"
-        seed="4ocb"
-        wide
+        {...config.glyph}
         detail={1}
         class="mx-auto w-64 text-rose-200/85 md:w-full md:max-w-sm"
       />
