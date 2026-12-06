@@ -41,8 +41,9 @@ const summary =
   sorted.length === 1
     ? formatDate(sorted[0])
     : `${sorted.length} nights, ${dateRange(sorted)}`;
-// The moon's age, and so its phase, can be off by up to about half a day, so
-// the page shows the phase but not a precise share of the disc that's lit.
+// Each night shows the moon at the night's middle. The moon changes by a few
+// percent over a night, so the page draws its phase rather than give one
+// number for how much of it is lit.
 const moonOn = (night: Date) => moonPhase(nightOf(night, config.longitude));
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
@@ -83,7 +84,7 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
                 </tr>
               ))}
             </tbody>
-            <tfoot class="border-t border-rule">
+            <tfoot class="border-t border-dashed border-rule">
               <tr>
                 <th
                   scope="row"
