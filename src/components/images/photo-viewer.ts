@@ -26,15 +26,19 @@
  * from Earth (data-depth-slider) and where that distance is written
  * (data-depth-distance), and what shows a star the reader chooses: marks over
  * the stage (data-star-marks), a panel that describes it (data-star-about)
- * and marks along the slider (data-star-range). The address then ends in #depth instead, followed,
- * once the reader has left Earth, by where they are: how many light-years
- * from Earth, and the right ascension and declination in degrees of the
- * middle of the view, such as #depth?ly=3270&ra=98.0123&dec=4.9061. The
- * address is kept up to date whenever the reader stops moving, so copying it
- * shares the same view, and a link to it opens the depth view there.
+ * and marks along the slider (data-star-range).
+ *
+ * The address then ends in #depth instead, followed, once the reader has left
+ * Earth, by where they are: how many light-years from Earth, and the right
+ * ascension and declination in degrees of the middle of the view, such as
+ * #depth?ly=3270&ra=98.0123&dec=4.9061. A chosen star adds its own right
+ * ascension and declination, such as &star=98.11234,4.71556. The address is
+ * kept up to date whenever the reader stops moving or chooses a star, so
+ * copying it shares the same view, and a link to it opens the depth view
+ * there.
  */
 import { navigate } from "astro:transitions/client";
-import type { Place } from "./depth-view";
+import type { View } from "./depth-view";
 
 // How far past its actual size the photograph can be zoomed.
 const MOST_ZOOM = 2;
@@ -157,26 +161,39 @@ function setUp(
   // /images/rosette#photograph, so the address can be shared to open it.
   const address = `#${dialog.id}`;
   // With the depth view open, it ends in #depth, followed by where the reader
-  // is once they've left Earth.
+  // is once they've left Earth and the star they've chosen, if any.
   const depthAddress = "#depth";
   const isDepthAddress = (hash: string) =>
     depthToggle !== null &&
     (hash === depthAddress || hash.startsWith(`${depthAddress}?`));
   const isViewerAddress = (hash: string) =>
     hash === address || isDepthAddress(hash);
-  const depthAddressOf = (place: Place | undefined) =>
-    place
-      ? `${depthAddress}?ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`
-      : depthAddress;
-  // The place in a depth view's address, if it names one in full.
-  const placeIn = (hash: string): Place | undefined => {
+  const depthAddressOf = ({ place, star }: View) => {
+    const parts: string[] = [];
+    if (place) {
+      parts.push(
+        `ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`,
+      );
+    }
+    // A star is given more precisely than the middle of the view, so it
+    // still names one star among others close to it on the sky.
+    if (star) parts.push(`star=${star.ra.toFixed(5)},${star.dec.toFixed(5)}`);
+    return parts.length ? `${depthAddress}?${parts.join("&")}` : depthAddress;
+  };
+  // What a depth view's address says to look at, if it says anything. A
+  // place counts only if it's given in full.
+  const viewIn = (hash: string): View | undefined => {
     const values = new URLSearchParams(hash.slice(depthAddress.length + 1));
+    const view: View = {};
     const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
       Number(values.get(name) ?? NaN),
     );
-    return [lightYears, ra, dec].every(Number.isFinite)
-      ? { lightYears, ra, dec }
-      : undefined;
+    if ([lightYears, ra, dec].every(Number.isFinite))
+      view.place = { lightYears, ra, dec };
+    const star = (values.get("star") ?? "").split(",").map(Number);
+    if (star.length === 2 && star.every(Number.isFinite))
+      view.star = { ra: star[0], dec: star[1] };
+    return view.place || view.star ? view : undefined;
   };
   // Whether this page opened the viewer itself, adding the step to the
   // browser's history that the back button now goes back over.
@@ -184,14 +201,13 @@ function setUp(
 
   let inDepth = false;
   let depthView:
-    | Promise<{ goTo(place: Place): void; close(): void } | undefined>
-    | undefined;
+    Promise<{ goTo(view: View): void; close(): void } | undefined> | undefined;
 
-  // Shows or hides the depth view. Shown, it opens at `place`, or glides there
+  // Shows or hides the depth view. Shown, it opens on `view`, or glides there
   // if it's already open.
-  function showDepth(on: boolean, place?: Place) {
-    if (on && inDepth && place) {
-      depthView?.then((view) => view?.goTo(place));
+  function showDepth(on: boolean, view?: View) {
+    if (on && inDepth && view) {
+      depthView?.then((opened) => opened?.goTo(view));
       return;
     }
     if (!depthToggle || on === inDepth) return;
@@ -233,7 +249,7 @@ function setUp(
             about: dialog.querySelector("[data-star-about]")!,
             range: dialog.querySelector("[data-star-range]")!,
           },
-          place,
+          view,
           // Changing the address in place adds no step to the history, so the
           // back button still closes the viewer rather than retracing the
           // reader's travels.
@@ -313,8 +329,7 @@ function setUp(
     const wanted = isViewerAddress(location.hash);
     if (wanted && !dialog.open) open();
     if (!wanted && dialog.open) dialog.close();
-    if (wanted)
-      showDepth(isDepthAddress(location.hash), placeIn(location.hash));
+    if (wanted) showDepth(isDepthAddress(location.hash), viewIn(location.hash));
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });

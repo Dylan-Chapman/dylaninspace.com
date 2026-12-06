@@ -115,8 +115,10 @@ and a new page only supplies its content:
   closes it and a link with that ending opens it. An image with star data adds a button that switches
   the viewer to its depth view, whose address ends in `#depth` instead. Once the reader leaves Earth,
   the address also says where they are, such as `#depth?ly=3270&ra=98.0123&dec=4.9061` (light-years
-  from Earth, then the right ascension and declination of the middle of the view), so a copied
-  address or a link in an entry's text opens the depth view at that place.
+  from Earth, then the right ascension and declination of the middle of the view). A star the reader
+  has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`. So a
+  copied address or a link in an entry's text opens the depth view at that place, with that star
+  chosen.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with

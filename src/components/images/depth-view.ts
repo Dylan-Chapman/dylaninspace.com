@@ -162,16 +162,26 @@ export interface Place {
 }
 
 /**
+ * What the reader is looking at: where they are, or nothing at Earth, and
+ * the star they've chosen, if any, by its right ascension and declination in
+ * degrees.
+ */
+export interface View {
+  place?: Place;
+  star?: { ra: number; dec: number };
+}
+
+/**
  * Opens the depth view on the stage, once the photographs and stars have
- * loaded, and returns how to move the reader and how to close it again. It
+ * loaded, and returns how to change the view and how to close it again. It
  * opens at Earth, or at `opening` if there is one. Whenever the reader stops
- * moving, `onRest` is called with where they are, or `undefined` at Earth.
+ * moving or chooses a star, `onRest` is called with what they're looking at.
  */
 export async function openDepthView(
   scene: Scene,
   controls: Controls,
-  opening?: Place,
-  onRest?: (place: Place | undefined) => void,
+  opening?: View,
+  onRest?: (view: View) => void,
 ) {
   const { stage, slider, distance: label, marks, about, range } = controls;
   const part = <T extends Element = HTMLElement>(
@@ -481,6 +491,7 @@ export async function openDepthView(
   // Chooses a star, or with -1 deselects it, and describes it.
   function choose(star: number) {
     chosen = star;
+    report();
     marks.style.opacity = star < 0 ? "0" : "1";
     about.hidden = range.hidden = star < 0;
     if (star < 0) return;
@@ -634,7 +645,13 @@ export async function openDepthView(
     if (!frame) frame = requestAnimationFrame(step);
   };
 
+  // Reports what the reader is looking at, once they've stopped moving.
   let resting = 0;
+  const report = () => {
+    clearTimeout(resting);
+    resting = window.setTimeout(() => onRest?.(viewOf()), REST_MS);
+  };
+
   // Moves the reader to a point along the way, with the middle of the view at
   // a point of the photograph, as near it as the photograph's edges allow.
   function go(along: number, x: number, y: number) {
@@ -642,8 +659,7 @@ export async function openDepthView(
     [wanted.x, wanted.y] = within(wanted.along, x, y);
     slider.value = String(wanted.along);
     redraw();
-    clearTimeout(resting);
-    resting = window.setTimeout(() => onRest?.(placeOf(wanted)), REST_MS);
+    report();
   }
 
   // How far a point on the screen, as an event gives it, is from the middle
@@ -670,19 +686,43 @@ export async function openDepthView(
     );
   }
 
-  function placeOf({ along, x, y }: typeof wanted): Place | undefined {
-    const lightYears = Math.round(lightYearsFromEarth(along));
-    if (lightYears < NEAR_EARTH) return undefined;
-    const [ra, dec] = pixelToSky(solve, x, y);
-    return { lightYears, ra, dec };
+  function viewOf(): View {
+    const view: View = {};
+    const lightYears = Math.round(lightYearsFromEarth(wanted.along));
+    if (lightYears >= NEAR_EARTH) {
+      const [ra, dec] = pixelToSky(solve, wanted.x, wanted.y);
+      view.place = { lightYears, ra, dec };
+    }
+    if (chosen >= 0) {
+      const [ra, dec] = pixelToSky(solve, stars.x[chosen], stars.y[chosen]);
+      view.star = { ra, dec };
+    }
+    return view;
   }
 
-  // Travels to a place, gliding there unless `jump` is set.
-  function goTo(place: Place, jump = false) {
-    const closest = lightYearsFromEarth(1);
-    const lightYears = Math.min(closest, Math.max(0, place.lightYears));
-    go(alongAt(lightYears), ...skyToPixel(solve, place.ra, place.dec));
-    if (jump) Object.assign(shown, wanted);
+  // The star at a point of the sky, or -1 if none is within a pixel of the
+  // photograph of it.
+  function starOn({ ra, dec }: { ra: number; dec: number }) {
+    const [x, y] = skyToPixel(solve, ra, dec);
+    let found = -1;
+    let best = 1;
+    for (let star = 0; star < stars.count; star++) {
+      const off = Math.hypot(stars.x[star] - x, stars.y[star] - y);
+      if (off < best) [found, best] = [star, off];
+    }
+    return found;
+  }
+
+  // Travels to a place, if the view has one, and chooses its star, or none.
+  // The travel glides unless `jump` is set.
+  function goTo({ place, star }: View, jump = false) {
+    if (place) {
+      const closest = lightYearsFromEarth(1);
+      const lightYears = Math.min(closest, Math.max(0, place.lightYears));
+      go(alongAt(lightYears), ...skyToPixel(solve, place.ra, place.dec));
+      if (jump) Object.assign(shown, wanted);
+    }
+    choose(star ? starOn(star) : -1);
   }
 
   const resizes = new ResizeObserver(() => {
@@ -872,21 +912,21 @@ export async function openDepthView(
     { signal },
   );
 
+  travelTo(0);
   if (opening) goTo(opening, true);
-  else travelTo(0);
 
   return {
-    /** Glides to a place. */
-    goTo(place: Place) {
-      goTo(place);
+    /** Glides to a view's place, if it has one, and chooses its star. */
+    goTo(view: View) {
+      goTo(view);
     },
     /** Stops drawing, removes the view and frees its memory on the GPU. */
     close() {
+      choose(-1);
       stop.abort();
       resizes.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(resting);
-      choose(-1);
       gl!.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     },
