@@ -61,7 +61,7 @@ const id = "photograph";
       </p>
       {depth && (
         <p data-depth-only hidden class="hidden shrink-0 lg:block">
-          Scroll or pinch to travel · drag to move sideways
+          Scroll or pinch to travel · drag to move sideways · click a star
         </p>
       )}
       <div class="ml-auto flex shrink-0 items-center gap-1">
@@ -131,18 +131,76 @@ const id = "photograph";
     </div>
     {depth && (
       <div data-depth-only hidden class="flex flex-1 flex-col">
-        <div
-          data-depth-stage
-          role="img"
-          aria-label={alt}
-          class="relative flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
-        >
-          <p
-            data-depth-loading
-            class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+        {/* The panel about a chosen star lies over the stage rather than taking room from it, so choosing a star doesn't change the view. */}
+        <div class="relative flex flex-1 flex-col">
+          <div
+            data-depth-stage
+            role="img"
+            aria-label={alt}
+            class="relative flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
           >
-            Loading the depth view…
-          </p>
+            <p
+              data-depth-loading
+              class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+            >
+              Loading the depth view…
+            </p>
+            <div
+              data-star-marks
+              class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
+            >
+              <svg
+                class="absolute inset-0 size-full"
+                fill="none"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
+                <g class="stroke-night-950/70">
+                  <path
+                    data-star-line
+                    stroke-width="6"
+                    stroke-dasharray="0 7"
+                  />
+                  <path data-star-ring stroke-width="4.5" />
+                </g>
+                <g class="stroke-ink">
+                  <path
+                    data-star-line
+                    stroke-width="2.5"
+                    stroke-dasharray="0 7"
+                  />
+                  <path data-star-ring stroke-width="1.5" />
+                </g>
+              </svg>
+              <p
+                data-star-tag
+                class="label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink"
+              ></p>
+            </div>
+          </div>
+          <div
+            aria-live="polite"
+            class="absolute inset-x-0 bottom-0 sm:right-auto sm:bottom-3 sm:left-3 sm:max-w-md"
+          >
+            <div
+              data-star-about
+              hidden
+              class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 sm:border"
+            >
+              <div class="max-w-prose min-w-0 flex-1">
+                <p data-star-heading class="label text-ink"></p>
+                <p data-star-text class="mt-1 text-ink-muted"></p>
+              </div>
+              <button
+                type="button"
+                data-star-deselect
+                class="viewer-button label -my-1.5 -mr-2.5 ml-auto shrink-0"
+              >
+                Deselect
+              </button>
+            </div>
+          </div>
         </div>
         <label class="label flex flex-col gap-2 border-t border-rule px-4 py-3 text-ink-muted sm:flex-row sm:items-center sm:gap-4">
           <output
@@ -152,16 +210,33 @@ const id = "photograph";
           >
             At Earth
           </output>
-          <input
-            data-depth-slider
-            type="range"
-            min="0"
-            max="1"
-            step="0.001"
-            value="0"
-            aria-label="Distance from Earth"
-            class="min-w-0 accent-accent sm:flex-1"
-          />
+          <span class="relative flex min-w-0 sm:flex-1">
+            <input
+              data-depth-slider
+              type="range"
+              min="0"
+              max="1"
+              step="0.001"
+              value="0"
+              aria-label="Distance from Earth"
+              class="w-full min-w-0 accent-accent"
+            />
+            {/* A chosen star's distances, inset by half the thumb's width so they line up with it. */}
+            <span
+              data-star-range
+              hidden
+              class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1"
+            >
+              <span
+                data-star-band
+                class="absolute inset-y-0 rounded-full bg-ink-muted/60"
+              ></span>
+              <span
+                data-star-tick
+                class="absolute -inset-y-0.5 w-0.5 -translate-x-1/2 bg-ink"
+              ></span>
+            </span>
+          </span>
         </label>
       </div>
     )}

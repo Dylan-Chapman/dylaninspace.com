@@ -24,7 +24,9 @@
  * and those marked data-depth-only shown: its stage (data-depth-stage), the
  * line shown while it loads (data-depth-loading), the slider for the distance
  * from Earth (data-depth-slider) and where that distance is written
- * (data-depth-distance). The address then ends in #depth instead, followed,
+ * (data-depth-distance), and what shows a star the reader chooses: marks over
+ * the stage (data-star-marks), a panel that describes it (data-star-about)
+ * and marks along the slider (data-star-range). The address then ends in #depth instead, followed,
  * once the reader has left Earth, by where they are: how many light-years
  * from Earth, and the right ascension and declination in degrees of the
  * middle of the view, such as #depth?ly=3270&ra=98.0123&dec=4.9061. The
@@ -227,6 +229,9 @@ function setUp(
             stage: dialog.querySelector("[data-depth-stage]")!,
             slider: dialog.querySelector("[data-depth-slider]")!,
             distance: dialog.querySelector("[data-depth-distance]")!,
+            marks: dialog.querySelector("[data-star-marks]")!,
+            about: dialog.querySelector("[data-star-about]")!,
+            range: dialog.querySelector("[data-star-range]")!,
           },
           place,
           // Changing the address in place adds no step to the history, so the

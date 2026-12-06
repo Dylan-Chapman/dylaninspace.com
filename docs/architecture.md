@@ -233,6 +233,16 @@ from. When the reader drags, stars ahead of them by 5% of the object's distance 
 pointer, so the photograph moves faster the closer they come. Because that's a share of the
 distance, it suits objects nearer or farther than the Rosette too.
 
+Clicking or tapping a star chooses it without moving the reader. The script works out where each star
+is on the screen itself, since WebGL can't say what was drawn where, and picks the one whose light
+reaches nearest the pointer, so a bright star wins over a faint one drawn a little nearer. The chosen
+star is marked in an SVG over the canvas rather than in WebGL, so the marks stay the same size on the
+screen and get a dark edge that keeps them visible against bright parts of the photograph: a ring with
+the star's distance beside it, and a dotted line along the line from Earth through the star, between
+the nearest and farthest distances it probably lies at. A panel over the bottom of the stage describes
+the star, and marks along the slider show those distances. The panel lies over the stage rather than
+taking room from it, because a smaller stage would change the view.
+
 ## Fonts
 
 Fonts are downloaded from Fontsource when the site is built and served from the site itself, through

@@ -28,6 +28,15 @@
  * At the start the view is the photograph itself, with the stars it was
  * taken with; as soon as the reader moves, it fades to the starless
  * photograph with the stars drawn.
+ *
+ * Clicking or tapping a star chooses it, without moving the reader. A ring
+ * marks it, with its distance beside it, and a dotted line runs where it
+ * probably is: Gaia measures a star's direction far more precisely than its
+ * distance, so that's a stretch of the line from Earth through the star. The
+ * marks keep the same size on the screen however near the star is, with a
+ * dark edge so they show against bright parts of the photograph. A panel
+ * under the stage describes the star, and the slider shows its distances.
+ * Clicking empty sky, Escape or the panel's button deselects it.
  */
 import {
   readStars,
@@ -56,6 +65,18 @@ export interface Controls {
   slider: HTMLInputElement;
   /** Where to say how far from Earth the reader is. */
   distance: HTMLElement;
+  /**
+   * Where a chosen star is shown. Over the stage, `marks` holds the paths
+   * for its ring and dotted line (data-star-ring, data-star-line) and the tag
+   * beside the ring (data-star-tag). `about` is the panel that describes it,
+   * with a heading and text (data-star-heading, data-star-text) and a button
+   * that deselects it (data-star-deselect). `range` lies along the slider,
+   * with a band for where the star probably is (data-star-band) and a tick
+   * for its most likely distance (data-star-tick).
+   */
+  marks: HTMLElement;
+  about: HTMLElement;
+  range: HTMLElement;
 }
 
 // How close the reader can come: the photograph is shown at most this many
@@ -110,6 +131,22 @@ const SMALLEST = 0.6;
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 const NEAR_EARTH = 5;
 
+// A pointer that moves less than this many pixels between pressing and
+// letting go is a click or a tap, which chooses a star, not a drag.
+const TAP = 6;
+// How far from a star, in pixels, beyond the edge of its light, a click or a
+// finger can be and still choose it.
+const CLICK_REACH = 10;
+const TOUCH_REACH = 22;
+// The ring around a chosen star: how far it is from the star at least, and
+// how much further out than the star's light, in pixels. The tag with the
+// star's distance is this far out from the ring.
+const RING = 9;
+const RING_GAP = 4;
+const LEADER = 12;
+// Points nearer the reader than this, in light-years, aren't marked.
+const NEAREST_MARK = 0.5;
+
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
 /**
@@ -136,7 +173,14 @@ export async function openDepthView(
   opening?: Place,
   onRest?: (place: Place | undefined) => void,
 ) {
-  const { stage, slider, distance: label } = controls;
+  const { stage, slider, distance: label, marks, about, range } = controls;
+  const part = <T extends Element = HTMLElement>(
+    within: Element,
+    name: string,
+  ) => within.querySelector<T>(`[data-star-${name}]`)!;
+  const lines = marks.querySelectorAll("[data-star-line]");
+  const rings = marks.querySelectorAll("[data-star-ring]");
+  const tag = part(marks, "tag");
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -277,10 +321,10 @@ export async function openDepthView(
     ];
   }
 
-  function draw() {
-    if (!canvas.width || !canvas.height) return;
+  // Where the reader is as the view is shown now: their eye, and the point of
+  // the photograph's plane in the middle of the view.
+  function camera() {
     const fromEarth = lightYearsFromEarth(shown.along);
-    const tanHalf = halfHeightOfView();
     // While travel eases, the middle of the view can briefly be nearer an
     // edge than the distance allows, so it's kept inside here too.
     const [x, y] = within(shown.along, shown.x, shown.y);
@@ -296,6 +340,53 @@ export async function openDepthView(
       aim[1] - middle[1] * (1 - share),
       fromEarth,
     ];
+    return { fromEarth, eye, aim };
+  }
+
+  // Where a point ahead of the reader appears on the stage, in pixels from
+  // its middle. The photograph's plane is shown at a known scale, so the
+  // point is followed along the line from the eye to where it meets the plane.
+  function onStage(point: ArrayLike<number>, eye: number[], aim: number[]) {
+    const scale = photoPixelsPerPixel(shown.along) * pixel * nebula;
+    const out = (nebula - eye[2]) / (point[2] - eye[2]);
+    return [0, 1].map(
+      (axis) =>
+        (eye[axis] + (point[axis] - eye[axis]) * out - aim[axis]) / scale,
+    );
+  }
+
+  // How far a star's light reaches on the stage, in pixels, as the star
+  // shader draws it once the drawn stars have faded in, or 0 if it's too
+  // faint to draw. The shader can't report it, so this repeats its sums.
+  function reachOf(star: number, eye: number[]) {
+    const at = starVertices.subarray(star * 7, star * 7 + 3);
+    const fromEye = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);
+    const magnitude =
+      starVertices[star * 7 + 3] + 5 * Math.log10(fromEye / Math.hypot(...at));
+    const brightness = 10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE));
+    const pixelsPerPixel = (canvas.height / 2 / halfHeightOfView()) * pixel;
+    let reach = 0;
+    let light = 0;
+    for (const [width, share] of [
+      [CORE, 1 - HALO_SHARE],
+      [HALO, HALO_SHARE],
+    ]) {
+      const wanted = width * pixelsPerPixel;
+      const drawn = Math.max(wanted, SMALLEST);
+      const peak = brightness * share * (wanted / drawn) ** 2;
+      light += peak;
+      reach = Math.max(
+        reach,
+        drawn * Math.sqrt(2 * Math.log(Math.max(peak * 255, 1))),
+      );
+    }
+    return light * 255 < 0.5 ? 0 : reach / window.devicePixelRatio;
+  }
+
+  function draw() {
+    if (!canvas.width || !canvas.height) return;
+    const { fromEarth, eye, aim } = camera();
+    const tanHalf = halfHeightOfView();
     const viewProjection = multiply(
       perspective(tanHalf, canvas.width / canvas.height, eye, aim),
       view(eye),
@@ -351,8 +442,160 @@ export async function openDepthView(
     label.textContent =
       fromEarth < NEAR_EARTH
         ? "At Earth"
-        : `${(Math.round(fromEarth / 10) * 10).toLocaleString("en-US")} light-years from Earth`;
+        : `${roughly(fromEarth)} light-years from Earth`;
     slider.setAttribute("aria-valuetext", label.textContent);
+    if (chosen >= 0) mark(eye, aim);
+  }
+
+  // The star the reader has chosen, by its place in the list of stars, or -1.
+  let chosen = -1;
+
+  // The star drawn at a point of the stage, given as `fromMiddle` gives it,
+  // or -1. Stars are compared by how far the point is from the edge of their
+  // light, so a click on a bright star chooses it even when a star too faint
+  // to notice is drawn nearer the point.
+  function starAt(point: number[], reach: number) {
+    const { eye, aim } = camera();
+    let found = -1;
+    let best = reach;
+    for (let star = 0; star < stars.count; star++) {
+      if (starVertices[star * 7 + 2] - eye[2] < NEAREST_MARK) continue;
+      const [x, y] = onStage(starVertices.subarray(star * 7), eye, aim);
+      const off = Math.hypot(x - point[0], y - point[1]);
+      if (off > reach + 50) continue;
+      const light = reachOf(star, eye);
+      if (light && off - light < best) [found, best] = [star, off - light];
+    }
+    return found;
+  }
+
+  // How far along the way a distance from Earth in light-years is, from 0 at
+  // Earth to 1 as close as the reader can come.
+  const alongAt = (lightYears: number) =>
+    Math.min(
+      1,
+      Math.log(nebula / Math.max(nebula - lightYears, 1e-9)) /
+        Math.log(MOST_MAGNIFIED),
+    );
+
+  // Chooses a star, or with -1 deselects it, and describes it.
+  function choose(star: number) {
+    chosen = star;
+    marks.style.opacity = star < 0 ? "0" : "1";
+    about.hidden = range.hidden = star < 0;
+    if (star < 0) return;
+    const [likely, nearest, farthest] = [
+      stars.distance[star],
+      stars.nearest[star],
+      stars.farthest[star],
+    ];
+    tag.textContent = `${roughly(likely)} ly`;
+    part(about, "heading").textContent =
+      `${roughly(likely)} light-years from Earth`;
+    const apart = Math.abs(nebula - likely);
+    const where =
+      nearest <= nebula && nebula <= farthest
+        ? "Perhaps as far away as the photographed object itself."
+        : `About ${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} the photograph.`;
+    part(about, "text").textContent =
+      `${where} The dotted line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
+    // The slider's thumb stops half its width from each end, and so do the
+    // marks, so they line up with where the thumb would be. A star further
+    // away than the reader can go has none.
+    range.hidden = nearest >= lightYearsFromEarth(1);
+    const band = part(range, "band");
+    band.style.left = `${alongAt(nearest) * 100}%`;
+    band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
+    part(range, "tick").style.left = `${alongAt(likely) * 100}%`;
+    redraw();
+  }
+
+  // Moves the chosen star's marks to where it is on the stage.
+  function mark(eye: number[], aim: number[]) {
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const unit = place(stars.x[chosen], stars.y[chosen], 1);
+    const ahead = (lightYears: number) => unit[2] * lightYears - eye[2];
+    const toStage = (lightYears: number) => {
+      const [x, y] = onStage(
+        unit.map((v) => v * lightYears),
+        eye,
+        aim,
+      );
+      return [x + w / 2, y + h / 2];
+    };
+    const likely = stars.distance[chosen];
+    const seen = ahead(likely) >= NEAREST_MARK;
+    const star = toStage(likely);
+    const ring = Math.max(RING, (seen ? reachOf(chosen, eye) : 0) + RING_GAP);
+
+    // The dotted line, from where it comes into view to where it ends, with
+    // a gap for the ring.
+    let path = "";
+    let toward = [0, 0];
+    const farthest = stars.farthest[chosen];
+    if (ahead(farthest) >= NEAREST_MARK) {
+      const nearest = Math.max(
+        stars.nearest[chosen],
+        (eye[2] + NEAREST_MARK) / unit[2],
+      );
+      const ends = clip(toStage(nearest), toStage(farthest), w, h);
+      if (ends) {
+        const [a, b] = ends;
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        toward = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+        const at = (t: number) =>
+          `${a[0] + toward[0] * t} ${a[1] + toward[1] * t}`;
+        // The star lies on the line, so the gap is either side of it.
+        const middle = seen
+          ? (star[0] - a[0]) * toward[0] + (star[1] - a[1]) * toward[1]
+          : Infinity;
+        const pieces = [
+          [0, Math.min(length, middle - ring)],
+          [Math.max(0, middle + ring), length],
+        ];
+        for (const [from, to] of pieces) {
+          if (to > from) path += `M${at(from)}L${at(to)}`;
+        }
+      }
+    }
+    lines.forEach((line) => line.setAttribute("d", path));
+
+    // The ring, and a short line out to the tag. The tag goes up and to the
+    // right if it can, but stays on the stage and keeps clear of the dotted
+    // line.
+    tag.hidden = !seen;
+    if (!seen) {
+      rings.forEach((r) => r.setAttribute("d", ""));
+      return;
+    }
+    const out = ring + LEADER;
+    const [right, up] = [
+      [1, -1],
+      [-1, -1],
+      [1, 1],
+      [-1, 1],
+    ]
+      .map(([right, up]) => {
+        const x = star[0] + right * (out + tag.offsetWidth);
+        const y = star[1] + up * (out + tag.offsetHeight);
+        const fits = x > 0 && x < w && y > 0 && y < h;
+        const along = Math.abs(right * toward[0] + up * toward[1]);
+        return { side: [right, up], worse: (fits ? 0 : 2) + along };
+      })
+      .reduce((best, next) =>
+        next.worse < best.worse - 0.1 ? next : best,
+      ).side;
+    const corner = (out: number) => [
+      star[0] + right * out * Math.SQRT1_2,
+      star[1] + up * out * Math.SQRT1_2,
+    ];
+    const [fromX, fromY] = corner(ring);
+    const [toX, toY] = corner(ring + LEADER);
+    const ringPath =
+      `M${star[0] - ring} ${star[1]}a${ring} ${ring} 0 1 0 ${2 * ring} 0` +
+      `a${ring} ${ring} 0 1 0 ${-2 * ring} 0M${fromX} ${fromY}L${toX} ${toY}`;
+    rings.forEach((r) => r.setAttribute("d", ringPath));
+    tag.style.transform = `translate(${right > 0 ? toX : toX - tag.offsetWidth}px, ${up < 0 ? toY - tag.offsetHeight : toY}px)`;
   }
 
   // Draw only while something is moving, so a still view costs nothing.
@@ -438,9 +681,7 @@ export async function openDepthView(
   function goTo(place: Place, jump = false) {
     const closest = lightYearsFromEarth(1);
     const lightYears = Math.min(closest, Math.max(0, place.lightYears));
-    const along =
-      Math.log(nebula / (nebula - lightYears)) / Math.log(MOST_MAGNIFIED);
-    go(along, ...skyToPixel(solve, place.ra, place.dec));
+    go(alongAt(lightYears), ...skyToPixel(solve, place.ra, place.dec));
     if (jump) Object.assign(shown, wanted);
   }
 
@@ -499,12 +740,16 @@ export async function openDepthView(
     };
   };
 
+  // Whether the pointers pressed on the stage could still be a click or a
+  // tap: only one has been pressed, and it hasn't moved far.
+  let tapping = false;
   stage.addEventListener(
     "pointerdown",
     (event) => {
       if (event.button !== 0) return;
       stage.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      tapping = pointers.size === 1;
       begin();
     },
     { signal },
@@ -515,6 +760,7 @@ export async function openDepthView(
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       const now = middleOf();
+      if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.
@@ -556,7 +802,14 @@ export async function openDepthView(
   );
   const end = (event: PointerEvent) => {
     if (!pointers.delete(event.pointerId)) return;
-    if (pointers.size > 0) return begin();
+    if (pointers.size > 0) {
+      tapping = false;
+      return begin();
+    }
+    if (tapping && event.type === "pointerup") {
+      const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
+      choose(starAt(fromMiddle(event), reach));
+    }
     wanted.pastX = 0;
     wanted.pastY = 0;
     redraw();
@@ -567,6 +820,12 @@ export async function openDepthView(
   stage.closest("dialog")?.addEventListener(
     "keydown",
     (event) => {
+      // Escape deselects a chosen star before it closes the viewer.
+      if (event.key === "Escape" && chosen >= 0) {
+        choose(-1);
+        event.preventDefault();
+        return;
+      }
       if (event.target === slider) return;
       const travel: Record<string, number> = {
         "+": 1,
@@ -602,6 +861,17 @@ export async function openDepthView(
     { signal },
   );
 
+  part(about, "deselect").addEventListener(
+    "click",
+    () => {
+      choose(-1);
+      // The button is hidden with the panel, so the viewer takes the focus
+      // back, for its keys to keep working.
+      stage.closest("dialog")?.focus();
+    },
+    { signal },
+  );
+
   if (opening) goTo(opening, true);
   else travelTo(0);
 
@@ -616,6 +886,7 @@ export async function openDepthView(
       resizes.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(resting);
+      choose(-1);
       gl!.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     },
@@ -623,6 +894,41 @@ export async function openDepthView(
 }
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+/** A number of light-years to the nearest ten, written out, as "2,870". */
+const roughly = (lightYears: number) =>
+  (Math.round(lightYears / 10) * 10).toLocaleString("en-US");
+
+/**
+ * The part of the line from `a` to `b` that's on a stage `width` by
+ * `height` pixels, with a margin, or nothing if none of it is. A line toward
+ * a star the reader has nearly reached can run very far off the stage.
+ */
+function clip(a: number[], b: number[], width: number, height: number) {
+  const margin = 20;
+  let [from, to] = [0, 1];
+  const d = [b[0] - a[0], b[1] - a[1]];
+  for (const [axis, low, high] of [
+    [0, -margin, width + margin],
+    [1, -margin, height + margin],
+  ]) {
+    for (const [p, q] of [
+      [-d[axis], a[axis] - low],
+      [d[axis], high - a[axis]],
+    ]) {
+      if (p === 0) {
+        if (q < 0) return undefined;
+        continue;
+      }
+      const t = q / p;
+      if (p < 0) from = Math.max(from, t);
+      else to = Math.min(to, t);
+    }
+  }
+  if (from >= to) return undefined;
+  const at = (t: number) => [a[0] + d[0] * t, a[1] + d[1] * t];
+  return [at(from), at(to)];
+}
 
 /**
  * A star's color from Gaia's blue minus red (BP − RP), roughly as a camera
