@@ -1,7 +1,8 @@
 ---
 /**
- * The shell for an image: the photograph first, on the sky, which opens in a
- * viewer to look at closely, with the heading beside it or under it, then
+ * The shell for an image: a link back to all images, then the photograph, on
+ * the sky, which opens in a viewer to look at closely, with the heading
+ * beside it or under it, then
  * its text in the slot on a sheet of paper as wide as the page, laid out like
  * a piece's: on screens at least 80rem wide the text moves to the left of
  * the sheet and its notes sit to its right. An astrophotography image adds
@@ -12,6 +13,7 @@
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Page from "@/layouts/Page.astro";
+import ArrowLink from "@/components/common/ArrowLink.astro";
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
@@ -75,12 +77,15 @@ const share = {
 const full = await getImage({ src: image.src, format: "webp", quality: 90 });
 
 // The photograph is as large as fits on the first screen: as wide as the
-// page, or as tall as the screen leaves room for under the site's header. A
-// photograph limited by the screen's height leaves room beside it, and the
-// heading moves there if it fits; otherwise the heading goes under the
-// photograph. On phones the photograph reaches both edges of the screen.
+// page, or as tall as the screen leaves room for under the site's header and
+// the link back. A photograph limited by the screen's height leaves room
+// beside it, and the heading moves there if it fits; otherwise the heading
+// goes under the photograph. The photograph leaves enough room under it for
+// the image's details and the first line of its title, so a heading under it
+// is never cut in half by the bottom of the screen. On phones the photograph
+// reaches both edges of the screen.
 const aspect = (image.src.width / image.src.height).toFixed(3);
-const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 11rem) * ${aspect}))`;
+const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20rem) * ${aspect}))`;
 ---
 
 <Page
@@ -90,58 +95,63 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 11r
   published={date}
 >
   <div class="page-width">
-    <div class="flex flex-wrap items-end gap-x-8 gap-y-8">
-      <PhotoViewer
-        class="max-md:-mx-6"
-        full={{
-          src: full.src,
-          width: image.src.width,
-          height: image.src.height,
-        }}
-        alt={image.alt}
-        title={title}
-      >
-        <Image
-          src={image.src}
-          alt={image.alt}
-          widths={[800, 1400, 2000]}
-          sizes={sizes}
-          loading="eager"
-          fetchpriority="high"
-          class="max-h-[calc(100dvh-11rem)] w-auto md:ring-1 md:ring-rule"
-        />
-      </PhotoViewer>
-      <div class="min-w-60 flex-1">
-        <PageHeading
-          size="entry"
-          back={{ href: "/images", label: "All images" }}
-          details={{ kind, date, taken }}
-          title={title}
-          lede={lede}
-        />
+    <article>
+      <div class="mb-6">
+        <ArrowLink href="/images" back>
+          All images
+        </ArrowLink>
       </div>
-    </div>
-    {(hasText || log) && (
-      <Paper
-        as="article"
-        seed={slug}
-        class="mt-12 -mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:py-14"
-      >
-        {hasText && (
-          <div class="reading-width piece-body notes-in-margin mx-auto min-[80rem]:mx-0">
-            <Fragment set:html={text} />
-          </div>
-        )}
-        {log && (
-          <ObservationLog
-            details={log}
-            exposures={exposures}
-            nights={taken}
-            class:list={[hasText && "mt-16"]}
+      <div class="flex flex-wrap items-end gap-x-8 gap-y-8">
+        <PhotoViewer
+          class="max-md:-mx-6"
+          full={{
+            src: full.src,
+            width: image.src.width,
+            height: image.src.height,
+          }}
+          alt={image.alt}
+          title={title}
+        >
+          <Image
+            src={image.src}
+            alt={image.alt}
+            widths={[800, 1400, 2000]}
+            sizes={sizes}
+            loading="eager"
+            fetchpriority="high"
+            class="max-h-[calc(100dvh-20rem)] w-auto md:ring-1 md:ring-rule"
           />
-        )}
-      </Paper>
-    )}
+        </PhotoViewer>
+        <div class="min-w-60 flex-1">
+          <PageHeading
+            size="entry"
+            details={{ kind, date, taken }}
+            title={title}
+            lede={lede}
+          />
+        </div>
+      </div>
+      {(hasText || log) && (
+        <Paper
+          seed={slug}
+          class="mt-12 -mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:py-14"
+        >
+          {hasText && (
+            <div class="reading-width piece-body notes-in-margin mx-auto min-[80rem]:mx-0">
+              <Fragment set:html={text} />
+            </div>
+          )}
+          {log && (
+            <ObservationLog
+              details={log}
+              exposures={exposures}
+              nights={taken}
+              class:list={[hasText && "mt-16"]}
+            />
+          )}
+        </Paper>
+      )}
+    </article>
     <EntryNeighbors
       label="More images"
       newer={newer}

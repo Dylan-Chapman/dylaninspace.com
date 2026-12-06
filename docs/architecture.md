@@ -96,9 +96,10 @@ and a new page only supplies its content:
   elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece.
-- `ImagePage`: the photograph on the sky, as large as fits on the first screen and reaching both
-  edges of a phone's screen. The heading sits beside it when there's room, at its bottom, and under
-  it otherwise. Then come its text on a sheet of paper as wide as the page, laid out like a piece's
+- `ImagePage`: a link back to all images, then the photograph on the sky, as large as fits on the
+  first screen and reaching both edges of a phone's screen. The heading sits beside it when there's
+  room, at its bottom, and under it otherwise; the photograph leaves room under it for the heading's
+  first lines, so the title is never cut in half by the bottom of the screen. Then come its text on a sheet of paper as wide as the page, laid out like a piece's
   with its notes in the margin, and, for astrophotography, the observation log under the text on the
   same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
@@ -136,7 +137,9 @@ pages.
   it becomes a component or an `@utility`. `page-width` sets every page's content width and side
   padding, `reading-width` the widest a column of running text gets, `label` the small mono text,
   `caption` the mono text under a figure, and `accent-rule` the short line under a title.
-- **Shared parts over hand-built ones.** An entry's kind, date and length go through `Details`, links
+- **Shared parts over hand-built ones.** Text that someone writes and a label shows, such as a tag
+  or a filter's name, goes through `LabelText`, which keeps Greek letters out of the capitals so
+  "Hα" doesn't read as "HA". An entry's kind, date and length go through `Details`, links
   such as "All writing →" and "← All images" through `ArrowLink`, label-and-value lists through
   `DetailList`, and every heading over part of a page through `SectionLabel`, which always ends in a
   rule. Paper has its own padding; a padding class on it replaces that, and `p-0` removes it when

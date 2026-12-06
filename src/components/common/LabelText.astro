@@ -1,0 +1,18 @@
+---
+/**
+ * Text for a label, which is set in capitals, with any Greek letters kept in
+ * the case they're written in. A capital alpha looks just like an A, so "Hα"
+ * would otherwise read as "HA".
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+// Splitting on a captured pattern puts the Greek runs at the odd positions.
+const parts = text.split(/(\p{Script=Greek}+)/u);
+---
+
+{parts.map((part, i) =>
+  i % 2 === 1 ? <span class="normal-case">{part}</span> : part,
+)}

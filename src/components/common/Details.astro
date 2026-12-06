@@ -6,6 +6,7 @@
  * then called the date it was published, so the two can't be confused.
  * Dates stay on one line, so a narrow screen never breaks one in the middle.
  */
+import LabelText from "@/components/common/LabelText.astro";
 import { dateRange, formatDate } from "@/utils/format";
 
 interface Props {
@@ -41,7 +42,7 @@ const parts = [
         </time>
       ) : (
         <span class:list={["nowrap" in part && "whitespace-nowrap"]}>
-          {part.text}
+          <LabelText text={part.text} />
         </span>
       )}
     </>

@@ -9,6 +9,7 @@
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
+import LabelText from "@/components/common/LabelText.astro";
 import { dateParts, dateRange, formatDate } from "@/utils/format";
 import { formatDuration, type Exposure } from "@/utils/exposures";
 import { moonPhase, nightOf } from "@/utils/moon";
@@ -73,7 +74,7 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
                     scope="row"
                     class="label py-1.5 pr-4 text-left align-baseline font-normal text-ink-muted"
                   >
-                    {filter}
+                    <LabelText text={filter} />
                   </th>
                   <td class="py-1.5 pr-4">
                     {frames} × {formatDuration(seconds)}
