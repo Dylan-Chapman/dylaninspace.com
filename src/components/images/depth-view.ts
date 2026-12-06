@@ -17,11 +17,13 @@
  *
  * Dragging moves the reader sideways, without turning, so nearer stars pass
  * faster than the photograph behind them, as nearby trees pass faster than
- * distant hills seen from a train. The reader can move only as far as keeps
- * the photograph covering the stage. From Earth, where it just fits, that's
- * nowhere: dragging past the limit stretches a little and springs back. So
- * coming back to Earth always returns the reader to where the photograph was
- * taken from, and the view there is the photograph exactly.
+ * distant hills seen from a train. Stars a set distance ahead of the reader
+ * keep up with the pointer, so the closer the reader comes, the faster the
+ * photograph moves. The reader can move only as far as keeps the photograph
+ * covering the stage. From Earth, where it just fits, that's nowhere:
+ * dragging past the limit stretches a little and springs back. So coming
+ * back to Earth always returns the reader to where the photograph was taken
+ * from, and the view there is the photograph exactly.
  *
  * At the start the view is the photograph itself, with the stars it was
  * taken with; as soon as the reader moves, it fades to the starless
@@ -64,10 +66,12 @@ const MOST_MAGNIFIED = 12;
 // logarithm: one turn of a mouse wheel brings it about 7% closer. Slow enough
 // that stars pass one by one, which shows how far apart they are.
 const ZOOM_PER_PIXEL = 0.00065;
-// Which stars keep up with the pointer when dragging, by their share of the
-// distance to the photograph. The photograph moves at this share of the
-// pointer's speed, and stars nearer than these move faster than the pointer.
-const DRAG_DEPTH = 1 / 3;
+// Which stars keep up with the pointer when dragging: those ahead of the
+// reader by this share of the distance from Earth to the photograph. Nearer
+// stars pass faster than the pointer, and the photograph more slowly. As the
+// reader comes closer, these stars are a larger part of the way that's left,
+// so the photograph moves faster, until it keeps up with the pointer itself.
+const KEEPING_UP = 0.05;
 // How far dragging past the limit moves the photograph at most, as a share of
 // the stage's height.
 const OVERDRAG = 0.05;
@@ -246,6 +250,12 @@ export async function openDepthView(
   };
   const lightYearsFromEarth = (along: number) =>
     nebula * (1 - 1 / MOST_MAGNIFIED ** along);
+  // How fast the photograph moves when dragging, as a share of the pointer's
+  // speed. Seen from the side, things pass more slowly the further away they
+  // are, so this is how far ahead the stars that keep up are, as a share of
+  // the distance left to the photograph.
+  const dragSpeed = (along: number) =>
+    Math.min(1, (KEEPING_UP * nebula) / (nebula - lightYearsFromEarth(along)));
   // How many of the photograph's pixels one pixel of the stage spans. The
   // photograph grows by the same factor that the distance left to it shrinks.
   const photoPixelsPerPixel = (along: number) =>
@@ -517,7 +527,7 @@ export async function openDepthView(
         const [toX, toY] = fromMiddle(now);
         const before = photoPixelsPerPixel(start.along);
         const after = photoPixelsPerPixel(along);
-        const moved = after * DRAG_DEPTH;
+        const moved = after * dragSpeed(along);
         go(
           along,
           start.aimX + fromX * (before - after) - (toX - fromX) * moved,
@@ -529,15 +539,18 @@ export async function openDepthView(
       // Dragging right moves the reader left, so the view moves the way the
       // pointer does.
       const scale = photoPixelsPerPixel(wanted.along);
-      const x = start.aimX - (now.x - start.x) * scale * DRAG_DEPTH;
-      const y = start.aimY - (now.y - start.y) * scale * DRAG_DEPTH;
+      const speed = dragSpeed(wanted.along);
+      const x = start.aimX - (now.x - start.x) * scale * speed;
+      const y = start.aimY - (now.y - start.y) * scale * speed;
       go(wanted.along, x, y);
       // Past the limit, the view stretches less the further the drag goes.
       const most = OVERDRAG * canvas.clientHeight;
       const stretch = (beyond: number) =>
         (beyond * most) / (most + Math.abs(beyond)) / canvas.clientHeight;
-      wanted.pastX = stretch((x - wanted.x) / scale);
-      wanted.pastY = stretch((y - wanted.y) / scale);
+      // How far the pointer has gone past the limit, so the stretch feels
+      // the same however fast the photograph moves.
+      wanted.pastX = stretch((x - wanted.x) / scale / speed);
+      wanted.pastY = stretch((y - wanted.y) / scale / speed);
     },
     { signal },
   );
