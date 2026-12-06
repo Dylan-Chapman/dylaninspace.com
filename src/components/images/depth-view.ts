@@ -30,11 +30,11 @@
  * photograph with the stars drawn.
  *
  * Clicking or tapping a star chooses it, without moving the reader. A ring
- * marks it, with its distance beside it, and a dotted line runs where it
+ * marks it, with its distance beside it, and a dashed line runs where it
  * probably is: Gaia measures a star's direction far more precisely than its
  * distance, so that's a stretch of the line from Earth through the star. Its
- * dots are evenly spaced in light-years, and nearer ones are larger, so it
- * looks like it runs away from the reader. The ring and tag keep the same size
+ * dashes are evenly spaced in light-years, and nearer ones are longer and
+ * wider, so it looks like it runs away from the reader. The ring and tag keep the same size
  * on the screen however near the star is, and every mark has a dark edge so
  * it shows against bright parts of the photograph. Before a click, a fainter
  * ring marks the star under the mouse, so the reader can see which star a
@@ -71,8 +71,8 @@ export interface Controls {
   distance: HTMLElement;
   /**
    * Where a chosen star is shown. Over the stage, `marks` holds the paths
-   * for its ring (data-star-ring) and the dots of its dotted line and their
-   * dark edges (data-star-dots, data-star-dot-edges), the tag beside the
+   * for its ring (data-star-ring) and the dashes of its dashed line and their
+   * dark edges (data-star-dashes, data-star-dash-edges), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about` is the panel that describes it,
    * with a heading and text (data-star-heading, data-star-text) and a button
@@ -157,14 +157,16 @@ const RING_GAP = 4;
 const LEADER = 12;
 // Points nearer the reader than this, in light-years, aren't marked.
 const NEAREST_MARK = 0.5;
-// The dotted line for where a chosen star probably is: how many dots it has,
-// how wide a dot is at the star's distance, at least and at most, in pixels,
-// and how much wider each dot's dark edge is.
-const DOTS = 25;
-const DOT = 1.3;
-const SMALLEST_DOT = 0.7;
-const LARGEST_DOT = 4;
-const DOT_EDGE = 1.75;
+// The dashed line for where a chosen star probably is: how many dashes it
+// has, how much of each dash's share of the line it covers, leaving the rest
+// as a gap, how wide a dash is at the star's distance, at least and at most,
+// in pixels, and how much further its dark edge reaches.
+const DASHES = 16;
+const DASH_SHARE = 0.55;
+const DASH_WIDTH = 2.1;
+const NARROWEST_DASH = 1.1;
+const WIDEST_DASH = 6.4;
+const DASH_EDGE = 1.75;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
@@ -207,8 +209,8 @@ export async function openDepthView(
     within: Element,
     name: string,
   ) => within.querySelector<T>(`[data-star-${name}]`)!;
-  const dots = part(marks, "dots");
-  const dotEdges = part(marks, "dot-edges");
+  const dashes = part(marks, "dashes");
+  const dashEdges = part(marks, "dash-edges");
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
@@ -540,7 +542,7 @@ export async function openDepthView(
         ? "Perhaps as far away as the photographed object itself."
         : `About ${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} the photograph.`;
     part(about, "text").textContent =
-      `${where} The dotted line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
+      `${where} The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. A star further
     // away than the reader can go has none.
@@ -599,44 +601,58 @@ export async function openDepthView(
     const seen = star.ahead >= NEAREST_MARK;
     const ring = seen ? ringAround(chosen, eye) : 0;
 
-    // The dotted line, as dots evenly spaced in light-years, so they bunch
-    // together toward the far end as a row of streetlights does. Each dot is
-    // smaller the further it is from the reader. From far away that alone
-    // barely changes their size, so the dots also shrink from the near end
-    // to the far end, which shows which way the line runs even then. Dots
-    // inside the ring or off the stage are left out.
+    // The dashed line. Each dash and the gap after it cover the same number
+    // of light-years, so further dashes are shorter and closer together, like
+    // the markings down the middle of a road. Each dash also narrows the
+    // further it is from the reader. From far away perspective barely
+    // changes their width, so the dashes also narrow from the near end to the
+    // far end, which shows which way the line runs even then. Dashes inside
+    // the ring or off the stage are left out.
     const [nearest, farthest] = [stars.nearest[chosen], stars.farthest[chosen]];
-    let dotPath = "";
-    let edgePath = "";
-    for (let i = 0; i < DOTS; i++) {
-      const share = i / (DOTS - 1);
-      const dot = onLine(
+    const pointAt = (share: number) => {
+      const point = onLine(
         chosen,
         nearest + (farthest - nearest) * share,
         eye,
         aim,
       );
-      if (dot.ahead < NEAREST_MARK) continue;
-      const size = Math.min(
-        LARGEST_DOT,
-        Math.max(
-          SMALLEST_DOT,
-          DOT * (1.4 - 0.8 * share) * (seen ? star.ahead / dot.ahead : 1),
-        ),
+      const width =
+        DASH_WIDTH *
+        (1.4 - 0.8 * share) *
+        (seen ? star.ahead / point.ahead : 1);
+      const half = Math.min(WIDEST_DASH, Math.max(NARROWEST_DASH, width)) / 2;
+      return { ...point, half };
+    };
+    const outside = (point: { x: number; y: number }, margin: number) =>
+      point.x < -margin ||
+      point.x > w + margin ||
+      point.y < -margin ||
+      point.y > h + margin;
+    const inRing = (point: { x: number; y: number }, margin: number) =>
+      seen && Math.hypot(point.x - star.x, point.y - star.y) < ring + margin;
+    let dashPath = "";
+    let edgePath = "";
+    for (let i = 0; i < DASHES; i++) {
+      const from = pointAt(i / DASHES);
+      const to = pointAt((i + DASH_SHARE) / DASHES);
+      if (from.ahead < NEAREST_MARK || to.ahead < NEAREST_MARK) continue;
+      const margin = Math.max(from.half, to.half) + DASH_EDGE;
+      if (outside(from, margin) && outside(to, margin)) continue;
+      if (inRing(from, margin) || inRing(to, margin)) continue;
+      dashPath += dash(from, to, from.half, to.half, 0);
+      edgePath += dash(
+        from,
+        to,
+        from.half + DASH_EDGE,
+        to.half + DASH_EDGE,
+        DASH_EDGE,
       );
-      const outside = size + DOT_EDGE;
-      if (dot.x < -outside || dot.x > w + outside) continue;
-      if (dot.y < -outside || dot.y > h + outside) continue;
-      if (seen && Math.hypot(dot.x - star.x, dot.y - star.y) < ring + outside)
-        continue;
-      dotPath += circle(dot.x, dot.y, size);
-      edgePath += circle(dot.x, dot.y, outside);
     }
-    dots.setAttribute("d", dotPath);
-    dotEdges.setAttribute("d", edgePath);
+    dashes.setAttribute("d", dashPath);
+    dashEdges.setAttribute("d", edgePath);
 
     // The ring, and a short line out to the tag. The tag goes up and to the
-    // right if it can, but stays on the stage and keeps clear of the dotted
+    // right if it can, but stays on the stage and keeps clear of the dashed
     // line.
     tag.hidden = !seen;
     if (!seen) {
@@ -1041,6 +1057,31 @@ const smoothstep = (t: number) => t * t * (3 - 2 * t);
 /** A number of light-years to the nearest ten, written out, as "2,870". */
 const roughly = (lightYears: number) =>
   (Math.round(lightYears / 10) * 10).toLocaleString("en-US");
+
+/**
+ * A dash from `from` to `to` as an SVG path, `fromHalf` and `toHalf` pixels
+ * either side of the line at each end, and longer by `extend` pixels at both.
+ */
+function dash(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  fromHalf: number,
+  toHalf: number,
+  extend: number,
+) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
+  const [ax, ay] = [from.x - dx * extend, from.y - dy * extend];
+  const [bx, by] = [to.x + dx * extend, to.y + dy * extend];
+  // Across the line, at a right angle to it.
+  const [nx, ny] = [-dy, dx];
+  return (
+    `M${ax + nx * fromHalf} ${ay + ny * fromHalf}` +
+    `L${bx + nx * toHalf} ${by + ny * toHalf}` +
+    `L${bx - nx * toHalf} ${by - ny * toHalf}` +
+    `L${ax - nx * fromHalf} ${ay - ny * fromHalf}Z`
+  );
+}
 
 /** A circle as an SVG path. */
 const circle = (x: number, y: number, r: number) =>
