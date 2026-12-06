@@ -274,6 +274,10 @@ function setUp(
     dialog.showModal();
     scale = fit();
     draw();
+    // Focus the viewer itself, so its keys work at once. Opening it focuses
+    // its first button, Zoom out, which loses focus to the page as soon as
+    // it's disabled for the whole photograph.
+    dialog.focus();
     resizes.observe(stage);
   }
 
