@@ -1,0 +1,198 @@
+---
+/**
+ * Star check: draws the Gaia stars that `npm run stars` saved for an image
+ * over its photograph, where the plate solve puts them, so a misplaced
+ * photograph or a wrong plate solve shows before the depth view uses them.
+ * Each bright star should sit in the middle of its ring. Built only by the
+ * dev server, for every image with star data (npm run dev →
+ * /design/stars/<the image's slug>; the sample images need
+ * `astro dev --mode samples`).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { getImage } from "astro:assets";
+import { getCollection, type CollectionEntry } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/site/SiteHeader.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
+
+export async function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  const images = await getCollection("images");
+  return images.flatMap((image) => {
+    const stars =
+      image.filePath && path.join(path.dirname(image.filePath), "stars.bin");
+    if (!image.data.depth || !stars || !fs.existsSync(stars)) return [];
+    return [{ params: { slug: image.id }, props: { image, stars } }];
+  });
+}
+
+interface Props {
+  image: CollectionEntry<"images">;
+  stars: string;
+}
+
+const { image, stars } = Astro.props;
+const depth = image.data.depth!;
+const photograph = await getImage({ src: image.data.image, format: "webp" });
+const starless = await getImage({ src: depth.starless, format: "webp" });
+const { width, height } = image.data.image;
+
+const button =
+  "label cursor-pointer rounded-full border border-rule px-3 py-1.5 hover:border-ink " +
+  "has-checked:border-ink has-checked:bg-ink has-checked:text-surface";
+---
+
+<Base title={`Star check: ${image.data.title}`}>
+  <div class="surface-sky min-h-screen pb-24">
+    <SiteHeader />
+    <div class="page-width pt-12">
+      <PageHeading
+        label="Star check"
+        title={image.data.title}
+        lede="Every Gaia star brighter than the chosen magnitude is ringed where the plate solve puts it. Each bright star should sit in the middle of its ring."
+      />
+    </div>
+
+    <form
+      id="controls"
+      class="page-width mt-10 flex flex-wrap items-center gap-x-10 gap-y-6"
+      autocomplete="off"
+    >
+      <label class="flex items-center gap-3">
+        <span class="label text-ink-muted">Brighter than</span>
+        <input
+          id="magnitude"
+          type="range"
+          min="6"
+          max="21"
+          step="0.5"
+          value="15"
+        />
+        <output id="magnitude-value" class="label w-8"></output>
+      </label>
+      <fieldset class="flex flex-wrap gap-2">
+        <legend class="sr-only">Photograph</legend>
+        <label class={button}>
+          <input
+            class="sr-only"
+            type="radio"
+            name="photograph"
+            value="stars"
+            checked
+          />
+          With stars
+        </label>
+        <label class={button}>
+          <input
+            class="sr-only"
+            type="radio"
+            name="photograph"
+            value="starless"
+          />
+          Starless
+        </label>
+      </fieldset>
+      <fieldset class="flex flex-wrap gap-2">
+        <legend class="sr-only">Zoom</legend>
+        {["25", "50", "100", "200"].map((zoom) => (
+          <label class={button}>
+            <input
+              class="sr-only"
+              type="radio"
+              name="zoom"
+              value={zoom}
+              checked={zoom === "25"}
+            />
+            {zoom}%
+          </label>
+        ))}
+      </fieldset>
+      <p class="label text-ink-muted">
+        <span class="text-sage-300">◯</span> in front of the nebula ·
+        <span class="text-clay-400">◯</span> behind it, at{" "}
+        {depth.distance.toLocaleString("en-US")} light-years ·{" "}
+        <output id="shown"></output>
+      </p>
+    </form>
+
+    <div
+      class="mt-8 overflow-auto border-y border-rule"
+      style="max-height: 85vh"
+    >
+      <div id="frame" class="relative" style={`width: ${width / 4}px`}>
+        <img
+          id="photo"
+          src={photograph.src}
+          data-starless={starless.src}
+          alt={image.data.alt}
+          class="block w-full"
+        />
+        <canvas
+          id="rings"
+          width={width}
+          height={height}
+          data-stars={fs.readFileSync(stars).toString("base64")}
+          data-distance={depth.distance}
+          class="absolute inset-0 size-full"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { readStars } from "@/utils/stars";
+
+  const form = document.querySelector<HTMLFormElement>("#controls")!;
+  const canvas = document.querySelector<HTMLCanvasElement>("#rings")!;
+  const photo = document.querySelector<HTMLImageElement>("#photo")!;
+  const frame = document.querySelector<HTMLElement>("#frame")!;
+  const withStars = photo.src;
+  const nebula = Number(canvas.dataset.distance);
+  const bytes = await fetch(
+    `data:application/octet-stream;base64,${canvas.dataset.stars}`,
+  );
+  const stars = readStars(await bytes.arrayBuffer());
+
+  const style = getComputedStyle(document.documentElement);
+  const inFront = style.getPropertyValue("--color-sage-300");
+  const behind = style.getPropertyValue("--color-clay-400");
+
+  function draw() {
+    const limit = Number(form.magnitude.value);
+    const zoom = Number(form.zoom.value) / 100;
+    form.querySelector("#magnitude-value")!.textContent = String(limit);
+    photo.src =
+      form.photograph.value === "starless"
+        ? photo.dataset.starless!
+        : withStars;
+    frame.style.width = `${canvas.width * zoom}px`;
+
+    const context = canvas.getContext("2d")!;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    let shown = 0;
+    // Stars are saved brightest first, so stop at the first one too faint.
+    for (let i = 0; i < stars.count; i++) {
+      const magnitude = stars.magnitude[i] / 1000;
+      if (magnitude > limit) break;
+      shown++;
+      // Brighter stars get bigger rings, and every ring stays at least a few
+      // screen pixels wide at any zoom.
+      const radius = Math.max(4 / zoom, 22 - 1.4 * magnitude);
+      context.beginPath();
+      context.arc(stars.x[i], stars.y[i], radius, 0, 2 * Math.PI);
+      context.lineWidth = 3 / zoom;
+      context.strokeStyle = "black";
+      context.stroke();
+      context.lineWidth = 1.5 / zoom;
+      context.strokeStyle = stars.distance[i] < nebula ? inFront : behind;
+      context.stroke();
+    }
+    form.querySelector("#shown")!.textContent =
+      `${shown.toLocaleString("en-US")} stars`;
+  }
+
+  form.addEventListener("input", draw);
+  draw();
+</script>

@@ -49,6 +49,11 @@ Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds
 the top of its page; its text can go on to show how the photograph was made, with figures such as the separate
 color channels, the stretch, the curves or an annotated version.
 
+An astrophotography image can also have a depth view: from the viewer, the reader travels from Earth toward the
+photographed object through the real stars in front of and behind it, placed at their distances from Gaia. It is an
+addition on top of a page that works without it. The photograph, its text and the plain viewer stay as they are, and
+the depth view's code loads only when it is opened.
+
 Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line
 broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 

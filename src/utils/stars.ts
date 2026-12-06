@@ -1,0 +1,191 @@
+/**
+ * The stars in an astrophotography image, for its depth view: where each one
+ * falls on the photograph, how far away it is, how bright it is and what color.
+ * `npm run stars` fetches them from the Gaia catalog and saves them in the
+ * entry's folder as stars.bin; the browser reads that file back. Nothing here
+ * uses Node, so browser scripts can import it.
+ */
+
+/**
+ * Where a photograph points on the sky, from a plate solve. The names are a
+ * FITS header's, but pixels are counted as PixInsight's astrometric solution
+ * counts them: from the photograph's top-left corner, with y increasing
+ * downward, so the middle of the top-left pixel is at (0.5, 0.5).
+ */
+export interface PlateSolve {
+  /** The reference pixel. */
+  CRPIX1: number;
+  CRPIX2: number;
+  /** The right ascension and declination at the reference pixel, in degrees. */
+  CRVAL1: number;
+  CRVAL2: number;
+  /** How many degrees of sky one pixel spans, east and north, along x and y. */
+  CD1_1: number;
+  CD1_2: number;
+  CD2_1: number;
+  CD2_2: number;
+}
+
+const RADIANS = Math.PI / 180;
+
+/**
+ * Where a point on the sky falls on the photograph, in pixels. The plate solve
+ * is a gnomonic projection, the same one a pinhole camera makes.
+ */
+export function skyToPixel(
+  solve: PlateSolve,
+  ra: number,
+  dec: number,
+): [number, number] {
+  const a = ra * RADIANS;
+  const d = dec * RADIANS;
+  const a0 = solve.CRVAL1 * RADIANS;
+  const d0 = solve.CRVAL2 * RADIANS;
+  const cosC =
+    Math.sin(d) * Math.sin(d0) + Math.cos(d) * Math.cos(d0) * Math.cos(a - a0);
+  // Degrees east and north of the reference point, on the plane that touches
+  // the sky there.
+  const east = (Math.cos(d) * Math.sin(a - a0)) / cosC / RADIANS;
+  const north =
+    (Math.sin(d) * Math.cos(d0) -
+      Math.cos(d) * Math.sin(d0) * Math.cos(a - a0)) /
+    cosC /
+    RADIANS;
+  const { CD1_1, CD1_2, CD2_1, CD2_2 } = solve;
+  const det = CD1_1 * CD2_2 - CD1_2 * CD2_1;
+  return [
+    solve.CRPIX1 + (CD2_2 * east - CD1_2 * north) / det,
+    solve.CRPIX2 + (CD1_1 * north - CD2_1 * east) / det,
+  ];
+}
+
+/** The right ascension and declination, in degrees, at a pixel. */
+export function pixelToSky(
+  solve: PlateSolve,
+  x: number,
+  y: number,
+): [number, number] {
+  const dx = x - solve.CRPIX1;
+  const dy = y - solve.CRPIX2;
+  const east = (solve.CD1_1 * dx + solve.CD1_2 * dy) * RADIANS;
+  const north = (solve.CD2_1 * dx + solve.CD2_2 * dy) * RADIANS;
+  const a0 = solve.CRVAL1 * RADIANS;
+  const d0 = solve.CRVAL2 * RADIANS;
+  const denominator = Math.cos(d0) - north * Math.sin(d0);
+  const a = a0 + Math.atan2(east, denominator);
+  const d = Math.atan2(
+    Math.sin(d0) + north * Math.cos(d0),
+    Math.hypot(east, denominator),
+  );
+  return [(((a / RADIANS) % 360) + 360) % 360, d / RADIANS];
+}
+
+/**
+ * The stars, one array per property, brightest first. A star's index is the
+ * same in every array.
+ */
+export interface Stars {
+  count: number;
+  /** Where each star falls on the photograph, in pixels, counted as in the plate solve. */
+  x: Float32Array;
+  y: Float32Array;
+  /** The most likely distance, in light-years. */
+  distance: Uint16Array;
+  /**
+   * The range the distance probably lies in: there's a 68% chance it's
+   * between these, in light-years.
+   */
+  nearest: Uint16Array;
+  farthest: Uint16Array;
+  /** Brightness as Gaia's G magnitude, in thousandths: 12345 is 12.345. */
+  magnitude: Uint16Array;
+  /**
+   * Color as Gaia's blue minus red magnitude (BP − RP), in thousandths, or
+   * NO_COLOR when Gaia didn't measure it. Higher is redder.
+   */
+  color: Int16Array;
+}
+
+export const NO_COLOR = -32768;
+
+/**
+ * Bumped whenever the file's layout changes, so an old file is refused
+ * rather than misread.
+ */
+const VERSION = 1;
+
+/*
+ * stars.bin is little-endian: the version and the number of stars as two
+ * 32-bit integers, then each array of Stars in the order listed there. The
+ * 32-bit arrays come first so that every array starts on a multiple of its
+ * own size, which typed arrays need.
+ */
+const columns = [
+  ["x", Float32Array],
+  ["y", Float32Array],
+  ["distance", Uint16Array],
+  ["nearest", Uint16Array],
+  ["farthest", Uint16Array],
+  ["magnitude", Uint16Array],
+  ["color", Int16Array],
+] as const;
+
+const HEADER = 8;
+
+/** The contents of a stars.bin file. */
+export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
+  const size = columns.reduce(
+    (total, [, Type]) => total + Type.BYTES_PER_ELEMENT * stars.count,
+    HEADER,
+  );
+  const bytes = new Uint8Array(size);
+  const header = new DataView(bytes.buffer);
+  header.setUint32(0, VERSION, true);
+  header.setUint32(4, stars.count, true);
+  let offset = HEADER;
+  for (const [name, Type] of columns) {
+    const column = stars[name];
+    if (column.length !== stars.count) {
+      throw new Error(
+        `stars.${name} has ${column.length} values, not ${stars.count}`,
+      );
+    }
+    bytes.set(
+      new Uint8Array(column.buffer, column.byteOffset, column.byteLength),
+      offset,
+    );
+    offset += Type.BYTES_PER_ELEMENT * stars.count;
+  }
+  return bytes;
+}
+
+/** Reads the contents of a stars.bin file. */
+export function readStars(buffer: ArrayBuffer): Stars {
+  const header = new DataView(buffer);
+  const version = header.getUint32(0, true);
+  if (version !== VERSION) {
+    throw new Error(
+      `This stars.bin is version ${version}, but only version ${VERSION} can be read. Run npm run stars again.`,
+    );
+  }
+  const count = header.getUint32(4, true);
+  let offset = HEADER;
+  const read = <T>(
+    Type: new (b: ArrayBuffer, o: number, n: number) => T,
+    size: number,
+  ) => {
+    const column = new Type(buffer, offset, count);
+    offset += size * count;
+    return column;
+  };
+  return {
+    count,
+    x: read(Float32Array, 4),
+    y: read(Float32Array, 4),
+    distance: read(Uint16Array, 2),
+    nearest: read(Uint16Array, 2),
+    farthest: read(Uint16Array, 2),
+    magnitude: read(Uint16Array, 2),
+    color: read(Int16Array, 2),
+  };
+}

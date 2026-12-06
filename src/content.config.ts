@@ -93,6 +93,38 @@ const images = defineCollection({
         .union([z.coerce.date(), z.array(z.coerce.date())])
         .transform((taken) => [taken].flat())
         .optional(),
+      /**
+       * For astrophotography, what the depth view needs to place the
+       * photograph and the stars in front of and behind it. After filling it
+       * in, run `npm run stars -- <the entry's folder>` to fetch the stars.
+       */
+      depth: z
+        .object({
+          /** How far away the photographed object is, in light-years. */
+          distance: z.number().positive(),
+          /** The photograph with its stars removed, at the same size. */
+          starless: image(),
+          /**
+           * Where the photograph points on the sky, from a plate solve: the
+           * reference pixel (CRPIX), its right ascension and declination in
+           * degrees (CRVAL), and the degrees each pixel spans (CD). The names
+           * are a FITS header's, but pixels are counted as PixInsight's
+           * astrometric solution counts them: from the photograph's top-left
+           * corner, with y increasing downward. `npm run stars` checks it
+           * against the photograph.
+           */
+          "plate-solve": z.object({
+            CRPIX1: z.number(),
+            CRPIX2: z.number(),
+            CRVAL1: z.number(),
+            CRVAL2: z.number(),
+            CD1_1: z.number(),
+            CD1_2: z.number(),
+            CD2_1: z.number(),
+            CD2_2: z.number(),
+          }),
+        })
+        .optional(),
     }),
 });
 

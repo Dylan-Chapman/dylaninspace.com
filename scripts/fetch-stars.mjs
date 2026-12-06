@@ -1,0 +1,333 @@
+/**
+ * Fetches the stars in an astrophotography image from the Gaia catalog and
+ * saves them as stars.bin in the entry's folder, for the image's depth view.
+ * Fill in the entry's `depth` frontmatter first (its distance, starless
+ * photograph and plate solve), then run it with the entry's folder:
+ *
+ *   npm run stars -- src/content/images/the-rosette-nebula
+ *
+ * It asks the ESA Gaia Archive for every star inside the photograph, and a
+ * little way past its edges, with the distance Bailer-Jones et al. (2021)
+ * worked out for each from its parallax and colors. The query names only
+ * the patch of sky. The answer is saved in node_modules/.cache/stars/, so
+ * running it again for the same patch of sky doesn't ask again; pass
+ * --refresh to ask anyway.
+ *
+ * Before saving, it checks that the plate solve is right by looking for each
+ * moderately bright star on the photograph, and stops if too few are there.
+ */
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { parse } from "yaml";
+import {
+  NO_COLOR,
+  pixelToSky,
+  skyToPixel,
+  writeStars,
+} from "../src/utils/stars.ts";
+
+const ARCHIVE = "https://gea.esac.esa.int/tap-server/tap";
+
+// How far past each edge of the photograph to include stars, as a fraction of
+// its width and height. Stars just outside it can come into view when the
+// depth view moves the viewpoint sideways.
+const MARGIN = 0.05;
+
+// More rows than this means the query went wrong, such as a sky region read
+// inside out, so the archive stops there.
+const MOST_ROWS = 1_000_000;
+
+const LIGHT_YEARS_PER_PARSEC = 3.261563777;
+
+const args = process.argv.slice(2);
+const refresh = args.includes("--refresh");
+const folder = args.find((arg) => !arg.startsWith("--"));
+if (!folder) {
+  fail(
+    "Give the entry's folder, such as npm run stars -- src/content/images/the-rosette-nebula",
+  );
+}
+
+const entry = path.join(folder, "index.mdx");
+const frontmatter = parse(
+  fs.readFileSync(entry, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ??
+    "",
+);
+const depth = frontmatter?.depth;
+if (!depth?.["plate-solve"] || !depth.starless || !depth.distance) {
+  fail(
+    `${entry} needs depth: with its distance, starless photograph and plate-solve.`,
+  );
+}
+const solve = depth["plate-solve"];
+const nebula = depth.distance;
+
+// The photograph and the starless one must be the same size, or the stars
+// placed on one won't line up with the other.
+const photograph = resolve(frontmatter.image);
+const { width, height } = await sharp(photograph).metadata();
+const starless = await sharp(resolve(depth.starless)).metadata();
+if (starless.width !== width || starless.height !== height) {
+  fail(
+    `The starless photograph is ${starless.width}×${starless.height}, but the photograph is ${width}×${height}.`,
+  );
+}
+
+const left = -MARGIN * width;
+const right = (1 + MARGIN) * width;
+const top = -MARGIN * height;
+const bottom = (1 + MARGIN) * height;
+const corners = [
+  [left, top],
+  [right, top],
+  [right, bottom],
+  [left, bottom],
+].map(([x, y]) => pixelToSky(solve, x, y));
+const [centerRa, centerDec] = pixelToSky(solve, width / 2, height / 2);
+const radius = Math.max(
+  ...corners.map(([ra, dec]) => degreesApart(centerRa, centerDec, ra, dec)),
+);
+
+// Gaia's own table of stars, joined to Bailer-Jones et al.'s distances. A
+// star without a parallax has no distance there, and is left out; those are
+// almost all fainter than magnitude 20. The archive finds the stars in a
+// circle quickly but searches the whole sky for a polygon, so the circle
+// around the photograph picks them out and the polygon trims the corners.
+const fixed = (n) => n.toFixed(6);
+const query = `
+SELECT g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp,
+  d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
+  d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo
+FROM gaiadr3.gaia_source AS g
+JOIN external.gaiaedr3_distance AS d ON d.source_id = g.source_id
+WHERE 1 = CONTAINS(
+  POINT('ICRS', g.ra, g.dec),
+  CIRCLE('ICRS', ${fixed(centerRa)}, ${fixed(centerDec)}, ${fixed(radius + 0.001)})
+) AND 1 = CONTAINS(
+  POINT('ICRS', g.ra, g.dec),
+  POLYGON('ICRS', ${corners.flat().map(fixed).join(", ")})
+)`.trim();
+
+const rows = parseCsv(await fetchFromArchive(query));
+console.log(
+  `Gaia has ${rows.length} stars with distances in this patch of sky.`,
+);
+
+// Keep the stars that fall on the photograph or in the margin around it,
+// brightest first. Bailer-Jones et al. give two distances: from the parallax
+// alone (geometric), and from the parallax with the star's color and
+// brightness (photogeometric), which is closer for most faint stars. Use the
+// second where there is one.
+const stars = rows
+  .map((row) => {
+    const [x, y] = skyToPixel(solve, row.ra, row.dec);
+    const photogeometric = row.r_med_photogeo != null;
+    return {
+      x,
+      y,
+      magnitude: row.phot_g_mean_mag,
+      color: row.bp_rp,
+      distance: photogeometric ? row.r_med_photogeo : row.r_med_geo,
+      nearest: photogeometric ? row.r_lo_photogeo : row.r_lo_geo,
+      farthest: photogeometric ? row.r_hi_photogeo : row.r_hi_geo,
+    };
+  })
+  .filter(
+    (star) =>
+      star.x >= left &&
+      star.x <= right &&
+      star.y >= top &&
+      star.y <= bottom &&
+      star.magnitude != null &&
+      star.distance != null,
+  )
+  .sort((a, b) => a.magnitude - b.magnitude);
+
+checkPlateSolve(
+  await sharp(photograph)
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true }),
+  stars,
+);
+
+const lightYears = (parsecs) =>
+  Math.min(65535, Math.round(parsecs * LIGHT_YEARS_PER_PARSEC));
+const count = stars.length;
+const file = writeStars({
+  count,
+  x: Float32Array.from(stars, (star) => star.x),
+  y: Float32Array.from(stars, (star) => star.y),
+  distance: Uint16Array.from(stars, (star) => lightYears(star.distance)),
+  nearest: Uint16Array.from(stars, (star) => lightYears(star.nearest)),
+  farthest: Uint16Array.from(stars, (star) => lightYears(star.farthest)),
+  magnitude: Uint16Array.from(stars, (star) =>
+    Math.round(star.magnitude * 1000),
+  ),
+  color: Int16Array.from(stars, (star) =>
+    star.color == null ? NO_COLOR : Math.round(star.color * 1000),
+  ),
+});
+const saved = path.join(folder, "stars.bin");
+fs.writeFileSync(saved, file);
+
+const inFront = stars.filter(
+  (star) => star.distance * LIGHT_YEARS_PER_PARSEC < nebula,
+).length;
+console.log(
+  `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
+    `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
+    `and ${count - inFront} behind it.`,
+);
+
+/** How far apart two points on the sky are, in degrees. */
+function degreesApart(ra1, dec1, ra2, dec2) {
+  const r = Math.PI / 180;
+  const a =
+    Math.sin(((dec2 - dec1) * r) / 2) ** 2 +
+    Math.cos(dec1 * r) *
+      Math.cos(dec2 * r) *
+      Math.sin(((ra2 - ra1) * r) / 2) ** 2;
+  return (2 * Math.asin(Math.sqrt(a))) / r;
+}
+
+/** A path in the frontmatter, which is relative to the entry's folder. */
+function resolve(file) {
+  return file.startsWith("@/")
+    ? path.join("src", file.slice(2))
+    : path.join(folder, file);
+}
+
+/**
+ * Looks for each moderately bright star on the photograph: the middle of the
+ * light in a small box around where the plate solve puts it should be close
+ * to that spot. The brightest stars are skipped because they're saturated
+ * and spread out, and fainter ones because they're lost in the nebula.
+ */
+function checkPlateSolve({ data, info }, stars) {
+  const R = 4;
+  const offsets = [];
+  let looked = 0;
+  for (const star of stars) {
+    if (star.magnitude < 11 || star.magnitude > 13.5) continue;
+    const cx = Math.round(star.x - 0.5);
+    const cy = Math.round(star.y - 0.5);
+    if (cx < R || cy < R || cx >= info.width - R || cy >= info.height - R)
+      continue;
+    looked++;
+    const at = (dx, dy) => data[(cy + dy) * info.width + cx + dx];
+    let background = 255;
+    let peak = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        background = Math.min(background, at(dx, dy));
+        peak = Math.max(peak, at(dx, dy));
+      }
+    }
+    if (peak - background < 60) continue;
+    let total = 0;
+    let sumX = 0;
+    let sumY = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        const light = at(dx, dy) - background;
+        total += light;
+        sumX += light * (cx + dx + 0.5);
+        sumY += light * (cy + dy + 0.5);
+      }
+    }
+    offsets.push(Math.hypot(sumX / total - star.x, sumY / total - star.y));
+  }
+  offsets.sort((a, b) => a - b);
+  const median = offsets[offsets.length >> 1];
+  const close = offsets.filter((offset) => offset < 2).length;
+  console.log(
+    `Checked the plate solve: of ${looked} stars from magnitude 11 to 13.5 on the photograph, ` +
+      `${close} are found within 2 pixels of where it puts them (half within ${median?.toFixed(2)} pixels).`,
+  );
+  if (close < looked / 2) {
+    fail(
+      "Fewer than half of those stars are where the plate solve puts them. Check that its " +
+        "pixels are counted from the top-left corner, with y increasing downward.",
+    );
+  }
+}
+
+/**
+ * Runs a query as an asynchronous job on the Gaia archive and returns the
+ * result as CSV, or the saved result of the same query from an earlier run.
+ */
+async function fetchFromArchive(query) {
+  const cache = path.join("node_modules", ".cache", "stars");
+  const saved = path.join(
+    cache,
+    `${createHash("sha256").update(query).digest("hex").slice(0, 16)}.csv`,
+  );
+  if (!refresh && fs.existsSync(saved)) {
+    console.log(`Using the stars saved in ${saved}.`);
+    return fs.readFileSync(saved, "utf8");
+  }
+
+  console.log(`Asking the Gaia archive (${ARCHIVE}) for the stars…`);
+  const started = await fetch(`${ARCHIVE}/async`, {
+    method: "POST",
+    redirect: "manual",
+    body: new URLSearchParams({
+      REQUEST: "doQuery",
+      LANG: "ADQL",
+      FORMAT: "csv",
+      MAXREC: String(MOST_ROWS),
+      PHASE: "RUN",
+      QUERY: query,
+    }),
+  });
+  const job = started.headers.get("location");
+  if (!job) fail(`The archive didn't start the query: ${await started.text()}`);
+
+  let phase;
+  for (let wait = 1000; ; wait = Math.min(wait * 1.5, 10_000)) {
+    phase = (await (await fetch(`${job}/phase`)).text()).trim();
+    if (!["PENDING", "QUEUED", "EXECUTING"].includes(phase)) break;
+    await new Promise((done) => setTimeout(done, wait));
+  }
+  if (phase !== "COMPLETED") {
+    const error = await (await fetch(`${job}/error`)).text();
+    fail(`The archive's query ended as ${phase}: ${error}`);
+  }
+  const csv = await (await fetch(`${job}/results/result`)).text();
+  // Anonymous jobs are deleted after a few days anyway; this frees the space now.
+  await fetch(job, {
+    method: "POST",
+    body: new URLSearchParams({ ACTION: "DELETE" }),
+    redirect: "manual",
+  });
+
+  if (csv.split("\n").length > MOST_ROWS) {
+    fail(
+      `The archive sent back ${MOST_ROWS} rows or more, far more than one photograph holds, so the sky region was probably read wrong.`,
+    );
+  }
+  fs.mkdirSync(cache, { recursive: true });
+  fs.writeFileSync(saved, csv);
+  return csv;
+}
+
+/** Rows of a CSV of numbers, as objects keyed by column, with null for empty values. */
+function parseCsv(csv) {
+  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  const names = header.split(",");
+  return lines.map((line) =>
+    Object.fromEntries(
+      line
+        .split(",")
+        .map((value, i) => [names[i], value === "" ? null : Number(value)]),
+    ),
+  );
+}
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}

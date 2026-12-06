@@ -13,10 +13,11 @@ src/pages/                 one file per route: the home page, writing/ and image
                            per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons and home screen icon, the share images (share/), the sitemap
                            and robots.txt. [design].astro is the design
-                           specimen, design/[shell].astro shows each page shell with sample content, and
-                           glyphs/[explore].astro looks through seeds for an entry's glyph; these three are
+                           specimen, design/[shell].astro shows each page shell with sample content,
+                           design/stars/[slug].astro draws an image's stars over its photograph, and
+                           glyphs/[explore].astro looks through seeds for an entry's glyph; these four are
                            built only by the dev server (npm run dev → /design, /design/home,
-                           /glyphs/explore)
+                           /design/stars/<slug>, /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
@@ -44,7 +45,9 @@ src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, the moon's phase and the browser script that
                            keeps today's moon current, fetching reference card text and saving it in
-                           node_modules/.cache/, and the type of a link to another entry
+                           node_modules/.cache/, the type of a link to another entry, and an image's
+                           stars: where a plate solve puts a point of the sky on the photograph, and
+                           writing and reading stars.bin
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -55,11 +58,13 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            sky's haze drawn as SVG, a scanned paper grain credited in its own CREDITS.md,
                            and the grain images made from it by scripts/make-grain.mjs
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the grain images for
-                           the sky and paper (npm run grain), and check-samples.mjs checks that the sample
-                           draft stays out of the built samples
+                           the sky and paper (npm run grain), fetch-stars.mjs fetches an image's stars
+                           from the Gaia catalog (npm run stars), and check-samples.mjs checks that the
+                           sample draft stays out of the built samples
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
-                           per piece, images/ a folder per image holding its index.mdx and photographs, and
+                           per piece, images/ a folder per image holding its index.mdx, photographs and
+                           any star data (stars.bin), and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
@@ -186,6 +191,25 @@ Pieces are written in MDX. The Markdown processor is Sätteri, configured in `as
   cards in the text.
 - `plugins/external-links.js` opens links to other sites in a new tab.
 - Smart punctuation is on, so pieces get curly quotes and real dashes from straight ones.
+
+## Star data
+
+An astrophotography image can have a depth view, which places the photograph at the photographed
+object's distance among the real stars in front of and behind it. Its `depth` frontmatter gives that
+distance, the photograph with its stars removed, and the plate solve, which says where the photograph
+points on the sky. `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star
+inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked
+out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`. The query names only
+the patch of sky, and its answer is kept in `node_modules/.cache/stars/` so running the script again
+doesn't ask again. Before saving, the script checks the plate solve by finding moderately bright stars
+on the photograph where it puts them.
+
+`stars.bin` holds, for each star from brightest to faintest, where it falls on the photograph in
+pixels, its distance and the range it probably lies in, in light-years, and its brightness and color
+as Gaia measured them. `utils/stars.ts` writes and reads it, so the script and the browser share one
+definition of the layout; change the layout only there, and bump its version so old files are refused.
+The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after
+fetching: each bright star should sit in the middle of its ring.
 
 ## Fonts
 
