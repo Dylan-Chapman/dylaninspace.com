@@ -13,7 +13,8 @@
  * The reader travels toward the point of the photograph in the middle of the
  * stage, by scrolling, pinching or the slider. Scrolling and pinching head
  * for the point under the pointer or between the fingers, as zooming a map
- * does.
+ * does. Travel is slow near Earth as well as near the photograph, so the
+ * nearest stars don't flash past.
  *
  * Dragging moves the reader sideways, without turning, so nearer stars pass
  * faster than the photograph behind them, as nearby trees pass faster than
@@ -89,9 +90,19 @@ export interface Controls {
 // times larger than from Earth, which for the Rosette is about 380
 // light-years from it. Much closer and it turns to blur.
 const MOST_MAGNIFIED = 12;
-// How much one pixel of scrolling magnifies the photograph, as a natural
-// logarithm: one turn of a mouse wheel brings it about 7% closer. Slow enough
-// that stars pass one by one, which shows how far apart they are.
+// How travel is paced. Each step brings the photograph a share of the way
+// closer and takes the reader a share further from Earth, so travel is slow
+// near Earth, where the nearest stars are, as well as near the photograph.
+// Paced by the photograph alone, the first turn of the wheel would pass every
+// star within about 300 light-years of the Rosette's 4,600 at once. Distance
+// from Earth is counted from this share of the way behind Earth, so that
+// leaving Earth doesn't take forever.
+const BEHIND_EARTH = 0.2;
+// How far one pixel of scrolling travels, in the natural logarithm of those
+// shares: near the photograph, one turn of a mouse wheel brings it about 6%
+// closer, and near Earth it moves the reader about 50 light-years for the
+// Rosette. Slow enough that stars pass one by one, which shows how far apart
+// they are.
 const ZOOM_PER_PIXEL = 0.00065;
 // Which stars keep up with the pointer when dragging: those ahead of the
 // reader by this share of the distance from Earth to the photograph. Nearer
@@ -102,8 +113,8 @@ const KEEPING_UP = 0.05;
 // How far dragging past the limit moves the photograph at most, as a share of
 // the stage's height.
 const OVERDRAG = 0.05;
-// How far one press of a key magnifies the photograph, as a natural
-// logarithm, and moves it across the stage, as a share of the stage.
+// How far one press of a key travels, measured as for scrolling, and moves
+// the photograph across the stage, as a share of the stage.
 const KEY_ZOOM = 0.1;
 const KEY_PAN = 0.1;
 // How much of the way the fade from the photograph to the drawn stars takes.
@@ -325,8 +336,20 @@ export async function openDepthView(
     const aspect = canvas.width / canvas.height;
     return Math.max((height / 2) * pixel, ((width / 2) * pixel) / aspect);
   };
-  const lightYearsFromEarth = (along: number) =>
-    nebula * (1 - 1 / MOST_MAGNIFIED ** along);
+  // How far along the way the reader is, from 0 at Earth to 1 as close as
+  // they can come, follows the pace of travel: the logarithm of how far they
+  // are from a point behind Earth over how far they are from the photograph.
+  const behind = BEHIND_EARTH * nebula;
+  const closest = nebula * (1 - 1 / MOST_MAGNIFIED);
+  const pace = (lightYears: number) =>
+    Math.log((lightYears + behind) / (nebula - lightYears));
+  const wholeWay = pace(closest) - pace(0);
+  const lightYearsFromEarth = (along: number) => {
+    const ratio = Math.exp(pace(0) + along * wholeWay);
+    return (nebula * ratio - behind) / (1 + ratio);
+  };
+  const alongAt = (lightYears: number) =>
+    (pace(Math.min(closest, Math.max(0, lightYears))) - pace(0)) / wholeWay;
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
@@ -339,7 +362,7 @@ export async function openDepthView(
     (2 * halfHeightOfView()) /
     pixel /
     canvas.clientHeight /
-    MOST_MAGNIFIED ** along;
+    (nebula / (nebula - lightYearsFromEarth(along)));
 
   // Keeps the middle of the view far enough from the photograph's edges that
   // the photograph covers the stage. Across a direction where the photograph
@@ -512,15 +535,6 @@ export async function openDepthView(
     return found;
   }
 
-  // How far along the way a distance from Earth in light-years is, from 0 at
-  // Earth to 1 as close as the reader can come.
-  const alongAt = (lightYears: number) =>
-    Math.min(
-      1,
-      Math.log(nebula / Math.max(nebula - lightYears, 1e-9)) /
-        Math.log(MOST_MAGNIFIED),
-    );
-
   // Chooses a star, or with -1 deselects it, and describes it.
   function choose(star: number) {
     chosen = star;
@@ -546,7 +560,7 @@ export async function openDepthView(
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. A star further
     // away than the reader can go has none.
-    range.hidden = nearest >= lightYearsFromEarth(1);
+    range.hidden = nearest >= closest;
     const band = part(range, "band");
     band.style.left = `${alongAt(nearest) * 100}%`;
     band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
@@ -831,7 +845,6 @@ export async function openDepthView(
   // The travel glides unless `jump` is set.
   function goTo({ place, star }: View, jump = false) {
     if (place) {
-      const closest = lightYearsFromEarth(1);
       const lightYears = Math.min(closest, Math.max(0, place.lightYears));
       go(alongAt(lightYears), ...skyToPixel(solve, place.ra, place.dec));
       if (jump) Object.assign(shown, wanted);
@@ -863,7 +876,7 @@ export async function openDepthView(
       // smaller steps, so it's made more sensitive.
       const sensitivity = event.ctrlKey ? 5 : 1;
       const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
-      travelTo(wanted.along - zoom / Math.log(MOST_MAGNIFIED), {
+      travelTo(wanted.along - zoom / wholeWay, {
         x: event.clientX,
         y: event.clientY,
       });
@@ -923,7 +936,7 @@ export async function openDepthView(
         const grown = spreadOf() / start.spread;
         const along = Math.min(
           1,
-          Math.max(0, start.along + Math.log(grown) / Math.log(MOST_MAGNIFIED)),
+          Math.max(0, start.along + Math.log(grown) / wholeWay),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -1000,10 +1013,7 @@ export async function openDepthView(
         ArrowDown: [0, 1],
       };
       if (event.key in travel) {
-        travelTo(
-          wanted.along +
-            (travel[event.key] * KEY_ZOOM) / Math.log(MOST_MAGNIFIED),
-        );
+        travelTo(wanted.along + (travel[event.key] * KEY_ZOOM) / wholeWay);
       } else if (event.key in across) {
         const [right, down] = across[event.key];
         const step =
