@@ -1,27 +1,44 @@
 ---
 /**
  * An entry's kind, date and length in a label, such as
- * "Essay · 02 Dec 2026 · 9 min read". Leaves out whichever isn't given.
+ * "Essay · 02 Dec 2026 · 9 min read". Leaves out whichever isn't given. For an
+ * image, when its photograph was taken comes before the date, and the date is
+ * then called the date it was published, so the two can't be confused.
  */
-import { formatDate } from "@/utils/format";
+import { dateRange, formatDate } from "@/utils/format";
 
 interface Props {
   kind?: string;
   date?: Date;
+  /** The nights a photograph was taken. */
+  taken?: Date[];
   /** How long the entry is, such as "9 min read". */
   length?: string;
   class?: string;
 }
 
-const { kind, date, length, class: className } = Astro.props;
+const { kind, date, taken = [], length, class: className } = Astro.props;
+const published = date && formatDate(date);
+const parts = [
+  kind && { text: kind },
+  taken.length > 0 && { text: `Taken ${dateRange(taken)}` },
+  date && {
+    text: taken.length > 0 ? `Published ${published}` : published,
+    datetime: date.toISOString().slice(0, 10),
+  },
+  length && { text: length },
+].filter((part) => !!part);
 ---
 
 <p class:list={["label text-ink-muted", className]}>
-  {kind && <span>{kind}</span>}
-  {kind && date && " · "}
-  {date && (
-    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
-  )}
-  {(kind || date) && length && " · "}
-  {length && <span>{length}</span>}
+  {parts.map((part, i) => (
+    <>
+      {i > 0 && " · "}
+      {"datetime" in part ? (
+        <time datetime={part.datetime}>{part.text}</time>
+      ) : (
+        <span>{part.text}</span>
+      )}
+    </>
+  ))}
 </p>

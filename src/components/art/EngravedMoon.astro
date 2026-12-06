@@ -1,7 +1,9 @@
 ---
 /**
  * Today's moon drawn like an engraving: the hatched disc that every moon on
- * paper shares, and a faint orbit with two small bodies passing behind it. Drawn for the day the site is built, then updated in the browser.
+ * paper shares, and a faint tilted orbit with two small bodies on it, one
+ * passing behind the disc and one in front. Drawn for the day the site is
+ * built, then updated in the browser.
  * Draws in currentColor; size it with CSS.
  */
 import { moonPhase } from "@/utils/moon";
@@ -19,33 +21,31 @@ const phase = moonPhase(new Date());
 // Where the moon's disc sits in the drawing.
 const moon = { cx: 60, cy: 50, r: 24 };
 
-// The orbit is an ellipse around the moon, tilted; its back half passes behind the disc.
-const orbit = { rx: 54, ry: 14, tilt: -14 };
+// The orbit is an ellipse around the moon, tilted; its back half passes behind
+// the disc, leaving a small gap around it.
+const orbit = { rx: 54, ry: 14, tilt: -14, gap: 2 };
 const onOrbit = (degrees: number) => {
   const t = (degrees * Math.PI) / 180;
-  return { cx: 60 + orbit.rx * Math.cos(t), cy: 50 + orbit.ry * Math.sin(t) };
+  return {
+    cx: moon.cx + orbit.rx * Math.cos(t),
+    cy: moon.cy + orbit.ry * Math.sin(t),
+  };
 };
+const tilt = `rotate(${orbit.tilt} ${moon.cx} ${moon.cy})`;
+const halfOrbit = (sweep: 0 | 1) =>
+  `M${moon.cx - orbit.rx} ${moon.cy} A${orbit.rx} ${orbit.ry} 0 0 ${sweep} ${moon.cx + orbit.rx} ${moon.cy}`;
 ---
 
 <svg viewBox="0 0 120 100" class={className} aria-hidden="true" data-moon>
   <defs>
     <mask id={`${id}-behind`}>
       <rect width="120" height="100" fill="white" />
-      <circle cx="60" cy="50" r="26" fill="black" />
+      <circle cx={moon.cx} cy={moon.cy} r={moon.r + orbit.gap} fill="black" />
     </mask>
   </defs>
 
-  <g
-    transform={`rotate(${orbit.tilt} 60 50)`}
-    fill="none"
-    stroke="currentColor"
-    stroke-width="0.6"
-  >
-    <path
-      d={`M${60 - orbit.rx} 50 A${orbit.rx} ${orbit.ry} 0 0 1 ${60 + orbit.rx} 50`}
-      mask={`url(#${id}-behind)`}
-      opacity="0.6"
-    />
+  <g transform={tilt} fill="none" stroke="currentColor" stroke-width="0.6">
+    <path d={halfOrbit(1)} mask={`url(#${id}-behind)`} opacity="0.6" />
     <circle {...onOrbit(205)} r="1.6" fill="currentColor" stroke="none" />
   </g>
 
@@ -58,16 +58,8 @@ const onOrbit = (degrees: number) => {
     height={moon.r * 2}
   />
 
-  <g
-    transform={`rotate(${orbit.tilt} 60 50)`}
-    fill="none"
-    stroke="currentColor"
-    stroke-width="0.6"
-  >
-    <path
-      d={`M${60 - orbit.rx} 50 A${orbit.rx} ${orbit.ry} 0 0 0 ${60 + orbit.rx} 50`}
-      opacity="0.6"
-    />
+  <g transform={tilt} fill="none" stroke="currentColor" stroke-width="0.6">
+    <path d={halfOrbit(0)} opacity="0.6" />
     <circle {...onOrbit(32)} r="2.4" fill="currentColor" stroke="none" />
   </g>
 </svg>

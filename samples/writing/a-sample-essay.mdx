@@ -1,0 +1,37 @@
+---
+# A sample piece that uses everything a piece can hold, so that building the
+# samples checks each of them. It isn't part of the site.
+title: A sample essay with notes, a figure and a callout
+subtitle: Every part a piece can have, so the build can check each one.
+date: 2026-11-02
+description: A sample piece for checking the build.
+tags: [essay, sample]
+glyph:
+  form: rings
+  seed: sample
+  hide-orbit: true
+---
+
+The first paragraph has a note[^short] and a second one that runs over two
+paragraphs.[^long] Both should sit in the margin on a wide screen.
+
+> A callout with its own note,[^callout] which moves further right to line up
+> with the others.
+
+<Figure caption="Fig. 1 — The Rosette Nebula, used here only as a sample.">
+  ![The Rosette Nebula in narrowband color, a ring of gold and teal gas around a
+  dark center.](../../src/assets/images/rosette.jpg)
+</Figure>
+
+A paragraph that refers to the first note again,[^short] which shows only its
+number in the margin.
+
+<WikiCard article="Lorenz system" sentences={2} />
+
+[^short]: A short note.
+
+[^long]: The first paragraph of a longer note.
+
+    Its second paragraph, which starts on a line of its own.
+
+[^callout]: A note referred to from inside a callout.

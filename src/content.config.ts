@@ -2,6 +2,10 @@
  * The site's entries and its own text, each written as Markdown or MDX in
  * src/content/. A file whose name starts with an underscore is left out, so
  * the templates in each folder never become entries.
+ *
+ * Built with `--mode samples`, the site's entries are the sample entries in
+ * samples/ instead, so a build can check pages that the site doesn't have
+ * entries for yet.
  */
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
@@ -35,13 +39,16 @@ const entry = {
     .optional(),
 };
 
+const entries =
+  import.meta.env.MODE === "samples" ? "./samples" : "./src/content";
+
 const writing = defineCollection({
-  loader: glob({ base: "./src/content/writing", pattern: "**/[^_]*.mdx" }),
+  loader: glob({ base: `${entries}/writing`, pattern: "**/[^_]*.mdx" }),
   schema: z.object(entry),
 });
 
 const images = defineCollection({
-  loader: glob({ base: "./src/content/images", pattern: "**/[^_]*.mdx" }),
+  loader: glob({ base: `${entries}/images`, pattern: "**/[^_]*.mdx" }),
   schema: ({ image }) =>
     z.object({
       ...entry,
@@ -57,8 +64,9 @@ const images = defineCollection({
       log: z.record(z.string(), z.string()).optional(),
       /**
        * When the photograph was taken: a date, or a list of them for several
-       * nights. For a night, give the date of its evening. An observation
-       * log shows the moon on each.
+       * nights. For a night, give the date of its evening. The page shows the
+       * span of nights under the title, and an observation log shows the moon
+       * on each.
        */
       taken: z
         .union([z.coerce.date(), z.array(z.coerce.date())])

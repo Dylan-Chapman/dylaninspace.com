@@ -12,12 +12,17 @@
  */
 interface Props {
   number: string;
+  /**
+   * Leave the note out of the margin, for a note referred to again after
+   * it's already shown there. Its number still opens it on narrow screens.
+   */
+  "hide-in-margin"?: boolean;
 }
 
-const { number } = Astro.props;
+const { number, "hide-in-margin": hideInMargin = false } = Astro.props;
 ---
 
-<span class="note">
+<span class:list={["note", hideInMargin && "note-hide-in-margin"]}>
   <label class="note-ref">
     <input
       type="checkbox"

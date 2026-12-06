@@ -18,6 +18,7 @@ const entries = await images();
           title={image.data.title}
           href={imageHref(image)}
           date={image.data.date}
+          taken={image.data.taken}
           kind={tagsOf(image)}
           image={{ src: image.data.image, alt: image.data.alt }}
           eager={i === 0}

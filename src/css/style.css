@@ -497,6 +497,9 @@
         & .note:has(.note-ref:hover, .note-text:hover) .note-text {
           color: var(--ink);
         }
+        & .note-hide-in-margin .note-text {
+          display: none;
+        }
         /* A callout's padding moves its right edge in, so its notes reach
            further to line up with the others. */
         & blockquote .note-text {

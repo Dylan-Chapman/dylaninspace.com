@@ -1,7 +1,7 @@
 ---
 /**
  * One image in the list of images: the photograph as wide as the page, with
- * its title, tags and date under it. The photograph and the title both link
+ * its title, tags and dates under it. The photograph and the title both link
  * to the image's own page. It is a list item, so place it inside an <ol>.
  */
 import { Image } from "astro:assets";
@@ -12,13 +12,15 @@ interface Props {
   title: string;
   href: string;
   date: Date;
+  /** The nights the photograph was taken. */
+  taken?: Date[];
   kind?: string;
   image: { src: ImageMetadata; alt: string };
   /** Load the photograph right away, for the first image on the page. */
   eager?: boolean;
 }
 
-const { title, href, date, kind, image, eager = false } = Astro.props;
+const { title, href, date, taken, kind, image, eager = false } = Astro.props;
 ---
 
 <li>
@@ -34,6 +36,6 @@ const { title, href, date, kind, image, eager = false } = Astro.props;
     <span class="mt-4 block font-serif text-3xl leading-tight group-hover:text-accent">
       {title}
     </span>
-    <Details kind={kind} date={date} class="mt-2" />
+    <Details kind={kind} date={date} taken={taken} class="mt-2" />
   </a>
 </li>

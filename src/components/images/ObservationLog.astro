@@ -9,7 +9,7 @@ import MoonPhase from "@/components/art/MoonPhase.astro";
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
-import { dateRange, formatDate } from "@/utils/format";
+import { dateParts, dateRange, formatDate } from "@/utils/format";
 import { moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
@@ -49,14 +49,10 @@ const moons = nights.map((night) => {
     <div class="group/nights relative mt-10">
       <SectionLabel as="p">The moon on each night</SectionLabel>
       <ul class="mt-4 flex flex-wrap gap-1">
-        {moons.map(({ night, phase }) => (
-          <li>
-            {/* The button only gives each moon something to point at, tap
-                or tab to, which shows its night in the line below. */}
-            <button
-              type="button"
-              class="peer block cursor-default rounded-full p-1 text-ink-700 hover:text-ink focus-visible:text-ink"
-            >
+        {moons.map(({ night, phase }) => {
+          const { day, month } = dateParts(night);
+          return (
+            <li class="group/moon p-1 text-ink-700 hover:text-ink">
               <HatchedMoon
                 id={`moon-${night.toISOString().slice(0, 10)}`}
                 age={phase.age}
@@ -67,18 +63,20 @@ const moons = nights.map((night) => {
                 {formatDate(night)}: {phase.name}, {phase.illuminationPct}%
                 illuminated
               </span>
-            </button>
-            <p
-              class="label invisible absolute inset-x-0 bottom-0 text-ink peer-hover:visible peer-focus:visible"
-              aria-hidden="true"
-            >
-              {formatDate(night)} · {phase.name} · {phase.illuminationPct}%
-            </p>
-          </li>
-        ))}
+              {/* Pointing at a moon shows its night in place of the line
+                  below. Screen readers read the sentence above instead. */}
+              <p
+                class="label invisible absolute inset-x-0 bottom-0 whitespace-nowrap text-ink group-hover/moon:visible"
+                aria-hidden="true"
+              >
+                {day} {month} · {phase.name} · {phase.illuminationPct}%
+              </p>
+            </li>
+          );
+        })}
       </ul>
-      {/* Under the moons: the nights they span, until one is chosen. */}
-      <p class="label mt-3 text-ink-muted group-has-[button:hover,button:focus]/nights:invisible">
+      {/* Under the moons: the nights they span, until one is pointed at. */}
+      <p class="label mt-3 text-ink-muted group-has-[li:hover]/nights:invisible">
         {moons.length} nights, {dateRange(nights)}
       </p>
     </div>

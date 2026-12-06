@@ -1,42 +1,37 @@
 ---
 /**
- * The shell for an image: its heading beside the entry's glyph, the photograph
- * as wide as the page on the sky, which opens in a viewer to look at closely,
- * then its text in the slot on a piece of paper. An astrophotography image
- * adds its observation log on a second, narrower piece beside the text, or
- * below it on narrow screens. The page ends with links to the newer and older
- * image; an image with no text and no log goes straight to them from the
- * photograph.
+ * The shell for an image: the photograph first, on the sky, which opens in a
+ * viewer to look at closely, then the heading under it, then its text in the
+ * slot on a piece of paper. An astrophotography image adds its observation
+ * log on a second, narrower piece beside the text, or below it on narrow
+ * screens. The page ends with links to the newer and older image; an image
+ * with no text and no log goes straight to them from its heading.
  */
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Page from "@/layouts/Page.astro";
 import Paper from "@/components/common/Paper.astro";
+import ArrowLink from "@/components/common/ArrowLink.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/PhotoViewer.astro";
-import EntryNeighbors, {
-  type EntryLink,
-} from "@/components/entries/EntryNeighbors.astro";
-import Glyph from "@/components/art/Glyph.astro";
-import type { GlyphChoice } from "@/utils/glyphs/glyph";
+import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
+import type { EntryLink } from "@/utils/links";
 
 interface Props {
   title: string;
   lede?: string;
   /** What kind of image it is, such as its tags. */
   kind?: string;
-  /** When the photograph was taken. */
+  /** When the image was published. */
   date?: Date;
+  /** The nights the photograph was taken. */
+  taken?: Date[];
   /** The entry's slug, which decides how its paper's deckled edges fall. */
   slug: string;
-  /** The entry's glyph, drawn from its slug unless one was chosen for it. */
-  glyph?: GlyphChoice;
   image: { src: ImageMetadata; alt: string };
   /** The observation log, for astrophotography. */
   log?: { label: string; value: string }[];
-  /** The nights the photograph was taken, whose moons the observation log shows. */
-  nights?: Date[];
   description?: string;
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
@@ -48,16 +43,15 @@ const {
   lede,
   kind,
   date,
+  taken,
   slug,
-  glyph = { seed: slug },
   image,
   log,
-  nights,
   description,
   newer,
   older,
 } = Astro.props;
-// Rendered first so that an image whose text is empty ends with its photograph.
+// Rendered first so that an image whose text is empty ends with its heading.
 const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
 
@@ -74,6 +68,13 @@ const share = {
 // The photograph at its full size, for the viewer. It loads only when the
 // viewer is opened.
 const full = await getImage({ src: image.src, format: "webp", quality: 90 });
+
+// The photograph is as wide as the page, but never so tall that it runs off
+// the bottom of the screen when the page opens, so a tall photograph is
+// shown narrower. Its width then depends on the screen's height.
+const room = "100vh - 13rem";
+const aspect = (image.src.width / image.src.height).toFixed(3);
+const sizes = `min(100vw, 67rem, calc((${room}) * ${aspect}))`;
 ---
 
 <Page
@@ -82,22 +83,12 @@ const full = await getImage({ src: image.src, format: "webp", quality: 90 });
   share={share}
   published={date}
 >
-  <PageHeading
-    slot="heading"
-    size="entry"
-    back={{ href: "/images", label: "All images" }}
-    details={{ kind, date }}
-    title={title}
-    lede={lede}
-  >
-    <Glyph
-      slot="art"
-      {...glyph}
-      size={224}
-      class="hidden w-56 justify-self-end text-rose-200/70 md:block"
-    />
-  </PageHeading>
   <div class="page-width">
+    <div class="mb-6">
+      <ArrowLink href="/images" back>
+        All images
+      </ArrowLink>
+    </div>
     <PhotoViewer
       full={{
         src: full.src,
@@ -111,16 +102,24 @@ const full = await getImage({ src: image.src, format: "webp", quality: 90 });
         src={image.src}
         alt={image.alt}
         widths={[800, 1400, 2000]}
-        sizes="(min-width: 72rem) 67rem, 100vw"
+        sizes={sizes}
         loading="eager"
         fetchpriority="high"
-        class="mx-auto max-h-[calc(100dvh-4rem)] w-auto ring-1 ring-rule"
+        class="max-h-[calc(100dvh-13rem)] w-auto ring-1 ring-rule"
       />
     </PhotoViewer>
+    <div class="mt-10 md:mt-12">
+      <PageHeading
+        size="entry"
+        details={{ kind, date, taken }}
+        title={title}
+        lede={lede}
+      />
+    </div>
     {(hasText || log) && (
       <div
         class:list={[
-          "mt-10 grid items-start gap-8",
+          "mt-12 grid items-start gap-8",
           hasText && log && "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
         ]}
       >
@@ -134,7 +133,7 @@ const full = await getImage({ src: image.src, format: "webp", quality: 90 });
         {log && (
           <ObservationLog
             details={log}
-            nights={nights}
+            nights={taken}
             seed={`${slug}-log`}
             class:list={[!hasText && "max-w-md"]}
           />

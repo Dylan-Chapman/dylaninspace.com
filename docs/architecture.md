@@ -43,7 +43,8 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, the moon's phase and the browser script that
-                           keeps today's moon current, and fetching and caching reference card text
+                           keeps today's moon current, fetching reference card text and saving it in
+                           node_modules/.cache/, and the type of a link to another entry
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -60,6 +61,9 @@ src/content/               the entries and the site's own text, as Markdown and 
                            per piece, images/ a folder per image holding its index.mdx and photographs, and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
+samples/                   sample entries that use every page and feature, built in place of the site's
+                           own entries by npm run build:samples, which the GitHub workflow runs on every
+                           push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
                            links, glyphs, tags and reading times. Drafts are shown by the dev server only
@@ -91,12 +95,11 @@ and a new page only supplies its content:
   elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece.
-- `ImagePage`: a heading beside the entry's glyph, the photograph on the sky, as wide as the page and
-  no taller than the screen, then
-  its text on a piece of paper and, for astrophotography, the observation log on a narrower piece
-  beside it (below it on phones), then links to the newer and older image. The photograph opens in
-  the viewer, the one place the site needs JavaScript to work as intended; without it, the
-  photograph links to its full-size file. While the viewer is open the address ends in `#photograph`,
+- `ImagePage`: the photograph on the sky, as wide as the page and short enough to fit on the first
+  screen, then the heading under it, then its text on a piece of paper and, for astrophotography,
+  the observation log on a narrower piece beside it (below it on phones), then links to the newer
+  and older image. The photograph opens in the viewer, the one place the site needs JavaScript to
+  work as intended; without it, the photograph links to its full-size file. While the viewer is open the address ends in `#photograph`,
   so the back button closes it and a link with that ending opens it.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a

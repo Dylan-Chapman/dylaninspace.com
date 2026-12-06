@@ -7,9 +7,8 @@
  */
 import Page from "@/layouts/Page.astro";
 import Piece from "@/components/pieces/Piece.astro";
-import EntryNeighbors, {
-  type EntryLink,
-} from "@/components/entries/EntryNeighbors.astro";
+import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
+import type { EntryLink } from "@/utils/links";
 import type { ShareImage } from "@/components/general/SeoHead.astro";
 
 type Props = {

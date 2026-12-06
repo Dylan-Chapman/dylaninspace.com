@@ -3,7 +3,7 @@
  * images, newest first, with their links, glyphs, tags and reading times.
  */
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { EntryLink } from "@/components/entries/EntryNeighbors.astro";
+import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 
 export type Piece = CollectionEntry<"writing">;

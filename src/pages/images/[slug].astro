@@ -3,7 +3,6 @@ import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import {
-  glyphOf,
   imageHref,
   images,
   neighborsOf,
@@ -35,11 +34,10 @@ const { Content } = await render(entry);
   description={description}
   kind={tagsOf(entry)}
   date={date}
+  taken={taken}
   slug={entry.id}
-  glyph={glyphOf(entry)}
   image={{ src: image, alt }}
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
-  nights={taken}
   newer={newer}
   older={older}
 >

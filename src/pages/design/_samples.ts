@@ -68,7 +68,6 @@ export const observationLog = [
   { label: "Object", value: "NGC 2237 · Caldwell 49" },
   { label: "Type", value: "Emission nebula + open cluster" },
   { label: "Filters", value: "SII · Hα · OIII (SHO)" },
-  { label: "Sessions", value: "6 nights, Jan 2023" },
   { label: "Telescope", value: "AT115EDT" },
   { label: "Camera", value: "ASI1600MM Pro" },
   { label: "Mount", value: "Atlas EQ-G" },

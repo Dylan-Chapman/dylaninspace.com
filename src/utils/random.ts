@@ -1,4 +1,4 @@
-/** Hash a string (e.g. a post slug) into a 32-bit seed. */
+/** Hash a string, such as an entry's slug, into a 32-bit seed. */
 export function seedFrom(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
@@ -21,7 +21,8 @@ export function random(seed: number) {
   return {
     next,
     range: (min: number, max: number) => min + next() * (max - min),
-    int: (min: number, max: number) => Math.floor(min + next() * (max - min + 1)),
+    int: (min: number, max: number) =>
+      Math.floor(min + next() * (max - min + 1)),
   };
 }
 

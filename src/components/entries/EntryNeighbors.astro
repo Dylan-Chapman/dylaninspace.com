@@ -5,9 +5,7 @@
  * titles, and the whole list.
  */
 import ArrowLink from "@/components/common/ArrowLink.astro";
-
-/** A link to another entry, with its title as the link's text. */
-export type EntryLink = { href: string; title: string };
+import type { EntryLink } from "@/utils/links";
 
 interface Props {
   newer?: EntryLink;

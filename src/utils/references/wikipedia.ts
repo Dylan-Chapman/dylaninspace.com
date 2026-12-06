@@ -1,149 +1,57 @@
-import { ReferenceCache } from "./reference-base";
+/** The start of a Wikipedia article, for a reference card. */
+import { fetchPage, savedArticle, type Article } from "./reference-base";
 
-export interface WikipediaPageContent {
-  title: string;
-  pageId: number;
-  extract: string;
-  url: string;
-  exists: boolean;
-  html?: string;
-}
-
-export interface FetchOptions {
-  extract?: boolean;
-  html?: boolean;
-  sentences?: number;
-}
-
-interface WikipediaApiResponse {
+interface QueryResponse {
   query?: {
-    pages?: Record<string, WikipediaPage>;
+    pages?: Record<
+      string,
+      { title: string; extract?: string; fullurl?: string; missing?: "" }
+    >;
   };
 }
 
-interface WikipediaPage {
-  title: string;
-  pageid: number;
-  extract?: string;
-  fullurl?: string;
-  missing?: boolean;
+// Wikipedia's plain-text summaries keep some math as LaTeX, such as
+// "{\displaystyle x}", which would read as noise on a card.
+function withoutMath(text: string) {
+  return text
+    .replace(/\{\\(?:displaystyle|textstyle)\s+[^}]*\}/g, "")
+    .replace(/\\[a-zA-Z]+/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .trim();
 }
 
-interface WikipediaParseResponse {
-  parse?: {
-    text?: {
-      "*": string;
-    };
-  };
-}
-
-/**
- * Clean Wikipedia extract text by removing LaTeX/math markup
- */
-function cleanExtract(text: string): string {
-  if (!text) return "";
-
-  // Remove {\displaystyle ...} patterns
-  let cleaned = text.replace(/\{\\displaystyle\s+[^}]*\}/g, "");
-
-  // Remove other common LaTeX patterns like {\textstyle ...}
-  cleaned = cleaned.replace(/\{\\textstyle\s+[^}]*\}/g, "");
-
-  // Remove stray backslashes from LaTeX commands
-  cleaned = cleaned.replace(/\\[a-zA-Z]+/g, "");
-
-  // Clean up multiple spaces
-  cleaned = cleaned.replace(/\s+/g, " ");
-
-  // Clean up space before punctuation
-  cleaned = cleaned.replace(/\s+([.,;:!?])/g, "$1");
-
-  return cleaned.trim();
-}
-
-/**
- * Fetch content from Wikipedia API
- */
-async function fetchFromWikipedia(
+/** The first `sentences` sentences of the article with this title. */
+export function wikipediaArticle(
   title: string,
-  options: FetchOptions = {},
-): Promise<WikipediaPageContent> {
-  const { extract = true, html = false, sentences = 3 } = options;
-
-  const params = new URLSearchParams({
-    action: "query",
-    format: "json",
-    titles: title,
-    prop: "extracts|info",
-    inprop: "url",
-    exsentences: sentences.toString(),
-    explaintext: extract ? "1" : "0",
-    exsectionformat: "plain",
-    redirects: "1",
-  });
-
-  const response = await fetch(
-    `https://en.wikipedia.org/w/api.php?${params.toString()}`,
-  );
-
-  if (!response.ok) {
-    throw new Error(`Wikipedia API error: ${response.status}`);
-  }
-
-  const data: WikipediaApiResponse = await response.json();
-  const pages = data.query?.pages || {};
-  const page = Object.values(pages)[0];
-
-  // A missing page has a "missing" field whose value is an empty string.
-  if (!page || "missing" in page) {
-    throw new Error(`Wikipedia page not found: ${title}`);
-  }
-
-  const content: WikipediaPageContent = {
-    title: page.title,
-    pageId: page.pageid,
-    extract: cleanExtract(page.extract || ""),
-    url:
-      page.fullurl ||
-      `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-    exists: true,
-  };
-
-  // Fetch HTML content if requested
-  if (html) {
-    const htmlParams = new URLSearchParams({
-      action: "parse",
+  sentences: number,
+): Promise<Article> {
+  return savedArticle("wikipedia", `${title} ${sentences}`, 30, async () => {
+    const params = new URLSearchParams({
+      action: "query",
       format: "json",
-      page: title,
-      prop: "text",
+      titles: title,
+      prop: "extracts|info",
+      inprop: "url",
+      exsentences: String(sentences),
+      explaintext: "1",
+      exsectionformat: "plain",
       redirects: "1",
     });
-
-    const htmlResponse = await fetch(
-      `https://en.wikipedia.org/w/api.php?${htmlParams.toString()}`,
+    const response = await fetchPage(
+      `https://en.wikipedia.org/w/api.php?${params}`,
     );
-
-    if (htmlResponse.ok) {
-      const htmlData: WikipediaParseResponse = await htmlResponse.json();
-      content.html = htmlData.parse?.text?.["*"] || "";
+    const data: QueryResponse = await response.json();
+    const page = Object.values(data.query?.pages ?? {})[0];
+    if (!page || "missing" in page) {
+      throw new Error(`Wikipedia has no article called "${title}"`);
     }
-  }
-
-  return content;
+    return {
+      title: page.title,
+      url:
+        page.fullurl ??
+        `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+      extract: withoutMath(page.extract ?? ""),
+    };
+  });
 }
-
-// Create Wikipedia cache instance
-const wikipediaCache = new ReferenceCache<WikipediaPageContent>({
-  cacheName: "wikipedia",
-  cacheDays: 30,
-  fetchContent: fetchFromWikipedia,
-  getTitle: (content) => content.title,
-});
-
-// Export convenience functions
-export const fetchWikipediaPage = (title: string, options?: FetchOptions) =>
-  wikipediaCache.fetch(title, options);
-
-export const clearCache = (title?: string) => wikipediaCache.clear(title);
-
-export const getCacheStats = () => wikipediaCache.getStats();

@@ -4,7 +4,8 @@
  * when the site is built: <SepCard article="consciousness-unity" />.
  */
 import ReferenceCard from "./ReferenceCard.astro";
-import { fetchSEPPage } from "@/utils/references/sep";
+import { sepArticle } from "@/utils/references/sep";
+import type { ComponentProps } from "astro/types";
 
 interface Props {
   /** The last part of the article's address, such as "consciousness-unity". */
@@ -16,12 +17,14 @@ interface Props {
 const { article, sentences = 3 } = Astro.props;
 
 const source = "Stanford Encyclopedia of Philosophy";
-let card;
+let card: ComponentProps<typeof ReferenceCard>;
 try {
-  const page = await fetchSEPPage(article, { maxLength: sentences * 120 });
-  card = { title: page.title, href: page.url, summary: page.extract };
+  // A sentence in the encyclopedia is about 120 characters long.
+  const page = await sepArticle(article, sentences * 120);
+  card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
   card = {
+    source,
     title: article,
     href: `https://plato.stanford.edu/entries/${article}/`,
     error: error instanceof Error ? error.message : String(error),
@@ -29,4 +32,4 @@ try {
 }
 ---
 
-<ReferenceCard source={source} {...card} />
+<ReferenceCard {...card} />

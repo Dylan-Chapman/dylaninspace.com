@@ -12,8 +12,8 @@ interface Props {
   title: string;
   /** Small mono text above the title, such as "A personal website". */
   label?: string;
-  /** An entry's kind, date and length, shown above its title. */
-  details?: { kind?: string; date?: Date; length?: string };
+  /** An entry's kind, dates and length, shown above its title. */
+  details?: { kind?: string; date?: Date; taken?: Date[]; length?: string };
   /** A line under the title saying more about the page. */
   lede?: string;
   /** Where the link above everything goes, such as all writing from a piece. */

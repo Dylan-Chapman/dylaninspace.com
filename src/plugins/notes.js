@@ -6,6 +6,11 @@
 // becomes a `<Note>` holding the note's text where the footnote is referred
 // to. Each `<Note>` is kept together with the word before it, so its number
 // never wraps onto a line of its own.
+//
+// A reference with no definition stops the build, since the page would show
+// it as typed, and a definition nothing refers to gets a warning.
+
+import { fileURLToPath } from "node:url";
 
 const NOTE = "Note";
 const IMPORT = `import ${NOTE} from "@/components/pieces/${NOTE}.astro";`;
@@ -17,12 +22,15 @@ const clone = (node) => {
   return rest;
 };
 
+// An attribute set to true is written bare, as in <Note hide-in-margin>.
 const attrs = (record) =>
-  Object.entries(record).map(([name, value]) => ({
-    type: "mdxJsxAttribute",
-    name,
-    value,
-  }));
+  Object.entries(record)
+    .filter(([, value]) => value !== false)
+    .map(([name, value]) => ({
+      type: "mdxJsxAttribute",
+      name,
+      value: value === true ? null : value,
+    }));
 
 const jsx = (type, name, attributes, children) => ({
   type,
@@ -61,12 +69,16 @@ function* walk(node, parent, siblings, index) {
 // Last visible token of a text value, and whatever comes before it.
 const TRAILING_TOKEN = /^([\s\S]*?)(\S+)(\s*)$/u;
 
+// Markdown leaves a reference with no definition in the text as typed.
+const UNDEFINED_REFERENCE = /\[\^([^\]\s]+)\]/;
+
 /** @type {import("satteri").MdastPluginDefinition} */
 export const notes = {
   name: "notes",
   before(root, ctx) {
     if (ctx.sourceFormat !== "mdx") return;
 
+    const file = ctx.fileURL ? ` in ${fileURLToPath(ctx.fileURL)}` : "";
     const definitions = new Map();
     const references = [];
     for (const [node, parent, siblings, index] of walk(root)) {
@@ -74,25 +86,39 @@ export const notes = {
         definitions.set(node.identifier.toLowerCase(), node);
       } else if (node.type === "footnoteReference") {
         references.push({ node, parent, siblings, index });
+      } else if (node.type === "text") {
+        const typo = node.value.match(UNDEFINED_REFERENCE);
+        if (typo) {
+          throw new Error(
+            `Note [^${typo[1]}]${file} has no definition. Add a line such as "[^${typo[1]}]: The note's text." or correct the reference.`,
+          );
+        }
       }
     }
     if (definitions.size === 0) return;
 
     // Number notes in the order they're first referred to, and give a note
-    // referred to again the same number.
+    // referred to again the same number. In the margin, only its first
+    // reference shows the note, so the same text isn't shown twice.
     const notes = new Map();
     const noteFor = (ref) => {
       const key = ref.identifier.toLowerCase();
       const definition = definitions.get(key);
       if (!definition) return null;
-      if (!notes.has(key)) {
+      const again = notes.has(key);
+      if (!again) {
         notes.set(key, {
           number: String(notes.size + 1),
           text: inlineText(key, definition.children),
         });
       }
       const { number, text } = notes.get(key);
-      return jsx("mdxJsxTextElement", NOTE, { number }, text.map(clone));
+      return jsx(
+        "mdxJsxTextElement",
+        NOTE,
+        { number, "hide-in-margin": again },
+        text.map(clone),
+      );
     };
 
     // Group consecutive references per parent so `word[^a][^b]` shares one wrapper.
@@ -142,7 +168,14 @@ export const notes = {
       }
     }
 
-    for (const definition of definitions.values()) ctx.removeNode(definition);
+    for (const [key, definition] of definitions) {
+      if (!notes.has(key)) {
+        console.warn(
+          `Note [^${key}]${file} is never referred to, so it isn't shown.`,
+        );
+      }
+      ctx.removeNode(definition);
+    }
     if (notes.size > 0) ctx.prependChild(root, { raw: IMPORT });
   },
 };

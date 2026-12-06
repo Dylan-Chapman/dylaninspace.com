@@ -4,7 +4,8 @@
  * <WikiCard article="Lorenz system" />.
  */
 import ReferenceCard from "./ReferenceCard.astro";
-import { fetchWikipediaPage } from "@/utils/references/wikipedia";
+import { wikipediaArticle } from "@/utils/references/wikipedia";
+import type { ComponentProps } from "astro/types";
 
 interface Props {
   /** The article's title, as in its address. */
@@ -16,12 +17,13 @@ interface Props {
 const { article, sentences = 3 } = Astro.props;
 
 const source = "Wikipedia";
-let card;
+let card: ComponentProps<typeof ReferenceCard>;
 try {
-  const page = await fetchWikipediaPage(article, { sentences });
-  card = { title: page.title, href: page.url, summary: page.extract };
+  const page = await wikipediaArticle(article, sentences);
+  card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
   card = {
+    source,
     title: article,
     href: `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replaceAll(" ", "_"))}`,
     error: error instanceof Error ? error.message : String(error),
@@ -29,4 +31,4 @@ try {
 }
 ---
 
-<ReferenceCard source={source} {...card} />
+<ReferenceCard {...card} />
