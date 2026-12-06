@@ -4,7 +4,7 @@
  * it's clicked, so it can be zoomed in on and looked at closely. The
  * photograph shown on the page goes in the slot. Without JavaScript, clicking
  * it opens the full-size file instead. An image with star data can switch the
- * viewer to its depth view.
+ * viewer to its 3D view.
  */
 import type { PlateSolve } from "@/utils/stars";
 
@@ -16,10 +16,10 @@ interface Props {
   /** The image's title, shown at the top of the viewer. */
   title: string;
   /**
-   * What the depth view needs, for an image with star data: the starless
+   * What the 3D view needs, for an image with star data: the starless
    * photograph at full size, where to fetch the stars, how far away the
    * photographed object is in light-years, and the plate solve. Without it
-   * the viewer has no depth view.
+   * the viewer has no 3D view.
    */
   depth?: {
     starless: string;
@@ -106,7 +106,7 @@ const chosenOnly =
             aria-pressed="false"
             class="viewer-button ml-3"
           >
-            Depth view
+            3D
           </button>
         )}
         <button type="button" data-close class="viewer-button ml-3">
@@ -147,7 +147,7 @@ const chosenOnly =
               data-depth-loading
               class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
             >
-              Loading the depth view…
+              Loading the 3D view…
             </p>
             <div
               data-star-marks

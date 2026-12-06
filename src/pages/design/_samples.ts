@@ -66,7 +66,7 @@ export const rosetteImage = {
   alt: "The Rosette Nebula in narrowband color: a ring of gold and teal gas around a dark, star-filled center.",
 };
 
-// The sample Rosette's depth view, so the image shell shows it as an image
+// The sample Rosette's 3D view, so the image shell shows it as an image
 // page with star data does. Its stars come from a dev-only route.
 export const rosetteDepth = {
   starless: rosetteStarless,

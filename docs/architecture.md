@@ -12,7 +12,7 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
                            per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons and home screen icon, the share images (share/), an
-                           image's stars for its depth view (images/<slug>/stars.bin), the sitemap
+                           image's stars for its 3D view (images/<slug>/stars.bin), the sitemap
                            and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content,
                            with the sample Rosette's stars from design/samples/[file].ts for its depth
@@ -36,7 +36,7 @@ src/components/pieces/     a piece's article (its header and the column its text
                            without importing them, and the one that serves images written in Markdown
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
-                           the viewer a photograph opens in, with its script and the depth view, which
+                           the viewer a photograph opens in, with its script and the 3D view, which
                            the script loads only when it's opened
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
@@ -113,12 +113,13 @@ and a new page only supplies its content:
   same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
-  closes it and a link with that ending opens it. An image with star data adds a button that switches
-  the viewer to its depth view, whose address ends in `#depth` instead. Once the reader leaves Earth,
+  closes it and a link with that ending opens it. An image with star data adds a "3D" button that switches
+  the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that
+  opens the viewer straight into it. The 3D view's address ends in `#depth` instead. Once the reader leaves Earth,
   the address also says where they are, such as `#depth?ly=3270&ra=98.0123&dec=4.9061` (light-years
   from Earth, then the right ascension and declination of the middle of the view). A star the reader
   has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`. So a
-  copied address or a link in an entry's text opens the depth view at that place, with that star
+  copied address or a link in an entry's text opens the 3D view at that place, with that star
   chosen.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
@@ -204,7 +205,7 @@ Pieces are written in MDX. The Markdown processor is Sätteri, configured in `as
 
 ## Star data
 
-An astrophotography image can have a depth view, which places the photograph at the photographed
+An astrophotography image can have a 3D view, which places the photograph at the photographed
 object's distance among the real stars in front of and behind it. Its `depth` frontmatter gives that
 distance, the photograph with its stars removed, and the plate solve, which says where the photograph
 points on the sky. `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star
@@ -222,7 +223,7 @@ The star check at `/design/stars/<slug>` rings each star on the photograph, to l
 fetching: each bright star should sit in the middle of its ring.
 
 The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one
-get the depth view. The depth view (`components/images/depth-view.ts`) draws with WebGL2 and no
+get the 3D view. The 3D view (`components/images/depth-view.ts`) draws with WebGL2 and no
 library. It is the one place the site draws in 3D, so its code loads only when a reader opens it. It
 places the starless photograph, flat, at the object's distance, and each star along the line through
 its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.

@@ -94,7 +94,7 @@ const images = defineCollection({
         .transform((taken) => [taken].flat())
         .optional(),
       /**
-       * For astrophotography, what the depth view needs to place the
+       * For astrophotography, what the 3D view needs to place the
        * photograph and the stars in front of and behind it. After filling it
        * in, run `npm run stars -- <the entry's folder>` to fetch the stars.
        */

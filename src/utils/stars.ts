@@ -1,5 +1,5 @@
 /**
- * The stars in an astrophotography image, for its depth view: where each one
+ * The stars in an astrophotography image, for its 3D view: where each one
  * falls on the photograph, how far away it is, how bright it is and what color.
  * `npm run stars` fetches them from the Gaia catalog and saves them in the
  * entry's folder as stars.bin; the browser reads that file back. Nothing here

@@ -1,5 +1,5 @@
 /**
- * The sample Rosette's stars, for the depth view on the image shell. Built
+ * The sample Rosette's stars, for the 3D view on the image shell. Built
  * only by the dev server, like the shells themselves.
  */
 import fs from "node:fs";

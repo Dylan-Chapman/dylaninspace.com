@@ -19,7 +19,7 @@
  *
  * For an image with star data, the dialog's data-depth holds what the depth
  * view needs, and a button (data-depth-toggle) switches between the
- * photograph and the depth view. The depth view's code loads the first time
+ * photograph and the 3D view. The 3D view's code loads the first time
  * it's opened. While it's open, the parts marked data-photo-only are hidden
  * and those marked data-depth-only shown: its stage (data-depth-stage), the
  * line shown while it loads (data-depth-loading), the slider for the distance
@@ -28,7 +28,7 @@
  * the stage (data-star-marks), a panel that describes it (data-star-about)
  * and marks along the slider (data-star-range). Anywhere on the page, a part
  * marked data-depth-open, hidden until this script shows it, holds a link
- * that opens the viewer straight into the depth view.
+ * that opens the viewer straight into the 3D view.
  *
  * The address then ends in #depth instead, followed, once the reader has left
  * Earth, by where they are: how many light-years from Earth, and the right
@@ -36,7 +36,7 @@
  * #depth?ly=3270&ra=98.0123&dec=4.9061. A chosen star adds its own right
  * ascension and declination, such as &star=98.11234,4.71556. The address is
  * kept up to date whenever the reader stops moving or chooses a star, so
- * copying it shares the same view, and a link to it opens the depth view
+ * copying it shares the same view, and a link to it opens the 3D view
  * there.
  */
 import { navigate } from "astro:transitions/client";
@@ -162,7 +162,7 @@ function setUp(
   // While the viewer is open, the page's address ends in this, such as
   // /images/rosette#photograph, so the address can be shared to open it.
   const address = `#${dialog.id}`;
-  // With the depth view open, it ends in #depth, followed by where the reader
+  // With the 3D view open, it ends in #depth, followed by where the reader
   // is once they've left Earth and the star they've chosen, if any.
   const depthAddress = "#depth";
   const isDepthAddress = (hash: string) =>
@@ -182,7 +182,7 @@ function setUp(
     if (star) parts.push(`star=${star.ra.toFixed(5)},${star.dec.toFixed(5)}`);
     return parts.length ? `${depthAddress}?${parts.join("&")}` : depthAddress;
   };
-  // What a depth view's address says to look at, if it says anything. A
+  // What a 3D view's address says to look at, if it says anything. A
   // place counts only if it's given in full.
   const viewIn = (hash: string): View | undefined => {
     const values = new URLSearchParams(hash.slice(depthAddress.length + 1));
@@ -205,7 +205,7 @@ function setUp(
   let depthView:
     Promise<{ goTo(view: View): void; close(): void } | undefined> | undefined;
 
-  // Shows or hides the depth view. Shown, it opens on `view`, or glides there
+  // Shows or hides the 3D view. Shown, it opens on `view`, or glides there
   // if it's already open.
   function showDepth(on: boolean, view?: View) {
     if (on && inDepth && view) {
@@ -232,7 +232,7 @@ function setUp(
     const depthLoading = dialog.querySelector<HTMLElement>(
       "[data-depth-loading]",
     )!;
-    depthLoading.textContent = "Loading the depth view…";
+    depthLoading.textContent = "Loading the 3D view…";
     depthLoading.hidden = false;
     depthView = import("./depth-view")
       .then(({ openDepthView }) =>
@@ -267,7 +267,7 @@ function setUp(
       })
       .catch((error) => {
         console.error(error);
-        depthLoading.textContent = "The depth view didn’t load.";
+        depthLoading.textContent = "The 3D view didn’t load.";
         return undefined;
       });
   }
@@ -332,7 +332,7 @@ function setUp(
       navigate(depth ? depthAddress : address);
     });
   openFrom(link, false);
-  // The depth view's own link is shown only where it can work: with this
+  // The 3D view's own link is shown only where it can work: with this
   // script, and for an image with star data.
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && depthToggle) {
@@ -370,7 +370,7 @@ function setUp(
     zoomTo(scale / STEP, undefined, true),
   );
   toggle.addEventListener("click", () => switchZoom());
-  // Switching to the depth view and back replaces the viewer's step in the
+  // Switching to the 3D view and back replaces the viewer's step in the
   // history rather than adding another, so the back button still closes it.
   depthToggle?.addEventListener("click", () => {
     showDepth(!inDepth);
@@ -378,7 +378,7 @@ function setUp(
   });
 
   dialog.addEventListener("keydown", (event) => {
-    // The depth view has keys of its own.
+    // The 3D view has keys of its own.
     if (inDepth) return;
     if (event.target instanceof HTMLButtonElement && event.key === "Enter")
       return;

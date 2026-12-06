@@ -1,5 +1,5 @@
 /**
- * An image's stars, for its depth view: the stars.bin that `npm run stars`
+ * An image's stars, for its 3D view: the stars.bin that `npm run stars`
  * saved in the entry's folder, served as it is. Only images with star data
  * get one.
  */

@@ -2,8 +2,8 @@
 /**
  * The shell for an image: a link back to all images, then the photograph, on
  * the sky, which opens in a viewer to look at closely, with the heading
- * beside it or under it. An image with star data adds a box under the
- * heading that opens the viewer straight into its depth view. Then comes
+ * beside it or under it. An image with star data adds a bar under the
+ * photograph that opens the viewer straight into its 3D view. Then comes
  * its text in the slot on a sheet of paper as wide as the page, laid out like
  * a piece's: on screens at least 80rem wide the text moves to the left of
  * the sheet and its notes sit to its right. An astrophotography image adds
@@ -42,7 +42,7 @@ interface Props {
   exposures?: ComponentProps<typeof ObservationLog>["exposures"];
   description?: string;
   /**
-   * For an image with star data, what its depth view needs: the starless
+   * For an image with star data, what its 3D view needs: the starless
    * photograph, where to fetch the stars, how far away the photographed
    * object is in light-years, and the plate solve.
    */
@@ -89,8 +89,8 @@ const share = {
 // The photograph at its full size, for the viewer. It loads only when the
 // viewer is opened.
 const full = await getImage({ src: image.src, format: "webp", quality: 90 });
-// The starless photograph at the same size, for the depth view. It loads
-// only when the depth view is opened.
+// The starless photograph at the same size, for the 3D view. It loads
+// only when the 3D view is opened.
 const starless =
   depth &&
   (await getImage({ src: depth.starless, format: "webp", quality: 90 }));
@@ -104,7 +104,8 @@ const starless =
 // is never cut in half by the bottom of the screen. On phones the photograph
 // reaches both edges of the screen.
 const aspect = (image.src.width / image.src.height).toFixed(3);
-const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20rem) * ${aspect}))`;
+const reserved = depth ? "23rem" : "20rem";
+const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${reserved}) * ${aspect}))`;
 ---
 
 <Page
@@ -121,27 +122,44 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20r
         </ArrowLink>
       </div>
       <div class="flex flex-wrap items-end gap-x-8 gap-y-8">
-        <PhotoViewer
-          class="max-md:-mx-6"
-          full={{
-            src: full.src,
-            width: image.src.width,
-            height: image.src.height,
-          }}
-          alt={image.alt}
-          title={title}
-          depth={depth && starless && { ...depth, starless: starless.src }}
-        >
-          <Image
-            src={image.src}
+        {/* The outline goes around the photograph and the bar under it together, so the bar reads as part of the photograph's frame. */}
+        <div class="w-fit max-md:-mx-6 md:ring-1 md:ring-rule">
+          <PhotoViewer
+            full={{
+              src: full.src,
+              width: image.src.width,
+              height: image.src.height,
+            }}
             alt={image.alt}
-            widths={[800, 1400, 2000]}
-            sizes={sizes}
-            loading="eager"
-            fetchpriority="high"
-            class="max-h-[calc(100dvh-20rem)] w-auto md:ring-1 md:ring-rule"
-          />
-        </PhotoViewer>
+            title={title}
+            depth={depth && starless && { ...depth, starless: starless.src }}
+          >
+            <Image
+              src={image.src}
+              alt={image.alt}
+              widths={[800, 1400, 2000]}
+              sizes={sizes}
+              loading="eager"
+              fetchpriority="high"
+              class:list={[
+                "w-auto",
+                depth
+                  ? "max-h-[calc(100dvh-23rem)]"
+                  : "max-h-[calc(100dvh-20rem)]",
+              ]}
+            />
+          </PhotoViewer>
+          {depth && (
+            <p data-depth-open hidden>
+              <a
+                href="#depth"
+                class="label flex items-center justify-center gap-2 border-rule bg-night-950/75 px-3 py-3.5 text-ink no-underline transition-colors hover:text-accent max-md:border-b md:border-t"
+              >
+                View in 3D&nbsp;<span aria-hidden="true">→</span>
+              </a>
+            </p>
+          )}
+        </div>
         <div class="min-w-60 flex-1">
           <PageHeading
             size="entry"
@@ -149,29 +167,6 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 20r
             title={title}
             lede={lede}
           />
-          {depth && (
-            <div
-              data-depth-open
-              hidden
-              class="relative mt-8 max-w-sm border border-rule px-5 py-4 transition-colors has-[a:hover]:border-ink"
-            >
-              <p class="label text-ink-muted">Depth view</p>
-              <p class="mt-2 text-xl leading-tight">
-                {/* The link covers the whole box, so the box can be chosen anywhere. */}
-                <a
-                  href="#depth"
-                  class="text-ink no-underline after:absolute after:inset-0 hover:text-accent"
-                >
-                  Travel the {depth.distance.toLocaleString("en-US")}{" "}
-                  light-years from Earth&nbsp;<span aria-hidden="true">→</span>
-                </a>
-              </p>
-              <p class="mt-2 text-base leading-normal text-ink-muted">
-                Past the real stars in front of it, each at its distance from
-                Gaia.
-              </p>
-            </div>
-          )}
         </div>
       </div>
       {(hasText || log) && (

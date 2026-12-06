@@ -1,5 +1,5 @@
 /**
- * The depth view: the photograph placed at the photographed object's
+ * The 3D view: the photograph placed at the photographed object's
  * distance, with the real stars in front of and behind it, which the reader
  * travels through from Earth. The viewer loads this only when it's opened.
  *
@@ -204,7 +204,7 @@ export interface View {
 }
 
 /**
- * Opens the depth view on the stage, once the photographs and stars have
+ * Opens the 3D view on the stage, once the photographs and stars have
  * loaded, and returns how to change the view and how to close it again. It
  * opens at Earth, or at `opening` if there is one. Whenever the reader stops
  * moving or chooses a star, `onRest` is called with what they're looking at.
@@ -228,7 +228,7 @@ export async function openDepthView(
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
-  if (!gl) throw new Error("This browser can’t show the depth view.");
+  if (!gl) throw new Error("This browser can’t show the 3D view.");
 
   const [photograph, starless, stars] = await Promise.all([
     loadTexture(gl, scene.photograph),

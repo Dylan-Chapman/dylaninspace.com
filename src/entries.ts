@@ -1,7 +1,7 @@
 /**
  * The site's entries as pages and lists show them: the published pieces and
  * images, newest first, with their links, glyphs, tags and reading times, and
- * an image's star data for its depth view.
+ * an image's star data for its 3D view.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -33,7 +33,7 @@ export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
 export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
 
 /**
- * Where on disk an image's stars are, if it has a depth view and
+ * Where on disk an image's stars are, if it has a 3D view and
  * `npm run stars` has fetched them into its folder.
  */
 export function starFileOf(image: ImageEntry) {
