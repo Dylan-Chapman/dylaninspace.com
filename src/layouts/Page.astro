@@ -13,6 +13,7 @@
  *   home page's dusk sky. It grows with them, however tall the heading is.
  */
 import Base from "@/layouts/Base.astro";
+import type { ShareImage } from "@/components/general/SeoHead.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
 
@@ -20,14 +21,18 @@ interface Props {
   /** The page's title in the browser tab and in links to it; the site's own title when left out. */
   title?: string;
   description?: string;
+  /** The picture shown with a link to the page; the site's glyph when left out. */
+  share?: ShareImage;
+  /** When an entry was published. */
+  published?: Date;
 }
 
-const { title, description } = Astro.props;
+const { title, description, share, published } = Astro.props;
 const hasBackdrop = Astro.slots.has("backdrop");
 const hasHeading = Astro.slots.has("heading");
 ---
 
-<Base postData={{ data: { title, description } }}>
+<Base {...{ title, description, share, published }}>
   <!--
     The page is a grid of four rows: header, heading, what the page holds, and
     footer. The main area spans the heading and content rows and shares them

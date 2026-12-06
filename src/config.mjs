@@ -1,7 +1,7 @@
 export default {
   title: "Dylan Chapman",
-  titleSuffix: "",
-  description: "",
+  description:
+    "Writing, photographs, and other attempts to understand this strange world.",
   url: "https://dylaninspace.com",
   place: "Oklahoma, Earth",
   coordinates: "35° N · 97° W",

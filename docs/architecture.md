@@ -10,8 +10,9 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 
 ```text
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
-                           per entry), the archive, about and the 404 page, and the favicons and the
-                           home screen icon, drawn from the site's glyph when the site is built. [design].astro is the design
+                           per entry), the archive, about and the 404 page, and files made when the site is
+                           built: the favicons and home screen icon, the share images (share/), the sitemap
+                           and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content, and
                            glyphs/[explore].astro looks through seeds for an entry's glyph; these three are
                            built only by the dev server (npm run dev → /design, /design/home,
@@ -38,7 +39,7 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
                            holds the glyph explorer's script and its list of forms
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
-                           forms and the icons drawn from them, the moon's phase and the browser script that
+                           forms and the image files drawn from them, the moon's phase and the browser script that
                            keeps today's moon current, and fetching and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
@@ -73,7 +74,7 @@ pages  →  layouts  →  site  →  home, entries, pieces, images  →  common 
 
 Each name after `layouts` is a folder in `components/`. `src/entries.ts` is used by pages only. `utils` imports nothing else from the site and nothing from Astro. Files that a browser script
 imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and
-write their cache with Node, and the icons are drawn with sharp, so they run only at build time. Art components import only from `utils`, so they can be used on any
+write their cache with Node, and glyph images are drawn with sharp, so they run only at build time. Art components import only from `utils`, so they can be used on any
 surface and on any page.
 
 ## Page shells

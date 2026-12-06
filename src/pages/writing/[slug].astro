@@ -22,6 +22,12 @@ const { Content } = await render(piece);
   description={description}
   details={{ kind: tagsOf(piece), date, length: readingTime(piece) }}
   back={{ href: "/writing", label: "All writing" }}
+  share={{
+    src: `/share/writing/${piece.id}.png`,
+    alt: "The piece’s glyph: a line drawing in rose on a dark blue sky, with an orbit and its moon.",
+    width: 1200,
+    height: 630,
+  }}
 >
   <Content components={mdxComponents} />
 </PiecePage>

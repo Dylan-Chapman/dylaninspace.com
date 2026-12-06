@@ -6,7 +6,7 @@
  * narrower piece beside the text, or below it on narrow screens. An image with
  * no text and no log ends with the photograph.
  */
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Page from "@/layouts/Page.astro";
 import Paper from "@/components/common/Paper.astro";
@@ -49,9 +49,24 @@ const {
 // Rendered first so that an image whose text is empty ends with its photograph.
 const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
+
+// A link to the image shows the photograph, as a JPEG 1200 pixels wide, which
+// sites that show shared links can all read.
+const shared = await getImage({ src: image.src, width: 1200, format: "jpg" });
+const share = {
+  src: shared.src,
+  alt: image.alt,
+  width: Number(shared.attributes.width),
+  height: Number(shared.attributes.height),
+};
 ---
 
-<Page title={title} description={description ?? lede}>
+<Page
+  title={title}
+  description={description ?? lede}
+  share={share}
+  published={date}
+>
   <PageHeading
     slot="heading"
     size="entry"

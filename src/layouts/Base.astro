@@ -1,11 +1,16 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
-import SeoHead from "../components/general/SeoHead.astro";
+import SeoHead, { type ShareImage } from "../components/general/SeoHead.astro";
 import PaperEdges from "../components/art/PaperEdges.astro";
 import "../css/style.css";
 
-const { postData } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  share?: ShareImage;
+  published?: Date;
+}
 ---
 
 <!doctype html>
@@ -23,7 +28,7 @@ const { postData } = Astro.props;
     <Font cssVariable="--font-plex-mono" />
     <PaperEdges />
     <slot name="head" />
-    <SeoHead postData={postData} />
+    <SeoHead {...Astro.props} />
     <ClientRouter />
   </head>
 

@@ -2,7 +2,7 @@
 // to the home screen.
 import type { APIRoute } from "astro";
 import config from "@/config.mjs";
-import { touchIcon } from "@/utils/glyphs/icon";
+import { touchIcon } from "@/utils/glyphs/glyph-images";
 
 export const GET: APIRoute = async () =>
   new Response(new Uint8Array(await touchIcon(config.glyph)), {

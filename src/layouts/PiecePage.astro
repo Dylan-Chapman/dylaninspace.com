@@ -6,6 +6,7 @@
  */
 import Page from "@/layouts/Page.astro";
 import Piece from "@/components/pieces/Piece.astro";
+import type { ShareImage } from "@/components/general/SeoHead.astro";
 
 type Props = {
   title: string;
@@ -13,12 +14,18 @@ type Props = {
   details?: { kind?: string; date?: Date; length?: string };
   back?: { href: string; label: string };
   description?: string;
+  share?: ShareImage;
 };
 
-const { description, ...piece } = Astro.props;
+const { description, share, ...piece } = Astro.props;
 ---
 
-<Page title={piece.title} description={description ?? piece.subtitle}>
+<Page
+  title={piece.title}
+  description={description ?? piece.subtitle}
+  share={share}
+  published={piece.details?.date}
+>
   <div class="page-width">
     <Piece {...piece}>
       <slot />

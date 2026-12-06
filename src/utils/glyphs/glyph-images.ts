@@ -1,7 +1,8 @@
 /**
- * The site's glyph as the icons a browser shows for the site: the favicon in a
- * tab, and the icon a phone shows when the site is saved to its home screen.
- * Uses sharp to measure and draw the images, so it runs at build time only.
+ * Glyphs drawn as image files: the favicon in a browser's tab, the icon a
+ * phone shows when the site is saved to its home screen, and the share image
+ * shown with a link to a page. Uses sharp to measure and draw the images, so
+ * it runs at build time only.
  */
 import sharp from "sharp";
 import { defaultForm, drawForm, glyphSvg, type GlyphChoice } from "./glyph";
@@ -176,6 +177,27 @@ export function touchIcon(choice: GlyphChoice) {
     orbit: true,
     tile: true,
   });
+}
+
+/**
+ * The picture shown with a link to a page when it's shared in a message or a
+ * post: the glyph with its orbit, rose on the sky, 1200 by 630 pixels.
+ */
+export async function shareImage(choice: GlyphChoice) {
+  const [width, height] = [1200, 630];
+  const glyph = await iconPng(choice, {
+    size: height,
+    line: 2.5,
+    color: ROSE,
+    orbit: true,
+    tile: true,
+  });
+  return sharp({
+    create: { width, height, channels: 3, background: SKY },
+  })
+    .composite([{ input: glyph, left: (width - height) / 2, top: 0 }])
+    .png()
+    .toBuffer();
 }
 
 /**
