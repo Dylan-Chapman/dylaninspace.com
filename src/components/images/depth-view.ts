@@ -13,17 +13,19 @@
  * The reader travels toward the point of the photograph in the middle of the
  * stage, by scrolling, pinching or the slider. Scrolling and pinching head
  * for the point under the pointer or between the fingers, as zooming a map
- * does. Once the photograph is larger than the stage, dragging moves around
- * it, as far as its edges. The reader always stays on a straight line from
- * Earth to the middle of the view, so going back to Earth shows the
- * photograph exactly as it was taken.
+ * does.
  *
- * Dragging past the photograph's edge, which at Earth is all of a drag, leans
- * to look from a little to one side, which shows which stars are in front of
- * the photograph and which behind. Letting go glides back to the line. At
- * the start the view is the photograph itself, with the stars it was taken
- * with; as soon as the reader moves, it fades to the starless photograph with
- * the stars drawn.
+ * Dragging moves the reader sideways, without turning, so nearer stars pass
+ * faster than the photograph behind them, as nearby trees pass faster than
+ * distant hills seen from a train. The reader can move only as far as keeps
+ * the photograph covering the stage. From Earth, where it just fits, that's
+ * nowhere: dragging past the limit stretches a little and springs back. So
+ * coming back to Earth always returns the reader to where the photograph was
+ * taken from, and the view there is the photograph exactly.
+ *
+ * At the start the view is the photograph itself, with the stars it was
+ * taken with; as soon as the reader moves, it fades to the starless
+ * photograph with the stars drawn.
  */
 import { readStars, NO_COLOR, type PlateSolve } from "@/utils/stars";
 
@@ -49,25 +51,28 @@ export interface Controls {
 }
 
 // How close the reader can come: the photograph is shown at most this many
-// times larger than from Earth. Much closer and it turns to blur.
-const MOST_MAGNIFIED = 5;
-// How far to one side dragging past the photograph's edge, by the stage's
-// whole size, moves the viewpoint: enough that a star halfway to the
-// photograph moves this share of the screen's height against the photograph.
-const PEEK = 0.3;
-// How much one pixel of scrolling moves the reader along the way, which runs
-// from 0 to 1. Slow enough that a turn of a mouse wheel passes stars one by
-// one, which shows how far apart they are; the whole way takes about 25
-// turns.
-const SCROLL = 0.0004;
-// How far one press of a key moves the reader along the way, and across the
-// stage.
-const KEY_STEP = 0.04;
-const KEY_PAN = 0.2;
+// times larger than from Earth, which for the Rosette is about 380
+// light-years from it. Much closer and it turns to blur.
+const MOST_MAGNIFIED = 12;
+// How much one pixel of scrolling magnifies the photograph, as a natural
+// logarithm: one turn of a mouse wheel brings it about 7% closer. Slow enough
+// that stars pass one by one, which shows how far apart they are.
+const ZOOM_PER_PIXEL = 0.00065;
+// Which stars keep up with the pointer when dragging, by their share of the
+// distance to the photograph. The photograph moves at this share of the
+// pointer's speed, and stars nearer than these move faster than the pointer.
+const DRAG_DEPTH = 1 / 3;
+// How far dragging past the limit moves the photograph at most, as a share of
+// the stage's height.
+const OVERDRAG = 0.05;
+// How far one press of a key magnifies the photograph, as a natural
+// logarithm, and moves it across the stage, as a share of the stage.
+const KEY_ZOOM = 0.1;
+const KEY_PAN = 0.1;
 // How much of the way the fade from the photograph to the drawn stars takes.
 const FADE = 0.025;
-// How quickly the view catches up with the reader's scrolling, glides back
-// after leaning, and follows a finger, in milliseconds. Travel glides for
+// How quickly the view catches up with the reader's scrolling, springs back
+// after dragging past the limit, and follows a finger, in milliseconds. Travel glides for
 // a while after each turn of the wheel, rather than jumping.
 const EASE_MS = 400;
 const RETURN_MS = 450;
@@ -149,6 +154,7 @@ export async function openDepthView(scene: Scene, controls: Controls) {
   const photoVertices = new Float32Array(
     corners.flatMap(([x, y]) => [...onPlane(x, y), x / width, y / height]),
   );
+  const middle = onPlane(width / 2, height / 2);
 
   const starVertices = new Float32Array(stars.count * 7);
   for (let i = 0; i < stars.count; i++) {
@@ -181,14 +187,14 @@ export async function openDepthView(scene: Scene, controls: Controls) {
 
   // Where the reader is: how far along the way (0 at Earth, 1 as close as
   // they can come); which point of the photograph is in the middle of the
-  // stage, in the photograph's pixels; and how far they lean to one side,
-  // from -1 to 1 across the stage. The view eases toward `wanted`.
+  // stage, in the photograph's pixels; and how far they've dragged past the
+  // limit, in heights of the stage. The view eases toward `wanted`.
   const wanted = {
     along: 0,
     x: width / 2,
     y: height / 2,
-    sideways: 0,
-    down: 0,
+    pastX: 0,
+    pastY: 0,
   };
   const shown = { ...wanted };
   // The pointers pressed on the stage, by id, where they are now.
@@ -229,14 +235,17 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     const tanHalf = halfHeightOfView();
     // While travel eases, the middle of the view can briefly be nearer an
     // edge than the distance allows, so it's kept inside here too.
-    const aim = onPlane(...within(shown.along, shown.x, shown.y));
-    // Leaning moves the viewpoint in proportion to how far the photograph
-    // still is, so it shows the same depth at every distance.
-    const reach = PEEK * 2 * tanHalf * (nebula - fromEarth);
+    const [x, y] = within(shown.along, shown.x, shown.y);
+    const past = canvas.clientHeight * photoPixelsPerPixel(shown.along);
+    const aim = onPlane(x + shown.pastX * past, y + shown.pastY * past);
+    // The reader moves sideways with the middle of the view. Travel alone
+    // follows the line from Earth to the middle of the photograph, so the
+    // reader's offset from that line is how far the middle of the view is
+    // from the middle of the photograph.
     const share = fromEarth / nebula;
     const eye = [
-      aim[0] * share + shown.sideways * reach,
-      aim[1] * share + shown.down * reach,
+      aim[0] - middle[0] * (1 - share),
+      aim[1] - middle[1] * (1 - share),
       fromEarth,
     ];
     const viewProjection = multiply(
@@ -244,7 +253,8 @@ export async function openDepthView(scene: Scene, controls: Controls) {
       view(eye),
     );
     const moved =
-      shown.along / FADE + Math.hypot(shown.sideways, shown.down) / FADE;
+      shown.along / FADE +
+      Math.hypot(shown.pastX, shown.pastY) / (OVERDRAG / 4);
     const fade = smoothstep(Math.min(1, moved));
 
     gl!.viewport(0, 0, canvas.width, canvas.height);
@@ -319,9 +329,9 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     settle("along", travel, 5e-4);
     settle("x", travel, 0.02);
     settle("y", travel, 0.02);
-    const lean = touching ? FOLLOW_MS : RETURN_MS / 3;
-    settle("sideways", lean, 1e-4);
-    settle("down", lean, 1e-4);
+    const back = touching ? FOLLOW_MS : RETURN_MS / 3;
+    settle("pastX", back, 1e-4);
+    settle("pastY", back, 1e-4);
     draw();
     const still = (Object.keys(wanted) as (keyof typeof wanted)[]).every(
       (key) => wanted[key] === shown[key],
@@ -391,7 +401,8 @@ export async function openDepthView(scene: Scene, controls: Controls) {
       // trackpad arrives as a scroll with the Control key held, in much
       // smaller steps, so it's made more sensitive.
       const sensitivity = event.ctrlKey ? 5 : 1;
-      travelTo(wanted.along - event.deltaY * unit * SCROLL * sensitivity, {
+      const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
+      travelTo(wanted.along - zoom / Math.log(MOST_MAGNIFIED), {
         x: event.clientX,
         y: event.clientY,
       });
@@ -399,8 +410,8 @@ export async function openDepthView(scene: Scene, controls: Controls) {
     { passive: false, signal },
   );
 
-  // One pointer drags the photograph; two pinch to travel, spreading apart to
-  // go closer, and move the photograph as they move together.
+  // One pointer moves the reader sideways; two pinch to travel, spreading
+  // apart to go closer, and move the reader as they move together.
   let start = { x: 0, y: 0, spread: 0, along: 0, aimX: 0, aimY: 0 };
   const spreadOf = () => {
     const [a, b] = [...pointers.values()];
@@ -450,31 +461,35 @@ export async function openDepthView(scene: Scene, controls: Controls) {
         const [toX, toY] = fromMiddle(now);
         const before = photoPixelsPerPixel(start.along);
         const after = photoPixelsPerPixel(along);
+        const moved = after * DRAG_DEPTH;
         go(
           along,
-          start.aimX + fromX * before - toX * after,
-          start.aimY + fromY * before - toY * after,
+          start.aimX + fromX * (before - after) - (toX - fromX) * moved,
+          start.aimY + fromY * (before - after) - (toY - fromY) * moved,
         );
+        wanted.pastX = wanted.pastY = 0;
         return;
       }
-      // The photograph follows the pointer as far as its edges. Dragging
-      // further leans the other way, as if to look around the edge:
-      // dragging right shows the view from further left.
+      // Dragging right moves the reader left, so the view moves the way the
+      // pointer does.
       const scale = photoPixelsPerPixel(wanted.along);
-      const x = start.aimX - (now.x - start.x) * scale;
-      const y = start.aimY - (now.y - start.y) * scale;
+      const x = start.aimX - (now.x - start.x) * scale * DRAG_DEPTH;
+      const y = start.aimY - (now.y - start.y) * scale * DRAG_DEPTH;
       go(wanted.along, x, y);
-      const size = Math.min(stage.clientWidth, stage.clientHeight);
-      wanted.sideways = clamp((x - wanted.x) / scale / size);
-      wanted.down = clamp((y - wanted.y) / scale / size);
+      // Past the limit, the view stretches less the further the drag goes.
+      const most = OVERDRAG * canvas.clientHeight;
+      const stretch = (beyond: number) =>
+        (beyond * most) / (most + Math.abs(beyond)) / canvas.clientHeight;
+      wanted.pastX = stretch((x - wanted.x) / scale);
+      wanted.pastY = stretch((y - wanted.y) / scale);
     },
     { signal },
   );
   const end = (event: PointerEvent) => {
     if (!pointers.delete(event.pointerId)) return;
     if (pointers.size > 0) return begin();
-    wanted.sideways = 0;
-    wanted.down = 0;
+    wanted.pastX = 0;
+    wanted.pastY = 0;
     redraw();
   };
   stage.addEventListener("pointerup", end, { signal });
@@ -499,12 +514,15 @@ export async function openDepthView(scene: Scene, controls: Controls) {
         ArrowDown: [0, 1],
       };
       if (event.key in travel) {
-        travelTo(wanted.along + travel[event.key] * KEY_STEP);
+        travelTo(
+          wanted.along +
+            (travel[event.key] * KEY_ZOOM) / Math.log(MOST_MAGNIFIED),
+        );
       } else if (event.key in across) {
         const [right, down] = across[event.key];
         const step =
           KEY_PAN *
-          Math.min(stage.clientWidth, stage.clientHeight) *
+          Math.min(canvas.clientWidth, canvas.clientHeight) *
           photoPixelsPerPixel(wanted.along);
         go(wanted.along, wanted.x + right * step, wanted.y + down * step);
       } else if (event.key === "Home" || event.key === "0") travelTo(0);
@@ -530,7 +548,6 @@ export async function openDepthView(scene: Scene, controls: Controls) {
   };
 }
 
-const clamp = (n: number) => Math.min(1, Math.max(-1, n));
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 /**
