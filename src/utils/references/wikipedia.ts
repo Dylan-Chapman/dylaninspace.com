@@ -26,11 +26,21 @@ function withoutMath(text: string) {
     .trim();
 }
 
-/** The first `sentences` sentences of the article with this title. */
+/**
+ * The first `sentences` sentences of the article with this title, fetched for
+ * the site at the address `site`.
+ */
 export function wikipediaArticle(
   title: string,
   sentences: number,
+  site: string,
 ): Promise<Article> {
+  // Wikipedia reads "|" as a list of several titles.
+  if (title.includes("|")) {
+    throw new MissingArticle(
+      `"${title}" names more than one Wikipedia article`,
+    );
+  }
   return savedArticle("wikipedia", `${title} ${sentences}`, 30, async () => {
     const params = new URLSearchParams({
       action: "query",
@@ -45,6 +55,7 @@ export function wikipediaArticle(
     });
     const response = await fetchPage(
       `https://en.wikipedia.org/w/api.php?${params}`,
+      site,
     );
     const data: QueryResponse = await response.json();
     const page = Object.values(data.query?.pages ?? {})[0];

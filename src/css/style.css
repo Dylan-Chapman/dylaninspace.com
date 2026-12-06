@@ -432,6 +432,10 @@
     & .note-num {
       margin-right: 0.5em;
     }
+    & .note-jump {
+      display: none;
+      text-decoration: none;
+    }
     & .note-text {
       display: none;
       float: left;
@@ -499,8 +503,23 @@
         & .note:has(.note-ref:hover, .note-text:hover) .note-text {
           color: var(--ink);
         }
-        & .note-hide-in-margin .note-text {
-          display: none;
+        /* A note referred to again is in the margin only once. Its later
+           numbers link back to it, and following one darkens the note. */
+        & .note-link-to-first {
+          & label.note-ref,
+          & .note-text {
+            display: none;
+          }
+          & .note-jump {
+            display: inline;
+            cursor: pointer;
+          }
+        }
+        & .note:target .note-text {
+          color: var(--ink);
+        }
+        & .note {
+          scroll-margin-top: 30vh;
         }
         /* A callout's padding moves its right edge in, so its notes reach
            further to line up with the others. */

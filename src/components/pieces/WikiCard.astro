@@ -6,6 +6,7 @@
 import ReferenceCard from "./ReferenceCard.astro";
 import { MissingArticle } from "@/utils/references/reference-base";
 import { wikipediaArticle } from "@/utils/references/wikipedia";
+import config from "@/config.mjs";
 import type { ComponentProps } from "astro/types";
 
 interface Props {
@@ -20,7 +21,7 @@ const { article, sentences = 3 } = Astro.props;
 const source = "Wikipedia";
 let card: ComponentProps<typeof ReferenceCard>;
 try {
-  const page = await wikipediaArticle(article, sentences);
+  const page = await wikipediaArticle(article, sentences, config.url);
   card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
   if (error instanceof MissingArticle) {

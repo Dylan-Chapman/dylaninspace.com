@@ -96,10 +96,10 @@ and a new page only supplies its content:
   elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece.
-- `ImagePage`: the photograph on the sky, at the left edge of the page and short enough that the
-  title under it still starts on the first screen, then the heading, then its text on a piece of
-  paper and, for astrophotography, the observation log on a narrower piece beside it (below it on
-  phones), then links to the newer and older image. The photograph opens in the viewer, the one
+- `ImagePage`: the photograph on the sky, as large as fits on the first screen and reaching both
+  edges of a phone's screen. The heading sits beside it when there's room, at its bottom, and under
+  it otherwise. Then come its text on a piece of paper and, for astrophotography, the observation
+  log on a piece as wide as the page, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
   closes it and a link with that ending opens it.

@@ -12,16 +12,17 @@ interface Props {
   alt: string;
   /** The image's title, shown at the top of the viewer. */
   title: string;
+  class?: string;
 }
 
-const { full, alt, title } = Astro.props;
+const { full, alt, title, class: className } = Astro.props;
 // The address of the page with the viewer open ends in #photograph.
 const id = "photograph";
 ---
 
 <a
   href={full.src}
-  class="block w-fit cursor-zoom-in"
+  class:list={["block w-fit cursor-zoom-in", className]}
   data-photo-viewer-open={id}
   data-width={full.width}
   data-height={full.height}

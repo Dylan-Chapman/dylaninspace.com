@@ -23,7 +23,7 @@ const clone = (node) => {
   return rest;
 };
 
-// An attribute set to true is written bare, as in <Note hide-in-margin>.
+// An attribute set to true is written bare, as in <Note link-to-first>.
 const attrs = (record) =>
   Object.entries(record)
     .filter(([, value]) => value !== false)
@@ -87,9 +87,19 @@ export const notes = {
         definitions.set(node.identifier.toLowerCase(), node);
       } else if (node.type === "footnoteReference") {
         // Markdown can't put a note inside a link's text, so it leaves the
-        // link's brackets and address as typed, right after the reference.
-        const next = siblings[index + 1];
-        if (next?.type === "text" && next.value.startsWith("](")) {
+        // rest of the link as typed: its closing bracket, then its address or
+        // the name of its reference, somewhere after the note. When that name
+        // is defined, Markdown makes the name a link of its own, right after
+        // the bracket.
+        const after = siblings.slice(index + 1);
+        const insideLink = after.some(
+          (next, i) =>
+            next.type === "text" &&
+            (/\]\(|\]\[/.test(next.value) ||
+              (next.value.endsWith("]") &&
+                after[i + 1]?.type === "linkReference")),
+        );
+        if (insideLink) {
           throw new Error(
             `Note [^${node.identifier}]${file} is inside a link's text, which Markdown can't show. Move the reference after the link.`,
           );
@@ -119,8 +129,8 @@ export const notes = {
     }
 
     // Number notes in the order they're first referred to, and give a note
-    // referred to again the same number. In the margin, only its first
-    // reference shows the note, so the same text isn't shown twice.
+    // referred to again the same number. In the margin, a later number links
+    // back to the first instead of showing the same note twice.
     const notes = new Map();
     const noteFor = (ref) => {
       const key = ref.identifier.toLowerCase();
@@ -137,7 +147,7 @@ export const notes = {
       return jsx(
         "mdxJsxTextElement",
         NOTE,
-        { number, "hide-in-margin": again },
+        { number, "link-to-first": again },
         text.map(clone),
       );
     };

@@ -80,12 +80,16 @@ function introduction(html: string, length: number) {
 
 /**
  * About the first `length` characters of the article whose address ends in
- * `slug`, such as "identity-time".
+ * `slug`, such as "identity-time", fetched for the site at the address `site`.
  */
-export function sepArticle(slug: string, length: number): Promise<Article> {
+export function sepArticle(
+  slug: string,
+  length: number,
+  site: string,
+): Promise<Article> {
   return savedArticle("sep", `${slug} ${length}`, 90, async () => {
     const url = `https://plato.stanford.edu/entries/${slug}/`;
-    const html = await (await fetchPage(url)).text();
+    const html = await (await fetchPage(url, site)).text();
     const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
     const extract = introduction(html, length);
     if (!extract) {

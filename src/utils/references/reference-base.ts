@@ -7,7 +7,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import config from "@/config.mjs";
 
 // Saved with the installed packages, which are never committed.
 const SAVED = path.join(process.cwd(), "node_modules", ".cache", "references");
@@ -15,8 +14,6 @@ const SAVED = path.join(process.cwd(), "node_modules", ".cache", "references");
 // up the build. The card then shows only the article's title and link.
 const TIMEOUT_MS = 10_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// Wikimedia asks programs that fetch its pages to say who they are.
-const USER_AGENT = `${new URL(config.url).hostname} reference cards (${config.url})`;
 
 export interface Article {
   title: string;
@@ -74,10 +71,16 @@ export async function savedArticle(
   }
 }
 
-/** Fetch a page, giving up after a while, and fail unless it was found. */
-export async function fetchPage(url: string) {
+/**
+ * Fetch a page, giving up after a while, and fail unless it was found. `site`
+ * is the address of the site the card is for: Wikimedia asks programs that
+ * fetch its pages to say who they are.
+ */
+export async function fetchPage(url: string, site: string) {
   const response = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT },
+    headers: {
+      "User-Agent": `${new URL(site).hostname} reference cards (${site})`,
+    },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (response.status === 404) {

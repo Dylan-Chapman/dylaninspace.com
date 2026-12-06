@@ -1,20 +1,24 @@
 ---
 /**
  * The observation log of an astrophotography image, on its own piece of
- * paper: the details, in order, then a line for each night the photograph
- * was taken, with the date and the moon as it was at midnight where it was
- * taken.
+ * paper: the details, in order, then the exposures through each filter with
+ * the integration time, and a small calendar of the moon on each night the
+ * photograph was taken, as it was at midnight where it was taken. On screens
+ * at least 48rem wide, the exposures and the moon go in a second column.
  */
 import Paper from "@/components/common/Paper.astro";
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
-import { formatDate } from "@/utils/format";
+import { dateParts, dateRange, formatDate } from "@/utils/format";
+import { formatDuration, type Exposure } from "@/utils/exposures";
 import { moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
 interface Props {
   details: { label: string; value: string }[];
+  /** The frames taken through each filter. */
+  exposures?: (Exposure & { filter: string })[];
   /** The nights the photograph was taken, each as the date of its evening. */
   nights?: Date[];
   /** Decides how the paper's deckled edge falls. */
@@ -24,46 +28,135 @@ interface Props {
 
 const {
   details,
+  exposures = [],
   nights = [],
   seed = "observation-log",
   class: className,
 } = Astro.props;
-const moons = nights.map((night) => {
-  const at = nightOf(night, config.longitude);
-  return { night, at, phase: moonPhase(at) };
+
+const integration = exposures.reduce(
+  (total, { frames, seconds }) => total + frames * seconds,
+  0,
+);
+
+// The moons are grouped by month, each month under its name when the nights
+// span more than one.
+const sorted = nights.toSorted((a, b) => a.getTime() - b.getTime());
+const months = Map.groupBy(sorted, (night) => {
+  const { month, year } = dateParts(night);
+  return `${month} ${year}`;
 });
+const summary =
+  sorted.length === 1
+    ? formatDate(sorted[0])
+    : `${sorted.length} nights, ${dateRange(sorted)}`;
+// The moon's age, and so its phase, can be off by up to about half a day, so
+// the page shows the phase but not a precise share of the disc that's lit.
+const moonOn = (night: Date) => moonPhase(nightOf(night, config.longitude));
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
 ---
 
-<Paper as="aside" seed={seed} class={className}>
-  <SectionLabel>Observation log</SectionLabel>
-  <DetailList items={details} class="mt-5" />
-  {moons.length > 0 && (
-    <div class="mt-10">
-      <SectionLabel as="p">
-        {moons.length === 1 ? "The moon that night" : "The moon on each night"}
-      </SectionLabel>
-      <dl class="mt-5 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
-        {moons.map(({ night, phase }) => (
-          <>
-            <dt class="label text-ink-muted">
-              <time datetime={night.toISOString().slice(0, 10)}>
-                {formatDate(night)}
-              </time>
-            </dt>
-            <dd class="flex items-center gap-3 font-serif text-lg leading-tight">
-              <HatchedMoon
-                id={`moon-${night.toISOString().slice(0, 10)}`}
-                age={phase.age}
-                class="size-6 shrink-0"
-                aria-hidden="true"
-              />
-              <span>
-                {phase.name}, {phase.illuminationPct}% lit
-              </span>
-            </dd>
-          </>
-        ))}
-      </dl>
+<Paper
+  as="aside"
+  seed={seed}
+  class:list={[
+    "md:p-10",
+    hasSecondColumn && "md:grid md:grid-cols-2 md:gap-x-16",
+    !hasSecondColumn && "max-w-xl",
+    className,
+  ]}
+>
+  <div>
+    <SectionLabel>Observation log</SectionLabel>
+    <DetailList items={details} class="mt-5" />
+  </div>
+
+  {hasSecondColumn && (
+    <div class="max-md:mt-10">
+      {exposures.length > 0 && (
+        <div>
+          <SectionLabel as="h3">Exposures</SectionLabel>
+          <table class="mt-4 w-full font-serif text-lg leading-tight">
+            <tbody>
+              {exposures.map(({ filter, frames, seconds }) => (
+                <tr>
+                  <th
+                    scope="row"
+                    class="label py-1.5 pr-4 text-left align-baseline font-normal text-ink-muted"
+                  >
+                    {filter}
+                  </th>
+                  <td class="py-1.5 pr-4">
+                    {frames} × {formatDuration(seconds)}
+                  </td>
+                  <td class="py-1.5 text-right whitespace-nowrap">
+                    {formatDuration(frames * seconds)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot class="border-t border-rule">
+              <tr>
+                <th
+                  scope="row"
+                  colspan="2"
+                  class="label pt-3 text-left align-baseline font-normal text-ink-muted"
+                >
+                  Integration
+                </th>
+                <td class="pt-3 text-right whitespace-nowrap">
+                  {formatDuration(integration)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+
+      {sorted.length > 0 && (
+        <div class:list={[exposures.length > 0 && "mt-10"]}>
+          <SectionLabel as="h3">
+            {sorted.length === 1
+              ? "The moon that night"
+              : "The moon on each night"}
+          </SectionLabel>
+          <p class="label mt-4 text-ink-muted">{summary}</p>
+          {[...months].map(([month, inMonth]) => (
+            <div class="mt-4">
+              {months.size > 1 && (
+                <p class="label mb-2 text-ink-muted" aria-hidden="true">
+                  {month}
+                </p>
+              )}
+              <ol class="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-y-3">
+                {inMonth.map((night) => {
+                  const phase = moonOn(night);
+                  return (
+                    <li class="flex flex-col items-center gap-1.5">
+                      <HatchedMoon
+                        id={`moon-${isoDate(night)}`}
+                        age={phase.age}
+                        class="size-7"
+                        aria-hidden="true"
+                      />
+                      <span class="label text-ink-muted" aria-hidden="true">
+                        {dateParts(night).day}
+                      </span>
+                      <span class="sr-only">
+                        <time datetime={isoDate(night)}>
+                          {formatDate(night)}
+                        </time>
+                        : {phase.name.toLowerCase()}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )}
 </Paper>

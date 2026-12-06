@@ -9,22 +9,30 @@ subtitle: Six winter nights from the backyard.
 date: 2026-12-05
 # When the photograph was taken: one date, or a list for several nights,
 # each given as the date of its evening. The page shows the span of nights
-# under the title, and an observation log shows the moon on each night.
-taken: [2023-01-03, 2023-01-04, 2023-01-06, 2023-01-07, 2023-01-08, 2023-01-10]
+# with the title, and an observation log shows the moon on each night.
+taken: [2023-01-08, 2023-01-09, 2023-01-10, 2023-01-13, 2023-01-14, 2023-01-16]
 description: A cloud of hydrogen five thousand light-years away, lit from inside by its young stars.
 tags: [nebula, narrowband]
 image: ./rosette.jpg
 alt: The Rosette Nebula in narrowband color, a ring of gold and teal gas around a dark, star-filled center.
 # Shown only by the dev server until this line is removed.
 draft: true
-# For astrophotography, the details to list beside the text, in this order.
-# Give the site to whole degrees at most.
+# For astrophotography, the details to list in the observation log under the
+# text, in this order. Any label works. Give the site to whole degrees at most.
 log:
   Object: NGC 2237 · Caldwell 49
-  Filters: SII · Hα · OIII (SHO)
   Telescope: AT115EDT
   Camera: ASI1600MM Pro
+  Filters: Chroma 3 nm SII, Astrodon 5 nm Hα, Chroma 3 nm OIII
+  Mount: Atlas EQ-G
   Site: Oklahoma (backyard)
+# The frames through each filter, as how many times how long each one was
+# (s, m or h). The log adds up each filter's total and the integration time.
+exposures:
+  SII: 33x10m
+  Hα: 35x10m
+  OIII: 34x10m
+  R: 44x90s
 ---
 
 A few lines about the photograph. Longer writing about how it was made, with

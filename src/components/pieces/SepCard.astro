@@ -6,6 +6,7 @@
 import ReferenceCard from "./ReferenceCard.astro";
 import { MissingArticle } from "@/utils/references/reference-base";
 import { sepArticle } from "@/utils/references/sep";
+import config from "@/config.mjs";
 import type { ComponentProps } from "astro/types";
 
 interface Props {
@@ -21,7 +22,7 @@ const source = "Stanford Encyclopedia of Philosophy";
 let card: ComponentProps<typeof ReferenceCard>;
 try {
   // A sentence in the encyclopedia is about 120 characters long.
-  const page = await sepArticle(article, sentences * 120);
+  const page = await sepArticle(article, sentences * 120, config.url);
   card = { source, title: page.title, href: page.url, summary: page.extract };
 } catch (error) {
   if (error instanceof MissingArticle) {

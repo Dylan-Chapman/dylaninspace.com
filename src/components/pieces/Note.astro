@@ -13,25 +13,30 @@
 interface Props {
   number: string;
   /**
-   * Leave the note out of the margin, for a note referred to again after
-   * it's already shown there. Its number still opens it on narrow screens.
+   * For a note referred to again after it's already been shown. Where notes
+   * sit in the margin, its number links back to the first one instead of
+   * showing the same note twice. On narrow screens its number still opens
+   * the note under the line.
    */
-  "hide-in-margin"?: boolean;
+  "link-to-first"?: boolean;
 }
 
-const { number, "hide-in-margin": hideInMargin = false } = Astro.props;
-
-// Pointing at a number darkens its note in the margin. A note referred to
-// again is shown in the margin only at its first number, so pointing at a
-// later number darkens the note there.
-const darkenFirst = `.notes-in-margin:has([data-note="${number}"] .note-ref:hover) [data-note="${number}"]:not(.note-hide-in-margin) .note-text { color: var(--ink); }`;
+const { number, "link-to-first": linkToFirst = false } = Astro.props;
+// The address the later numbers link to.
+const id = `note-${number}`;
 ---
 
 <span
-  class:list={["note", hideInMargin && "note-hide-in-margin"]}
-  data-note={number}
+  class:list={["note", linkToFirst && "note-link-to-first"]}
+  id={linkToFirst ? undefined : id}
 >
-  {hideInMargin && <style is:inline set:html={darkenFirst} />}
+  {/* Before the label, so the note can follow the label directly. */}
+  {linkToFirst && (
+    <a href={`#${id}`} class="note-ref note-jump">
+      {number}
+      <span class="sr-only">: note {number}, shown earlier</span>
+    </a>
+  )}
   <label class="note-ref">
     <input
       type="checkbox"

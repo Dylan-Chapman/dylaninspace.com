@@ -4,8 +4,7 @@
  * "Essay · 02 Dec 2026 · 9 min read". Leaves out whichever isn't given. For an
  * image, when its photograph was taken comes before the date, and the date is
  * then called the date it was published, so the two can't be confused.
- * Each part stays on one line, so a narrow screen breaks the label only
- * between parts.
+ * Dates stay on one line, so a narrow screen never breaks one in the middle.
  */
 import { dateRange, formatDate } from "@/utils/format";
 
@@ -23,7 +22,7 @@ const { kind, date, taken = [], length, class: className } = Astro.props;
 const published = date && formatDate(date);
 const parts = [
   kind && { text: kind },
-  taken.length > 0 && { text: `Taken ${dateRange(taken)}` },
+  taken.length > 0 && { text: `Taken ${dateRange(taken)}`, nowrap: true },
   date && {
     text: taken.length > 0 ? `Published ${published}` : published,
     datetime: date.toISOString().slice(0, 10),
@@ -41,7 +40,9 @@ const parts = [
           {part.text}
         </time>
       ) : (
-        <span class="whitespace-nowrap">{part.text}</span>
+        <span class:list={["nowrap" in part && "whitespace-nowrap"]}>
+          {part.text}
+        </span>
       )}
     </>
   ))}

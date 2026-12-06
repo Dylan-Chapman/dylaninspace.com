@@ -66,10 +66,49 @@ export const rosetteImage = {
 
 export const observationLog = [
   { label: "Object", value: "NGC 2237 · Caldwell 49" },
-  { label: "Type", value: "Emission nebula + open cluster" },
-  { label: "Filters", value: "SII · Hα · OIII (SHO)" },
+  { label: "Type", value: "Emission nebula and open cluster" },
   { label: "Telescope", value: "AT115EDT" },
-  { label: "Camera", value: "ASI1600MM Pro" },
+  { label: "Camera", value: "ASI1600MM Pro, cooled to −15 °C" },
+  {
+    label: "Filters",
+    value: "Chroma 3 nm SII, Astrodon 5 nm Hα, Chroma 3 nm OIII",
+  },
   { label: "Mount", value: "Atlas EQ-G" },
+  {
+    label: "Guiding",
+    value: "ASI290MM Mini through a ZWO off-axis guider",
+  },
+  {
+    label: "Accessories",
+    value: "ZWO focuser, ZWO filter wheel, HeaterDream3 dew heater",
+  },
+  { label: "Software", value: "N.I.N.A., GS Server, PHD2, PixInsight" },
+  {
+    label: "Settings",
+    value: "Gain 50 for SHO and 0 for RGB, offset 15, bin 1×1",
+  },
+  {
+    label: "Calibration",
+    value:
+      "50 darks for each exposure length, 25 flats and 25 flat darks for each session",
+  },
   { label: "Site", value: "Oklahoma (backyard)" },
 ];
+
+export const observationExposures = [
+  { filter: "SII", frames: 33, seconds: 600 },
+  { filter: "Hα", frames: 35, seconds: 600 },
+  { filter: "OIII", frames: 34, seconds: 600 },
+  { filter: "R", frames: 44, seconds: 90 },
+  { filter: "G", frames: 42, seconds: 90 },
+  { filter: "B", frames: 42, seconds: 90 },
+];
+
+export const observationNights = [
+  "2023-01-08",
+  "2023-01-09",
+  "2023-01-10",
+  "2023-01-13",
+  "2023-01-14",
+  "2023-01-16",
+].map((night) => new Date(night));
