@@ -10,7 +10,8 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 
 ```text
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
-                           per entry), the archive, about and the 404 page. [design].astro is the design
+                           per entry), the archive, about and the 404 page, and the favicons and the
+                           home screen icon, drawn from the site's glyph when the site is built. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content, and
                            glyphs/[explore].astro looks through seeds for an entry's glyph; these three are
                            built only by the dev server (npm run dev → /design, /design/home,
@@ -37,8 +38,8 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
                            holds the glyph explorer's script and its list of forms
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
-                           forms, the moon's phase and the browser script that keeps today's moon current,
-                           and fetching and caching reference card text
+                           forms and the icons drawn from them, the moon's phase and the browser script that
+                           keeps today's moon current, and fetching and caching reference card text
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -50,7 +51,7 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            and the grain images made from it by scripts/make-grain.mjs
 scripts/                   tools run by hand, not part of the site: make-grain.mjs makes the grain images
                            for the sky and paper (npm run grain)
-src/config.mjs             the site's title, URL, place and coordinates
+src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx and photographs, and
                            site/ the about page and the Lately passage. Each entry folder has a
@@ -59,7 +60,7 @@ src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
                            links, glyphs, tags and reading times. Drafts are shown by the dev server only
 design/                    reference material that is not built: the concept images and the Markdown style guide
-public/                    files served as they are, such as the favicon
+public/                    files served as they are
 ```
 
 ## Import order
@@ -72,7 +73,7 @@ pages  →  layouts  →  site  →  home, entries, pieces, images  →  common 
 
 Each name after `layouts` is a folder in `components/`. `src/entries.ts` is used by pages only. `utils` imports nothing else from the site and nothing from Astro. Files that a browser script
 imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and
-write their cache with Node, so they run only at build time. Art components import only from `utils`, so they can be used on any
+write their cache with Node, and the icons are drawn with sharp, so they run only at build time. Art components import only from `utils`, so they can be used on any
 surface and on any page.
 
 ## Page shells
