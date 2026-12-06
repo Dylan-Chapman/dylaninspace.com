@@ -98,8 +98,9 @@ and a new page only supplies its content:
   older piece.
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen and reaching both
   edges of a phone's screen. The heading sits beside it when there's room, at its bottom, and under
-  it otherwise. Then come its text on a piece of paper and, for astrophotography, the observation
-  log on a piece as wide as the page, then links to the newer and older image. The photograph opens in the viewer, the one
+  it otherwise. Then come its text on a sheet of paper as wide as the page, laid out like a piece's
+  with its notes in the margin, and, for astrophotography, the observation log under the text on the
+  same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
   closes it and a link with that ending opens it.

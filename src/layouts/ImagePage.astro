@@ -2,8 +2,10 @@
 /**
  * The shell for an image: the photograph first, on the sky, which opens in a
  * viewer to look at closely, with the heading beside it or under it, then
- * its text in the slot on a piece of paper. An astrophotography image adds
- * its observation log under the text, as wide as the page. The page ends
+ * its text in the slot on a sheet of paper as wide as the page, laid out like
+ * a piece's: on screens at least 80rem wide the text moves to the left of
+ * the sheet and its notes sit to its right. An astrophotography image adds
+ * its observation log on the same sheet, under the text. The page ends
  * with links to the newer and older image; an image with no text and no log
  * goes straight to them from its heading.
  */
@@ -119,21 +121,26 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - 11r
         />
       </div>
     </div>
-    {hasText && (
-      <Paper seed={slug} class="mt-12 max-w-3xl md:p-10">
-        <div class="reading-width piece-body">
-          <Fragment set:html={text} />
-        </div>
+    {(hasText || log) && (
+      <Paper
+        as="article"
+        seed={slug}
+        class="mt-12 -mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:py-14"
+      >
+        {hasText && (
+          <div class="reading-width piece-body notes-in-margin mx-auto min-[80rem]:mx-0">
+            <Fragment set:html={text} />
+          </div>
+        )}
+        {log && (
+          <ObservationLog
+            details={log}
+            exposures={exposures}
+            nights={taken}
+            class:list={[hasText && "mt-12 border-t border-rule pt-10"]}
+          />
+        )}
       </Paper>
-    )}
-    {log && (
-      <ObservationLog
-        details={log}
-        exposures={exposures}
-        nights={taken}
-        seed={`${slug}-log`}
-        class="mt-8"
-      />
     )}
     <EntryNeighbors
       label="More images"

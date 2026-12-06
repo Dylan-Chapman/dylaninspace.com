@@ -1,12 +1,11 @@
 ---
 /**
- * The observation log of an astrophotography image, on its own piece of
- * paper: the details, in order, then the exposures through each filter with
+ * The observation log of an astrophotography image, on paper: the details,
+ * in order, then the exposures through each filter with
  * the integration time, and a small calendar of the moon on each night the
  * photograph was taken, as it was at midnight where it was taken. On screens
  * at least 48rem wide, the exposures and the moon go in a second column.
  */
-import Paper from "@/components/common/Paper.astro";
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
@@ -21,18 +20,10 @@ interface Props {
   exposures?: (Exposure & { filter: string })[];
   /** The nights the photograph was taken, each as the date of its evening. */
   nights?: Date[];
-  /** Decides how the paper's deckled edge falls. */
-  seed?: string;
   class?: string;
 }
 
-const {
-  details,
-  exposures = [],
-  nights = [],
-  seed = "observation-log",
-  class: className,
-} = Astro.props;
+const { details, exposures = [], nights = [], class: className } = Astro.props;
 
 const integration = exposures.reduce(
   (total, { frames, seconds }) => total + frames * seconds,
@@ -57,13 +48,9 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
 ---
 
-<Paper
-  as="aside"
-  seed={seed}
+<section
   class:list={[
-    "md:p-10",
     hasSecondColumn && "md:grid md:grid-cols-2 md:gap-x-16",
-    !hasSecondColumn && "max-w-xl",
     className,
   ]}
 >
@@ -159,4 +146,4 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
       )}
     </div>
   )}
-</Paper>
+</section>
