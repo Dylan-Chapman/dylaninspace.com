@@ -238,8 +238,9 @@ stretch compresses the differences between stars, and it swells into a wide glow
 it has gained, so from Earth the stars still match the photograph. The glow is sized in pixels of the
 screen, so it's as large on a phone as on a wide screen. Because the view is as narrow as the
 photograph, most stars leave the stage before the reader comes much closer to them, so only the few
-the reader passes close by grow large. A chosen star's ring goes around the part of its glow that's
-plain to see, not its faint edge, which reaches much further.
+the reader passes close by grow large. A chosen star's ring goes around the edge of its light that
+choosing it uses, where the light is bright enough to notice against the nebula, not its faint
+edge, which reaches much further.
 
 A star the reader chooses is found by working out where each star is on the screen in the script,
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
@@ -276,7 +277,9 @@ and the keys travel faster far from the photograph and slower near it. Dragging 
 way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than
 stretching past them. Pinching travels the same number of light-years each time the fingers spread
 twice as far apart, and the same distance back each time they come together by as much, so the whole
-way takes a dozen or two pinches in either direction. After a quick drag or pinch, the view keeps
+way takes a dozen or two pinches in either direction. Near the photograph, where that distance would
+make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same
+modest amount each time. After a quick drag or pinch, the view keeps
 moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it
 again stops it. The slider stops as
 close as the reader can come, and the scale it sits on runs a little further, past a mark at the

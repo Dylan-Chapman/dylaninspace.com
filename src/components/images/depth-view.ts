@@ -122,10 +122,12 @@ const ZOOM_PER_PIXEL = 0.00065;
 // so the photograph moves faster, until it keeps up with the pointer itself.
 const KEEPING_UP = 0.05;
 // How far a pinch travels each time the fingers spread twice as far apart,
-// as a share of the distance from Earth to the photograph. Bringing them back
-// together by as much travels back as far, and the whole way takes a dozen or
-// two pinches.
+// as a share of the distance from Earth to the photograph. Near the
+// photograph, it travels less, so that the photograph grows at most
+// PINCH_GROWTH times. Bringing the fingers back together by as much travels
+// back as far, and the whole way takes a dozen or two pinches.
 const PINCH_TRAVEL = 0.05;
+const PINCH_GROWTH = 1.3;
 // How far one press of a key travels, measured as for scrolling, and moves
 // the photograph across the stage, as a share of the stage.
 const KEY_ZOOM = 0.1;
@@ -207,11 +209,11 @@ const NOTICEABLE = 0.1;
 // The ring around a chosen star: how far it is from the star at least, and
 // how much further out than the star's light, in pixels. The tag with the
 // star's distance is this far out from the ring. The ring goes around the
-// light that's plain to see, brighter than SEEN from 0 to 1, since the edge
-// of a glow fades so slowly that it reaches far past where it can be seen.
-const RING = 9;
-const RING_GAP = 4;
-const SEEN = 8 / 255;
+// edge of the star's light that choosing it uses, where it becomes fainter
+// than NOTICEABLE, since a star's faintest light can't be seen against the
+// nebula.
+const RING = 6;
+const RING_GAP = 3;
 const LEADER = 12;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
 // when the panel about it takes room from the stage.
@@ -431,11 +433,11 @@ export async function openDepthView(
   const pointers = new Map<number, { x: number; y: number }>();
   // Where the view was during the last moments of a drag or pinch, for
   // measuring how fast it was moving.
-  const recent: { time: number; lightYears: number; x: number; y: number }[] =
-    [];
+  const recent: { time: number; pinches: number; x: number; y: number }[] = [];
   // How fast the view keeps moving on its own after a drag or pinch, in
-  // light-years and pixels of the photograph per millisecond.
-  let coast: { lightYears: number; x: number; y: number } | undefined;
+  // pinches, counted as pinching counts them, and pixels of the photograph
+  // per millisecond.
+  let coast: { pinches: number; x: number; y: number } | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // From Earth, the photograph fits the stage, as the plain viewer shows it.
@@ -461,12 +463,29 @@ export async function openDepthView(
   const furthest = nebula / PHOTOGRAPH_ON_SCALE;
   scale.style.setProperty("--reach", String(closest / furthest));
   scale.style.setProperty("--photograph", String(PHOTOGRAPH_ON_SCALE));
-  // How far ahead of the reader, in light-years, are the things that move
-  // with their fingers: dragging moves them sideways as far as the pointer
-  // moves, and pinching grows them as much as the fingers spread. Near the
-  // photograph, that's the photograph itself.
+  // How far ahead of the reader, in light-years, are the things that dragging
+  // moves sideways as far as the pointer moves. Near the photograph, that's
+  // the photograph itself.
   const keepingUp = (along: number) =>
     Math.min(KEEPING_UP * nebula, nebula - lightYearsFromEarth(along));
+  // How many times the fingers have to spread twice as far apart to travel
+  // from Earth to a distance, and the distance that many pinches travel to.
+  // Pinches travel a steady distance until the photograph would grow more
+  // than PINCH_GROWTH times, and from there on they make it grow by that much.
+  const steadily = PINCH_TRAVEL * nebula;
+  const growing = Math.log(PINCH_GROWTH);
+  const slowFrom = nebula - steadily / growing;
+  const pinchesTo = (lightYears: number) =>
+    lightYears <= slowFrom
+      ? lightYears / steadily
+      : slowFrom / steadily +
+        Math.log((nebula - slowFrom) / (nebula - lightYears)) / growing;
+  const pinchedTo = (pinches: number) =>
+    pinches <= slowFrom / steadily
+      ? pinches * steadily
+      : nebula -
+        (nebula - slowFrom) *
+          Math.exp(-(pinches - slowFrom / steadily) * growing);
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
@@ -858,7 +877,7 @@ export async function openDepthView(
 
   // How far a ring around a star is from it, in pixels.
   const ringAround = (star: number, eye: number[]) =>
-    Math.max(RING, reachOf(star, eye, SEEN) + RING_GAP);
+    Math.max(RING, reachOf(star, eye, NOTICEABLE) + RING_GAP);
 
   // Moves the chosen star's marks, and the ring around the star a click
   // would choose, to where they are on the stage.
@@ -1033,25 +1052,26 @@ export async function openDepthView(
     last = now;
     const instant = reducedMotion.matches;
     if (coast) {
-      const lightYears =
-        lightYearsFromEarth(wanted.along) + coast.lightYears * elapsed;
+      const lightYears = pinchedTo(
+        pinchesTo(lightYearsFromEarth(wanted.along)) + coast.pinches * elapsed,
+      );
       const x = wanted.x + coast.x * elapsed;
       const y = wanted.y + coast.y * elapsed;
       moveTo(alongAt(lightYears), x, y);
       // It stops moving in a direction the view can't go any further.
-      if (lightYears <= 0 || lightYears >= closest) coast.lightYears = 0;
+      if (lightYears <= 0 || lightYears >= closest) coast.pinches = 0;
       if (wanted.x !== x) coast.x = 0;
       if (wanted.y !== y) coast.y = 0;
       const slowing = Math.exp(-elapsed / COAST_MS);
-      coast.lightYears *= slowing;
+      coast.pinches *= slowing;
       coast.x *= slowing;
       coast.y *= slowing;
       // Once the rest of the movement would be too little to see, it stops.
-      const travelLeft = Math.abs(coast.lightYears) * COAST_MS;
+      const pinchesLeft = Math.abs(coast.pinches) * COAST_MS;
       const pixelsLeft =
         (Math.hypot(coast.x, coast.y) * COAST_MS) /
         photoPixelsPerPixel(wanted.along);
-      if (travelLeft < nebula * 1e-4 && pixelsLeft < 1) coast = undefined;
+      if (pinchesLeft < 0.005 && pixelsLeft < 1) coast = undefined;
     }
     // Each value stops easing once it's closer than `near` to where it's
     // going, which is too little to see.
@@ -1263,8 +1283,10 @@ export async function openDepthView(
         // The point of the photograph that was between the fingers stays
         // between them.
         const along = alongAt(
-          lightYearsFromEarth(start.along) +
-            PINCH_TRAVEL * nebula * Math.log2(spreadOf() / start.spread),
+          pinchedTo(
+            pinchesTo(lightYearsFromEarth(start.along)) +
+              Math.log2(spreadOf() / start.spread),
+          ),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -1297,7 +1319,7 @@ export async function openDepthView(
   const remember = (time: number) => {
     recent.push({
       time,
-      lightYears: lightYearsFromEarth(wanted.along),
+      pinches: pinchesTo(lightYearsFromEarth(wanted.along)),
       x: wanted.x,
       y: wanted.y,
     });
@@ -1312,7 +1334,7 @@ export async function openDepthView(
     const took = latest.time - first.time;
     if (time - latest.time > STILL_MS || took <= 0) return;
     coast = {
-      lightYears: (latest.lightYears - first.lightYears) / took,
+      pinches: (latest.pinches - first.pinches) / took,
       x: (latest.x - first.x) / took,
       y: (latest.y - first.y) / took,
     };
