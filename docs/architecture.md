@@ -12,11 +12,11 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
                            per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons and home screen icon, the share images (share/), an
-                           image's stars for its 3D view (images/<slug>/stars.bin), the sitemap
-                           and robots.txt. [design].astro is the design
+                           image's stars for its 3D view (images/<slug>/stars.bin) and their details
+                           in groups (images/<slug>/stars/<group>.json), the sitemap and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content,
-                           with the sample Rosette's stars from design/samples/[file].ts for its 3D
-                           view, design/stars/[slug].astro draws an image's stars over its photograph,
+                           with the sample Rosette's stars and star details from design/samples/ for
+                           its 3D view, design/stars/[slug].astro draws an image's stars over its photograph,
                            and glyphs/[explore].astro looks through seeds for an entry's glyph; these
                            are built only by the dev server (npm run dev → /design, /design/home,
                            /design/stars/<slug>, /glyphs/explore)
@@ -37,7 +37,8 @@ src/components/pieces/     a piece's article (its header and the column its text
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
                            the viewer a photograph opens in, with its script and the 3D view, which
-                           the script loads only when it's opened
+                           the script loads only when it's opened, with the sentences that describe
+                           a chosen star
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -50,7 +51,7 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            keeps today's moon current, fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
-                           writing and reading stars.bin
+                           writing and reading stars.bin and the shape of the star details
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -67,7 +68,7 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs and
-                           any star data (stars.bin), and
+                           any star data (stars.bin and star-details.json), and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
@@ -235,6 +236,17 @@ A star the reader chooses is found by working out where each star is on the scre
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
 in WebGL, so they stay the same size on the screen. The panel that describes it lies over the stage
 rather than taking room from it, because a smaller stage would change the view.
+
+The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same
+order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star
+(RUWE), temperature, and the kind of change in brightness Gaia found, if any. A reader needs the
+details of only the stars they choose, so the site serves them in groups of 256 stars at
+`/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group when the reader points at
+or chooses it. The page and the 3D view load no faster or slower for having them. The panel's
+sentences are worked out from those measurements (`components/images/describe-star.ts`): one on how
+well the star's distance is known, and at most one more on the most notable thing Gaia found, so
+stars with the same measurements are always described the same way. Under them, a list of the
+measurements opens, with links to look the star up in SIMBAD and VizieR.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling,
 pinching and the keys travel faster far from the photograph and slower near it. The slider stops as

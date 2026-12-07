@@ -6,6 +6,8 @@ import {
   imageHref,
   images,
   neighborsOf,
+  starDetailsFileOf,
+  starDetailsHref,
   starFileOf,
   starsHref,
   type ImageEntry,
@@ -54,6 +56,7 @@ const { Content } = await render(entry);
       ? {
           starless: depth.starless,
           stars: starsHref(entry),
+          details: starDetailsFileOf(entry) && starDetailsHref(entry),
           distance: depth.distance,
           name: depth.name,
           plateSolve: depth["plate-solve"],

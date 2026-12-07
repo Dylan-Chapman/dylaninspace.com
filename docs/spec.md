@@ -62,6 +62,11 @@ a bar under the photograph, inside its outline, says "View in 3D" and opens the 
 belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it
 doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 
+Choosing a star in the 3D view says how far away it is and how well Gaia measured that, and at most one more thing
+Gaia found about it, such as that it changes in brightness or isn't a star at all. Every sentence is worked out from
+Gaia's measurements, so it never claims more than they do. For a reader who wants to dig further, the measurements
+themselves open in a list, with links to the star in SIMBAD and VizieR; the list stays open from one star to the next.
+
 The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
 such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula
 and no stars. This is a known limit, and it's left that way on purpose. Opening partway in would hide it but break

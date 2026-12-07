@@ -2,8 +2,10 @@
  * The stars in an astrophotography image, for its 3D view: where each one
  * falls on the photograph, how far away it is, how bright it is and what color.
  * `npm run stars` fetches them from the Gaia catalog and saves them in the
- * entry's folder as stars.bin; the browser reads that file back. Nothing here
- * uses Node, so browser scripts can import it.
+ * entry's folder as stars.bin; the browser reads that file back. It also saves
+ * more of Gaia's measurements of each star in star-details.json, which the
+ * browser reads a group of stars at a time, only when the reader chooses one.
+ * Nothing here uses Node, so browser scripts can import it.
  */
 
 /**
@@ -182,3 +184,40 @@ export function readStars(buffer: ArrayBuffer): Stars {
   }
   return stars;
 }
+
+/**
+ * More of Gaia's measurements of a star, for the panel that describes it
+ * when the reader chooses it. star-details.json lists these in the same
+ * order as stars.bin, and a measurement Gaia didn't make is left out.
+ */
+export interface StarDetails {
+  /** The star's number in Gaia's third data release, Gaia DR3. */
+  gaia: string;
+  /** The star's parallax and its uncertainty, in milliarcseconds. */
+  parallax?: number;
+  parallaxError?: number;
+  /**
+   * How well Gaia's measurements of the star's position over time fit a
+   * single star moving steadily (its RUWE): about 1 is a good fit, and above
+   * 1.4 a poor one, which often means it has a close companion.
+   */
+  ruwe?: number;
+  /** The temperature at its surface, in kelvin. */
+  temperature?: number;
+  /**
+   * The kind of change in brightness Gaia saw, as Gaia names it, such as
+   * "ECL" for an eclipsing pair of stars.
+   */
+  variable?: string;
+  /**
+   * The distance comes from the parallax alone, without the star's color
+   * and brightness, which Gaia didn't measure well enough to help.
+   */
+  fromParallaxAlone?: boolean;
+}
+
+/**
+ * The site serves each image's star details in groups of this many stars,
+ * so choosing a star fetches only its group.
+ */
+export const STARS_PER_GROUP = 256;

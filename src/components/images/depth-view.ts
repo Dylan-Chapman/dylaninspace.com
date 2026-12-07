@@ -20,14 +20,30 @@ import {
   pixelToSky,
   skyToPixel,
   NO_COLOR,
+  STARS_PER_GROUP,
   type PlateSolve,
+  type StarDetails,
 } from "@/utils/stars";
+import {
+  describeStar,
+  lookUp,
+  measurementsOf,
+  roughly,
+  LIGHT_YEARS,
+  MEASUREMENTS,
+} from "./describe-star";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
   photograph: string;
   starless: string;
   stars: string;
+  /**
+   * Where each group of star details is, if the image has them: the first
+   * group at `${details}/0.json`. Without them, a chosen star is described
+   * from its distance alone.
+   */
+  details?: string;
   /** How far away the photographed object is, in light-years. */
   distance: number;
   /** What to call the photographed object, such as "the Rosette Nebula". */
@@ -58,7 +74,10 @@ export interface Controls {
    * ending in -behind for the dashes behind the photograph), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
-   * is the panel that describes it, with its text (data-star-text) and a
+   * is the panel that describes it, with its text (data-star-text), Gaia's
+   * measurements of it (data-star-measurements) with a row for each
+   * (data-star-measurement set to its name, with its value in data-star-value)
+   * and links to look it up (data-star-simbad, data-star-vizier), and a
    * button that deselects it (data-star-deselect). `range` lies along the
    * scale, with a band for where the star probably is (data-star-band) and
    * a ring at its most likely distance (data-star-likely).
@@ -171,10 +190,6 @@ const SHORTEST_RANGE = 0.04;
 // On the scale, the part of a star's range behind the photograph is drawn
 // this strongly, as faint as the dashes behind it are over the photograph.
 const BEHIND = 0.35;
-// A star whose likely distances span less than this share of its distance is
-// described as precisely measured, since its dashed line is too short to see
-// from most of the way.
-const PRECISE = 0.03;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
@@ -582,12 +597,33 @@ export async function openDepthView(
     return -1;
   }
 
-  // Chooses a star, or with -1 deselects it, and describes it.
+  // Each group of star details, fetched the first time the reader points at
+  // or chooses a star in it. A group that fails to load is asked for again
+  // the next time.
+  const groups = new Map<number, Promise<StarDetails[] | undefined>>();
+  async function detailsOf(star: number): Promise<StarDetails | undefined> {
+    if (!scene.details) return undefined;
+    const group = Math.floor(star / STARS_PER_GROUP);
+    let fetched = groups.get(group);
+    if (!fetched) {
+      fetched = fetch(`${scene.details}/${group}.json`)
+        .then((response) => (response.ok ? response.json() : undefined))
+        .catch(() => undefined);
+      groups.set(group, fetched);
+      fetched.then((list) => list || groups.delete(group));
+    }
+    return (await fetched)?.[star % STARS_PER_GROUP];
+  }
+
+  // Chooses a star, or with -1 deselects it, and describes it. The panel
+  // appears once the star's details have loaded, or failed to, so its text
+  // doesn't change while the reader is reading it.
   function choose(star: number) {
     chosen = star;
     report();
     marks.toggleAttribute("data-chosen", star >= 0);
-    about.hidden = range.hidden = star < 0;
+    about.hidden = true;
+    range.hidden = star < 0;
     if (star < 0) return;
     const [likely, nearest, farthest] = [
       stars.distance[star],
@@ -595,19 +631,17 @@ export async function openDepthView(
       stars.farthest[star],
     ];
     tag.textContent = `${roughly(likely)} ly`;
-    const object = scene.name ?? "the photographed object";
-    const apart = Math.abs(nebula - likely);
-    const where =
-      nearest <= nebula && nebula <= farthest
-        ? `perhaps as far away as ${object} itself`
-        : `${roughly(apart)} ${LIGHT_YEARS} ${likely < nebula ? "in front of" : "behind"} ${object}`;
-    const spread = farthest - nearest;
-    const certainty =
-      spread < PRECISE * likely
-        ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} ${LIGHT_YEARS}.`
-        : `The dashed line shows the uncertainty in its distance: between ${roughly(nearest)} and ${roughly(farthest)} ${LIGHT_YEARS} away.`;
-    part(about, "text").textContent =
-      `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}. ${certainty}`;
+    detailsOf(star).then((details) => {
+      if (chosen !== star) return;
+      describe({
+        likely,
+        nearest,
+        farthest,
+        magnitude: stars.magnitude[star] / 1000,
+        details,
+      });
+      about.hidden = false;
+    });
     // On the scale, the band is faint behind the photograph, as the dashed
     // line is over it. A band that goes on past the scale's end fades out
     // toward it.
@@ -632,6 +666,27 @@ export async function openDepthView(
     ring.hidden = likely > furthest;
     ring.style.left = `${(likely / furthest) * 100}%`;
     redraw();
+  }
+
+  function describe(star: Parameters<typeof describeStar>[0]) {
+    part(about, "text").textContent = describeStar(star, {
+      distance: nebula,
+      name: scene.name ?? "the photographed object",
+    });
+    const measurements = measurementsOf(star);
+    part(about, "measurements").hidden = !star.details;
+    for (const [name] of MEASUREMENTS) {
+      const row = about.querySelector<HTMLElement>(
+        `[data-star-measurement="${name}"]`,
+      )!;
+      row.hidden = measurements[name] === undefined;
+      part(row, "value").textContent = measurements[name] ?? "";
+    }
+    if (star.details) {
+      const links = lookUp(star.details.gaia);
+      part<HTMLAnchorElement>(about, "simbad").href = links.simbad;
+      part<HTMLAnchorElement>(about, "vizier").href = links.vizier;
+    }
   }
 
   // Where a point on the line from Earth through a star is on the stage, in
@@ -809,6 +864,7 @@ export async function openDepthView(
         : -1;
     if (star === hovered) return;
     hovered = star;
+    if (star >= 0) detailsOf(star);
     stage.style.cursor = star >= 0 ? "crosshair" : "";
     redraw();
   }
@@ -1173,15 +1229,6 @@ export async function openDepthView(
 }
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
-
-// A word joiner after the hyphen keeps "light-years" on one line. A
-// non-breaking hyphen would too, but some fonts lack it and borrow another
-// font's.
-const LIGHT_YEARS = "light-⁠years";
-
-/** A number of light-years to the nearest ten, written out, as "2,870". */
-const roughly = (lightYears: number) =>
-  (Math.round(lightYears / 10) * 10).toLocaleString("en-US");
 
 /**
  * A dash from `from` to `to` as an SVG path, `fromHalf` and `toHalf` pixels

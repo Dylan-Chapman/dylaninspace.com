@@ -1,6 +1,8 @@
 /**
  * Fetches the stars in an astrophotography image from the Gaia catalog and
- * saves them as stars.bin in the entry's folder, for the image's 3D view.
+ * saves them as stars.bin in the entry's folder, for the image's 3D view,
+ * with more of Gaia's measurements of each star in star-details.json, for the
+ * panel that describes a star the reader chooses.
  * Fill in the entry's `depth` frontmatter first (its distance, starless
  * photograph and plate solve), then run it with the entry's folder:
  *
@@ -95,13 +97,18 @@ const radius = Math.max(
 // almost all fainter than magnitude 20. The archive finds the stars in a
 // circle quickly but searches the whole sky for a polygon, so the circle
 // around the photograph picks them out and the polygon trims the corners.
+// The kind of change in brightness Gaia saw in a star comes from its table of
+// variable stars, which most stars aren't in.
 const fixed = (n) => n.toFixed(6);
 const query = `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
+  g.parallax, g.parallax_error, g.ruwe, g.teff_gspphot,
   d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
-  d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo
+  d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo,
+  v.best_class_name
 FROM gaiadr3.gaia_source AS g
 JOIN external.gaiaedr3_distance AS d ON d.source_id = g.source_id
+LEFT JOIN gaiadr3.vari_classifier_result AS v ON v.source_id = g.source_id
 WHERE 1 = CONTAINS(
   POINT('ICRS', g.ra, g.dec),
   CIRCLE('ICRS', ${fixed(centerRa)}, ${fixed(centerDec)}, ${fixed(radius + 0.001)})
@@ -132,6 +139,15 @@ const stars = rows
       distance: photogeometric ? row.r_med_photogeo : row.r_med_geo,
       nearest: photogeometric ? row.r_lo_photogeo : row.r_lo_geo,
       farthest: photogeometric ? row.r_hi_photogeo : row.r_hi_geo,
+      details: {
+        gaia: row.source_id,
+        parallax: rounded(row.parallax, 3),
+        parallaxError: rounded(row.parallax_error, 3),
+        ruwe: rounded(row.ruwe, 2),
+        temperature: rounded(row.teff_gspphot, -1),
+        variable: row.best_class_name ?? undefined,
+        fromParallaxAlone: photogeometric ? undefined : true,
+      },
     };
   })
   .filter(
@@ -184,6 +200,11 @@ const file = writeStars({
 });
 const saved = path.join(folder, "stars.bin");
 fs.writeFileSync(saved, file);
+// One star to a line, so a diff of two fetches shows which stars changed.
+fs.writeFileSync(
+  path.join(folder, "star-details.json"),
+  `[\n${stars.map((star) => JSON.stringify(star.details)).join(",\n")}\n]\n`,
+);
 
 const inFront = stars.filter(
   (star) => star.distance * LIGHT_YEARS_PER_PARSEC < nebula,
@@ -203,6 +224,16 @@ function degreesApart(ra1, dec1, ra2, dec2) {
       Math.cos(dec2 * r) *
       Math.sin(((ra2 - ra1) * r) / 2) ** 2;
   return (2 * Math.asin(Math.sqrt(a))) / r;
+}
+
+/**
+ * A measurement rounded to `places` decimal places, or to tens with -1, or
+ * nothing if Gaia didn't make it, so it's left out of star-details.json.
+ */
+function rounded(value, places) {
+  if (value == null) return undefined;
+  const scale = 10 ** places;
+  return Math.round(value * scale) / scale;
 }
 
 /** A path in the frontmatter, which is relative to the entry's folder. */
@@ -336,15 +367,22 @@ async function fetchFromArchive(query) {
   return csv;
 }
 
-/** Rows of a CSV of numbers, as objects keyed by column, with null for empty values. */
+/**
+ * Rows of a CSV, as objects keyed by column, with null for empty values.
+ * Numbers are read as numbers, except Gaia's star numbers, which are too long
+ * to keep exactly; words, such as the kinds of variable star, stay as they are.
+ */
 function parseCsv(csv) {
   const [header, ...lines] = csv.trim().split(/\r?\n/);
   const names = header.split(",");
   return lines.map((line) =>
     Object.fromEntries(
-      line
-        .split(",")
-        .map((value, i) => [names[i], value === "" ? null : Number(value)]),
+      line.split(",").map((value, i) => {
+        if (value === "") return [names[i], null];
+        const number = Number(value);
+        const keep = names[i] === "source_id" || Number.isNaN(number);
+        return [names[i], keep ? value : number];
+      }),
     ),
   );
 }

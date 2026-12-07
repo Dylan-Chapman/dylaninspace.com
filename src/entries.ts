@@ -8,6 +8,7 @@ import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
+import { STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -43,6 +44,30 @@ export function starFileOf(image: ImageEntry) {
 }
 /** The address the browser fetches an image's stars from. */
 export const starsHref = (image: ImageEntry) => `${imageHref(image)}/stars.bin`;
+
+/**
+ * Where on disk an image's star details are, if `npm run stars` saved them
+ * beside its stars.
+ */
+export function starDetailsFileOf(image: ImageEntry) {
+  const stars = starFileOf(image);
+  if (!stars) return undefined;
+  const file = path.join(path.dirname(stars), "star-details.json");
+  return fs.existsSync(file) ? file : undefined;
+}
+/** The address the browser fetches each group of an image's star details under. */
+export const starDetailsHref = (image: ImageEntry) =>
+  `${imageHref(image)}/stars`;
+
+/** An image's star details, split into the groups the site serves them in. */
+export function starDetailGroups(file: string) {
+  const all: StarDetails[] = JSON.parse(fs.readFileSync(file, "utf8"));
+  return Array.from(
+    { length: Math.ceil(all.length / STARS_PER_GROUP) },
+    (_, group) =>
+      all.slice(group * STARS_PER_GROUP, (group + 1) * STARS_PER_GROUP),
+  );
+}
 
 /**
  * The entries just before and after one in a list sorted newest first, for the
