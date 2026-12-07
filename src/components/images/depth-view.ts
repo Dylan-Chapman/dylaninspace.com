@@ -80,7 +80,8 @@ export interface Controls {
    * text (data-star-text), what Gaia measured and SIMBAD lists about it
    * (data-star-measurements) with a row for each
    * (data-star-measurement set to its name, with its value in data-star-value)
-   * and links to look it up (data-star-simbad, data-star-vizier), and a
+   * and links to look it up (data-star-simbad, data-star-vizier) with the
+   * catalogs' credits (data-star-simbad-credit for SIMBAD's), and a
    * button that deselects it (data-star-deselect). `range` lies along the
    * scale, with a band for where the star probably is (data-star-band) and
    * a ring at its most likely distance (data-star-likely).
@@ -727,6 +728,7 @@ export async function openDepthView(
       const links = lookUp(star.details);
       const simbad = part<HTMLAnchorElement>(about, "simbad");
       simbad.hidden = !links.simbad;
+      part(about, "simbad-credit").hidden = !links.simbad;
       simbad.href = links.simbad ?? "";
       part<HTMLAnchorElement>(about, "vizier").href = links.vizier;
     }

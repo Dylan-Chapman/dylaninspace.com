@@ -67,7 +67,8 @@ Gaia found about it, such as that it changes in brightness or isn't a star at al
 Gaia's measurements, or from SIMBAD's listing for a star SIMBAD lists as a galaxy, so it never claims more than they
 do. A star astronomers have written about often is called by its name. For a reader who wants to dig further, the
 catalog details open in a list, with what Gaia measured and what SIMBAD lists, and links to the star in VizieR and,
-for a star SIMBAD lists, in SIMBAD; the list stays open from one star to the next.
+for a star SIMBAD lists, in SIMBAD; the list stays open from one star to the next. A caption under the links credits
+the sources and their licenses there, where the data are shown, rather than on a separate page.
 
 The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
 such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula
