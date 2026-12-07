@@ -339,11 +339,6 @@ export async function openDepthView(
   };
   const alongAt = (lightYears: number) =>
     (pace(Math.min(closest, Math.max(0, lightYears))) - pace(0)) / wholeWay;
-  // The distance is set in a monospaced font, so it can keep room for its
-  // longest wording, as close as the reader can come. Otherwise the slider
-  // beside it changes width whenever the number gains or loses a digit.
-  const longest = `You’re ${roughly(closest)} light-years from Earth`.length;
-  label.style.minWidth = `calc(${longest} * (1ch + var(--text-label--letter-spacing)))`;
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
