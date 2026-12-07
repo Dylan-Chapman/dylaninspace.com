@@ -272,11 +272,11 @@ SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMB
 its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
-and the keys travel faster far from the photograph and slower near it. Dragging and pinching follow
-stars a short way ahead of the reader: dragging moves them as far as the pointer moves, and pinching
-grows them as much as the fingers spread, so each pinch travels about the same number of light-years
-and the whole way takes a dozen or two pinches. The stars pinching follows are further ahead, so a
-pinch doesn't feel insubstantial against the distance. After a quick drag or pinch, the view keeps
+and the keys travel faster far from the photograph and slower near it. Dragging moves stars a short
+way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than
+stretching past them. Pinching travels the same number of light-years each time the fingers spread
+twice as far apart, and the same distance back each time they come together by as much, so the whole
+way takes a dozen or two pinches in either direction. After a quick drag or pinch, the view keeps
 moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it
 again stops it. The slider stops as
 close as the reader can come, and the scale it sits on runs a little further, past a mark at the

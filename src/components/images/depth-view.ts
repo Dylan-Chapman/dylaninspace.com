@@ -121,25 +121,21 @@ const ZOOM_PER_PIXEL = 0.00065;
 // reader comes closer, these stars are a larger part of the way that's left,
 // so the photograph moves faster, until it keeps up with the pointer itself.
 const KEEPING_UP = 0.05;
-// Which stars grow as much as the fingers spread when pinching, measured the
-// same way. They're further ahead than the ones dragging follows, so that
-// each pinch travels a few hundred light-years and the whole way takes a dozen
-// or so pinches rather than dozens.
-const PINCHING_UP = 0.1;
-// How far dragging past the limit moves the photograph at most, as a share of
-// the stage's height.
-const OVERDRAG = 0.05;
+// How far a pinch travels each time the fingers spread twice as far apart,
+// as a share of the distance from Earth to the photograph. Bringing them back
+// together by as much travels back as far, and the whole way takes a dozen or
+// two pinches.
+const PINCH_TRAVEL = 0.05;
 // How far one press of a key travels, measured as for scrolling, and moves
 // the photograph across the stage, as a share of the stage.
 const KEY_ZOOM = 0.1;
 const KEY_PAN = 0.1;
 // How much of the way the fade from the photograph to the drawn stars takes.
 const FADE = 0.025;
-// How quickly the view catches up with the reader's scrolling, springs back
-// after dragging past the limit, and follows a finger, in milliseconds.
-// Travel glides for a while after each turn of the wheel, rather than jumping.
+// How quickly the view catches up with the reader's scrolling and follows a
+// finger, in milliseconds. Travel glides for a while after each turn of the
+// wheel, rather than jumping.
 const EASE_MS = 400;
-const RETURN_MS = 450;
 const FOLLOW_MS = 30;
 // After a drag or pinch, the view keeps moving at the speed the fingers left
 // it and slows to a stop over about COAST_MS, as a page does when it's
@@ -424,14 +420,11 @@ export async function openDepthView(
 
   // Where the reader is: how far along the way (0 at Earth, 1 as close as
   // they can come); which point of the photograph is in the middle of the
-  // stage, in the photograph's pixels; and how far they've dragged past the
-  // limit, in heights of the stage. The view eases toward `wanted`.
+  // stage, in the photograph's pixels. The view eases toward `wanted`.
   const wanted = {
     along: 0,
     x: width / 2,
     y: height / 2,
-    pastX: 0,
-    pastY: 0,
   };
   const shown = { ...wanted };
   // The pointers pressed on the stage, by id, where they are now.
@@ -472,8 +465,8 @@ export async function openDepthView(
   // with their fingers: dragging moves them sideways as far as the pointer
   // moves, and pinching grows them as much as the fingers spread. Near the
   // photograph, that's the photograph itself.
-  const keepingUp = (along: number, share = KEEPING_UP) =>
-    Math.min(share * nebula, nebula - lightYearsFromEarth(along));
+  const keepingUp = (along: number) =>
+    Math.min(KEEPING_UP * nebula, nebula - lightYearsFromEarth(along));
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
@@ -509,8 +502,7 @@ export async function openDepthView(
     // While travel eases, the middle of the view can briefly be nearer an
     // edge than the distance allows, so it's kept inside here too.
     const [x, y] = within(view.along, view.x, view.y);
-    const past = canvas.clientHeight * photoPixelsPerPixel(view.along);
-    const aim = onPlane(x + view.pastX * past, y + view.pastY * past);
+    const aim = onPlane(x, y);
     // The reader moves sideways with the middle of the view. Travel alone
     // follows the line from Earth to the middle of the photograph, so the
     // reader's offset from that line is how far the middle of the view is
@@ -585,10 +577,7 @@ export async function openDepthView(
       perspective(tanHalf, canvas.width / canvas.height, eye, aim),
       view(eye),
     );
-    const moved =
-      shown.along / FADE +
-      Math.hypot(shown.pastX, shown.pastY) / (OVERDRAG / 4);
-    const fade = smoothstep(Math.min(1, moved));
+    const fade = smoothstep(Math.min(1, shown.along / FADE));
 
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(0, 0, 0, 1);
@@ -1080,9 +1069,6 @@ export async function openDepthView(
     settle("along", travel, 5e-4);
     settle("x", travel, 0.02);
     settle("y", travel, 0.02);
-    const back = touching ? FOLLOW_MS : RETURN_MS / 3;
-    settle("pastX", back, 1e-4);
-    settle("pastY", back, 1e-4);
     draw();
     if (pointedAt) lookAgain();
     const still = (Object.keys(wanted) as (keyof typeof wanted)[]).every(
@@ -1274,14 +1260,11 @@ export async function openDepthView(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (!tapping) showDetails(false);
       if (pointers.size > 1 && start.spread > 0) {
-        // Stars a little ahead of the reader grow as much as the fingers
-        // spread, so each pinch travels as far as the last until the
-        // photograph is that close. The point of the photograph that was
-        // between the fingers stays between them.
-        const grown = spreadOf() / start.spread;
+        // The point of the photograph that was between the fingers stays
+        // between them.
         const along = alongAt(
           lightYearsFromEarth(start.along) +
-            keepingUp(start.along, PINCHING_UP) * (1 - 1 / grown),
+            PINCH_TRAVEL * nebula * Math.log2(spreadOf() / start.spread),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -1293,7 +1276,6 @@ export async function openDepthView(
           start.aimX + fromX * (before - after) - (toX - fromX) * moved,
           start.aimY + fromY * (before - after) - (toY - fromY) * moved,
         );
-        wanted.pastX = wanted.pastY = 0;
         remember(event.timeStamp);
         return;
       }
@@ -1304,14 +1286,10 @@ export async function openDepthView(
       const x = start.aimX - (now.x - start.x) * scale * speed;
       const y = start.aimY - (now.y - start.y) * scale * speed;
       go(wanted.along, x, y);
-      // Past the limit, the view stretches less the further the drag goes.
-      const most = OVERDRAG * canvas.clientHeight;
-      const stretch = (beyond: number) =>
-        (beyond * most) / (most + Math.abs(beyond)) / canvas.clientHeight;
-      // How far the pointer has gone past the limit, so the stretch feels
-      // the same however fast the photograph moves.
-      wanted.pastX = stretch((x - wanted.x) / scale / speed);
-      wanted.pastY = stretch((y - wanted.y) / scale / speed);
+      // The photograph stops at its edges, and dragging back moves it again
+      // straight away.
+      start.aimX += wanted.x - x;
+      start.aimY += wanted.y - y;
       remember(event.timeStamp);
     },
     { signal },
@@ -1351,8 +1329,6 @@ export async function openDepthView(
       choose(starAt(fromMiddle(event), reach));
     }
     if (event.pointerType !== "touch") hover(event);
-    wanted.pastX = 0;
-    wanted.pastY = 0;
     redraw();
   };
   stage.addEventListener("pointerup", end, { signal });
