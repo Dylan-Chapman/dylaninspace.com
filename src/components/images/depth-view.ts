@@ -54,7 +54,7 @@ export interface Controls {
    * is the panel that describes it, with its text (data-star-text) and a
    * button that deselects it (data-star-deselect). `range` lies along the
    * slider, with a band for where the star probably is (data-star-band) and
-   * a tick for its most likely distance (data-star-tick).
+   * a ring at its most likely distance (data-star-likely).
    */
   marks: HTMLElement;
   about: HTMLElement;
@@ -582,15 +582,15 @@ export async function openDepthView(
     // marks, so they line up with where the thumb would be. The slider ends
     // short of the photograph, so a band that goes on past its end fades out
     // toward it, and one that lies wholly past it is a short faded stub at
-    // the end. A star further away than the reader can go has no tick.
+    // the end. A star further away than the reader can go has no ring.
     const band = part(range, "band");
     band.toggleAttribute("data-beyond", farthest > closest);
     band.style.left =
       nearest >= closest ? "calc(100% - 1.5rem)" : `${alongAt(nearest) * 100}%`;
     band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
-    const tick = part(range, "tick");
-    tick.hidden = likely >= closest;
-    tick.style.left = `${alongAt(likely) * 100}%`;
+    const ring = part(range, "likely");
+    ring.hidden = likely >= closest;
+    ring.style.left = `${alongAt(likely) * 100}%`;
     redraw();
   }
 
