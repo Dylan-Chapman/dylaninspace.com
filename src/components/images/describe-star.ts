@@ -1,13 +1,13 @@
 /**
- * What the 3D view's panel says about a star the reader chooses: its name,
- * if astronomers have written about it often; a few sentences on how far away
- * it is and how well Gaia could tell; then what Gaia measured and SIMBAD
- * lists about it, with links to look it up in both.
+ * What the 3D view's panel says about a star the reader chooses. Its summary
+ * gives the kind of star SIMBAD lists it as, its name if astronomers have
+ * written about it often, how far away it is, and, for a star Gaia found
+ * unusual, the most notable thing Gaia found. Its details say how well Gaia
+ * could tell the distance, then what Gaia measured and SIMBAD lists, each
+ * with a link to look the star up.
  *
  * Each sentence comes from one measurement, so the same kind of star is
- * always described the same way. Every star gets a sentence on how well its
- * distance is known; a star that Gaia found unusual gets one more, on the
- * most notable thing Gaia found.
+ * always described the same way.
  */
 import type { StarDetails } from "@/utils/stars";
 
@@ -238,8 +238,34 @@ export function nameOf(details?: StarDetails) {
     : undefined;
 }
 
-/** The panel's sentences about a star. */
-export function describeStar(star: ChosenStar, object: Photographed) {
+/** What the panel says about a star, in sentences. */
+export interface Description {
+  /** The kind of star SIMBAD lists it as, such as "A young star". */
+  kind?: string;
+  /** How far away it is, or why its distance doesn't apply. */
+  where: string;
+  /** The most notable thing Gaia found about it, if anything. */
+  notable?: string;
+  /** How well its distance is known, and the range the dashed line shows. */
+  certainty: string;
+}
+
+/** What the panel says about a star. */
+export function describeStar(
+  star: ChosenStar,
+  object: Photographed,
+): Description {
+  const { details } = star;
+  const kind = details?.kind && KINDS[details.kind];
+  return {
+    kind: kind && kind[0].toUpperCase() + kind.slice(1),
+    where: whereIs(star, object),
+    notable: notableAbout(star),
+    certainty: certainty(star),
+  };
+}
+
+function whereIs(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest, details } = star;
   if (details?.variable === "AGN") return VARIABLES.AGN.saw;
   // SIMBAD sometimes lists a star as a galaxy from a single survey, so its
@@ -260,22 +286,22 @@ export function describeStar(star: ChosenStar, object: Photographed) {
     nearest <= object.distance && object.distance <= farthest
       ? `perhaps as far away as ${object.name} itself`
       : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
-  const sentences = [
-    `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`,
-    certainty(star),
-  ];
-  if (details?.variable) {
-    sentences.push(
+  return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
+}
+
+// Gaia's galaxy centers are described where the distance would be, so
+// they're left out here.
+function notableAbout({ details }: ChosenStar) {
+  if (details?.variable && details.variable !== "AGN") {
+    return (
       VARIABLES[details.variable]?.saw ??
-        "Gaia saw its brightness change over time.",
-    );
-  } else if (details?.temperature && details.temperature >= HOT) {
-    const times = Math.round(details.temperature / SUN);
-    sentences.push(
-      `It’s a hot star, about ${TIMES[times] ?? `${times} times`} as hot as the Sun at its surface.`,
+      "Gaia saw its brightness change over time."
     );
   }
-  return sentences.join(" ");
+  if (details?.temperature && details.temperature >= HOT) {
+    const times = Math.round(details.temperature / SUN);
+    return `It’s a hot star, about ${TIMES[times] ?? `${times} times`} as hot as the Sun at its surface.`;
+  }
 }
 
 /** How far a star's distance could be off either way: half its range, in light-years. */
@@ -325,22 +351,26 @@ const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
     : undefined;
 
 /**
- * What the panel lists about a star, by name and with their labels, in the
- * order it lists them: Gaia's measurements, then what SIMBAD lists.
+ * What the panel lists about a star, by source, by name and with their
+ * labels, in the order it lists them. The kind of star SIMBAD lists it as is
+ * in the panel's summary instead.
  */
-export const MEASUREMENTS = [
-  ["gaia", "Gaia DR3"],
-  ["brightness", "Brightness"],
-  ["temperature", "Temperature"],
-  ["parallax", "Parallax"],
-  ["fit", "Fit to one star"],
-  ["variable", "Varies like"],
-  ["simbad", "Known as"],
-  ["kind", "Listed as"],
-  ["spectralType", "Spectral type"],
-  ["papers", "Studied in"],
-] as const;
-type Measurement = (typeof MEASUREMENTS)[number][0];
+export const MEASUREMENTS = {
+  gaia: [
+    ["gaia", "Gaia DR3"],
+    ["brightness", "Brightness"],
+    ["temperature", "Temperature"],
+    ["parallax", "Parallax"],
+    ["fit", "Fit to one star"],
+    ["variable", "Varies like"],
+  ],
+  simbad: [
+    ["simbad", "Known as"],
+    ["spectralType", "Spectral type"],
+    ["papers", "Studied in"],
+  ],
+} as const;
+type Measurement = (typeof MEASUREMENTS)[keyof typeof MEASUREMENTS][number][0];
 
 /**
  * What Gaia measured and SIMBAD lists about a star, written out, leaving out
@@ -360,7 +390,6 @@ export function measurementsOf({
     temperature,
     variable,
     simbad,
-    kind,
     spectralType,
     papers,
   } = details;
@@ -382,7 +411,6 @@ export function measurementsOf({
     variable: variable && (VARIABLES[variable]?.name ?? variable),
     simbad:
       simbad?.startsWith("Gaia DR3") || nameOf(details) ? undefined : simbad,
-    kind: kind && KINDS[kind],
     spectralType,
     papers:
       papers === undefined
@@ -392,14 +420,14 @@ export function measurementsOf({
 }
 
 /**
- * Where to look a star up: Gaia's own entry in VizieR, and SIMBAD's entry for
- * a star SIMBAD lists.
+ * Where to look a star up, by source: Gaia's entry for it in VizieR, and
+ * SIMBAD's entry for a star SIMBAD lists.
  */
 export function lookUp({ gaia, simbad }: StarDetails) {
   return {
+    gaia: `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
     simbad:
       simbad &&
       `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(`Gaia DR3 ${gaia}`)}`,
-    vizier: `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
   };
 }

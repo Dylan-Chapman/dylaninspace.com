@@ -62,13 +62,14 @@ a bar under the photograph, inside its outline, says "View in 3D" and opens the 
 belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it
 doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 
-Choosing a star in the 3D view says how far away it is and how well Gaia measured that, and at most one more thing
-Gaia found about it, such as that it changes in brightness or isn't a star at all. Every sentence is worked out from
-Gaia's measurements, or from SIMBAD's listing for a star SIMBAD lists as a galaxy, so it never claims more than they
-do. A star astronomers have written about often is called by its name. For a reader who wants to dig further, the
-catalog details open in a list, with what Gaia measured and what SIMBAD lists, and links to the star in VizieR and,
-for a star SIMBAD lists, in SIMBAD; the list stays open from one star to the next. A caption under the links credits
-the sources and their licenses there, where the data are shown, rather than on a separate page.
+Choosing a star in the 3D view opens a panel beside the stage, or under it on a phone, so it never covers the star;
+the view moves sideways if it has to, to keep the star in sight. The panel's summary says what kind of star it is, how
+far away it is, and at most one more thing Gaia found about it, such as that it changes in brightness or isn't a star
+at all. Every sentence is worked out from Gaia's measurements, or from what SIMBAD lists, so it never claims more than
+they do. A star astronomers have written about often is called by its name. For a reader who wants to dig further,
+the details show how well the distance is known, what Gaia measured and what SIMBAD lists, each with a link to the
+star in that catalog and a caption crediting the source and its license there, where the data are shown, rather than
+on a separate page. The details stay shown from one star to the next.
 
 The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
 such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula

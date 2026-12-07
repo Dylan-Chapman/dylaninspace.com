@@ -76,13 +76,16 @@ export interface Controls {
    * ending in -behind for the dashes behind the photograph), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
-   * is the panel that describes it, with its heading (data-star-name), its
-   * text (data-star-text), what Gaia measured and SIMBAD lists about it
-   * (data-star-measurements) with a row for each
-   * (data-star-measurement set to its name, with its value in data-star-value)
-   * and links to look it up (data-star-simbad, data-star-vizier) with the
-   * catalogs' credits (data-star-simbad-credit for SIMBAD's), and a
-   * button that deselects it (data-star-deselect). `range` lies along the
+   * is the panel that describes it, beside or under the stage, which has
+   * data-loading while it waits for another star's details. Its summary has
+   * the kind of star (data-star-kind), a heading (data-star-name) and text
+   * (data-star-text). A button (data-star-more) shows or hides its details
+   * (data-star-details): how well the distance is known
+   * (data-star-certainty), then a section for each source
+   * (data-star-source set to "gaia" or "simbad") with a row for each
+   * measurement (data-star-measurement set to its name, with its value in
+   * data-star-value) and a link to look the star up (data-star-look-up).
+   * Another button deselects the star (data-star-deselect). `range` lies along the
    * scale, with a band for where the star probably is (data-star-band) and
    * a ring at its most likely distance (data-star-likely).
    */
@@ -174,8 +177,9 @@ const NOTICEABLE = 0.1;
 const RING = 9;
 const RING_GAP = 4;
 const LEADER = 12;
-// How far the panel about a chosen star keeps from it, in pixels, when it can.
-const PANEL_GAP = 24;
+// How far inside the stage's edges the view keeps a chosen star, in pixels,
+// when the panel about it takes room from the stage.
+const KEEP_CLEAR = 48;
 // Points nearer the reader than this, in light-years, aren't marked.
 const NEAREST_MARK = 0.5;
 // The dashed line for where a chosen star probably is: how many dashes it
@@ -256,7 +260,6 @@ export async function openDepthView(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
-  const panel = about.parentElement!;
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -424,15 +427,16 @@ export async function openDepthView(
     ];
   }
 
-  // Where the reader is as the view is shown now: their eye, and the point of
-  // the photograph's plane in the middle of the view.
-  function camera() {
-    const fromEarth = lightYearsFromEarth(shown.along);
+  // Where the reader is as the view is shown now, or as `view` would show
+  // it: their eye, and the point of the photograph's plane in the middle of
+  // the view.
+  function camera(view = shown) {
+    const fromEarth = lightYearsFromEarth(view.along);
     // While travel eases, the middle of the view can briefly be nearer an
     // edge than the distance allows, so it's kept inside here too.
-    const [x, y] = within(shown.along, shown.x, shown.y);
-    const past = canvas.clientHeight * photoPixelsPerPixel(shown.along);
-    const aim = onPlane(x + shown.pastX * past, y + shown.pastY * past);
+    const [x, y] = within(view.along, view.x, view.y);
+    const past = canvas.clientHeight * photoPixelsPerPixel(view.along);
+    const aim = onPlane(x + view.pastX * past, y + view.pastY * past);
     // The reader moves sideways with the middle of the view. Travel alone
     // follows the line from Earth to the middle of the photograph, so the
     // reader's offset from that line is how far the middle of the view is
@@ -449,8 +453,13 @@ export async function openDepthView(
   // Where a point ahead of the reader appears on the stage, in pixels from
   // its middle. The photograph's plane is shown at a known scale, so the
   // point is followed along the line from the eye to where it meets the plane.
-  function onStage(point: ArrayLike<number>, eye: number[], aim: number[]) {
-    const scale = photoPixelsPerPixel(shown.along) * pixel * nebula;
+  function onStage(
+    point: ArrayLike<number>,
+    eye: number[],
+    aim: number[],
+    along = shown.along,
+  ) {
+    const scale = photoPixelsPerPixel(along) * pixel * nebula;
     const out = (nebula - eye[2]) / (point[2] - eye[2]);
     return [0, 1].map(
       (axis) =>
@@ -628,20 +637,24 @@ export async function openDepthView(
   }
 
   // Chooses a star, or with -1 deselects it, and describes it. The panel
-  // appears once the star's details have loaded, or failed to, so its text
-  // doesn't change while the reader is reading it.
+  // describes a star once its details have loaded, or failed to, so its text
+  // doesn't change while the reader is reading it. Choosing another star
+  // fades the panel until then, rather than hiding it, so the stage doesn't
+  // change size.
   function choose(star: number) {
     chosen = star;
     report();
     marks.toggleAttribute("data-chosen", star >= 0);
-    // Hiding the panel while focus is in it would leave the focus outside the
-    // viewer, where its keys don't work, so the viewer takes it back.
-    if (about.contains(document.activeElement))
-      stage.closest("dialog")?.focus();
-    about.hidden = true;
-    placeAbout();
     range.hidden = star < 0;
-    if (star < 0) return;
+    if (star < 0) {
+      // Hiding the panel while focus is in it would leave the focus outside
+      // the viewer, where its keys don't work, so the viewer takes it back.
+      if (about.contains(document.activeElement))
+        stage.closest("dialog")?.focus();
+      about.hidden = true;
+      return;
+    }
+    about.setAttribute("data-loading", "");
     const [likely, nearest, farthest] = [
       stars.distance[star],
       stars.nearest[star],
@@ -657,8 +670,9 @@ export async function openDepthView(
         magnitude: stars.magnitude[star] / 1000,
         details,
       });
+      about.removeAttribute("data-loading");
       about.hidden = false;
-      placeAbout();
+      keepInView();
     });
     // On the scale, the band is faint behind the photograph, as the dashed
     // line is over it. A band that goes on past the scale's end fades out
@@ -686,51 +700,60 @@ export async function openDepthView(
     redraw();
   }
 
-  // Puts the panel at the bottom of the stage, or at the top if at the bottom
-  // it would cover the chosen star and at the top it wouldn't.
-  function placeAbout() {
-    panel.removeAttribute("data-top");
-    if (about.hidden || chosen < 0) return;
-    const { eye, aim } = camera();
-    const star = onLine(chosen, stars.distance[chosen], eye, aim);
-    if (star.ahead < NEAREST_MARK) return;
-    const onStage = stage.getBoundingClientRect();
-    const [x, y] = [onStage.left + star.x, onStage.top + star.y];
-    const covers = () => {
-      const box = about.getBoundingClientRect();
-      return (
-        x > box.left - PANEL_GAP &&
-        x < box.right + PANEL_GAP &&
-        y > box.top - PANEL_GAP &&
-        y < box.bottom + PANEL_GAP
-      );
+  // Moves the reader sideways, as far as the photograph's edges allow, so the
+  // chosen star is at least KEEP_CLEAR inside the stage's edges. A star moves
+  // across the stage more slowly than the reader the further away it is, so
+  // the reader moves further to bring a distant star in.
+  function keepInView() {
+    if (chosen < 0) return;
+    const { eye, aim } = camera(wanted);
+    const star = place(
+      stars.x[chosen],
+      stars.y[chosen],
+      stars.distance[chosen],
+    );
+    const ahead = star[2] - eye[2];
+    if (ahead < NEAREST_MARK) return;
+    const [x, y] = onStage(star, eye, aim, wanted.along);
+    const outside = (at: number, half: number) => {
+      const room = Math.max(0, half - KEEP_CLEAR);
+      return at > room ? at - room : at < -room ? at + room : 0;
     };
-    if (!covers()) return;
-    panel.setAttribute("data-top", "");
-    if (covers()) panel.removeAttribute("data-top");
+    const [dx, dy] = [
+      outside(x, canvas.clientWidth / 2),
+      outside(y, canvas.clientHeight / 2),
+    ];
+    if (!dx && !dy) return;
+    const moved =
+      photoPixelsPerPixel(wanted.along) * (ahead / (nebula - eye[2]));
+    go(wanted.along, wanted.x + dx * moved, wanted.y + dy * moved);
   }
+
   function describe(star: Parameters<typeof describeStar>[0]) {
-    part(about, "text").textContent = describeStar(star, {
+    const { kind, where, notable, certainty } = describeStar(star, {
       distance: nebula,
       name: scene.name ?? "the photographed object",
     });
-    const measurements = measurementsOf(star);
-    part(about, "measurements").hidden = !star.details;
-    for (const [name] of MEASUREMENTS) {
-      const row = about.querySelector<HTMLElement>(
-        `[data-star-measurement="${name}"]`,
-      )!;
-      row.hidden = measurements[name] === undefined;
-      part(row, "value").textContent = measurements[name] ?? "";
-    }
+    part(about, "kind").hidden = !kind;
+    part(about, "kind").textContent = kind ?? "";
     part(about, "name").textContent = nameOf(star.details) ?? "This star";
-    if (star.details) {
-      const links = lookUp(star.details);
-      const simbad = part<HTMLAnchorElement>(about, "simbad");
-      simbad.hidden = !links.simbad;
-      part(about, "simbad-credit").hidden = !links.simbad;
-      simbad.href = links.simbad ?? "";
-      part<HTMLAnchorElement>(about, "vizier").href = links.vizier;
+    part(about, "text").textContent = notable ? `${where} ${notable}` : where;
+    part(about, "certainty").textContent = certainty;
+    const measurements = measurementsOf(star);
+    const links = star.details && lookUp(star.details);
+    for (const source of ["gaia", "simbad"] as const) {
+      const section = about.querySelector<HTMLElement>(
+        `[data-star-source="${source}"]`,
+      )!;
+      section.hidden = !links?.[source];
+      part<HTMLAnchorElement>(section, "look-up").href = links?.[source] ?? "";
+      for (const [name] of MEASUREMENTS[source]) {
+        const row = section.querySelector<HTMLElement>(
+          `[data-star-measurement="${name}"]`,
+        )!;
+        row.hidden = measurements[name] === undefined;
+        part(row, "value").textContent = measurements[name] ?? "";
+      }
     }
   }
 
@@ -1046,6 +1069,7 @@ export async function openDepthView(
     fitCanvas();
     // A different shape of stage shows more or less of the photograph.
     go(wanted.along, wanted.x, wanted.y);
+    keepInView();
   });
   resizes.observe(canvas);
 
@@ -1243,10 +1267,16 @@ export async function openDepthView(
   part(about, "deselect").addEventListener("click", () => choose(-1), {
     signal,
   });
-  // Opening or closing the measurements changes the panel's height.
-  part(about, "measurements").addEventListener("toggle", placeAbout, {
-    signal,
-  });
+  const more = part(about, "more");
+  more.addEventListener(
+    "click",
+    () => {
+      const showing = more.getAttribute("aria-expanded") !== "true";
+      more.setAttribute("aria-expanded", String(showing));
+      part(about, "details").hidden = !showing;
+    },
+    { signal },
+  );
 
   travelTo(0);
   if (opening) goTo(opening, true);

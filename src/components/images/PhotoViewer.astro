@@ -146,13 +146,18 @@ const chosenOnly =
           In the 3D view, press + and − to travel, the arrow keys to move
           sideways, and N or Shift+N to choose the next or previous star.
         </p>
-        {/* The panel about a chosen star lies over the stage rather than taking room from it, so choosing a star doesn't change the view. */}
-        <div class="group/area relative flex flex-1 flex-col">
+        {/*
+          The panel about a chosen star takes room from the stage rather than
+          covering it: under the stage on a phone, and beside it on wider
+          screens. The view then moves sideways, as far as it can, to keep the
+          star on the stage.
+        */}
+        <div class="flex min-h-0 flex-1 flex-col sm:flex-row">
           <div
             data-depth-stage
             role="img"
             aria-label={alt}
-            class="relative flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
+            class="relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
           >
             <p
               data-depth-loading
@@ -160,10 +165,10 @@ const chosenOnly =
             >
               Loading the 3D view…
             </p>
-            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. It hides while the panel about a chosen star is at the top, where it would show through. */}
+            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted group-has-[[data-top]]/area:invisible pointer-fine:lg:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden"
             >
               <span class="pointer-fine:hidden">
                 Pinch to travel · drag to move sideways · tap a star
@@ -219,109 +224,132 @@ const chosenOnly =
             </div>
           </div>
           <div
-            aria-live="polite"
-            class="group/panel absolute inset-x-0 bottom-0 data-top:top-0 data-top:bottom-auto sm:right-auto sm:bottom-3 sm:left-3 sm:max-w-md sm:data-top:top-3"
+            data-star-about
+            hidden
+            class="group/about flex shrink-0 flex-col overflow-y-auto overscroll-contain border-t border-rule max-sm:max-h-[55dvh] sm:w-96 sm:border-t-0 sm:border-l"
           >
             <div
-              data-star-about
-              hidden
-              class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 max-sm:max-h-[40dvh] max-sm:overflow-y-auto max-sm:group-data-top/panel:border-t-0 max-sm:group-data-top/panel:border-b sm:border"
+              aria-live="polite"
+              class="px-4 pt-3 transition-opacity duration-150 group-data-loading/about:opacity-50"
             >
-              <div class="max-w-prose min-w-0 flex-1">
-                <p data-star-name class="label text-ink">
-                  This star
+              <p data-star-kind class="label text-ink-muted"></p>
+              <p data-star-name class="label text-ink">
+                This star
+              </p>
+              <p data-star-text class="mt-1 text-ink-muted"></p>
+            </div>
+            {/*
+              The buttons stay in view at the top of the panel while the
+              reader scrolls through the details. The details stay shown or
+              hidden from one star to the next.
+            */}
+            <div class="label sticky top-0 flex items-center justify-between bg-night-950 px-1.5 py-1">
+              <button
+                type="button"
+                data-star-more
+                aria-expanded="false"
+                aria-controls={`${id}-star-details`}
+                class="viewer-button group/more"
+              >
+                <span class="group-aria-expanded/more:hidden">
+                  Show details
+                </span>
+                <span class="hidden group-aria-expanded/more:inline">
+                  Hide details
+                </span>
+              </button>
+              <button type="button" data-star-deselect class="viewer-button">
+                Deselect
+              </button>
+            </div>
+            {/*
+              Each source's details sit together, with a link to look the star
+              up there and a caption crediting the source, since Gaia's and
+              SIMBAD's licenses ask for credit and a link to the license
+              wherever their data are shown.
+            */}
+            <div
+              id={`${id}-star-details`}
+              data-star-details
+              hidden
+              class="flex flex-col gap-5 px-4 pt-2 pb-4"
+            >
+              <section>
+                <p class="label text-ink">Distance</p>
+                <p data-star-certainty class="mt-1 text-ink-muted"></p>
+                <p class="caption mt-2">
+                  Distances by{" "}
+                  <a
+                    href="https://doi.org/10.3847/1538-3881/abd806"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
+                  >
+                    Bailer-Jones et al. (2021)&nbsp;
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 </p>
-                <p data-star-text class="mt-1 text-ink-muted"></p>
-                {/*
-                  The catalog details stay open or closed as the reader
-                  chooses one star after another, since the panel is reused.
-                  On a phone the panel scrolls once they're open, so it
-                  covers less of the stage. Wherever the panel is, it moves to
-                  the top of the stage if at the bottom it would cover the
-                  chosen star.
-                */}
-                <details data-star-measurements class="mt-3">
-                  <summary class="label w-fit cursor-pointer text-ink-muted hover:text-ink">
-                    Catalog details
-                  </summary>
-                  <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                    {MEASUREMENTS.map(([name, label]) => (
-                      <div
-                        data-star-measurement={name}
-                        class="col-span-2 grid grid-cols-subgrid items-baseline"
-                      >
-                        <dt class="label text-ink-muted">{label}</dt>
-                        <dd data-star-value class="text-ink" />
-                      </div>
-                    ))}
-                  </dl>
-                  <p class="label mt-3 flex flex-wrap gap-x-5 gap-y-1">
-                    <a
-                      data-star-simbad
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-ink no-underline hover:text-accent"
-                    >
-                      SIMBAD&nbsp;<span aria-hidden="true">↗</span>
-                    </a>
-                    <a
-                      data-star-vizier
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-ink no-underline hover:text-accent"
-                    >
-                      Gaia DR3 in VizieR&nbsp;<span aria-hidden="true">↗</span>
-                    </a>
-                  </p>
-                  {/*
-                    Gaia's and SIMBAD's licenses ask for credit and a link to
-                    the license wherever their data are shown. The SIMBAD
-                    credit shows only for a star SIMBAD lists.
-                  */}
-                  <p class="caption mt-2">
-                    Measurements by ESA/Gaia/DPAC, under{" "}
-                    <a
-                      href="https://creativecommons.org/licenses/by-nc/3.0/igo/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
-                    >
-                      CC BY-NC 3.0 IGO&nbsp;<span aria-hidden="true">↗</span>
-                    </a>
-                    . Distances by{" "}
-                    <a
-                      href="https://doi.org/10.3847/1538-3881/abd806"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
-                    >
-                      Bailer-Jones et al. (2021)&nbsp;
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                    .{" "}
-                    <span data-star-simbad-credit>
-                      Names, kinds, spectral types and paper counts from SIMBAD,
-                      CDS, Strasbourg, under the{" "}
+              </section>
+              {(
+                [
+                  {
+                    source: "gaia",
+                    name: "Gaia",
+                    lookUp: "This star in VizieR",
+                    credit: "Measured by ESA/Gaia/DPAC, under",
+                    license: "CC BY-NC 3.0 IGO",
+                    licenseLink:
+                      "https://creativecommons.org/licenses/by-nc/3.0/igo/",
+                  },
+                  {
+                    source: "simbad",
+                    name: "SIMBAD",
+                    lookUp: "This star in SIMBAD",
+                    credit: "From SIMBAD, CDS, Strasbourg, under the",
+                    license: "ODbL",
+                    licenseLink:
+                      "https://opendatacommons.org/licenses/odbl/1-0/",
+                  },
+                ] as const
+              ).map(
+                ({ source, name, lookUp, credit, license, licenseLink }) => (
+                  <section data-star-source={source}>
+                    <p class="label text-ink">{name}</p>
+                    <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                      {MEASUREMENTS[source].map(([name, label]) => (
+                        <div
+                          data-star-measurement={name}
+                          class="col-span-2 grid grid-cols-subgrid items-baseline"
+                        >
+                          <dt class="label text-ink-muted">{label}</dt>
+                          <dd data-star-value class="text-ink" />
+                        </div>
+                      ))}
+                    </dl>
+                    <p class="label mt-2">
                       <a
-                        href="https://opendatacommons.org/licenses/odbl/1-0/"
+                        data-star-look-up
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-ink no-underline hover:text-accent"
+                      >
+                        {lookUp}&nbsp;<span aria-hidden="true">↗</span>
+                      </a>
+                    </p>
+                    <p class="caption mt-2">
+                      {credit}{" "}
+                      <a
+                        href={licenseLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
                       >
-                        ODbL&nbsp;<span aria-hidden="true">↗</span>
+                        {license}&nbsp;<span aria-hidden="true">↗</span>
                       </a>
-                      .
-                    </span>
-                  </p>
-                </details>
-              </div>
-              <button
-                type="button"
-                data-star-deselect
-                class="viewer-button label -my-1.5 -mr-2.5 ml-auto shrink-0"
-              >
-                Deselect
-              </button>
+                    </p>
+                  </section>
+                ),
+              )}
             </div>
           </div>
         </div>
