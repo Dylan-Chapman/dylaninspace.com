@@ -97,10 +97,14 @@ const starless =
 // page, or as tall as the screen leaves room for under the site's header and
 // the link back. It leaves enough room under it for the top of the paper and
 // the first line of the title, so the first screen always shows what the
-// image is called. On phones the photograph reaches both edges of the screen.
+// image is called. On a screen too short for that, such as a phone turned
+// sideways, the photograph keeps a height of its own and the title comes
+// after a scroll. On phones a photograph as wide as the screen reaches both
+// of its edges.
 const aspect = (image.src.width / image.src.height).toFixed(3);
 const reserved = depth ? "25rem" : "22rem";
-const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${reserved}) * ${aspect}))`;
+const height = `max(100vh - ${reserved}, min(60vh, 20rem))`;
+const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${height} * ${aspect}))`;
 ---
 
 <Page
@@ -116,43 +120,45 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${r
           All images
         </ArrowLink>
       </div>
-      {/* The outline goes around the photograph and the bar under it together, so the bar reads as part of the photograph's frame. */}
-      <div class="mx-auto w-fit max-md:-mx-6 md:ring-1 md:ring-rule">
-        <PhotoViewer
-          full={{
-            src: full.src,
-            width: image.src.width,
-            height: image.src.height,
-          }}
-          alt={image.alt}
-          title={title}
-          depth={depth && starless && { ...depth, starless: starless.src }}
-        >
-          <Image
-            src={image.src}
+      {/* On phones the row reaches both edges of the screen, so a photograph as wide as the screen fills it; one limited by the screen's height is centered in it. The outline goes around the photograph and the bar under it together, so the bar reads as part of the photograph's frame. */}
+      <div class="max-md:-mx-6">
+        <div class="mx-auto w-fit ring-1 ring-rule">
+          <PhotoViewer
+            full={{
+              src: full.src,
+              width: image.src.width,
+              height: image.src.height,
+            }}
             alt={image.alt}
-            widths={[800, 1400, 2000]}
-            sizes={sizes}
-            loading="eager"
-            fetchpriority="high"
-            class:list={[
-              "w-auto",
-              depth
-                ? "max-h-[calc(100dvh-25rem)]"
-                : "max-h-[calc(100dvh-22rem)]",
-            ]}
-          />
-        </PhotoViewer>
-        {depth && (
-          <p data-depth-open hidden>
-            <a
-              href="#depth"
-              class="label flex items-center justify-center gap-2 border-rule bg-night-950/75 px-3 py-3.5 text-ink no-underline transition-colors hover:text-accent max-md:border-b md:border-t"
-            >
-              View in 3D&nbsp;<span aria-hidden="true">→</span>
-            </a>
-          </p>
-        )}
+            title={title}
+            depth={depth && starless && { ...depth, starless: starless.src }}
+          >
+            <Image
+              src={image.src}
+              alt={image.alt}
+              widths={[800, 1400, 2000]}
+              sizes={sizes}
+              loading="eager"
+              fetchpriority="high"
+              class:list={[
+                "w-auto",
+                depth
+                  ? "max-h-[max(100dvh-25rem,min(60dvh,20rem))]"
+                  : "max-h-[max(100dvh-22rem,min(60dvh,20rem))]",
+              ]}
+            />
+          </PhotoViewer>
+          {depth && (
+            <p data-depth-open hidden>
+              <a
+                href="#depth"
+                class="label flex items-center justify-center gap-2 border-t border-rule bg-night-950/75 px-3 py-3.5 text-ink no-underline transition-colors hover:text-accent"
+              >
+                View in 3D&nbsp;<span aria-hidden="true">→</span>
+              </a>
+            </p>
+          )}
+        </div>
       </div>
       <Paper
         seed={slug}
