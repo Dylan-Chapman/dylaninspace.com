@@ -187,6 +187,14 @@ const chosenOnly =
                   <path data-star-hover stroke-width="1" />
                 </g>
                 <g class={chosenOnly}>
+                  {/* Dashes behind the photograph are faint, so its colors show through them. */}
+                  <g class="opacity-35">
+                    <path
+                      data-star-dash-edges-behind
+                      class="fill-night-950/70"
+                    />
+                    <path data-star-dashes-behind class="fill-ink" />
+                  </g>
                   <path data-star-dash-edges class="fill-night-950/70" />
                   <path
                     data-star-ring

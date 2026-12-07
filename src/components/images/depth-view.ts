@@ -47,7 +47,8 @@ export interface Controls {
   /**
    * Where a chosen star is shown. Over the stage, `marks` holds the paths
    * for its ring (data-star-ring) and the dashes of its dashed line and their
-   * dark edges (data-star-dashes, data-star-dash-edges), the tag beside the
+   * dark edges (data-star-dashes, data-star-dash-edges, and the same names
+   * ending in -behind for the dashes behind the photograph), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
    * is the panel that describes it, with its text (data-star-text) and a
@@ -200,6 +201,8 @@ export async function openDepthView(
   ) => within.querySelector<T>(`[data-star-${name}]`)!;
   const dashes = part(marks, "dashes");
   const dashEdges = part(marks, "dash-edges");
+  const dashesBehind = part(marks, "dashes-behind");
+  const dashEdgesBehind = part(marks, "dash-edges-behind");
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
@@ -673,25 +676,35 @@ export async function openDepthView(
       const [x, y] = [from.x + t * dx, from.y + t * dy];
       return Math.hypot(x - star.x, y - star.y) < ring + margin;
     };
-    let dashPath = "";
-    let edgePath = "";
-    for (let i = 0; i < DASHES; i++) {
-      const from = pointAt(i / DASHES);
-      const to = pointAt((i + DASH_SHARE) / DASHES);
-      if (from.ahead < NEAREST_MARK || to.ahead < NEAREST_MARK) continue;
+    // The part of the line further away than the photographed object lies
+    // behind the photograph, and is drawn fainter, so the photograph shows
+    // through it. A dash that crosses the photograph is split where it does.
+    const paths = { front: ["", ""], behind: ["", ""] };
+    const addDash = (start: number, end: number, side: "front" | "behind") => {
+      if (end <= start) return;
+      const [from, to] = [pointAt(start), pointAt(end)];
+      if (from.ahead < NEAREST_MARK || to.ahead < NEAREST_MARK) return;
       const margin = Math.max(from.half, to.half) + DASH_EDGE;
-      if (offStage(from, to, margin) || intoRing(from, to, margin)) continue;
-      dashPath += dash(from, to, from.half, to.half, 0);
-      edgePath += dash(
+      if (offStage(from, to, margin) || intoRing(from, to, margin)) return;
+      paths[side][0] += dash(from, to, from.half, to.half, 0);
+      paths[side][1] += dash(
         from,
         to,
         from.half + DASH_EDGE,
         to.half + DASH_EDGE,
         DASH_EDGE,
       );
+    };
+    const through = (nebula - nearest) / (farthest - nearest || 1);
+    for (let i = 0; i < DASHES; i++) {
+      const [start, end] = [i / DASHES, (i + DASH_SHARE) / DASHES];
+      addDash(start, Math.min(end, through), "front");
+      addDash(Math.max(start, through), end, "behind");
     }
-    dashes.setAttribute("d", dashPath);
-    dashEdges.setAttribute("d", edgePath);
+    dashes.setAttribute("d", paths.front[0]);
+    dashEdges.setAttribute("d", paths.front[1]);
+    dashesBehind.setAttribute("d", paths.behind[0]);
+    dashEdgesBehind.setAttribute("d", paths.behind[1]);
 
     // The ring, and a short line out to the tag. The tag goes up and to the
     // right if it can, but stays on the stage and keeps clear of the dashed
