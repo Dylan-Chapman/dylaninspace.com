@@ -2,42 +2,19 @@
  * Open an image's photograph in a viewer that fills the screen, where it can
  * be zoomed and moved around to look at it closely. Without this script the
  * photograph is a plain link to the full-size file, so it still opens.
+ * Importing it is enough: it finds the viewer and its parts by their data-
+ * attributes.
  *
- * The viewer is a <dialog data-photo-viewer> next to a link marked
- * data-photo-viewer-open, whose href is the full-size file and whose data-width
- * and data-height are its size in pixels. Inside the dialog are the stage
- * (data-stage) holding the photograph (data-photo), the zoom buttons
- * (data-zoom-in, data-zoom-out, data-zoom-toggle), the zoom level
- * (data-zoom-level), a line shown while the full-size file loads
- * (data-loading) and the close button (data-close). Importing it is enough.
- *
- * Zooming: scroll, pinch, the buttons, or + and - on the keyboard. Double-click
- * or double-tap switches between the whole photograph and its actual size,
- * where one pixel of the photograph is one pixel of the screen. Moving: drag,
- * or the arrow keys. Escape, the Close button or the browser's back button
- * closes it. A link to the page with #photograph at the end opens it.
- *
- * For an image with star data, the dialog's data-depth holds what the depth
- * view needs, and a button (data-depth-toggle) switches between the
- * photograph and the 3D view. The 3D view's code loads the first time
- * it's opened. While it's open, the parts marked data-photo-only are hidden
- * and those marked data-depth-only shown: its stage (data-depth-stage), the
- * line shown while it loads (data-depth-loading), the slider for the distance
- * from Earth (data-depth-slider) and where that distance is written
- * (data-depth-distance), and what shows a star the reader chooses: marks over
- * the stage (data-star-marks), a panel that describes it (data-star-about)
- * and marks along the slider (data-star-range). Anywhere on the page, a part
- * marked data-depth-open, hidden until this script shows it, holds a link
- * that opens the viewer straight into the 3D view.
- *
- * The address then ends in #depth instead, followed, once the reader has left
- * Earth, by where they are: how many light-years from Earth, and the right
- * ascension and declination in degrees of the middle of the view, such as
- * #depth?ly=3270&ra=98.0123&dec=4.9061. A chosen star adds its own right
- * ascension and declination, such as &star=98.11234,4.71556. The address is
- * kept up to date whenever the reader stops moving or chooses a star, so
- * copying it shares the same view, and a link to it opens the 3D view
- * there.
+ * While the viewer is open the page's address ends in #photograph, so a link
+ * to it opens the viewer and the browser's back button closes it. For an
+ * image with star data, the viewer can switch to the 3D view, whose code
+ * loads the first time it's opened. The address then ends in #depth instead,
+ * followed, once the reader has left Earth, by where they are: how many
+ * light-years from Earth, and the right ascension and declination in degrees
+ * of the middle of the view, such as #depth?ly=3270&ra=98.0123&dec=4.9061. A
+ * chosen star adds its own right ascension and declination, such as
+ * &star=98.11234,4.71556. The address is kept up to date whenever the reader
+ * stops moving or chooses a star, so copying it shares the same view.
  */
 import { navigate } from "astro:transitions/client";
 import type { View } from "./depth-view";
@@ -69,9 +46,13 @@ function setUp(
   const toggle = dialog.querySelector<HTMLButtonElement>("[data-zoom-toggle]")!;
   const loading = dialog.querySelector<HTMLElement>("[data-loading]")!;
   const close = dialog.querySelector<HTMLButtonElement>("[data-close]")!;
-  const depthToggle = dialog.querySelector<HTMLButtonElement>(
+  const depthButton = dialog.querySelector<HTMLButtonElement>(
     "[data-depth-toggle]",
   );
+  // The 3D view is drawn with WebGL2. A browser without it gets no 3D button,
+  // no link into the 3D view, and treats a 3D view's address as any other.
+  const depthToggle = "WebGL2RenderingContext" in window ? depthButton : null;
+  if (!depthToggle) depthButton?.remove();
 
   const fullSrc = link.href;
   const width = Number(link.dataset.width);
@@ -204,6 +185,7 @@ function setUp(
   let inDepth = false;
   let depthView:
     Promise<{ goTo(view: View): void; close(): void } | undefined> | undefined;
+  let depthLoads = 0;
 
   // Shows or hides the 3D view. Shown, it opens on `view`, or glides there
   // if it's already open.
@@ -234,6 +216,18 @@ function setUp(
     )!;
     depthLoading.textContent = "Loading the 3D view…";
     depthLoading.hidden = false;
+    // On narrow screens the toolbar has no room for its hint, so a hint over
+    // the stage stays until the reader first touches it.
+    const hint = dialog.querySelector<HTMLElement>("[data-depth-hint]")!;
+    hint.hidden = false;
+    dialog
+      .querySelector("[data-depth-stage]")!
+      .addEventListener("pointerdown", () => (hint.hidden = true), {
+        once: true,
+      });
+    // Turning the 3D view off and on again starts a new load; only the
+    // latest one hides the loading line or reports an error.
+    const load = ++depthLoads;
     depthView = import("./depth-view")
       .then(({ openDepthView }) =>
         openDepthView(
@@ -262,12 +256,17 @@ function setUp(
         ),
       )
       .then((view) => {
-        depthLoading.hidden = true;
+        if (load === depthLoads) depthLoading.hidden = true;
         return view;
       })
       .catch((error) => {
         console.error(error);
-        depthLoading.textContent = "The 3D view didn’t load.";
+        if (load === depthLoads) {
+          depthLoading.textContent =
+            error instanceof Error && error.name === "UnsupportedError"
+              ? error.message
+              : "The 3D view didn’t load.";
+        }
         return undefined;
       });
   }

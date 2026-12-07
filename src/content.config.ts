@@ -102,6 +102,12 @@ const images = defineCollection({
         .object({
           /** How far away the photographed object is, in light-years. */
           distance: z.number().positive(),
+          /**
+           * What to call the photographed object when the 3D view says a
+           * star is in front of or behind it, such as "the Rosette Nebula".
+           * Without it, the view says "the photographed object".
+           */
+          name: z.string().optional(),
           /** The photograph with its stars removed, at the same size. */
           starless: image(),
           /**

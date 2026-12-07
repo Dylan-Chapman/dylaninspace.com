@@ -8,29 +8,24 @@
  * /design/stars/<the image's slug>; the sample images need
  * `astro dev --mode samples`).
  */
-import fs from "node:fs";
 import { getImage } from "astro:assets";
-import { images, starFileOf, type ImageEntry } from "@/entries";
+import { images, starFileOf, starsHref, type ImageEntry } from "@/entries";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 
 export async function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
-  return (await images()).flatMap((image) => {
-    const stars = starFileOf(image);
-    return stars
-      ? [{ params: { slug: image.id }, props: { image, stars } }]
-      : [];
-  });
+  return (await images())
+    .filter((image) => starFileOf(image))
+    .map((image) => ({ params: { slug: image.id }, props: { image } }));
 }
 
 interface Props {
   image: ImageEntry;
-  stars: string;
 }
 
-const { image, stars } = Astro.props;
+const { image } = Astro.props;
 const depth = image.data.depth!;
 const photograph = await getImage({ src: image.data.image, format: "webp" });
 const starless = await getImage({ src: depth.starless, format: "webp" });
@@ -130,7 +125,7 @@ const button =
           id="rings"
           width={width}
           height={height}
-          data-stars={fs.readFileSync(stars).toString("base64")}
+          data-stars={starsHref(image)}
           data-distance={depth.distance}
           class="absolute inset-0 size-full"
         ></canvas>
@@ -148,10 +143,8 @@ const button =
   const frame = document.querySelector<HTMLElement>("#frame")!;
   const withStars = photo.src;
   const nebula = Number(canvas.dataset.distance);
-  const bytes = await fetch(
-    `data:application/octet-stream;base64,${canvas.dataset.stars}`,
-  );
-  const stars = readStars(await bytes.arrayBuffer());
+  const response = await fetch(canvas.dataset.stars!);
+  const stars = readStars(await response.arrayBuffer());
 
   const style = getComputedStyle(document.documentElement);
   const inFront = style.getPropertyValue("--color-sage-300");

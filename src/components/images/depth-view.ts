@@ -10,38 +10,10 @@
  * through that pixel, at its distance, and the view from Earth shows every
  * star exactly where the photograph has it. Distances are in light-years.
  *
- * The reader travels toward the point of the photograph in the middle of the
- * stage, by scrolling, pinching or the slider. Scrolling and pinching head
- * for the point under the pointer or between the fingers, as zooming a map
- * does. Travel is slow near Earth as well as near the photograph, so the
- * nearest stars don't flash past.
- *
- * Dragging moves the reader sideways, without turning, so nearer stars pass
- * faster than the photograph behind them, as nearby trees pass faster than
- * distant hills seen from a train. Stars a set distance ahead of the reader
- * keep up with the pointer, so the closer the reader comes, the faster the
- * photograph moves. The reader can move only as far as keeps the photograph
- * covering the stage. From Earth, where it just fits, that's nowhere:
- * dragging past the limit stretches a little and springs back. So coming
- * back to Earth always returns the reader to where the photograph was taken
- * from, and the view there is the photograph exactly.
- *
- * At the start the view is the photograph itself, with the stars it was
- * taken with; as soon as the reader moves, it fades to the starless
- * photograph with the stars drawn.
- *
- * Clicking or tapping a star chooses it, without moving the reader. A ring
- * marks it, with its distance beside it, and a dashed line runs where it
- * probably is: Gaia measures a star's direction far more precisely than its
- * distance, so that's a stretch of the line from Earth through the star. Its
- * dashes are evenly spaced in light-years, and nearer ones are longer and
- * wider, so it looks like it runs away from the reader. The ring and tag keep the same size
- * on the screen however near the star is, and every mark has a dark edge so
- * it shows against bright parts of the photograph. Before a click, a fainter
- * ring marks the star under the mouse, so the reader can see which star a
- * click would choose. A panel over the stage describes the star, and the
- * slider shows its distances. Clicking empty sky, Escape or the panel's
- * button deselects it.
+ * The reader never turns. They travel toward the photograph and move
+ * sideways only as far as keeps the photograph covering the stage, so at
+ * Earth they can't move sideways at all, and coming back to Earth always
+ * shows the photograph exactly as it was taken.
  */
 import {
   readStars,
@@ -58,6 +30,8 @@ export interface Scene {
   stars: string;
   /** How far away the photographed object is, in light-years. */
   distance: number;
+  /** What to call the photographed object, such as "the Rosette Nebula". */
+  name?: string;
   plateSolve: PlateSolve;
   width: number;
   height: number;
@@ -178,6 +152,10 @@ const DASH_WIDTH = 2.1;
 const NARROWEST_DASH = 1.1;
 const WIDEST_DASH = 6.4;
 const DASH_EDGE = 1.75;
+// A star whose likely distances span less than this share of its distance is
+// described as precisely measured, since its dashed line is too short to see
+// from most of the way.
+const PRECISE = 0.03;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
@@ -228,7 +206,12 @@ export async function openDepthView(
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
-  if (!gl) throw new Error("This browser can’t show the 3D view.");
+  if (!gl) {
+    // Named so the viewer shows this message to the reader as it is.
+    const unsupported = new Error("This browser can’t show the 3D view.");
+    unsupported.name = "UnsupportedError";
+    throw unsupported;
+  }
 
   const [photograph, starless, stars] = await Promise.all([
     loadTexture(gl, scene.photograph),
@@ -499,8 +482,8 @@ export async function openDepthView(
 
     label.textContent =
       fromEarth < NEAR_EARTH
-        ? "At Earth"
-        : `${roughly(fromEarth)} light-years from Earth`;
+        ? "You’re at Earth"
+        : `You’re ${roughly(fromEarth)} light-years from Earth`;
     slider.setAttribute("aria-valuetext", label.textContent);
     mark(eye, aim);
   }
@@ -549,14 +532,19 @@ export async function openDepthView(
     ];
     tag.textContent = `${roughly(likely)} ly`;
     part(about, "heading").textContent =
-      `${roughly(likely)} light-years from Earth`;
+      `This star is ${roughly(likely)} light-years from Earth`;
+    const object = scene.name ?? "the photographed object";
     const apart = Math.abs(nebula - likely);
     const where =
       nearest <= nebula && nebula <= farthest
-        ? "Perhaps as far away as the photographed object itself."
-        : `About ${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} the photograph.`;
-    part(about, "text").textContent =
-      `${where} The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
+        ? `Perhaps as far away as ${object} itself.`
+        : `About ${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} ${object}.`;
+    const spread = farthest - nearest;
+    const certainty =
+      spread < PRECISE * likely
+        ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} light-years.`
+        : `The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
+    part(about, "text").textContent = `${where} ${certainty}`;
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. A star further
     // away than the reader can go has none.
@@ -997,7 +985,6 @@ export async function openDepthView(
         event.preventDefault();
         return;
       }
-      if (event.target === slider) return;
       const travel: Record<string, number> = {
         "+": 1,
         "=": 1,
@@ -1006,12 +993,25 @@ export async function openDepthView(
         _: -1,
         PageDown: -1,
       };
-      const across: Record<string, [number, number]> = {
-        ArrowLeft: [-1, 0],
-        ArrowRight: [1, 0],
-        ArrowUp: [0, -1],
-        ArrowDown: [0, 1],
-      };
+      // On the slider, the arrow keys travel by the same step as + and -,
+      // instead of the slider's own step, which barely moves at all.
+      const onSlider = event.target === slider;
+      const across: Record<string, [number, number]> = onSlider
+        ? {}
+        : {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1],
+          };
+      if (onSlider) {
+        Object.assign(travel, {
+          ArrowRight: 1,
+          ArrowUp: 1,
+          ArrowLeft: -1,
+          ArrowDown: -1,
+        });
+      }
       if (event.key in travel) {
         travelTo(wanted.along + (travel[event.key] * KEY_ZOOM) / wholeWay);
       } else if (event.key in across) {

@@ -169,23 +169,11 @@ export function readStars(buffer: ArrayBuffer): Stars {
     );
   }
   const count = header.getUint32(4, true);
+  const stars: Record<string, unknown> = { count };
   let offset = HEADER;
-  const read = <T>(
-    Type: new (b: ArrayBuffer, o: number, n: number) => T,
-    size: number,
-  ) => {
-    const column = new Type(buffer, offset, count);
-    offset += size * count;
-    return column;
-  };
-  return {
-    count,
-    x: read(Float32Array, 4),
-    y: read(Float32Array, 4),
-    distance: read(Uint16Array, 2),
-    nearest: read(Uint16Array, 2),
-    farthest: read(Uint16Array, 2),
-    magnitude: read(Uint16Array, 2),
-    color: read(Int16Array, 2),
-  };
+  for (const [name, Type] of columns) {
+    stars[name] = new Type(buffer, offset, count);
+    offset += Type.BYTES_PER_ELEMENT * count;
+  }
+  return stars as unknown as Stars;
 }

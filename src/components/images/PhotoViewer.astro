@@ -25,6 +25,7 @@ interface Props {
     starless: string;
     stars: string;
     distance: number;
+    name?: string;
     plateSolve: PlateSolve;
   };
   class?: string;
@@ -149,6 +150,12 @@ const chosenOnly =
             >
               Loading the 3D view…
             </p>
+            <p
+              data-depth-hint
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted lg:hidden"
+            >
+              Pinch to travel · drag to move sideways · tap a star
+            </p>
             <div
               data-star-marks
               class="group pointer-events-none absolute inset-0"
@@ -215,7 +222,7 @@ const chosenOnly =
             class="shrink-0 text-ink whitespace-nowrap"
             aria-live="off"
           >
-            At Earth
+            You’re at Earth
           </output>
           <span class="relative flex min-w-0 sm:flex-1">
             <input

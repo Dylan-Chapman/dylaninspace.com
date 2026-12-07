@@ -72,6 +72,7 @@ export const rosetteDepth = {
   starless: rosetteStarless,
   stars: "/design/samples/rosette-stars.bin",
   distance: rosetteSample.depth.distance as number,
+  name: rosetteSample.depth.name as string,
   plateSolve: rosetteSample.depth["plate-solve"],
 };
 

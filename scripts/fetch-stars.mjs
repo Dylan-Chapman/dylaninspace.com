@@ -1,6 +1,6 @@
 /**
  * Fetches the stars in an astrophotography image from the Gaia catalog and
- * saves them as stars.bin in the entry's folder, for the image's depth view.
+ * saves them as stars.bin in the entry's folder, for the image's 3D view.
  * Fill in the entry's `depth` frontmatter first (its distance, starless
  * photograph and plate solve), then run it with the entry's folder:
  *
@@ -32,7 +32,7 @@ const ARCHIVE = "https://gea.esac.esa.int/tap-server/tap";
 
 // How far past each edge of the photograph to include stars, as a fraction of
 // its width and height. Stars just outside it can come into view when the
-// depth view moves the viewpoint sideways.
+// 3D view moves the viewpoint sideways.
 const MARGIN = 0.05;
 
 // More rows than this means the query went wrong, such as a sky region read
@@ -97,7 +97,7 @@ const radius = Math.max(
 // around the photograph picks them out and the polygon trims the corners.
 const fixed = (n) => n.toFixed(6);
 const query = `
-SELECT g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp,
+SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
   d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
   d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo
 FROM gaiadr3.gaia_source AS g
@@ -153,8 +153,20 @@ checkPlateSolve(
   stars,
 );
 
+// Distances are saved as whole light-years in 16 bits, so anything further
+// than 65,535 light-years is saved as that.
+const FURTHEST = 65535;
 const lightYears = (parsecs) =>
-  Math.min(65535, Math.round(parsecs * LIGHT_YEARS_PER_PARSEC));
+  Math.min(FURTHEST, Math.round(parsecs * LIGHT_YEARS_PER_PARSEC));
+const tooFar = stars.filter(
+  (star) => lightYears(star.farthest) === FURTHEST,
+).length;
+if (tooFar) {
+  console.warn(
+    `${tooFar} stars may be further than ${FURTHEST.toLocaleString("en-US")} light-years, ` +
+      "and are saved as at most that far.",
+  );
+}
 const count = stars.length;
 const file = writeStars({
   count,
@@ -217,6 +229,8 @@ function checkPlateSolve({ data, info }, stars) {
     if (cx < R || cy < R || cx >= info.width - R || cy >= info.height - R)
       continue;
     looked++;
+    // A star too faint to stand out from the nebula around it can't be
+    // measured, so it doesn't count for or against the plate solve.
     const at = (dx, dy) => data[(cy + dy) * info.width + cx + dx];
     let background = 255;
     let peak = 0;
@@ -242,12 +256,20 @@ function checkPlateSolve({ data, info }, stars) {
   }
   offsets.sort((a, b) => a - b);
   const median = offsets[offsets.length >> 1];
+  const measured = offsets.length;
   const close = offsets.filter((offset) => offset < 2).length;
   console.log(
     `Checked the plate solve: of ${looked} stars from magnitude 11 to 13.5 on the photograph, ` +
-      `${close} are found within 2 pixels of where it puts them (half within ${median?.toFixed(2)} pixels).`,
+      `${measured} stand out clearly, and ${close} of those are found within 2 pixels of where ` +
+      `it puts them (half within ${median?.toFixed(2)} pixels).`,
   );
-  if (close < looked / 2) {
+  if (measured === 0) {
+    fail(
+      "None of those stars stand out where the plate solve puts them, so it can't be checked. " +
+        "Check that its pixels are counted from the top-left corner, with y increasing downward.",
+    );
+  }
+  if (close < measured / 2) {
     fail(
       "Fewer than half of those stars are where the plate solve puts them. Check that its " +
         "pixels are counted from the top-left corner, with y increasing downward.",

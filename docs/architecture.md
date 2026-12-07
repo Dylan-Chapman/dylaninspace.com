@@ -15,7 +15,7 @@ src/pages/                 one file per route: the home page, writing/ and image
                            image's stars for its 3D view (images/<slug>/stars.bin), the sitemap
                            and robots.txt. [design].astro is the design
                            specimen, design/[shell].astro shows each page shell with sample content,
-                           with the sample Rosette's stars from design/samples/[file].ts for its depth
+                           with the sample Rosette's stars from design/samples/[file].ts for its 3D
                            view, design/stars/[slug].astro draws an image's stars over its photograph,
                            and glyphs/[explore].astro looks through seeds for an entry's glyph; these
                            are built only by the dev server (npm run dev → /design, /design/home,
@@ -224,36 +224,17 @@ The star check at `/design/stars/<slug>` rings each star on the photograph, to l
 fetching: each bright star should sit in the middle of its ring.
 
 The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one
-get the 3D view. The 3D view (`components/images/depth-view.ts`) draws with WebGL2 and no
-library. It is the one place the site draws in 3D, so its code loads only when a reader opens it. It
-places the starless photograph, flat, at the object's distance, and each star along the line through
-its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
-It opens showing the photograph with its own stars and fades to the starless one with the stars drawn
-as soon as the reader moves. How brightly and widely a star is drawn was matched to the stars on the
-Rosette's photograph; a photograph processed very differently may need those numbers changed. The
-camera travels toward the object and moves sideways, never turning, so the photograph always faces
-the reader. It can move sideways only as far as keeps the photograph covering the screen, so at Earth
-it can't move at all, and coming back to Earth always returns it to where the photograph was taken
-from. Travel slows down near Earth as well as near the object: each step brings the object a
-share of the way closer and takes the reader a share further from Earth. Paced by the object alone,
-the first step would pass every star within about 300 light-years of the Rosette at once. When the
-reader drags, stars ahead of them by 5% of the object's distance keep up with the
-pointer, so the photograph moves faster the closer they come. Because that's a share of the
-distance, it suits objects nearer or farther than the Rosette too.
+get the 3D view. The 3D view (`components/images/depth-view.ts`) draws with WebGL2 and no library, and
+browsers without WebGL2 don't offer it. It is the one place the site draws in 3D, so its code loads
+only when a reader opens it. It places the starless photograph, flat, at the object's distance, and
+each star along the line through its pixel, at its own distance, so the view from Earth shows every
+star where the photograph has it. How brightly and widely a star is drawn was matched to the stars on
+the Rosette's photograph; a photograph processed very differently may need those numbers changed.
 
-Clicking or tapping a star chooses it without moving the reader. The script works out where each star
-is on the screen itself, since WebGL can't say what was drawn where, and picks the one whose light
-reaches nearest the pointer, so a bright star wins over a faint one drawn a little nearer. Stars too
-faint to notice can't be chosen, so in a crowded field there's still empty sky to drag from. The chosen
-star is marked in an SVG over the canvas rather than in WebGL, so the marks stay the same size on the
-screen and get a dark edge that keeps them visible against bright parts of the photograph: a ring with
-the star's distance beside it, and a dashed line along the line from Earth through the star, between
-the nearest and farthest distances it probably lies at. The dashes are evenly spaced in light-years and
-nearer ones are drawn longer and wider, like road markings, so the line looks like it runs away from
-the reader rather than across the screen. Dashes rather than dots, because dots look like stars. Before a click, a fainter ring marks the star under the mouse, and the cursor becomes a
-crosshair, which doesn't cover the star as the hand does. A panel over the bottom of the stage describes
-the star, and marks along the slider show those distances. The panel lies over the stage rather than
-taking room from it, because a smaller stage would change the view.
+A star the reader chooses is found by working out where each star is on the screen in the script,
+since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
+in WebGL, so they stay the same size on the screen. The panel that describes it lies over the stage
+rather than taking room from it, because a smaller stage would change the view.
 
 ## Fonts
 
