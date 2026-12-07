@@ -228,10 +228,12 @@ const chosenOnly =
               class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 max-sm:max-h-[40dvh] max-sm:overflow-y-auto max-sm:group-data-top/panel:border-t-0 max-sm:group-data-top/panel:border-b sm:border"
             >
               <div class="max-w-prose min-w-0 flex-1">
-                <p class="label text-ink">This star</p>
+                <p data-star-name class="label text-ink">
+                  This star
+                </p>
                 <p data-star-text class="mt-1 text-ink-muted"></p>
                 {/*
-                  Gaia's measurements stay open or closed as the reader
+                  The catalog details stay open or closed as the reader
                   chooses one star after another, since the panel is reused.
                   On a phone the panel scrolls once they're open, so it
                   covers less of the stage. Wherever the panel is, it moves to
@@ -240,7 +242,7 @@ const chosenOnly =
                 */}
                 <details data-star-measurements class="mt-3">
                   <summary class="label w-fit cursor-pointer text-ink-muted hover:text-ink">
-                    Gaia’s measurements
+                    Catalog details
                   </summary>
                   <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                     {MEASUREMENTS.map(([name, label]) => (

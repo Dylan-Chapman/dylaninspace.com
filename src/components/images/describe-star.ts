@@ -1,7 +1,8 @@
 /**
- * What the 3D view's panel says about a star the reader chooses: a few
- * sentences on how far away it is and how well Gaia could tell, then
- * Gaia's measurements of it, with links to look it up in catalogs.
+ * What the 3D view's panel says about a star the reader chooses: its name,
+ * if astronomers have written about it often; a few sentences on how far away
+ * it is and how well Gaia could tell; then what Gaia measured and SIMBAD
+ * lists about it, with links to look it up in both.
  *
  * Each sentence comes from one measurement, so the same kind of star is
  * always described the same way. Every star gets a sentence on how well its
@@ -18,7 +19,7 @@ export interface ChosenStar {
   farthest: number;
   /** Its brightness as Gaia's G magnitude. */
   magnitude: number;
-  /** More of Gaia's measurements, when the image has them. */
+  /** More of Gaia's measurements, and what SIMBAD lists, when the image has them. */
   details?: StarDetails;
 }
 
@@ -138,10 +139,122 @@ const VARIABLES: Record<string, { name: string; saw: string }> = {
   },
 };
 
+/**
+ * The kinds of object SIMBAD lists stars as, under SIMBAD's codes, in plain
+ * words. A code ending in "?" is a kind SIMBAD isn't sure of. A plain star,
+ * which SIMBAD lists as "*", and any kind not here, has no kind in the panel.
+ */
+const KINDS: Record<string, string> = {
+  "Y*O": "a young star",
+  "Y*?": "possibly a young star",
+  "TT*": "a young star like the Sun once was",
+  "TT?": "possibly a young star like the Sun once was",
+  "Or*": "a young star whose brightness varies",
+  "Ae*": "a young hot star",
+  "Ae?": "possibly a young hot star",
+  "Em*": "a star with glowing gas around it",
+  "Be*": "a hot star throwing off gas",
+  "Be?": "possibly a hot star throwing off gas",
+  "Ma*": "a massive star",
+  "s*b": "a blue supergiant",
+  "s*y": "a yellow supergiant",
+  "s*r": "a red supergiant",
+  "**": "a double or multiple star",
+  "SB*": "a pair too close to see apart",
+  "El*": "a close pair",
+  "EB*": "an eclipsing pair",
+  "EB?": "possibly an eclipsing pair",
+  "RS*": "a star with large spots",
+  "BY*": "a star with large spots",
+  "Ro*": "a star with large spots",
+  "RG*": "a red giant",
+  "HB*": "an aging giant",
+  "Ev*": "an aging star",
+  "AB*": "an aging red giant",
+  "AB?": "possibly an aging red giant",
+  "LP*": "a cool giant that swells and shrinks",
+  "LP?": "possibly a cool giant that swells and shrinks",
+  "Mi*": "a cool giant that swells and shrinks",
+  "C*": "a carbon star",
+  "C*?": "possibly a carbon star",
+  "WD*": "a white dwarf",
+  "WD?": "possibly a white dwarf",
+  "HS*": "a hot subdwarf",
+  "BD*": "a brown dwarf",
+  "LM*": "a small, cool star",
+  "PM*": "a star moving quickly across the sky",
+  "V*": "a variable star",
+  "Pu*": "a pulsing star",
+  "Er*": "a star that flares",
+  "Ir*": "a star whose brightness varies unevenly",
+  "dS*": "a gently pulsing star",
+  "bC*": "a β Cephei star",
+  "bC?": "possibly a β Cephei star",
+  "Ce*": "a Cepheid",
+  "Ce?": "possibly a Cepheid",
+  "RR*": "an RR Lyrae star",
+  "RR?": "possibly an RR Lyrae star",
+  "Pe*": "a star with unusual elements at its surface",
+  "Sy?": "possibly a white dwarf with a giant partner",
+  X: "a source of X-rays",
+  Rad: "a source of radio waves",
+  NIR: "a source of infrared light",
+  G: "a galaxy",
+  "G?": "possibly a galaxy",
+  EmG: "a galaxy",
+  SBG: "a galaxy",
+  rG: "a galaxy",
+  QSO: "a galaxy’s bright center",
+  "Q?": "possibly a galaxy’s bright center",
+  AGN: "a galaxy’s bright center",
+  "AG?": "possibly a galaxy’s bright center",
+  Sy1: "a galaxy’s bright center",
+  Sy2: "a galaxy’s bright center",
+  SyG: "a galaxy’s bright center",
+  LIN: "a galaxy’s bright center",
+  Bla: "a galaxy’s bright center",
+  BLL: "a galaxy’s bright center",
+  "BL?": "possibly a galaxy’s bright center",
+  "Bz?": "possibly a galaxy’s bright center",
+};
+// The kinds above that lie far beyond the Milky Way, where a star's distance
+// doesn't apply.
+const BEYOND = new Set(
+  "G G? EmG SBG rG QSO Q? AGN AG? Sy1 Sy2 SyG LIN Bla BLL BL? Bz?".split(" "),
+);
+
+// A star SIMBAD lists in at least this many papers is called by its name in
+// the panel, since it's likely to be one astronomers know.
+const WELL_KNOWN = 10;
+
+/**
+ * A star's name, for the panel's heading, if astronomers have written about
+ * it often. Other stars are just "this star".
+ */
+export function nameOf(details?: StarDetails) {
+  const { simbad, papers = 0 } = details ?? {};
+  return simbad && papers >= WELL_KNOWN && !simbad.startsWith("Gaia DR3")
+    ? simbad
+    : undefined;
+}
+
 /** The panel's sentences about a star. */
 export function describeStar(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest, details } = star;
   if (details?.variable === "AGN") return VARIABLES.AGN.saw;
+  // SIMBAD sometimes lists a star as a galaxy from a single survey, so its
+  // word is taken only when Gaia couldn't measure a parallax either, as it
+  // couldn't for something that far away.
+  if (
+    details?.kind &&
+    BEYOND.has(details.kind) &&
+    (parallaxStrength(details) ?? 0) < MEASURED_ROUGHLY
+  ) {
+    const name = KINDS[details.kind].replace(/^possibly /, "");
+    return details.kind.endsWith("?")
+      ? `SIMBAD lists this as possibly not a star but ${name} far beyond the Milky Way, in which case the distance shown for it doesn’t apply.`
+      : `SIMBAD lists this not as a star but as ${name} far beyond the Milky Way, so the distance shown for it doesn’t apply.`;
+  }
   const uncertainty = uncertaintyOf(star);
   const where =
     nearest <= object.distance && object.distance <= farthest
@@ -212,8 +325,8 @@ const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
     : undefined;
 
 /**
- * The measurements the panel lists, by name and with their labels, in the
- * order it lists them.
+ * What the panel lists about a star, by name and with their labels, in the
+ * order it lists them: Gaia's measurements, then what SIMBAD lists.
  */
 export const MEASUREMENTS = [
   ["gaia", "Gaia DR3"],
@@ -222,17 +335,35 @@ export const MEASUREMENTS = [
   ["parallax", "Parallax"],
   ["fit", "Fit to one star"],
   ["variable", "Varies like"],
+  ["simbad", "Known as"],
+  ["kind", "Listed as"],
+  ["spectralType", "Spectral type"],
+  ["papers", "Studied in"],
 ] as const;
 type Measurement = (typeof MEASUREMENTS)[number][0];
 
-/** Gaia's measurements of a star, written out, leaving out the ones it didn't make. */
+/**
+ * What Gaia measured and SIMBAD lists about a star, written out, leaving out
+ * what's missing. A star's name in SIMBAD is left out if it's the star's
+ * Gaia DR3 name, or if the panel's heading already gives it.
+ */
 export function measurementsOf({
   magnitude,
   details,
 }: ChosenStar): Partial<Record<Measurement, string>> {
   if (!details) return {};
-  const { gaia, parallax, parallaxError, ruwe, temperature, variable } =
-    details;
+  const {
+    gaia,
+    parallax,
+    parallaxError,
+    ruwe,
+    temperature,
+    variable,
+    simbad,
+    kind,
+    spectralType,
+    papers,
+  } = details;
   return {
     gaia,
     brightness: `magnitude ${magnitude.toFixed(1)}`,
@@ -249,13 +380,26 @@ export function measurementsOf({
         ? undefined
         : `${ruwe > POOR_FIT ? "poor" : "good"} (RUWE ${ruwe.toFixed(2)})`,
     variable: variable && (VARIABLES[variable]?.name ?? variable),
+    simbad:
+      simbad?.startsWith("Gaia DR3") || nameOf(details) ? undefined : simbad,
+    kind: kind && KINDS[kind],
+    spectralType,
+    papers:
+      papers === undefined
+        ? undefined
+        : `${papers.toLocaleString("en-US")} ${papers === 1 ? "paper" : "papers"}`,
   };
 }
 
-/** Where to look a star up by its Gaia number: SIMBAD, and Gaia's own entry in VizieR. */
-export function lookUp(gaia: string) {
+/**
+ * Where to look a star up: Gaia's own entry in VizieR, and SIMBAD's entry for
+ * a star SIMBAD lists.
+ */
+export function lookUp({ gaia, simbad }: StarDetails) {
   return {
-    simbad: `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(`Gaia DR3 ${gaia}`)}`,
+    simbad:
+      simbad &&
+      `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(`Gaia DR3 ${gaia}`)}`,
     vizier: `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
   };
 }

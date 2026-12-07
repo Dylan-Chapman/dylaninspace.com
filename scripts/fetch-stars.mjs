@@ -10,10 +10,11 @@
  *
  * It asks the ESA Gaia Archive for every star inside the photograph, and a
  * little way past its edges, with the distance Bailer-Jones et al. (2021)
- * worked out for each from its parallax and colors. The query names only
- * the patch of sky. The answer is saved in node_modules/.cache/stars/, so
- * running it again for the same patch of sky doesn't ask again; pass
- * --refresh to ask anyway.
+ * worked out for each from its parallax and colors. Then it asks SIMBAD which
+ * of those stars it lists, and saves their names, kinds and spectral types
+ * from there too. The queries name only the patch of sky. The answers are
+ * saved in node_modules/.cache/stars/, so running it again for the same patch
+ * of sky doesn't ask again; pass --refresh to ask anyway.
  *
  * Before saving, it checks that the plate solve is right by looking for each
  * moderately bright star on the photograph, and stops if too few are there.
@@ -30,7 +31,12 @@ import {
   writeStars,
 } from "../src/utils/stars.ts";
 
-const ARCHIVE = "https://gea.esac.esa.int/tap-server/tap";
+const GAIA = ["https://gea.esac.esa.int/tap-server/tap"];
+// SIMBAD's own service, then a mirror of it for when that's down.
+const SIMBAD = [
+  "https://simbad.cds.unistra.fr/simbad/sim-tap",
+  "https://simbad.idia.ac.za/simbad/sim-tap",
+];
 
 // How far past each edge of the photograph to include stars, as a fraction of
 // its width and height. Stars just outside it can come into view when the
@@ -117,9 +123,27 @@ WHERE 1 = CONTAINS(
   POLYGON('ICRS', ${corners.flat().map(fixed).join(", ")})
 )`.trim();
 
-const rows = parseCsv(await fetchFromArchive(query));
+const rows = parseCsv(await fetchFromArchive("the Gaia archive", GAIA, query));
 console.log(
   `Gaia has ${rows.length} stars with distances in this patch of sky.`,
+);
+
+// SIMBAD lists the stars that astronomers have written about, by all their
+// names, Gaia DR3's among them. Its positions can differ slightly from
+// Gaia's, so the circle is a little wider, and stars are matched by name.
+const simbadQuery = `
+SELECT i.id, b.main_id, b.otype, b.sp_type, b.nbref
+FROM ident AS i
+JOIN basic AS b ON b.oid = i.oidref
+WHERE i.id LIKE 'Gaia DR3 %' AND 1 = CONTAINS(
+  POINT('ICRS', b.ra, b.dec),
+  CIRCLE('ICRS', ${fixed(centerRa)}, ${fixed(centerDec)}, ${fixed(radius + 0.01)})
+)`.trim();
+const listed = new Map(
+  parseCsv(await fetchFromArchive("SIMBAD", SIMBAD, simbadQuery)).map((row) => [
+    row.id.slice("Gaia DR3 ".length),
+    row,
+  ]),
 );
 
 // Keep the stars that fall on the photograph or in the margin around it,
@@ -147,6 +171,7 @@ const stars = rows
         temperature: rounded(row.teff_gspphot, -1),
         variable: row.best_class_name ?? undefined,
         fromParallaxAlone: photogeometric ? undefined : true,
+        ...fromSimbad(listed.get(row.source_id)),
       },
     };
   })
@@ -212,14 +237,30 @@ fs.writeFileSync(
   `[\n${stars.map((star) => JSON.stringify(star.details)).join(",\n")}\n]\n`,
 );
 
+const named = stars.filter((star) => star.details.simbad).length;
 const inFront = stars.filter(
   (star) => star.distance * LIGHT_YEARS_PER_PARSEC < nebula,
 ).length;
 console.log(
   `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
     `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
-    `and ${count - inFront} behind it.`,
+    `and ${count - inFront} behind it. SIMBAD lists ${named} of them.`,
 );
+
+/**
+ * What SIMBAD knows about a star, for star-details.json. Its main name is
+ * written with single spaces and without the marks SIMBAD puts before some
+ * names, so "*  12 Mon" becomes "12 Mon".
+ */
+function fromSimbad(row) {
+  if (!row) return {};
+  return {
+    simbad: row.main_id.replace(/^(\*|V\*|NAME) +/, "").replace(/ +/g, " "),
+    kind: row.otype ?? undefined,
+    spectralType: row.sp_type ?? undefined,
+    papers: row.nbref || undefined,
+  };
+}
 
 /** How far apart two points on the sky are, in degrees. */
 function degreesApart(ra1, dec1, ra2, dec2) {
@@ -315,35 +356,43 @@ function checkPlateSolve({ data, info }, stars) {
 }
 
 /**
- * Runs a query as an asynchronous job on the Gaia archive and returns the
- * result as CSV, or the saved result of the same query from an earlier run.
+ * Runs a query as an asynchronous job on an archive and returns the result as
+ * CSV, or the saved result of the same query from an earlier run. Each of the
+ * archive's addresses is tried in turn until one takes the query.
  */
-async function fetchFromArchive(query) {
+async function fetchFromArchive(archive, addresses, query) {
   const cache = path.join("node_modules", ".cache", "stars");
   const saved = path.join(
     cache,
     `${createHash("sha256").update(query).digest("hex").slice(0, 16)}.csv`,
   );
   if (!refresh && fs.existsSync(saved)) {
-    console.log(`Using the stars saved in ${saved}.`);
+    console.log(`Using the answer from ${archive} saved in ${saved}.`);
     return fs.readFileSync(saved, "utf8");
   }
 
-  console.log(`Asking the Gaia archive (${ARCHIVE}) for the stars…`);
-  const started = await fetch(`${ARCHIVE}/async`, {
-    method: "POST",
-    redirect: "manual",
-    body: new URLSearchParams({
-      REQUEST: "doQuery",
-      LANG: "ADQL",
-      FORMAT: "csv",
-      MAXREC: String(MOST_ROWS),
-      PHASE: "RUN",
-      QUERY: query,
-    }),
-  });
-  const job = started.headers.get("location");
-  if (!job) fail(`The archive didn't start the query: ${await started.text()}`);
+  let job;
+  for (const address of addresses) {
+    console.log(`Asking ${archive} (${address}) about the stars…`);
+    const started = await fetch(`${address}/async`, {
+      method: "POST",
+      redirect: "manual",
+      body: new URLSearchParams({
+        REQUEST: "doQuery",
+        LANG: "ADQL",
+        FORMAT: "csv",
+        MAXREC: String(MOST_ROWS),
+        PHASE: "RUN",
+        QUERY: query,
+      }),
+    }).catch((error) => ({ error }));
+    job = started.headers?.get("location");
+    if (job) break;
+    console.warn(
+      `It didn't start the query: ${started.error?.message ?? `${started.status} ${started.statusText}`}`,
+    );
+  }
+  if (!job) fail(`None of ${archive}'s addresses took the query.`);
 
   let phase;
   for (let wait = 1000; ; wait = Math.min(wait * 1.5, 10_000)) {
@@ -353,7 +402,7 @@ async function fetchFromArchive(query) {
   }
   if (phase !== "COMPLETED") {
     const error = await (await fetch(`${job}/error`)).text();
-    fail(`The archive's query ended as ${phase}: ${error}`);
+    fail(`The query to ${archive} ended as ${phase}: ${error}`);
   }
   const csv = await (await fetch(`${job}/results/result`)).text();
   // Anonymous jobs are deleted after a few days anyway; this frees the space now.
@@ -365,7 +414,7 @@ async function fetchFromArchive(query) {
 
   if (csv.split("\n").length > MOST_ROWS) {
     fail(
-      `The archive sent back ${MOST_ROWS} rows or more, far more than one photograph holds, so the sky region was probably read wrong.`,
+      `${archive} sent back ${MOST_ROWS} rows or more, far more than one photograph holds, so the sky region was probably read wrong.`,
     );
   }
   fs.mkdirSync(cache, { recursive: true });
@@ -376,21 +425,45 @@ async function fetchFromArchive(query) {
 /**
  * Rows of a CSV, as objects keyed by column, with null for empty values.
  * Numbers are read as numbers, except Gaia's star numbers, which are too long
- * to keep exactly; words, such as the kinds of variable star, stay as they are.
+ * to keep exactly, and anything in quotes, such as a star's name in SIMBAD;
+ * words, such as the kinds of variable star, stay as they are.
  */
 function parseCsv(csv) {
-  const [header, ...lines] = csv.trim().split(/\r?\n/);
-  const names = header.split(",");
+  const [header, ...lines] = csv.trim().split(/\r?\n/).map(splitCsvLine);
   return lines.map((line) =>
     Object.fromEntries(
-      line.split(",").map((value, i) => {
-        if (value === "") return [names[i], null];
+      line.map(({ value, quoted }, i) => {
+        const name = header[i].value;
+        if (quoted) return [name, value];
+        if (value === "") return [name, null];
         const number = Number(value);
-        const keep = names[i] === "source_id" || Number.isNaN(number);
-        return [names[i], keep ? value : number];
+        const keep = name === "source_id" || Number.isNaN(number);
+        return [name, keep ? value : number];
       }),
     ),
   );
+}
+
+/** The fields of one line of CSV, each with whether it was in quotes. */
+function splitCsvLine(line) {
+  const fields = [{ value: "", quoted: false }];
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const field = fields.at(-1);
+    const char = line[i];
+    if (inQuotes && char === '"' && line[i + 1] === '"') {
+      field.value += '"';
+      i++;
+    } else if (char === '"') {
+      inQuotes = !inQuotes;
+      field.quoted = true;
+    } else if (char === "," && !inQuotes) {
+      fields.push({ value: "", quoted: false });
+    } else {
+      field.value += char;
+    }
+  }
+  return fields;
 }
 
 function fail(message) {

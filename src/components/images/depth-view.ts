@@ -28,6 +28,7 @@ import {
   describeStar,
   lookUp,
   measurementsOf,
+  nameOf,
   roughly,
   uncertaintyOf,
   LIGHT_YEARS,
@@ -75,8 +76,9 @@ export interface Controls {
    * ending in -behind for the dashes behind the photograph), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
-   * is the panel that describes it, with its text (data-star-text), Gaia's
-   * measurements of it (data-star-measurements) with a row for each
+   * is the panel that describes it, with its heading (data-star-name), its
+   * text (data-star-text), what Gaia measured and SIMBAD lists about it
+   * (data-star-measurements) with a row for each
    * (data-star-measurement set to its name, with its value in data-star-value)
    * and links to look it up (data-star-simbad, data-star-vizier), and a
    * button that deselects it (data-star-deselect). `range` lies along the
@@ -720,9 +722,12 @@ export async function openDepthView(
       row.hidden = measurements[name] === undefined;
       part(row, "value").textContent = measurements[name] ?? "";
     }
+    part(about, "name").textContent = nameOf(star.details) ?? "This star";
     if (star.details) {
-      const links = lookUp(star.details.gaia);
-      part<HTMLAnchorElement>(about, "simbad").href = links.simbad;
+      const links = lookUp(star.details);
+      const simbad = part<HTMLAnchorElement>(about, "simbad");
+      simbad.hidden = !links.simbad;
+      simbad.href = links.simbad ?? "";
       part<HTMLAnchorElement>(about, "vizier").href = links.vizier;
     }
   }

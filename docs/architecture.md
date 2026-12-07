@@ -213,9 +213,10 @@ object's distance among the real stars in front of and behind it. Its `depth` fr
 distance, the photograph with its stars removed, and the plate solve, which says where the photograph
 points on the sky. `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star
 inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked
-out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`. The query names only
-the patch of sky, and its answer is kept in `node_modules/.cache/stars/` so running the script again
-doesn't ask again. Before saving, the script checks the plate solve by finding moderately bright stars
+out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`. It then asks SIMBAD
+which of those stars it lists, trying a mirror of SIMBAD when SIMBAD's own service is down. The
+queries name only the patch of sky, and their answers are kept in `node_modules/.cache/stars/` so
+running the script again doesn't ask again. Before saving, the script checks the plate solve by finding moderately bright stars
 on the photograph where it puts them.
 
 `stars.bin` holds, for each star from brightest to faintest, where it falls on the photograph in
@@ -240,14 +241,18 @@ rather than taking room from it, because a smaller stage would change the view.
 
 The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same
 order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star
-(RUWE), temperature, and the kind of change in brightness Gaia found, if any. A reader needs the
+(RUWE), temperature, and the kind of change in brightness Gaia found, if any. For the stars SIMBAD
+lists, it adds their main name there, the kind of object SIMBAD lists them as, their spectral type and
+how many papers mention them. A reader needs the
 details of only the stars they choose, so the site serves them in groups of 256 stars at
 `/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group when the reader points at
 or chooses it, so loading them doesn't slow down the page or the 3D view. The panel's
 sentences are worked out from those measurements (`components/images/describe-star.ts`): one on how
 well the star's distance is known, and at most one more on the most notable thing Gaia found, so
-stars with the same measurements are always described the same way. Under them, a list of the
-measurements opens, with links to look the star up in SIMBAD and VizieR.
+stars with the same measurements are always described the same way. A star SIMBAD lists in at least
+10 papers is called by its name there instead of "this star", and one SIMBAD lists as a galaxy is
+described as one. Under the sentences, a list of the catalog details opens, with links to look the
+star up in VizieR, and in SIMBAD for the stars it lists.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling,
 pinching and the keys travel faster far from the photograph and slower near it. The slider stops as

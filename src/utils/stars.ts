@@ -3,8 +3,9 @@
  * falls on the photograph, how far away it is, how bright it is and what color.
  * `npm run stars` fetches them from the Gaia catalog and saves them in the
  * entry's folder as stars.bin; the browser reads that file back. It also saves
- * more of Gaia's measurements of each star in star-details.json, which the
- * browser reads a group of stars at a time, only when the reader chooses one.
+ * more of Gaia's measurements of each star, and what SIMBAD lists about it,
+ * in star-details.json, which the browser reads a group of stars at a time,
+ * only when the reader chooses one.
  * Nothing here uses Node, so browser scripts can import it.
  */
 
@@ -186,9 +187,10 @@ export function readStars(buffer: ArrayBuffer): Stars {
 }
 
 /**
- * More of Gaia's measurements of a star, for the panel that describes it
- * when the reader chooses it. star-details.json lists these in the same
- * order as stars.bin, and a measurement Gaia didn't make is left out.
+ * More of Gaia's measurements of a star, and what SIMBAD knows about it, for
+ * the panel that describes it when the reader chooses it. star-details.json
+ * lists these in the same order as stars.bin, and a measurement Gaia didn't
+ * make is left out, as is everything from SIMBAD for a star it doesn't list.
  */
 export interface StarDetails {
   /** The star's number in Gaia's third data release, Gaia DR3. */
@@ -214,6 +216,17 @@ export interface StarDetails {
    * and brightness, which Gaia didn't measure well enough to help.
    */
   fromParallaxAlone?: boolean;
+  /**
+   * The star's main name in SIMBAD, such as "HD 46150", for a star SIMBAD
+   * lists. For some stars, that's their Gaia DR3 name.
+   */
+  simbad?: string;
+  /** What kind of object SIMBAD lists it as, by SIMBAD's code, such as "Y*O" for a young star. */
+  kind?: string;
+  /** Its spectral type in SIMBAD, such as "O5V". */
+  spectralType?: string;
+  /** How many papers SIMBAD lists that mention it. */
+  papers?: number;
 }
 
 /**
