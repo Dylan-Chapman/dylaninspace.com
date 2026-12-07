@@ -65,8 +65,8 @@ const chosenOnly =
         Scroll or pinch to zoom · drag to move
       </p>
       {depth && (
-        <p data-depth-only hidden class="hidden shrink-0 lg:block">
-          Scroll or pinch to travel · drag to move sideways · click a star
+        <p data-depth-only hidden class="hidden shrink-0 pointer-fine:lg:block">
+          Scroll to travel · drag to move sideways · click a star
         </p>
       )}
       <div class="ml-auto flex shrink-0 items-center gap-1">
@@ -150,11 +150,17 @@ const chosenOnly =
             >
               Loading the 3D view…
             </p>
+            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted lg:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden"
             >
-              Pinch to travel · drag to move sideways · tap a star
+              <span class="pointer-fine:hidden">
+                Pinch to travel · drag to move sideways · tap a star
+              </span>
+              <span class="hidden pointer-fine:inline">
+                Scroll to travel · drag to move sideways · click a star
+              </span>
             </p>
             <div
               data-star-marks
@@ -203,7 +209,7 @@ const chosenOnly =
               class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 sm:border"
             >
               <div class="max-w-prose min-w-0 flex-1">
-                <p data-star-heading class="label text-ink"></p>
+                <p class="label text-ink">This star</p>
                 <p data-star-text class="mt-1 text-ink-muted"></p>
               </div>
               <button

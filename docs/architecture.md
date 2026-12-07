@@ -106,27 +106,27 @@ and a new page only supplies its content:
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
   older piece and to all writing. The menu above links to each section, so pages don't start with a
   link back to theirs.
-- `ImagePage`: the photograph centered on the sky, as large as fits
-  on the first screen and reaching both edges of a phone's screen. Under it is a sheet of paper as
-  wide as the page, with the heading centered at its top; the photograph leaves room for the first
-  line of the title, so the title is never cut in half by the bottom of the screen. The sheet holds
-  the text after the heading, in a column centered under the heading, with its notes opening under the line, and, for astrophotography, the observation log under the text on the
-  same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
-  place the site needs JavaScript to work as intended; without it, the photograph links to its
-  full-size file. While the viewer is open the address ends in `#photograph`, so the back button
-  closes it and a link with that ending opens it. An image with star data adds a "3D" button that switches
-  the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that
-  opens the viewer straight into it. The 3D view's address ends in `#3d` instead. Once the reader leaves Earth,
-  the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years
-  from Earth, then the right ascension and declination of the middle of the view). A star the reader
-  has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`. So a
-  copied address or a link in an entry's text opens the 3D view at that place, with that star
-  chosen.
+- `ImagePage`: the photograph centered on the sky, as large as fits on the first screen and reaching
+  both edges of a phone's screen. Under it is a sheet of paper as wide as the page, with the heading
+  centered at its top; the photograph leaves room for the first line of the title, so the title is
+  never cut in half by the bottom of the screen. The sheet holds the text after the heading, in a
+  column centered under the heading, with its notes opening under the line, and, for astrophotography,
+  the observation log under the text on the same sheet, then links to the newer and older image. The
+  photograph opens in the viewer, the one place the site needs JavaScript to work as intended; without
+  it, the photograph links to its full-size file. While the viewer is open the address ends in
+  `#photograph`, so the back button closes it and a link with that ending opens it. An image with star
+  data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the
+  photograph, inside its outline, that opens the viewer straight into it. The 3D view's address ends
+  in `#3d` instead. Once the reader leaves Earth, the address also says where they are, such as
+  `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and
+  declination of the middle of the view). A star the reader has chosen adds its own right ascension
+  and declination, such as `&star=98.11234,4.71556`. So a copied address or a link in an entry's text
+  opens the 3D view at that place, with that star chosen.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
-`PageHeading`: a label, the title, a line under it, an entry's details and
-the accent rule, with optional art to its right. Spacing between those parts belongs to `Page` and the shells, not to the
+`PageHeading`: a label, the title, a line under it, an entry's details and the accent rule, with
+optional art to its right. Spacing between those parts belongs to `Page` and the shells, not to the
 pages.
 
 ## Styling

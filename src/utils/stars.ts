@@ -129,6 +129,7 @@ const columns = [
   ["magnitude", Uint16Array],
   ["color", Int16Array],
 ] as const;
+type Listed = (typeof columns)[number][0];
 
 const HEADER = 8;
 
@@ -169,11 +170,15 @@ export function readStars(buffer: ArrayBuffer): Stars {
     );
   }
   const count = header.getUint32(4, true);
-  const stars: Record<string, unknown> = { count };
+  // Typed by the list of columns, so returning it as Stars fails to compile
+  // if Stars has a column the list leaves out.
+  const stars = { count } as { count: number } & {
+    [Name in Listed]: Stars[Name];
+  };
   let offset = HEADER;
   for (const [name, Type] of columns) {
-    stars[name] = new Type(buffer, offset, count);
+    Object.assign(stars, { [name]: new Type(buffer, offset, count) });
     offset += Type.BYTES_PER_ELEMENT * count;
   }
-  return stars as unknown as Stars;
+  return stars;
 }

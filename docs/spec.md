@@ -60,7 +60,7 @@ addition on top of a page that works without it. The photograph, its text and th
 the 3D view's code loads only when it is opened. Because the 3D view is easy to miss behind the viewer's button,
 a bar under the photograph, inside its outline, says "View in 3D" and opens the viewer straight into it. The bar
 belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it
-doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can’t work.
+doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 
 Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line
 broken by the moon's eight phases with today's marked, then the place and a link to the archive.

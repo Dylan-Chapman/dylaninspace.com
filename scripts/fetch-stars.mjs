@@ -229,8 +229,6 @@ function checkPlateSolve({ data, info }, stars) {
     if (cx < R || cy < R || cx >= info.width - R || cy >= info.height - R)
       continue;
     looked++;
-    // A star too faint to stand out from the nebula around it can't be
-    // measured, so it doesn't count for or against the plate solve.
     const at = (dx, dy) => data[(cy + dy) * info.width + cx + dx];
     let background = 255;
     let peak = 0;
@@ -240,6 +238,8 @@ function checkPlateSolve({ data, info }, stars) {
         peak = Math.max(peak, at(dx, dy));
       }
     }
+    // A star too faint to stand out from the nebula around it can't be
+    // measured, so it doesn't count for or against the plate solve.
     if (peak - background < 60) continue;
     let total = 0;
     let sumX = 0;

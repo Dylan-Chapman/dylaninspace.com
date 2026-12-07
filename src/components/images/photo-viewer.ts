@@ -163,9 +163,9 @@ function setUp(
     if (star) parts.push(`star=${star.ra.toFixed(5)},${star.dec.toFixed(5)}`);
     return parts.length ? `${depthAddress}?${parts.join("&")}` : depthAddress;
   };
-  // What a 3D view's address says to look at, if it says anything. A
-  // place counts only if it's given in full.
-  const viewIn = (hash: string): View | undefined => {
+  // What a 3D view's address says to look at. A place counts only if it's
+  // given in full; without one, the view is at Earth.
+  const viewIn = (hash: string): View => {
     const values = new URLSearchParams(hash.slice(depthAddress.length + 1));
     const view: View = {};
     const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
@@ -176,11 +176,8 @@ function setUp(
     const star = (values.get("star") ?? "").split(",").map(Number);
     if (star.length === 2 && star.every(Number.isFinite))
       view.star = { ra: star[0], dec: star[1] };
-    return view.place || view.star ? view : undefined;
+    return view;
   };
-  // Whether this page opened the viewer itself, adding the step to the
-  // browser's history that the back button now goes back over.
-  let addedStep = false;
 
   let inDepth = false;
   let depthView:
@@ -216,8 +213,8 @@ function setUp(
     )!;
     depthLoading.textContent = "Loading the 3D view…";
     depthLoading.hidden = false;
-    // On narrow screens the toolbar has no room for its hint, so a hint over
-    // the stage stays until the reader first touches it.
+    // Where the toolbar shows no hint, a hint over the stage stays until the
+    // reader first presses on it.
     const hint = dialog.querySelector<HTMLElement>("[data-depth-hint]")!;
     hint.hidden = false;
     dialog
@@ -327,8 +324,11 @@ function setUp(
       event.preventDefault();
       open();
       showDepth(depth);
-      addedStep = true;
-      navigate(depth ? depthAddress : address);
+      // Mark the step, so closing the viewer goes back over this step only,
+      // and not over one the reader added by changing the address.
+      navigate(depth ? depthAddress : address).then(() =>
+        history.replaceState({ ...history.state, viewerStep: true }, ""),
+      );
     });
   openFrom(link, false);
   // The 3D view's own link is shown only where it can work: with this
@@ -358,9 +358,10 @@ function setUp(
     if (!isViewerAddress(location.hash)) return;
     // Closed with Escape or the Close button. Go back over the viewer's step,
     // so the back button then leaves the page as usual. A page that was
-    // opened straight into the viewer has no step of its own to go back
-    // over, so it only takes the # part off its address.
-    if (addedStep) history.back();
+    // opened straight into the viewer, or whose address the reader changed
+    // while it was open, has no step of the viewer's to go back over, so it
+    // only takes the # part off its address.
+    if (history.state?.viewerStep) history.back();
     else history.replaceState(history.state, "", location.pathname);
   });
   close.addEventListener("click", () => dialog.close());

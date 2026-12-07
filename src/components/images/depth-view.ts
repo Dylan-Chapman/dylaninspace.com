@@ -49,11 +49,11 @@ export interface Controls {
    * for its ring (data-star-ring) and the dashes of its dashed line and their
    * dark edges (data-star-dashes, data-star-dash-edges), the tag beside the
    * ring (data-star-tag), and the ring for the star under the mouse
-   * (data-star-hover). It has data-chosen while a star is chosen. `about` is the panel that describes it,
-   * with a heading and text (data-star-heading, data-star-text) and a button
-   * that deselects it (data-star-deselect). `range` lies along the slider,
-   * with a band for where the star probably is (data-star-band) and a tick
-   * for its most likely distance (data-star-tick).
+   * (data-star-hover). It has data-chosen while a star is chosen. `about`
+   * is the panel that describes it, with its text (data-star-text) and a
+   * button that deselects it (data-star-deselect). `range` lies along the
+   * slider, with a band for where the star probably is (data-star-band) and
+   * a tick for its most likely distance (data-star-tick).
    */
   marks: HTMLElement;
   about: HTMLElement;
@@ -213,8 +213,14 @@ export async function openDepthView(
     throw unsupported;
   }
 
+  // The photograph with its stars is shown only near Earth, where it's no
+  // larger than the screen, so it's loaded only as large as the screen's
+  // longer side. The starless one is loaded in full, since the reader comes
+  // much closer to it.
+  const screenSize =
+    Math.max(screen.width, screen.height) * window.devicePixelRatio;
   const [photograph, starless, stars] = await Promise.all([
-    loadTexture(gl, scene.photograph),
+    loadTexture(gl, scene.photograph, screenSize),
     loadTexture(gl, scene.starless),
     fetch(scene.stars)
       .then((response) => {
@@ -518,6 +524,31 @@ export async function openDepthView(
     return found;
   }
 
+  // For choosing stars with the keyboard: the next noticeable star on the
+  // stage that's fainter than the chosen one, or with `step` -1 brighter,
+  // since the stars are stored brightest first. Past the last one, -1
+  // deselects, so the next press starts again from the brightest.
+  function nextStar(step: 1 | -1) {
+    const { eye, aim } = camera();
+    const [halfWidth, halfHeight] = [
+      canvas.clientWidth / 2,
+      canvas.clientHeight / 2,
+    ];
+    const first = chosen >= 0 ? chosen + step : step > 0 ? 0 : stars.count - 1;
+    for (let star = first; star >= 0 && star < stars.count; star += step) {
+      const at = starVertices.subarray(star * 7, star * 7 + 3);
+      if (at[2] - eye[2] < NEAREST_MARK) continue;
+      const [x, y] = onStage(at, eye, aim);
+      if (
+        Math.abs(x) < halfWidth &&
+        Math.abs(y) < halfHeight &&
+        reachOf(star, eye, NOTICEABLE)
+      )
+        return star;
+    }
+    return -1;
+  }
+
   // Chooses a star, or with -1 deselects it, and describes it.
   function choose(star: number) {
     chosen = star;
@@ -531,20 +562,19 @@ export async function openDepthView(
       stars.farthest[star],
     ];
     tag.textContent = `${roughly(likely)} ly`;
-    part(about, "heading").textContent =
-      `This star is ${roughly(likely)} light-years from Earth`;
     const object = scene.name ?? "the photographed object";
     const apart = Math.abs(nebula - likely);
     const where =
       nearest <= nebula && nebula <= farthest
-        ? `Perhaps as far away as ${object} itself.`
-        : `About ${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} ${object}.`;
+        ? `perhaps as far away as ${object} itself`
+        : `${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} ${object}`;
     const spread = farthest - nearest;
     const certainty =
       spread < PRECISE * likely
         ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} light-years.`
         : `The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
-    part(about, "text").textContent = `${where} ${certainty}`;
+    part(about, "text").textContent =
+      `It’s about ${roughly(likely)} light-years from Earth, ${where}. ${certainty}`;
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. A star further
     // away than the reader can go has none.
@@ -835,8 +865,11 @@ export async function openDepthView(
     if (place) {
       const lightYears = Math.min(closest, Math.max(0, place.lightYears));
       go(alongAt(lightYears), ...skyToPixel(solve, place.ra, place.dec));
-      if (jump) Object.assign(shown, wanted);
+    } else {
+      // A view with no place is at Earth.
+      go(0, wanted.x, wanted.y);
     }
+    if (jump) Object.assign(shown, wanted);
     choose(star ? starOn(star) : -1);
   }
 
@@ -1023,7 +1056,14 @@ export async function openDepthView(
         go(wanted.along, wanted.x + right * step, wanted.y + down * step);
       } else if (event.key === "Home" || event.key === "0") travelTo(0);
       else if (event.key === "End") travelTo(1);
-      else return;
+      else if (
+        event.key.toLowerCase() === "n" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        choose(nextStar(event.shiftKey ? -1 : 1));
+      } else return;
       event.preventDefault();
     },
     { signal },
@@ -1044,7 +1084,7 @@ export async function openDepthView(
   if (opening) goTo(opening, true);
 
   return {
-    /** Glides to a view's place, if it has one, and chooses its star. */
+    /** Glides to a view's place, or to Earth if it has none, and chooses its star. */
     goTo(view: View) {
       goTo(view);
     },
@@ -1122,12 +1162,19 @@ function tint(color: number): [number, number, number] {
   return from.map((v, i) => v + (to[i] - v) * t) as [number, number, number];
 }
 
-/** A photograph as a texture, made smaller if it's too big for the GPU. */
-async function loadTexture(gl: WebGL2RenderingContext, src: string) {
+/**
+ * A photograph as a texture, at most `longest` pixels on its longer side,
+ * and made smaller if it's too big for the GPU.
+ */
+async function loadTexture(
+  gl: WebGL2RenderingContext,
+  src: string,
+  longest = Infinity,
+) {
   const image = new Image();
   image.src = src;
   await image.decode();
-  const largest = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const largest = Math.min(longest, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const shrink = Math.min(
     1,
     largest / Math.max(image.naturalWidth, image.naturalHeight),
