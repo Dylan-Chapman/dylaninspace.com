@@ -1,8 +1,9 @@
 /**
- * Makes the grain textures for the sky and the paper from the scanned fiber
- * texture. Run it with `npm run grain` after changing a setting below, the
- * fiber texture, or the sky or paper colors in src/css/style.css, then look
- * over the sky and the paper on every page before committing the new images.
+ * Makes the textures for the sky and the paper: the grain from the scanned
+ * fiber texture, and the sky's haze from sky.svg. Run it with `npm run grain`
+ * after changing a setting below, the fiber texture, sky.svg, or the sky or
+ * paper colors in src/css/style.css, then look over the sky and the paper on
+ * every page before committing the new images.
  *
  * The fiber texture is gray around a middle gray. Laid over a color with an
  * "overlay" blend, it darkens and lightens that color in small specks without
@@ -19,6 +20,11 @@
  * - On a light color, a lighter speck is white at opacity d, which matches
  *   the blend on any light color. A darker speck is a darker shade of the
  *   paper's color, worked out for the paper's color.
+ *
+ * The sky's haze is drawn from noise filters in sky.svg. A browser draws those
+ * filters again at every zoom level, and on a phone that takes several
+ * seconds, during which the screen doesn't update and taps land on whatever
+ * has moved under them. So the haze is saved as an image too.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -116,3 +122,9 @@ for (const [name, buffer] of [
   writeFileSync(new URL(name, textures), image);
   console.log(`${name}: ${Math.round(image.length / 1024)} KB`);
 }
+
+const haze = await sharp(fileURLToPath(new URL("sky.svg", textures)))
+  .webp({ lossless: true, effort: 6 })
+  .toBuffer();
+writeFileSync(new URL("sky.webp", textures), haze);
+console.log(`sky.webp: ${Math.round(haze.length / 1024)} KB`);

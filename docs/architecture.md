@@ -60,12 +60,13 @@ src/css/style.css          Tailwind, the theme tokens, the sky and paper surface
 src/assets/                images processed by astro:assets. Placeholders by other people go in
                            src/assets/placeholders/ with a CREDITS.md listing each file's source and license.
                            textures/ holds the textures of the sky and paper, used from style.css: the
-                           sky's haze drawn as SVG, a scanned paper grain credited in its own CREDITS.md,
-                           and the grain images made from it by scripts/make-grain.mjs
-scripts/                   tools that aren't part of the site: make-grain.mjs makes the grain images for
-                           the sky and paper (npm run grain), fetch-stars.mjs fetches an image's stars
-                           from the Gaia catalog (npm run stars), and check-samples.mjs checks that the
-                           sample draft stays out of the built samples
+                           sky's haze, drawn as SVG and saved as an image, a scanned paper grain credited
+                           in its own CREDITS.md, and the grain images made from it by
+                           scripts/make-grain.mjs
+scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
+                           images for the sky and paper (npm run grain), fetch-stars.mjs fetches an
+                           image's stars from the Gaia catalog (npm run stars), and check-samples.mjs
+                           checks that the sample draft stays out of the built samples
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs and
@@ -149,7 +150,9 @@ pages.
   grain, so they look like one paper stock in two colors. The grain is not blended in the browser,
   because Firefox redoes blends on every frame while a page scrolls: `npm run grain` works out how the
   scanned grain (`fiber.webp`) looks over the sky and over the paper and saves each as a transparent
-  image (`grain-dark.webp`, `grain-light.webp`). The paper lies flat,
+  image (`grain-dark.webp`, `grain-light.webp`). The sky's haze is drawn by noise filters in
+  `sky.svg`, but the page shows `sky.webp`, which the same command saves from it: phones take several
+  seconds to draw the filters again after every zoom. The paper lies flat,
   with only a small shadow, and a warm shade fades in from its edges. The home page's dusk sky gets the same grain. The deckled edge is a CSS mask:
   `PaperEdges`, which `Base.astro` places once in every page's head, draws four thin uneven strips as
   small vector images, and the mask repeats them along each side and cuts them out.

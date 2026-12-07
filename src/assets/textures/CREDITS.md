@@ -1,7 +1,7 @@
 # Texture credits
 
-Textures here that were made from other people's work. The SVG textures are drawn by the site itself and need no
-credit.
+Textures here that were made from other people's work. The SVG textures, and `sky.webp` saved from `sky.svg`,
+are drawn by the site itself and need no credit.
 
 | File         | Made from                                           | Author    | License                                                       |
 | ------------ | --------------------------------------------------- | --------- | ------------------------------------------------------------- |

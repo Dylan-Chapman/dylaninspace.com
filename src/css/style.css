@@ -99,10 +99,12 @@
        like sheets of one paper stock, dark and cream. The grain is a
        transparent image worked out ahead of time for dark surfaces, rather
        than a blend, because Firefox redraws blends on every frame while the
-       page scrolls. */
+       page scrolls. The haze below it is an image saved from sky.svg, because
+       phones take seconds to draw its noise filters again after every
+       zoom. */
     background:
       url("../assets/textures/grain-dark.webp"),
-      url("../assets/textures/sky.svg"), var(--color-night-900);
+      url("../assets/textures/sky.webp"), var(--color-night-900);
     color: var(--ink);
     font-family: var(--font-serif);
     text-rendering: optimizeLegibility;
