@@ -66,7 +66,7 @@ const chosenOnly =
       </p>
       {depth && (
         <p data-depth-only hidden class="hidden shrink-0 pointer-fine:lg:block">
-          Scroll to travel · drag to move sideways · click a star
+          Scroll to travel · drag to move sideways · click a star or press N
         </p>
       )}
       <div class="ml-auto flex shrink-0 items-center gap-1">
@@ -105,6 +105,7 @@ const chosenOnly =
             type="button"
             data-depth-toggle
             aria-pressed="false"
+            aria-describedby={`${id}-depth-keys`}
             class="viewer-button ml-3"
           >
             3D
@@ -136,6 +137,10 @@ const chosenOnly =
     </div>
     {depth && (
       <div data-depth-only hidden class="flex flex-1 flex-col">
+        <p id={`${id}-depth-keys`} class="sr-only">
+          In the 3D view, press + and − to travel, the arrow keys to move
+          sideways, and N or Shift+N to choose the next or previous star.
+        </p>
         {/* The panel about a chosen star lies over the stage rather than taking room from it, so choosing a star doesn't change the view. */}
         <div class="relative flex flex-1 flex-col">
           <div
@@ -159,7 +164,8 @@ const chosenOnly =
                 Pinch to travel · drag to move sideways · tap a star
               </span>
               <span class="hidden pointer-fine:inline">
-                Scroll to travel · drag to move sideways · click a star
+                Scroll to travel · drag to move sideways · click a star or press
+                N
               </span>
             </p>
             <div

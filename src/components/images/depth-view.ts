@@ -489,7 +489,7 @@ export async function openDepthView(
     label.textContent =
       fromEarth < NEAR_EARTH
         ? "You’re at Earth"
-        : `You’re ${roughly(fromEarth)} light-years from Earth`;
+        : `You’re ${roughly(fromEarth)} ${LIGHT_YEARS} from Earth`;
     slider.setAttribute("aria-valuetext", label.textContent);
     mark(eye, aim);
   }
@@ -567,14 +567,14 @@ export async function openDepthView(
     const where =
       nearest <= nebula && nebula <= farthest
         ? `perhaps as far away as ${object} itself`
-        : `${roughly(apart)} light-years ${likely < nebula ? "in front of" : "behind"} ${object}`;
+        : `${roughly(apart)} ${LIGHT_YEARS} ${likely < nebula ? "in front of" : "behind"} ${object}`;
     const spread = farthest - nearest;
     const certainty =
       spread < PRECISE * likely
-        ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} light-years.`
-        : `The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} light-years away.`;
+        ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} ${LIGHT_YEARS}.`
+        : `The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} ${LIGHT_YEARS} away.`;
     part(about, "text").textContent =
-      `It’s about ${roughly(likely)} light-years from Earth, ${where}. ${certainty}`;
+      `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}. ${certainty}`;
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. A star further
     // away than the reader can go has none.
@@ -1103,6 +1103,11 @@ export async function openDepthView(
 }
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+// A word joiner after the hyphen keeps "light-years" on one line. A
+// non-breaking hyphen would too, but some fonts lack it and borrow another
+// font's.
+const LIGHT_YEARS = "light-⁠years";
 
 /** A number of light-years to the nearest ten, written out, as "2,870". */
 const roughly = (lightYears: number) =>
