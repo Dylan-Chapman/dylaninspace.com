@@ -15,11 +15,9 @@ interface Props {
   subtitle?: string;
   /** The piece's tags, date and length, shown under its title. */
   details?: { kind?: string; date?: Date; length?: string };
-  /** The link above everything, such as back to all writing. */
-  back?: { href: string; label: string };
 }
 
-const { title, slug, subtitle, details, back } = Astro.props;
+const { title, slug, subtitle, details } = Astro.props;
 ---
 
 <!-- On phones the sheet reaches a little past the page's edges, to give the text more room. -->
@@ -29,13 +27,7 @@ const { title, slug, subtitle, details, back } = Astro.props;
   class="-mx-3 px-5 py-12 sm:mx-0 sm:px-10 md:px-14 md:py-20"
 >
   <div class="reading-width mx-auto min-[80rem]:mx-0">
-    <PageHeading
-      size="entry"
-      back={back}
-      details={details}
-      title={title}
-      lede={subtitle}
-    />
+    <PageHeading size="entry" details={details} title={title} lede={subtitle} />
     <div class="piece-body with-dropcap notes-in-margin mt-12">
       <slot />
     </div>

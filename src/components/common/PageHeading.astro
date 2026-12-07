@@ -1,13 +1,11 @@
 ---
 /**
- * The heading at the top of every page: an optional link back, a label, the
- * title, a line under it saying more, an entry's details, and the short
- * accent rule. The details come after the title, so the title is the first
- * thing a reader sees; on phones they go one per line. Art put in the "art"
+ * The heading at the top of every page: a label, the title, a line under it
+ * saying more, an entry's details, and the short accent rule. The details
+ * come after the title, so the title is the first thing a reader sees; on phones they go one per line. Art put in the "art"
  * slot sits to the right of the text on screens at least 48rem wide, and
  * below it on narrower ones. Works on sky and on paper.
  */
-import ArrowLink from "@/components/common/ArrowLink.astro";
 import Details from "@/components/common/Details.astro";
 
 interface Props {
@@ -18,8 +16,6 @@ interface Props {
   details?: { kind?: string; date?: Date; taken?: Date[]; length?: string };
   /** A line under the title saying more about the page. */
   lede?: string;
-  /** Where the link above everything goes, such as all writing from a piece. */
-  back?: { href: string; label: string };
   /**
    * "page" for the home page and section pages; "entry" sets the title smaller,
    * for a piece's or an image's own page.
@@ -34,7 +30,6 @@ const {
   label,
   details,
   lede,
-  back,
   size = "page",
   centered = false,
 } = Astro.props;
@@ -45,13 +40,6 @@ const hasArt = Astro.slots.has("art");
   class:list={[hasArt && "grid items-center gap-10 md:grid-cols-[1.2fr_1fr]"]}
 >
   <div class:list={[centered && "text-center"]}>
-    {back && (
-      <div class="mb-6">
-        <ArrowLink href={back.href} back>
-          {back.label}
-        </ArrowLink>
-      </div>
-    )}
     {label && <p class="label mb-4 text-ink-muted">{label}</p>}
     <h1
       class:list={[

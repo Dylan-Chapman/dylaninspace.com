@@ -104,12 +104,13 @@ and a new page only supplies its content:
 - `IndexPage`: a heading on the sky, then a list, for a section page or the archive, or links
   elsewhere for the 404 page.
 - `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and
-  older piece.
-- `ImagePage`: a link back to all images, then the photograph centered on the sky, as large as fits
+  older piece and to all writing. The menu above links to each section, so pages don't start with a
+  link back to theirs.
+- `ImagePage`: the photograph centered on the sky, as large as fits
   on the first screen and reaching both edges of a phone's screen. Under it is a sheet of paper as
   wide as the page, with the heading centered at its top; the photograph leaves room for the first
   line of the title, so the title is never cut in half by the bottom of the screen. The sheet holds
-  the text after the heading, laid out like a piece's with its notes in the margin, and, for astrophotography, the observation log under the text on the
+  the text after the heading, in a column centered under the heading, with its notes opening under the line, and, for astrophotography, the observation log under the text on the
   same sheet, then links to the newer and older image. The photograph opens in the viewer, the one
   place the site needs JavaScript to work as intended; without it, the photograph links to its
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
@@ -124,7 +125,7 @@ and a new page only supplies its content:
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a
 grid. Everything lines up with the edges of the header's rule (`page-width`). Every page opens with
-`PageHeading`: an optional link back, a label, the title, a line under it, an entry's details and
+`PageHeading`: a label, the title, a line under it, an entry's details and
 the accent rule, with optional art to its right. Spacing between those parts belongs to `Page` and the shells, not to the
 pages.
 
