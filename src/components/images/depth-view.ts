@@ -80,8 +80,9 @@ export interface Controls {
    * data-open while it's open and data-loading while it waits for another
    * star's details. Its summary has the kind of star (data-star-kind), a
    * heading (data-star-name) and text (data-star-text). Its details
-   * (data-star-details), which a button (data-star-more) shows or hides
-   * where they don't fit beside the summary, say how well the distance is known
+   * (data-star-details), which a button (data-star-more) and a handle
+   * (data-star-handle) show or hide where they don't fit beside the
+   * summary, say how well the distance is known
    * (data-star-certainty), then a section for each source
    * (data-star-source set to "gaia" or "simbad") with a row for each
    * measurement (data-star-measurement set to its name, with its value in
@@ -261,6 +262,14 @@ export async function openDepthView(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
+  // Shows or hides the panel's details, where they don't fit beside its
+  // summary. Elsewhere they're always shown, and this changes nothing.
+  const more = part(about, "more");
+  const showDetails = (showing: boolean) => {
+    if (about.hasAttribute("data-more") === showing) return;
+    more.setAttribute("aria-expanded", String(showing));
+    about.toggleAttribute("data-more", showing);
+  };
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -656,6 +665,7 @@ export async function openDepthView(
       return;
     }
     about.setAttribute("data-loading", "");
+    showDetails(false);
     const [likely, nearest, farthest] = [
       stars.distance[star],
       stars.nearest[star],
@@ -1090,6 +1100,7 @@ export async function openDepthView(
     "wheel",
     (event) => {
       event.preventDefault();
+      showDetails(false);
       const unit = [1, 16, stage.clientHeight][event.deltaMode];
       // As in the plain viewer, scrolling up goes closer. A pinch on a
       // trackpad arrives as a scroll with the Control key held, in much
@@ -1150,6 +1161,7 @@ export async function openDepthView(
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       const now = middleOf();
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
+      if (!tapping) showDetails(false);
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.
@@ -1271,16 +1283,13 @@ export async function openDepthView(
   part(about, "deselect").addEventListener("click", () => choose(-1), {
     signal,
   });
-  const more = part(about, "more");
-  more.addEventListener(
-    "click",
-    () => {
-      const showing = more.getAttribute("aria-expanded") !== "true";
-      more.setAttribute("aria-expanded", String(showing));
-      about.toggleAttribute("data-more", showing);
-    },
-    { signal },
-  );
+  for (const toggle of [more, part(about, "handle")]) {
+    toggle.addEventListener(
+      "click",
+      () => showDetails(!about.hasAttribute("data-more")),
+      { signal },
+    );
+  }
 
   travelTo(0);
   if (opening) goTo(opening, true);

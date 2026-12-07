@@ -234,10 +234,24 @@ const chosenOnly =
             class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none sm:grid-cols-[0fr] sm:grid-rows-[1fr] sm:data-open:grid-cols-[1fr]"
           >
             <div class="relative min-h-0 min-w-0 overflow-hidden border-rule max-sm:border-t sm:border-l">
-              <div class="h-full overflow-y-auto overscroll-contain max-sm:max-h-[55dvh] sm:w-96">
+              {/*
+                Under the stage, the bar at the top of the panel is an easy
+                place to tap to show or hide the details. The button below
+                the summary does the same for keyboard and screen reader users.
+              */}
+              <button
+                type="button"
+                data-star-handle
+                tabindex="-1"
+                aria-hidden="true"
+                class="mx-auto flex h-5 w-24 cursor-pointer items-end justify-center sm:hidden"
+              >
+                <span class="h-1 w-10 rounded-full bg-rule"></span>
+              </button>
+              <div class="h-full overflow-y-auto overscroll-contain max-sm:max-h-[50dvh] sm:w-96">
                 <div
                   aria-live="polite"
-                  class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50"
+                  class="p-4 max-sm:pt-2 transition-opacity duration-150 group-data-loading/about:opacity-50"
                 >
                   <p data-star-kind class="label pr-8 text-ink-muted"></p>
                   <p
@@ -248,7 +262,12 @@ const chosenOnly =
                   </p>
                   <p data-star-text class="mt-2 text-ink-muted"></p>
                 </div>
-                {/* On wider screens the details are always shown, below the summary. */}
+                {/*
+                  On wider screens the details are always shown, below the
+                  summary. Under the stage they're hidden again when the
+                  reader chooses another star or moves the view, so the stage
+                  gets its room back.
+                */}
                 <button
                   type="button"
                   data-star-more
