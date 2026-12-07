@@ -291,6 +291,7 @@ function setUp(
     }
     // Keep the page behind the viewer from scrolling.
     document.documentElement.style.overflow = "hidden";
+    if (viewport) viewport.content = `${usualViewport}, maximum-scale=1`;
     dialog.showModal();
     fitToScreen();
     whileOpen = new AbortController();
@@ -307,11 +308,20 @@ function setUp(
     resizes.observe(stage);
   }
 
-  // If the reader zoomed in on the page before opening the viewer, the viewer
-  // would fill the whole page, most of it off screen. Instead it fills only
-  // the part of the page on screen, so its controls stay within reach. Its
-  // text is larger, as the page's is, until the reader closes it and zooms
-  // the page back out: pinching inside the viewer doesn't zoom the page.
+  // If the reader zoomed in on the page before opening the viewer, the page
+  // goes back to its usual size, so the viewer looks the same however the
+  // page was zoomed. Phone browsers do this when the page's zoom is limited
+  // to its usual size, so the limit is set while the viewer is open and
+  // lifted when it closes. Pinching inside the viewer doesn't zoom the page
+  // either way.
+  const viewport = document.querySelector<HTMLMetaElement>(
+    'meta[name="viewport"]',
+  );
+  const usualViewport = viewport?.content ?? "";
+  // Browsers that ignore the limit, such as one zoomed with a laptop's
+  // trackpad, would leave the viewer filling the whole page, most of it off
+  // screen. There it fills only the part of the page on screen instead, so
+  // its controls stay within reach.
   let whileOpen: AbortController | undefined;
   const fitToScreen = () => {
     const screen = visualViewport;
@@ -378,6 +388,7 @@ function setUp(
     document.documentElement.style.overflow = "";
     resizes.disconnect();
     whileOpen?.abort();
+    if (viewport) viewport.content = usualViewport;
     showDepth(false);
     if (!isViewerAddress(location.hash)) return;
     // Closed with Escape or the Close button. Go back over the viewer's step,
