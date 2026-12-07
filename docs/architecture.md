@@ -276,7 +276,9 @@ and the keys travel faster far from the photograph and slower near it. Dragging 
 stars a short way ahead of the reader: dragging moves them as far as the pointer moves, and pinching
 grows them as much as the fingers spread, so each pinch travels about the same number of light-years
 and the whole way takes a dozen or two pinches. The stars pinching follows are further ahead, so a
-pinch doesn't feel insubstantial against the distance. The slider stops as
+pinch doesn't feel insubstantial against the distance. After a quick drag or pinch, the view keeps
+moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it
+again stops it. The slider stops as
 close as the reader can come, and the scale it sits on runs a little further, past a mark at the
 photograph's true distance, so the reader can see how far short of the photograph they stop. A chosen
 star's range is drawn under the scale as it is over the photograph, faint behind it.

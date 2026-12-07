@@ -141,6 +141,13 @@ const FADE = 0.025;
 const EASE_MS = 400;
 const RETURN_MS = 450;
 const FOLLOW_MS = 30;
+// After a drag or pinch, the view keeps moving at the speed the fingers left
+// it and slows to a stop over about COAST_MS, as a page does when it's
+// flicked. Its speed is measured over the last SPEED_MS of the movement, and
+// fingers that were held still for STILL_MS before lifting leave it still.
+const COAST_MS = 300;
+const SPEED_MS = 100;
+const STILL_MS = 60;
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are. The glide itself takes several seconds to finish.
 const REST_MS = 300;
@@ -429,6 +436,13 @@ export async function openDepthView(
   const shown = { ...wanted };
   // The pointers pressed on the stage, by id, where they are now.
   const pointers = new Map<number, { x: number; y: number }>();
+  // Where the view was during the last moments of a drag or pinch, for
+  // measuring how fast it was moving.
+  const recent: { time: number; lightYears: number; x: number; y: number }[] =
+    [];
+  // How fast the view keeps moving on its own after a drag or pinch, in
+  // light-years and pixels of the photograph per millisecond.
+  let coast: { lightYears: number; x: number; y: number } | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // From Earth, the photograph fits the stage, as the plain viewer shows it.
@@ -1029,6 +1043,27 @@ export async function openDepthView(
     const elapsed = last ? Math.min(now - last, 100) : 16;
     last = now;
     const instant = reducedMotion.matches;
+    if (coast) {
+      const lightYears =
+        lightYearsFromEarth(wanted.along) + coast.lightYears * elapsed;
+      const x = wanted.x + coast.x * elapsed;
+      const y = wanted.y + coast.y * elapsed;
+      moveTo(alongAt(lightYears), x, y);
+      // It stops moving in a direction the view can't go any further.
+      if (lightYears <= 0 || lightYears >= closest) coast.lightYears = 0;
+      if (wanted.x !== x) coast.x = 0;
+      if (wanted.y !== y) coast.y = 0;
+      const slowing = Math.exp(-elapsed / COAST_MS);
+      coast.lightYears *= slowing;
+      coast.x *= slowing;
+      coast.y *= slowing;
+      // Once the rest of the movement would be too little to see, it stops.
+      const travelLeft = Math.abs(coast.lightYears) * COAST_MS;
+      const pixelsLeft =
+        (Math.hypot(coast.x, coast.y) * COAST_MS) /
+        photoPixelsPerPixel(wanted.along);
+      if (travelLeft < nebula * 1e-4 && pixelsLeft < 1) coast = undefined;
+    }
     // Each value stops easing once it's closer than `near` to where it's
     // going, which is too little to see.
     const settle = (key: keyof typeof wanted, ms: number, near: number) => {
@@ -1038,7 +1073,9 @@ export async function openDepthView(
           ? wanted[key]
           : shown[key] + gap * (1 - Math.exp(-elapsed / ms));
     };
-    const touching = pointers.size > 0;
+    // While the view coasts, it follows its movement as closely as it follows
+    // a finger.
+    const touching = pointers.size > 0 || coast !== undefined;
     const travel = touching ? FOLLOW_MS : EASE_MS;
     settle("along", travel, 5e-4);
     settle("x", travel, 0.02);
@@ -1051,8 +1088,9 @@ export async function openDepthView(
     const still = (Object.keys(wanted) as (keyof typeof wanted)[]).every(
       (key) => wanted[key] === shown[key],
     );
-    if (!still) frame = requestAnimationFrame(step);
-    else last = 0;
+    // Coasting may already have asked for the next frame.
+    if (still) last = 0;
+    else if (!frame) frame = requestAnimationFrame(step);
   }
   const redraw = () => {
     if (!frame) frame = requestAnimationFrame(step);
@@ -1067,7 +1105,13 @@ export async function openDepthView(
 
   // Moves the reader to a point along the way, with the middle of the view at
   // a point of the photograph, as near it as the photograph's edges allow.
+  // Moving the view any other way stops it coasting.
   function go(along: number, x: number, y: number) {
+    coast = undefined;
+    moveTo(along, x, y);
+  }
+  // Moves the reader as `go` does, but lets the view keep coasting.
+  function moveTo(along: number, x: number, y: number) {
     wanted.along = Math.min(1, Math.max(0, along));
     [wanted.x, wanted.y] = within(wanted.along, x, y);
     slider.value = String(lightYearsFromEarth(wanted.along) / closest);
@@ -1143,7 +1187,7 @@ export async function openDepthView(
   const resizes = new ResizeObserver(() => {
     fitCanvas();
     // A different shape of stage shows more or less of the photograph.
-    go(wanted.along, wanted.x, wanted.y);
+    moveTo(wanted.along, wanted.x, wanted.y);
     keepInView();
     // Resizing the canvas clears it, so it's drawn again before the screen
     // updates. Otherwise it would flash while the panel slides open.
@@ -1211,7 +1255,10 @@ export async function openDepthView(
       if (event.button !== 0) return;
       stage.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      tapping = pointers.size === 1;
+      // Touching a coasting view stops it, and doesn't count as a tap.
+      tapping = pointers.size === 1 && !coast;
+      coast = undefined;
+      if (pointers.size === 1) recent.length = 0;
       hover(undefined);
       begin();
     },
@@ -1247,6 +1294,7 @@ export async function openDepthView(
           start.aimY + fromY * (before - after) - (toY - fromY) * moved,
         );
         wanted.pastX = wanted.pastY = 0;
+        remember(event.timeStamp);
         return;
       }
       // Dragging right moves the reader left, so the view moves the way the
@@ -1264,15 +1312,40 @@ export async function openDepthView(
       // the same however fast the photograph moves.
       wanted.pastX = stretch((x - wanted.x) / scale / speed);
       wanted.pastY = stretch((y - wanted.y) / scale / speed);
+      remember(event.timeStamp);
     },
     { signal },
   );
+  const remember = (time: number) => {
+    recent.push({
+      time,
+      lightYears: lightYearsFromEarth(wanted.along),
+      x: wanted.x,
+      y: wanted.y,
+    });
+    while (time - recent[0].time > SPEED_MS) recent.shift();
+  };
+  // The view keeps moving after the last finger lifts if it was moving just
+  // before.
+  const fling = (time: number) => {
+    const [first, latest] = [recent[0], recent.at(-1)];
+    recent.length = 0;
+    if (!first || !latest || reducedMotion.matches) return;
+    const took = latest.time - first.time;
+    if (time - latest.time > STILL_MS || took <= 0) return;
+    coast = {
+      lightYears: (latest.lightYears - first.lightYears) / took,
+      x: (latest.x - first.x) / took,
+      y: (latest.y - first.y) / took,
+    };
+  };
   const end = (event: PointerEvent) => {
     if (!pointers.delete(event.pointerId)) return;
     if (pointers.size > 0) {
       tapping = false;
       return begin();
     }
+    if (!tapping && event.type === "pointerup") fling(event.timeStamp);
     if (tapping && event.type === "pointerup") {
       const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
       choose(starAt(fromMiddle(event), reach));
