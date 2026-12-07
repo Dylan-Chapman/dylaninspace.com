@@ -73,7 +73,8 @@ const chosenOnly =
       When the viewer is too narrow for its buttons, as it is on a page the
       reader has zoomed in on, the buttons wrap onto another line rather than
       running off the screen. Below the width where the hints show, the title
-      shortens first.
+      shortens first. On phones the zoom buttons are left out so the title
+      fits: pinching and double-tapping zoom there.
     */}
     <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3 text-ink-muted">
       <p class="min-w-0 truncate text-ink max-lg:flex-1">{title}</p>
@@ -87,7 +88,10 @@ const chosenOnly =
         </p>
       )}
       <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">
-        <div data-photo-only class="flex items-center gap-1">
+        <div
+          data-photo-only
+          class="flex items-center gap-1 pointer-coarse:max-sm:hidden"
+        >
           <button
             type="button"
             data-zoom-out
