@@ -62,6 +62,12 @@ a bar under the photograph, inside its outline, says "View in 3D" and opens the 
 belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it
 doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 
+The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
+such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula
+and no stars. This is a known limit, and it's left that way on purpose. Opening partway in would hide it but break
+the promise that the view from Earth is exactly the photograph. Fetching stars further out would put stars in that
+dark sky, but the image's star data would be more than twice the size, and the nebula would still stop at the photograph's edge.
+
 Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line
 broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 
