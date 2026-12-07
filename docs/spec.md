@@ -46,11 +46,12 @@ parts of them are kept and others are deliberately dropped (§4).
 | Archive  | Sky, with a sheet of paper for each year                             | Every entry under the year it was published, with its date, whether it is writing or an image, a line of text and its glyph                                                                                                                                                                                                                                                         |
 | About    | A sheet of paper on the sky                                          | Who Dylan is                                                                                                                                                                                                                                                                                                                                                                        |
 
-Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds. An image has one photograph at
-the top of its page; its text can go on to show how the photograph was made, with figures such as the separate
-color channels, the stretch, the curves or an annotated version. An image's heading lists its details one per line,
-and it has a subtitle only when there's something to say that the details and the observation log don't already
-cover, rather than a stock line such as how many nights it took.
+Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds. An image has one photograph at the
+top of its page; its text can go on to show how the photograph was made, with figures such as the separate color
+channels, the stretch, the curves or an annotated version. Under a photograph as wide as the page, an image's heading
+is centered, like a plate's caption; beside it or on a phone, it's left-aligned with its details one per line. An
+image has a subtitle only when there's something to say that the details and the observation log don't already cover,
+rather than a stock line such as how many nights it took.
 
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the
 photographed object through the real stars in front of and behind it, placed at their distances from Gaia. It is an

@@ -2,8 +2,9 @@
 /**
  * The shell for an image: a link back to all images, then the photograph, on
  * the sky, which opens in a viewer to look at closely, with the heading
- * beside it or under it. The heading's details list one item per line. An image with star data adds a bar under the
- * photograph that opens the viewer straight into its 3D view. Then comes
+ * beside it or under it; under a wide photograph the heading is centered.
+ * An image with star data adds a bar under the photograph that opens the
+ * viewer straight into its 3D view. Then comes
  * its text in the slot on a sheet of paper as wide as the page, laid out like
  * a piece's: on screens at least 80rem wide the text moves to the left of
  * the sheet and its notes sit to its right. An astrophotography image adds
@@ -158,15 +159,16 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${r
             </p>
           )}
         </div>
-        {/* When the heading falls under the photograph on a wide screen, the title moves to the left and the details to a ruled column on the right, so the heading spans the photograph's width rather than bunching up in one corner. */}
+        {/* When the heading falls under the photograph on a wide screen, it's centered under it like a plate's caption, with the details on one line, rather than bunching up in one corner. Beside the photograph or on a phone, the details go one per line, so a narrow column never ends a line on a dot. */}
         <div class="@container min-w-60 flex-1">
-          <div class="flex flex-col @4xl:flex-row-reverse @4xl:items-end @4xl:justify-between @4xl:gap-12">
+          <div class="@4xl:pt-2 @4xl:text-center @4xl:[&_.accent-rule]:mx-auto @4xl:[&_p]:mx-auto">
             <Details
               date={date}
               taken={taken}
               stacked
-              class="mb-4 leading-6 @4xl:mb-0 @4xl:shrink-0 @4xl:border-l @4xl:border-rule @4xl:pl-5"
+              class="mb-4 leading-6 @4xl:hidden"
             />
+            <Details date={date} taken={taken} class="mb-4 hidden @4xl:block" />
             <PageHeading size="entry" title={title} lede={lede} />
           </div>
         </div>
