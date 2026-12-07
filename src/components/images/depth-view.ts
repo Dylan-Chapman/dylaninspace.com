@@ -160,16 +160,18 @@ const STRETCH = 0.59;
 // The narrowest a star is drawn, in pixels of the screen, so that it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;
-// Around its halo, a star's light fades slowly, as scattered light does
-// around a bright star in a photograph, so a star the reader comes closer to
-// swells into a wider glow rather than only getting brighter. GLOW is how
-// wide the glow's middle is, in pixels of the photograph, GLOW_SHARE how
-// bright it is next to the core, and GLOW_FALLOFF how quickly it fades: its
+// A star the reader comes closer to also swells into a glow whose light
+// fades slowly, as scattered light does around a bright star in a
+// photograph, so that passing it feels like passing something. The glow
+// comes only from coming closer: from Earth there's none, and the stars
+// match the photograph. It's measured in pixels of the screen rather than of
+// the photograph, so it's as large on a phone as on a wide screen. GLOW is
+// how wide its middle is, GLOW_SHARE how bright it is next to the core for
+// the light the star has gained, and GLOW_FALLOFF how quickly it fades: its
 // light at r pixels out is (1 + r² / GLOW²) to the power of -GLOW_FALLOFF.
-// Faint enough that from Earth only the brightest few stars get wider, by a
-// pixel or two, while a star the reader passes close by grows tens of pixels
-// across before it leaves the stage.
-const GLOW = 8;
+// The stars the reader passes closest grow 20 to 50 pixels across before
+// they leave the stage.
+const GLOW = 2;
 const GLOW_SHARE = 0.003;
 const GLOW_FALLOFF = 1;
 
@@ -444,21 +446,25 @@ export async function openDepthView(
   const furthest = nebula / PHOTOGRAPH_ON_SCALE;
   scale.style.setProperty("--reach", String(closest / furthest));
   scale.style.setProperty("--photograph", String(PHOTOGRAPH_ON_SCALE));
+  // How far ahead of the reader, in light-years, are the things that move
+  // with their fingers: dragging moves them sideways as far as the pointer
+  // moves, and pinching grows them as much as the fingers spread. Near the
+  // photograph, that's the photograph itself.
+  const keepingUp = (along: number) =>
+    Math.min(KEEPING_UP * nebula, nebula - lightYearsFromEarth(along));
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
   // the distance left to the photograph.
   const dragSpeed = (along: number) =>
-    Math.min(1, (KEEPING_UP * nebula) / (nebula - lightYearsFromEarth(along)));
+    keepingUp(along) / (nebula - lightYearsFromEarth(along));
   // How many of the photograph's pixels one pixel of the stage spans. The
   // photograph grows by the same factor that the distance left to it shrinks.
-  const magnification = (along: number) =>
-    nebula / (nebula - lightYearsFromEarth(along));
   const photoPixelsPerPixel = (along: number) =>
     (2 * halfHeightOfView()) /
     pixel /
     canvas.clientHeight /
-    magnification(along);
+    (nebula / (nebula - lightYearsFromEarth(along)));
 
   // Keeps the middle of the view far enough from the photograph's edges that
   // the photograph covers the stage. Across a direction where the photograph
@@ -526,14 +532,14 @@ export async function openDepthView(
       10 ** (-0.4 * STRETCH * (starVertices[star * 7 + 3] - FULL_MAGNITUDE)) *
       closer ** 2;
     const pixelsPerPixel = (canvas.height / 2 / halfHeightOfView()) * pixel;
+    const gained = Math.max(1 - 1 / closer ** 2, 0);
     let reach = 0;
     let light = 0;
-    for (const [width, share, falloff] of [
-      [CORE, 1 - HALO_SHARE, 0],
-      [HALO, HALO_SHARE, 0],
-      [GLOW, GLOW_SHARE, GLOW_FALLOFF],
+    for (const [wanted, share, falloff] of [
+      [CORE * pixelsPerPixel, 1 - HALO_SHARE, 0],
+      [HALO * pixelsPerPixel, HALO_SHARE, 0],
+      [GLOW * window.devicePixelRatio, GLOW_SHARE * gained, GLOW_FALLOFF],
     ]) {
-      const wanted = width * pixelsPerPixel;
       const drawn = Math.max(wanted, SMALLEST);
       const peak = Math.min(brightness * share * (wanted / drawn) ** 2, 1e5);
       const over = Math.max(peak / edge, 1);
@@ -599,6 +605,10 @@ export async function openDepthView(
       gl!.uniform1f(
         starProgram.uniforms("pixelsPerPixel"),
         (canvas.height / 2 / tanHalf) * pixel,
+      );
+      gl!.uniform1f(
+        starProgram.uniforms("screenPixel"),
+        window.devicePixelRatio,
       );
       gl!.uniform1f(starProgram.uniforms("largestPoint"), largestPoint);
       gl!.bindVertexArray(starShape);
@@ -1209,14 +1219,15 @@ export async function openDepthView(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (!tapping) showDetails(false);
       if (pointers.size > 1 && start.spread > 0) {
-        // The photograph grows as much as the fingers spread, as when
-        // pinching any photograph, so the same pinch always grows it by the
-        // same amount. At the pace of scrolling, which is slower near Earth,
-        // each pinch would grow it more than the last. The point of the
-        // photograph that was between the fingers stays between them.
+        // The stars that keep up when dragging grow as much as the fingers
+        // spread, so pinching and dragging follow the same stars, and each
+        // pinch travels as far as the last until the photograph is that
+        // close. The point of the photograph that was between the fingers
+        // stays between them.
         const grown = spreadOf() / start.spread;
         const along = alongAt(
-          nebula * (1 - 1 / (magnification(start.along) * grown)),
+          lightYearsFromEarth(start.along) +
+            keepingUp(start.along) * (1 - 1 / grown),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -1669,6 +1680,8 @@ uniform float fade;
 // How many pixels of the screen one pixel of the photograph spans, for
 // something as far away as the photograph is from Earth.
 uniform float pixelsPerPixel;
+// How many pixels of the canvas one pixel of the page spans.
+uniform float screenPixel;
 uniform float largestPoint;
 in vec3 position;
 in float magnitude;
@@ -1689,13 +1702,13 @@ void main() {
   // wider, and fainter to keep the same total light.
   float wantedCore = ${CORE.toFixed(2)} * pixelsPerPixel;
   float wantedHalo = ${HALO.toFixed(2)} * pixelsPerPixel;
-  float wantedGlow = ${GLOW.toFixed(2)} * pixelsPerPixel;
   core = max(wantedCore, ${SMALLEST.toFixed(2)});
   halo = max(wantedHalo, ${SMALLEST.toFixed(2)});
-  glow = max(wantedGlow, ${SMALLEST.toFixed(2)});
   coreLight = min(brightness * ${(1 - HALO_SHARE).toFixed(3)} * pow(wantedCore / core, 2.0), 1e5);
   haloLight = min(brightness * ${HALO_SHARE.toFixed(3)} * pow(wantedHalo / halo, 2.0), 1e5);
-  glowLight = min(brightness * ${GLOW_SHARE.toFixed(3)} * pow(wantedGlow / glow, 2.0), 1e5);
+  // The glow's light is a share of what the star has gained by coming closer.
+  glow = ${GLOW.toFixed(2)} * screenPixel;
+  glowLight = min(brightness * ${GLOW_SHARE.toFixed(3)} * max(1.0 - 1.0 / (closer * closer), 0.0), 1e5);
   // A star too faint to change a pixel's value isn't drawn at all.
   if ((coreLight + haloLight + glowLight) * 255.0 < 0.5) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
