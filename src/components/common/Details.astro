@@ -5,6 +5,8 @@
  * image, when its photograph was taken comes before the date, and the date is
  * then called the date it was published, so the two can't be confused.
  * Dates stay on one line, so a narrow screen never breaks one in the middle.
+ * Stacked, each part gets a line of its own and the dots between them go,
+ * so a narrow column never ends a line on a dot.
  */
 import LabelText from "@/components/common/LabelText.astro";
 import { dateRange, formatDate } from "@/utils/format";
@@ -16,10 +18,19 @@ interface Props {
   taken?: Date[];
   /** How long the entry is, such as "9 min read". */
   length?: string;
+  /** Put each part on a line of its own. */
+  stacked?: boolean;
   class?: string;
 }
 
-const { kind, date, taken = [], length, class: className } = Astro.props;
+const {
+  kind,
+  date,
+  taken = [],
+  length,
+  stacked = false,
+  class: className,
+} = Astro.props;
 const published = date && formatDate(date);
 const parts = [
   kind && { text: kind },
@@ -35,13 +46,21 @@ const parts = [
 <p class:list={["label text-ink-muted", className]}>
   {parts.map((part, i) => (
     <>
-      {i > 0 && " · "}
+      {i > 0 && !stacked && " · "}
       {"datetime" in part ? (
-        <time class="whitespace-nowrap" datetime={part.datetime}>
+        <time
+          class:list={["whitespace-nowrap", stacked && "block"]}
+          datetime={part.datetime}
+        >
           {part.text}
         </time>
       ) : (
-        <span class:list={["nowrap" in part && "whitespace-nowrap"]}>
+        <span
+          class:list={[
+            "nowrap" in part && "whitespace-nowrap",
+            stacked && "block",
+          ]}
+        >
           <LabelText text={part.text} />
         </span>
       )}

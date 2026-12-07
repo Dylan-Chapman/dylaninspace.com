@@ -47,7 +47,9 @@ parts of them are kept and others are deliberately dropped (§4).
 
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds. An image has one photograph at
 the top of its page; its text can go on to show how the photograph was made, with figures such as the separate
-color channels, the stretch, the curves or an annotated version.
+color channels, the stretch, the curves or an annotated version. An image's heading lists its details one per line,
+and it has a subtitle only when there's something to say that the details and the observation log don't already
+cover, rather than a stock line such as how many nights it took.
 
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the
 photographed object through the real stars in front of and behind it, placed at their distances from Gaia. It is an

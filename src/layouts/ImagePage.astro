@@ -2,7 +2,7 @@
 /**
  * The shell for an image: a link back to all images, then the photograph, on
  * the sky, which opens in a viewer to look at closely, with the heading
- * beside it or under it. An image with star data adds a bar under the
+ * beside it or under it. The heading's details list one item per line. An image with star data adds a bar under the
  * photograph that opens the viewer straight into its 3D view. Then comes
  * its text in the slot on a sheet of paper as wide as the page, laid out like
  * a piece's: on screens at least 80rem wide the text moves to the left of
@@ -17,6 +17,7 @@ import Page from "@/layouts/Page.astro";
 import ArrowLink from "@/components/common/ArrowLink.astro";
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
+import Details from "@/components/common/Details.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/PhotoViewer.astro";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
@@ -160,13 +161,18 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${r
             </p>
           )}
         </div>
-        <div class="min-w-60 flex-1">
-          <PageHeading
-            size="entry"
-            details={{ kind, date, taken }}
-            title={title}
-            lede={lede}
-          />
+        {/* When the heading falls under the photograph on a wide screen, the title moves to the left and the details to a ruled column on the right, so the heading spans the photograph's width rather than bunching up in one corner. */}
+        <div class="@container min-w-60 flex-1">
+          <div class="flex flex-col @4xl:flex-row-reverse @4xl:items-end @4xl:justify-between @4xl:gap-12">
+            <Details
+              kind={kind}
+              date={date}
+              taken={taken}
+              stacked
+              class="mb-4 leading-6 @4xl:mb-0 @4xl:shrink-0 @4xl:border-l @4xl:border-rule @4xl:pl-5"
+            />
+            <PageHeading size="entry" title={title} lede={lede} />
+          </div>
         </div>
       </div>
       {(hasText || log) && (
