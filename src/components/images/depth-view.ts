@@ -162,7 +162,10 @@ const WIDEST_DASH = 6.4;
 const DASH_EDGE = 1.75;
 // The scale under the slider is even in distance, and the photograph is this
 // far along it, so it runs on a little way past the photograph. A star's
-// range that goes on past the scale's end is at least this share of it long.
+// range that goes on past the scale's end is at least this share of it long,
+// so it still shows as a short band fading out toward that end. Every other
+// range is drawn at its true length, and one too short to see lies under the
+// star's ring.
 const PHOTOGRAPH_ON_SCALE = 0.8;
 const SHORTEST_RANGE = 0.04;
 // On the scale, the part of a star's range behind the photograph is drawn
@@ -611,10 +614,15 @@ export async function openDepthView(
     const band = part(range, "band");
     const pastEnd = farthest > furthest;
     const end = Math.min(farthest / furthest, 1);
-    const start = Math.min(nearest / furthest, end - SHORTEST_RANGE);
+    const start = pastEnd
+      ? Math.min(nearest / furthest, end - SHORTEST_RANGE)
+      : nearest / furthest;
     band.style.left = `${start * 100}%`;
     band.style.right = `${(1 - end) * 100}%`;
-    const behind = Math.max(0, (PHOTOGRAPH_ON_SCALE - start) / (end - start));
+    const behind = Math.max(
+      0,
+      (PHOTOGRAPH_ON_SCALE - start) / (end - start || 1),
+    );
     const faint = `rgb(0 0 0 / ${BEHIND})`;
     const stops = [`#000 ${behind * 100}%`, `${faint} ${behind * 100}%`];
     if (pastEnd)
