@@ -153,11 +153,25 @@ const HALO = 5.7;
 const HALO_SHARE = 0.1;
 const FULL_MAGNITUDE = 12.7;
 // The photograph's stretch compresses brightness: a star one magnitude
-// brighter shows about 1.7 times the light, not 2.5 times.
+// brighter shows about 1.7 times the light, not 2.5 times. A star the reader
+// comes closer to brightens by the true amount, though, so that passing a
+// star close by is as striking as it would be.
 const STRETCH = 0.59;
 // The narrowest a star is drawn, in pixels of the screen, so that it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;
+// Around its halo, a star's light fades slowly, as scattered light does
+// around a bright star in a photograph, so a star the reader comes closer to
+// swells into a wider glow rather than only getting brighter. GLOW is how
+// wide the glow's middle is, in pixels of the photograph, GLOW_SHARE how
+// bright it is next to the core, and GLOW_FALLOFF how quickly it fades: its
+// light at r pixels out is (1 + r² / GLOW²) to the power of -GLOW_FALLOFF.
+// Faint enough that from Earth only the brightest few stars get wider, by a
+// pixel or two, while a star the reader passes close by grows tens of pixels
+// across before it leaves the stage.
+const GLOW = 8;
+const GLOW_SHARE = 0.003;
+const GLOW_FALLOFF = 1;
 
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 const NEAR_EARTH = 5;
@@ -438,11 +452,13 @@ export async function openDepthView(
     Math.min(1, (KEEPING_UP * nebula) / (nebula - lightYearsFromEarth(along)));
   // How many of the photograph's pixels one pixel of the stage spans. The
   // photograph grows by the same factor that the distance left to it shrinks.
+  const magnification = (along: number) =>
+    nebula / (nebula - lightYearsFromEarth(along));
   const photoPixelsPerPixel = (along: number) =>
     (2 * halfHeightOfView()) /
     pixel /
     canvas.clientHeight /
-    (nebula / (nebula - lightYearsFromEarth(along)));
+    magnification(along);
 
   // Keeps the middle of the view far enough from the photograph's edges that
   // the photograph covers the stage. Across a direction where the photograph
@@ -505,23 +521,29 @@ export async function openDepthView(
     const edge = Math.max(faintest, 1 / 255);
     const at = starVertices.subarray(star * 7, star * 7 + 3);
     const fromEye = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);
-    const magnitude =
-      starVertices[star * 7 + 3] + 5 * Math.log10(fromEye / Math.hypot(...at));
-    const brightness = 10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE));
+    const closer = Math.hypot(...at) / fromEye;
+    const brightness =
+      10 ** (-0.4 * STRETCH * (starVertices[star * 7 + 3] - FULL_MAGNITUDE)) *
+      closer ** 2;
     const pixelsPerPixel = (canvas.height / 2 / halfHeightOfView()) * pixel;
     let reach = 0;
     let light = 0;
-    for (const [width, share] of [
-      [CORE, 1 - HALO_SHARE],
-      [HALO, HALO_SHARE],
+    for (const [width, share, falloff] of [
+      [CORE, 1 - HALO_SHARE, 0],
+      [HALO, HALO_SHARE, 0],
+      [GLOW, GLOW_SHARE, GLOW_FALLOFF],
     ]) {
       const wanted = width * pixelsPerPixel;
       const drawn = Math.max(wanted, SMALLEST);
-      const peak = brightness * share * (wanted / drawn) ** 2;
+      const peak = Math.min(brightness * share * (wanted / drawn) ** 2, 1e5);
+      const over = Math.max(peak / edge, 1);
       light += peak;
       reach = Math.max(
         reach,
-        drawn * Math.sqrt(2 * Math.log(Math.max(peak / edge, 1))),
+        drawn *
+          (falloff
+            ? Math.sqrt(over ** (1 / falloff) - 1)
+            : Math.sqrt(2 * Math.log(over))),
       );
     }
     return light < faintest ? 0 : reach / window.devicePixelRatio;
@@ -1187,12 +1209,14 @@ export async function openDepthView(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (!tapping) showDetails(false);
       if (pointers.size > 1 && start.spread > 0) {
-        // The point of the photograph that was between the fingers stays
-        // between them.
+        // The photograph grows as much as the fingers spread, as when
+        // pinching any photograph, so the same pinch always grows it by the
+        // same amount. At the pace of scrolling, which is slower near Earth,
+        // each pinch would grow it more than the last. The point of the
+        // photograph that was between the fingers stays between them.
         const grown = spreadOf() / start.spread;
-        const along = Math.min(
-          1,
-          Math.max(0, start.along + Math.log(grown) / wholeWay),
+        const along = alongAt(
+          nebula * (1 - 1 / (magnification(start.along) * grown)),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -1636,9 +1660,8 @@ void main() {
 }`;
 
 // Each star is a point as wide as its light reaches. Its brightness is how
-// Gaia measured it from Earth, made brighter or fainter by how much nearer
-// or further the reader is, and compressed as the photograph's stretch
-// compresses it.
+// Gaia measured it from Earth, compressed as the photograph's stretch
+// compresses it, then made brighter by how much nearer the reader is.
 const STAR_VERTEX = `#version 300 es
 uniform mat4 viewProjection;
 uniform vec3 eye;
@@ -1653,23 +1676,28 @@ in vec3 tint;
 out vec3 light;
 out float coreLight;
 out float haloLight;
+out float glowLight;
 out float core;
 out float halo;
+out float glow;
 out float size;
 void main() {
   gl_Position = viewProjection * vec4(position, 1.0);
-  float magnitudeHere = magnitude + 5.0 * log(distance(position, eye) / length(position)) / log(10.0);
-  float brightness = fade * pow(10.0, -0.4 * ${STRETCH} * (magnitudeHere - ${FULL_MAGNITUDE}));
+  float closer = length(position) / distance(position, eye);
+  float brightness = fade * pow(10.0, -0.4 * ${STRETCH} * (magnitude - ${FULL_MAGNITUDE})) * closer * closer;
   // A core or halo narrower than the screen can draw smoothly is drawn
   // wider, and fainter to keep the same total light.
   float wantedCore = ${CORE.toFixed(2)} * pixelsPerPixel;
   float wantedHalo = ${HALO.toFixed(2)} * pixelsPerPixel;
+  float wantedGlow = ${GLOW.toFixed(2)} * pixelsPerPixel;
   core = max(wantedCore, ${SMALLEST.toFixed(2)});
   halo = max(wantedHalo, ${SMALLEST.toFixed(2)});
+  glow = max(wantedGlow, ${SMALLEST.toFixed(2)});
   coreLight = min(brightness * ${(1 - HALO_SHARE).toFixed(3)} * pow(wantedCore / core, 2.0), 1e5);
   haloLight = min(brightness * ${HALO_SHARE.toFixed(3)} * pow(wantedHalo / halo, 2.0), 1e5);
+  glowLight = min(brightness * ${GLOW_SHARE.toFixed(3)} * pow(wantedGlow / glow, 2.0), 1e5);
   // A star too faint to change a pixel's value isn't drawn at all.
-  if ((coreLight + haloLight) * 255.0 < 0.5) {
+  if ((coreLight + haloLight + glowLight) * 255.0 < 0.5) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_PointSize = 0.0;
     return;
@@ -1677,7 +1705,10 @@ void main() {
   // Out to where the star's light falls below what the screen can show.
   float reach = max(
     core * sqrt(2.0 * log(max(coreLight * 255.0, 1.0))),
-    halo * sqrt(2.0 * log(max(haloLight * 255.0, 1.0)))
+    max(
+      halo * sqrt(2.0 * log(max(haloLight * 255.0, 1.0))),
+      glow * sqrt(pow(max(glowLight * 255.0, 1.0), ${(1 / GLOW_FALLOFF).toFixed(3)}) - 1.0)
+    )
   );
   size = min(2.0 * reach + 2.0, largestPoint);
   gl_PointSize = size;
@@ -1689,15 +1720,18 @@ precision highp float;
 in vec3 light;
 in float coreLight;
 in float haloLight;
+in float glowLight;
 in float core;
 in float halo;
+in float glow;
 in float size;
 out vec4 color;
 void main() {
   vec2 offset = (gl_PointCoord - 0.5) * size;
   float r2 = dot(offset, offset);
   float profile = coreLight * exp(-r2 / (2.0 * core * core))
-    + haloLight * exp(-r2 / (2.0 * halo * halo));
+    + haloLight * exp(-r2 / (2.0 * halo * halo))
+    + glowLight * pow(1.0 + r2 / (glow * glow), -${GLOW_FALLOFF.toFixed(2)});
   // Light builds up toward white and stops there, as a bright star in a
   // stretched photograph fills its middle.
   float shown = 1.0 - exp(-profile);

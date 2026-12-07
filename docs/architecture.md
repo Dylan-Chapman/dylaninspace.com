@@ -233,6 +233,10 @@ only when a reader opens it. It places the starless photograph, flat, at the obj
 each star along the line through its pixel, at its own distance, so the view from Earth shows every
 star where the photograph has it. How brightly and widely a star is drawn was matched to the stars on
 the Rosette's photograph; a photograph processed very differently may need those numbers changed.
+A star the reader comes closer to brightens by the true amount, not compressed as the photograph's
+stretch compresses the differences between stars, and a faint, wide glow around each star makes it
+grow as it brightens. Because the view is as narrow as the photograph, most stars leave the stage
+before the reader comes much closer to them, so only the few the reader passes close by grow large.
 
 A star the reader chooses is found by working out where each star is on the screen in the script,
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
@@ -264,8 +268,9 @@ what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC
 SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD. Each credit links to
 its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
 
-The slider under the stage covers distance from Earth in even steps of light-years, while scrolling,
-pinching and the keys travel faster far from the photograph and slower near it. The slider stops as
+The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
+and the keys travel faster far from the photograph and slower near it. A pinch grows the photograph
+as much as the fingers spread, so the same pinch always grows it by the same amount. The slider stops as
 close as the reader can come, and the scale it sits on runs a little further, past a mark at the
 photograph's true distance, so the reader can see how far short of the photograph they stop. A chosen
 star's range is drawn under the scale as it is over the photograph, faint behind it.
