@@ -8,10 +8,10 @@
  * While the viewer is open the page's address ends in #photograph, so a link
  * to it opens the viewer and the browser's back button closes it. For an
  * image with star data, the viewer can switch to the 3D view, whose code
- * loads the first time it's opened. The address then ends in #depth instead,
+ * loads the first time it's opened. The address then ends in #3d instead,
  * followed, once the reader has left Earth, by where they are: how many
  * light-years from Earth, and the right ascension and declination in degrees
- * of the middle of the view, such as #depth?ly=3270&ra=98.0123&dec=4.9061. A
+ * of the middle of the view, such as #3d?ly=3270&ra=98.0123&dec=4.9061. A
  * chosen star adds its own right ascension and declination, such as
  * &star=98.11234,4.71556. The address is kept up to date whenever the reader
  * stops moving or chooses a star, so copying it shares the same view.
@@ -143,9 +143,9 @@ function setUp(
   // While the viewer is open, the page's address ends in this, such as
   // /images/rosette#photograph, so the address can be shared to open it.
   const address = `#${dialog.id}`;
-  // With the 3D view open, it ends in #depth, followed by where the reader
+  // With the 3D view open, it ends in #3d, followed by where the reader
   // is once they've left Earth and the star they've chosen, if any.
-  const depthAddress = "#depth";
+  const depthAddress = "#3d";
   const isDepthAddress = (hash: string) =>
     depthToggle !== null &&
     (hash === depthAddress || hash.startsWith(`${depthAddress}?`));

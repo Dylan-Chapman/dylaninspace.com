@@ -116,8 +116,8 @@ and a new page only supplies its content:
   full-size file. While the viewer is open the address ends in `#photograph`, so the back button
   closes it and a link with that ending opens it. An image with star data adds a "3D" button that switches
   the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that
-  opens the viewer straight into it. The 3D view's address ends in `#depth` instead. Once the reader leaves Earth,
-  the address also says where they are, such as `#depth?ly=3270&ra=98.0123&dec=4.9061` (light-years
+  opens the viewer straight into it. The 3D view's address ends in `#3d` instead. Once the reader leaves Earth,
+  the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years
   from Earth, then the right ascension and declination of the middle of the view). A star the reader
   has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`. So a
   copied address or a link in an entry's text opens the 3D view at that place, with that star
