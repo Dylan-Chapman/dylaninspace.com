@@ -237,6 +237,7 @@ function setUp(
           {
             stage: dialog.querySelector("[data-depth-stage]")!,
             slider: dialog.querySelector("[data-depth-slider]")!,
+            scale: dialog.querySelector("[data-depth-scale]")!,
             distance: dialog.querySelector("[data-depth-distance]")!,
             marks: dialog.querySelector("[data-star-marks]")!,
             about: dialog.querySelector("[data-star-about]")!,

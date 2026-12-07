@@ -236,6 +236,12 @@ since WebGL can't say what was drawn where. Its marks are drawn in an SVG over t
 in WebGL, so they stay the same size on the screen. The panel that describes it lies over the stage
 rather than taking room from it, because a smaller stage would change the view.
 
+The slider under the stage covers distance from Earth in even steps of light-years, while scrolling,
+pinching and the keys travel faster far from the photograph and slower near it. The slider stops as
+close as the reader can come, and the scale it sits on runs a little further, past a mark at the
+photograph's true distance, so the reader can see how far short of the photograph they stop. A chosen
+star's range is drawn under the scale as it is over the photograph, faint behind it.
+
 ## Fonts
 
 Fonts are downloaded from Fontsource when the site is built and served from the site itself, through
@@ -253,5 +259,8 @@ and preloads the upright Latin EB Garamond only.
 - **A new color or token:** `@theme` in `style.css`, and its swatch on the specimen page.
 - **A new piece of generated art:** a component in `components/art/` that takes a seed, using
   `utils/random.ts`, and an example on the specimen page.
+- **An icon on a control or a scale:** one Lucide icon at a time from `@lucide/astro/icons/<name>`,
+  which draws it into the page as an SVG with no script. Icons are for controls and marks; an entry's
+  mark is always its glyph.
 - **A placeholder image:** the file in `src/assets/placeholders/` and a line in that folder's
   `CREDITS.md` with the source, author and license.

@@ -40,8 +40,15 @@ export interface Scene {
 export interface Controls {
   /** What the view fills, and where the reader's scrolling and dragging land. */
   stage: HTMLElement;
-  /** A range input from 0 to 1, for how far along the way the reader is. */
+  /**
+   * A range input from 0 at Earth to 1 as close as the reader can come, in
+   * even steps of distance. It lies at the start of `scale`, a scale of
+   * distance from Earth that runs on past the photograph, and that has the
+   * custom properties --reach and --photograph set to how far along it the
+   * slider ends and the photograph is, from 0 to 1.
+   */
   slider: HTMLInputElement;
+  scale: HTMLElement;
   /** Where to say how far from Earth the reader is. */
   distance: HTMLElement;
   /**
@@ -53,7 +60,7 @@ export interface Controls {
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
    * is the panel that describes it, with its text (data-star-text) and a
    * button that deselects it (data-star-deselect). `range` lies along the
-   * slider, with a band for where the star probably is (data-star-band) and
+   * scale, with a band for where the star probably is (data-star-band) and
    * a ring at its most likely distance (data-star-likely).
    */
   marks: HTMLElement;
@@ -153,6 +160,14 @@ const DASH_WIDTH = 2.1;
 const NARROWEST_DASH = 1.1;
 const WIDEST_DASH = 6.4;
 const DASH_EDGE = 1.75;
+// The scale under the slider is even in distance, and the photograph is this
+// far along it, so it runs on a little way past the photograph. A star's
+// range that goes on past the scale's end is at least this share of it long.
+const PHOTOGRAPH_ON_SCALE = 0.8;
+const SHORTEST_RANGE = 0.04;
+// On the scale, the part of a star's range behind the photograph is drawn
+// this strongly, as faint as the dashes behind it are over the photograph.
+const BEHIND = 0.35;
 // A star whose likely distances span less than this share of its distance is
 // described as precisely measured, since its dashed line is too short to see
 // from most of the way.
@@ -194,7 +209,15 @@ export async function openDepthView(
   opening?: View,
   onRest?: (view: View) => void,
 ) {
-  const { stage, slider, distance: label, marks, about, range } = controls;
+  const {
+    stage,
+    slider,
+    scale,
+    distance: label,
+    marks,
+    about,
+    range,
+  } = controls;
   const part = <T extends Element = HTMLElement>(
     within: Element,
     name: string,
@@ -342,6 +365,10 @@ export async function openDepthView(
   };
   const alongAt = (lightYears: number) =>
     (pace(Math.min(closest, Math.max(0, lightYears))) - pace(0)) / wholeWay;
+  // How far from Earth the end of the scale under the slider is.
+  const furthest = nebula / PHOTOGRAPH_ON_SCALE;
+  scale.style.setProperty("--reach", String(closest / furthest));
+  scale.style.setProperty("--photograph", String(PHOTOGRAPH_ON_SCALE));
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
@@ -578,21 +605,24 @@ export async function openDepthView(
         : `The dashed line shows the uncertainty in its distance: between ${roughly(nearest)} and ${roughly(farthest)} ${LIGHT_YEARS} away.`;
     part(about, "text").textContent =
       `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}. ${certainty}`;
-    // The slider's thumb stops half its width from each end, and so do the
-    // marks, so they line up with where the thumb would be. The slider ends
-    // short of the photograph, so a band that goes on past its end fades out
-    // toward it and is always at least a short stub long, even when it lies
-    // wholly past the end. A star further away than the reader can go has no
-    // ring.
+    // On the scale, the band is faint behind the photograph, as the dashed
+    // line is over it. A band that goes on past the scale's end fades out
+    // toward it.
     const band = part(range, "band");
-    const pastEnd = farthest > closest;
-    band.toggleAttribute("data-beyond", pastEnd);
-    const start = `${alongAt(nearest) * 100}%`;
-    band.style.left = pastEnd ? `min(${start}, 100% - 1.5rem)` : start;
-    band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
+    const pastEnd = farthest > furthest;
+    const end = Math.min(farthest / furthest, 1);
+    const start = Math.min(nearest / furthest, end - SHORTEST_RANGE);
+    band.style.left = `${start * 100}%`;
+    band.style.right = `${(1 - end) * 100}%`;
+    const behind = Math.max(0, (PHOTOGRAPH_ON_SCALE - start) / (end - start));
+    const faint = `rgb(0 0 0 / ${BEHIND})`;
+    const stops = [`#000 ${behind * 100}%`, `${faint} ${behind * 100}%`];
+    if (pastEnd)
+      stops.push(`${faint} ${Math.max(behind, 0.6) * 100}%`, "transparent");
+    band.style.maskImage = `linear-gradient(to right, ${stops.join(", ")})`;
     const ring = part(range, "likely");
-    ring.hidden = likely >= closest;
-    ring.style.left = `${alongAt(likely) * 100}%`;
+    ring.hidden = likely > furthest;
+    ring.style.left = `${(likely / furthest) * 100}%`;
     redraw();
   }
 
@@ -833,7 +863,7 @@ export async function openDepthView(
   function go(along: number, x: number, y: number) {
     wanted.along = Math.min(1, Math.max(0, along));
     [wanted.x, wanted.y] = within(wanted.along, x, y);
-    slider.value = String(wanted.along);
+    slider.value = String(lightYearsFromEarth(wanted.along) / closest);
     redraw();
     report();
   }
@@ -913,9 +943,11 @@ export async function openDepthView(
   const stop = new AbortController();
   const signal = stop.signal;
 
-  slider.addEventListener("input", () => travelTo(Number(slider.value)), {
-    signal,
-  });
+  slider.addEventListener(
+    "input",
+    () => travelTo(alongAt(Number(slider.value) * closest)),
+    { signal },
+  );
 
   stage.addEventListener(
     "wheel",

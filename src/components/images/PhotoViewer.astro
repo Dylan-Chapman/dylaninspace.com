@@ -6,6 +6,8 @@
  * it opens the full-size file instead. An image with star data can switch the
  * viewer to its 3D view.
  */
+import Earth from "@lucide/astro/icons/earth";
+import Photograph from "@lucide/astro/icons/image";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
@@ -241,31 +243,54 @@ const chosenOnly =
           <output data-depth-distance class="text-ink" aria-live="off">
             You’re at Earth
           </output>
-          <span class="relative flex">
-            <input
-              data-depth-slider
-              type="range"
-              min="0"
-              max="1"
-              step="0.001"
-              value="0"
-              aria-label="Distance from Earth"
-              class="w-full min-w-0 accent-accent"
+          {/*
+            A scale of distance from Earth, in even steps, that runs a little
+            past the photograph. The slider covers the part the reader can
+            travel along, and a dotted line the rest. A chosen star's marks lie
+            under it. The scale is inset by half the thumb's width, so it lines
+            up with the thumb.
+          */}
+          <span class="flex items-center gap-2">
+            <Earth
+              size={14}
+              stroke-width={1.5}
+              nonScalingStroke
+              class="shrink-0 text-ink"
             />
-            {/* A chosen star's distances, drawn like its marks over the photograph: dashes where it probably is, and a ring at its most likely distance. Inset by half the thumb's width so they line up with it. */}
-            <span
-              data-star-range
-              hidden
-              class="pointer-events-none absolute inset-x-2 -bottom-2.5 h-2.5"
-            >
-              <span
-                data-star-band
-                class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(to_right,var(--color-ink)_0_6px,transparent_6px_11px)] data-beyond:mask-r-from-[calc(100%-1.5rem)]"
-              ></span>
-              <span
-                data-star-likely
-                class="absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-[1.5px] border-ink bg-night-950"
-              ></span>
+            <span data-depth-scale class="relative min-w-0 flex-1">
+              <input
+                data-depth-slider
+                type="range"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0"
+                aria-label="Distance from Earth"
+                class="relative block w-[calc(1rem+(100%-1rem)*var(--reach,1))] accent-accent"
+              />
+              <span class="pointer-events-none absolute inset-x-2 inset-y-0">
+                <span class="absolute top-1/2 right-0 left-[calc(var(--reach)*100%+0.75rem)] border-t border-dotted border-ink-muted mask-r-from-80%"></span>
+                <Photograph
+                  size={14}
+                  stroke-width={1.5}
+                  nonScalingStroke
+                  class="absolute top-1/2 left-[calc(var(--photograph)*100%)] box-content -translate-1/2 bg-night-950 px-1 text-ink"
+                />
+                <span
+                  data-star-range
+                  hidden
+                  class="absolute inset-x-0 top-full h-2.5"
+                >
+                  <span
+                    data-star-band
+                    class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(to_right,var(--color-ink)_0_6px,transparent_6px_11px)]"
+                  ></span>
+                  <span
+                    data-star-likely
+                    class="absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-[1.5px] border-ink bg-night-950"
+                  ></span>
+                </span>
+              </span>
             </span>
           </span>
         </label>
