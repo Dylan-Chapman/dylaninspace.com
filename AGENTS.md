@@ -27,6 +27,7 @@ Comments explain intent, non-obvious invariants, and required platform contracts
 - Write in present tense. Leave out refactor history and notes about minimum supported versions.
 - Don't point to another file or function as the source of truth; those references go stale.
 - If code has to work around a compatibility assumption, explain it once, next to the workaround.
+- Don't let conversations creep into comments, go into monologues about things the code already clearly demonstrates, or do heavy narration.
 
 Examples:
 
