@@ -253,9 +253,12 @@ sentences are worked out from those measurements (`components/images/describe-st
 with the same measurements are always described the same way. Its summary gives the kind of star
 SIMBAD lists it as, how far away it is, and at most one more sentence on the most notable thing Gaia
 found. A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star",
-and one SIMBAD lists as a galaxy is described as one. Its details, always shown below the summary on
-wider screens, are hidden on a phone until the reader taps the panel's button or the bar at its top,
-and fold away again when the reader chooses another star or drags, pinches or scrolls the view. They're grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.;
+and one SIMBAD lists as a galaxy is described as one. Its details are always shown below the summary on
+wider screens. On a phone the panel has two heights, the summary alone or the details too, and the
+reader drags or taps the bar at its top to move between them, or drags it down to close the panel.
+Keyboard and screen reader users reach the details by moving into them, which makes the panel taller.
+The panel goes back to the summary alone when the reader chooses another star or drags, pinches or
+scrolls the view. The details are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.;
 what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star
 SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD. Each credit links to
 its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.

@@ -235,23 +235,26 @@ const chosenOnly =
           >
             <div class="relative min-h-0 min-w-0 overflow-hidden border-rule max-sm:border-t sm:border-l">
               {/*
-                Under the stage, the bar at the top of the panel is an easy
-                place to tap to show or hide the details. The button below
-                the summary does the same for keyboard and screen reader users.
+                Under the stage, the reader drags this bar to make the panel
+                taller or shorter, or taps it to show or hide the details.
+                Keyboard and screen reader users reach the details by moving
+                into them, so the bar is left out for them.
               */}
-              <button
-                type="button"
+              <div
                 data-star-handle
-                tabindex="-1"
                 aria-hidden="true"
-                class="mx-auto flex h-5 w-24 cursor-pointer items-end justify-center sm:hidden"
+                class="flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing sm:hidden"
               >
                 <span class="h-1 w-10 rounded-full bg-rule"></span>
-              </button>
-              <div class="h-full overflow-y-auto overscroll-contain max-sm:max-h-[50dvh] sm:w-96">
+              </div>
+              <div
+                data-star-scroll
+                class="h-full overflow-y-auto overscroll-contain motion-reduce:transition-none max-sm:h-(--panel-height) max-sm:overflow-hidden max-sm:transition-[height] max-sm:duration-300 max-sm:ease-out max-sm:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none sm:w-96"
+              >
                 <div
+                  data-star-summary
                   aria-live="polite"
-                  class="p-4 max-sm:pt-2 transition-opacity duration-150 group-data-loading/about:opacity-50"
+                  class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 max-sm:touch-none max-sm:pt-2 max-sm:group-data-more/about:touch-auto"
                 >
                   <p data-star-kind class="label pr-8 text-ink-muted"></p>
                   <p
@@ -263,35 +266,14 @@ const chosenOnly =
                   <p data-star-text class="mt-2 text-ink-muted"></p>
                 </div>
                 {/*
-                  On wider screens the details are always shown, below the
-                  summary. Under the stage they're hidden again when the
-                  reader chooses another star or moves the view, so the stage
-                  gets its room back.
-                */}
-                <button
-                  type="button"
-                  data-star-more
-                  aria-expanded="false"
-                  aria-controls={`${id}-star-details`}
-                  class="viewer-button label group/more -mt-2 mb-2 ml-1.5 sm:hidden"
-                >
-                  <span class="group-aria-expanded/more:hidden">
-                    Show details
-                  </span>
-                  <span class="hidden group-aria-expanded/more:inline">
-                    Hide details
-                  </span>
-                </button>
-                {/*
                   Each source's details sit together, with a link to look the
                   star up there and a caption crediting the source, since
                   Gaia's and SIMBAD's licenses ask for credit and a link to the
                   license wherever their data are shown.
                 */}
                 <div
-                  id={`${id}-star-details`}
                   data-star-details
-                  class="flex flex-col divide-y divide-rule border-t border-rule max-sm:hidden max-sm:group-data-more/about:flex"
+                  class="flex flex-col divide-y divide-rule border-t border-rule"
                 >
                   <section class="px-4 py-4">
                     <p class="label text-ink">Distance</p>

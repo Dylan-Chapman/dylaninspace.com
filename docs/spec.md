@@ -69,9 +69,10 @@ at all. Every sentence is worked out from Gaia's measurements, or from what SIMB
 they do. A star astronomers have written about often is called by its name. For a reader who wants to dig further,
 the details show how well the distance is known, what Gaia measured and what SIMBAD lists, each with a link to the
 star in that catalog and a caption crediting the source and its license there, where the data are shown, rather than
-on a separate page. On a phone the panel takes at most half the screen and shows only the summary until the reader
-taps "Show details" or the bar at its top; the details fold away again when the reader chooses another star or moves
-the view, so the sky comes back without closing the panel. On wider screens there's room to show them under the summary.
+on a separate page. On a phone the panel first shows only the summary. The reader drags the bar at its top up to see
+the details, in up to half the screen, or down to close it; tapping the bar does the same as dragging it up or back
+down. The details fold away again when the reader chooses another star or moves the view, so the sky comes back
+without closing the panel. On wider screens there's room to show them under the summary.
 
 The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
 such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula

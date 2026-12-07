@@ -78,12 +78,13 @@ export interface Controls {
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
    * is the panel that describes it, beside or under the stage, which has
    * data-open while it's open and data-loading while it waits for another
-   * star's details. Its summary has the kind of star (data-star-kind), a
-   * heading (data-star-name) and text (data-star-text). Its details
-   * (data-star-details), which a button (data-star-more) and a handle
-   * (data-star-handle) show or hide where they don't fit beside the
-   * summary, say how well the distance is known
-   * (data-star-certainty), then a section for each source
+   * star's details. Its summary (data-star-summary) has the kind of star
+   * (data-star-kind), a heading (data-star-name) and text (data-star-text),
+   * at the top of an area that scrolls (data-star-scroll). Above that area,
+   * a bar (data-star-handle) lets the reader drag the panel taller or
+   * shorter where it's under the stage. Its details (data-star-details) say
+   * how well the distance is known (data-star-certainty), then a section
+   * for each source
    * (data-star-source set to "gaia" or "simbad") with a row for each
    * measurement (data-star-measurement set to its name, with its value in
    * data-star-value) and a link to look the star up (data-star-look-up).
@@ -164,6 +165,12 @@ const NEAR_EARTH = 5;
 // A pointer that moves less than this many pixels between pressing and
 // letting go is a click or a tap, which chooses a star, not a drag.
 const TAP = 6;
+// Under the stage, the star panel grows to at most this much of the window's
+// height, so the stage keeps room to show the star.
+const TALL = 0.5;
+// Letting go of the panel's bar after dragging it below this much of the
+// summary's height closes the panel.
+const CLOSE_BELOW = 0.6;
 // How far from a star, in pixels, beyond the edge of its light, a click or a
 // finger can be and still choose it. Only stars drawn at least as bright as
 // NOTICEABLE, from 0 to 1, can be chosen, and the edge of a star's light is
@@ -262,13 +269,26 @@ export async function openDepthView(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
-  // Shows or hides the panel's details, where they don't fit beside its
-  // summary. Elsewhere they're always shown, and this changes nothing.
-  const more = part(about, "more");
+  // Under the stage, the panel is either as tall as its summary or tall
+  // enough for its details too, up to TALL of the window, and data-more says
+  // which. Beside the stage it's always as tall as the stage, and its height
+  // here changes nothing.
+  const scroll = part(about, "scroll");
+  const summary = part(about, "summary");
+  const heightOf = (showing: boolean) =>
+    showing
+      ? Math.min(scroll.scrollHeight, innerHeight * TALL)
+      : summary.offsetHeight;
+  const fitPanel = () =>
+    about.style.setProperty(
+      "--panel-height",
+      `${heightOf(about.hasAttribute("data-more"))}px`,
+    );
   const showDetails = (showing: boolean) => {
     if (about.hasAttribute("data-more") === showing) return;
-    more.setAttribute("aria-expanded", String(showing));
     about.toggleAttribute("data-more", showing);
+    if (!showing) scroll.scrollTop = 0;
+    fitPanel();
   };
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
@@ -666,6 +686,7 @@ export async function openDepthView(
     }
     about.setAttribute("data-loading", "");
     showDetails(false);
+    scroll.scrollTop = 0;
     const [likely, nearest, farthest] = [
       stars.distance[star],
       stars.nearest[star],
@@ -682,6 +703,7 @@ export async function openDepthView(
         details,
       });
       about.removeAttribute("data-loading");
+      fitPanel();
       about.setAttribute("data-open", "");
       keepInView();
     });
@@ -1283,13 +1305,83 @@ export async function openDepthView(
   part(about, "deselect").addEventListener("click", () => choose(-1), {
     signal,
   });
-  for (const toggle of [more, part(about, "handle")]) {
-    toggle.addEventListener(
-      "click",
-      () => showDetails(!about.hasAttribute("data-more")),
-      { signal },
+  // Under the stage, the reader drags the panel's bar, or its summary
+  // while that's all it shows, to make it taller or shorter. Letting go
+  // settles it at the height it was moving toward, or closes it if it's
+  // nearly gone. Tapping the bar switches between the two heights.
+  const handle = part(about, "handle");
+  let drag:
+    | {
+        pointer: number;
+        startY: number;
+        lastY: number;
+        from: number;
+        rising: boolean;
+        moved: boolean;
+      }
+    | undefined;
+  const startDrag = (event: PointerEvent) => {
+    if (drag || event.button !== 0) return;
+    const target = event.currentTarget as HTMLElement;
+    if (
+      target === summary &&
+      (event.pointerType === "mouse" || about.hasAttribute("data-more"))
+    )
+      return;
+    target.setPointerCapture(event.pointerId);
+    drag = {
+      pointer: event.pointerId,
+      startY: event.clientY,
+      lastY: event.clientY,
+      from: scroll.offsetHeight,
+      rising: false,
+      moved: false,
+    };
+    about.setAttribute("data-dragging", "");
+  };
+  const moveDrag = (event: PointerEvent) => {
+    if (drag?.pointer !== event.pointerId) return;
+    if (Math.abs(event.clientY - drag.startY) >= TAP) drag.moved = true;
+    if (event.clientY !== drag.lastY) drag.rising = event.clientY < drag.lastY;
+    drag.lastY = event.clientY;
+    const height = drag.from + drag.startY - event.clientY;
+    about.style.setProperty(
+      "--panel-height",
+      `${Math.min(Math.max(height, 0), heightOf(true))}px`,
     );
+  };
+  const endDrag = (event: PointerEvent) => {
+    if (drag?.pointer !== event.pointerId) return;
+    const { moved, rising } = drag;
+    drag = undefined;
+    about.removeAttribute("data-dragging");
+    if (event.type === "pointercancel") return fitPanel();
+    if (!moved) {
+      if (event.currentTarget === handle)
+        showDetails(!about.hasAttribute("data-more"));
+      return fitPanel();
+    }
+    if (!rising && scroll.offsetHeight < heightOf(false) * CLOSE_BELOW)
+      return choose(-1);
+    showDetails(rising);
+    fitPanel();
+  };
+  for (const grip of [handle, summary]) {
+    grip.addEventListener("pointerdown", startDrag, { signal });
+    grip.addEventListener("pointermove", moveDrag, { signal });
+    grip.addEventListener("pointerup", endDrag, { signal });
+    grip.addEventListener("pointercancel", endDrag, { signal });
   }
+  // A keyboard or screen reader reaching the details shows them.
+  about.addEventListener(
+    "focusin",
+    (event) => {
+      if (part(about, "details").contains(event.target as Node))
+        showDetails(true);
+    },
+    { signal },
+  );
+  addEventListener("resize", fitPanel, { signal });
 
   travelTo(0);
   if (opening) goTo(opening, true);
