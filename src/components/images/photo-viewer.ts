@@ -134,9 +134,16 @@ function setUp(
     zoomTo(target, at, true);
   }
 
+  // Where an event happened on the stage, in the stage's own pixels. On a
+  // page the reader has zoomed in on, the viewer is shrunk to fit the screen,
+  // so the stage's pixels are smaller than the page's.
   const stagePoint = (event: { clientX: number; clientY: number }) => {
     const box = stage.getBoundingClientRect();
-    return { x: event.clientX - box.left, y: event.clientY - box.top };
+    const shrunk = stage.clientWidth / box.width || 1;
+    return {
+      x: (event.clientX - box.left) * shrunk,
+      y: (event.clientY - box.top) * shrunk,
+    };
   };
 
   const loadingText = loading.textContent;
@@ -291,7 +298,6 @@ function setUp(
     }
     // Keep the page behind the viewer from scrolling.
     document.documentElement.style.overflow = "hidden";
-    if (viewport) viewport.content = `${usualViewport}, maximum-scale=1`;
     dialog.showModal();
     fitToScreen();
     whileOpen = new AbortController();
@@ -308,29 +314,24 @@ function setUp(
     resizes.observe(stage);
   }
 
-  // If the reader zoomed in on the page before opening the viewer, the page
-  // goes back to its usual size, so the viewer looks the same however the
-  // page was zoomed. Phone browsers do this when the page's zoom is limited
-  // to its usual size, so the limit is set while the viewer is open and
-  // lifted when it closes. Pinching inside the viewer doesn't zoom the page
-  // either way.
-  const viewport = document.querySelector<HTMLMetaElement>(
-    'meta[name="viewport"]',
-  );
-  const usualViewport = viewport?.content ?? "";
-  // Browsers that ignore the limit, such as one zoomed with a laptop's
-  // trackpad, would leave the viewer filling the whole page, most of it off
-  // screen. There it fills only the part of the page on screen instead, so
-  // its controls stay within reach.
+  // If the reader zoomed in on the page before opening the viewer, the
+  // viewer still looks as it does on a page that isn't zoomed. It's laid out
+  // at the size of the whole screen, then shrunk to fit the part of the page
+  // on screen, which the browser's zoom enlarges back to the whole screen.
+  // Pinching inside the viewer doesn't zoom the page, so the zoom can't
+  // change while it's open, but the screen can still turn.
   let whileOpen: AbortController | undefined;
   const fitToScreen = () => {
     const screen = visualViewport;
-    const zoomed = screen && screen.scale > 1;
+    const zoom = screen?.scale ?? 1;
+    const zoomed = screen && zoom > 1;
     dialog.style.inset = zoomed
       ? `${screen.offsetTop}px auto auto ${screen.offsetLeft}px`
       : "";
-    dialog.style.width = zoomed ? `${screen.width}px` : "";
-    dialog.style.height = zoomed ? `${screen.height}px` : "";
+    dialog.style.width = zoomed ? `${screen.width * zoom}px` : "";
+    dialog.style.height = zoomed ? `${screen.height * zoom}px` : "";
+    dialog.style.transform = zoomed ? `scale(${1 / zoom})` : "";
+    dialog.style.transformOrigin = zoomed ? "top left" : "";
   };
 
   // When the screen changes size, a photograph shown whole stays whole;
@@ -388,7 +389,6 @@ function setUp(
     document.documentElement.style.overflow = "";
     resizes.disconnect();
     whileOpen?.abort();
-    if (viewport) viewport.content = usualViewport;
     showDepth(false);
     if (!isViewerAddress(location.hash)) return;
     // Closed with Escape or the Close button. Go back over the viewer's step,

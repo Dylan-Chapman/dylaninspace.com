@@ -1132,18 +1132,26 @@ export async function openDepthView(
     report();
   }
 
-  // How far a point on the screen, as an event gives it, is from the middle
-  // of the stage, in pixels.
-  const fromMiddle = (point: { x: number; y: number }) => {
+  // Where an event happened on the stage, in the stage's own pixels. On a
+  // page the reader has zoomed in on, the viewer is shrunk to fit the screen,
+  // so the stage's pixels are smaller than the page's.
+  const stagePoint = (event: { clientX: number; clientY: number }) => {
     const box = canvas.getBoundingClientRect();
-    return [
-      point.x - box.left - box.width / 2,
-      point.y - box.top - box.height / 2,
-    ];
+    const shrunk = canvas.clientWidth / box.width || 1;
+    return {
+      x: (event.clientX - box.left) * shrunk,
+      y: (event.clientY - box.top) * shrunk,
+    };
   };
 
+  // How far a point on the stage is from its middle, in pixels.
+  const fromMiddle = (point: { x: number; y: number }) => [
+    point.x - canvas.clientWidth / 2,
+    point.y - canvas.clientHeight / 2,
+  ];
+
   // Travels to a point along the way. The point of the photograph under
-  // `anchor`, a point on the screen, stays where it is; without one, the
+  // `anchor`, a point on the stage, stays where it is; without one, the
   // middle of the view does.
   function travelTo(along: number, anchor?: { x: number; y: number }) {
     const [dx, dy] = anchor ? fromMiddle(anchor) : [0, 0];
@@ -1226,10 +1234,7 @@ export async function openDepthView(
       // As in the plain viewer, scrolling up goes closer.
       const sensitivity = event.ctrlKey ? TRACKPAD_PINCH : 1;
       const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
-      travelTo(wanted.along - zoom / wholeWay, {
-        x: event.clientX,
-        y: event.clientY,
-      });
+      travelTo(wanted.along - zoom / wholeWay, stagePoint(event));
     },
     { passive: false, signal },
   );
@@ -1265,7 +1270,7 @@ export async function openDepthView(
     (event) => {
       if (event.button !== 0) return;
       stage.setPointerCapture(event.pointerId);
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      pointers.set(event.pointerId, stagePoint(event));
       // Touching a coasting view stops it, and doesn't count as a tap.
       tapping = pointers.size === 1 && !coast;
       coast = undefined;
@@ -1278,9 +1283,10 @@ export async function openDepthView(
   stage.addEventListener(
     "pointermove",
     (event) => {
-      if (pointers.size === 0 && event.pointerType !== "touch") hover(event);
+      if (pointers.size === 0 && event.pointerType !== "touch")
+        hover(stagePoint(event));
       if (!pointers.has(event.pointerId)) return;
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      pointers.set(event.pointerId, stagePoint(event));
       const now = middleOf();
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (!tapping) showDetails(false);
@@ -1353,9 +1359,9 @@ export async function openDepthView(
     if (!tapping && event.type === "pointerup") fling(event.timeStamp);
     if (tapping && event.type === "pointerup") {
       const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
-      choose(starAt(fromMiddle(event), reach));
+      choose(starAt(fromMiddle(stagePoint(event)), reach));
     }
-    if (event.pointerType !== "touch") hover(event);
+    if (event.pointerType !== "touch") hover(stagePoint(event));
     redraw();
   };
   stage.addEventListener("pointerup", end, { signal });
@@ -1449,10 +1455,11 @@ export async function openDepthView(
     )
       return;
     target.setPointerCapture(event.pointerId);
+    const { y } = stagePoint(event);
     drag = {
       pointer: event.pointerId,
-      startY: event.clientY,
-      lastY: event.clientY,
+      startY: y,
+      lastY: y,
       from: scroll.offsetHeight,
       rising: false,
       moved: false,
@@ -1461,10 +1468,11 @@ export async function openDepthView(
   };
   const moveDrag = (event: PointerEvent) => {
     if (drag?.pointer !== event.pointerId) return;
-    if (Math.abs(event.clientY - drag.startY) >= TAP) drag.moved = true;
-    if (event.clientY !== drag.lastY) drag.rising = event.clientY < drag.lastY;
-    drag.lastY = event.clientY;
-    const height = drag.from + drag.startY - event.clientY;
+    const { y } = stagePoint(event);
+    if (Math.abs(y - drag.startY) >= TAP) drag.moved = true;
+    if (y !== drag.lastY) drag.rising = y < drag.lastY;
+    drag.lastY = y;
+    const height = drag.from + drag.startY - y;
     about.style.setProperty(
       "--panel-height",
       `${Math.min(Math.max(height, 0), heightOf(true))}px`,
