@@ -25,7 +25,8 @@ parts of them are kept and others are deliberately dropped (§4).
 
 - Projects and Notes sections. They may come back later; ask before adding them.
 - Series, comments, likes, view counts or analytics.
-- Pages that list the entries with a tag. Tags are shown with each entry for now.
+- Pages that list the entries with a tag. Tags are shown with each entry in the lists for now. An image's own page
+  leaves them out; once tag pages exist, they can come back as links at the end of the page.
 - An RSS feed. For a site this size, the archive is enough.
 - A CMS or an admin page. Entries are MDX files in the repository.
 - A client-side framework such as React or Vue. Astro components and small scripts are enough.

@@ -28,8 +28,6 @@ import type { PlateSolve } from "@/utils/stars";
 interface Props {
   title: string;
   lede?: string;
-  /** What kind of image it is, such as its tags. */
-  kind?: string;
   /** When the image was published. */
   date?: Date;
   /** The nights the photograph was taken. */
@@ -61,7 +59,6 @@ interface Props {
 const {
   title,
   lede,
-  kind,
   date,
   taken,
   slug,
@@ -165,7 +162,6 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${r
         <div class="@container min-w-60 flex-1">
           <div class="flex flex-col @4xl:flex-row-reverse @4xl:items-end @4xl:justify-between @4xl:gap-12">
             <Details
-              kind={kind}
               date={date}
               taken={taken}
               stacked

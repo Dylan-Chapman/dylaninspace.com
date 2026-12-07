@@ -8,7 +8,6 @@ import {
   neighborsOf,
   starFileOf,
   starsHref,
-  tagsOf,
   type ImageEntry,
 } from "@/entries";
 
@@ -44,7 +43,6 @@ const { Content } = await render(entry);
   title={title}
   lede={subtitle}
   description={description}
-  kind={tagsOf(entry)}
   date={date}
   taken={taken}
   slug={entry.id}
