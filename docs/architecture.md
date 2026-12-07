@@ -238,7 +238,8 @@ stretch compresses the differences between stars, and it swells into a wide glow
 it has gained, so from Earth the stars still match the photograph. The glow is sized in pixels of the
 screen, so it's as large on a phone as on a wide screen. Because the view is as narrow as the
 photograph, most stars leave the stage before the reader comes much closer to them, so only the few
-the reader passes close by grow large.
+the reader passes close by grow large. A chosen star's ring goes around the part of its glow that's
+plain to see, not its faint edge, which reaches much further.
 
 A star the reader chooses is found by working out where each star is on the screen in the script,
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
@@ -272,9 +273,10 @@ its license, since Gaia's and SIMBAD's licenses ask for that wherever their data
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
 and the keys travel faster far from the photograph and slower near it. Dragging and pinching follow
-the same stars, a short way ahead of the reader: dragging moves them as far as the pointer moves, and
-pinching grows them as much as the fingers spread, so each pinch travels about the same number of
-light-years and the whole way takes a few dozen pinches. The slider stops as
+stars a short way ahead of the reader: dragging moves them as far as the pointer moves, and pinching
+grows them as much as the fingers spread, so each pinch travels about the same number of light-years
+and the whole way takes a dozen or two pinches. The stars pinching follows are further ahead, so a
+pinch doesn't feel insubstantial against the distance. The slider stops as
 close as the reader can come, and the scale it sits on runs a little further, past a mark at the
 photograph's true distance, so the reader can see how far short of the photograph they stop. A chosen
 star's range is drawn under the scale as it is over the photograph, faint behind it.

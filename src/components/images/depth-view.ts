@@ -121,6 +121,11 @@ const ZOOM_PER_PIXEL = 0.00065;
 // reader comes closer, these stars are a larger part of the way that's left,
 // so the photograph moves faster, until it keeps up with the pointer itself.
 const KEEPING_UP = 0.05;
+// Which stars grow as much as the fingers spread when pinching, measured the
+// same way. They're further ahead than the ones dragging follows, so that
+// each pinch travels a few hundred light-years and the whole way takes a dozen
+// or so pinches rather than dozens.
+const PINCHING_UP = 0.1;
 // How far dragging past the limit moves the photograph at most, as a share of
 // the stage's height.
 const OVERDRAG = 0.05;
@@ -198,9 +203,12 @@ const TOUCH_REACH = 22;
 const NOTICEABLE = 0.1;
 // The ring around a chosen star: how far it is from the star at least, and
 // how much further out than the star's light, in pixels. The tag with the
-// star's distance is this far out from the ring.
+// star's distance is this far out from the ring. The ring goes around the
+// light that's plain to see, brighter than SEEN from 0 to 1, since the edge
+// of a glow fades so slowly that it reaches far past where it can be seen.
 const RING = 9;
 const RING_GAP = 4;
+const SEEN = 8 / 255;
 const LEADER = 12;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
 // when the panel about it takes room from the stage.
@@ -450,8 +458,8 @@ export async function openDepthView(
   // with their fingers: dragging moves them sideways as far as the pointer
   // moves, and pinching grows them as much as the fingers spread. Near the
   // photograph, that's the photograph itself.
-  const keepingUp = (along: number) =>
-    Math.min(KEEPING_UP * nebula, nebula - lightYearsFromEarth(along));
+  const keepingUp = (along: number, share = KEEPING_UP) =>
+    Math.min(share * nebula, nebula - lightYearsFromEarth(along));
   // How fast the photograph moves when dragging, as a share of the pointer's
   // speed. Seen from the side, things pass more slowly the further away they
   // are, so this is how far ahead the stars that keep up are, as a share of
@@ -847,7 +855,7 @@ export async function openDepthView(
 
   // How far a ring around a star is from it, in pixels.
   const ringAround = (star: number, eye: number[]) =>
-    Math.max(RING, reachOf(star, eye) + RING_GAP);
+    Math.max(RING, reachOf(star, eye, SEEN) + RING_GAP);
 
   // Moves the chosen star's marks, and the ring around the star a click
   // would choose, to where they are on the stage.
@@ -1219,15 +1227,14 @@ export async function openDepthView(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
       if (!tapping) showDetails(false);
       if (pointers.size > 1 && start.spread > 0) {
-        // The stars that keep up when dragging grow as much as the fingers
-        // spread, so pinching and dragging follow the same stars, and each
-        // pinch travels as far as the last until the photograph is that
-        // close. The point of the photograph that was between the fingers
-        // stays between them.
+        // Stars a little ahead of the reader grow as much as the fingers
+        // spread, so each pinch travels as far as the last until the
+        // photograph is that close. The point of the photograph that was
+        // between the fingers stays between them.
         const grown = spreadOf() / start.spread;
         const along = alongAt(
           lightYearsFromEarth(start.along) +
-            keepingUp(start.along) * (1 - 1 / grown),
+            keepingUp(start.along, PINCHING_UP) * (1 - 1 / grown),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
