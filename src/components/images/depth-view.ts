@@ -670,7 +670,9 @@ export async function openDepthView(
   // describes a star once its details have loaded, or failed to, so its text
   // doesn't change while the reader is reading it. Choosing another star
   // fades the panel until then, rather than hiding it, so the stage doesn't
-  // change size.
+  // change size. The panel stays as tall as it was, so a reader looking at
+  // stars' details one after another doesn't have to keep showing them; only
+  // closing it starts the next star at its summary.
   function choose(star: number) {
     chosen = star;
     report();
@@ -682,10 +684,10 @@ export async function openDepthView(
       if (about.contains(document.activeElement))
         stage.closest("dialog")?.focus();
       about.removeAttribute("data-open");
+      showDetails(false);
       return;
     }
     about.setAttribute("data-loading", "");
-    showDetails(false);
     scroll.scrollTop = 0;
     const [likely, nearest, farthest] = [
       stars.distance[star],
