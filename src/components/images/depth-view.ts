@@ -572,7 +572,7 @@ export async function openDepthView(
     const certainty =
       spread < PRECISE * likely
         ? `Its distance is measured to within about ${roughly(Math.max(10, spread / 2))} ${LIGHT_YEARS}.`
-        : `The dashed line shows where it probably is: between ${roughly(nearest)} and ${roughly(farthest)} ${LIGHT_YEARS} away.`;
+        : `The dashed line shows the uncertainty in its distance: between ${roughly(nearest)} and ${roughly(farthest)} ${LIGHT_YEARS} away.`;
     part(about, "text").textContent =
       `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}. ${certainty}`;
     // The slider's thumb stops half its width from each end, and so do the
