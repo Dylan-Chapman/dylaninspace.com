@@ -115,6 +115,13 @@ const BEHIND_EARTH = 0.2;
 // Rosette. Slow enough that stars pass one by one, which shows how far apart
 // they are.
 const ZOOM_PER_PIXEL = 0.00065;
+// A pinch on a trackpad arrives as scrolling with the Control key held, in
+// much smaller steps than a mouse wheel, so it travels this many times as far
+// per pixel.
+const TRACKPAD_PINCH = 5;
+// How many pixels of scrolling a line counts as, for browsers that scroll by
+// lines.
+const PIXELS_PER_LINE = 16;
 // Which stars keep up with the pointer when dragging: those ahead of the
 // reader by this share of the distance from Earth to the photograph. Nearer
 // stars pass faster than the pointer, and the photograph more slowly. As the
@@ -1215,11 +1222,9 @@ export async function openDepthView(
     (event) => {
       event.preventDefault();
       showDetails(false);
-      const unit = [1, 16, stage.clientHeight][event.deltaMode];
-      // As in the plain viewer, scrolling up goes closer. A pinch on a
-      // trackpad arrives as a scroll with the Control key held, in much
-      // smaller steps, so it's made more sensitive.
-      const sensitivity = event.ctrlKey ? 5 : 1;
+      const unit = [1, PIXELS_PER_LINE, stage.clientHeight][event.deltaMode];
+      // As in the plain viewer, scrolling up goes closer.
+      const sensitivity = event.ctrlKey ? TRACKPAD_PINCH : 1;
       const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
       travelTo(wanted.along - zoom / wholeWay, {
         x: event.clientX,
