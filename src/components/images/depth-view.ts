@@ -581,12 +581,14 @@ export async function openDepthView(
     // The slider's thumb stops half its width from each end, and so do the
     // marks, so they line up with where the thumb would be. The slider ends
     // short of the photograph, so a band that goes on past its end fades out
-    // toward it, and one that lies wholly past it is a short faded stub at
-    // the end. A star further away than the reader can go has no ring.
+    // toward it and is always at least a short stub long, even when it lies
+    // wholly past the end. A star further away than the reader can go has no
+    // ring.
     const band = part(range, "band");
-    band.toggleAttribute("data-beyond", farthest > closest);
-    band.style.left =
-      nearest >= closest ? "calc(100% - 1.5rem)" : `${alongAt(nearest) * 100}%`;
+    const pastEnd = farthest > closest;
+    band.toggleAttribute("data-beyond", pastEnd);
+    const start = `${alongAt(nearest) * 100}%`;
+    band.style.left = pastEnd ? `min(${start}, 100% - 1.5rem)` : start;
     band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
     const ring = part(range, "likely");
     ring.hidden = likely >= closest;
