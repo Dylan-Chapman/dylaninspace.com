@@ -638,8 +638,10 @@ export async function openDepthView(
     // the markings down the middle of a road. Each dash also narrows the
     // further it is from the reader. From far away perspective barely
     // changes their width, so the dashes also narrow from the near end to the
-    // far end, which shows which way the line runs even then. Dashes inside
-    // the ring or off the stage are left out.
+    // far end, which shows which way the line runs even then. Dashes that
+    // reach into the ring, or lie wholly off the stage, are left out. Close
+    // up, one dash can be long enough to cross the whole ring or stage, so
+    // both are judged by the dash, not by its ends.
     const [nearest, farthest] = [stars.nearest[chosen], stars.farthest[chosen]];
     const pointAt = (share: number) => {
       const point = onLine(
@@ -655,13 +657,22 @@ export async function openDepthView(
       const half = Math.min(WIDEST_DASH, Math.max(NARROWEST_DASH, width)) / 2;
       return { ...point, half };
     };
-    const outside = (point: { x: number; y: number }, margin: number) =>
-      point.x < -margin ||
-      point.x > w + margin ||
-      point.y < -margin ||
-      point.y > h + margin;
-    const inRing = (point: { x: number; y: number }, margin: number) =>
-      seen && Math.hypot(point.x - star.x, point.y - star.y) < ring + margin;
+    type Point = { x: number; y: number };
+    const offStage = (from: Point, to: Point, margin: number) =>
+      Math.max(from.x, to.x) < -margin ||
+      Math.min(from.x, to.x) > w + margin ||
+      Math.max(from.y, to.y) < -margin ||
+      Math.min(from.y, to.y) > h + margin;
+    const intoRing = (from: Point, to: Point, margin: number) => {
+      if (!seen) return false;
+      const [dx, dy] = [to.x - from.x, to.y - from.y];
+      const along =
+        ((star.x - from.x) * dx + (star.y - from.y) * dy) /
+        (dx * dx + dy * dy || 1);
+      const t = Math.min(1, Math.max(0, along));
+      const [x, y] = [from.x + t * dx, from.y + t * dy];
+      return Math.hypot(x - star.x, y - star.y) < ring + margin;
+    };
     let dashPath = "";
     let edgePath = "";
     for (let i = 0; i < DASHES; i++) {
@@ -669,8 +680,7 @@ export async function openDepthView(
       const to = pointAt((i + DASH_SHARE) / DASHES);
       if (from.ahead < NEAREST_MARK || to.ahead < NEAREST_MARK) continue;
       const margin = Math.max(from.half, to.half) + DASH_EDGE;
-      if (outside(from, margin) && outside(to, margin)) continue;
-      if (inRing(from, margin) || inRing(to, margin)) continue;
+      if (offStage(from, to, margin) || intoRing(from, to, margin)) continue;
       dashPath += dash(from, to, from.half, to.half, 0);
       edgePath += dash(
         from,
