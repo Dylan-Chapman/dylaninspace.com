@@ -12,14 +12,15 @@ scripts that a page can't work without, such as updating the moon phase. Notes o
 src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
                            per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons and home screen icon, the share images (share/), an
-                           image's stars for its 3D view (images/<slug>/stars.bin) and their details
-                           in groups (images/<slug>/stars/<group>.json), the sitemap and robots.txt. [design].astro is the design
-                           specimen, design/[shell].astro shows each page shell with sample content,
-                           with the sample Rosette's stars and star details from design/samples/ for
-                           its 3D view, design/stars/[slug].astro draws an image's stars over its photograph,
-                           and glyphs/[explore].astro looks through seeds for an entry's glyph; these
-                           are built only by the dev server (npm run dev → /design, /design/home,
-                           /design/stars/<slug>, /glyphs/explore)
+                           image's stars for its 3D view (images/<slug>/stars.bin) and their
+                           details in groups (images/<slug>/stars/<group>.json), the sitemap
+                           and robots.txt. [design].astro is the design specimen,
+                           design/[shell].astro shows each page shell with sample content, with
+                           the sample Rosette's stars and star details from design/samples/ for
+                           its 3D view, design/stars/[slug].astro draws an image's stars over its
+                           photograph, and glyphs/[explore].astro looks through seeds for an
+                           entry's glyph; these are built only by the dev server (npm run dev →
+                           /design, /design/home, /design/stars/<slug>, /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
@@ -242,7 +243,7 @@ order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements f
 (RUWE), temperature, and the kind of change in brightness Gaia found, if any. A reader needs the
 details of only the stars they choose, so the site serves them in groups of 256 stars at
 `/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group when the reader points at
-or chooses it. The page and the 3D view load no faster or slower for having them. The panel's
+or chooses it, so loading them doesn't slow down the page or the 3D view. The panel's
 sentences are worked out from those measurements (`components/images/describe-star.ts`): one on how
 well the star's distance is known, and at most one more on the most notable thing Gaia found, so
 stars with the same measurements are always described the same way. Under them, a list of the

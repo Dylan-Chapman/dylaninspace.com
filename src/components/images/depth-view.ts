@@ -29,6 +29,7 @@ import {
   lookUp,
   measurementsOf,
   roughly,
+  uncertaintyOf,
   LIGHT_YEARS,
   MEASUREMENTS,
 } from "./describe-star";
@@ -129,6 +130,9 @@ const FOLLOW_MS = 30;
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are. The glide itself takes several seconds to finish.
 const REST_MS = 300;
+// How long to wait for a group of star details, in milliseconds, before
+// describing a chosen star without them.
+const DETAILS_MS = 4000;
 
 // How the processed photograph shows a star, measured on the Rosette: a
 // narrow core with a faint wide halo, in pixels of the photograph, and how
@@ -167,6 +171,8 @@ const NOTICEABLE = 0.1;
 const RING = 9;
 const RING_GAP = 4;
 const LEADER = 12;
+// How far the panel about a chosen star keeps from it, in pixels, when it can.
+const PANEL_GAP = 24;
 // Points nearer the reader than this, in light-years, aren't marked.
 const NEAREST_MARK = 0.5;
 // The dashed line for where a chosen star probably is: how many dashes it
@@ -247,6 +253,7 @@ export async function openDepthView(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
+  const panel = about.parentElement!;
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -598,15 +605,17 @@ export async function openDepthView(
   }
 
   // Each group of star details, fetched the first time the reader points at
-  // or chooses a star in it. A group that fails to load is asked for again
-  // the next time.
+  // or chooses a star in it. A group that fails to load, or takes too long, is
+  // asked for again the next time.
   const groups = new Map<number, Promise<StarDetails[] | undefined>>();
   async function detailsOf(star: number): Promise<StarDetails | undefined> {
     if (!scene.details) return undefined;
     const group = Math.floor(star / STARS_PER_GROUP);
     let fetched = groups.get(group);
     if (!fetched) {
-      fetched = fetch(`${scene.details}/${group}.json`)
+      fetched = fetch(`${scene.details}/${group}.json`, {
+        signal: AbortSignal.timeout(DETAILS_MS),
+      })
         .then((response) => (response.ok ? response.json() : undefined))
         .catch(() => undefined);
       groups.set(group, fetched);
@@ -622,7 +631,12 @@ export async function openDepthView(
     chosen = star;
     report();
     marks.toggleAttribute("data-chosen", star >= 0);
+    // Hiding the panel while focus is in it would leave the focus outside the
+    // viewer, where its keys don't work, so the viewer takes it back.
+    if (about.contains(document.activeElement))
+      stage.closest("dialog")?.focus();
     about.hidden = true;
+    placeAbout();
     range.hidden = star < 0;
     if (star < 0) return;
     const [likely, nearest, farthest] = [
@@ -630,7 +644,7 @@ export async function openDepthView(
       stars.nearest[star],
       stars.farthest[star],
     ];
-    tag.textContent = `${roughly(likely)} ly`;
+    tag.textContent = `${roughly(likely, uncertaintyOf({ nearest, farthest }))} ly`;
     detailsOf(star).then((details) => {
       if (chosen !== star) return;
       describe({
@@ -641,6 +655,7 @@ export async function openDepthView(
         details,
       });
       about.hidden = false;
+      placeAbout();
     });
     // On the scale, the band is faint behind the photograph, as the dashed
     // line is over it. A band that goes on past the scale's end fades out
@@ -668,6 +683,29 @@ export async function openDepthView(
     redraw();
   }
 
+  // Puts the panel at the bottom of the stage, or at the top if at the bottom
+  // it would cover the chosen star and at the top it wouldn't.
+  function placeAbout() {
+    panel.removeAttribute("data-top");
+    if (about.hidden || chosen < 0) return;
+    const { eye, aim } = camera();
+    const star = onLine(chosen, stars.distance[chosen], eye, aim);
+    if (star.ahead < NEAREST_MARK) return;
+    const onStage = stage.getBoundingClientRect();
+    const [x, y] = [onStage.left + star.x, onStage.top + star.y];
+    const covers = () => {
+      const box = about.getBoundingClientRect();
+      return (
+        x > box.left - PANEL_GAP &&
+        x < box.right + PANEL_GAP &&
+        y > box.top - PANEL_GAP &&
+        y < box.bottom + PANEL_GAP
+      );
+    };
+    if (!covers()) return;
+    panel.setAttribute("data-top", "");
+    if (covers()) panel.removeAttribute("data-top");
+  }
   function describe(star: Parameters<typeof describeStar>[0]) {
     part(about, "text").textContent = describeStar(star, {
       distance: nebula,
@@ -1195,16 +1233,13 @@ export async function openDepthView(
     { signal },
   );
 
-  part(about, "deselect").addEventListener(
-    "click",
-    () => {
-      choose(-1);
-      // The button is hidden with the panel, so the viewer takes the focus
-      // back, for its keys to keep working.
-      stage.closest("dialog")?.focus();
-    },
-    { signal },
-  );
+  part(about, "deselect").addEventListener("click", () => choose(-1), {
+    signal,
+  });
+  // Opening or closing the measurements changes the panel's height.
+  part(about, "measurements").addEventListener("toggle", placeAbout, {
+    signal,
+  });
 
   travelTo(0);
   if (opening) goTo(opening, true);

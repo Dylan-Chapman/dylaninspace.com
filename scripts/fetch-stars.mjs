@@ -159,7 +159,13 @@ const stars = rows
       star.magnitude != null &&
       star.distance != null,
   )
-  .sort((a, b) => a.magnitude - b.magnitude);
+  // Stars equally bright are ordered by their Gaia number, so fetching again
+  // saves them in the same order.
+  .sort(
+    (a, b) =>
+      a.magnitude - b.magnitude ||
+      (BigInt(a.details.gaia) < BigInt(b.details.gaia) ? -1 : 1),
+  );
 
 checkPlateSolve(
   await sharp(photograph)

@@ -33,9 +33,15 @@ export interface Photographed {
 // font's.
 export const LIGHT_YEARS = "light-⁠years";
 
-/** A number of light-years to the nearest ten, written out, as "2,870". */
-export const roughly = (lightYears: number) =>
-  (Math.round(lightYears / 10) * 10).toLocaleString("en-US");
+/**
+ * A number of light-years written out, as "2,870", rounded to the nearest ten
+ * or, when it's uncertain by more than a hundred, as coarsely as that
+ * uncertainty: to the nearest hundred, thousand and so on.
+ */
+export function roughly(lightYears: number, uncertainty = 0) {
+  const step = 10 ** Math.max(1, Math.floor(Math.log10(uncertainty || 1)));
+  return (Math.round(lightYears / step) * step).toLocaleString("en-US");
+}
 
 // A star whose likely distances span less than this share of its distance is
 // described as precisely measured, since its dashed line is too short to see
@@ -66,64 +72,64 @@ const TIMES: Record<number, string> = {
 
 /**
  * The kinds of change in brightness Gaia classifies stars by, under the names
- * Gaia gives them: what to call each in the list of measurements, and what
- * Gaia saw, to say in the panel.
+ * Gaia gives them: what the star varies like, for the list of measurements,
+ * and what Gaia saw, to say in the panel.
  */
 const VARIABLES: Record<string, { name: string; saw: string }> = {
   ECL: {
-    name: "eclipsing pair",
+    name: "an eclipsing pair",
     saw: "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
   },
   ELL: {
-    name: "close pair",
+    name: "a close pair",
     saw: "Gaia saw its brightness rise and fall smoothly, as a pair of stars does when they’re so close that each pulls the other out of round.",
   },
   RS: {
-    name: "starspots",
+    name: "a star with large spots",
     saw: "Gaia saw its brightness waver, as a star’s does when large dark spots on it turn in and out of view.",
   },
   SOLAR_LIKE: {
-    name: "spots, like the Sun’s",
+    name: "the Sun",
     saw: "Gaia saw its brightness waver slightly, as the Sun’s does when sunspots turn in and out of view.",
   },
   "DSCT|GDOR|SXPHE": {
-    name: "gentle pulsing",
+    name: "a gently pulsing star",
     saw: "Gaia saw it brighten and dim slightly over hours or days, as a star does when it gently pulses.",
   },
   BCEP: {
-    name: "β Cephei pulsing",
+    name: "a β Cephei star",
     saw: "Gaia saw it brighten and dim every few hours, as a hot, heavy star does when it pulses.",
   },
   SPB: {
-    name: "slow pulsing",
+    name: "a slowly pulsing hot star",
     saw: "Gaia saw it brighten and dim over a few days, as a hot star does when it slowly pulses.",
   },
   CEP: {
-    name: "Cepheid pulsing",
+    name: "a Cepheid",
     saw: "Gaia saw it brighten and dim over days, as a giant star does when it swells and shrinks.",
   },
   RR: {
-    name: "RR Lyrae pulsing",
+    name: "an RR Lyrae star",
     saw: "Gaia saw it brighten and dim in less than a day, as an old, pulsing star does.",
   },
   LPV: {
-    name: "slow swelling and shrinking",
+    name: "a cool giant that swells and shrinks",
     saw: "Gaia saw it brighten and dim over months, as a cool giant does when it swells and shrinks.",
   },
   YSO: {
-    name: "young star",
+    name: "a young star",
     saw: "Gaia saw its brightness change unevenly, as a young star’s does while it’s still forming and drawing in gas.",
   },
   "BE|GCAS|SDOR|WR": {
-    name: "outbursts",
+    name: "a hot star throwing off gas",
     saw: "Gaia saw its brightness change unevenly, as a hot, heavy star’s does when it throws off gas.",
   },
   "ACV|CP|MCP|ROAM|ROAP|SXARI": {
-    name: "patchy surface",
+    name: "a star with a patchy surface",
     saw: "Gaia saw its brightness change slightly as it spins, as a star’s does when its surface has patches of unusual elements.",
   },
   CV: {
-    name: "flares",
+    name: "a star pulling gas from a partner",
     saw: "Gaia saw it flare up, as a pair of stars does when one pulls gas from the other.",
   },
   AGN: {
@@ -136,12 +142,13 @@ const VARIABLES: Record<string, { name: string; saw: string }> = {
 export function describeStar(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest, details } = star;
   if (details?.variable === "AGN") return VARIABLES.AGN.saw;
+  const uncertainty = uncertaintyOf(star);
   const where =
     nearest <= object.distance && object.distance <= farthest
       ? `perhaps as far away as ${object.name} itself`
-      : `${roughly(Math.abs(object.distance - likely))} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+      : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
   const sentences = [
-    `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}.`,
+    `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`,
     certainty(star),
   ];
   if (details?.variable) {
@@ -158,18 +165,30 @@ export function describeStar(star: ChosenStar, object: Photographed) {
   return sentences.join(" ");
 }
 
-// How well the star's distance is known, and why.
-function certainty({ likely, nearest, farthest, details }: ChosenStar) {
-  const from = roughly(nearest);
-  const to = `${roughly(farthest)} ${LIGHT_YEARS}`;
+/** How far a star's distance could be off either way: half its range, in light-years. */
+export const uncertaintyOf = ({
+  nearest,
+  farthest,
+}: {
+  nearest: number;
+  farthest: number;
+}) => (farthest - nearest) / 2;
+
+// How well the star's distance is known, and why. A poor fit comes first,
+// since then even a narrow range can't be trusted.
+function certainty(star: ChosenStar) {
+  const { likely, nearest, farthest, details } = star;
+  const uncertainty = uncertaintyOf(star);
+  const from = roughly(nearest, uncertainty);
+  const to = `${roughly(farthest, uncertainty)} ${LIGHT_YEARS}`;
+  if ((details?.ruwe ?? 0) > POOR_FIT) {
+    return `The dashed line runs from ${from} to ${to}, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.`;
+  }
   if (farthest - nearest < PRECISE * likely) {
-    return `Its distance is measured to within about ${roughly(Math.max(10, (farthest - nearest) / 2))} ${LIGHT_YEARS}.`;
+    return `Gaia measured its distance to within about ${roughly(Math.max(10, uncertainty))} ${LIGHT_YEARS}.`;
   }
   if (!details) {
     return `The dashed line shows the uncertainty in its distance: between ${from} and ${to} away.`;
-  }
-  if ((details.ruwe ?? 0) > POOR_FIT) {
-    return `Gaia’s measurements of it don’t fit a single star well, which often means it has a close companion. The dashed line puts it between ${from} and ${to} away, but its distance may be even less certain than that.`;
   }
   const strength = parallaxStrength(details) ?? 0;
   if (strength >= MEASURED_WELL) {
@@ -202,7 +221,7 @@ export const MEASUREMENTS = [
   ["temperature", "Temperature"],
   ["parallax", "Parallax"],
   ["fit", "Fit to one star"],
-  ["variable", "Variation"],
+  ["variable", "Varies like"],
 ] as const;
 type Measurement = (typeof MEASUREMENTS)[number][0];
 

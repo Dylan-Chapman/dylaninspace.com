@@ -8,7 +8,7 @@ import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
-import { STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
+import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -59,9 +59,22 @@ export function starDetailsFileOf(image: ImageEntry) {
 export const starDetailsHref = (image: ImageEntry) =>
   `${imageHref(image)}/stars`;
 
-/** An image's star details, split into the groups the site serves them in. */
+/**
+ * An image's star details, split into the groups the site serves them in.
+ * They must list the same stars as the stars beside them, in the same order,
+ * or the 3D view would describe the wrong star, so a mismatch stops the build.
+ */
 export function starDetailGroups(file: string) {
   const all: StarDetails[] = JSON.parse(fs.readFileSync(file, "utf8"));
+  const stars = readStars(
+    new Uint8Array(fs.readFileSync(path.join(path.dirname(file), "stars.bin")))
+      .buffer,
+  );
+  if (all.length !== stars.count) {
+    throw new Error(
+      `${file} has ${all.length} stars, but the stars.bin beside it has ${stars.count}. Run npm run stars again for this image.`,
+    );
+  }
   return Array.from(
     { length: Math.ceil(all.length / STARS_PER_GROUP) },
     (_, group) =>

@@ -147,7 +147,7 @@ const chosenOnly =
           sideways, and N or Shift+N to choose the next or previous star.
         </p>
         {/* The panel about a chosen star lies over the stage rather than taking room from it, so choosing a star doesn't change the view. */}
-        <div class="relative flex flex-1 flex-col">
+        <div class="group/area relative flex flex-1 flex-col">
           <div
             data-depth-stage
             role="img"
@@ -160,10 +160,10 @@ const chosenOnly =
             >
               Loading the 3D view…
             </p>
-            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. */}
+            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. It hides while the panel about a chosen star is at the top, where it would show through. */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted group-has-[[data-top]]/area:invisible pointer-fine:lg:hidden"
             >
               <span class="pointer-fine:hidden">
                 Pinch to travel · drag to move sideways · tap a star
@@ -220,12 +220,12 @@ const chosenOnly =
           </div>
           <div
             aria-live="polite"
-            class="absolute inset-x-0 bottom-0 sm:right-auto sm:bottom-3 sm:left-3 sm:max-w-md"
+            class="group/panel absolute inset-x-0 bottom-0 data-top:top-0 data-top:bottom-auto sm:right-auto sm:bottom-3 sm:left-3 sm:max-w-md sm:data-top:top-3"
           >
             <div
               data-star-about
               hidden
-              class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 max-sm:max-h-[40dvh] max-sm:overflow-y-auto sm:border"
+              class="flex items-start gap-4 border-t border-rule bg-night-950/85 px-4 py-3 max-sm:max-h-[40dvh] max-sm:overflow-y-auto max-sm:group-data-top/panel:border-t-0 max-sm:group-data-top/panel:border-b sm:border"
             >
               <div class="max-w-prose min-w-0 flex-1">
                 <p class="label text-ink">This star</p>
@@ -234,8 +234,9 @@ const chosenOnly =
                   Gaia's measurements stay open or closed as the reader
                   chooses one star after another, since the panel is reused.
                   On a phone the panel scrolls once they're open, so it
-                  doesn't cover the middle of the stage, where the chosen
-                  star usually is.
+                  covers less of the stage. Wherever the panel is, it moves to
+                  the top of the stage if at the bottom it would cover the
+                  chosen star.
                 */}
                 <details data-star-measurements class="mt-3">
                   <summary class="label w-fit cursor-pointer text-ink-muted hover:text-ink">
