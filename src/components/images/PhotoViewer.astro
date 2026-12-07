@@ -56,12 +56,17 @@ const chosenOnly =
   <span class="sr-only">Open the photograph at full size</span>
 </a>
 
+{/*
+  A pinch anywhere in the viewer zooms the photograph or travels through the
+  3D view, never the page, so the browser's own zoom can't leave the viewer's
+  controls off screen. The star panel's details can still be scrolled.
+*/}
 <dialog
   id={id}
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
   aria-label={`${title}, at full size`}
-  class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none bg-night-950 text-ink backdrop:bg-night-950"
+  class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
 >
   <div class="flex h-full flex-col">
     <div class="label flex items-center gap-x-5 border-b border-rule px-4 py-3 text-ink-muted">
@@ -249,7 +254,7 @@ const chosenOnly =
               </div>
               <div
                 data-star-scroll
-                class="h-full overflow-y-auto overscroll-contain motion-reduce:transition-none max-sm:h-(--panel-height) max-sm:overflow-hidden max-sm:transition-[height] max-sm:duration-300 max-sm:ease-out max-sm:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none sm:w-96"
+                class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none max-sm:h-(--panel-height) max-sm:overflow-hidden max-sm:transition-[height] max-sm:duration-300 max-sm:ease-out max-sm:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none sm:w-96"
               >
                 <div
                   data-star-summary

@@ -116,7 +116,10 @@ and a new page only supplies its content:
   the observation log under the text on the same sheet, then links to the newer and older image. The
   photograph opens in the viewer, the one place the site needs JavaScript to work as intended; without
   it, the photograph links to its full-size file. While the viewer is open the address ends in
-  `#photograph`, so the back button closes it and a link with that ending opens it. An image with star
+  `#photograph`, so the back button closes it and a link with that ending opens it. Pinching inside
+  the viewer never zooms the page, so the viewer's controls can't end up off screen; if the page was
+  already zoomed in when the viewer opened, the viewer fills only the part of the page on screen. The
+  rest of the site can still be zoomed as usual. An image with star
   data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the
   photograph, inside its outline, that opens the viewer straight into it. The 3D view's address ends
   in `#3d` instead. Once the reader leaves Earth, the address also says where they are, such as

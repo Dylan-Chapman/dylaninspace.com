@@ -292,6 +292,12 @@ function setUp(
     // Keep the page behind the viewer from scrolling.
     document.documentElement.style.overflow = "hidden";
     dialog.showModal();
+    fitToScreen();
+    whileOpen = new AbortController();
+    for (const change of ["resize", "scroll"])
+      visualViewport?.addEventListener(change, fitToScreen, {
+        signal: whileOpen.signal,
+      });
     scale = fit();
     draw();
     // Focus the viewer itself, so its keys work at once. Opening it focuses
@@ -300,6 +306,22 @@ function setUp(
     dialog.focus();
     resizes.observe(stage);
   }
+
+  // If the reader zoomed in on the page before opening the viewer, the viewer
+  // would fill the whole page, most of it off screen. Instead it fills only
+  // the part of the page on screen, so its controls stay within reach. Its
+  // text is larger, as the page's is, until the reader closes it and zooms
+  // the page back out: pinching inside the viewer doesn't zoom the page.
+  let whileOpen: AbortController | undefined;
+  const fitToScreen = () => {
+    const screen = visualViewport;
+    const zoomed = screen && screen.scale > 1;
+    dialog.style.inset = zoomed
+      ? `${screen.offsetTop}px auto auto ${screen.offsetLeft}px`
+      : "";
+    dialog.style.width = zoomed ? `${screen.width}px` : "";
+    dialog.style.height = zoomed ? `${screen.height}px` : "";
+  };
 
   // When the screen changes size, a photograph shown whole stays whole;
   // otherwise it stays at its zoom, as far as the new size allows.
@@ -355,6 +377,7 @@ function setUp(
   dialog.addEventListener("close", () => {
     document.documentElement.style.overflow = "";
     resizes.disconnect();
+    whileOpen?.abort();
     showDepth(false);
     if (!isViewerAddress(location.hash)) return;
     // Closed with Escape or the Close button. Go back over the viewer's step,
