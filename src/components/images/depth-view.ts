@@ -579,13 +579,21 @@ export async function openDepthView(
     part(about, "text").textContent =
       `It’s about ${roughly(likely)} ${LIGHT_YEARS} from Earth, ${where}. ${certainty}`;
     // The slider's thumb stops half its width from each end, and so do the
-    // marks, so they line up with where the thumb would be. A star further
-    // away than the reader can go has none.
-    range.hidden = nearest >= closest;
+    // marks, so they line up with where the thumb would be. The slider ends
+    // short of the photograph, so a band that goes on past its end runs up
+    // to it, and one that lies wholly past it is a short stub at the end that
+    // fades in toward it. A star further away than the reader can go has no
+    // tick.
     const band = part(range, "band");
-    band.style.left = `${alongAt(nearest) * 100}%`;
+    const beyond = nearest >= closest;
+    band.toggleAttribute("data-beyond", beyond);
+    band.style.left = beyond
+      ? "calc(100% - 1.5rem)"
+      : `${alongAt(nearest) * 100}%`;
     band.style.right = `${(1 - alongAt(farthest)) * 100}%`;
-    part(range, "tick").style.left = `${alongAt(likely) * 100}%`;
+    const tick = part(range, "tick");
+    tick.hidden = likely >= closest;
+    tick.style.left = `${alongAt(likely) * 100}%`;
     redraw();
   }
 
