@@ -5,9 +5,9 @@
  * with star data adds a bar under the photograph that opens the viewer
  * straight into its 3D view. Under the photograph is a sheet of paper as
  * wide as the page. The heading is centered at the top of the sheet, like a
- * title page, and the text in the slot follows, laid out like a piece's: on
- * screens at least 80rem wide the text moves to the left of the sheet and its
- * notes sit to its right. An astrophotography image adds its observation log
+ * title page, and the text in the slot follows in a column centered under
+ * it. The column stays centered on wide screens too, so its notes open under
+ * the line that refers to them rather than in a margin. An astrophotography image adds its observation log
  * on the same sheet, under the text. An image with no text and no log still
  * gets a sheet, holding only its heading, like the label under a print. The
  * page ends with links to the newer and older image.
@@ -168,7 +168,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc((100vh - ${r
         {(hasText || log) && (
           <div class="mt-12">
             {hasText && (
-              <div class="reading-width piece-body notes-in-margin mx-auto min-[80rem]:mx-0">
+              <div class="reading-width piece-body mx-auto">
                 <Fragment set:html={text} />
               </div>
             )}
