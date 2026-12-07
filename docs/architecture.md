@@ -237,9 +237,9 @@ the Rosette's photograph; a photograph processed very differently may need those
 A star the reader chooses is found by working out where each star is on the screen in the script,
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
 in WebGL, so they stay the same size on the screen. The panel that describes it takes room from the
-stage rather than covering it: it sits under the stage on a phone and beside it on wider screens. Once
-the stage is smaller, the view moves sideways, as far as the photograph's edges allow, to keep the
-chosen star on the stage.
+stage rather than covering it: it slides open under the stage on a phone and beside it on wider
+screens. As the stage gets smaller, the view moves sideways, as far as the photograph's edges allow,
+to keep the chosen star on the stage.
 
 The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same
 order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star
@@ -253,8 +253,8 @@ sentences are worked out from those measurements (`components/images/describe-st
 with the same measurements are always described the same way. Its summary gives the kind of star
 SIMBAD lists it as, how far away it is, and at most one more sentence on the most notable thing Gaia
 found. A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star",
-and one SIMBAD lists as a galaxy is described as one. Its details, which the reader shows or hides,
-are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.;
+and one SIMBAD lists as a galaxy is described as one. Its details, always shown below the summary on
+wider screens and shown or hidden by the reader on a phone, are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.;
 what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star
 SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD. Each credit links to
 its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.

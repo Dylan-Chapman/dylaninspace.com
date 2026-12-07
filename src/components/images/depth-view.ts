@@ -77,10 +77,11 @@ export interface Controls {
    * ring (data-star-tag), and the ring for the star under the mouse
    * (data-star-hover). It has data-chosen while a star is chosen. `about`
    * is the panel that describes it, beside or under the stage, which has
-   * data-loading while it waits for another star's details. Its summary has
-   * the kind of star (data-star-kind), a heading (data-star-name) and text
-   * (data-star-text). A button (data-star-more) shows or hides its details
-   * (data-star-details): how well the distance is known
+   * data-open while it's open and data-loading while it waits for another
+   * star's details. Its summary has the kind of star (data-star-kind), a
+   * heading (data-star-name) and text (data-star-text). Its details
+   * (data-star-details), which a button (data-star-more) shows or hides
+   * where they don't fit beside the summary, say how well the distance is known
    * (data-star-certainty), then a section for each source
    * (data-star-source set to "gaia" or "simbad") with a row for each
    * measurement (data-star-measurement set to its name, with its value in
@@ -651,7 +652,7 @@ export async function openDepthView(
       // the viewer, where its keys don't work, so the viewer takes it back.
       if (about.contains(document.activeElement))
         stage.closest("dialog")?.focus();
-      about.hidden = true;
+      about.removeAttribute("data-open");
       return;
     }
     about.setAttribute("data-loading", "");
@@ -671,7 +672,7 @@ export async function openDepthView(
         details,
       });
       about.removeAttribute("data-loading");
-      about.hidden = false;
+      about.setAttribute("data-open", "");
       keepInView();
     });
     // On the scale, the band is faint behind the photograph, as the dashed
@@ -1070,6 +1071,9 @@ export async function openDepthView(
     // A different shape of stage shows more or less of the photograph.
     go(wanted.along, wanted.x, wanted.y);
     keepInView();
+    // Resizing the canvas clears it, so it's drawn again before the screen
+    // updates. Otherwise it would flash while the panel slides open.
+    draw();
   });
   resizes.observe(canvas);
 
@@ -1273,7 +1277,7 @@ export async function openDepthView(
     () => {
       const showing = more.getAttribute("aria-expanded") !== "true";
       more.setAttribute("aria-expanded", String(showing));
-      part(about, "details").hidden = !showing;
+      about.toggleAttribute("data-more", showing);
     },
     { signal },
   );
