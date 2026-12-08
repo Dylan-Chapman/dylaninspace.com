@@ -1,6 +1,7 @@
 /** Scrolling, dragging, pinching and double-tapping the photograph, and clicking beside it. */
 import { pointOn } from "../point-on";
-import type { Placement, PhotoZoom, Point } from "./photo-zoom";
+import type { Placement, Point } from "./photo-placement";
+import type { PhotoZoom } from "./photo-zoom";
 
 // Taps closer together than this in time and distance count as a double tap.
 const DOUBLE_TAP_MS = 300;

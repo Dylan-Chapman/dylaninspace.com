@@ -17,8 +17,8 @@ export function photoKeys(stage: HTMLElement, zoom: PhotoZoom) {
     ["=", zoom.zoomIn],
     ["-", zoom.zoomOut],
     ["_", zoom.zoomOut],
-    ["0", () => zoom.zoomTo(zoom.fit(), undefined, true)],
-    ["1", () => zoom.zoomTo(zoom.actual(), undefined, true)],
+    ["0", () => zoom.zoomTo(zoom.limits().fit, undefined, true)],
+    ["1", () => zoom.zoomTo(zoom.limits().actual, undefined, true)],
   ]);
 
   return (key: string) => {
