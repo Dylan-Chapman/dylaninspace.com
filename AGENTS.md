@@ -12,11 +12,14 @@
 ### Running checks
 
 Run `npm run build` before committing.
-It lints the code with oxlint and checks its formatting with Prettier (`npm run lint` on its own), runs the tests (`npm test` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
+It lints the code with oxlint, checks its formatting with Prettier and looks for unused files, exports and packages with Knip (`npm run lint` on its own), then runs the tests (`npm test` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
 The tests cover the site's pure code, the parts that need no browser.
 When you add or change pure code, add a test beside it as `<name>.test.ts` that states its rules as examples.
 Then run `npm run build:samples`, which builds the sample entries in `samples/`, so a change to a piece's or an image's page is checked even before the site has entries of its own.
 Add a sample when a new feature needs one.
+
+Knip follows imports from the entry points named in `knip.json` and from the ones its Astro and Vitest plugins find.
+When it reports something unused, remove it rather than ignoring it; ignore it in `knip.json` only when it's used in a way Knip can't see, with the reason beside it.
 
 `npm run format` formats everything Prettier checks.
 It never rewraps prose, so each sentence stays on its own line.

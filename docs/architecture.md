@@ -98,6 +98,8 @@ src/entries.ts             reading the collections for pages: published entries 
 design/                    reference material that is not built: the concept images and the Markdown style guide
 public/                    files served as they are
 vitest.config.ts           runs the tests through the site's own Vite config, so they import as the site does
+knip.json                  the entry points Knip follows to find unused files, exports and packages: the pages,
+                           the scripts and the sample entries
 ```
 
 ## Tests
