@@ -267,7 +267,8 @@ at `/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group w
 at or chooses it, so loading them doesn't slow down the page or the 3D view. The panel's sentences are
 worked out from those measurements (`components/images/describe-star.ts`), so stars with the same
 measurements are always described the same way. Its summary gives the kind of star SIMBAD lists it as,
-how far away it is, and at most one more sentence on the most notable thing Gaia found. A star SIMBAD
+how far away it is, and at most one more sentence on the most notable thing Gaia found, or, for an O
+star, how hot its spectral type says it is, since Gaia puts those stars far too cool. A star SIMBAD
 lists in at least 10 papers is called by its name there instead of "this star", and one SIMBAD lists
 as a galaxy is described as one, unless Gaia measured a distance that puts it inside the Milky Way.
 Beside the stage, its details are always shown below the summary. Under the stage, the panel has two

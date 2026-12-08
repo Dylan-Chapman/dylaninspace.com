@@ -1,10 +1,11 @@
 /**
  * What the 3D view's panel says about a star the reader chooses. Its summary
  * gives the kind of star SIMBAD lists it as, its name if astronomers have
- * written about it often, how far away it is, and, for a star Gaia found
- * unusual, the most notable thing Gaia found. Its details say how well Gaia
- * could tell the distance, then what Gaia measured and SIMBAD lists, each
- * with a link to look the star up.
+ * written about it often, how far away it is, and at most one more sentence:
+ * the most notable thing Gaia found about it, or, for an O star, how hot its
+ * spectral type says it is. Its details say how well Gaia could tell the
+ * distance, then what Gaia measured and SIMBAD lists, each with a link to look
+ * the star up.
  *
  * Each sentence comes from one measurement, so the same kind of star is
  * always described the same way.
@@ -76,6 +77,56 @@ const TIMES: Record<number, string> = {
   8: "eight times",
   9: "nine times",
 };
+
+// Gaia's fits of a star's spectrum put the hottest stars, the O types, well
+// below their real temperatures, and it has no fit at all for some of the
+// brightest. For an O star SIMBAD gives a spectral type for, the summary uses
+// the temperature astronomers find for that type instead, from Martins,
+// Schaerer and Hillier (2005), for dwarfs, giants and supergiants.
+const O_SUBTYPES = [3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
+const O_TEMPERATURES = {
+  dwarf: [
+    44620, 43420, 41540, 40060, 38150, 37090, 35530, 34420, 33380, 32520, 31520,
+    30490,
+  ],
+  giant: [
+    42940, 41490, 39510, 38000, 36670, 35640, 34640, 33490, 32570, 31690, 30740,
+    29830,
+  ],
+  supergiant: [
+    42550, 40700, 38520, 37070, 35750, 34650, 33330, 31910, 31010, 30500, 29570,
+    28430,
+  ],
+};
+
+/**
+ * The surface temperature of an O star from its spectral type, such as
+ * "O5V((f))z", in kelvin, or nothing for another kind of star or a type
+ * without a number. A type between two in the table gets a temperature
+ * between theirs, and one past either end gets the end's. A type with no
+ * luminosity class is taken to be a dwarf, as most O stars are.
+ */
+export function temperatureOfType(spectralType?: string) {
+  const match = spectralType?.match(/^O(\d+(?:\.\d+)?)\s*(IV|V|III|II|I)?/);
+  if (!match) return undefined;
+  const size =
+    match[2] === "I"
+      ? "supergiant"
+      : match[2]?.startsWith("II")
+        ? "giant"
+        : "dwarf";
+  const temperatures = O_TEMPERATURES[size];
+  const subtype = Number(match[1]);
+  const above = O_SUBTYPES.findIndex((step) => step >= subtype);
+  if (above === 0) return temperatures[0];
+  if (above === -1) return temperatures.at(-1)!;
+  const [from, to] = [O_SUBTYPES[above - 1], O_SUBTYPES[above]];
+  const share = (subtype - from) / (to - from);
+  return Math.round(
+    temperatures[above - 1] +
+      (temperatures[above] - temperatures[above - 1]) * share,
+  );
+}
 
 /**
  * The kinds of change in brightness Gaia classifies stars by, under the names
@@ -250,7 +301,7 @@ export interface Description {
   kind?: string;
   /** How far away it is, or why its distance doesn't apply. */
   where: string;
-  /** The most notable thing Gaia found about it, if anything. */
+  /** The most notable thing Gaia found about it, or how hot its spectral type says it is, if anything. */
   notable?: string;
   /** How well its distance is known, and the range the dashed line shows. */
   certainty: string;
@@ -302,9 +353,14 @@ function notableAbout({ details }: ChosenStar) {
       "Gaia saw its brightness change over time."
     );
   }
-  if (details?.temperature && details.temperature >= HOT) {
-    const times = Math.round(details.temperature / SUN);
-    return `It’s a hot star, about ${TIMES[times] ?? `${times} times`} as hot as the Sun at its surface.`;
+  const fromType = temperatureOfType(details?.spectralType);
+  const temperature = fromType ?? details?.temperature;
+  if (temperature && temperature >= HOT) {
+    const times = Math.round(temperature / SUN);
+    const asHot = `about ${TIMES[times] ?? `${times} times`} as hot as the Sun at its surface`;
+    return fromType
+      ? `Its spectrum shows it’s one of the hottest kinds of star, ${asHot}.`
+      : `It’s a hot star, ${asHot}.`;
   }
 }
 
