@@ -6,12 +6,10 @@
  * it opens the full-size file instead. An image with star data can switch the
  * viewer to its 3D view.
  */
-import Earth from "@lucide/astro/icons/earth";
-import Photograph from "@lucide/astro/icons/image";
-import ChevronsDown from "@lucide/astro/icons/chevrons-down";
-import Close from "@lucide/astro/icons/x";
 import type { PlateSolve } from "@/utils/stars";
-import { MEASUREMENTS } from "./describe-star";
+import DistanceScale from "./depth/DistanceScale.astro";
+import StarMarks from "./depth/StarMarks.astro";
+import StarPanel from "./depth/StarPanel.astro";
 
 interface Props {
   /** The full-size file, and its size in pixels. */
@@ -40,10 +38,6 @@ interface Props {
 const { full, alt, title, depth, class: className } = Astro.props;
 // The address of the page with the viewer open ends in #photograph.
 const id = "photograph";
-// The marks for a chosen star fade in when one is chosen. The ring around the
-// star under the mouse is shown either way.
-const chosenOnly =
-  "opacity-0 transition-opacity duration-200 group-data-chosen:opacity-100 motion-reduce:transition-none";
 ---
 
 <a
@@ -163,13 +157,7 @@ const chosenOnly =
           In the 3D view, press + and − to travel, the arrow keys to move
           sideways, and N or Shift+N to choose the next or previous star.
         </p>
-        {/*
-          The panel about a chosen star takes room from the stage rather than
-          covering it: beside the stage on a screen held sideways, and under
-          it on a phone or a screen held upright, where there's no room
-          beside it. The view then moves sideways, as far as it can, to keep
-          the star on the stage.
-        */}
+        {/* The panel about a chosen star goes beside the stage on a screen held sideways, and under it otherwise. */}
         <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
           <div
             data-depth-stage
@@ -201,286 +189,30 @@ const chosenOnly =
                 press&nbsp;N
               </span>
             </p>
-            <div
-              data-star-marks
-              class="group pointer-events-none absolute inset-0"
-            >
-              <svg
-                class="absolute inset-0 size-full"
-                fill="none"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
-                <g class="stroke-night-950/50">
-                  <path data-star-hover stroke-width="3.5" />
-                </g>
-                <g class="stroke-ink/70">
-                  <path data-star-hover stroke-width="1" />
-                </g>
-                <g class={chosenOnly}>
-                  {/* Dashes behind the photograph are faint, so its colors show through them. */}
-                  <g class="opacity-35">
-                    <path
-                      data-star-dash-edges-behind
-                      class="fill-night-950/70"
-                    />
-                    <path data-star-dashes-behind class="fill-ink" />
-                  </g>
-                  <path data-star-dash-edges class="fill-night-950/70" />
-                  <path
-                    data-star-ring
-                    class="stroke-night-950/70"
-                    stroke-width="4.5"
-                  />
-                  <path data-star-dashes class="fill-ink" />
-                  <path data-star-ring class="stroke-ink" stroke-width="1.5" />
-                </g>
-              </svg>
-              <p
-                data-star-tag
-                class:list={[
-                  "label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink",
-                  chosenOnly,
-                ]}
-              ></p>
-            </div>
+            <StarMarks />
           </div>
-          {/*
-            The panel slides open, growing upward under the stage or widening
-            from the right beside it. Its content keeps its size while it
-            does, so the text doesn't reflow.
-          */}
-          <div
-            data-star-about
-            class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
-          >
-            <div class="relative min-h-0 min-w-0 overflow-hidden border-rule under-stage:border-t beside-stage:border-l">
-              {/*
-                Under the stage, the reader drags this bar to make the panel
-                taller or shorter, or taps it to show or hide the details.
-                Keyboard and screen reader users reach the details by moving
-                into them, so the bar is left out for them.
-              */}
-              <div
-                data-star-handle
-                aria-hidden="true"
-                class="flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing beside-stage:hidden"
-              >
-                <span class="h-1 w-10 rounded-full bg-rule"></span>
-              </div>
-              {/*
-                While the panel under the stage shows only the summary, the top
-                of the details shows below it and fades out, with arrows
-                pointing down, so the reader can tell there's more to see.
-                Tapping it shows the details.
-              */}
-              <div
-                data-star-peek
-                aria-hidden="true"
-                class="absolute inset-x-0 bottom-0 z-10 flex h-8 cursor-pointer touch-none items-end justify-center bg-linear-to-t from-night-950 text-ink-muted transition-opacity duration-300 group-data-more/about:pointer-events-none group-data-more/about:opacity-0 motion-reduce:transition-none beside-stage:hidden"
-              >
-                <ChevronsDown size={16} stroke-width={1.5} />
-              </div>
-              <div
-                data-star-scroll
-                class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
-              >
-                <div
-                  data-star-summary
-                  aria-live="polite"
-                  class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:pt-2 under-stage:group-data-more/about:touch-auto"
-                >
-                  <p data-star-kind class="label pr-8 text-ink-muted"></p>
-                  <p
-                    data-star-name
-                    class="mt-1 pr-8 text-2xl leading-tight text-ink"
-                  >
-                    This star
-                  </p>
-                  <p data-star-text class="mt-2 text-ink-muted"></p>
-                </div>
-                {/*
-                  Each source's details sit together, with a link to look the
-                  star up there and a caption crediting the source, since
-                  Gaia's and SIMBAD's licenses ask for credit and a link to the
-                  license wherever their data are shown.
-                */}
-                <div
-                  data-star-details
-                  class="flex flex-col divide-y divide-rule border-t border-rule"
-                >
-                  <section class="px-4 py-4">
-                    <p class="label text-ink">Distance</p>
-                    <p data-star-certainty class="mt-2 text-ink-muted"></p>
-                    <p class="caption mt-3">
-                      Distances by{" "}
-                      <a
-                        href="https://doi.org/10.3847/1538-3881/abd806"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
-                      >
-                        Bailer-Jones et al. (2021)&nbsp;
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </p>
-                  </section>
-                  {(
-                    [
-                      {
-                        source: "gaia",
-                        name: "Gaia",
-                        catalog: "VizieR",
-                        credit: "Measured by ESA/Gaia/DPAC, under",
-                        license: "CC BY-NC 3.0 IGO",
-                        licenseLink:
-                          "https://creativecommons.org/licenses/by-nc/3.0/igo/",
-                      },
-                      {
-                        source: "simbad",
-                        name: "SIMBAD",
-                        catalog: "SIMBAD",
-                        credit: "From SIMBAD, CDS, Strasbourg, under the",
-                        license: "ODbL",
-                        licenseLink:
-                          "https://opendatacommons.org/licenses/odbl/1-0/",
-                      },
-                    ] as const
-                  ).map(
-                    ({
-                      source,
-                      name,
-                      catalog,
-                      credit,
-                      license,
-                      licenseLink,
-                    }) => (
-                      <section data-star-source={source} class="px-4 py-4">
-                        <div class="flex items-center justify-between gap-4">
-                          <p class="label text-ink">{name}</p>
-                          <a
-                            data-star-look-up
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="label border border-rule px-2.5 py-1 text-ink no-underline transition-colors hover:border-accent hover:text-accent"
-                          >
-                            Look up in {catalog}&nbsp;
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        </div>
-                        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                          {MEASUREMENTS[source].map(([name, label]) => (
-                            <div
-                              data-star-measurement={name}
-                              class="col-span-2 grid grid-cols-subgrid items-baseline"
-                            >
-                              <dt class="label text-ink-muted">{label}</dt>
-                              <dd data-star-value class="text-ink" />
-                            </div>
-                          ))}
-                        </dl>
-                        <p class="caption mt-3">
-                          {credit}{" "}
-                          <a
-                            href={licenseLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
-                          >
-                            {license}&nbsp;<span aria-hidden="true">↗</span>
-                          </a>
-                        </p>
-                      </section>
-                    ),
-                  )}
-                </div>
-              </div>
-              {/* Outside the scrolling part, so it stays in the corner. */}
-              <button
-                type="button"
-                data-star-deselect
-                aria-label="Deselect the star"
-                class="viewer-button absolute top-2 right-2 bg-night-950"
-              >
-                <Close size={16} stroke-width={1.5} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <StarPanel />
         </div>
-        <label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted">
-          <output data-depth-distance class="text-ink" aria-live="off">
-            You’re at Earth
-          </output>
-          {/*
-            A scale of distance from Earth, in even steps, that runs a little
-            past the photograph. The slider covers the part the reader can
-            travel along, and a dotted line the rest. A chosen star's marks lie
-            under it. The scale is inset by half the thumb's width, so it lines
-            up with the thumb.
-          */}
-          <span class="flex items-center gap-2">
-            <Earth
-              size={14}
-              stroke-width={1.5}
-              nonScalingStroke
-              class="shrink-0 text-ink"
-            />
-            <span data-depth-scale class="relative min-w-0 flex-1">
-              <input
-                data-depth-slider
-                type="range"
-                min="0"
-                max="1"
-                step="0.001"
-                value="0"
-                aria-label="Distance from Earth"
-                class="relative block w-[calc(1rem+(100%-1rem)*var(--reach,1))] accent-accent"
-              />
-              <span class="pointer-events-none absolute inset-x-2 inset-y-0">
-                <span class="absolute top-1/2 right-0 left-[calc(var(--reach)*100%+0.75rem)] border-t border-dotted border-ink-muted mask-r-from-80%"></span>
-                <Photograph
-                  size={14}
-                  stroke-width={1.5}
-                  nonScalingStroke
-                  class="absolute top-1/2 left-[calc(var(--photograph)*100%)] box-content -translate-1/2 bg-night-950 px-1 text-ink"
-                />
-                <span
-                  data-star-range
-                  hidden
-                  class="absolute inset-x-0 top-full h-2.5"
-                >
-                  <span
-                    data-star-band
-                    class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(to_right,var(--color-ink)_0_6px,transparent_6px_11px)]"
-                  ></span>
-                  <span
-                    data-star-likely
-                    class="absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-[1.5px] border-ink bg-night-950"
-                  ></span>
-                </span>
-              </span>
-            </span>
-          </span>
-        </label>
+        <DistanceScale />
       </div>
     )}
   </div>
 </dialog>
 
 <style>
-  .viewer-button {
+  /* Also styles the buttons inside the 3D view's components. */
+  dialog :global(.viewer-button) {
     padding: 0.375rem 0.625rem;
     color: var(--ink);
     transition: color 150ms;
   }
-  .viewer-button:hover:not(:disabled) {
+  dialog :global(.viewer-button:hover:not(:disabled)) {
     color: var(--accent);
   }
-  .viewer-button[aria-pressed="true"] {
+  dialog :global(.viewer-button[aria-pressed="true"]) {
     color: var(--accent);
   }
-  .viewer-button:disabled {
+  dialog :global(.viewer-button:disabled) {
     opacity: 0.35;
   }
 </style>

@@ -1,0 +1,57 @@
+---
+/**
+ * The scale of distance from Earth under the 3D view's stage, in even steps,
+ * which runs a little past the photograph. The slider covers the part the
+ * reader can travel along, and a dotted line the rest. A chosen star's range
+ * lies under it. distance-scale.ts sets where the slider ends and where the
+ * photograph is, and draws the range.
+ */
+import Earth from "@lucide/astro/icons/earth";
+import Photograph from "@lucide/astro/icons/image";
+---
+
+<label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted">
+  <output data-depth-distance class="text-ink" aria-live="off">
+    You’re at Earth
+  </output>
+  <span class="flex items-center gap-2">
+    <Earth
+      size={14}
+      stroke-width={1.5}
+      nonScalingStroke
+      class="shrink-0 text-ink"
+    />
+    {/* Inset by half the slider's thumb, so the scale lines up with the thumb. */}
+    <span data-depth-scale class="relative min-w-0 flex-1">
+      <input
+        data-depth-slider
+        type="range"
+        min="0"
+        max="1"
+        step="0.001"
+        value="0"
+        aria-label="Distance from Earth"
+        class="relative block w-[calc(1rem+(100%-1rem)*var(--reach,1))] accent-accent"
+      />
+      <span class="pointer-events-none absolute inset-x-2 inset-y-0">
+        <span class="absolute top-1/2 right-0 left-[calc(var(--reach)*100%+0.75rem)] border-t border-dotted border-ink-muted mask-r-from-80%"></span>
+        <Photograph
+          size={14}
+          stroke-width={1.5}
+          nonScalingStroke
+          class="absolute top-1/2 left-[calc(var(--photograph)*100%)] box-content -translate-1/2 bg-night-950 px-1 text-ink"
+        />
+        <span data-star-range hidden class="absolute inset-x-0 top-full h-2.5">
+          <span
+            data-star-band
+            class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(to_right,var(--color-ink)_0_6px,transparent_6px_11px)]"
+          ></span>
+          <span
+            data-star-likely
+            class="absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-[1.5px] border-ink bg-night-950"
+          ></span>
+        </span>
+      </span>
+    </span>
+  </span>
+</label>

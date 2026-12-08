@@ -1,0 +1,153 @@
+---
+/**
+ * The panel that describes a star chosen in the 3D view, which star-panel.ts
+ * fills in and opens. It takes room from the stage rather than covering it:
+ * beside the stage on a screen held sideways, and under it on a phone or a
+ * screen held upright, where there's no room beside it. It slides open,
+ * growing upward under the stage or widening from the right beside it, and
+ * its content keeps its size while it does, so the text doesn't reflow.
+ */
+import ChevronsDown from "@lucide/astro/icons/chevrons-down";
+import Close from "@lucide/astro/icons/x";
+import { MEASUREMENTS } from "../describe-star";
+
+// Gaia's and SIMBAD's licenses ask for credit and a link to the license
+// wherever their data are shown.
+const sources = [
+  {
+    source: "gaia",
+    name: "Gaia",
+    catalog: "VizieR",
+    credit: "Measured by ESA/Gaia/DPAC, under",
+    license: "CC BY-NC 3.0 IGO",
+    licenseLink: "https://creativecommons.org/licenses/by-nc/3.0/igo/",
+  },
+  {
+    source: "simbad",
+    name: "SIMBAD",
+    catalog: "SIMBAD",
+    credit: "From SIMBAD, CDS, Strasbourg, under the",
+    license: "ODbL",
+    licenseLink: "https://opendatacommons.org/licenses/odbl/1-0/",
+  },
+] as const;
+---
+
+<div
+  data-star-about
+  class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
+>
+  <div class="relative min-h-0 min-w-0 overflow-hidden border-rule under-stage:border-t beside-stage:border-l">
+    {/*
+      Under the stage, the reader drags this bar to make the panel taller or
+      shorter, or taps it to show or hide the details. Keyboard and screen
+      reader users reach the details by moving into them, so the bar is left
+      out for them.
+    */}
+    <div
+      data-star-handle
+      aria-hidden="true"
+      class="flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing beside-stage:hidden"
+    >
+      <span class="h-1 w-10 rounded-full bg-rule"></span>
+    </div>
+    {/*
+      While the panel under the stage shows only the summary, the top of the
+      details shows below it and fades out, with arrows pointing down, so the
+      reader can tell there's more to see.
+    */}
+    <div
+      data-star-peek
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 z-10 flex h-8 cursor-pointer touch-none items-end justify-center bg-linear-to-t from-night-950 text-ink-muted transition-opacity duration-300 group-data-more/about:pointer-events-none group-data-more/about:opacity-0 motion-reduce:transition-none beside-stage:hidden"
+    >
+      <ChevronsDown size={16} stroke-width={1.5} />
+    </div>
+    <div
+      data-star-scroll
+      class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
+    >
+      <div
+        data-star-summary
+        aria-live="polite"
+        class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:pt-2 under-stage:group-data-more/about:touch-auto"
+      >
+        <p data-star-kind class="label pr-8 text-ink-muted"></p>
+        <p data-star-name class="mt-1 pr-8 text-2xl leading-tight text-ink">
+          This star
+        </p>
+        <p data-star-text class="mt-2 text-ink-muted"></p>
+      </div>
+      <div
+        data-star-details
+        class="flex flex-col divide-y divide-rule border-t border-rule"
+      >
+        <section class="px-4 py-4">
+          <p class="label text-ink">Distance</p>
+          <p data-star-certainty class="mt-2 text-ink-muted"></p>
+          <p class="caption mt-3">
+            Distances by{" "}
+            <a
+              href="https://doi.org/10.3847/1538-3881/abd806"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
+            >
+              Bailer-Jones et al. (2021)&nbsp;
+              <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+        </section>
+        {sources.map(
+          ({ source, name, catalog, credit, license, licenseLink }) => (
+            <section data-star-source={source} class="px-4 py-4">
+              <div class="flex items-center justify-between gap-4">
+                <p class="label text-ink">{name}</p>
+                <a
+                  data-star-look-up
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="label border border-rule px-2.5 py-1 text-ink no-underline transition-colors hover:border-accent hover:text-accent"
+                >
+                  Look up in {catalog}&nbsp;
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                {MEASUREMENTS[source].map(([name, label]) => (
+                  <div
+                    data-star-measurement={name}
+                    class="col-span-2 grid grid-cols-subgrid items-baseline"
+                  >
+                    <dt class="label text-ink-muted">{label}</dt>
+                    <dd data-star-value class="text-ink" />
+                  </div>
+                ))}
+              </dl>
+              <p class="caption mt-3">
+                {credit}{" "}
+                <a
+                  href={licenseLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="whitespace-nowrap underline decoration-rule underline-offset-2 hover:text-accent"
+                >
+                  {license}&nbsp;<span aria-hidden="true">↗</span>
+                </a>
+              </p>
+            </section>
+          ),
+        )}
+      </div>
+    </div>
+    {/* Outside the scrolling part, so it stays in the corner. */}
+    <button
+      type="button"
+      data-star-deselect
+      aria-label="Deselect the star"
+      class="viewer-button absolute top-2 right-2 bg-night-950"
+    >
+      <Close size={16} stroke-width={1.5} aria-hidden="true" />
+    </button>
+  </div>
+</div>

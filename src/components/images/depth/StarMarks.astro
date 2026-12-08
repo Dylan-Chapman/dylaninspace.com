@@ -1,0 +1,45 @@
+---
+/**
+ * The marks over the 3D view's stage for a chosen star, which star-marks.ts
+ * moves into place: a ring with a tag giving its distance, and a dashed line
+ * along where it probably is. Also the ring around the star a click would
+ * choose, which shows whether or not a star is chosen.
+ */
+const chosenOnly =
+  "opacity-0 transition-opacity duration-200 group-data-chosen:opacity-100 motion-reduce:transition-none";
+---
+
+<div data-star-marks class="group pointer-events-none absolute inset-0">
+  <svg
+    class="absolute inset-0 size-full"
+    fill="none"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
+    <g class="stroke-night-950/50">
+      <path data-star-hover stroke-width="3.5" />
+    </g>
+    <g class="stroke-ink/70">
+      <path data-star-hover stroke-width="1" />
+    </g>
+    <g class={chosenOnly}>
+      {/* Dashes behind the photograph are faint, so its colors show through them. */}
+      <g class="opacity-35">
+        <path data-star-dash-edges-behind class="fill-night-950/70" />
+        <path data-star-dashes-behind class="fill-ink" />
+      </g>
+      <path data-star-dash-edges class="fill-night-950/70" />
+      <path data-star-ring class="stroke-night-950/70" stroke-width="4.5" />
+      <path data-star-dashes class="fill-ink" />
+      <path data-star-ring class="stroke-ink" stroke-width="1.5" />
+    </g>
+  </svg>
+  <p
+    data-star-tag
+    class:list={[
+      "label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink",
+      chosenOnly,
+    ]}
+  ></p>
+</div>
