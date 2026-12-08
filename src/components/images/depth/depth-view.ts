@@ -62,7 +62,7 @@ export interface Controls {
  * right ascension and declination, in degrees, of the point of the sky in
  * the middle of the view.
  */
-export interface Place {
+interface Place {
   lightYears: number;
   ra: number;
   dec: number;

@@ -29,7 +29,7 @@ import {
 } from "./phase-portraits";
 import { nums } from "./geometry";
 
-export type { Detail, Drawing } from "./drawing";
+export type { Drawing } from "./drawing";
 
 export const forms = {
   rings,

@@ -86,21 +86,6 @@ export function smooth(points: Pt[], closed = false): string {
   );
 }
 
-/** Straight lines through the points, as relative moves. */
-export function polyline(points: Pt[], closed = false): string {
-  const P = points.map(([x, y]) => [round1(x), round1(y)] as Pt);
-  const deltas: number[] = [];
-  for (let i = 1; i < P.length; i++) {
-    deltas.push(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-  }
-  return (
-    "M" +
-    nums(P[0]) +
-    (deltas.length ? "l" + nums(deltas) : "") +
-    (closed ? "z" : "")
-  );
-}
-
 /** Separate straight segments, such as spokes or hatching, in one path. */
 export function segments(lines: [Pt, Pt][]): string {
   return lines
