@@ -106,8 +106,11 @@ describe("the star drawn at a point of the stage", () => {
   it("is a bright star rather than a fainter one drawn nearer the click", () => {
     const [x, y] = drawnAt(bright, fromEarth);
     const click = [x + 3, y];
-    const [besideX] = drawnAt(besideBright, fromEarth);
-    expect(besideX - click[0]).toBeLessThan(3);
+    const away = (star: number) => {
+      const [starX, starY] = drawnAt(star, fromEarth);
+      return Math.hypot(starX - click[0], starY - click[1]);
+    };
+    expect(away(besideBright)).toBeLessThan(away(bright));
     expect(finderAt(fromEarth).at(click, clickReach)).toBe(bright);
   });
 
