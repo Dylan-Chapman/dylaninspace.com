@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { pixelToSky, type PlateSolve } from "../../src/utils/stars.ts";
+import {
+  buildStars,
+  distances,
+  fromSimbad,
+  hotStarFitApplies,
+  rounded,
+  simbadName,
+  wideRange,
+} from "./build-stars.ts";
+import type { GaiaRow, SimbadRow } from "./queries.ts";
+import { skyPatch } from "./sky-patch.ts";
+
+// A photograph 1,000 pixels square near the Rosette, at 2 arcseconds a pixel,
+// with north up and east to the left.
+const solve: PlateSolve = {
+  CRPIX1: 500,
+  CRPIX2: 500,
+  CRVAL1: 97.98,
+  CRVAL2: 4.95,
+  CD1_1: -2 / 3600,
+  CD1_2: 0,
+  CD2_1: 0,
+  CD2_2: -2 / 3600,
+};
+const patch = skyPatch(solve, 1000, 1000);
+
+/** A star's row in Gaia's answer, at a pixel on the photograph. */
+function gaiaRow(x: number, y: number, values: Partial<GaiaRow> = {}): GaiaRow {
+  const [ra, dec] = pixelToSky(solve, x, y);
+  return {
+    source_id: "3131243815503954304",
+    ra,
+    dec,
+    phot_g_mean_mag: 12.345,
+    bp_rp: 0.42,
+    parallax: 0.6734,
+    parallax_error: 0.0213,
+    ruwe: 1.0437,
+    teff_gspphot: 9876.5,
+    teff_gspphot_lower: 9700,
+    teff_gspphot_upper: 10_050,
+    r_med_geo: 1500,
+    r_lo_geo: 1400,
+    r_hi_geo: 1600,
+    r_med_photogeo: 1450,
+    r_lo_photogeo: 1420,
+    r_hi_photogeo: 1490,
+    best_class_name: null,
+    teff_esphs: 17_380,
+    teff_esphs_uncertainty: 2100,
+    ...values,
+  };
+}
+
+function simbadRow(gaia: string, values: Partial<SimbadRow> = {}): SimbadRow {
+  return {
+    id: `Gaia DR3 ${gaia}`,
+    main_id: "NGC  2244   349",
+    otype: "*",
+    sp_type: "A9",
+    nbref: 12,
+    ...values,
+  };
+}
+
+describe("buildStars", () => {
+  it("keeps the stars on the photograph and in the margin around it", () => {
+    const stars = buildStars(
+      [
+        gaiaRow(500, 500, { source_id: "1" }),
+        gaiaRow(-40, 1040, { source_id: "2" }),
+        gaiaRow(-60, 500, { source_id: "3" }),
+        gaiaRow(500, 1060, { source_id: "4" }),
+      ],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars.map((star) => star.details.gaia)).toEqual(["1", "2"]);
+  });
+
+  it("leaves out a star without a brightness or a distance", () => {
+    const stars = buildStars(
+      [
+        gaiaRow(500, 500, { source_id: "1", phot_g_mean_mag: null }),
+        gaiaRow(500, 500, {
+          source_id: "2",
+          r_med_photogeo: null,
+          r_med_geo: null,
+        }),
+      ],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars).toEqual([]);
+  });
+
+  it("puts the brightest first, and stars equally bright in the order of their Gaia numbers", () => {
+    const stars = buildStars(
+      [
+        gaiaRow(100, 100, { source_id: "3131243815503954305" }),
+        gaiaRow(200, 200, { source_id: "3131243815503954304" }),
+        gaiaRow(300, 300, { source_id: "1", phot_g_mean_mag: 14.2 }),
+        gaiaRow(400, 400, { source_id: "2", phot_g_mean_mag: 6.1 }),
+      ],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars.map((star) => star.details.gaia)).toEqual([
+      "2",
+      "3131243815503954304",
+      "3131243815503954305",
+      "1",
+    ]);
+  });
+
+  it("places each star on the photograph where the plate solve puts it", () => {
+    const [star] = buildStars([gaiaRow(123.5, 456.5)], [], solve, patch);
+    expect(star.x).toBeCloseTo(123.5, 6);
+    expect(star.y).toBeCloseTo(456.5, 6);
+  });
+
+  it("adds what SIMBAD lists to the star it names by its Gaia number", () => {
+    const [listed, unlisted] = buildStars(
+      [
+        gaiaRow(100, 100, { source_id: "11", phot_g_mean_mag: 9 }),
+        gaiaRow(200, 200, { source_id: "22", phot_g_mean_mag: 10 }),
+      ],
+      [simbadRow("11", { main_id: "HD 46150", sp_type: "O5V" })],
+      solve,
+      patch,
+    );
+    expect(listed.details).toMatchObject({
+      simbad: "HD 46150",
+      spectralType: "O5V",
+    });
+    expect(unlisted.details.simbad).toBeUndefined();
+  });
+
+  it("leaves out the hot-star fit for NGC 2244 349, an A9 star that fit puts at 17,380 K", () => {
+    const [star] = buildStars(
+      [gaiaRow(500, 500, { source_id: "11" })],
+      [simbadRow("11")],
+      solve,
+      patch,
+    );
+    expect(star.details.temperature).toBe(9880);
+    expect(star.details.hotStarTemperature).toBeUndefined();
+    expect(star.details.hotStarTemperatureRange).toBeUndefined();
+  });
+
+  it("keeps the hot-star fit for a B star, with its range when that's wide", () => {
+    const [star] = buildStars(
+      [gaiaRow(500, 500, { source_id: "11", teff_esphs_uncertainty: 2100 })],
+      [simbadRow("11", { sp_type: "B1V" })],
+      solve,
+      patch,
+    );
+    expect(star.details.hotStarTemperature).toBe(17_380);
+    expect(star.details.hotStarTemperatureRange).toEqual([15_280, 19_480]);
+  });
+});
+
+describe("the hot-star fit", () => {
+  it("is left out for a star SIMBAD lists as type A5 or cooler", () => {
+    for (const type of ["A5", "A9V", "F0", "G2V", "K3III", "M1"]) {
+      expect(hotStarFitApplies(type), type).toBe(false);
+    }
+  });
+
+  it("is kept for a hotter star, or one SIMBAD gives no type for", () => {
+    for (const type of ["O5V", "B1V", "A0", "A4V", "", null, undefined]) {
+      expect(hotStarFitApplies(type), String(type)).toBe(true);
+    }
+  });
+});
+
+describe("distances", () => {
+  it("chooses the photogeometric distance and its range when there is one, in light-years", () => {
+    expect(distances(gaiaRow(0, 0))).toEqual({
+      distance: 1450 * 3.261563777,
+      nearest: 1420 * 3.261563777,
+      farthest: 1490 * 3.261563777,
+      fromParallaxAlone: false,
+    });
+  });
+
+  it("falls back to the distance from the parallax alone, and says so", () => {
+    const row = gaiaRow(0, 0, {
+      r_med_photogeo: null,
+      r_lo_photogeo: null,
+      r_hi_photogeo: null,
+    });
+    expect(distances(row)).toEqual({
+      distance: 1500 * 3.261563777,
+      nearest: 1400 * 3.261563777,
+      farthest: 1600 * 3.261563777,
+      fromParallaxAlone: true,
+    });
+  });
+});
+
+describe("wideRange", () => {
+  it("saves a range wider than a fifth of the temperature, rounded to tens", () => {
+    expect(wideRange(10_000, 8_996, 11_004)).toEqual([9000, 11_000]);
+  });
+
+  it("leaves out a range a fifth of the temperature or narrower", () => {
+    expect(wideRange(10_000, 9000, 11_000)).toBeUndefined();
+    expect(wideRange(10_000, 9800, 10_200)).toBeUndefined();
+  });
+
+  it("leaves out a range when any of its values is missing", () => {
+    expect(wideRange(null, 8000, 12_000)).toBeUndefined();
+    expect(wideRange(10_000, null, 12_000)).toBeUndefined();
+    expect(wideRange(10_000, 8000, null)).toBeUndefined();
+  });
+});
+
+describe("rounded", () => {
+  it("rounds to decimal places, or to tens with -1", () => {
+    expect(rounded(0.67345, 3)).toBe(0.673);
+    expect(rounded(9876.5, -1)).toBe(9880);
+  });
+
+  it("gives nothing for a measurement Gaia didn't make", () => {
+    expect(rounded(null, 3)).toBeUndefined();
+  });
+});
+
+describe("simbadName", () => {
+  it("removes the mark SIMBAD puts before a star's name", () => {
+    expect(simbadName("*  12 Mon")).toBe("12 Mon");
+    expect(simbadName("V* V578 Mon")).toBe("V578 Mon");
+    expect(simbadName("EM* LkHA 1")).toBe("LkHA 1");
+  });
+
+  it("removes the mark before a cluster member's name and writes it with single spaces", () => {
+    expect(simbadName("Cl* NGC 2244    PS   129")).toBe("NGC 2244 PS 129");
+  });
+
+  it("keeps C*, the catalog of carbon stars, as part of the name", () => {
+    expect(simbadName("C* 1234")).toBe("C* 1234");
+  });
+});
+
+describe("fromSimbad", () => {
+  it("gives nothing for a star SIMBAD doesn't list", () => {
+    expect(fromSimbad(undefined)).toEqual({});
+  });
+
+  it("leaves out what SIMBAD doesn't give", () => {
+    const row = simbadRow("11", { otype: null, sp_type: null, nbref: 0 });
+    expect(fromSimbad(row)).toEqual({
+      simbad: "NGC 2244 349",
+      kind: undefined,
+      spectralType: undefined,
+      papers: undefined,
+    });
+  });
+});
