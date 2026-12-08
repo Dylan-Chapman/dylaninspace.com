@@ -11,7 +11,7 @@ import { starFinder } from "./find-star";
 import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
 import { createMotion } from "./motion";
-import { NEAREST_MARK, projectionFor } from "./projection";
+import { projectionFor } from "./projection";
 import { createRenderer, fitCanvas, loadTexture, webgl2On } from "./renderer";
 import { starDetailsFrom } from "./star-details";
 import { starVertices } from "./star-light";
@@ -81,9 +81,6 @@ export interface View {
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
-// How far inside the stage's edges the view keeps a chosen star, in pixels,
-// when the panel about it takes room from the stage.
-const KEEP_CLEAR = 48;
 
 /**
  * Opens the 3D view on the stage, once the photographs and stars have
@@ -221,6 +218,10 @@ export async function openDepthView(
   // details, so its text doesn't change while the reader is reading it.
   function choose(star: number) {
     chosen = star;
+    projection.keepOnStage(star < 0 ? undefined : placeOf(star));
+    // A view past the photograph's edges for the star that was chosen glides
+    // back inside them, as far as the new star allows.
+    motion.moveTo(motion.wanted.along, motion.wanted.x, motion.wanted.y);
     report();
     marks.choose(star);
     if (star < 0) {
@@ -249,33 +250,19 @@ export async function openDepthView(
     motion.redraw();
   }
 
-  // A star moves across the stage more slowly than the reader the further
-  // away it is, so the reader moves further to bring a distant star in.
+  const placeOf = (star: number) =>
+    projection.place(stars.x[star], stars.y[star], stars.distance[star]);
+
+  // Moves the view as little as brings the chosen star onto the stage.
   function keepInView() {
     if (chosen < 0) return;
     const { wanted } = motion;
-    const { eye, aim } = projection.camera(wanted);
-    const star = projection.place(
-      stars.x[chosen],
-      stars.y[chosen],
-      stars.distance[chosen],
-    );
-    const ahead = star[2] - eye[2];
-    if (ahead < NEAREST_MARK) return;
-    const [x, y] = projection.onStage(star, eye, aim, wanted.along);
-    const outside = (at: number, half: number) => {
-      const room = Math.max(0, half - KEEP_CLEAR);
-      return at > room ? at - room : at < -room ? at + room : 0;
-    };
-    const [dx, dy] = [
-      outside(x, canvas.clientWidth / 2),
-      outside(y, canvas.clientHeight / 2),
-    ];
-    if (!dx && !dy) return;
-    const moved =
-      projection.photoPixelsPerPixel(wanted.along) *
-      (ahead / (nebula - eye[2]));
-    motion.go(wanted.along, wanted.x + dx * moved, wanted.y + dy * moved);
+    const keeping = projection.middlesKeeping(placeOf(chosen), wanted.along);
+    if (!keeping) return;
+    const [[left, right], [top, bottom]] = keeping;
+    const x = Math.min(right, Math.max(left, wanted.x));
+    const y = Math.min(bottom, Math.max(top, wanted.y));
+    if (x !== wanted.x || y !== wanted.y) motion.go(wanted.along, x, y);
   }
 
   let resting = 0;
@@ -300,6 +287,9 @@ export async function openDepthView(
   }
 
   function goTo({ place, star }: View, jump = false) {
+    // The star is chosen first, so a place past the photograph's edges that
+    // keeps it on the stage is allowed.
+    choose(star ? finder.on(star) : -1);
     if (place) {
       const lightYears = Math.min(
         travel.closest,
@@ -314,7 +304,6 @@ export async function openDepthView(
       motion.go(0, motion.wanted.x, motion.wanted.y);
     }
     if (jump) motion.jump();
-    choose(star ? finder.on(star) : -1);
   }
 
   const resizes = new ResizeObserver(() => {

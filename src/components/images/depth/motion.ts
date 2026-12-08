@@ -62,9 +62,11 @@ export function createMotion(
     };
     const following = motion.held || coast !== undefined;
     const travelMs = following ? FOLLOW_MS : EASE_MS;
+    const before = { ...shown };
     settle("along", travelMs, 5e-4);
     settle("x", travelMs, 0.02);
     settle("y", travelMs, 0.02);
+    [shown.x, shown.y] = projection.easedWithin(before, shown);
     onFrame();
     const still = (Object.keys(wanted) as (keyof Spot)[]).every(
       (key) => wanted[key] === shown[key],

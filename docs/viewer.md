@@ -24,7 +24,7 @@ Because the view is as narrow as the photograph, most stars leave the stage befo
 ## Traveling
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
-Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them.
+Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them (see below).
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and the same distance back each time they come together by as much, so the whole way takes a dozen or two pinches in either direction.
 Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
@@ -41,7 +41,11 @@ Up close a single dash can be long, so a dash that reaches the ring is cut short
 In the same way, a dash that runs past the reader is drawn from just ahead of them.
 
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
-As the stage gets smaller, the view moves sideways, as far as the photograph's edges allow, to keep the chosen star on the stage.
+As the stage gets smaller, the view moves sideways to keep the chosen star on the stage.
+Near a star by the photograph's edge, that can take the view past the edge, where the stage shows dark, as it does beside the photograph at Earth.
+The view goes only as far past the edge as keeping the star on the stage needs, and dragging stops there too.
+When the reader closes the panel or chooses a star that doesn't need it, the view glides back inside the edges.
+At Earth the view never moves, so the photograph always looks as it was taken.
 
 Beside the stage, the star's details are always shown below the summary.
 Under the stage, the panel has two heights: the summary alone, with the top of the details fading out below it, or the details too.

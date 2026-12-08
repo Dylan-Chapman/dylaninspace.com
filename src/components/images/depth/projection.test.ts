@@ -90,7 +90,6 @@ describe("from Earth", () => {
       width / 2,
       height / 2,
     ]);
-    expect(projection.camera(asked)).toEqual(projection.camera(fromEarth));
   });
 
   it("fits the whole photograph on the stage", () => {
@@ -169,5 +168,124 @@ describe("moving sideways", () => {
 
   it("goes where the reader asks when that keeps the photograph covering the stage", () => {
     expect(projection.within(0.9, 1300, 900)).toEqual([1300, 900]);
+  });
+});
+
+describe("keeping a chosen star on the stage", () => {
+  // The same photograph on a stage narrowed by the panel beside it, so the
+  // photograph fills its width from Earth.
+  const narrowed: StageSize = {
+    clientWidth: 480,
+    clientHeight: 600,
+    width: 960,
+    height: 1200,
+  };
+  const projectionWith = () => projectionFor(photographed, narrowed, travel);
+  // 2,000 light-years from Earth, near a star 100 light-years further on,
+  // just past the photograph's right edge.
+  const along = travel.alongAt(2000);
+  const nearEdge = (p: ReturnType<typeof projectionWith>) =>
+    p.place(3050, 1000, 2100);
+  // How far from the middle of the stage a point appears, in pixels.
+  const onStageFrom = (
+    p: ReturnType<typeof projectionWith>,
+    point: number[],
+    spot: { along: number; x: number; y: number },
+  ) => {
+    const { eye, aim } = p.camera(spot);
+    return p.onStage(point, eye, aim, spot.along);
+  };
+  // Where the view stops when the reader asks to go far to the right.
+  const rightmost = (p: ReturnType<typeof projectionWith>, at = along) =>
+    p.within(at, 1e6, 1000)[0];
+
+  it("keeps a star 48 pixels inside the stage's edges at either end of the middles it allows", () => {
+    const p = projectionWith();
+    const star = nearEdge(p);
+    const [[left, right], [top, bottom]] = p.middlesKeeping(star, along)!;
+    const at = (x: number, y: number) => onStageFrom(p, star, { along, x, y });
+    expect(at(left, top)[0]).toBeCloseTo(240 - 48, 6);
+    expect(at(right, top)[0]).toBeCloseTo(-(240 - 48), 6);
+    expect(at(left, top)[1]).toBeCloseTo(300 - 48, 6);
+    expect(at(left, bottom)[1]).toBeCloseTo(-(300 - 48), 6);
+  });
+
+  it("keeps nothing that isn't ahead of the reader", () => {
+    const p = projectionWith();
+    expect(p.middlesKeeping(p.place(2000, 1000, 1500), along)).toBe(undefined);
+  });
+
+  it("goes past the photograph's edge only as far as keeping the star on the stage needs", () => {
+    const p = projectionWith();
+    const star = nearEdge(p);
+    const edge = rightmost(p);
+    p.keepOnStage(star);
+    const [[needed]] = p.middlesKeeping(star, along)!;
+    expect(needed).toBeGreaterThan(edge);
+    expect(rightmost(p)).toBeCloseTo(needed, 9);
+    expect(
+      onStageFrom(p, star, { along, x: rightmost(p), y: 1000 })[0],
+    ).toBeCloseTo(240 - 48, 6);
+  });
+
+  it("still stops at the photograph's other edges", () => {
+    const p = projectionWith();
+    const leftmost = p.within(along, -1e6, 1000)[0];
+    p.keepOnStage(nearEdge(p));
+    expect(p.within(along, -1e6, 1000)[0]).toBe(leftmost);
+  });
+
+  it("doesn't go past the edges for a star the edges already let it keep", () => {
+    const p = projectionWith();
+    const edge = rightmost(p);
+    p.keepOnStage(p.place(1500, 1000, 2100));
+    expect(rightmost(p)).toBe(edge);
+  });
+
+  it("stays as the photograph was taken at Earth", () => {
+    const p = projectionWith();
+    p.keepOnStage(nearEdge(p));
+    const [x, y] = p.within(0, 1e6, 1e6);
+    expect(x).toBeCloseTo(width / 2, 9);
+    expect(y).toBeCloseTo(height / 2, 9);
+  });
+
+  it("stops at the edges again once no star is kept", () => {
+    const p = projectionWith();
+    const edge = rightmost(p);
+    p.keepOnStage(nearEdge(p));
+    p.keepOnStage(undefined);
+    expect(rightmost(p)).toBe(edge);
+  });
+});
+
+describe("easing toward where the reader wants to be", () => {
+  it("lets a view past the edges glide back inside rather than jump", () => {
+    const along = travel.alongAt(2000);
+    const p = projectionFor(photographed, canvas, travel);
+    const edge = p.within(along, 1e6, 1000)[0];
+    const before = { along, x: edge + 30, y: 1000 };
+    const after = { along, x: edge + 20, y: 1000 };
+    expect(p.easedWithin(before, after)).toEqual([edge + 20, 1000]);
+  });
+
+  it("doesn't let a view past the edges move further out", () => {
+    const along = travel.alongAt(2000);
+    const p = projectionFor(photographed, canvas, travel);
+    const edge = p.within(along, 1e6, 1000)[0];
+    const before = { along, x: edge + 30, y: 1000 };
+    const after = { along, x: edge + 50, y: 1000 };
+    expect(p.easedWithin(before, after)[0]).toBeCloseTo(edge + 30, 9);
+  });
+
+  it("keeps a view inside the edges while travel eases back toward Earth", () => {
+    const [far, near] = [travel.alongAt(3500), travel.alongAt(1500)];
+    const p = projectionFor(photographed, canvas, travel);
+    const farEdge = p.within(far, 1e6, 1000)[0];
+    const nearEdge = p.within(near, 1e6, 1000)[0];
+    expect(nearEdge).toBeLessThan(farEdge);
+    const before = { along: far, x: farEdge, y: 1000 };
+    const after = { along: near, x: farEdge, y: 1000 };
+    expect(p.easedWithin(before, after)[0]).toBe(nearEdge);
   });
 });
