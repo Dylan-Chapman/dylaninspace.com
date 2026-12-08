@@ -104,17 +104,22 @@ const radius = Math.max(
 // circle quickly but searches the whole sky for a polygon, so the circle
 // around the photograph picks them out and the polygon trims the corners.
 // The kind of change in brightness Gaia saw in a star comes from its table of
-// variable stars, which most stars aren't in.
+// variable stars, which most stars aren't in. Gaia works out each star's
+// temperature by fitting its spectrum, and fits many O, B and A stars a second
+// time with models made for hot stars. Those put the hottest of them several
+// thousand degrees hotter than the first fit, so they're used where there are
+// any.
 const fixed = (n) => n.toFixed(6);
 const query = `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
   g.parallax, g.parallax_error, g.ruwe, g.teff_gspphot,
   d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
   d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo,
-  v.best_class_name
+  v.best_class_name, a.teff_esphs
 FROM gaiadr3.gaia_source AS g
 JOIN external.gaiaedr3_distance AS d ON d.source_id = g.source_id
 LEFT JOIN gaiadr3.vari_classifier_result AS v ON v.source_id = g.source_id
+LEFT JOIN gaiadr3.astrophysical_parameters AS a ON a.source_id = g.source_id
 WHERE 1 = CONTAINS(
   POINT('ICRS', g.ra, g.dec),
   CIRCLE('ICRS', ${fixed(centerRa)}, ${fixed(centerDec)}, ${fixed(radius + 0.001)})
@@ -168,7 +173,7 @@ const stars = rows
         parallax: rounded(row.parallax, 3),
         parallaxError: rounded(row.parallax_error, 3),
         ruwe: rounded(row.ruwe, 2),
-        temperature: rounded(row.teff_gspphot, -1),
+        temperature: rounded(row.teff_esphs ?? row.teff_gspphot, -1),
         variable: row.best_class_name ?? undefined,
         fromParallaxAlone: photogeometric ? undefined : true,
         ...fromSimbad(listed.get(row.source_id)),
