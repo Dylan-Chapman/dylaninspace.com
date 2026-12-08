@@ -19,14 +19,14 @@ import {
   leaveViewerStep,
   replaceAddress,
 } from "./viewer-history";
+import { partsOf } from "./viewer-parts";
 
 function setUp(
   link: HTMLAnchorElement,
   dialog: HTMLDialogElement,
   leavingPage: AbortSignal,
 ) {
-  const part = <T extends HTMLElement = HTMLElement>(name: string) =>
-    dialog.querySelector<T>(`[data-${name}]`)!;
+  const part = partsOf(dialog);
   const stage = part("stage");
   const photo = part<HTMLImageElement>("photo");
   const shown = link.querySelector("img");

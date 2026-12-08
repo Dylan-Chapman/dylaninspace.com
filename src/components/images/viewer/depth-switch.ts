@@ -1,5 +1,6 @@
 /** Switches the viewer between the photograph and its 3D view. */
 import type { Controls, Scene, View } from "../depth/depth-view";
+import { partsOf } from "./viewer-parts";
 
 type OpenView = { goTo(view: View): void; close(): void };
 
@@ -9,8 +10,7 @@ export function depthSwitch(
   photograph: { src: string; width: number; height: number },
   onRest: (view: View) => void,
 ) {
-  const part = <T extends HTMLElement = HTMLElement>(name: string) =>
-    dialog.querySelector<T>(`[data-${name}]`)!;
+  const part = partsOf(dialog);
   const loadingLine = part("depth-loading");
   const hint = part("depth-hint");
   const controls: Controls = {
