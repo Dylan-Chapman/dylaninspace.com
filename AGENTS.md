@@ -63,6 +63,7 @@ Comments explain intent, non-obvious invariants, and required platform contracts
   Leave out refactor history and notes about minimum supported versions.
 - Don't point to another file or function as the source of truth; those references go stale.
 - If code has to work around a compatibility assumption, explain it once, next to the workaround.
+  Rather than repeating that explanation where the code is used, add a test that fails without the workaround, when its code needs no browser.
 - Don't let conversations creep into comments, go into monologues about things the code already clearly demonstrates, or do heavy narration.
 
 Examples:
@@ -101,11 +102,15 @@ Explain why an alternative would be better.
 When reviewing a branch, look beyond correctness for:
 
 - **Architecture:** code is in the folder `docs/architecture.md` assigns it, and imports follow its allowed directions.
+- **Organization:** each file and each function does one job.
+  A page or a larger component is mostly made of smaller components, rather than holding long stretches of markup and logic of its own.
 - **Reuse:** existing components, helpers, and Astro or Tailwind features are used instead of new versions of the same thing.
 - **Duplication:** repeated markup, text or class strings are moved into shared components.
   Styling goes through the theme tokens and semantic utilities in `src/css/style.css` (`text-ink`, `border-rule`, `label`), not one-off colors or long class strings copied between pages.
 - **Simplicity:** nothing is more general, layered or configurable than the current need requires.
   Client-side JavaScript is added only when the page can't work without it.
+- **Tests:** new behavior in pure code has a test beside it that states the rule as examples.
+  A workaround in code that needs no browser has a test that fails without it, so the bug it works around can't come back unnoticed.
 - **Generated art:** a change to how glyphs, deckled edges, the horizon or other seeded art is drawn changes it on every page that uses it.
   Make that change on purpose and look over the result before committing.
 - **Comments and text:** comments and page text follow the "Human-facing language" rules above.
