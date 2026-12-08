@@ -16,10 +16,9 @@ import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { fail } from "./stars/fail.ts";
 import {
-  BRIGHTEST,
+  CHECKED_MAGNITUDES,
   checkPlateSolve,
-  CLOSE,
-  FAINTEST,
+  CLOSE_PIXELS,
 } from "./stars/plate-solve-check.ts";
 import {
   gaiaQuery,
@@ -86,8 +85,8 @@ const check = checkPlateSolve(
   stars,
 );
 console.log(
-  `Checked the plate solve: of ${check.looked} stars from magnitude ${BRIGHTEST} to ${FAINTEST} on the photograph, ` +
-    `${check.measured} stand out clearly, and ${check.close} of those are found within ${CLOSE} pixels of where ` +
+  `Checked the plate solve: of ${check.looked} stars from magnitude ${CHECKED_MAGNITUDES.brightest} to ${CHECKED_MAGNITUDES.faintest} on the photograph, ` +
+    `${check.measured} stand out clearly, and ${check.close} of those are found within ${CLOSE_PIXELS} pixels of where ` +
     `it puts them (half within ${check.median?.toFixed(2)} pixels).`,
 );
 if (check.measured === 0) {

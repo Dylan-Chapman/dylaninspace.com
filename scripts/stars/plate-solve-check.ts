@@ -6,22 +6,21 @@ export interface GrayImage {
   info: { width: number; height: number };
 }
 
-// Brighter stars are saturated and spread out, and fainter ones are lost in
-// the nebula.
-export const BRIGHTEST = 11;
-export const FAINTEST = 13.5;
+// The check looks only at stars in this range of magnitudes: brighter ones are
+// saturated and spread out, and fainter ones are lost in the nebula.
+export const CHECKED_MAGNITUDES = { brightest: 11, faintest: 13.5 };
 
-/** How near, in pixels, a star is found to where the plate solve puts it to count as close. */
-export const CLOSE = 2;
+/** A star found within this many pixels of where the plate solve puts it counts as close. */
+export const CLOSE_PIXELS = 2;
 
 const BOX_RADIUS = 4;
 
 export interface PlateSolveCheck {
-  /** How many stars from BRIGHTEST to FAINTEST fall on the photograph. */
+  /** How many stars in CHECKED_MAGNITUDES fall on the photograph. */
   looked: number;
   /** How many of those stand out clearly enough to be measured. */
   measured: number;
-  /** How many of those are found within CLOSE pixels of where the plate solve puts them. */
+  /** How many of those are found within CLOSE_PIXELS of where the plate solve puts them. */
   close: number;
   /** Half of those measured are found within this many pixels. */
   median: number | undefined;
@@ -29,7 +28,7 @@ export interface PlateSolveCheck {
 
 /**
  * Measures where the light is centered in a small box around where the plate
- * solve puts each star from BRIGHTEST to FAINTEST.
+ * solve puts each star in CHECKED_MAGNITUDES.
  */
 export function checkPlateSolve(
   { data, info }: GrayImage,
@@ -38,7 +37,11 @@ export function checkPlateSolve(
   const offsets: number[] = [];
   let looked = 0;
   for (const star of stars) {
-    if (star.magnitude < BRIGHTEST || star.magnitude > FAINTEST) continue;
+    if (
+      star.magnitude < CHECKED_MAGNITUDES.brightest ||
+      star.magnitude > CHECKED_MAGNITUDES.faintest
+    )
+      continue;
     const cx = Math.round(star.x - 0.5);
     const cy = Math.round(star.y - 0.5);
     if (
@@ -79,7 +82,7 @@ export function checkPlateSolve(
   return {
     looked,
     measured: offsets.length,
-    close: offsets.filter((offset) => offset < CLOSE).length,
+    close: offsets.filter((offset) => offset < CLOSE_PIXELS).length,
     median: offsets[offsets.length >> 1],
   };
 }
