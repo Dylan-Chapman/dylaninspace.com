@@ -75,9 +75,13 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            in its own CREDITS.md, and the grain images made from it by
                            scripts/make-grain.mjs
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
-                           images for the sky and paper (npm run grain), fetch-stars.mjs fetches an
-                           image's stars from the Gaia catalog (npm run stars), and check-samples.mjs
-                           checks that the sample draft stays out of the built samples
+                           images for the sky and paper (npm run grain), fetch-stars.ts fetches an
+                           image's stars from the Gaia catalog and SIMBAD (npm run stars), and
+                           check-samples.mjs checks that the sample draft stays out of the built
+                           samples. stars/ holds fetch-stars.ts's parts: working out the patch of
+                           sky, the queries, asking the archives and saving their answers, reading
+                           CSV, turning the rows into stars, checking the plate solve, and the
+                           contents of the files it saves
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs and
