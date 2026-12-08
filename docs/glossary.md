@@ -1,8 +1,8 @@
 # Glossary
 
-The words this site uses for its own concepts. Use them in page text, alt text, docs, comments, commit messages
-and new identifiers, so each word means one thing everywhere. Older code identifiers that use a word listed under
-"Instead of" are renamed when that code next changes.
+The words this site uses for its own concepts.
+Use them in page text, alt text, docs, comments, commit messages and new identifiers, so each word means one thing everywhere.
+Older code identifiers that use a word listed under "Instead of" are renamed when that code next changes.
 
 ## How the terms fit together
 
@@ -54,7 +54,8 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 
 ## Words to keep out of page text
 
-- **"Post" and "blog".** The site is a collection of pieces and images, not a blog. Use "entry" when it doesn't matter which.
+- **"Post" and "blog".** The site is a collection of pieces and images, not a blog.
+  Use "entry" when it doesn't matter which.
 - **"Series".** The old site had series; this one doesn't.
 - **"Note" for anything but a note.** The home page's short rose passage is labeled "Lately", not "A note".
 - **"Content".** Name what it is: a piece, an image, the text.

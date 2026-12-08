@@ -1,14 +1,15 @@
 # Site Specification
 
-**Status:** Redesign in progress on the `redesign` branch. Nothing is deployed yet. The old site is kept at the git tag `archive/blog-v1`; none of its entries are brought over, so the new site starts empty.  
+**Status:** Redesign in progress on the `redesign` branch.
+Nothing is deployed yet.
+The old site is kept at the git tag `archive/blog-v1`; none of its entries are brought over, so the new site starts empty.  
 **Design principle:** A quiet place to read Dylan's writing and look at Dylan's photographs, with the smallest site that does so.
 
 ## 1. Context
 
-The old site was organized as a blog with posts, notes and series. That shape no longer fit how Dylan wants to present
-ideas, so its content and design were removed, and the site starts again with a small set of sections and a
-new look. The concept images in `design/concepts/` were made with an image generator while exploring ideas; some
-parts of them are kept and others are deliberately dropped (§4).
+The old site was organized as a blog with posts, notes and series.
+That shape no longer fit how Dylan wants to present ideas, so its content and design were removed, and the site starts again with a small set of sections and a new look.
+The concept images in `design/concepts/` were made with an image generator while exploring ideas; some parts of them are kept and others are deliberately dropped (§4).
 
 ## 2. Goals and exclusions
 
@@ -23,16 +24,22 @@ parts of them are kept and others are deliberately dropped (§4).
 
 ### Explicit non-goals for now
 
-- Projects and Notes sections. They may come back later; ask before adding them.
+- Projects and Notes sections.
+  They may come back later; ask before adding them.
 - Series, comments, likes, view counts or analytics.
-- Pages that list the entries with a tag. Tags are shown with each entry in the lists for now. An image's own page
-  leaves them out; once tag pages exist, they can come back as links at the end of the page.
-- An RSS feed. For a site this size, the archive is enough.
-- A CMS or an admin page. Entries are MDX files in the repository.
-- A client-side framework such as React or Vue. Astro components and small scripts are enough.
-- Hand-drawn illustrations for every entry. Generated glyphs take their place; hand-made work is added when Dylan
-  makes it, with placeholders until then (§5).
-- A light/dark toggle. The sky and paper surfaces are the site's two looks, and each section uses the one that suits it.
+- Pages that list the entries with a tag.
+  Tags are shown with each entry in the lists for now.
+  An image's own page leaves them out; once tag pages exist, they can come back as links at the end of the page.
+- An RSS feed.
+  For a site this size, the archive is enough.
+- A CMS or an admin page.
+  Entries are MDX files in the repository.
+- A client-side framework such as React or Vue.
+  Astro components and small scripts are enough.
+- Hand-drawn illustrations for every entry.
+  Generated glyphs take their place; hand-made work is added when Dylan makes it, with placeholders until then (§5).
+- A light/dark toggle.
+  The sky and paper surfaces are the site's two looks, and each section uses the one that suits it.
 
 ## 3. Sections and pages
 
@@ -46,48 +53,39 @@ parts of them are kept and others are deliberately dropped (§4).
 | Archive  | Sky, with a sheet of paper for each year                             | Every entry under the year it was published, with its date, whether it is writing or an image, a line of text and its glyph                                                                                                                                                                                                                                               |
 | About    | A sheet of paper on the sky                                          | Who Dylan is                                                                                                                                                                                                                                                                                                                                                              |
 
-Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds. An image has one photograph at the
-top of its page; its text can go on to show how the photograph was made, with figures such as the separate color
-channels, the stretch, the curves or an annotated version. An image's heading is centered at the top of the paper under the
-photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label
-under a print. Every heading puts the title first and the details, such as dates, under it; on phones the details go
-one per line. An image has a subtitle only when there's something to say that the details and the observation log don't already cover,
-rather than a stock line such as how many nights it took.
+Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
+An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
+An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
+Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
+An image has a subtitle only when there's something to say that the details and the observation log don't already cover, rather than a stock line such as how many nights it took.
 
-An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the
-photographed object through the real stars in front of and behind it, placed at their distances from Gaia. It is an
-addition on top of a page that works without it. The photograph, its text and the plain viewer stay as they are, and
-the 3D view's code loads only when it is opened. Because the 3D view is easy to miss behind the viewer's button,
-a bar under the photograph, inside its outline, says "View in 3D" and opens the viewer straight into it. The bar
-belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it
-doesn't cover any of the picture. Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
+An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the photographed object through the real stars in front of and behind it, placed at their distances from Gaia.
+It is an addition on top of a page that works without it.
+The photograph, its text and the plain viewer stay as they are, and the 3D view's code loads only when it is opened.
+Because the 3D view is easy to miss behind the viewer's button, a bar under the photograph, inside its outline, says "View in 3D" and opens the viewer straight into it.
+The bar belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it doesn't cover any of the picture.
+Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 
-Choosing a star in the 3D view opens a panel beside the stage, or under it on a phone or a screen held upright, so it
-never covers the star; the view moves sideways if it has to, to keep the star in sight. The panel's summary says what
-kind of star it is, how far away it is, and at most one more thing Gaia found about it, such as that it changes in
-brightness or isn't a star at all, or how hot its spectrum says it is. Every sentence is worked out from Gaia's
-measurements, or from what SIMBAD lists, so it never claims more than they do. Where Gaia can't pin down a star's
-temperature, because its two estimates disagree or its one estimate is too uncertain, the details give both estimates
-or the range, and the summary calls the star hot only if every estimate does. When the estimates disagree, it says the
-star may be hot but that they disagree. A star astronomers have written about often is called by its name. For a
-reader who wants to dig further, the details show how well the distance is known, what Gaia measured and what SIMBAD
-lists, each with a link to the star in that catalog and a caption crediting the source and its license there, where
-the data are shown, rather than on a separate page. Under the stage, the panel first shows only the summary, with the
-top of the details fading out below it, under a pair of arrows, to show there's more. Tapping the faded details, or
-dragging the bar at the panel's top up, shows the details in up to half the screen. Dragging the bar down closes the
-panel, and tapping the bar does the same as dragging it up or back down. The panel keeps its height from one star to
-the next, and the details fold away again when the reader moves the view, so the sky comes back without closing the
-panel. Beside the stage there's room to show them under the summary.
+Choosing a star in the 3D view opens a panel beside the stage, or under it on a phone or a screen held upright, so it never covers the star; the view moves sideways if it has to, to keep the star in sight.
+The panel's summary says what kind of star it is, how far away it is, and at most one more thing Gaia found about it, such as that it changes in brightness or isn't a star at all, or how hot its spectrum says it is.
+Every sentence is worked out from Gaia's measurements, or from what SIMBAD lists, so it never claims more than they do.
+Where Gaia can't pin down a star's temperature, because its two estimates disagree or its one estimate is too uncertain, the details give both estimates or the range, and the summary calls the star hot only if every estimate does.
+When the estimates disagree, it says the star may be hot but that they disagree.
+A star astronomers have written about often is called by its name.
+For a reader who wants to dig further, the details show how well the distance is known, what Gaia measured and what SIMBAD lists, each with a link to the star in that catalog and a caption crediting the source and its license there, where the data are shown, rather than on a separate page.
+Under the stage, the panel first shows only the summary, with the top of the details fading out below it, under a pair of arrows, to show there's more.
+Tapping the faded details, or dragging the bar at the panel's top up, shows the details in up to half the screen.
+Dragging the bar down closes the panel, and tapping the bar does the same as dragging it up or back down.
+The panel keeps its height from one star to the next, and the details fold away again when the reader moves the view, so the sky comes back without closing the panel.
+Beside the stage there's room to show them under the summary.
 
-The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
-such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula
-and no stars. This is a known limit, and it's left that way on purpose. Opening partway in would hide it but break
-the promise that the view from Earth is exactly the photograph. Fetching stars further out would put stars in that
-dark sky, but the image's star data would be more than twice the size, and the nebula would still stop at the
-photograph's edge.
+The 3D view shows only the sky in the photograph and a little way past its edges.
+On a screen of a different shape, such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula and no stars.
+This is a known limit, and it's left that way on purpose.
+Opening partway in would hide it but break the promise that the view from Earth is exactly the photograph.
+Fetching stars further out would put stars in that dark sky, but the image's star data would be more than twice the size, and the nebula would still stop at the photograph's edge.
 
-Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line
-broken by the moon's eight phases with today's marked, then the place and a link to the archive.
+Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 
 ## 4. Visual rules
 
@@ -95,22 +93,20 @@ broken by the moon's eight phases with today's marked, then the place and a link
 
 **Drawings on the sky and on paper:** the sky is the world, and paper is where things about it are written down.
 
-- Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as
-  filled shapes and silhouettes, without outlines or shading lines.
-- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one
-  records something real: an entry (its glyph), a date (the moon) or an observation. Glyphs are made things, so
-  they can also be shown on the sky, as on the home page.
+- Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as filled shapes and silhouettes, without outlines or shading lines.
+- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation.
+  Glyphs are made things, so they can also be shown on the sky, as on the home page.
 - A drawing that is neither part of the world nor a record of something is decoration, and is left out.
 
 **Kept from the concept images:**
 
-- Sky behind every page, with what is read laid on it in pieces of paper. Paper has slightly deckled edges, is
-  lighter in the middle, and a warm shade fades in from its edges. The sky and the paper share
-  one fine grain, scanned from real paper, so the sky reads as dark paper and the pieces lie flat on it with only
-  a small shadow.
-- Rose paper for the Lately passage and for callouts. Lately has an engraving of tonight's moon beside it.
-- At most one atmospheric moment per page. On the home page it is the dusk sky ending in low hills, with a few
-  reeds and tufts of grass standing on them in silhouette.
+- Sky behind every page, with what is read laid on it in pieces of paper.
+  Paper has slightly deckled edges, is lighter in the middle, and a warm shade fades in from its edges.
+  The sky and the paper share one fine grain, scanned from real paper, so the sky reads as dark paper and the pieces lie flat on it with only a small shadow.
+- Rose paper for the Lately passage and for callouts.
+  Lately has an engraving of tonight's moon beside it.
+- At most one atmospheric moment per page.
+  On the home page it is the dusk sky ending in low hills, with a few reeds and tufts of grass standing on them in silhouette.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.
@@ -120,22 +116,22 @@ broken by the moon's eight phases with today's marked, then the place and a link
 **Dropped:**
 
 - The painted landscape header repeated on every page.
-- Ragged torn edges and wavy dividers between sections. Paper edges are only slightly deckled.
-- Paper as flat bands across the page. Paper is always a piece laid on the sky.
+- Ragged torn edges and wavy dividers between sections.
+  Paper edges are only slightly deckled.
+- Paper as flat bands across the page.
+  Paper is always a piece laid on the sky.
 - Speckled noise textures.
 - Collage-textured tiles.
-- Tape, jellyfish and similar decoration, and plants drawn on paper only to decorate it, such as a sprig beside a
-  label or a heading.
-- Tiny mono text on dark backgrounds. Mono text on sky is at least the label size, in the muted starlight color.
+- Tape, jellyfish and similar decoration, and plants drawn on paper only to decorate it, such as a sprig beside a label or a heading.
+- Tiny mono text on dark backgrounds.
+  Mono text on sky is at least the label size, in the muted starlight color.
 
 ## 5. Images and placeholders
 
-- Dylan's own photographs are used wherever they exist. They are processed by `astro:assets` into several widths
-  and modern formats when the site is built.
-- Where the design needs something Dylan will make by hand and hasn't yet, a free placeholder stands in: public
-  domain or openly licensed work that fits, such as paintings from museum open-access collections, plates from the
-  Biodiversity Heritage Library, or images from NASA, ESA and ESO. Each one is listed in
-  `src/assets/placeholders/CREDITS.md` with its source, author and license, so it can be found and replaced.
+- Dylan's own photographs are used wherever they exist.
+  They are processed by `astro:assets` into several widths and modern formats when the site is built.
+- Where the design needs something Dylan will make by hand and hasn't yet, a free placeholder stands in: public domain or openly licensed work that fits, such as paintings from museum open-access collections, plates from the Biodiversity Heritage Library, or images from NASA, ESA and ESO.
+  Each one is listed in `src/assets/placeholders/CREDITS.md` with its source, author and license, so it can be found and replaced.
 - Every image has alt text that describes what it shows.
 
 ## 6. Open questions
