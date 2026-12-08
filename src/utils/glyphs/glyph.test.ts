@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { oneStrokePerLine } from "@/utils/svg-strokes";
+import { oneStrokePerLine } from "@/utils/test-helpers";
 import { drawForm, forms, glyphSvg, type Form } from "./glyph";
 
 const formNames = Object.keys(forms) as Form[];
@@ -37,22 +37,19 @@ describe("glyphs", () => {
   });
 });
 
-// The smallest and largest widths a glyph is shown at: the favicon and the
-// home page. A form draws more lines as it grows, and some draw extra parts.
-const FAVICON = 16;
+// A small glyph and the home page's, the largest one shown. A form draws more
+// lines as it grows, and some draw extra parts.
+const SMALL = 16;
 const HOME_PAGE = 384;
 
 describe("how glyphs look", () => {
-  it.each(formNames)(
-    "draws %s at the favicon's size as in its snapshot",
-    (form) => {
-      const drawing = drawForm(form, "first-light", { size: FAVICON });
-      expect(oneStrokePerLine(drawing.body)).toMatchSnapshot();
-    },
-  );
+  it.each(formNames)("draws %s at 16 pixels as in its snapshot", (form) => {
+    const drawing = drawForm(form, "first-light", { size: SMALL });
+    expect(oneStrokePerLine(drawing.body)).toMatchSnapshot();
+  });
 
   it.each(formNames)(
-    "draws %s at the home page's size as in its snapshot",
+    "draws %s at the home page's 384 pixels as in its snapshot",
     (form) => {
       const drawing = drawForm(form, "first-light", { size: HOME_PAGE });
       expect(oneStrokePerLine(drawing.body)).toMatchSnapshot();
@@ -60,7 +57,7 @@ describe("how glyphs look", () => {
   );
 
   it("draws the orbit as in its snapshot", () => {
-    const drawing = drawForm("rings", "first-light", { size: FAVICON });
+    const drawing = drawForm("rings", "first-light", { size: SMALL });
     expect(
       oneStrokePerLine(glyphSvg(drawing, "first-light")),
     ).toMatchSnapshot();

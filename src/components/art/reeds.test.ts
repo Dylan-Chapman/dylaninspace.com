@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { oneStrokePerLine } from "@/utils/svg-strokes";
+import { oneStrokePerLine } from "@/utils/test-helpers";
 import { drawPlant } from "./reeds";
 
 it.each(["tuft", "reeds", "seedhead"] as const)(

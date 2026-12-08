@@ -65,7 +65,9 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            keeps today's moon current, fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
-                           writing and reading stars.bin and the shape of the star details
+                           writing and reading stars.bin and the shape of the star details.
+                           test-helpers.ts holds what tests in several folders share, such as laying
+                           out a drawing's strokes for a snapshot; only tests import it
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
                            links to other sites in a new tab
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
@@ -108,6 +110,7 @@ knip.json                  the entry points Knip follows to find unused files, e
 
 A module's tests sit beside it as `<name>.test.ts`, such as `travel.test.ts` next to `travel.ts`.
 Examples that several test files share go in a helper beside them, such as `star-description/test-helpers.ts`.
+Helpers that tests in different folders share go in `utils/test-helpers.ts`, since every folder may import from `utils`.
 Vitest runs them with `npm test`, and `npm run build` runs them too.
 Astro builds only what pages import, so the tests never reach the built site.
 
@@ -185,7 +188,7 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
 Glyphs, the deckled edges and the horizon are drawn at build time from a seed with `utils/random.ts`, so a page's art is the same on every build.
 A glyph's seed is its entry's slug.
 Changing how an art component draws changes it on every page that uses it, so look over the specimen page before committing such a change.
-Snapshot tests keep each glyph form at the favicon's size and the home page's, the orbit, the horizon, each kind of reed and the deckled edges as they were drawn when the snapshot was taken, so a change that wasn't meant fails `npm test`.
+Snapshot tests keep each glyph form at 16 pixels and at the home page's 384, the orbit, the horizon, each kind of reed and the deckled edges as they were drawn when the snapshot was taken, so a change that wasn't meant fails `npm test`.
 After a deliberate change, `npx vitest run -u` updates the snapshots, and their diff shows which strokes changed.
 The moon has no snapshot: it's drawn for a date rather than a seed, and `utils/moon.test.ts` states the rules for its shape.
 

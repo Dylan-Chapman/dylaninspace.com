@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { oneStrokePerLine } from "@/utils/svg-strokes";
+import { oneStrokePerLine } from "@/utils/test-helpers";
 import { drawHorizon } from "./horizon";
 
 it("draws the horizon and where its plants stand as in its snapshot", () => {
