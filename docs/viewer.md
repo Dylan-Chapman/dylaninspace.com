@@ -62,7 +62,9 @@ The tests beside the code (`star-description/*.test.ts`) state each rule below a
 The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
-A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star".
+The summary calls a star by its name in SIMBAD, such as HD 46150 or V578 Mon, instead of "this star", unless it's a name no one would say aloud.
+Those are names built from the star's position, such as 2MASS J06342465+0449296, long survey numbers, such as Gaia DR3 3131777319158582272 or GSC 00154-00628, and numbers from one paper's own list, such as [BNM2013] 66.04 394.
+A star numbered in a cluster's catalog, such as NGC 2244 173, is called by that name rather than "star 173 in NGC 2244", because Gaia puts many of the stars in those catalogs well in front of the cluster or behind it.
 An object SIMBAD lists as a galaxy, or possibly one, is described that way, unless Gaia measured a distance that puts it inside the Milky Way.
 When the summary says an object isn't a star, or may not be one, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it.
 

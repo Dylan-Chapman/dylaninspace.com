@@ -4,39 +4,80 @@ import { nameOf } from "./simbad";
 import { extraSentence, placed, said, star } from "./test-helpers";
 
 describe("a star's name", () => {
-  it("calls a star by its SIMBAD name once SIMBAD lists it in at least 10 papers", () => {
-    expect(nameOf({ gaia: "1", simbad: "HD 46150", papers: 180 })).toBe(
-      "HD 46150",
-    );
-    expect(nameOf({ gaia: "1", simbad: "HD 259135", papers: 10 })).toBe(
-      "HD 259135",
-    );
-    expect(
-      nameOf({ gaia: "1", simbad: "TYC 154-2153-1", papers: 9 }),
-    ).toBeUndefined();
+  const named = (simbad: string) => nameOf({ gaia: "1", simbad });
+
+  it.each([
+    "HD 46612",
+    "HD 259171",
+    "BD+05 1294",
+    "TYC 141-897-1",
+    "TYC 4835-1123-1",
+    "LS VI +04 12",
+    "ALS 15339",
+    "GGA 399",
+    "AS 130",
+    "C* 536",
+    "12 Mon",
+    "V578 Mon",
+    "CT Mon",
+    "G 108-11",
+    "NGC 2244 173",
+    "NGC 2244 PS 129",
+  ])("calls a star by a name people can say, such as %s", (name) => {
+    expect(named(name)).toBe(name);
   });
 
-  it("never calls a star by its Gaia DR3 name", () => {
-    expect(
-      nameOf({
-        gaia: "3131777319158582272",
-        simbad: "Gaia DR3 3131777319158582272",
-        papers: 25,
-      }),
-    ).toBeUndefined();
+  it("calls a star by its name however few papers mention it", () => {
+    expect(nameOf({ gaia: "1", simbad: "TYC 154-2153-1", papers: 1 })).toBe(
+      "TYC 154-2153-1",
+    );
+    expect(nameOf({ gaia: "1", simbad: "HD 259135" })).toBe("HD 259135");
   });
+
+  it.each([
+    "2MASS J06342465+0449296",
+    "GES J06314589+0444117",
+    "ZTF J063046.71+045921.6",
+    "CXOU J063155.2+045635",
+    "WISE J063202.20+045835.6",
+    "LAMOST J063040.98+052654.1",
+    "ATO J098.5823+05.2595",
+    "LSPM J0628+0540",
+    "IRAS 06314+0533",
+    "MIRES G206.5576-02.6491",
+  ])("doesn't call a star by a name built from its position, %s", (name) => {
+    expect(named(name)).toBeUndefined();
+  });
+
+  it.each([
+    "Gaia DR3 3131777319158582272",
+    "Gaia DR2 3131281336338484864",
+    "UCAC4 473-020351",
+    "UCAC4 473-120351",
+    "GSC 00154-00628",
+  ])("doesn't call a star by a long survey number, %s", (name) => {
+    expect(named(name)).toBeUndefined();
+  });
+
+  it.each([
+    "[BNM2013] 66.04 394",
+    "[MSP2019] NGC2244 751",
+    "[BMR2007] J097.9732+04.9440",
+    "[SSF2013] I6",
+  ])(
+    "doesn't call a star by a number from one paper's own list, %s",
+    (name) => {
+      expect(named(name)).toBeUndefined();
+    },
+  );
 
   it("lists SIMBAD's name in the details only when the heading doesn't give it", () => {
+    expect(measurementsOf(star({ simbad: "HD 46150" })).simbad).toBeUndefined();
     expect(
-      measurementsOf(star({ simbad: "HD 46150", papers: 180 })).simbad,
-    ).toBeUndefined();
+      measurementsOf(star({ simbad: "2MASS J06342465+0449296" })).simbad,
+    ).toBe("2MASS J06342465+0449296");
     expect(
-      measurementsOf(star({ simbad: "TYC 154-2153-1", papers: 3 })).simbad,
-    ).toBe("TYC 154-2153-1");
-    expect(
-      measurementsOf(
-        star({ simbad: "Gaia DR3 3131777319158582272", papers: 2 }),
-      ).simbad,
+      measurementsOf(star({ simbad: "Gaia DR3 3131777319158582272" })).simbad,
     ).toBeUndefined();
   });
 });
