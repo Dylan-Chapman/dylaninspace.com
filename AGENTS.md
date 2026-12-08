@@ -2,6 +2,7 @@
 
 - Read `docs/architecture.md` before adding or moving code: it lists what each folder holds, which folders may import from which, and where common changes go.
 - Read `docs/spec.md` before adding a page, section or feature: it lists what the site is for and what it deliberately leaves out.
+- Read `docs/viewer.md` before changing the viewer or the 3D view: it says what the reader can do in them, and why they behave as they do.
 - Never manually edit lockfiles such as `package-lock.json`; those are package-manager-owned files.
 - Everything uses American spelling (`color`, `center`, `organize`, `gray`), code and prose alike.
 - Optional boolean props default to false and are named for what turning them on does, so adding the bare attribute changes the behavior (`hide-glyph`, `full-bleed`).

@@ -1,0 +1,75 @@
+# The viewer and its 3D view
+
+What an image's photograph does once the reader opens it, and why.
+Where the code lives is in [`architecture.md`](architecture.md), and the words it uses are in [`glossary.md`](glossary.md).
+
+## Opening the viewer
+
+The photograph opens in the viewer, the one place the site needs JavaScript to work as intended; without it, the photograph links to its full-size file.
+Pinching inside the viewer never zooms the page, so the viewer's controls can't end up off screen.
+The rest of the site can still be zoomed as usual.
+On a page that was already zoomed in, the viewer is laid out at the size of the whole screen and shrunk to the part of the page on screen, so it looks the same as on a page that isn't zoomed; its scripts measure pointers in the stage's own pixels for this reason.
+
+An image with star data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
+Browsers without WebGL2 don't offer the 3D view.
+
+## What the 3D view shows
+
+The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
+How brightly and widely a star is drawn was matched to the stars on the Rosette's photograph; a photograph processed very differently may need those numbers changed.
+A star the reader comes closer to brightens by the true amount, not compressed as the photograph's stretch compresses the differences between stars, and it swells into a wide glow made from the light it has gained, so from Earth the stars still match the photograph.
+The glow is sized in pixels of the screen, so it's as large on a phone as on a wide screen.
+Because the view is as narrow as the photograph, most stars leave the stage before the reader comes much closer to them, so only the few the reader passes close by grow large.
+
+## Travelling
+
+The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
+Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them.
+Pinching travels the same number of light-years each time the fingers spread twice as far apart, and the same distance back each time they come together by as much, so the whole way takes a dozen or two pinches in either direction.
+Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.
+After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
+The slider stops as close as the reader can come, and the scale it sits on runs a little further, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
+A chosen star's range is drawn under the scale as it is over the photograph, faint behind it.
+
+## Choosing a star
+
+A star the reader chooses is found by working out where each star is on the screen in the script, since WebGL can't say what was drawn where.
+A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much further.
+Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
+
+The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
+As the stage gets smaller, the view moves sideways, as far as the photograph's edges allow, to keep the chosen star on the stage.
+
+Beside the stage, the star's details are always shown below the summary.
+Under the stage, the panel has two heights: the summary alone, with the top of the details fading out below it, or the details too.
+The reader drags or taps the bar at its top to move between them, or drags the bar down to close the panel.
+Tapping the faded details below the summary also shows them.
+Keyboard and screen reader users reach the details by moving into them, which makes the panel taller.
+It stays as tall as it was when the reader chooses another star, and goes back to the summary alone when the reader closes it or drags, pinches or scrolls the view.
+
+## What the panel says
+
+The panel's sentences are worked out from the star's measurements, so stars with the same measurements are always described the same way.
+The tests beside the code (`star-description/*.test.ts`) state each rule below as named examples, with the cases this section leaves out.
+
+The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
+That sentence says how Gaia saw the star's brightness change, if it did.
+Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
+A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star".
+An object SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it inside the Milky Way, and so is one Gaia classifies as a galaxy's bright center; the summary then says nothing more about it.
+
+Gaia puts O stars far too cool, so when the summary gives the temperature from the spectral type, the details leave out Gaia's.
+For other stars, the summary calls a star hot only if Gaia's temperature is at least 10,000 K across all of its likely range.
+Gaia's two fits of a star's temperature sometimes disagree, often because dust in front of a hot star makes it look like a cooler one.
+Then the details give both, saying they're two estimates that disagree, and the summary says the star may be hot but that the estimates disagree.
+
+The details are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD.
+Each credit links to its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
+
+## The address
+
+While the viewer is open the address ends in `#photograph`, so the back button closes it and a link with that ending opens it.
+The 3D view's address ends in `#3d` instead.
+Once the reader leaves Earth, the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and declination of the middle of the view).
+A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
+So a copied address or a link in an entry's text opens the 3D view at that place, with that star chosen.
