@@ -2,22 +2,22 @@
 import { NO_COLOR, type Stars } from "@/utils/stars";
 
 // Measured on the Rosette's processed photograph: a narrow core and a faint
-// wide halo, in pixels of the photograph, matched to each star's total light.
-const CORE = 1.7;
-const HALO = 5.7;
-const HALO_SHARE = 0.1;
-const FULL_MAGNITUDE = 12.7;
+// wide halo, matched to each star's total light.
+const CORE = 1.7; // the core's size, in pixels of the photograph
+const HALO = 5.7; // the halo's size, in pixels of the photograph
+const HALO_SHARE = 0.1; // the share of a star's light in the halo
+const FULL_MAGNITUDE = 12.7; // how bright a star must be to fill its core
 // The photograph's stretch shows a star one magnitude brighter with about
 // 1.7 times the light, rather than 2.5 times.
 const STRETCH = 0.59;
 // The narrowest a star is drawn, in pixels of the screen, so it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;
-// The glow a star gains as the reader comes closer, in pixels of the screen.
+// The glow a star gains as the reader comes closer.
 // Chosen by eye so the stars passed closest grow 20 to 50 pixels across.
-const GLOW = 2;
-const GLOW_SHARE = 0.003;
-const GLOW_FALLOFF = 1;
+const GLOW = 2; // the size of the glow's middle, in pixels of the screen
+const GLOW_SHARE = 0.003; // the glow's share of the light the star has gained
+const GLOW_FALLOFF = 1; // how quickly the glow fades away from the star
 
 /** Each star's vertex holds where it is, its magnitude and its tint. */
 export const STAR_ATTRIBUTES: [string, number][] = [

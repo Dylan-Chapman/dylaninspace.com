@@ -35,7 +35,10 @@ const sources = [
   class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
 >
   <div class="relative min-h-0 min-w-0 overflow-hidden border-rule under-stage:border-t beside-stage:border-l">
-    {/* Keyboard and screen reader users reach the details by moving into them, so the bar is hidden from them. */}
+    {/*
+      Keyboard and screen reader users reach the details by moving into them,
+      so the bar is hidden from them.
+    */}
     <div
       data-star-handle
       aria-hidden="true"
@@ -43,7 +46,10 @@ const sources = [
     >
       <span class="h-1 w-10 rounded-full bg-rule"></span>
     </div>
-    {/* The top of the details, fading out below the summary, so the reader can tell there's more. */}
+    {/*
+      The top of the details, fading out below the summary, so the reader can
+      tell there's more.
+    */}
     <div
       data-star-peek
       aria-hidden="true"

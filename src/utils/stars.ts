@@ -1,4 +1,4 @@
-/** An image's stars for its 3D view: the plate solve, writing and reading stars.bin, and the star details. */
+/** An image's stars: its plate solve, stars.bin and the star details. */
 // Nothing here uses Node, so browser scripts can import it.
 
 /**

@@ -2,12 +2,6 @@
 import type { PlateSolve } from "@/utils/stars";
 import type { Travel } from "./travel";
 
-// Earth is at the origin, looking along z toward the photograph; x and y
-// follow the photograph's pixels, so y points down it. Distances are in
-// light-years. A plate solve is a pinhole camera's projection, so a star
-// placed along the ray through its pixel appears from Earth exactly where the
-// photograph has it.
-
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
 export const NEAREST_MARK = 0.5;
 
@@ -34,6 +28,13 @@ export type StageSize = Pick<
 
 export type Projection = ReturnType<typeof projectionFor>;
 
+/**
+ * Earth is at the origin, looking along z toward the photograph; x and y
+ * follow the photograph's pixels, so y points down it. Distances are in
+ * light-years. A plate solve is a pinhole camera's projection, so a star
+ * placed along the ray through its pixel appears from Earth exactly where
+ * the photograph has it.
+ */
 export function projectionFor(
   photographed: {
     plateSolve: PlateSolve;

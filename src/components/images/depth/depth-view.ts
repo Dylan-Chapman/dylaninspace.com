@@ -24,7 +24,10 @@ export interface Scene {
   photograph: string;
   starless: string;
   stars: string;
-  /** The folder of star details, if the image has them; without them, a star is described by its distance alone. */
+  /**
+   * The folder of star details, if the image has them; without them, a star
+   * is described by its distance alone.
+   */
   details?: string;
   /** How far away the photographed object is, in light-years. */
   distance: number;

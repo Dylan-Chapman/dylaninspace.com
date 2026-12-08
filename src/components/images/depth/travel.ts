@@ -1,9 +1,5 @@
 /** How the reader travels from Earth toward an object `nebula` light-years away. */
 
-// How far along the way the reader is runs from 0 at Earth to 1 as close as
-// they can come, paced to be slow near Earth's nearest stars and near the
-// photograph.
-
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 export const NEAR_EARTH = 5;
 
@@ -26,6 +22,11 @@ const PINCH_GROWTH = 1.3;
 
 export type Travel = ReturnType<typeof travelFor>;
 
+/**
+ * How far along the way the reader is runs from 0 at Earth to 1 as close as
+ * they can come, paced to be slow near Earth's nearest stars and near the
+ * photograph.
+ */
 export function travelFor(nebula: number) {
   const behind = BEHIND_EARTH * nebula;
   const closest = nebula * (1 - 1 / MOST_MAGNIFIED);

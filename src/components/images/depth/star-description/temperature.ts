@@ -44,7 +44,10 @@ export type GaiaTemperature =
   | { range: [number, number] }
   | { either: [number, number] };
 
-/** A star's temperature from Gaia's fits, preferring the hot-star fit, since the general fit puts hot stars too cool. */
+/**
+ * A star's temperature from Gaia's fits, preferring the hot-star fit, since
+ * the general fit puts hot stars too cool.
+ */
 export function gaiaTemperature({
   temperature: general,
   temperatureRange,

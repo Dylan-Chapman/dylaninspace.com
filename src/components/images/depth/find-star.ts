@@ -1,4 +1,4 @@
-/** Finds stars by where they are on the stage or the sky, since WebGL can't say what it drew where. */
+/** Finds stars by where they are, since WebGL can't say what it drew where. */
 import { skyToPixel, type PlateSolve, type Stars } from "@/utils/stars";
 import {
   NEAREST_MARK,
