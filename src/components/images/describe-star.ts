@@ -328,10 +328,16 @@ function whereIs(star: ChosenStar, object: Photographed) {
   return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }
 
-// Gaia's galaxy centers are described where the distance would be, so
-// they're left out here.
+// A star whose brightness Gaia saw change gets a sentence about that rather
+// than one about its temperature. Gaia's galaxy centers are described where
+// the distance would be, so they're left out here.
+const changesBrightness = (
+  details?: StarDetails,
+): details is StarDetails & { variable: string } =>
+  !!details?.variable && details.variable !== "AGN";
+
 function notableAbout({ details }: ChosenStar) {
-  if (details?.variable && details.variable !== "AGN") {
+  if (changesBrightness(details)) {
     return (
       VARIABLES[details.variable]?.saw ??
       "Gaia saw its brightness change over time."
@@ -451,10 +457,11 @@ export function measurementsOf({
   return {
     gaia,
     brightness: `magnitude ${magnitude.toFixed(1)}`,
-    // Gaia's temperature for an O star is left out, since it's far too cool
-    // and would contradict the summary, which goes by the star's spectral type.
+    // When the summary gives an O star's temperature from its spectral type,
+    // Gaia's is left out, since it's far too cool and would contradict it.
     temperature:
-      temperature === undefined || temperatureOfType(spectralType)
+      temperature === undefined ||
+      (temperatureOfType(spectralType) && !changesBrightness(details))
         ? undefined
         : `${temperature.toLocaleString("en-US")} K`,
     parallax:

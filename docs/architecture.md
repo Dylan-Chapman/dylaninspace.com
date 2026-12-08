@@ -265,24 +265,29 @@ stars SIMBAD lists, it adds their main name there, the kind of object SIMBAD lis
 spectral type and how many papers mention them. A reader needs the details of only the stars they
 choose, so the site serves them in groups of 256 stars at `/images/<slug>/stars/<group>.json`, and the
 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow
-down the page or the 3D view. The panel's sentences are worked out from those measurements
-(`components/images/describe-star.ts`), so stars with the same measurements are always described the
-same way. Its summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one
-more sentence on the most notable thing Gaia found, or, for an O star, how hot its spectral type says
-it is, since Gaia puts those stars far too cool, and its details leave out Gaia's temperature for
-them. A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star",
-and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it
-inside the Milky Way. Beside the stage, its details are always shown below the summary. Under the
-stage, the panel has two heights, the summary alone, with the top of the details fading out below it,
-or the details too, and the reader drags or taps the bar at its top to move between them, or drags the
-bar down to close the panel. Tapping the faded details below the summary also shows them. Keyboard and
-screen reader users reach the details by moving into them, which makes the panel taller. It stays as
-tall as it was when the reader chooses another star, and goes back to the summary alone when the
-reader closes it or drags, pinches or scrolls the view. The details are grouped by where they come
-from: how well the distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link
-to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists,
-with a link to the star there, credited to SIMBAD. Each credit links to its license, since Gaia's and
-SIMBAD's licenses ask for that wherever their data are shown.
+down the page or the 3D view.
+
+The panel's sentences are worked out from those measurements (`components/images/describe-star.ts`),
+so stars with the same measurements are always described the same way. Its summary gives the kind of
+star SIMBAD lists it as, how far away it is, and at most one more sentence. That sentence says how
+Gaia saw the star's brightness change, if it did. Otherwise, for an O star, it says how hot the star's
+spectral type says it is, and for any other star, that it's hot, if Gaia found it so. Gaia puts O
+stars far too cool, so when the summary gives the temperature from the spectral type, the details
+leave out Gaia's. A star SIMBAD lists in at least 10 papers is called by its name there instead of
+"this star", and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance
+that puts it inside the Milky Way.
+
+Beside the stage, the star's details are always shown below the summary. Under the stage, the panel
+has two heights: the summary alone, with the top of the details fading out below it, or the details
+too. The reader drags or taps the bar at its top to move between them, or drags the bar down to close
+the panel. Tapping the faded details below the summary also shows them. Keyboard and screen reader
+users reach the details by moving into them, which makes the panel taller. It stays as tall as it was
+when the reader chooses another star, and goes back to the summary alone when the reader closes it or
+drags, pinches or scrolls the view. The details are grouped by where they come from: how well the
+distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link to the star in
+VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists, with a link to the
+star there, credited to SIMBAD. Each credit links to its license, since Gaia's and SIMBAD's licenses
+ask for that wherever their data are shown.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
 and the keys travel faster far from the photograph and slower near it. Dragging moves stars a short
@@ -290,13 +295,12 @@ way ahead of the reader as far as the pointer moves, and stops at the photograph
 stretching past them. Pinching travels the same number of light-years each time the fingers spread
 twice as far apart, and the same distance back each time they come together by as much, so the whole
 way takes a dozen or two pinches in either direction. Near the photograph, where that distance would
-make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same
-modest amount each time. After a quick drag or pinch, the view keeps
-moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it
-again stops it. The slider stops as
-close as the reader can come, and the scale it sits on runs a little further, past a mark at the
-photograph's true distance, so the reader can see how far short of the photograph they stop. A chosen
-star's range is drawn under the scale as it is over the photograph, faint behind it.
+make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest
+amount each time. After a quick drag or pinch, the view keeps moving at the speed the fingers left it
+and slows to a stop, as a flicked page does; touching it again stops it. The slider stops as close as
+the reader can come, and the scale it sits on runs a little further, past a mark at the photograph's
+true distance, so the reader can see how far short of the photograph they stop. A chosen star's range
+is drawn under the scale as it is over the photograph, faint behind it.
 
 ## Fonts
 
