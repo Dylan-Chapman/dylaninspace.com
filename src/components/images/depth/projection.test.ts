@@ -4,7 +4,8 @@ import { projectionFor } from "./projection";
 import { travelFor } from "./travel";
 
 // A photograph of the Rosette Nebula, 3,000 by 2,000 pixels, at about 2
-// arcseconds a pixel, turned 12° from north.
+// arcseconds a pixel, turned 12° from north, with y increasing down the
+// photograph.
 const width = 3000;
 const height = 2000;
 const scale = 2 / 3600;
@@ -17,7 +18,7 @@ const plateSolve: PlateSolve = {
   CD1_1: -scale * Math.cos(turn),
   CD1_2: scale * Math.sin(turn),
   CD2_1: scale * Math.sin(turn),
-  CD2_2: scale * Math.cos(turn),
+  CD2_2: -scale * Math.cos(turn),
 };
 const nebula = 5200;
 const photographed = { plateSolve, width, height, distance: nebula };
