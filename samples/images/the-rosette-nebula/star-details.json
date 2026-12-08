@@ -215,7 +215,7 @@
 {"gaia":"3131307582879222784","parallax":1.951,"parallaxError":0.023,"ruwe":1.1,"temperature":7160,"variable":"DSCT|GDOR|SXPHE","simbad":"NGC 2244 CDZ 66","kind":"*","papers":3},
 {"gaia":"3131733407417753984","parallax":3.499,"parallaxError":0.052,"ruwe":2.21,"temperature":6120,"simbad":"TYC 154-439-1","kind":"*","papers":1},
 {"gaia":"3131318204337676800","parallax":0.671,"parallaxError":0.021,"ruwe":0.87,"temperature":17140,"simbad":"LS VI +04 14","kind":"Y*?","spectralType":"B2.5V","papers":30},
-{"gaia":"3130944091207884032","parallax":0.437,"parallaxError":0.033,"ruwe":0.89,"variable":"LPV","simbad":"536","kind":"C*","spectralType":"C","papers":9},
+{"gaia":"3130944091207884032","parallax":0.437,"parallaxError":0.033,"ruwe":0.89,"variable":"LPV","simbad":"C* 536","kind":"C*","spectralType":"C","papers":9},
 {"gaia":"3131303837669591296","parallax":1.624,"parallaxError":0.023,"ruwe":1.04,"temperature":6980,"variable":"DSCT|GDOR|SXPHE","simbad":"NGC 2244 385","kind":"Em*","papers":5},
 {"gaia":"3131335796523310592","parallax":0.974,"parallaxError":0.017,"ruwe":0.99,"simbad":"NGC 2244 129","kind":"*","spectralType":"K4III","papers":7},
 {"gaia":"3131386438478752768","parallax":0.751,"parallaxError":0.023,"ruwe":0.84,"temperature":12700,"simbad":"NGC 2244 108","kind":"Y*O","spectralType":"B8V","papers":17},

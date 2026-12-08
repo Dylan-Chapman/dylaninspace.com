@@ -265,12 +265,16 @@ console.log(
  * What SIMBAD knows about a star, for star-details.json. Its main name is
  * written with single spaces and without the marks SIMBAD puts before some
  * names to say what kind of object they are, so "*  12 Mon" becomes "12 Mon"
- * and "Cl* NGC 2244 PS 129" becomes "NGC 2244 PS 129".
+ * and "Cl* NGC 2244 PS 129" becomes "NGC 2244 PS 129". Only those marks are
+ * removed: "C*", the catalog of carbon stars, also ends in "*" but is part of
+ * the name.
  */
 function fromSimbad(row) {
   if (!row) return {};
   return {
-    simbad: row.main_id.replace(/^(\S*\*|NAME) +/, "").replace(/ +/g, " "),
+    simbad: row.main_id
+      .replace(/^(\*|\*\*|V\*|Cl\*|EM\*|NAME) +/, "")
+      .replace(/ +/g, " "),
     kind: row.otype ?? undefined,
     spectralType: row.sp_type ?? undefined,
     papers: row.nbref || undefined,
