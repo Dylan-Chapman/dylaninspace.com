@@ -1,0 +1,17 @@
+# build output and generated types
+dist/
+dist-samples/
+.astro/
+
+# owned by npm
+package-lock.json
+
+# written by npm run stars
+**/star-details.json
+
+# Claude Code's own settings and worktrees
+.claude/
+
+# Prettier rewraps text inside an MDX component, such as a figure's alt text,
+# which would break the one-sentence-per-line rule
+*.mdx

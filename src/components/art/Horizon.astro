@@ -71,7 +71,8 @@ const hills = rows.map(({ level, swell, roughness, color, opacity }) => {
   const top = (x: number) =>
     waves.reduce(
       (y, w) =>
-        y + w.amplitude * Math.sin((x / width) * Math.PI * 2 * w.cycles + w.phase),
+        y +
+        w.amplitude * Math.sin((x / width) * Math.PI * 2 * w.cycles + w.phase),
       level * height,
     );
   let d = `M0 ${height}`;
