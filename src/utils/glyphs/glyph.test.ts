@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { drawForm, forms, glyphSvg, type Form } from "./glyph";
+
+const formNames = Object.keys(forms) as Form[];
+
+describe("glyphs", () => {
+  it.each(formNames)("draws %s the same way from the same seed", (form) => {
+    const first = drawForm(form, "first-light", { size: 112 });
+    const again = drawForm(form, "first-light", { size: 112 });
+    expect(again).toEqual(first);
+    expect(first.body.length).toBeGreaterThan(0);
+  });
+
+  it.each(formNames)("draws %s differently from another seed", (form) => {
+    const one = drawForm(form, "first-light", { size: 112 });
+    const other = drawForm(form, "the-rosette-in-hydrogen", { size: 112 });
+    expect(other.body).not.toBe(one.body);
+  });
+
+  it("never changes the drawing when the orbit is hidden", () => {
+    const drawing = drawForm("rings", "first-light", { size: 384 });
+    expect(glyphSvg(drawing, "first-light")).toContain(drawing.body);
+    expect(glyphSvg(drawing, "first-light", { hideOrbit: true })).toContain(
+      drawing.body,
+    );
+  });
+
+  it("names the glyph for screen readers only when given a title", () => {
+    const drawing = drawForm("rings", "first-light", { size: 112 });
+    expect(glyphSvg(drawing, "first-light")).toContain('aria-hidden="true"');
+    expect(
+      glyphSvg(drawing, "first-light", { title: "Rings & a moon" }),
+    ).toContain('role="img"><title>Rings &#38; a moon</title>');
+  });
+});

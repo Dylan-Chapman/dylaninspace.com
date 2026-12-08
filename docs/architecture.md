@@ -86,7 +86,19 @@ src/entries.ts             reading the collections for pages: published entries 
                            are shown by the dev server only
 design/                    reference material that is not built: the concept images and the Markdown style guide
 public/                    files served as they are
+vitest.config.ts           runs the tests through the site's own Vite config, so they import as the site does
 ```
+
+## Tests
+
+A module's tests sit beside it as `<name>.test.ts`, such as `describe-star.test.ts` next to `describe-star.ts`.
+Vitest runs them with `npm test`, and `npm run build` runs them too.
+Astro builds only what pages import, so the tests never reach the built site.
+
+The tests are for code that needs no browser, such as the math of the 3D view, the stars.bin layout and the rules that describe a star.
+They state those rules as examples with realistic made-up values, so a test's name reads like the rule and a refactor can't change the rule without a test failing.
+Code that draws with WebGL or handles the pointer isn't tested; check it in the browser instead.
+A test that shows a bug the code still has is marked with `it.fails` and a one-line reason, so it passes until the bug is fixed and then reminds whoever fixed it to remove the mark.
 
 ## Import order
 

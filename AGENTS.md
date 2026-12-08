@@ -11,7 +11,9 @@
 ### Running checks
 
 Run `npm run build` before committing.
-It lints the code with oxlint (`npm run lint` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
+It lints the code with oxlint (`npm run lint` on its own), runs the tests (`npm test` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
+The tests cover the site's pure code, the parts that need no browser: the 3D view's travel, projection and star light, writing and reading `stars.bin`, the sentences that describe a star, the glyph forms and the notes plugin.
+When you add or change pure code, add a test beside it as `<name>.test.ts` that states its rules as examples.
 Then run `npm run build:samples`, which builds the sample entries in `samples/`, so a change to a piece's or an image's page is checked even before the site has entries of its own.
 Add a sample when a new feature needs one.
 
