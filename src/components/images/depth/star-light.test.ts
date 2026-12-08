@@ -98,11 +98,11 @@ describe("a star's color", () => {
     expect(coolRed).toBeGreaterThan(coolBlue);
   });
 
-  it("stays pale, with no channel below a third", () => {
+  it("gives every star a tint the screen can show", () => {
     for (const color of [-1, -0.4, 0, 0.8, 1.5, 3, 6]) {
       const vertices = starVertices(starsOf({ magnitude: 9, color }), ahead);
       for (const channel of tintOf(vertices, 0)) {
-        expect(channel).toBeGreaterThan(1 / 3);
+        expect(channel).toBeGreaterThan(0);
         expect(channel).toBeLessThanOrEqual(1);
       }
     }

@@ -97,6 +97,9 @@ Astro builds only what pages import, so the tests never reach the built site.
 
 The tests are for code that needs no browser, such as the math of the 3D view, the stars.bin layout and the rules that describe a star.
 They state those rules as examples with realistic made-up values, so a test's name reads like the rule and a refactor can't change the rule without a test failing.
+A test of a rule checks what was decided, such as which sentence the panel chose and the numbers in it, not the exact words, so rewording a sentence doesn't break the rules' tests.
+The exact words are checked in one place, in inline snapshots; after rewording on purpose, `npx vitest -u` updates them, and the diff shows what changed.
+Values that were tuned by eye, such as how fast dragging moves the view, aren't tested, so retuning them breaks nothing.
 Code that draws with WebGL or handles the pointer isn't tested; check it in the browser instead.
 A test that shows a bug the code still has is marked with `it.fails` and a one-line reason, so it passes until the bug is fixed and then reminds whoever fixed it to remove the mark.
 

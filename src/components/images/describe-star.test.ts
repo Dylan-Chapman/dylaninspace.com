@@ -32,146 +32,187 @@ function star(
 // The panel keeps "light-years" on one line with an invisible word joiner,
 // which is left out here so the sentences read as they're typed.
 const plain = (text?: string) => text?.replaceAll("⁠", "");
-const summaryOf = (chosen: ChosenStar) => {
-  const { kind, where, notable } = describeStar(chosen, rosette);
-  return { kind, where: plain(where), notable };
+const said = (chosen: ChosenStar) => {
+  const { kind, where, notable, certainty } = describeStar(chosen, rosette);
+  return {
+    kind,
+    where: plain(where)!,
+    notable,
+    certainty: plain(certainty)!,
+  };
 };
-const certaintyOf = (chosen: ChosenStar) =>
-  plain(describeStar(chosen, rosette).certainty);
+
+// The rules below check which kind of sentence the panel chose, and the
+// numbers in it, rather than its exact words. Each kind of sentence is told
+// apart by a phrase only it has, so rewording a sentence means changing only
+// its phrase here. The exact words are checked once, in "the panel's wording"
+// at the end.
+function kindOf<Kind extends string>(
+  sentence: string | undefined,
+  phrases: [Kind, RegExp][],
+): Kind | undefined {
+  if (sentence === undefined) return undefined;
+  const found = phrases.find(([, phrase]) => phrase.test(sentence));
+  if (!found) throw new Error(`No kind of sentence matches “${sentence}”`);
+  return found[0];
+}
+
+/** What the summary's one extra sentence is about, if it has one. */
+const extraSentence = (chosen: ChosenStar) =>
+  kindOf(said(chosen).notable, [
+    ["brightness changes", /^Gaia saw/],
+    ["hot by its spectral type", /spectrum/],
+    ["may be hot", /may be a hot star/],
+    ["hot", /hot star/],
+  ]);
+
+/** Where the summary puts the star, next to the photographed object. */
+const placed = (chosen: ChosenStar) =>
+  kindOf(said(chosen).where, [
+    ["distance doesn't apply", /apply/],
+    ["as far as the object", /as far away as/],
+    ["in front", /in front of/],
+    ["behind", /behind/],
+  ]);
+
+/** How well the details say the star's distance is known. */
+const distanceKnown = (chosen: ChosenStar) =>
+  kindOf(said(chosen).certainty, [
+    ["poor fit", /single star/],
+    ["precisely", /within about/],
+    ["only just", /only just/],
+    ["roughly", /roughly/],
+    ["estimated", /estimate/],
+    ["well", /well/],
+    ["range only", /uncertainty/],
+  ]);
+
 const temperatureIn = (chosen: ChosenStar) =>
   measurementsOf(chosen).temperature;
+const temperatureOf = (details: Omit<StarDetails, "gaia">) =>
+  gaiaTemperature({ gaia: "1", ...details });
 
 describe("a temperature Gaia gives as one number", () => {
   it("takes the hot-star fit when the two fits agree", () => {
-    const agreeing = star({ temperature: 9000, hotStarTemperature: 10_500 });
-    expect(temperatureIn(agreeing)).toBe("10,500 K");
-    expect(summaryOf(agreeing).notable).toBe(
-      "It’s a hot star, about twice as hot as the Sun at its surface.",
-    );
+    expect(
+      temperatureOf({ temperature: 9000, hotStarTemperature: 10_500 }),
+    ).toEqual({ kelvin: 10_500 });
+    expect(
+      extraSentence(star({ temperature: 9000, hotStarTemperature: 10_500 })),
+    ).toBe("hot");
   });
 
   it("counts fits a third apart as agreeing", () => {
     expect(
-      gaiaTemperature({
-        gaia: "1",
-        temperature: 9000,
-        hotStarTemperature: 12_000,
-      }),
+      temperatureOf({ temperature: 9000, hotStarTemperature: 12_000 }),
     ).toEqual({ kelvin: 12_000 });
   });
 
   it("gives the only fit when its range is narrow", () => {
-    const sunlike = star({ temperature: 5850 });
-    expect(temperatureIn(sunlike)).toBe("5,850 K");
-    expect(summaryOf(sunlike).notable).toBeUndefined();
+    expect(temperatureOf({ temperature: 5850 })).toEqual({ kelvin: 5850 });
+    expect(temperatureIn(star({ temperature: 5850 }))).toContain("5,850");
+    expect(extraSentence(star({ temperature: 5850 }))).toBeUndefined();
   });
 
   it("calls a star hot from a single fit of at least 10,000 K", () => {
-    expect(summaryOf(star({ temperature: 12_400 })).notable).toBe(
-      "It’s a hot star, about twice as hot as the Sun at its surface.",
-    );
-    expect(summaryOf(star({ temperature: 9900 })).notable).toBeUndefined();
+    expect(extraSentence(star({ temperature: 10_000 }))).toBe("hot");
+    expect(extraSentence(star({ temperature: 9900 }))).toBeUndefined();
   });
 
   it("takes the hot-star fit when the star is hot by both fits, even though they disagree", () => {
-    const hotEitherWay = star({
-      temperature: 11_200,
-      hotStarTemperature: 19_800,
-    });
-    expect(temperatureIn(hotEitherWay)).toBe("19,800 K");
-    expect(summaryOf(hotEitherWay).notable).toBe(
-      "It’s a hot star, about three times as hot as the Sun at its surface.",
-    );
+    const hotEitherWay = { temperature: 11_200, hotStarTemperature: 19_800 };
+    expect(temperatureOf(hotEitherWay)).toEqual({ kelvin: 19_800 });
+    expect(extraSentence(star(hotEitherWay))).toBe("hot");
   });
 
   it("takes the hot-star fit for a star SIMBAD lists as type B, even though the fits disagree", () => {
-    const typeB = star({
+    const typeB = {
       temperature: 7400,
       hotStarTemperature: 22_500,
       spectralType: "B1V",
-    });
-    expect(temperatureIn(typeB)).toBe("22,500 K");
-    expect(summaryOf(typeB).notable).toBe(
-      "It’s a hot star, about four times as hot as the Sun at its surface.",
-    );
+    };
+    expect(temperatureOf(typeB)).toEqual({ kelvin: 22_500 });
+    expect(extraSentence(star(typeB))).toBe("hot");
   });
 
   it("takes the hot-star fit for a star SIMBAD lists only as type OB", () => {
-    const typeOB = star({
+    const typeOB = {
       temperature: 8100,
       hotStarTemperature: 27_000,
       spectralType: "OB",
-    });
-    expect(temperatureIn(typeOB)).toBe("27,000 K");
-    expect(summaryOf(typeOB).notable).toBe(
-      "It’s a hot star, about five times as hot as the Sun at its surface.",
-    );
+    };
+    expect(temperatureOf(typeOB)).toEqual({ kelvin: 27_000 });
+    expect(extraSentence(star(typeOB))).toBe("hot");
   });
 });
 
 describe("a temperature Gaia's fits disagree on", () => {
   // Dust in front of a hot star can make it look like a cooler one to the
   // general fit.
-  const reddened = star({
+  const reddened = {
     temperature: 7300,
     hotStarTemperature: 14_600,
     spectralType: "A2",
-  });
+  };
 
-  it("gives both fits in the details, saying they disagree", () => {
-    expect(temperatureIn(reddened)).toBe(
-      "7,300 K or 14,600 K (two estimates that disagree)",
-    );
+  it("gives both fits in the details", () => {
+    expect(temperatureOf(reddened)).toEqual({ either: [7300, 14_600] });
+    const shown = temperatureIn(star(reddened));
+    expect(shown).toContain("7,300");
+    expect(shown).toContain("14,600");
   });
 
   it("says in the summary that the star may be hot", () => {
-    expect(summaryOf(reddened).notable).toBe(
-      "It may be a hot star, though Gaia’s two estimates of its temperature disagree.",
-    );
+    expect(extraSentence(star(reddened))).toBe("may be hot");
   });
 
   it("says nothing about heat in the summary when neither fit is hot", () => {
-    const cool = star({ temperature: 4900, hotStarTemperature: 7000 });
-    expect(temperatureIn(cool)).toBe(
-      "4,900 K or 7,000 K (two estimates that disagree)",
-    );
-    expect(summaryOf(cool).notable).toBeUndefined();
+    const cool = { temperature: 4900, hotStarTemperature: 7000 };
+    expect(temperatureOf(cool)).toEqual({ either: [4900, 7000] });
+    expect(extraSentence(star(cool))).toBeUndefined();
   });
 });
 
 describe("a temperature Gaia gives only to a wide range", () => {
   it("gives the range in the details", () => {
-    const uncertain = star({
+    const uncertain = {
       temperature: 9400,
-      temperatureRange: [7100, 12_600],
-    });
-    expect(temperatureIn(uncertain)).toBe("7,100–12,600 K");
+      temperatureRange: [7100, 12_600] as [number, number],
+    };
+    expect(temperatureOf(uncertain)).toEqual({ range: [7100, 12_600] });
+    const shown = temperatureIn(star(uncertain));
+    expect(shown).toContain("7,100");
+    expect(shown).toContain("12,600");
   });
 
   it("calls a star hot only when all of its range is", () => {
     expect(
-      summaryOf(star({ temperature: 9400, temperatureRange: [7100, 12_600] }))
-        .notable,
+      extraSentence(
+        star({ temperature: 9400, temperatureRange: [7100, 12_600] }),
+      ),
     ).toBeUndefined();
     expect(
-      summaryOf(
+      extraSentence(
         star({ temperature: 13_000, temperatureRange: [10_400, 16_200] }),
-      ).notable,
-    ).toBe(
-      "It’s a hot star, two to three times as hot as the Sun at its surface.",
-    );
+      ),
+    ).toBe("hot");
+  });
+
+  it("compares the whole range with the Sun", () => {
+    expect(
+      said(star({ temperature: 13_000, temperatureRange: [10_400, 16_200] }))
+        .notable,
+    ).toContain("two to three times");
   });
 
   it("gives the hot-star fit's range when that fit is taken", () => {
-    const hotEitherWay = star({
-      temperature: 12_000,
-      hotStarTemperature: 21_000,
-      hotStarTemperatureRange: [15_000, 29_000],
-    });
-    expect(temperatureIn(hotEitherWay)).toBe("15,000–29,000 K");
-    expect(summaryOf(hotEitherWay).notable).toBe(
-      "It’s a hot star, three to five times as hot as the Sun at its surface.",
-    );
+    expect(
+      temperatureOf({
+        temperature: 12_000,
+        hotStarTemperature: 21_000,
+        hotStarTemperatureRange: [15_000, 29_000],
+      }),
+    ).toEqual({ range: [15_000, 29_000] });
   });
 });
 
@@ -187,9 +228,9 @@ describe("an O star", () => {
   });
 
   it("takes its temperature from its spectral type", () => {
-    expect(summaryOf(hd46150).notable).toBe(
-      "Its spectrum shows it’s one of the hottest kinds of star, about seven times as hot as the Sun at its surface.",
-    );
+    expect(extraSentence(hd46150)).toBe("hot by its spectral type");
+    // About 40,900 K, seven times the Sun's 5,772 K.
+    expect(said(hd46150).notable).toContain("seven times");
   });
 
   it("leaves Gaia's temperature out of the details", () => {
@@ -204,7 +245,7 @@ describe("an O star", () => {
       spectralType: "O8V",
       variable: "ECL",
     });
-    expect(temperatureIn(eclipsing)).toBe("31,000 K");
+    expect(temperatureIn(eclipsing)).toContain("31,000");
   });
 
   it.each([
@@ -266,223 +307,195 @@ describe("a star's name", () => {
 describe("a galaxy in SIMBAD", () => {
   const unmeasured = { parallax: 0.04, parallaxError: 0.21 };
 
-  it("is described as a galaxy far beyond the Milky Way", () => {
-    const galaxy = summaryOf(star({ kind: "G", ...unmeasured }));
-    expect(galaxy.kind).toBe("A galaxy");
-    expect(galaxy.where).toBe(
-      "SIMBAD lists this not as a star but as a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
-    );
+  it("is described as a galaxy, whose distance doesn't apply", () => {
+    const galaxy = star({ kind: "G", ...unmeasured });
+    expect(said(galaxy).kind).toMatch(/galaxy/);
+    expect(placed(galaxy)).toBe("distance doesn't apply");
   });
 
   it("is described as possibly a galaxy when SIMBAD isn't sure", () => {
-    const galaxy = summaryOf(star({ kind: "G?", ...unmeasured }));
-    expect(galaxy.kind).toBe("Possibly a galaxy");
-    expect(galaxy.where).toBe(
-      "SIMBAD lists this as possibly not a star but a galaxy far beyond the Milky Way, in which case the distance shown for it doesn’t apply.",
-    );
+    const galaxy = said(star({ kind: "G?", ...unmeasured }));
+    expect(galaxy.kind).toMatch(/possibly/i);
+    expect(galaxy.where).toMatch(/possibly/);
   });
 
   it("is described as a galaxy when Gaia measured no parallax at all", () => {
-    expect(summaryOf(star({ kind: "QSO" })).where).toBe(
-      "SIMBAD lists this not as a star but as a galaxy’s bright center far beyond the Milky Way, so the distance shown for it doesn’t apply.",
-    );
+    expect(placed(star({ kind: "QSO" }))).toBe("distance doesn't apply");
   });
 
   // Bug: the summary says it isn't a star, then calls it a hot star.
   it.fails("isn't called a hot star", () => {
     expect(
-      summaryOf(star({ kind: "G", ...unmeasured, temperature: 11_500 }))
-        .notable,
+      extraSentence(star({ kind: "G", ...unmeasured, temperature: 11_500 })),
     ).toBeUndefined();
   });
 
   it("is described as a star when Gaia's parallax puts it inside the Milky Way", () => {
-    const nearby = summaryOf(
-      star({ kind: "G", parallax: 0.66, parallaxError: 0.03 }),
-    );
-    expect(nearby.kind).toBeUndefined();
-    expect(nearby.where).toBe(
-      "It’s about 1,520 light-years from Earth, 3,680 light-years in front of the Rosette Nebula.",
-    );
+    const nearby = star({ kind: "G", parallax: 0.66, parallaxError: 0.03 });
+    expect(said(nearby).kind).toBeUndefined();
+    expect(placed(nearby)).toBe("in front");
   });
 });
 
 describe("how Gaia saw a star's brightness change", () => {
   it("takes the summary's one extra sentence, even for a hot star", () => {
     const eclipsing = star({ temperature: 15_000, variable: "ECL" });
-    expect(summaryOf(eclipsing).notable).toBe(
-      "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
-    );
-    expect(measurementsOf(eclipsing).variable).toBe("an eclipsing pair");
+    expect(extraSentence(eclipsing)).toBe("brightness changes");
+    expect(measurementsOf(eclipsing).variable).toMatch(/eclipsing/);
   });
 
   it("takes the summary's sentence even for an O star", () => {
     expect(
-      summaryOf(star({ spectralType: "O7V", variable: "BE|GCAS|SDOR|WR" }))
-        .notable,
-    ).toBe(
-      "Gaia saw its brightness change unevenly, as a hot, heavy star’s does when it throws off gas.",
+      extraSentence(star({ spectralType: "O7V", variable: "BE|GCAS|SDOR|WR" })),
+    ).toBe("brightness changes");
+  });
+
+  it("describes each kind of change in its own words", () => {
+    const sentences = ["ECL", "RS", "CEP", "YSO"].map(
+      (variable) => said(star({ variable })).notable,
     );
+    expect(new Set(sentences).size).toBe(sentences.length);
   });
 
   it("names a kind Gaia gives under several names at once", () => {
-    expect(measurementsOf(star({ variable: "DSCT|GDOR|SXPHE" })).variable).toBe(
-      "a gently pulsing star",
-    );
+    const variable = measurementsOf(
+      star({ variable: "DSCT|GDOR|SXPHE" }),
+    ).variable;
+    expect(variable).toBeDefined();
+    expect(variable).not.toContain("DSCT");
   });
 
   it("says only that the brightness changed for a kind the panel doesn't know", () => {
     const unknown = star({ variable: "RCB" });
-    expect(summaryOf(unknown).notable).toBe(
-      "Gaia saw its brightness change over time.",
-    );
+    expect(extraSentence(unknown)).toBe("brightness changes");
     expect(measurementsOf(unknown).variable).toBe("RCB");
   });
 
   it("describes a galaxy's bright center where the distance would be", () => {
-    expect(summaryOf(star({ variable: "AGN" })).where).toBe(
-      "Gaia’s measurements suggest this isn’t a star at all, but the bright center of a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
-    );
-    expect(measurementsOf(star({ variable: "AGN" })).variable).toBe(
-      "a galaxy’s bright center",
-    );
+    const center = star({ variable: "AGN" });
+    expect(placed(center)).toBe("distance doesn't apply");
+    expect(extraSentence(center)).toBeUndefined();
   });
 
   // Bug: the summary says it isn't a star, then calls it a hot star.
   it.fails("doesn't call a galaxy's bright center a hot star", () => {
     expect(
-      summaryOf(star({ temperature: 12_000, variable: "AGN" })).notable,
+      extraSentence(star({ temperature: 12_000, variable: "AGN" })),
     ).toBeUndefined();
   });
 });
 
 describe("where a star is", () => {
   it("says how far it is in front of the photographed object", () => {
-    expect(summaryOf(star({ ...wellMeasured })).where).toBe(
-      "It’s about 1,520 light-years from Earth, 3,680 light-years in front of the Rosette Nebula.",
-    );
+    const where = said(star({ ...wellMeasured })).where;
+    expect(placed(star({ ...wellMeasured }))).toBe("in front");
+    expect(where).toContain("1,520");
+    expect(where).toContain("3,680");
   });
 
   it("rounds both distances as coarsely as the star's distance is uncertain", () => {
-    expect(
-      summaryOf(
-        star(undefined, { likely: 7900, nearest: 6800, farthest: 9100 }),
-      ).where,
-    ).toBe(
-      "It’s about 8,000 light-years from Earth, 3,000 light-years behind the Rosette Nebula.",
-    );
+    const far = star(undefined, {
+      likely: 7900,
+      nearest: 6800,
+      farthest: 9100,
+    });
+    expect(placed(far)).toBe("behind");
+    expect(said(far).where).toContain("8,000");
+    expect(said(far).where).toContain("3,000");
   });
 
   it("says it may be as far away as the object when its range includes the object", () => {
     expect(
-      summaryOf(
-        star(undefined, { likely: 5000, nearest: 4600, farthest: 5700 }),
-      ).where,
-    ).toBe(
-      "It’s about 5,000 light-years from Earth, perhaps as far away as the Rosette Nebula itself.",
-    );
+      placed(star(undefined, { likely: 5000, nearest: 4600, farthest: 5700 })),
+    ).toBe("as far as the object");
   });
 
   it("gives the kind of star SIMBAD lists it as, and none for a plain star", () => {
-    expect(summaryOf(star({ kind: "Y*O" })).kind).toBe("A young star");
-    expect(summaryOf(star({ kind: "*" })).kind).toBeUndefined();
+    expect(said(star({ kind: "Y*O" })).kind).toMatch(/^A young star/);
+    expect(said(star({ kind: "*" })).kind).toBeUndefined();
   });
 });
 
 describe("how well a star's distance is known", () => {
   const far = { likely: 7900, nearest: 6800, farthest: 9100 };
+  const near = { likely: 312, nearest: 310, farthest: 314 };
+  const precisely = { parallax: 10.45, parallaxError: 0.02 };
 
   it("says Gaia measured it well, with the dashed line's range", () => {
-    expect(certaintyOf(star({ ...wellMeasured }))).toBe(
-      "Gaia measured its distance well: the dashed line shows it’s between 1,480 and 1,570 light-years away.",
-    );
+    const measured = star({ ...wellMeasured });
+    expect(distanceKnown(measured)).toBe("well");
+    expect(said(measured).certainty).toContain("1,480");
+    expect(said(measured).certainty).toContain("1,570");
   });
 
   it("writes a short dashed line's ends to the light-year", () => {
-    expect(
-      certaintyOf(
-        star(
-          { parallax: 7.95, parallaxError: 0.15 },
-          { likely: 410, nearest: 402, farthest: 417 },
-        ),
+    const certainty = said(
+      star(
+        { parallax: 7.95, parallaxError: 0.15 },
+        { likely: 410, nearest: 402, farthest: 417 },
       ),
-    ).toBe(
-      "Gaia measured its distance well: the dashed line shows it’s between 402 and 417 light-years away.",
-    );
+    ).certainty;
+    expect(certainty).toContain("402");
+    expect(certainty).toContain("417");
   });
 
   it("says how closely Gaia measured a distance known very precisely", () => {
-    expect(
-      certaintyOf(
-        star(
-          { parallax: 10.45, parallaxError: 0.02 },
-          { likely: 312, nearest: 310, farthest: 314 },
-        ),
-      ),
-    ).toBe("Gaia measured its distance to within about 10 light-years.");
+    expect(distanceKnown(star(precisely, near))).toBe("precisely");
+    expect(said(star(precisely, near)).certainty).toMatch(/\b10\b/);
   });
 
   it("warns about a poor fit first, even for a distance known precisely", () => {
-    expect(
-      certaintyOf(
-        star(
-          { parallax: 10.45, parallaxError: 0.02, ruwe: 1.9 },
-          { likely: 312, nearest: 310, farthest: 314 },
-        ),
-      ),
-    ).toBe(
-      "The dashed line runs from 310 to 314 light-years, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.",
+    expect(distanceKnown(star({ ...precisely, ruwe: 1.9 }, near))).toBe(
+      "poor fit",
+    );
+  });
+
+  it("calls a fit poor only above a RUWE of 1.4", () => {
+    expect(distanceKnown(star({ ...wellMeasured, ruwe: 1.4 }))).toBe("well");
+    expect(distanceKnown(star({ ...wellMeasured, ruwe: 1.41 }))).toBe(
+      "poor fit",
     );
   });
 
   it("says Gaia measured it only roughly", () => {
     expect(
-      certaintyOf(
+      distanceKnown(
         star(
           { parallax: 0.42, parallaxError: 0.09 },
           { likely: 2300, nearest: 1930, farthest: 2800 },
         ),
       ),
-    ).toBe(
-      "Gaia measured its distance only roughly, so the dashed line runs from 1,900 to 2,800 light-years.",
-    );
+    ).toBe("roughly");
   });
 
   it("says Gaia could only just measure it", () => {
     expect(
-      certaintyOf(
+      distanceKnown(
         star(
           { parallax: 0.15, parallaxError: 0.09 },
           { likely: 4100, nearest: 2900, farthest: 6300 },
         ),
       ),
-    ).toBe(
-      "Gaia could only just measure its distance, so the dashed line runs all the way from 3,000 to 6,000 light-years.",
-    );
+    ).toBe("only just");
   });
 
-  it("says what the distance was estimated from when Gaia couldn't measure it", () => {
-    expect(
-      certaintyOf(star({ parallax: 0.05, parallaxError: 0.12 }, far)),
-    ).toBe(
-      "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from its color and brightness, and from how stars are usually spread in this direction.",
+  it("says the distance was estimated when Gaia couldn't measure it", () => {
+    const estimated = star({ parallax: 0.05, parallaxError: 0.12 }, far);
+    expect(distanceKnown(estimated)).toBe("estimated");
+    expect(said(estimated).certainty).toContain("color and brightness");
+  });
+
+  it("leaves out color and brightness when the estimate didn't use them", () => {
+    const fromParallax = star(
+      { parallax: 0.05, parallaxError: 0.12, fromParallaxAlone: true },
+      far,
     );
-    expect(
-      certaintyOf(
-        star(
-          { parallax: 0.05, parallaxError: 0.12, fromParallaxAlone: true },
-          far,
-        ),
-      ),
-    ).toBe(
-      "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from how stars are usually spread in this direction.",
-    );
+    expect(distanceKnown(fromParallax)).toBe("estimated");
+    expect(said(fromParallax).certainty).not.toContain("color");
   });
 
   it("describes only the dashed line for an image without star details", () => {
-    expect(certaintyOf(star(undefined, far))).toBe(
-      "The dashed line shows the uncertainty in its distance: between 7,000 and 9,000 light-years away.",
-    );
+    expect(distanceKnown(star(undefined, far))).toBe("range only");
   });
 });
 
@@ -513,21 +526,6 @@ describe("roughly", () => {
 });
 
 describe("the details", () => {
-  it("writes out Gaia's measurements", () => {
-    const measured = measurementsOf(
-      star({ ...wellMeasured, ruwe: 1.02, papers: 1 }),
-    );
-    expect(measured.gaia).toBe("3131777319158582272");
-    expect(measured.brightness).toBe("magnitude 11.4");
-    expect(measured.parallax).toBe("2.140 ± 0.031 mas");
-    expect(measured.fit).toBe("good (RUWE 1.02)");
-    expect(measured.papers).toBe("1 paper");
-  });
-
-  it("calls a fit above 1.4 poor", () => {
-    expect(measurementsOf(star({ ruwe: 2.31 })).fit).toBe("poor (RUWE 2.31)");
-  });
-
   it("lists nothing for an image without star details", () => {
     expect(measurementsOf(star())).toEqual({});
   });
@@ -541,5 +539,141 @@ describe("the details", () => {
     expect(lookUp({ gaia, simbad: "HD 46150" }).simbad).toBe(
       `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Gaia%20DR3%20${gaia}`,
     );
+  });
+});
+
+// The exact words, in one place. When a sentence is reworded on purpose, run
+// `npx vitest -u` to update them, and read the change before committing.
+describe("the panel's wording", () => {
+  it("says each kind of sentence in these words", () => {
+    const summary = (details?: Omit<StarDetails, "gaia">, distance = inFront) =>
+      said(star(details, distance));
+    expect({
+      hot: summary({ temperature: 9000, hotStarTemperature: 10_500 }).notable,
+      hotRange: summary({
+        temperature: 13_000,
+        temperatureRange: [10_400, 16_200],
+      }).notable,
+      mayBeHot: summary({ temperature: 7300, hotStarTemperature: 14_600 })
+        .notable,
+      hotByType: summary({ spectralType: "O5V((f))z" }).notable,
+      eclipsing: summary({ variable: "ECL" }).notable,
+      unknownChange: summary({ variable: "RCB" }).notable,
+      inFront: summary().where,
+      behind: summary(undefined, {
+        likely: 7900,
+        nearest: 6800,
+        farthest: 9100,
+      }).where,
+      asFarAs: summary(undefined, {
+        likely: 5000,
+        nearest: 4600,
+        farthest: 5700,
+      }).where,
+      galaxy: summary({ kind: "G" }).where,
+      maybeGalaxy: summary({ kind: "G?" }).where,
+      galaxyCenter: summary({ variable: "AGN" }).where,
+      measuredWell: summary(wellMeasured).certainty,
+      poorFit: summary({ ...wellMeasured, ruwe: 2.31 }).certainty,
+      precisely: summary(
+        { parallax: 10.45, parallaxError: 0.02 },
+        { likely: 312, nearest: 310, farthest: 314 },
+      ).certainty,
+      roughly: summary(
+        { parallax: 0.42, parallaxError: 0.09 },
+        { likely: 2300, nearest: 1930, farthest: 2800 },
+      ).certainty,
+      onlyJust: summary(
+        { parallax: 0.15, parallaxError: 0.09 },
+        { likely: 4100, nearest: 2900, farthest: 6300 },
+      ).certainty,
+      estimated: summary(
+        { parallax: 0.05, parallaxError: 0.12 },
+        { likely: 7900, nearest: 6800, farthest: 9100 },
+      ).certainty,
+      estimatedFromParallax: summary(
+        { parallax: 0.05, parallaxError: 0.12, fromParallaxAlone: true },
+        { likely: 7900, nearest: 6800, farthest: 9100 },
+      ).certainty,
+      rangeOnly: summary(undefined, {
+        likely: 7900,
+        nearest: 6800,
+        farthest: 9100,
+      }).certainty,
+    }).toMatchInlineSnapshot(`
+      {
+        "asFarAs": "It’s about 5,000 light-years from Earth, perhaps as far away as the Rosette Nebula itself.",
+        "behind": "It’s about 8,000 light-years from Earth, 3,000 light-years behind the Rosette Nebula.",
+        "eclipsing": "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
+        "estimated": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from its color and brightness, and from how stars are usually spread in this direction.",
+        "estimatedFromParallax": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from how stars are usually spread in this direction.",
+        "galaxy": "SIMBAD lists this not as a star but as a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
+        "galaxyCenter": "Gaia’s measurements suggest this isn’t a star at all, but the bright center of a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
+        "hot": "It’s a hot star, about twice as hot as the Sun at its surface.",
+        "hotByType": "Its spectrum shows it’s one of the hottest kinds of star, about seven times as hot as the Sun at its surface.",
+        "hotRange": "It’s a hot star, two to three times as hot as the Sun at its surface.",
+        "inFront": "It’s about 1,520 light-years from Earth, 3,680 light-years in front of the Rosette Nebula.",
+        "mayBeHot": "It may be a hot star, though Gaia’s two estimates of its temperature disagree.",
+        "maybeGalaxy": "SIMBAD lists this as possibly not a star but a galaxy far beyond the Milky Way, in which case the distance shown for it doesn’t apply.",
+        "measuredWell": "Gaia measured its distance well: the dashed line shows it’s between 1,480 and 1,570 light-years away.",
+        "onlyJust": "Gaia could only just measure its distance, so the dashed line runs all the way from 3,000 to 6,000 light-years.",
+        "poorFit": "The dashed line runs from 1,480 to 1,570 light-years, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.",
+        "precisely": "Gaia measured its distance to within about 10 light-years.",
+        "rangeOnly": "The dashed line shows the uncertainty in its distance: between 7,000 and 9,000 light-years away.",
+        "roughly": "Gaia measured its distance only roughly, so the dashed line runs from 1,900 to 2,800 light-years.",
+        "unknownChange": "Gaia saw its brightness change over time.",
+      }
+    `);
+  });
+
+  it("writes out the details in these words", () => {
+    expect({
+      agreeing: measurementsOf(
+        star({
+          ...wellMeasured,
+          temperature: 9000,
+          hotStarTemperature: 10_500,
+          ruwe: 1.02,
+          variable: "ECL",
+          simbad: "TYC 154-2153-1",
+          spectralType: "B1V",
+          papers: 1,
+        }),
+      ),
+      range: measurementsOf(
+        star({ temperature: 9400, temperatureRange: [7100, 12_600] }),
+      ).temperature,
+      disagreeing: measurementsOf(
+        star({ temperature: 7300, hotStarTemperature: 14_600, papers: 12 }),
+      ),
+      poorFit: measurementsOf(star({ ruwe: 2.31 })).fit,
+    }).toMatchInlineSnapshot(`
+      {
+        "agreeing": {
+          "brightness": "magnitude 11.4",
+          "fit": "good (RUWE 1.02)",
+          "gaia": "3131777319158582272",
+          "papers": "1 paper",
+          "parallax": "2.140 ± 0.031 mas",
+          "simbad": "TYC 154-2153-1",
+          "spectralType": "B1V",
+          "temperature": "10,500 K",
+          "variable": "an eclipsing pair",
+        },
+        "disagreeing": {
+          "brightness": "magnitude 11.4",
+          "fit": undefined,
+          "gaia": "3131777319158582272",
+          "papers": "12 papers",
+          "parallax": undefined,
+          "simbad": undefined,
+          "spectralType": undefined,
+          "temperature": "7,300 K or 14,600 K (two estimates that disagree)",
+          "variable": undefined,
+        },
+        "poorFit": "poor (RUWE 2.31)",
+        "range": "7,100–12,600 K",
+      }
+    `);
   });
 });

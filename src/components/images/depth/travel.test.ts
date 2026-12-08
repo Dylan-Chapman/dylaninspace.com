@@ -106,8 +106,4 @@ describe("dragging", () => {
       expect(speeds[i]).toBeGreaterThan(speeds[i - 1]);
     }
   });
-
-  it("moves the photograph at about six-tenths of the pointer's speed as close as the reader can come", () => {
-    expect(travel.dragSpeed(1)).toBeCloseTo(0.6, 2);
-  });
 });

@@ -28,8 +28,10 @@ describe("glyphs", () => {
   it("names the glyph for screen readers only when given a title", () => {
     const drawing = drawForm("rings", "first-light", { size: 112 });
     expect(glyphSvg(drawing, "first-light")).toContain('aria-hidden="true"');
-    expect(
-      glyphSvg(drawing, "first-light", { title: "Rings & a moon" }),
-    ).toContain('role="img"><title>Rings &#38; a moon</title>');
+    const titled = glyphSvg(drawing, "first-light", {
+      title: "Rings & a moon",
+    });
+    expect(titled).toContain('role="img"');
+    expect(titled).toContain("<title>Rings &#38; a moon</title>");
   });
 });

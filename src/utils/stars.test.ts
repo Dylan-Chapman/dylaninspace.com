@@ -44,13 +44,13 @@ describe("stars.bin", () => {
   it("refuses a file written in another version of the layout", () => {
     const bytes = writeStars(stars);
     new DataView(bytes.buffer).setUint32(0, 2, true);
-    expect(() => readStars(bytes.buffer)).toThrow(/version 2/);
+    expect(() => readStars(bytes.buffer)).toThrow(/version/);
   });
 
   it("refuses to write a star that's missing from one of the lists", () => {
     expect(() =>
       writeStars({ ...stars, distance: Uint16Array.from([5180, 1520]) }),
-    ).toThrow(/stars.distance has 2 values, not 3/);
+    ).toThrow(/distance/);
   });
 });
 
