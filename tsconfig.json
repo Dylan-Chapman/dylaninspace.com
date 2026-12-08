@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/base",
+  "exclude": ["dist", "dist-samples"],
   "compilerOptions": {
     "strictNullChecks": true,
     "allowJs": true,
