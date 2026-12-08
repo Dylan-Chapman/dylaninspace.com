@@ -3,7 +3,12 @@
  * what it drew where, so each star's place on the stage is worked out here.
  */
 import { skyToPixel, type PlateSolve, type Stars } from "@/utils/stars";
-import { NEAREST_MARK, type Projection, type Spot } from "./projection";
+import {
+  NEAREST_MARK,
+  type Projection,
+  type Spot,
+  type StageSize,
+} from "./projection";
 import { FLOATS_PER_STAR, reachOf } from "./star-light";
 
 // Only stars drawn at least this bright, from 0 to 1, can be chosen, and the
@@ -20,13 +25,19 @@ export function starFinder({
   solve,
   projection,
   canvas,
+  screenPixel,
   shown,
 }: {
   stars: Stars;
   vertices: Float32Array;
   solve: PlateSolve;
   projection: Projection;
-  canvas: HTMLCanvasElement;
+  canvas: StageSize;
+  /**
+   * How many pixels of the canvas one pixel of the page spans now. It changes
+   * as the reader zooms the page.
+   */
+  screenPixel: () => number;
   /** Where the view shows the reader now. */
   shown: Spot;
 }) {
@@ -40,6 +51,7 @@ export function starFinder({
       star,
       eye,
       projection.canvasPixelsPerPhotoPixel(),
+      screenPixel(),
       NOTICEABLE,
     );
 

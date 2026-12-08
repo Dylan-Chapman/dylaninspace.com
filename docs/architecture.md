@@ -101,6 +101,7 @@ A test of a rule checks what was decided, such as which sentence the panel chose
 The exact words are checked in one place, in inline snapshots; after rewording on purpose, `npx vitest -u` updates them, and the diff shows what changed.
 Values that were tuned by eye, such as how fast dragging moves the view, aren't tested, so retuning them breaks nothing.
 Code that draws with WebGL or handles the pointer isn't tested; check it in the browser instead.
+Code that is pure except for a value from the browser, such as the screen's pixel ratio or the canvas's size, takes that value as an argument instead of reading it from `window` or the page, so its tests can pass a plain number or object.
 A test that shows a bug the code still has is marked with `it.fails` and a one-line reason, so it passes until the bug is fixed and then reminds whoever fixed it to remove the mark.
 
 ## Import order

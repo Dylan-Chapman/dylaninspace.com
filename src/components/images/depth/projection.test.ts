@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlateSolve } from "@/utils/stars";
-import { projectionFor } from "./projection";
+import { projectionFor, type StageSize } from "./projection";
 import { travelFor } from "./travel";
 
 // A photograph of the Rosette Nebula, 3,000 by 2,000 pixels, at about 2
@@ -27,12 +27,12 @@ const photographed = { plateSolve, width, height, distance: nebula };
 // canvas to each pixel of the page. It's wider than the photograph for its
 // height, so from Earth the photograph fills its width and leaves room above
 // and below.
-const canvas = {
+const canvas: StageSize = {
   clientWidth: 800,
   clientHeight: 600,
   width: 1600,
   height: 1200,
-} as HTMLCanvasElement;
+};
 
 const travel = travelFor(nebula);
 const projection = projectionFor(photographed, canvas, travel);

@@ -71,14 +71,15 @@ export function starVertices(
 /**
  * How far a star's light reaches on the stage, in pixels, as the star shader
  * draws it once the drawn stars have faded in: out to where it's fainter than
- * `faintest`, from 0 to 1, or 0 if even its middle is. `pixelsPerPixel` is
- * the shader's uniform of the same name.
+ * `faintest`, from 0 to 1, or 0 if even its middle is. `pixelsPerPixel` and
+ * `screenPixel` are the shader's uniforms of the same names.
  */
 export function reachOf(
   vertices: Float32Array,
   star: number,
   eye: number[],
   pixelsPerPixel: number,
+  screenPixel: number,
   faintest: number,
 ) {
   const edge = Math.max(faintest, 1 / 255);
@@ -98,7 +99,7 @@ export function reachOf(
   for (const [wanted, share, falloff] of [
     [CORE * pixelsPerPixel, 1 - HALO_SHARE, 0],
     [HALO * pixelsPerPixel, HALO_SHARE, 0],
-    [GLOW * window.devicePixelRatio, GLOW_SHARE * gained, GLOW_FALLOFF],
+    [GLOW * screenPixel, GLOW_SHARE * gained, GLOW_FALLOFF],
   ]) {
     const drawn = Math.max(wanted, SMALLEST);
     const peak = Math.min(brightness * share * (wanted / drawn) ** 2, 1e5);
@@ -112,7 +113,7 @@ export function reachOf(
           : Math.sqrt(2 * Math.log(over))),
     );
   }
-  return light < faintest ? 0 : reach / window.devicePixelRatio;
+  return light < faintest ? 0 : reach / screenPixel;
 }
 
 /**

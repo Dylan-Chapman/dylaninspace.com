@@ -26,6 +26,15 @@ export interface Spot {
   y: number;
 }
 
+/**
+ * How large the stage is on the page, and how many pixels the canvas that
+ * draws it has.
+ */
+export type StageSize = Pick<
+  HTMLCanvasElement,
+  "clientWidth" | "clientHeight" | "width" | "height"
+>;
+
 export type Projection = ReturnType<typeof projectionFor>;
 
 export function projectionFor(
@@ -35,7 +44,7 @@ export function projectionFor(
     height: number;
     distance: number;
   },
-  canvas: HTMLCanvasElement,
+  canvas: StageSize,
   { lightYearsFromEarth }: Travel,
 ) {
   const { plateSolve: solve, width, height, distance: nebula } = photographed;

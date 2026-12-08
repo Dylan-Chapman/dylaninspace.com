@@ -171,6 +171,7 @@ export async function openDepthView(
     solve,
     projection,
     canvas,
+    screenPixel: () => window.devicePixelRatio,
     shown: motion.shown,
   });
   const marks = starMarks(controls.marks, {

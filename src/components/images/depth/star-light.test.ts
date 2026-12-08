@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { NO_COLOR, type Stars } from "@/utils/stars";
 import { FLOATS_PER_STAR, reachOf, starVertices } from "./star-light";
 
@@ -31,24 +31,33 @@ const tintOf = (vertices: Float32Array, star: number) =>
 const atEarth = [0, 0, 0];
 // From Earth, one pixel of the photograph is about half a pixel of the page.
 const pixelsPerPixel = 0.5;
+// One pixel of the canvas to each pixel of the page.
+const screenPixel = 1;
 // Light fainter than this doesn't stand out against the nebula.
 const noticeable = 0.05;
 
 describe("how far a star's light reaches", () => {
-  beforeEach(() => {
-    vi.stubGlobal("window", { devicePixelRatio: 1 });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("reaches further for a brighter star", () => {
     const vertices = starVertices(
       starsOf({ magnitude: 8.2, color: 0.6 }, { magnitude: 11.5, color: 0.6 }),
       ahead,
     );
-    const bright = reachOf(vertices, 0, atEarth, pixelsPerPixel, noticeable);
-    const faint = reachOf(vertices, 1, atEarth, pixelsPerPixel, noticeable);
+    const bright = reachOf(
+      vertices,
+      0,
+      atEarth,
+      pixelsPerPixel,
+      screenPixel,
+      noticeable,
+    );
+    const faint = reachOf(
+      vertices,
+      1,
+      atEarth,
+      pixelsPerPixel,
+      screenPixel,
+      noticeable,
+    );
     expect(faint).toBeGreaterThan(0);
     expect(bright).toBeGreaterThan(faint);
   });
@@ -58,7 +67,9 @@ describe("how far a star's light reaches", () => {
       starsOf({ magnitude: 20.4, color: 1.1 }),
       ahead,
     );
-    expect(reachOf(vertices, 0, atEarth, pixelsPerPixel, noticeable)).toBe(0);
+    expect(
+      reachOf(vertices, 0, atEarth, pixelsPerPixel, screenPixel, noticeable),
+    ).toBe(0);
   });
 
   it("reaches further as the reader comes closer to the star", () => {
@@ -66,15 +77,31 @@ describe("how far a star's light reaches", () => {
       starsOf({ magnitude: 13, color: 0.9 }),
       ahead,
     );
-    const fromEarth = reachOf(vertices, 0, atEarth, pixelsPerPixel, noticeable);
+    const fromEarth = reachOf(
+      vertices,
+      0,
+      atEarth,
+      pixelsPerPixel,
+      screenPixel,
+      noticeable,
+    );
     const halfway = reachOf(
       vertices,
       0,
       [0, 0, 500],
       pixelsPerPixel,
+      screenPixel,
       noticeable,
     );
     expect(halfway).toBeGreaterThan(fromEarth);
+  });
+
+  it("reaches as far on the page on a screen with twice the pixels", () => {
+    const vertices = starVertices(starsOf({ magnitude: 9, color: 0.9 }), ahead);
+    const halfway = [0, 0, 500];
+    const ordinary = reachOf(vertices, 0, halfway, 2, 1, noticeable);
+    const dense = reachOf(vertices, 0, halfway, 4, 2, noticeable);
+    expect(dense).toBeCloseTo(ordinary, 6);
   });
 });
 
