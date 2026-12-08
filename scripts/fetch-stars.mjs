@@ -104,22 +104,27 @@ const radius = Math.max(
 // circle quickly but searches the whole sky for a polygon, so the circle
 // around the photograph picks them out and the polygon trims the corners.
 // The kind of change in brightness Gaia saw in a star comes from its table of
-// variable stars, which most stars aren't in. Gaia works out each star's
-// temperature by fitting its spectrum, and fits many O, B and A stars a second
-// time with models made for hot stars. Those put the hottest of them several
-// thousand degrees hotter than the first fit, so they're used where there are
-// any, unless SIMBAD lists the star as type A5 or cooler. The second fit runs
-// on some of those too, and makes them far too hot: NGC 2244 349, an A9 star
-// near 7,400 K, comes out at 17,380 K. Gaia's own quality flags don't pick
-// those out.
+// variable stars, which most stars aren't in.
+//
+// Gaia works out each star's temperature by fitting its spectrum, and fits
+// many O, B and A stars a second time with models made for hot stars. Both
+// fits are saved, and the panel decides how far to trust each. The hot-star
+// fit also runs on some stars SIMBAD lists as type A5 or cooler, and makes
+// them far too hot: NGC 2244 349, an A9 star near 7,400 K, comes out at
+// 17,380 K. Gaia's own quality flags don't pick those out, so the hot-star fit
+// isn't saved for those stars. Each fit comes with a range the temperature
+// probably lies in, which is saved only when it's wider than a fifth of the
+// temperature. A narrower range doesn't change what the panel says.
 const COOLER_THAN_A5 = /^(A[5-9]|[FGKM])/;
+const WIDE = 0.2;
 const fixed = (n) => n.toFixed(6);
 const query = `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
-  g.parallax, g.parallax_error, g.ruwe, g.teff_gspphot,
+  g.parallax, g.parallax_error, g.ruwe,
+  g.teff_gspphot, g.teff_gspphot_lower, g.teff_gspphot_upper,
   d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
   d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo,
-  v.best_class_name, a.teff_esphs
+  v.best_class_name, a.teff_esphs, a.teff_esphs_uncertainty
 FROM gaiadr3.gaia_source AS g
 JOIN external.gaiaedr3_distance AS d ON d.source_id = g.source_id
 LEFT JOIN gaiadr3.vari_classifier_result AS v ON v.source_id = g.source_id
@@ -164,6 +169,9 @@ const stars = rows
   .map((row) => {
     const [x, y] = skyToPixel(solve, row.ra, row.dec);
     const photogeometric = row.r_med_photogeo != null;
+    const hotStarFit = !COOLER_THAN_A5.test(
+      listed.get(row.source_id)?.sp_type ?? "",
+    );
     return {
       x,
       y,
@@ -177,12 +185,20 @@ const stars = rows
         parallax: rounded(row.parallax, 3),
         parallaxError: rounded(row.parallax_error, 3),
         ruwe: rounded(row.ruwe, 2),
-        temperature: rounded(
-          COOLER_THAN_A5.test(listed.get(row.source_id)?.sp_type ?? "")
-            ? row.teff_gspphot
-            : (row.teff_esphs ?? row.teff_gspphot),
-          -1,
+        temperature: rounded(row.teff_gspphot, -1),
+        temperatureRange: wideRange(
+          row.teff_gspphot,
+          row.teff_gspphot_lower,
+          row.teff_gspphot_upper,
         ),
+        ...(hotStarFit && {
+          hotStarTemperature: rounded(row.teff_esphs, -1),
+          hotStarTemperatureRange: wideRange(
+            row.teff_esphs,
+            row.teff_esphs - row.teff_esphs_uncertainty,
+            row.teff_esphs + row.teff_esphs_uncertainty,
+          ),
+        }),
         variable: row.best_class_name ?? undefined,
         fromParallaxAlone: photogeometric ? undefined : true,
         ...fromSimbad(listed.get(row.source_id)),
@@ -300,6 +316,16 @@ function rounded(value, places) {
   if (value == null) return undefined;
   const scale = 10 ** places;
   return Math.round(value * scale) / scale;
+}
+
+/**
+ * The range a temperature probably lies in, rounded to tens, if it's wider
+ * than a fifth of the temperature, or nothing if it's narrower or missing.
+ */
+function wideRange(temperature, low, high) {
+  if (temperature == null || low == null || high == null) return undefined;
+  if (high - low <= WIDE * temperature) return undefined;
+  return [rounded(low, -1), rounded(high, -1)];
 }
 
 /** A path in the frontmatter, which is relative to the entry's folder. */

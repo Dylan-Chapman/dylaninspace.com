@@ -204,8 +204,22 @@ export interface StarDetails {
    * 1.4 a poor one, which often means it has a close companion.
    */
   ruwe?: number;
-  /** The temperature at its surface, in kelvin. */
+  /**
+   * The temperature at its surface, in kelvin, from Gaia's general fit of its
+   * spectrum, which puts hot stars too cool. With it, the range the
+   * temperature probably lies in, only when that's wider than a fifth of the
+   * temperature.
+   */
   temperature?: number;
+  temperatureRange?: [number, number];
+  /**
+   * The temperature at its surface from Gaia's fit made for hot stars, which
+   * Gaia makes for many O, B and A stars, and its range, again only when it's
+   * wide. It's left out for a star SIMBAD lists as type A5 or cooler, which
+   * this fit makes far too hot.
+   */
+  hotStarTemperature?: number;
+  hotStarTemperatureRange?: [number, number];
   /**
    * The kind of change in brightness Gaia saw, as Gaia names it, such as
    * "ECL" for an eclipsing pair of stars.

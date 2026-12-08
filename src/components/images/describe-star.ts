@@ -8,7 +8,9 @@
  * the star up.
  *
  * Each sentence comes from one measurement, so the same kind of star is
- * always described the same way.
+ * always described the same way. A temperature Gaia can't pin down is never
+ * given as one number, and a star is called hot only if all of Gaia's
+ * estimates of its temperature agree that it is.
  */
 import type { StarDetails } from "@/utils/stars";
 
@@ -67,16 +69,80 @@ const POOR_FIT = 1.4;
 // the Sun's surface.
 const HOT = 10_000;
 const SUN = 5772;
-const TIMES: Record<number, string> = {
-  2: "twice",
-  3: "three times",
-  4: "four times",
-  5: "five times",
-  6: "six times",
-  7: "seven times",
-  8: "eight times",
-  9: "nine times",
+const NUMBERS: Record<number, string> = {
+  2: "two",
+  3: "three",
+  4: "four",
+  5: "five",
+  6: "six",
+  7: "seven",
+  8: "eight",
+  9: "nine",
 };
+const inWords = (n: number) => NUMBERS[n] ?? String(n);
+
+/**
+ * How many times as hot as the Sun's surface a temperature is, as "about
+ * three times as hot as the Sun at its surface", or, for a range that rounds
+ * to two numbers, "two to three times as hot".
+ */
+function asHotAsTheSun(low: number, high = low) {
+  const fewest = Math.round(low / SUN);
+  const most = Math.round(high / SUN);
+  const times =
+    fewest !== most
+      ? `${inWords(fewest)} to ${inWords(most)} times`
+      : fewest === 2
+        ? "about twice"
+        : `about ${inWords(fewest)} times`;
+  return `${times} as hot as the Sun at its surface`;
+}
+
+// Gaia's two fits of a star's temperature disagree when one is more than a
+// third hotter than the other, as when the general fit puts a star below
+// 7,500 K and the hot-star fit above 10,000 K. Then the hot-star fit is taken
+// only if the star is hot either way, or if SIMBAD lists it as type O or B,
+// which are always hot. Otherwise both are given: dust in front of a hot star
+// can make it look like a cooler one, which misleads the general fit, but the
+// hot-star fit is sometimes far too hot as well.
+const DISAGREE = 4 / 3;
+const HOT_TYPE = /^[OB]/;
+
+/**
+ * How well Gaia's fits pin down a star's temperature: well enough to give as
+ * one number, only to a wide range, or not at all, because its two fits
+ * disagree. Temperatures are in kelvin, and pairs are given coolest first.
+ */
+export type GaiaTemperature =
+  | { kelvin: number }
+  | { range: [number, number] }
+  | { either: [number, number] };
+
+/**
+ * A star's temperature from Gaia's fits. Where it has both, the hot-star fit
+ * is taken unless they disagree, since the general fit puts hot stars too
+ * cool.
+ */
+export function gaiaTemperature({
+  temperature: general,
+  temperatureRange,
+  hotStarTemperature: hot,
+  hotStarTemperatureRange,
+  spectralType,
+}: StarDetails): GaiaTemperature | undefined {
+  if (general !== undefined && hot !== undefined) {
+    const coolest = Math.min(general, hot);
+    const hottest = Math.max(general, hot);
+    if (hottest <= DISAGREE * coolest) return { kelvin: hot };
+    if (coolest < HOT && !HOT_TYPE.test(spectralType ?? "")) {
+      return { either: [coolest, hottest] };
+    }
+  }
+  const kelvin = hot ?? general;
+  const range = hot !== undefined ? hotStarTemperatureRange : temperatureRange;
+  if (kelvin === undefined) return undefined;
+  return range ? { range } : { kelvin };
+}
 
 // Gaia's fits of a star's spectrum put the hottest stars, the O types, well
 // below their real temperatures, and it has no fit at all for some of the
@@ -344,14 +410,19 @@ function notableAbout({ details }: ChosenStar) {
     );
   }
   const fromType = temperatureOfType(details?.spectralType);
-  const temperature = fromType ?? details?.temperature;
-  if (temperature && temperature >= HOT) {
-    const times = Math.round(temperature / SUN);
-    const asHot = `about ${TIMES[times] ?? `${times} times`} as hot as the Sun at its surface`;
-    return fromType
-      ? `Its spectrum shows it’s one of the hottest kinds of star, ${asHot}.`
-      : `It’s a hot star, ${asHot}.`;
+  if (fromType) {
+    return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(fromType)}.`;
   }
+  const gaia = details && gaiaTemperature(details);
+  if (!gaia) return undefined;
+  if ("either" in gaia) {
+    return gaia.either[1] >= HOT
+      ? "Gaia’s two estimates of its temperature disagree on whether it’s a hot star."
+      : undefined;
+  }
+  // A star is called hot only if all of its likely range is.
+  const [low, high] = "range" in gaia ? gaia.range : [gaia.kelvin, gaia.kelvin];
+  if (low >= HOT) return `It’s a hot star, ${asHotAsTheSun(low, high)}.`;
 }
 
 /** How far a star's distance could be off either way: half its range, in light-years. */
@@ -448,22 +519,28 @@ export function measurementsOf({
     parallax,
     parallaxError,
     ruwe,
-    temperature,
     variable,
     simbad,
     spectralType,
     papers,
   } = details;
+  // When the summary gives an O star's temperature from its spectral type,
+  // Gaia's is left out, since it's far too cool and would contradict it.
+  const temperature =
+    temperatureOfType(spectralType) && !changesBrightness(details)
+      ? undefined
+      : gaiaTemperature(details);
+  const kelvin = (t: number) => t.toLocaleString("en-US");
   return {
     gaia,
     brightness: `magnitude ${magnitude.toFixed(1)}`,
-    // When the summary gives an O star's temperature from its spectral type,
-    // Gaia's is left out, since it's far too cool and would contradict it.
     temperature:
-      temperature === undefined ||
-      (temperatureOfType(spectralType) && !changesBrightness(details))
-        ? undefined
-        : `${temperature.toLocaleString("en-US")} K`,
+      temperature &&
+      ("either" in temperature
+        ? `${kelvin(temperature.either[0])} K or ${kelvin(temperature.either[1])} K`
+        : "range" in temperature
+          ? `${kelvin(temperature.range[0])}–${kelvin(temperature.range[1])} K`
+          : `${kelvin(temperature.kelvin)} K`),
     parallax:
       parallax === undefined || parallaxError === undefined
         ? undefined

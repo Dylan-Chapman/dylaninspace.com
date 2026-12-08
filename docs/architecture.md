@@ -259,23 +259,32 @@ as far as the photograph's edges allow, to keep the chosen star on the stage.
 
 The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same
 order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star
-(RUWE), temperature, which for the hottest stars comes from Gaia's models made for them, unless SIMBAD
-lists the star as type A5 or cooler, and the kind of change in brightness Gaia found, if any. For the
-stars SIMBAD lists, it adds their main name there, the kind of object SIMBAD lists them as, their
-spectral type and how many papers mention them. A reader needs the details of only the stars they
-choose, so the site serves them in groups of 256 stars at `/images/<slug>/stars/<group>.json`, and the
-3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow
-down the page or the 3D view.
+(RUWE), temperature and the kind of change in brightness Gaia found, if any. Gaia fits each star's
+temperature with general models, and fits many O, B and A stars a second time with models made for
+hot stars. Both fits are saved, except that the hot-star fit is left out for a star SIMBAD lists as
+type A5 or cooler, which it makes far too hot. A fit's range is saved only when it's wider than a
+fifth of the temperature, since a narrower one doesn't change what the panel says. For the stars
+SIMBAD lists, it adds their main name there, the kind of object SIMBAD lists them as, their spectral
+type and how many papers mention them. A reader needs the details of only the stars they choose, so
+the site serves them in groups of 256 stars at `/images/<slug>/stars/<group>.json`, and the 3D view
+fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down
+the page or the 3D view.
 
 The panel's sentences are worked out from those measurements (`components/images/describe-star.ts`),
 so stars with the same measurements are always described the same way. Its summary gives the kind of
 star SIMBAD lists it as, how far away it is, and at most one more sentence. That sentence says how
-Gaia saw the star's brightness change, if it did. Otherwise, for an O star, it says how hot the star's
-spectral type says it is, and for any other star, that it's hot, if Gaia found it so. Gaia puts O
-stars far too cool, so when the summary gives the temperature from the spectral type, the details
-leave out Gaia's. A star SIMBAD lists in at least 10 papers is called by its name there instead of
-"this star", and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance
-that puts it inside the Milky Way.
+Gaia saw the star's brightness change, if it did. Otherwise, for an O star, it says how hot the
+star's spectral type says it is, and for any other star, that it's hot, if Gaia found it so. Gaia
+puts O stars far too cool, so when the summary gives the temperature from the spectral type, the
+details leave out Gaia's. Gaia's temperature is given as one number only when it's known well
+enough: when Gaia's two fits agree, when there's only one and its range is narrow, or when the star
+is hot by both or SIMBAD lists it as type O or B, in which case the hot-star fit is taken. The fits
+disagree when one is more than a third hotter than the other, often because dust in front of a hot
+star makes it look like a cooler one. Then the details give both, and the summary says they disagree
+on whether it's a hot star instead of calling it hot. A star whose one fit has a wide range has that
+range in the details, and the summary calls it hot only if all of the range is. A star SIMBAD lists
+in at least 10 papers is called by its name there instead of "this star", and one SIMBAD lists as a
+galaxy is described as one, unless Gaia measured a distance that puts it inside the Milky Way.
 
 Beside the stage, the star's details are always shown below the summary. Under the stage, the panel
 has two heights: the summary alone, with the top of the details fading out below it, or the details
