@@ -1,5 +1,6 @@
 /** How hot a star is, from Gaia's fits of its spectrum or from its spectral type. */
 import type { StarDetails } from "@/utils/stars";
+import { changesBrightness } from "./variability";
 
 // A star at least this hot, in kelvin, is called hot and compared with the
 // Sun's surface.
@@ -92,12 +93,25 @@ export function temperatureOfType(spectralType?: string) {
   return Math.round(hottest - perSubtype * subtype);
 }
 
-/** A sentence saying how hot a star is, if it's hot or may be. */
-export function howHot(details?: StarDetails) {
-  const fromType = temperatureOfType(details?.spectralType);
-  if (fromType) {
-    return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(fromType)}.`;
-  }
+/**
+ * Whether the summary gives an O star's temperature from its spectral type,
+ * which it does unless it says how the star's brightness changed instead.
+ * The details then leave out Gaia's temperature, which is far too cool and
+ * would contradict it.
+ */
+export const temperatureFromType = (details?: StarDetails) =>
+  temperatureOfType(details?.spectralType) !== undefined &&
+  !changesBrightness(details);
+
+/** A sentence saying how hot an O star's spectral type says it is. */
+export function howHotForType(spectralType?: string) {
+  const kelvin = temperatureOfType(spectralType);
+  if (kelvin === undefined) return undefined;
+  return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(kelvin)}.`;
+}
+
+/** A sentence saying how hot Gaia's fits say a star is, if it's hot or may be. */
+export function howHotByGaia(details?: StarDetails) {
   const gaia = details && gaiaTemperature(details);
   if (!gaia) return undefined;
   if ("either" in gaia) {

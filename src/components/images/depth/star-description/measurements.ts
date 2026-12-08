@@ -3,8 +3,8 @@ import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { fitsPoorly } from "./distance";
 import { nameOf } from "./simbad";
-import { gaiaTemperature, temperatureOfType } from "./temperature";
-import { changesBrightness, variesLike } from "./variability";
+import { gaiaTemperature, temperatureFromType } from "./temperature";
+import { variesLike } from "./variability";
 
 /**
  * The details' rows, by source, as each row's name and label, in order. The
@@ -73,11 +73,7 @@ export function measurementsOf({
 const kelvin = (t: number) => t.toLocaleString("en-US");
 
 function temperatureInWords(details: StarDetails) {
-  // When the summary gives an O star's temperature from its spectral type,
-  // Gaia's is left out, since it's far too cool and would contradict it.
-  if (temperatureOfType(details.spectralType) && !changesBrightness(details)) {
-    return undefined;
-  }
+  if (temperatureFromType(details)) return undefined;
   const temperature = gaiaTemperature(details);
   if (!temperature) return undefined;
   if ("either" in temperature) {

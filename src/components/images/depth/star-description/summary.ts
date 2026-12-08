@@ -3,7 +3,11 @@ import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { distanceCertainty, whereIs, type Photographed } from "./distance";
 import { listedKind, whyNotAStarInSimbad } from "./simbad";
-import { howHot } from "./temperature";
+import {
+  howHotByGaia,
+  howHotForType,
+  temperatureFromType,
+} from "./temperature";
 import {
   changesBrightness,
   howBrightnessChanged,
@@ -40,7 +44,8 @@ export function describeStar(
 const whyNotAStar = (details?: StarDetails) =>
   whyNotAStarInGaia(details) ?? whyNotAStarInSimbad(details);
 
-const notableAbout = (details?: StarDetails) =>
-  changesBrightness(details)
-    ? howBrightnessChanged(details.variable)
-    : howHot(details);
+function notableAbout(details?: StarDetails) {
+  if (temperatureFromType(details)) return howHotForType(details?.spectralType);
+  if (changesBrightness(details)) return howBrightnessChanged(details.variable);
+  return howHotByGaia(details);
+}
