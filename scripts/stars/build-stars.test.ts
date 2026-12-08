@@ -81,7 +81,7 @@ describe("buildStars", () => {
     expect(stars.map((star) => star.details.gaia)).toEqual(["1", "2"]);
   });
 
-  it("leaves out a star without a brightness or a distance", () => {
+  it("leaves out a star without a brightness, a distance or the range of its distance", () => {
     const stars = buildStars(
       [
         gaiaRow(500, 500, { source_id: "1", phot_g_mean_mag: null }),
@@ -90,6 +90,8 @@ describe("buildStars", () => {
           r_med_photogeo: null,
           r_med_geo: null,
         }),
+        gaiaRow(500, 500, { source_id: "3", r_lo_photogeo: null }),
+        gaiaRow(500, 500, { source_id: "4", r_hi_photogeo: null }),
       ],
       [],
       solve,
@@ -141,7 +143,7 @@ describe("buildStars", () => {
     expect(unlisted.details.simbad).toBeUndefined();
   });
 
-  it("leaves out the hot-star fit for NGC 2244 349, an A9 star that fit puts at 17,380 K", () => {
+  it("keeps only the general fit for NGC 2244 349, an A9 star the hot-star fit puts at 17,380 K", () => {
     const [star] = buildStars(
       [gaiaRow(500, 500, { source_id: "11" })],
       [simbadRow("11")],
