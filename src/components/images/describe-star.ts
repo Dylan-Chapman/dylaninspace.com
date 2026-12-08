@@ -451,8 +451,10 @@ export function measurementsOf({
   return {
     gaia,
     brightness: `magnitude ${magnitude.toFixed(1)}`,
+    // Gaia's temperature for an O star is left out, since it's far too cool
+    // and would contradict the summary, which goes by the star's spectral type.
     temperature:
-      temperature === undefined
+      temperature === undefined || temperatureOfType(spectralType)
         ? undefined
         : `${temperature.toLocaleString("en-US")} K`,
     parallax:

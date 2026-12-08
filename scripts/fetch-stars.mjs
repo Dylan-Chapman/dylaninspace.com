@@ -108,7 +108,11 @@ const radius = Math.max(
 // temperature by fitting its spectrum, and fits many O, B and A stars a second
 // time with models made for hot stars. Those put the hottest of them several
 // thousand degrees hotter than the first fit, so they're used where there are
-// any.
+// any, unless SIMBAD lists the star as type A5 or cooler. The second fit runs
+// on some of those too, and makes them far too hot: NGC 2244 349, an A9 star
+// near 7,400 K, comes out at 17,380 K. Gaia's own quality flags don't pick
+// those out.
+const COOLER_THAN_A5 = /^(A[5-9]|[FGKM])/;
 const fixed = (n) => n.toFixed(6);
 const query = `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
@@ -173,7 +177,12 @@ const stars = rows
         parallax: rounded(row.parallax, 3),
         parallaxError: rounded(row.parallax_error, 3),
         ruwe: rounded(row.ruwe, 2),
-        temperature: rounded(row.teff_esphs ?? row.teff_gspphot, -1),
+        temperature: rounded(
+          COOLER_THAN_A5.test(listed.get(row.source_id)?.sp_type ?? "")
+            ? row.teff_gspphot
+            : (row.teff_esphs ?? row.teff_gspphot),
+          -1,
+        ),
         variable: row.best_class_name ?? undefined,
         fromParallaxAlone: photogeometric ? undefined : true,
         ...fromSimbad(listed.get(row.source_id)),
