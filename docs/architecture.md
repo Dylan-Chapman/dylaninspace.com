@@ -36,9 +36,8 @@ src/components/pieces/     a piece's article (its header and the column its text
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them, and the one that serves images written in Markdown
                            at several widths
-src/components/images/     the image card, an image's row in the list of images, the observation log, the
-                           sentences that describe a chosen star, and the helper both the viewer and the
-                           3D view use to measure where a pointer is.
+src/components/images/     the image card, an image's row in the list of images, the observation log, and
+                           the helper both the viewer and the 3D view use to measure where a pointer is.
                            viewer/ holds the viewer a photograph opens in: photo-viewer.ts connects
                            the rest, which read and write the viewer's address, keep the browser's
                            history in step with it, zoom and move the photograph with the pointer
@@ -47,7 +46,11 @@ src/components/images/     the image card, an image's row in the list of images,
                            depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
                            which draw the photograph and stars, move the reader, follow the wheel,
                            pointer and keys, find and mark stars, and show the distance scale and
-                           the star panel, each part's markup in a component beside its script
+                           the star panel, each part's markup in a component beside its script.
+                           depth/star-description/ writes the star panel's sentences and details,
+                           one module for each thing it describes: a star's distance, temperature,
+                           changes in brightness and what SIMBAD lists, then the summary and the
+                           details that put them together
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -95,7 +98,8 @@ vitest.config.ts           runs the tests through the site's own Vite config, so
 
 ## Tests
 
-A module's tests sit beside it as `<name>.test.ts`, such as `describe-star.test.ts` next to `describe-star.ts`.
+A module's tests sit beside it as `<name>.test.ts`, such as `travel.test.ts` next to `travel.ts`.
+Examples that several test files share go in a helper beside them, such as `star-description/test-helpers.ts`.
 Vitest runs them with `npm test`, and `npm run build` runs them too.
 Astro builds only what pages import, so the tests never reach the built site.
 
@@ -241,7 +245,7 @@ A fit's range is saved only when it's wider than a fifth of the temperature, sin
 For the stars SIMBAD lists, it adds their main name there, the kind of object SIMBAD lists them as, their spectral type and how many papers mention them.
 A reader needs the details of only the stars they choose, so the site serves them in groups of 256 stars at `/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down the page or the 3D view.
 
-The panel's sentences are worked out from those measurements (`components/images/describe-star.ts`), so stars with the same measurements are always described the same way.
+The panel's sentences are worked out from those measurements (`components/images/depth/star-description/`), so stars with the same measurements are always described the same way.
 Its summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be, following the rules below.
