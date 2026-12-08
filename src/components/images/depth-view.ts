@@ -34,6 +34,7 @@ import {
   LIGHT_YEARS,
   MEASUREMENTS,
 } from "./describe-star";
+import { pointOn } from "./point-on";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -216,9 +217,9 @@ const NOTICEABLE = 0.1;
 // The ring around a chosen star: how far it is from the star at least, and
 // how much further out than the star's light, in pixels. The tag with the
 // star's distance is this far out from the ring. The ring goes around the
-// edge of the star's light that choosing it uses, where it becomes fainter
-// than NOTICEABLE, since a star's faintest light can't be seen against the
-// nebula.
+// part of the star's light that's brighter than NOTICEABLE, which is also the
+// part a click or tap chooses it by, since a star's faintest light can't be
+// seen against the nebula.
 const RING = 6;
 const RING_GAP = 3;
 const LEADER = 12;
@@ -1132,17 +1133,8 @@ export async function openDepthView(
     report();
   }
 
-  // Where an event happened on the stage, in the stage's own pixels. On a
-  // page the reader has zoomed in on, the viewer is shrunk to fit the screen,
-  // so the stage's pixels are smaller than the page's.
-  const stagePoint = (event: { clientX: number; clientY: number }) => {
-    const box = canvas.getBoundingClientRect();
-    const shrunk = canvas.clientWidth / box.width || 1;
-    return {
-      x: (event.clientX - box.left) * shrunk,
-      y: (event.clientY - box.top) * shrunk,
-    };
-  };
+  const stagePoint = (event: { clientX: number; clientY: number }) =>
+    pointOn(canvas, event);
 
   // How far a point on the stage is from its middle, in pixels.
   const fromMiddle = (point: { x: number; y: number }) => [

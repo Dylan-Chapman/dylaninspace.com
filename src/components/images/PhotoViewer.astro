@@ -181,10 +181,15 @@ const chosenOnly =
             >
               Loading the 3D view…
             </p>
-            {/* Shown where the toolbar has no hint: on touch screens, and in narrow windows. */}
+            {/*
+              Shown where the toolbar has no hint: on touch screens, and in
+              narrow windows. It hides while a star's details fill the lower
+              part of a phone's screen, so it doesn't cover the little of the
+              photograph left above them.
+            */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden max-sm:[dialog:has([data-star-about][data-more])_&]:hidden"
             >
               <span class="pointer-fine:hidden">
                 Pinch to travel · drag to move sideways · tap a star

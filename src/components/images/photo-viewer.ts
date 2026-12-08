@@ -18,6 +18,7 @@
  */
 import { navigate } from "astro:transitions/client";
 import type { View } from "./depth-view";
+import { pointOn } from "./point-on";
 
 // How far past its actual size the photograph can be zoomed.
 const MOST_ZOOM = 2;
@@ -134,17 +135,8 @@ function setUp(
     zoomTo(target, at, true);
   }
 
-  // Where an event happened on the stage, in the stage's own pixels. On a
-  // page the reader has zoomed in on, the viewer is shrunk to fit the screen,
-  // so the stage's pixels are smaller than the page's.
-  const stagePoint = (event: { clientX: number; clientY: number }) => {
-    const box = stage.getBoundingClientRect();
-    const shrunk = stage.clientWidth / box.width || 1;
-    return {
-      x: (event.clientX - box.left) * shrunk,
-      y: (event.clientY - box.top) * shrunk,
-    };
-  };
+  const stagePoint = (event: { clientX: number; clientY: number }) =>
+    pointOn(stage, event);
 
   const loadingText = loading.textContent;
   // While the viewer is open, the page's address ends in this, such as
