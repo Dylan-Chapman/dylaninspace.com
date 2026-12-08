@@ -23,3 +23,5 @@ pnpm-debug.log*
 
 # per-machine Claude Code settings
 .claude/settings.local.json
+# a local working list kept by a Claude Code session
+.claude/backlog.md
