@@ -83,15 +83,17 @@ export interface Controls {
    * (data-star-kind), a heading (data-star-name) and text (data-star-text),
    * at the top of an area that scrolls (data-star-scroll). Above that area,
    * a bar (data-star-handle) lets the reader drag the panel taller or
-   * shorter where it's under the stage. Its details (data-star-details) say
-   * how well the distance is known (data-star-certainty), then a section
-   * for each source
-   * (data-star-source set to "gaia" or "simbad") with a row for each
-   * measurement (data-star-measurement set to its name, with its value in
+   * shorter where it's under the stage, and below the summary, a faded
+   * glimpse of the details (data-star-peek) shows them when tapped. Its
+   * details (data-star-details) say how well the distance is known
+   * (data-star-certainty), then a section for each source (data-star-source
+   * set to "gaia" or "simbad") with a row for each measurement
+   * (data-star-measurement set to its name, with its value in
    * data-star-value) and a link to look the star up (data-star-look-up).
-   * Another button deselects the star (data-star-deselect). `range` lies along the
-   * scale, with a band for where the star probably is (data-star-band) and
-   * a ring at its most likely distance (data-star-likely).
+   * Another button deselects the star (data-star-deselect). `range` lies
+   * along the scale, with a band for where the star probably is
+   * (data-star-band) and a ring at its most likely distance
+   * (data-star-likely).
    */
   marks: HTMLElement;
   about: HTMLElement;
@@ -1429,8 +1431,10 @@ export async function openDepthView(
   // Under the stage, the reader drags the panel's bar, or its summary
   // while that's all it shows, to make it taller or shorter. Letting go
   // settles it at the height it was moving toward, or closes it if it's
-  // nearly gone. Tapping the bar switches between the two heights.
+  // nearly gone. Tapping the bar switches between the two heights, and
+  // tapping the glimpse of the details below the summary shows them.
   const handle = part(about, "handle");
+  const peek = part(about, "peek");
   let drag:
     | {
         pointer: number;
@@ -1480,7 +1484,7 @@ export async function openDepthView(
     about.removeAttribute("data-dragging");
     if (event.type === "pointercancel") return fitPanel();
     if (!moved) {
-      if (event.currentTarget === handle)
+      if (event.currentTarget !== summary)
         showDetails(!about.hasAttribute("data-more"));
       return fitPanel();
     }
@@ -1489,7 +1493,7 @@ export async function openDepthView(
     showDetails(rising);
     fitPanel();
   };
-  for (const grip of [handle, summary]) {
+  for (const grip of [handle, summary, peek]) {
     grip.addEventListener("pointerdown", startDrag, { signal });
     grip.addEventListener("pointermove", moveDrag, { signal });
     grip.addEventListener("pointerup", endDrag, { signal });

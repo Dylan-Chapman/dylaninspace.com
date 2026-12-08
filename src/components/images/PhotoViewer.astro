@@ -8,6 +8,7 @@
  */
 import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
+import ChevronsDown from "@lucide/astro/icons/chevrons-down";
 import Close from "@lucide/astro/icons/x";
 import type { PlateSolve } from "@/utils/stars";
 import { MEASUREMENTS } from "./describe-star";
@@ -270,13 +271,17 @@ const chosenOnly =
               </div>
               {/*
                 While the panel under the stage shows only the summary, the top
-                of the details shows below it and fades out, so the reader can
-                tell there's more to see.
+                of the details shows below it and fades out, with arrows
+                pointing down, so the reader can tell there's more to see.
+                Tapping it shows the details.
               */}
               <div
+                data-star-peek
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8 bg-linear-to-t from-night-950 transition-opacity duration-300 group-data-more/about:opacity-0 motion-reduce:transition-none beside-stage:hidden"
-              ></div>
+                class="absolute inset-x-0 bottom-0 z-10 flex h-8 cursor-pointer touch-none items-end justify-center bg-linear-to-t from-night-950 text-ink-muted transition-opacity duration-300 group-data-more/about:pointer-events-none group-data-more/about:opacity-0 motion-reduce:transition-none beside-stage:hidden"
+              >
+                <ChevronsDown size={16} stroke-width={1.5} />
+              </div>
               <div
                 data-star-scroll
                 class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"

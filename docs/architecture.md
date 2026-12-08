@@ -274,14 +274,15 @@ them. A star SIMBAD lists in at least 10 papers is called by its name there inst
 and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it
 inside the Milky Way. Beside the stage, its details are always shown below the summary. Under the
 stage, the panel has two heights, the summary alone, with the top of the details fading out below it,
-or the details too, and the reader drags or taps the bar at its top to move between them, or drags it
-down to close the panel. Keyboard and screen reader users reach the details by moving into them, which
-makes the panel taller. It stays as tall as it was when the reader chooses another star, and goes back
-to the summary alone when the reader closes it or drags, pinches or scrolls the view. The details are
-grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.; what
-Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD
-lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD. Each credit links to its
-license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
+or the details too, and the reader drags or taps the bar at its top to move between them, or drags the
+bar down to close the panel. Tapping the faded details below the summary also shows them. Keyboard and
+screen reader users reach the details by moving into them, which makes the panel taller. It stays as
+tall as it was when the reader chooses another star, and goes back to the summary alone when the
+reader closes it or drags, pinches or scrolls the view. The details are grouped by where they come
+from: how well the distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link
+to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists,
+with a link to the star there, credited to SIMBAD. Each credit links to its license, since Gaia's and
+SIMBAD's licenses ask for that wherever their data are shown.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
 and the keys travel faster far from the photograph and slower near it. Dragging moves stars a short
