@@ -18,15 +18,36 @@ const chosenOnly =
     <g class="stroke-ink/70">
       <path data-star-hover stroke-width="1" />
     </g>
+    {/* Dashes are hidden inside a circle around the chosen star, so they stop short of its ring. Each dash's dark edge is hidden inside a slightly smaller circle, so it still shows at the dash's end. */}
+    <mask id="star-dashes-clear" maskUnits="userSpaceOnUse">
+      <rect width="100%" height="100%" fill="white" />
+      <circle data-star-dashes-clear fill="black" />
+    </mask>
+    <mask id="star-dash-edges-clear" maskUnits="userSpaceOnUse">
+      <rect width="100%" height="100%" fill="white" />
+      <circle data-star-dash-edges-clear fill="black" />
+    </mask>
     <g class={chosenOnly}>
       {/* Dashes behind the photograph are faint, so its colors show through them. */}
       <g class="opacity-35">
-        <path data-star-dash-edges-behind class="fill-night-950/70" />
-        <path data-star-dashes-behind class="fill-ink" />
+        <path
+          data-star-dash-edges-behind
+          class="fill-night-950/70"
+          mask="url(#star-dash-edges-clear)"
+        />
+        <path
+          data-star-dashes-behind
+          class="fill-ink"
+          mask="url(#star-dashes-clear)"
+        />
       </g>
-      <path data-star-dash-edges class="fill-night-950/70" />
+      <path
+        data-star-dash-edges
+        class="fill-night-950/70"
+        mask="url(#star-dash-edges-clear)"
+      />
       <path data-star-ring class="stroke-night-950/70" stroke-width="4.5" />
-      <path data-star-dashes class="fill-ink" />
+      <path data-star-dashes class="fill-ink" mask="url(#star-dashes-clear)" />
       <path data-star-ring class="stroke-ink" stroke-width="1.5" />
     </g>
   </svg>

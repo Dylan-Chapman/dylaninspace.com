@@ -37,8 +37,8 @@ A star the reader chooses is found by working out where each star is on the scre
 A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much further.
 Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
 A dashed line runs through the star over the range of distances it probably lies in.
-Up close a single dash can be long, so a dash that reaches the ring is cut short of it, rather than left out, and one that crosses the ring is drawn on both sides of it.
-In the same way, a dash that runs past the reader is drawn from just ahead of them.
+The dashes stop a few pixels short of the ring, so the ring stands clear of them, and up close a long dash that crosses the ring still shows on both sides of it.
+A dash that runs past the reader is drawn from just ahead of them.
 
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
 As the stage gets smaller, the view moves sideways to keep the chosen star on the stage.

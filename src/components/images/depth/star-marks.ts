@@ -1,6 +1,5 @@
 /** Places the marks for a chosen star, and the ring around the star a click would choose. */
 import type { Stars } from "@/utils/stars";
-import { cutAtRing } from "./cut-dash";
 import { roughly, uncertaintyOf } from "./star-description/distance";
 import { NEAREST_MARK, type Projection } from "./projection";
 
@@ -18,6 +17,9 @@ const DASH_WIDTH = 2.1;
 const NARROWEST_DASH = 1.1;
 const WIDEST_DASH = 6.4;
 const DASH_EDGE = 1.75;
+// How far outside the ring the dashes start, chosen by eye to leave a little
+// of the photograph between the ring's dark edge and the dashes'.
+const DASH_CLEARANCE = 7;
 
 type Point = { x: number; y: number };
 
@@ -41,6 +43,8 @@ export function starMarks(
   const dashEdges = part("dash-edges");
   const dashesBehind = part("dashes-behind");
   const dashEdgesBehind = part("dash-edges-behind");
+  const dashesClear = part("dashes-clear");
+  const dashEdgesClear = part("dash-edges-clear");
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part("tag");
@@ -162,19 +166,14 @@ export function starMarks(
         }
         const margin = Math.max(from.half, to.half) + DASH_EDGE;
         if (offStage(from, to, margin)) return;
-        const pieces = seen
-          ? cutAtRing(from, to, star, ring + margin)
-          : [[from, to]];
-        for (const [a, b] of pieces) {
-          paths[side][0] += dash(a, b, a.half, b.half, 0);
-          paths[side][1] += dash(
-            a,
-            b,
-            a.half + DASH_EDGE,
-            b.half + DASH_EDGE,
-            DASH_EDGE,
-          );
-        }
+        paths[side][0] += dash(from, to, from.half, to.half, 0);
+        paths[side][1] += dash(
+          from,
+          to,
+          from.half + DASH_EDGE,
+          to.half + DASH_EDGE,
+          DASH_EDGE,
+        );
       };
       const through = (nebula - nearest) / (farthest - nearest || 1);
       for (let i = 0; i < DASHES; i++) {
@@ -186,6 +185,9 @@ export function starMarks(
       dashEdges.setAttribute("d", paths.front[1]);
       dashesBehind.setAttribute("d", paths.behind[0]);
       dashEdgesBehind.setAttribute("d", paths.behind[1]);
+      const clear = seen ? ring + DASH_CLEARANCE : 0;
+      clearAround(dashesClear, star, clear);
+      clearAround(dashEdgesClear, star, Math.max(0, clear - DASH_EDGE));
 
       tag.hidden = !seen;
       if (!seen) {
@@ -252,6 +254,15 @@ function dash(
     `L${bx - nx * toHalf} ${by - ny * toHalf}` +
     `L${ax - nx * fromHalf} ${ay - ny * fromHalf}Z`
   );
+}
+
+/** Moves a mask's circle to `r` pixels around a point, or with 0 hides nothing. */
+function clearAround(circle: Element, { x, y }: Point, r: number) {
+  circle.setAttribute("r", String(r));
+  if (r) {
+    circle.setAttribute("cx", String(x));
+    circle.setAttribute("cy", String(y));
+  }
 }
 
 /** A circle as an SVG path. */
