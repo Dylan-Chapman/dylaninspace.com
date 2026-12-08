@@ -1,7 +1,7 @@
 /** Where the photograph sits on the stage, and how far it can zoom. */
 
 // How far past its actual size the photograph can be zoomed.
-const MOST_ZOOM = 2;
+const CLOSEST_ZOOM = 2;
 
 export interface Point {
   x: number;
@@ -24,7 +24,8 @@ export interface ZoomLimits {
   actual: number;
   /** The whole photograph on the stage. */
   fit: number;
-  most: number;
+  /** The closest the photograph can zoom: twice its actual size, or the whole photograph if that's larger. */
+  closest: number;
 }
 
 /**
@@ -44,23 +45,23 @@ export function zoomLimits(
     stage.height / photo.height,
     Math.max(actual, onPage),
   );
-  return { actual, fit, most: Math.max(fit, actual * MOST_ZOOM) };
+  return { actual, fit, closest: Math.max(fit, actual * CLOSEST_ZOOM) };
 }
 
-export const clampScale = (scale: number, { fit, most }: ZoomLimits) =>
-  Math.min(most, Math.max(fit, scale));
+export const clampScale = (scale: number, { fit, closest }: ZoomLimits) =>
+  Math.min(closest, Math.max(fit, scale));
 
 // Both allow for rounding, so a photograph zoomed back by steps still counts.
 export const isWhole = (scale: number, { fit }: ZoomLimits) =>
   scale <= fit * 1.001;
-export const isMost = (scale: number, { most }: ZoomLimits) =>
-  scale >= most * 0.999;
+export const isClosest = (scale: number, { closest }: ZoomLimits) =>
+  scale >= closest * 0.999;
 
 /** The scale that switching the zoom goes to: the whole photograph, or a closer look at it. */
 export function switchedScale(scale: number, limits: ZoomLimits) {
   if (!isWhole(scale, limits)) return limits.fit;
   // A photograph that already fits at nearly its actual size zooms in further.
-  return limits.actual > limits.fit * 1.5 ? limits.actual : limits.most;
+  return limits.actual > limits.fit * 1.5 ? limits.actual : limits.closest;
 }
 
 /** Zooms to `scale`, keeping the point of the photograph under `at` where it is. */

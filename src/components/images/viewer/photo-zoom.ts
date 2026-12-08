@@ -1,7 +1,7 @@
 /** Zooms and moves the photograph, and keeps the zoom buttons and level up to date. */
 import {
   clampScale,
-  isMost,
+  isClosest,
   isWhole,
   keptInView,
   switchedScale,
@@ -34,8 +34,8 @@ export interface Photograph {
 export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   const { stage, photo, level, zoomInButton, zoomOutButton, switchButton } =
     parts;
-  const { width, shown } = photograph;
-  photo.style.width = `${width}px`;
+  const { shown } = photograph;
+  photo.style.width = `${photograph.width}px`;
   photo.style.height = `${photograph.height}px`;
 
   let placement: Placement = { scale: 1, x: 0, y: 0 };
@@ -49,7 +49,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
       photograph,
       stageSize(),
       window.devicePixelRatio,
-      shown ? shown.getBoundingClientRect().width / width : 0,
+      shown ? shown.getBoundingClientRect().width / photograph.width : 0,
     );
 
   function draw() {
@@ -60,7 +60,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     level.textContent = `${Math.round((scale / now.actual) * 100)}%`;
     zoomOutButton.disabled = whole;
-    zoomInButton.disabled = isMost(scale, now);
+    zoomInButton.disabled = isClosest(scale, now);
     switchButton.textContent = whole ? "Actual size" : "Fit";
     stage.toggleAttribute("data-zoomed", !whole);
   }

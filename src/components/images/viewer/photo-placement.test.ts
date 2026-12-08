@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampScale,
-  isMost,
+  isClosest,
   isWhole,
   keptInView,
   switchedScale,
@@ -39,19 +39,19 @@ describe("how far the photograph can zoom", () => {
   });
 
   it("zooms to twice the actual size at most", () => {
-    expect(zoomLimits(photo, stage, 2).most).toBe(1);
+    expect(zoomLimits(photo, stage, 2).closest).toBe(1);
   });
 
   it("zooms no further than the whole photograph when that's larger", () => {
     const small = { width: 400, height: 300 };
     const limits = zoomLimits(small, stage, 1, 2.5);
-    expect(limits.most).toBe(limits.fit);
+    expect(limits.closest).toBe(limits.fit);
   });
 
-  it("keeps a scale between the whole photograph and the most it can zoom", () => {
+  it("keeps a scale between the whole photograph and the closest it can zoom", () => {
     const limits = zoomLimits(photo, stage, 2);
     expect(clampScale(0.01, limits)).toBe(limits.fit);
-    expect(clampScale(5, limits)).toBe(limits.most);
+    expect(clampScale(5, limits)).toBe(limits.closest);
     expect(clampScale(0.5, limits)).toBe(0.5);
   });
 
@@ -59,8 +59,8 @@ describe("how far the photograph can zoom", () => {
     const limits = zoomLimits(photo, stage, 2);
     expect(isWhole(limits.fit * 1.0005, limits)).toBe(true);
     expect(isWhole(limits.fit * 1.01, limits)).toBe(false);
-    expect(isMost(limits.most * 0.9995, limits)).toBe(true);
-    expect(isMost(limits.most * 0.99, limits)).toBe(false);
+    expect(isClosest(limits.closest * 0.9995, limits)).toBe(true);
+    expect(isClosest(limits.closest * 0.99, limits)).toBe(false);
   });
 });
 
@@ -78,7 +78,7 @@ describe("switching the zoom", () => {
   it("zooms all the way in when the whole photograph is nearly at its actual size", () => {
     const limits = zoomLimits({ width: 1600, height: 900 }, stage, 1);
     expect(limits.actual / limits.fit).toBeLessThan(1.5);
-    expect(switchedScale(limits.fit, limits)).toBe(limits.most);
+    expect(switchedScale(limits.fit, limits)).toBe(limits.closest);
   });
 });
 
