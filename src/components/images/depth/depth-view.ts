@@ -47,9 +47,11 @@ export interface Scene {
 export interface Controls {
   /** What the view fills, and where the reader's scrolling and dragging land. */
   stage: HTMLElement;
-  /** The scale of distance from Earth under the stage, its slider and the line saying how far the reader is. */
+  /** The slider that sets how far from Earth the reader is. */
   slider: HTMLInputElement;
+  /** The scale of distance from Earth under the stage, which the slider sits on. */
   scale: HTMLElement;
+  /** The line saying how far from Earth the reader is. */
   distance: HTMLElement;
   /** The marks over the stage for a chosen star. */
   marks: HTMLElement;

@@ -1,3 +1,7 @@
+/**
+ * Fetches the details of the stars the reader points at or chooses, such as
+ * their names and Gaia's measurements, which the star panel describes.
+ */
 import { STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 
 // How long to wait for a group of star details, in milliseconds, before
