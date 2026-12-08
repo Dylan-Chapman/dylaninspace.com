@@ -12,6 +12,8 @@ package-lock.json
 # Claude Code's own settings and worktrees
 .claude/
 
-# Prettier rewraps text inside an MDX component, such as a figure's alt text,
-# which would break the one-sentence-per-line rule
+# Prettier formats MDX as MDX 1. Text inside a component such as a figure
+# is either wrapped, which breaks the one-sentence-per-line rule, or, with a
+# wider line, joined onto the component's line, which MDX 2 and later then
+# read as inline text rather than a block
 *.mdx
