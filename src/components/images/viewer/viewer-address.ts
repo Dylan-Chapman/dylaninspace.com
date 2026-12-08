@@ -28,17 +28,21 @@ export function depthAddressOf({ place, star }: View) {
   return parts.length ? `${DEPTH_ADDRESS}?${parts.join("&")}` : DEPTH_ADDRESS;
 }
 
+// A value left empty counts as missing, where Number would read it as 0.
+const numberIn = (text: string | null) =>
+  text?.trim() ? Number(text) : Number.NaN;
+
 /** What a 3D address asks to see. A place counts only if it's given in full; without one, it's Earth. */
 export function viewIn(hash: string): View {
   if (!isDepthAddress(hash)) return {};
   const values = new URLSearchParams(hash.slice(DEPTH_ADDRESS.length + 1));
   const view: View = {};
   const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
-    Number(values.get(name) ?? NaN),
+    numberIn(values.get(name)),
   );
   if ([lightYears, ra, dec].every(Number.isFinite))
     view.place = { lightYears, ra, dec };
-  const star = (values.get("star") ?? "").split(",").map(Number);
+  const star = (values.get("star") ?? "").split(",").map(numberIn);
   if (star.length === 2 && star.every(Number.isFinite))
     view.star = { ra: star[0], dec: star[1] };
   return view;

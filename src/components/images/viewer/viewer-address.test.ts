@@ -91,8 +91,14 @@ describe("reading a 3D view from an address", () => {
     expect(viewIn("#3dx?ly=3270&ra=98.0123&dec=4.9061")).toEqual({});
   });
 
-  it.fails("ignores values left empty", () => {
-    // An empty value reads as 0, which puts the reader at Earth looking at right ascension 0.
+  it("ignores values left empty", () => {
     expect(viewIn("#3d?ly=&ra=&dec=")).toEqual({});
+    expect(viewIn("#3d?ly=3270&ra=98.0123&dec=")).toEqual({});
+    expect(viewIn("#3d?ly= &ra=98.0123&dec=4.9061")).toEqual({});
+    expect(viewIn("#3d?star=")).toEqual({});
+    expect(viewIn("#3d?star=,")).toEqual({});
+    expect(viewIn("#3d?star=98.11234,")).toEqual({});
+    expect(viewIn("#3d?star=,4.71556")).toEqual({});
+    expect(viewIn("#3d?ly=&ra=&dec=&star=98.11234,4.71556")).toEqual({ star });
   });
 });
