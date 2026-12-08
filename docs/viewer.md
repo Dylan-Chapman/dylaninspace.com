@@ -21,7 +21,7 @@ A star the reader comes closer to brightens by the true amount, not compressed a
 The glow is sized in pixels of the screen, so it's as large on a phone as on a wide screen.
 Because the view is as narrow as the photograph, most stars leave the stage before the reader comes much closer to them, so only the few the reader passes close by grow large.
 
-## Travelling
+## Traveling
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them.
@@ -56,12 +56,14 @@ The summary gives the kind of star SIMBAD lists it as, how far away it is, and a
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
 A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star".
-An object SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it inside the Milky Way, and so is one Gaia classifies as a galaxy's bright center; the summary then says nothing more about it.
+An object SIMBAD lists as a galaxy, or possibly one, is described that way, unless Gaia measured a distance that puts it inside the Milky Way.
+When the summary says an object isn't a star, or may not be one, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it.
 
 Gaia puts O stars far too cool, so when the summary gives the temperature from the spectral type, the details leave out Gaia's.
 For other stars, the summary calls a star hot only if Gaia's temperature is at least 10,000 K across all of its likely range.
 Gaia's two fits of a star's temperature sometimes disagree, often because dust in front of a hot star makes it look like a cooler one.
-Then the details give both, saying they're two estimates that disagree, and the summary says the star may be hot but that the estimates disagree.
+Then the details give both, saying they're two estimates that disagree.
+If the hotter estimate is at least 10,000 K, the summary says the star may be hot, though the estimates disagree.
 
 The details are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD.
 Each credit links to its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
