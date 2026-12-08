@@ -1,23 +1,11 @@
 /**
- * Fetches the stars in an astrophotography image from the Gaia catalog and
- * saves them as stars.bin in the entry's folder, for the image's 3D view,
- * with more of Gaia's measurements of each star in star-details.json, for the
- * panel that describes a star the reader chooses.
- * Fill in the entry's `depth` frontmatter first (its distance, starless
- * photograph and plate solve), then run it with the entry's folder:
+ * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
+ * view, and saves them in the entry's folder as stars.bin and
+ * star-details.json. Fill in the entry's `depth` frontmatter first, then run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
- * It asks the ESA Gaia Archive for every star inside the photograph, and a
- * little way past its edges, with the distance Bailer-Jones et al. (2021)
- * worked out for each from its parallax and colors. Then it asks SIMBAD which
- * of those stars it lists, and saves their names, kinds and spectral types
- * from there too. The queries name only the patch of sky. The answers are
- * saved in node_modules/.cache/stars/, so running it again for the same patch
- * of sky doesn't ask again; pass --refresh to ask anyway.
- *
- * Before saving, it checks that the plate solve is right by looking for each
- * moderately bright star on the photograph, and stops if too few are there.
+ * Pass --refresh to ask the archives again instead of using saved answers.
  */
 import fs from "node:fs";
 import path from "node:path";

@@ -1,10 +1,4 @@
-/**
- * Checking the plate solve by looking for each moderately bright star on the
- * photograph: the middle of the light in a small box around where the plate
- * solve puts it should be close to that spot. The brightest stars are skipped
- * because they're saturated and spread out, and fainter ones because they're
- * lost in the nebula.
- */
+/** Checking the plate solve by finding stars on the photograph where it puts them. */
 
 /** A grayscale photograph, one byte to a pixel, row by row from the top. */
 export interface GrayImage {
@@ -25,6 +19,11 @@ export interface PlateSolveCheck {
 
 const R = 4;
 
+/**
+ * Measures where the light is centered in a small box around where the plate
+ * solve puts each star from magnitude 11 to 13.5. Brighter stars are
+ * saturated and spread out, and fainter ones are lost in the nebula.
+ */
 export function checkPlateSolve(
   { data, info }: GrayImage,
   stars: { x: number; y: number; magnitude: number }[],

@@ -11,7 +11,6 @@ const LIGHT_YEARS_PER_PARSEC = 3.261563777;
 
 /** A star to save, with its distances in light-years. */
 export interface FetchedStar {
-  /** Where it falls on the photograph, in pixels. */
   x: number;
   y: number;
   magnitude: number;
@@ -22,10 +21,7 @@ export interface FetchedStar {
   details: StarDetails;
 }
 
-/**
- * The stars that fall on the photograph or in the margin around it,
- * brightest first, each with what SIMBAD lists about it.
- */
+/** The stars on the patch of sky, brightest first, with what SIMBAD lists about them. */
 export function buildStars(
   gaia: GaiaRow[],
   simbad: SimbadRow[],
@@ -67,7 +63,6 @@ type Unchecked = Omit<
   farthest: number | null;
 };
 
-/** A star from its row in Gaia, before the ones Gaia measured too little of are left out. */
 function starFrom(
   row: GaiaRow,
   simbad: SimbadRow | undefined,
@@ -107,10 +102,9 @@ function starFrom(
 
 /**
  * A star's distance and the range it probably lies in, in light-years.
- * Bailer-Jones et al. give two distances: from the parallax alone
- * (geometric), and from the parallax with the star's color and brightness
- * (photogeometric), which is closer for most faint stars. Use the second
- * where there is one.
+ * Bailer-Jones et al.'s distance from the parallax with the star's color and
+ * brightness (photogeometric) is closer for most faint stars than the one
+ * from the parallax alone (geometric), so it's used where there is one.
  */
 export function distances(row: GaiaRow) {
   const photogeometric = row.r_med_photogeo != null;
@@ -148,10 +142,6 @@ function hotStarRange(row: GaiaRow): [number, number] | undefined {
   );
 }
 
-/**
- * What SIMBAD knows about a star, for star-details.json, or nothing for a
- * star SIMBAD doesn't list.
- */
 export function fromSimbad(row: SimbadRow | undefined) {
   if (!row) return {};
   return {
@@ -163,11 +153,9 @@ export function fromSimbad(row: SimbadRow | undefined) {
 }
 
 /**
- * A star's main name in SIMBAD, written with single spaces and without the
- * marks SIMBAD puts before some names to say what kind of object they are,
- * so "*  12 Mon" becomes "12 Mon" and "Cl* NGC 2244 PS 129" becomes
- * "NGC 2244 PS 129". Only those marks are removed: "C*", the catalog of
- * carbon stars, also ends in "*" but is part of the name.
+ * A star's main name in SIMBAD, with single spaces and without the mark
+ * SIMBAD puts before some names to say what kind of object it is. "C*", the
+ * catalog of carbon stars, isn't one of those marks.
  */
 export function simbadName(mainId: string): string {
   return mainId
@@ -191,9 +179,9 @@ export function rounded(
 const WIDE = 0.2;
 
 /**
- * The range a temperature probably lies in, rounded to tens, if it's wider
- * than a fifth of the temperature, or nothing if it's narrower or missing.
- * A narrower range doesn't change what the panel says.
+ * The range a temperature probably lies in, rounded to tens, only if it's
+ * wider than a fifth of the temperature: a narrower one doesn't change what
+ * the panel says.
  */
 export function wideRange(
   temperature: number | null,

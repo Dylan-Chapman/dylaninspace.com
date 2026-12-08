@@ -25,7 +25,7 @@ export type GaiaRow = {
   teff_esphs_uncertainty: number | null;
 };
 
-/** A row of the SIMBAD query's answer: one of a star's names, "Gaia DR3" and its number, and what SIMBAD lists about it. */
+/** A row of the SIMBAD query's answer: a star's Gaia DR3 name and what SIMBAD lists about it. */
 export type SimbadRow = {
   id: string;
   main_id: string;
@@ -38,13 +38,10 @@ export type SimbadRow = {
 // text, even its spacing or the digits it rounds to, asks the archives again.
 const fixed = (n: number) => n.toFixed(6);
 
-// Gaia's own table of stars, joined to Bailer-Jones et al.'s distances. A
-// star without a parallax has no distance there, and is left out; those are
-// almost all fainter than magnitude 20. The archive finds the stars in a
-// circle quickly but searches the whole sky for a polygon, so the circle
-// around the photograph picks them out and the polygon trims the corners.
-// The kind of change in brightness Gaia saw in a star comes from its table of
-// variable stars, which most stars aren't in.
+// Joining Bailer-Jones et al.'s distances leaves out stars without a parallax,
+// almost all fainter than magnitude 20. The archive finds stars in a circle
+// quickly but searches the whole sky for a polygon, so the circle picks them
+// out and the polygon trims the corners.
 export function gaiaQuery(patch: SkyPatch): string {
   return `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
@@ -66,9 +63,8 @@ WHERE 1 = CONTAINS(
 )`.trim();
 }
 
-// SIMBAD lists the stars that astronomers have written about, by all their
-// names, Gaia DR3's among them. Its positions can differ slightly from
-// Gaia's, so the circle is a little wider, and stars are matched by name.
+// SIMBAD's positions can differ slightly from Gaia's, so its circle is a
+// little wider, and its stars are matched to Gaia's by their Gaia DR3 names.
 export function simbadQuery(patch: SkyPatch): string {
   return `
 SELECT i.id, b.main_id, b.otype, b.sp_type, b.nbref

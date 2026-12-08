@@ -8,10 +8,9 @@ interface Field {
 }
 
 /**
- * Rows of a CSV, as objects keyed by column, with null for empty values.
- * Numbers are read as numbers, except Gaia's star numbers, which are too long
- * to keep exactly, and anything in quotes, such as a star's name in SIMBAD;
- * words, such as the kinds of variable star, stay as they are.
+ * Rows of a CSV as objects keyed by column, with numbers read as numbers and
+ * null for empty values. Gaia's star numbers stay text, since they're too
+ * long to keep exactly as numbers, and so does anything in quotes.
  */
 export function parseCsv(csv: string): CsvRow[] {
   const [header, ...lines] = csv.trim().split(/\r?\n/).map(splitCsvLine);

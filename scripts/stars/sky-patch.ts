@@ -2,8 +2,7 @@
 import { pixelToSky, type PlateSolve } from "../../src/utils/stars.ts";
 
 // How far past each edge of the photograph to include stars, as a fraction of
-// its width and height. Stars just outside it can come into view when the
-// 3D view moves the viewpoint sideways.
+// its size, since stars just outside it come into view as the 3D view moves.
 const MARGIN = 0.05;
 
 export interface SkyPatch {
@@ -12,7 +11,7 @@ export interface SkyPatch {
   right: number;
   top: number;
   bottom: number;
-  /** The right ascension and declination of its corners, in degrees, clockwise from the top left. */
+  /** Its corners' right ascension and declination, in degrees, clockwise from the top left. */
   corners: [number, number][];
   /** The right ascension and declination at the photograph's middle, in degrees. */
   centerRa: number;

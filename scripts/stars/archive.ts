@@ -32,9 +32,9 @@ const CACHE = path.join("node_modules", ".cache", "stars");
 const MOST_ROWS = 1_000_000;
 
 /**
- * Runs a query on an archive and returns the rows of its answer, or the saved
- * answer to the same query from an earlier run, unless `refresh` is set.
- * The rows have the columns the query asks for.
+ * Runs a query on an archive and returns the rows of its answer, which have
+ * the columns the query asks for. Each answer is saved and used again for
+ * the same query, unless `refresh` is set.
  */
 export async function askArchive<Row extends CsvRow>(
   archive: Archive,
@@ -55,7 +55,6 @@ export async function askArchive<Row extends CsvRow>(
   return parseCsv(csv) as Row[];
 }
 
-/** Runs a query as an asynchronous job on an archive and returns its answer as CSV. */
 async function runQuery(archive: Archive, query: string): Promise<string> {
   const job = await startJob(archive, query);
 
@@ -85,7 +84,7 @@ async function runQuery(archive: Archive, query: string): Promise<string> {
   return csv;
 }
 
-/** Starts the query on the first of the archive's addresses that takes it, and returns the job's address. */
+/** Starts the query at the first address that takes it, and returns the job's address. */
 async function startJob(archive: Archive, query: string): Promise<string> {
   for (const address of archive.addresses) {
     console.log(`Asking ${archive.name} (${address}) about the stars…`);
