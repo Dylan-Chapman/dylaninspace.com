@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { bestAlias, simbadName } from "./simbad-names.ts";
+
+describe("simbadName", () => {
+  it("removes the mark SIMBAD puts before a star's name", () => {
+    expect(simbadName("*  12 Mon")).toBe("12 Mon");
+    expect(simbadName("V* V578 Mon")).toBe("V578 Mon");
+    expect(simbadName("EM* LkHA 1")).toBe("LkHA 1");
+    expect(simbadName("NAME Rosette HH1")).toBe("Rosette HH1");
+  });
+
+  it("removes the mark before a cluster member's name and writes it with single spaces", () => {
+    expect(simbadName("Cl* NGC 2244    PS   129")).toBe("NGC 2244 PS 129");
+  });
+
+  it("keeps C*, the catalog of carbon stars, as part of the name", () => {
+    expect(simbadName("C* 1234")).toBe("C* 1234");
+  });
+});
+
+describe("bestAlias", () => {
+  it("prefers a proper name to any other", () => {
+    expect(bestAlias(["HH  889", "V* V999 Mon", "NAME Rosette HH1"])).toBe(
+      "Rosette HH1",
+    );
+  });
+
+  it("prefers a Bayer or Flamsteed name to a variable star's name", () => {
+    expect(bestAlias(["V* V999 Mon", "*  12 Mon"])).toBe("12 Mon");
+  });
+
+  it("prefers a variable star's name to an HD number", () => {
+    expect(bestAlias(["HD 259210", "V* V578 Mon"])).toBe("V578 Mon");
+  });
+
+  it("prefers an HD number to a star's number in a cluster", () => {
+    expect(bestAlias(["NGC  2244   131", "HD 259210"])).toBe("HD 259210");
+  });
+
+  it("prefers a star's number in a cluster to a name in any other catalog", () => {
+    expect(bestAlias(["2E  1672", "Cl* NGC 2244    CDZ     250"])).toBe(
+      "NGC 2244 CDZ 250",
+    );
+  });
+
+  it("calls IRAS 06291+0456 by its shortest number in NGC 2244's catalogs", () => {
+    expect(
+      bestAlias([
+        "IRAS 06291+0456",
+        "Cl* NGC 2244     PS     151",
+        "Cl* NGC 2244     VS      21",
+        "Cl* NGC 2244   JOHN      46",
+        "NGC  2244   131",
+        "UBV M  31764",
+        "Cl* NGC 2244    CDZ     308",
+        "[OSP2002] 64",
+      ]),
+    ).toBe("NGC 2244 131");
+  });
+
+  it("chooses the first in alphabetical order among names of the same kind and length", () => {
+    expect(
+      bestAlias(["Cl* NGC 2244     HG    1259", "Cl* NGC 2244    CDZ     175"]),
+    ).toBe("NGC 2244 CDZ 175");
+  });
+
+  it("chooses the shortest of the other names", () => {
+    expect(
+      bestAlias([
+        "OGLE GD1756.23.00004",
+        "OGLE GD-LPV-91",
+        "CGCS  6164",
+        "IRAS 06311+0418",
+      ]),
+    ).toBe("CGCS 6164");
+  });
+
+  it("chooses nothing when none of the names can be said", () => {
+    expect(
+      bestAlias([
+        "2MASS J06314391+0502389",
+        "GSC2.3 N82Y008069",
+        "TYC  150-1919-1",
+        "[BNM2013] 66.04 394",
+      ]),
+    ).toBeUndefined();
+    expect(bestAlias([])).toBeUndefined();
+  });
+});

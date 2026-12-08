@@ -1,4 +1,5 @@
 /** What SIMBAD lists a star as, and its name if people can say it. */
+import { isSayable } from "@/utils/star-names";
 import type { StarDetails } from "@/utils/stars";
 import { parallaxMeasured } from "./distance";
 
@@ -85,27 +86,14 @@ const BEYOND = new Set(
   "G G? EmG SBG rG QSO Q? AGN AG? Sy1 Sy2 SyG LIN Bla BLL BL? Bz?".split(" "),
 );
 
-const UNSPOKEN_NAMES = [
-  // Numbers joined by a plus or minus sign: a position on the sky, as in
-  // 2MASS J06342465+0449296 or IRAS 06314+0533, or a survey number, as in
-  // TYC 141-897-1 or GSC 00154-00628.
-  /\d[+-]\d/,
-  // Seven digits or more in a row, as in Gaia DR3 3131777319158582272.
-  /\d{7}/,
-  // A paper's own list, named in square brackets, as in [BNM2013] 66.04 394.
-  /^\[/,
-];
-
 /**
- * A star's SIMBAD name, for the panel's heading, unless it's a name no one
- * would say aloud: one built from the star's position, a survey number, or
- * a number from one paper's own list.
+ * A star's name for the panel's heading: its main name in SIMBAD, or, when
+ * that's a name no one would say aloud, the best of its other names that
+ * people can, if it has one.
  */
 export function nameOf(details?: StarDetails) {
   const name = details?.simbad;
-  return name && !UNSPOKEN_NAMES.some((shape) => shape.test(name))
-    ? name
-    : undefined;
+  return name && isSayable(name) ? name : details?.alias;
 }
 
 /** The kind of object SIMBAD lists a star as, such as "A young star". */

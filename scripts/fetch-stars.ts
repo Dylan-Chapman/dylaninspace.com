@@ -21,8 +21,10 @@ import {
   CLOSE_PIXELS,
 } from "./stars/plate-solve-check.ts";
 import {
+  aliasQuery,
   gaiaQuery,
   simbadQuery,
+  type AliasRow,
   type GaiaRow,
   type SimbadRow,
 } from "./stars/queries.ts";
@@ -75,7 +77,10 @@ console.log(
 const simbad = await askArchive<SimbadRow>(SIMBAD, simbadQuery(patch), {
   refresh,
 });
-const stars = buildStars(gaia, simbad, solve, patch);
+const aliases = await askArchive<AliasRow>(SIMBAD, aliasQuery(patch), {
+  refresh,
+});
+const stars = buildStars(gaia, simbad, aliases, solve, patch);
 
 const check = checkPlateSolve(
   await sharp(photograph)
@@ -120,12 +125,14 @@ fs.writeFileSync(
 );
 
 const count = stars.length;
-const named = stars.filter((star) => star.details.simbad).length;
+const listed = stars.filter((star) => star.details.simbad).length;
+const renamed = stars.filter((star) => star.details.alias).length;
 const inFront = stars.filter((star) => star.distance < nebula).length;
 console.log(
   `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
     `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
-    `and ${count - inFront} behind it. SIMBAD lists ${named} of them.`,
+    `and ${count - inFront} behind it. SIMBAD lists ${listed} of them. ` +
+    `${renamed} of those have a main name no one would say, so the panel calls them by another of their names.`,
 );
 
 /** A path in the frontmatter, which is relative to the entry's folder. */

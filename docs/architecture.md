@@ -65,7 +65,8 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            keeps today's moon current, fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
-                           writing and reading stars.bin and the shape of the star details.
+                           writing and reading stars.bin, the shape of the star details, and
+                           whether a star's name is one people would say aloud.
                            test-helpers.ts holds what tests in several folders share, such as laying
                            out a drawing's strokes for a snapshot; only tests import it
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
@@ -84,8 +85,9 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            check-samples.mjs checks that the sample draft stays out of the built
                            samples. stars/ holds fetch-stars.ts's parts: working out the patch of
                            sky, the queries, asking the archives and saving their answers, reading
-                           CSV, turning the rows into stars, checking the plate solve, and the
-                           contents of the files it saves
+                           CSV, cleaning up SIMBAD's names and choosing the best of a star's
+                           other names, turning the rows into stars, checking the plate solve,
+                           and the contents of the files it saves
 src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs and
@@ -223,7 +225,7 @@ What the reader can do in it, and why it behaves as it does, is in [`viewer.md`]
 
 Its `depth` frontmatter gives that distance, the photograph with its stars removed, and the plate solve, which says where the photograph points on the sky.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
-It then asks SIMBAD which of those stars it lists, trying a mirror of SIMBAD when SIMBAD's own service is down.
+It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
 The queries name only the patch of sky, and their answers are kept in `node_modules/.cache/stars/` so running the script again doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 
@@ -232,7 +234,7 @@ Before saving, the script checks the plate solve by finding moderately bright st
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 
 The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star (RUWE), its temperature from Gaia's general fit and from its fit for hot stars, and the kind of change in brightness Gaia found, if any.
-For the stars SIMBAD lists, it adds their main name there, the kind of object SIMBAD lists them as, their spectral type and how many papers mention them.
+For the stars SIMBAD lists, it adds their main name there, the best of their other names when no one would say the main name, the kind of object SIMBAD lists them as, their spectral type and how many papers mention them.
 `StarDetails` in `utils/stars.ts` says what each value holds and when it's left out, and `scripts/stars/build-stars.ts` says why some are left out.
 
 The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one get the 3D view.

@@ -75,3 +75,23 @@ WHERE i.id LIKE 'Gaia DR3 %' AND 1 = CONTAINS(
   CIRCLE('ICRS', ${fixed(patch.centerRa)}, ${fixed(patch.centerDec)}, ${fixed(patch.radius + 0.01)})
 )`.trim();
 }
+
+/** A row of the alias query's answer: one of the other names SIMBAD lists for a star with a Gaia DR3 name. */
+export type AliasRow = {
+  gaia_id: string;
+  id: string;
+};
+
+// Every other name SIMBAD lists for the same stars as the query above, so a
+// star whose main name no one would say can be called by one of those.
+export function aliasQuery(patch: SkyPatch): string {
+  return `
+SELECT g.id AS gaia_id, i.id
+FROM ident AS g
+JOIN basic AS b ON b.oid = g.oidref
+JOIN ident AS i ON i.oidref = g.oidref
+WHERE g.id LIKE 'Gaia DR3 %' AND i.id NOT LIKE 'Gaia %' AND 1 = CONTAINS(
+  POINT('ICRS', b.ra, b.dec),
+  CIRCLE('ICRS', ${fixed(patch.centerRa)}, ${fixed(patch.centerDec)}, ${fixed(patch.radius + 0.01)})
+)`.trim();
+}

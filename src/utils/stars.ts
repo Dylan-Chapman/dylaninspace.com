@@ -225,6 +225,12 @@ export interface StarDetails {
    * lists. For some stars, that's their Gaia DR3 name.
    */
   simbad?: string;
+  /**
+   * The best of the star's other names in SIMBAD, such as "NGC 2244 131",
+   * only when its main name is one no one would say aloud, such as
+   * "IRAS 06291+0456", and it has another that people can.
+   */
+  alias?: string;
   /** What kind of object SIMBAD lists it as, by SIMBAD's code, such as "Y*O" for a young star. */
   kind?: string;
   /** Its spectral type in SIMBAD, such as "O5V". */

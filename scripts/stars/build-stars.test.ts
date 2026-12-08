@@ -6,10 +6,9 @@ import {
   fromSimbad,
   hotStarFitApplies,
   rounded,
-  simbadName,
   wideRange,
 } from "./build-stars.ts";
-import type { GaiaRow, SimbadRow } from "./queries.ts";
+import type { AliasRow, GaiaRow, SimbadRow } from "./queries.ts";
 import { skyPatch } from "./sky-patch.ts";
 
 // A photograph 1,000 pixels square near the Rosette, at 2 arcseconds a pixel,
@@ -75,6 +74,7 @@ describe("buildStars", () => {
         gaiaRow(500, 1060, { source_id: "4" }),
       ],
       [],
+      [],
       solve,
       patch,
     );
@@ -94,6 +94,7 @@ describe("buildStars", () => {
         gaiaRow(500, 500, { source_id: "4", r_hi_photogeo: null }),
       ],
       [],
+      [],
       solve,
       patch,
     );
@@ -109,6 +110,7 @@ describe("buildStars", () => {
         gaiaRow(400, 400, { source_id: "2", phot_g_mean_mag: 6.1 }),
       ],
       [],
+      [],
       solve,
       patch,
     );
@@ -121,7 +123,7 @@ describe("buildStars", () => {
   });
 
   it("places each star on the photograph where the plate solve puts it", () => {
-    const [star] = buildStars([gaiaRow(123.5, 456.5)], [], solve, patch);
+    const [star] = buildStars([gaiaRow(123.5, 456.5)], [], [], solve, patch);
     expect(star.x).toBeCloseTo(123.5, 6);
     expect(star.y).toBeCloseTo(456.5, 6);
   });
@@ -133,6 +135,7 @@ describe("buildStars", () => {
         gaiaRow(200, 200, { source_id: "22", phot_g_mean_mag: 10 }),
       ],
       [simbadRow("11", { main_id: "HD 46150", sp_type: "O5V" })],
+      [],
       solve,
       patch,
     );
@@ -143,10 +146,41 @@ describe("buildStars", () => {
     expect(unlisted.details.simbad).toBeUndefined();
   });
 
+  it("gives a star whose main name no one would say the best of its other names", () => {
+    const alias = (gaia: string, id: string): AliasRow => ({
+      gaia_id: `Gaia DR3 ${gaia}`,
+      id,
+    });
+    const [renamed, unchanged] = buildStars(
+      [
+        gaiaRow(100, 100, { source_id: "11", phot_g_mean_mag: 9 }),
+        gaiaRow(200, 200, { source_id: "22", phot_g_mean_mag: 10 }),
+      ],
+      [
+        simbadRow("11", { main_id: "IRAS 06291+0456" }),
+        simbadRow("22", { main_id: "HD 46150" }),
+      ],
+      [
+        alias("11", "Cl* NGC 2244     PS     151"),
+        alias("11", "NGC  2244   131"),
+        alias("22", "V* V999 Mon"),
+      ],
+      solve,
+      patch,
+    );
+    expect(renamed.details).toMatchObject({
+      simbad: "IRAS 06291+0456",
+      alias: "NGC 2244 131",
+    });
+    expect(unchanged.details.simbad).toBe("HD 46150");
+    expect(unchanged.details.alias).toBeUndefined();
+  });
+
   it("keeps only the general fit for NGC 2244 349, an A9 star the hot-star fit puts at 17,380 K", () => {
     const [star] = buildStars(
       [gaiaRow(500, 500, { source_id: "11" })],
       [simbadRow("11")],
+      [],
       solve,
       patch,
     );
@@ -159,6 +193,7 @@ describe("buildStars", () => {
     const [star] = buildStars(
       [gaiaRow(500, 500, { source_id: "11", teff_esphs_uncertainty: 2100 })],
       [simbadRow("11", { sp_type: "B1V" })],
+      [],
       solve,
       patch,
     );
@@ -234,22 +269,6 @@ describe("rounded", () => {
   });
 });
 
-describe("simbadName", () => {
-  it("removes the mark SIMBAD puts before a star's name", () => {
-    expect(simbadName("*  12 Mon")).toBe("12 Mon");
-    expect(simbadName("V* V578 Mon")).toBe("V578 Mon");
-    expect(simbadName("EM* LkHA 1")).toBe("LkHA 1");
-  });
-
-  it("removes the mark before a cluster member's name and writes it with single spaces", () => {
-    expect(simbadName("Cl* NGC 2244    PS   129")).toBe("NGC 2244 PS 129");
-  });
-
-  it("keeps C*, the catalog of carbon stars, as part of the name", () => {
-    expect(simbadName("C* 1234")).toBe("C* 1234");
-  });
-});
-
 describe("fromSimbad", () => {
   it("gives nothing for a star SIMBAD doesn't list", () => {
     expect(fromSimbad(undefined)).toEqual({});
@@ -263,5 +282,10 @@ describe("fromSimbad", () => {
       spectralType: undefined,
       papers: undefined,
     });
+  });
+
+  it("gives no other name when none of a star's names can be said", () => {
+    const row = simbadRow("11", { main_id: "2MASS J06314391+0502389" });
+    expect(fromSimbad(row, ["GSC2.3 N82Y008069"]).alias).toBeUndefined();
   });
 });

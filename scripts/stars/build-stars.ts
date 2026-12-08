@@ -4,7 +4,9 @@ import {
   type PlateSolve,
   type StarDetails,
 } from "../../src/utils/stars.ts";
-import type { GaiaRow, SimbadRow } from "./queries.ts";
+import { isSayable } from "../../src/utils/star-names.ts";
+import type { AliasRow, GaiaRow, SimbadRow } from "./queries.ts";
+import { bestAlias, simbadName } from "./simbad-names.ts";
 import { isInside, type SkyPatch } from "./sky-patch.ts";
 
 const LIGHT_YEARS_PER_PARSEC = 3.261563777;
@@ -25,15 +27,23 @@ export interface FetchedStar {
 export function buildStars(
   gaia: GaiaRow[],
   simbad: SimbadRow[],
+  aliases: AliasRow[],
   solve: PlateSolve,
   patch: SkyPatch,
 ): FetchedStar[] {
-  const listed = new Map(
-    simbad.map((row) => [row.id.slice("Gaia DR3 ".length), row]),
-  );
+  const gaiaNumber = (id: string) => id.slice("Gaia DR3 ".length);
+  const listed = new Map(simbad.map((row) => [gaiaNumber(row.id), row]));
+  const otherNames = Map.groupBy(aliases, (row) => gaiaNumber(row.gaia_id));
   return (
     gaia
-      .map((row) => starFrom(row, listed.get(row.source_id), solve))
+      .map((row) =>
+        starFrom(
+          row,
+          listed.get(row.source_id),
+          otherNames.get(row.source_id)?.map((alias) => alias.id) ?? [],
+          solve,
+        ),
+      )
       .filter(
         (star): star is FetchedStar =>
           isInside(patch, star.x, star.y) &&
@@ -66,6 +76,7 @@ type Unchecked = Omit<
 function starFrom(
   row: GaiaRow,
   simbad: SimbadRow | undefined,
+  aliases: string[],
   solve: PlateSolve,
 ): Unchecked {
   const [x, y] = skyToPixel(solve, row.ra, row.dec);
@@ -95,7 +106,7 @@ function starFrom(
       }),
       variable: row.best_class_name ?? undefined,
       fromParallaxAlone: fromParallaxAlone || undefined,
-      ...fromSimbad(simbad),
+      ...fromSimbad(simbad, aliases),
     },
   };
 }
@@ -142,25 +153,20 @@ function hotStarRange(row: GaiaRow): [number, number] | undefined {
   );
 }
 
-export function fromSimbad(row: SimbadRow | undefined) {
+/**
+ * What SIMBAD lists about a star, with the best of its other names when no
+ * one would say its main name.
+ */
+export function fromSimbad(row: SimbadRow | undefined, aliases: string[] = []) {
   if (!row) return {};
+  const simbad = simbadName(row.main_id);
   return {
-    simbad: simbadName(row.main_id),
+    simbad,
+    alias: isSayable(simbad) ? undefined : bestAlias(aliases),
     kind: row.otype ?? undefined,
     spectralType: row.sp_type ?? undefined,
     papers: row.nbref || undefined,
   };
-}
-
-/**
- * A star's main name in SIMBAD, with single spaces and without the mark
- * SIMBAD puts before some names to say what kind of object it is. "C*", the
- * catalog of carbon stars, isn't one of those marks.
- */
-export function simbadName(mainId: string): string {
-  return mainId
-    .replace(/^(\*|\*\*|V\*|Cl\*|EM\*|NAME) +/, "")
-    .replace(/ +/g, " ");
 }
 
 /**
