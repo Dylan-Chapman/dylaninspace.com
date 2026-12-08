@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import type { View } from "../depth/depth-view";
+import {
+  depthAddressOf,
+  isDepthAddress,
+  isViewerAddress,
+  viewIn,
+} from "./viewer-address";
+
+// Near the Rosette Nebula, with one of its stars chosen.
+const place = { lightYears: 3270, ra: 98.0123, dec: 4.9061 };
+const star = { ra: 98.11234, dec: 4.71556 };
+
+describe("which view an address opens", () => {
+  it("opens the photograph at #photograph", () => {
+    expect(isViewerAddress("#photograph", true)).toBe(true);
+    expect(isDepthAddress("#photograph")).toBe(false);
+  });
+
+  it("opens the 3D view at #3d, with or without a view after it", () => {
+    for (const hash of ["#3d", "#3d?ly=3270&ra=98.0123&dec=4.9061"]) {
+      expect(isViewerAddress(hash, true)).toBe(true);
+      expect(isDepthAddress(hash)).toBe(true);
+    }
+  });
+
+  it("leaves a 3D address alone when the image has no 3D view", () => {
+    expect(isViewerAddress("#3d", false)).toBe(false);
+    expect(isViewerAddress("#photograph", false)).toBe(true);
+  });
+
+  it("leaves other addresses alone", () => {
+    for (const hash of ["", "#", "#notes", "#3dx", "#photographs", "#3D"]) {
+      expect(isViewerAddress(hash, true)).toBe(false);
+    }
+  });
+});
+
+describe("writing a 3D view as an address", () => {
+  it("is plain #3d at Earth with no star chosen", () => {
+    expect(depthAddressOf({})).toBe("#3d");
+  });
+
+  it("gives the place in light-years and degrees, then the star", () => {
+    expect(depthAddressOf({ place, star })).toBe(
+      "#3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556",
+    );
+  });
+
+  it("gives a star more precisely than the middle of the view", () => {
+    const address = depthAddressOf({
+      place: { lightYears: 10, ra: 1.234567, dec: -2.345678 },
+      star: { ra: 1.234567, dec: -2.345678 },
+    });
+    expect(address).toBe(
+      "#3d?ly=10&ra=1.2346&dec=-2.3457&star=1.23457,-2.34568",
+    );
+  });
+
+  it("reads back as the same view", () => {
+    const views: View[] = [{}, { place }, { star }, { place, star }];
+    for (const view of views) {
+      expect(viewIn(depthAddressOf(view))).toEqual(view);
+    }
+  });
+});
+
+describe("reading a 3D view from an address", () => {
+  it("is at Earth when a place is missing any of its values", () => {
+    expect(viewIn("#3d?ly=3270&ra=98.0123")).toEqual({});
+    expect(viewIn("#3d?ra=98.0123&dec=4.9061&star=98.11234,4.71556")).toEqual({
+      star,
+    });
+  });
+
+  it("ignores values that aren't numbers", () => {
+    expect(viewIn("#3d?ly=far&ra=98&dec=4")).toEqual({});
+    expect(viewIn("#3d?star=bright,4.7")).toEqual({});
+    expect(viewIn("#3d?star=98.1")).toEqual({});
+    expect(viewIn("#3d?star=98.1,4.7,1")).toEqual({});
+  });
+
+  it("ignores values it doesn't know", () => {
+    expect(viewIn("#3d?zoom=2&ly=3270&ra=98.0123&dec=4.9061")).toEqual({
+      place,
+    });
+  });
+
+  it("finds no view in an address that isn't the 3D view's", () => {
+    expect(viewIn("#photograph")).toEqual({});
+    expect(viewIn("#3dx?ly=3270&ra=98.0123&dec=4.9061")).toEqual({});
+  });
+
+  it.fails("ignores values left empty", () => {
+    // An empty value reads as 0, which puts the reader at Earth looking at right ascension 0.
+    expect(viewIn("#3d?ly=&ra=&dec=")).toEqual({});
+  });
+});

@@ -7,9 +7,10 @@
  * viewer to its 3D view.
  */
 import type { PlateSolve } from "@/utils/stars";
-import DistanceScale from "./depth/DistanceScale.astro";
-import StarMarks from "./depth/StarMarks.astro";
-import StarPanel from "./depth/StarPanel.astro";
+import DistanceScale from "../depth/DistanceScale.astro";
+import StarMarks from "../depth/StarMarks.astro";
+import StarPanel from "../depth/StarPanel.astro";
+import { VIEWER_ID } from "./viewer-address";
 
 interface Props {
   /** The full-size file, and its size in pixels. */
@@ -36,8 +37,7 @@ interface Props {
 }
 
 const { full, alt, title, depth, class: className } = Astro.props;
-// The address of the page with the viewer open ends in #photograph.
-const id = "photograph";
+const id = VIEWER_ID;
 ---
 
 <a
