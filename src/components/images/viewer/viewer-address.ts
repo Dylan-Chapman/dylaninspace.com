@@ -1,5 +1,5 @@
 /** Reads and writes the part of the viewer's address after the #. */
-// Such as #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556.
+// For example, #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556.
 import type { View } from "../depth/depth-view";
 
 /** The viewer's id, which its address names. */

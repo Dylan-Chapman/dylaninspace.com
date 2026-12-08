@@ -23,9 +23,11 @@ const PINCH_GROWTH = 1.3;
 export type Travel = ReturnType<typeof travelFor>;
 
 /**
- * How far along the way the reader is runs from 0 at Earth to 1 as close as
- * they can come, paced to be slow near Earth's nearest stars and near the
- * photograph.
+ * Functions that turn how far along the way the reader is into light-years
+ * from Earth and back, and that pace pinches and dragging.
+ *
+ * The way runs from 0 at Earth to 1 as close as the reader can come. It's
+ * paced to be slow near Earth's nearest stars and near the photograph.
  */
 export function travelFor(nebula: number) {
   const behind = BEHIND_EARTH * nebula;

@@ -29,6 +29,9 @@ export type StageSize = Pick<
 export type Projection = ReturnType<typeof projectionFor>;
 
 /**
+ * Functions that place a photograph's stars in the 3D view and work out
+ * where things appear on the stage from wherever the reader is.
+ *
  * Earth is at the origin, looking along z toward the photograph; x and y
  * follow the photograph's pixels, so y points down it. Distances are in
  * light-years. A plate solve is a pinhole camera's projection, so a star
