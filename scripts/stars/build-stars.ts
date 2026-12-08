@@ -35,12 +35,12 @@ export function buildStars(
     gaia
       .map((row) => starFrom(row, listed.get(row.source_id), solve))
       .filter(
-        // Bailer-Jones et al. give each distance with its range, so a star
-        // with a distance has a nearest and farthest too.
         (star): star is FetchedStar =>
           isInside(patch, star.x, star.y) &&
           star.magnitude != null &&
-          star.distance != null,
+          star.distance != null &&
+          star.nearest != null &&
+          star.farthest != null,
       )
       // Stars equally bright are ordered by their Gaia number, so fetching again
       // saves them in the same order.
