@@ -65,6 +65,8 @@ function setUp(
   if (!has3d) depthButton?.remove();
   const depth = has3d
     ? depthSwitch(dialog, depthButton, photograph, (view) => {
+        // Whenever the reader stops moving or chooses a star, the address
+        // says where they are, so copying it shares the same view.
         if (isDepthAddress(location.hash)) replaceAddress(depthAddressOf(view));
       })
     : undefined;

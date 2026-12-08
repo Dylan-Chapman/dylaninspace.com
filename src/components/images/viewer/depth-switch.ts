@@ -77,7 +77,8 @@ export function depthSwitch(
     showParts(true);
     loadingLine.textContent = "Loading the 3D view…";
     loadingLine.hidden = false;
-    // The hint over the stage stays until the reader first presses on it.
+    // Where the toolbar shows no hint, a hint over the stage stays until the
+    // reader first presses on it.
     hint.hidden = false;
     controls.stage.addEventListener("pointerdown", () => (hint.hidden = true), {
       once: true,
