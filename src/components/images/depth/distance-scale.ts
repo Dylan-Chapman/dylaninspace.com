@@ -3,7 +3,7 @@
  * travels with, which says how far from Earth they are, and the range a
  * chosen star probably lies in, drawn under the scale.
  */
-import { roughly, LIGHT_YEARS } from "../describe-star";
+import { roughly, LIGHT_YEARS } from "./star-description/distance";
 import { NEAR_EARTH, type Travel } from "./travel";
 
 // The scale is even in distance, and the photograph is this far along it, so

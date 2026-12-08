@@ -9,16 +9,16 @@
  * the bar switches between the two heights, and tapping the glimpse of the
  * details shows them. Beside the stage it's always as tall as the stage.
  */
+import { TAP } from "./gestures";
+import type { ChosenStar } from "./star-description/chosen-star";
+import type { Photographed } from "./star-description/distance";
 import {
-  describeStar,
   lookUp,
   measurementsOf,
-  nameOf,
   MEASUREMENTS,
-  type ChosenStar,
-  type Photographed,
-} from "../describe-star";
-import { TAP } from "./gestures";
+} from "./star-description/measurements";
+import { nameOf } from "./star-description/simbad";
+import { describeStar } from "./star-description/summary";
 
 // Under the stage, the panel grows to at most this much of the window's
 // height, so the stage keeps room to show the star.

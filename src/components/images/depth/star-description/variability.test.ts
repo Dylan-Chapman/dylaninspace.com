@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { measurementsOf } from "./measurements";
+import { extraSentence, placed, said, star } from "./test-helpers";
+
+describe("how Gaia saw a star's brightness change", () => {
+  it("takes the summary's one extra sentence, even for a hot star", () => {
+    const eclipsing = star({ temperature: 15_000, variable: "ECL" });
+    expect(extraSentence(eclipsing)).toBe("brightness changes");
+    expect(measurementsOf(eclipsing).variable).toMatch(/eclipsing/);
+  });
+
+  it("takes the summary's sentence even for an O star", () => {
+    expect(
+      extraSentence(star({ spectralType: "O7V", variable: "BE|GCAS|SDOR|WR" })),
+    ).toBe("brightness changes");
+  });
+
+  it("describes each kind of change in its own words", () => {
+    const sentences = ["ECL", "RS", "CEP", "YSO"].map(
+      (variable) => said(star({ variable })).notable,
+    );
+    expect(new Set(sentences).size).toBe(sentences.length);
+  });
+
+  it("names a kind Gaia gives under several names at once", () => {
+    const variable = measurementsOf(
+      star({ variable: "DSCT|GDOR|SXPHE" }),
+    ).variable;
+    expect(variable).toBeDefined();
+    expect(variable).not.toContain("DSCT");
+  });
+
+  it("says only that the brightness changed for a kind the panel doesn't know", () => {
+    const unknown = star({ variable: "RCB" });
+    expect(extraSentence(unknown)).toBe("brightness changes");
+    expect(measurementsOf(unknown).variable).toBe("RCB");
+  });
+
+  it("describes a galaxy's bright center where the distance would be", () => {
+    const center = star({ variable: "AGN" });
+    expect(placed(center)).toBe("distance doesn't apply");
+    expect(extraSentence(center)).toBeUndefined();
+  });
+
+  it("doesn't call a galaxy's bright center a hot star", () => {
+    expect(
+      extraSentence(star({ temperature: 12_000, variable: "AGN" })),
+    ).toBeUndefined();
+  });
+});

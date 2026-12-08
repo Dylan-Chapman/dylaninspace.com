@@ -1,0 +1,98 @@
+/** A star's distance in words: how far away it is, and how well Gaia knows. */
+import type { StarDetails } from "@/utils/stars";
+import type { ChosenStar } from "./chosen-star";
+
+/** The photographed object, which the star is placed in front of or behind. */
+export interface Photographed {
+  distance: number;
+  name: string;
+}
+
+// A word joiner keeps "light-years" on one line. A non-breaking hyphen would
+// too, but some fonts lack it and borrow another font's.
+export const LIGHT_YEARS = "light-\u2060years";
+
+// A star whose likely distances span less than this share of its distance is
+// described as precisely measured, since its dashed line is too short to see
+// from most of the way.
+const PRECISE = 0.03;
+// Gaia's parallax over its uncertainty, for a distance measured well,
+// roughly, or at all. Below that, the distance is mostly an estimate.
+const MEASURED_WELL = 10;
+const MEASURED_ROUGHLY = 3;
+const MEASURED_AT_ALL = 1;
+// Above this RUWE, Gaia's measurements fit a single star poorly.
+const POOR_FIT = 1.4;
+
+/** A number of light-years written out, as "2,870", rounded as coarsely as its uncertainty. */
+export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
+  const power = (x: number) => 10 ** Math.floor(Math.log10(Math.max(x, 1)));
+  const step = Math.max(
+    finest,
+    Math.min(power(uncertainty), power(lightYears)),
+  );
+  return (Math.round(lightYears / step) * step).toLocaleString("en-US");
+}
+
+/** How far a star's distance could be off either way: half its range, in light-years. */
+export const uncertaintyOf = ({
+  nearest,
+  farthest,
+}: {
+  nearest: number;
+  farthest: number;
+}) => (farthest - nearest) / 2;
+
+const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
+  parallax !== undefined && parallaxError ? parallax / parallaxError : 0;
+
+export const parallaxMeasured = (details: StarDetails) =>
+  parallaxStrength(details) >= MEASURED_ROUGHLY;
+
+export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
+
+/** How far away a star is, from Earth and from the photographed object. */
+export function whereIs(star: ChosenStar, object: Photographed) {
+  const { likely, nearest, farthest } = star;
+  const uncertainty = uncertaintyOf(star);
+  const where =
+    nearest <= object.distance && object.distance <= farthest
+      ? `perhaps as far away as ${object.name} itself`
+      : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+  return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
+}
+
+/** How well a star's distance is known, and the range its dashed line shows. */
+export function distanceCertainty(star: ChosenStar) {
+  const { likely, nearest, farthest, details } = star;
+  const uncertainty = uncertaintyOf(star);
+  // A short dashed line is written to the light-year, so that its two ends
+  // aren't the same number.
+  const finest = farthest - nearest < 20 ? 1 : 10;
+  const from = roughly(nearest, uncertainty, finest);
+  const to = `${roughly(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
+  // A poor fit comes first, since then even a narrow range can't be trusted.
+  if (details && fitsPoorly(details)) {
+    return `The dashed line runs from ${from} to ${to}, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.`;
+  }
+  if (farthest - nearest < PRECISE * likely) {
+    return `Gaia measured its distance to within about ${roughly(Math.max(10, uncertainty))} ${LIGHT_YEARS}.`;
+  }
+  if (!details) {
+    return `The dashed line shows the uncertainty in its distance: between ${from} and ${to} away.`;
+  }
+  const strength = parallaxStrength(details);
+  if (strength >= MEASURED_WELL) {
+    return `Gaia measured its distance well: the dashed line shows it’s between ${from} and ${to} away.`;
+  }
+  if (strength >= MEASURED_ROUGHLY) {
+    return `Gaia measured its distance only roughly, so the dashed line runs from ${from} to ${to}.`;
+  }
+  if (strength >= MEASURED_AT_ALL) {
+    return `Gaia could only just measure its distance, so the dashed line runs all the way from ${from} to ${to}.`;
+  }
+  const basis = details.fromParallaxAlone
+    ? "how stars are usually spread in this direction"
+    : "its color and brightness, and from how stars are usually spread in this direction";
+  return `It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from ${from} to ${to}, is an estimate from ${basis}.`;
+}

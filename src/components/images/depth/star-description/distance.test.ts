@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import { roughly } from "./distance";
+import {
+  distanceKnown,
+  placed,
+  said,
+  star,
+  wellMeasured,
+} from "./test-helpers";
+
+describe("where a star is", () => {
+  it("says how far it is in front of the photographed object", () => {
+    const where = said(star({ ...wellMeasured })).where;
+    expect(placed(star({ ...wellMeasured }))).toBe("in front");
+    expect(where).toContain("1,520");
+    expect(where).toContain("3,680");
+  });
+
+  it("rounds both distances as coarsely as the star's distance is uncertain", () => {
+    const far = star(undefined, {
+      likely: 7900,
+      nearest: 6800,
+      farthest: 9100,
+    });
+    expect(placed(far)).toBe("behind");
+    expect(said(far).where).toContain("8,000");
+    expect(said(far).where).toContain("3,000");
+  });
+
+  it("says it may be as far away as the object when its range includes the object", () => {
+    expect(
+      placed(star(undefined, { likely: 5000, nearest: 4600, farthest: 5700 })),
+    ).toBe("as far as the object");
+  });
+
+  it("gives the kind of star SIMBAD lists it as, and none for a plain star", () => {
+    expect(said(star({ kind: "Y*O" })).kind).toMatch(/^A young star/);
+    expect(said(star({ kind: "*" })).kind).toBeUndefined();
+  });
+});
+
+describe("how well a star's distance is known", () => {
+  const far = { likely: 7900, nearest: 6800, farthest: 9100 };
+  const near = { likely: 312, nearest: 310, farthest: 314 };
+  const precisely = { parallax: 10.45, parallaxError: 0.02 };
+
+  it("says Gaia measured it well, with the dashed line's range", () => {
+    const measured = star({ ...wellMeasured });
+    expect(distanceKnown(measured)).toBe("well");
+    expect(said(measured).certainty).toContain("1,480");
+    expect(said(measured).certainty).toContain("1,570");
+  });
+
+  it("writes a short dashed line's ends to the light-year", () => {
+    const certainty = said(
+      star(
+        { parallax: 7.95, parallaxError: 0.15 },
+        { likely: 410, nearest: 402, farthest: 417 },
+      ),
+    ).certainty;
+    expect(certainty).toContain("402");
+    expect(certainty).toContain("417");
+  });
+
+  it("says how closely Gaia measured a distance known very precisely", () => {
+    expect(distanceKnown(star(precisely, near))).toBe("precisely");
+    expect(said(star(precisely, near)).certainty).toMatch(/\b10\b/);
+  });
+
+  it("warns about a poor fit first, even for a distance known precisely", () => {
+    expect(distanceKnown(star({ ...precisely, ruwe: 1.9 }, near))).toBe(
+      "poor fit",
+    );
+  });
+
+  it("calls a fit poor only above a RUWE of 1.4", () => {
+    expect(distanceKnown(star({ ...wellMeasured, ruwe: 1.4 }))).toBe("well");
+    expect(distanceKnown(star({ ...wellMeasured, ruwe: 1.41 }))).toBe(
+      "poor fit",
+    );
+  });
+
+  it("says Gaia measured it only roughly", () => {
+    expect(
+      distanceKnown(
+        star(
+          { parallax: 0.42, parallaxError: 0.09 },
+          { likely: 2300, nearest: 1930, farthest: 2800 },
+        ),
+      ),
+    ).toBe("roughly");
+  });
+
+  it("says Gaia could only just measure it", () => {
+    expect(
+      distanceKnown(
+        star(
+          { parallax: 0.15, parallaxError: 0.09 },
+          { likely: 4100, nearest: 2900, farthest: 6300 },
+        ),
+      ),
+    ).toBe("only just");
+  });
+
+  it("says the distance was estimated when Gaia couldn't measure it", () => {
+    const estimated = star({ parallax: 0.05, parallaxError: 0.12 }, far);
+    expect(distanceKnown(estimated)).toBe("estimated");
+    expect(said(estimated).certainty).toContain("color and brightness");
+  });
+
+  it("leaves out color and brightness when the estimate didn't use them", () => {
+    const fromParallax = star(
+      { parallax: 0.05, parallaxError: 0.12, fromParallaxAlone: true },
+      far,
+    );
+    expect(distanceKnown(fromParallax)).toBe("estimated");
+    expect(said(fromParallax).certainty).not.toContain("color");
+  });
+
+  it("describes only the dashed line for an image without star details", () => {
+    expect(distanceKnown(star(undefined, far))).toBe("range only");
+  });
+});
+
+describe("roughly", () => {
+  it("rounds to the nearest ten", () => {
+    expect(roughly(2873)).toBe("2,870");
+    expect(roughly(87)).toBe("90");
+  });
+
+  it("rounds to the nearest ten however small the uncertainty", () => {
+    expect(roughly(2873, 4)).toBe("2,870");
+  });
+
+  it("rounds as coarsely as the uncertainty", () => {
+    expect(roughly(2873, 150)).toBe("2,900");
+    expect(roughly(12_345, 2500)).toBe("12,000");
+  });
+
+  it("never rounds past the number's own first digit", () => {
+    expect(roughly(4300, 5000)).toBe("4,000");
+    expect(roughly(4300, 50_000)).toBe("4,000");
+  });
+
+  it("rounds more finely when asked", () => {
+    expect(roughly(87, 0, 1)).toBe("87");
+    expect(roughly(2873, 0, 1)).toBe("2,873");
+  });
+});

@@ -5,7 +5,7 @@
  * in WebGL, so they stay the same size on the screen.
  */
 import type { Stars } from "@/utils/stars";
-import { roughly, uncertaintyOf } from "../describe-star";
+import { roughly, uncertaintyOf } from "./star-description/distance";
 import { NEAREST_MARK, type Projection } from "./projection";
 
 // The ring is at least RING pixels from the star, and RING_GAP pixels
