@@ -5,10 +5,30 @@ import type { Travel } from "./travel";
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
 export const NEAREST_MARK = 0.5;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
-// when the panel about it takes room from the stage.
+// both when the panel about it takes room from the stage and when the reader
+// drags the view past the photograph's edges to follow it.
 const KEEP_CLEAR = 48;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
+
+/**
+ * How far along a line, from 0 at its start to 1 at its end, it first comes
+ * far enough ahead of the reader to be marked, given how far ahead its ends
+ * are, or nothing if it never does. How far ahead a point is changes evenly
+ * along the line, so the answer is exact.
+ */
+export function shareAheadOfReader(
+  startAhead: number,
+  endAhead: number,
+): number | undefined {
+  if (startAhead >= NEAREST_MARK) return 0;
+  // A millionth of a light-year further, so rounding can't put it behind the reader.
+  const share = (NEAREST_MARK + 1e-6 - startAhead) / (endAhead - startAhead);
+  return share > 0 && share < 1 ? share : undefined;
+}
+
+const clamp = (at: number, [low, high]: [number, number]) =>
+  Math.min(high, Math.max(low, at));
 
 /**
  * Where the reader is: how far along the way, and which point of the
@@ -121,16 +141,27 @@ export function projectionFor(
     return [range(0, canvas.clientWidth), range(1, canvas.clientHeight)];
   }
 
-  // A chosen star the view may go past the photograph's edges to keep on the
-  // stage, as a point in the view.
-  let kept: ArrayLike<number> | undefined;
+  // The middle of the view nearest the spot's that keeps a point on the
+  // stage, or the spot's own if the point isn't ahead.
+  function nearestMiddleKeeping(
+    point: ArrayLike<number>,
+    { along, x, y }: Spot,
+  ): [number, number] {
+    const keeping = middlesKeeping(point, along);
+    return keeping ? [clamp(x, keeping[0]), clamp(y, keeping[1])] : [x, y];
+  }
 
   // The reader never turns, and moves sideways only as far as keeps the
   // photograph covering the stage, so back at Earth it's exactly as taken.
   // Where the photograph is smaller than the stage, it stays centered.
   // Away from Earth, the view goes past the edges only as far as keeping the
-  // kept star on the stage needs.
-  function within(along: number, x: number, y: number): [number, number] {
+  // `kept` point on the stage needs.
+  function within(
+    along: number,
+    x: number,
+    y: number,
+    kept?: ArrayLike<number>,
+  ): [number, number] {
     const scale = photoPixelsPerPixel(along);
     const keeping = kept && along > 0 ? middlesKeeping(kept, along) : undefined;
     const fit = (at: number, half: number, size: number, axis: 0 | 1) => {
@@ -141,7 +172,7 @@ export function projectionFor(
         high = Math.max(high, lowest);
         low = Math.min(low, highest);
       }
-      return Math.min(high, Math.max(low, at));
+      return clamp(at, [low, high]);
     };
     return [
       fit(x, (canvas.clientWidth / 2) * scale, width, 0),
@@ -154,9 +185,13 @@ export function projectionFor(
   // than `before` was. While travel eases, `within` can shrink under a view
   // that was inside it; and a view that was let go past the edges, such as
   // when the reader closes the panel, glides back inside rather than jumping.
-  function easedWithin(before: Spot, after: Spot): [number, number] {
-    const [insideX, insideY] = within(before.along, before.x, before.y);
-    const [x, y] = within(after.along, after.x, after.y);
+  function easedWithin(
+    before: Spot,
+    after: Spot,
+    kept?: ArrayLike<number>,
+  ): [number, number] {
+    const [insideX, insideY] = within(before.along, before.x, before.y, kept);
+    const [x, y] = within(after.along, after.x, after.y, kept);
     const noFurther = (at: number, inside: number, was: number) =>
       Math.min(
         inside + Math.max(0, was),
@@ -169,8 +204,7 @@ export function projectionFor(
   }
 
   // Where the reader's eye is, and the point of the photograph's plane in the
-  // middle of the view. The spot is taken as it is, since motion keeps it
-  // where `within` allows.
+  // middle of the view, for a spot as it is, even past the photograph's edges.
   function camera(spot: Spot) {
     const fromEarth = lightYearsFromEarth(spot.along);
     const aim = onPlane(spot.x, spot.y);
@@ -220,10 +254,7 @@ export function projectionFor(
     within,
     easedWithin,
     middlesKeeping,
-    /** Lets the view go past the photograph's edges to keep a point on the stage, or with nothing, stops it. */
-    keepOnStage(point: ArrayLike<number> | undefined) {
-      kept = point;
-    },
+    nearestMiddleKeeping,
     camera,
     onStage,
     fromMiddle,

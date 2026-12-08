@@ -1,7 +1,11 @@
 /** Places the marks for a chosen star, and the ring around the star a click would choose. */
 import type { Stars } from "@/utils/stars";
 import { roughly, uncertaintyOf } from "./star-description/distance";
-import { NEAREST_MARK, type Projection } from "./projection";
+import {
+  NEAREST_MARK,
+  shareAheadOfReader,
+  type Projection,
+} from "./projection";
 
 // The ring goes around a star's noticeable light, the part a click chooses
 // it by, rather than its faint edge, which can't be seen against the nebula.
@@ -152,18 +156,11 @@ export function starMarks(
       ) => {
         if (end <= start) return;
         const to = pointAt(end);
-        if (to.ahead < NEAREST_MARK) return;
         let from = pointAt(start);
-        // A dash that runs past the reader starts just ahead of them. How far
-        // ahead a point is changes evenly along the line, so the cut is exact;
-        // it's a millionth of a light-year further, so rounding can't put it
-        // behind the reader.
-        if (from.ahead < NEAREST_MARK) {
-          const cut =
-            (NEAREST_MARK + 1e-6 - from.ahead) / (to.ahead - from.ahead);
-          if (cut >= 1) return;
-          from = pointAt(start + (end - start) * cut);
-        }
+        // A dash that runs past the reader starts just ahead of them.
+        const ahead = shareAheadOfReader(from.ahead, to.ahead);
+        if (ahead === undefined) return;
+        if (ahead) from = pointAt(start + (end - start) * ahead);
         const margin = Math.max(from.half, to.half) + DASH_EDGE;
         if (offStage(from, to, margin)) return;
         paths[side][0] += dash(from, to, from.half, to.half, 0);

@@ -218,11 +218,7 @@ export async function openDepthView(
   // details, so its text doesn't change while the reader is reading it.
   function choose(star: number) {
     chosen = star;
-    projection.keepOnStage(star < 0 ? undefined : placeOf(star));
-    // A view past the photograph's edges for the star that was chosen glides
-    // back inside them, as far as the new star allows.
-    motion.moveTo(motion.wanted.along, motion.wanted.x, motion.wanted.y);
-    report();
+    motion.keepOnStage(star < 0 ? undefined : placeOf(star));
     marks.choose(star);
     if (star < 0) {
       scale.showRange(undefined);
@@ -257,11 +253,7 @@ export async function openDepthView(
   function keepInView() {
     if (chosen < 0) return;
     const { wanted } = motion;
-    const keeping = projection.middlesKeeping(placeOf(chosen), wanted.along);
-    if (!keeping) return;
-    const [[left, right], [top, bottom]] = keeping;
-    const x = Math.min(right, Math.max(left, wanted.x));
-    const y = Math.min(bottom, Math.max(top, wanted.y));
+    const [x, y] = projection.nearestMiddleKeeping(placeOf(chosen), wanted);
     if (x !== wanted.x || y !== wanted.y) motion.go(wanted.along, x, y);
   }
 

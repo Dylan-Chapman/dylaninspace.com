@@ -43,6 +43,8 @@ export function createMotion(
   const wanted = { ...start };
   const shown = { ...start };
   let coast: Coast | undefined;
+  // A point the view may go past the photograph's edges to keep on the stage.
+  let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let frame = 0;
@@ -66,7 +68,7 @@ export function createMotion(
     settle("along", travelMs, 5e-4);
     settle("x", travelMs, 0.02);
     settle("y", travelMs, 0.02);
-    [shown.x, shown.y] = projection.easedWithin(before, shown);
+    [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
     onFrame();
     const still = (Object.keys(wanted) as (keyof Spot)[]).every(
       (key) => wanted[key] === shown[key],
@@ -105,7 +107,7 @@ export function createMotion(
   // Moves the reader as `go` does, but lets the view keep coasting.
   function moveTo(along: number, x: number, y: number) {
     wanted.along = Math.min(1, Math.max(0, along));
-    [wanted.x, wanted.y] = projection.within(wanted.along, x, y);
+    [wanted.x, wanted.y] = projection.within(wanted.along, x, y, kept);
     onMove();
     redraw();
   }
@@ -121,6 +123,15 @@ export function createMotion(
     },
     redraw,
     moveTo,
+    /**
+     * Lets the view go past the photograph's edges to keep a point on the
+     * stage, or with nothing, stops it. A view already past them glides back
+     * inside, as far as the new point allows.
+     */
+    keepOnStage(point: ArrayLike<number> | undefined) {
+      kept = point;
+      moveTo(wanted.along, wanted.x, wanted.y);
+    },
     /**
      * Moves the reader to a point along the way, with the middle of the view
      * at a point of the photograph, as near it as the photograph's edges

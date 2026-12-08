@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { PlateSolve } from "@/utils/stars";
-import { projectionFor, type StageSize } from "./projection";
+import {
+  NEAREST_MARK,
+  projectionFor,
+  shareAheadOfReader,
+  type StageSize,
+} from "./projection";
 import { travelFor } from "./travel";
 
 // A photograph of the Rosette Nebula, 3,000 by 2,000 pixels, at about 2
@@ -196,8 +201,11 @@ describe("keeping a chosen star on the stage", () => {
     return p.onStage(point, eye, aim, spot.along);
   };
   // Where the view stops when the reader asks to go far to the right.
-  const rightmost = (p: ReturnType<typeof projectionWith>, at = along) =>
-    p.within(at, 1e6, 1000)[0];
+  const rightmost = (
+    p: ReturnType<typeof projectionWith>,
+    kept?: number[],
+    at = along,
+  ) => p.within(at, 1e6, 1000, kept)[0];
 
   it("keeps a star 48 pixels inside the stage's edges at either end of the middles it allows", () => {
     const p = projectionWith();
@@ -215,47 +223,64 @@ describe("keeping a chosen star on the stage", () => {
     expect(p.middlesKeeping(p.place(2000, 1000, 1500), along)).toBe(undefined);
   });
 
+  it("moves the view as little as brings the star onto the stage", () => {
+    const p = projectionWith();
+    const star = nearEdge(p);
+    const [[left], [top, bottom]] = p.middlesKeeping(star, along)!;
+    expect(
+      p.nearestMiddleKeeping(star, { along, x: left - 100, y: 1000 }),
+    ).toEqual([left, 1000]);
+    expect(p.nearestMiddleKeeping(star, { along, x: left, y: -1e6 })).toEqual([
+      left,
+      top,
+    ]);
+    expect(p.nearestMiddleKeeping(star, { along, x: left, y: 1e6 })).toEqual([
+      left,
+      bottom,
+    ]);
+  });
+
+  it("doesn't move the view for a star already on the stage, or one that isn't ahead", () => {
+    const p = projectionWith();
+    const [[left]] = p.middlesKeeping(nearEdge(p), along)!;
+    const spot = { along, x: left + 10, y: 1000 };
+    expect(p.nearestMiddleKeeping(nearEdge(p), spot)).toEqual([
+      left + 10,
+      1000,
+    ]);
+    expect(
+      p.nearestMiddleKeeping(p.place(2000, 1000, 1500), { along, x: 0, y: 0 }),
+    ).toEqual([0, 0]);
+  });
+
   it("goes past the photograph's edge only as far as keeping the star on the stage needs", () => {
     const p = projectionWith();
     const star = nearEdge(p);
-    const edge = rightmost(p);
-    p.keepOnStage(star);
     const [[needed]] = p.middlesKeeping(star, along)!;
-    expect(needed).toBeGreaterThan(edge);
-    expect(rightmost(p)).toBeCloseTo(needed, 9);
+    expect(needed).toBeGreaterThan(rightmost(p));
+    expect(rightmost(p, star)).toBeCloseTo(needed, 9);
     expect(
-      onStageFrom(p, star, { along, x: rightmost(p), y: 1000 })[0],
+      onStageFrom(p, star, { along, x: rightmost(p, star), y: 1000 })[0],
     ).toBeCloseTo(240 - 48, 6);
   });
 
   it("still stops at the photograph's other edges", () => {
     const p = projectionWith();
-    const leftmost = p.within(along, -1e6, 1000)[0];
-    p.keepOnStage(nearEdge(p));
-    expect(p.within(along, -1e6, 1000)[0]).toBe(leftmost);
+    expect(p.within(along, -1e6, 1000, nearEdge(p))[0]).toBe(
+      p.within(along, -1e6, 1000)[0],
+    );
   });
 
   it("doesn't go past the edges for a star the edges already let it keep", () => {
     const p = projectionWith();
-    const edge = rightmost(p);
-    p.keepOnStage(p.place(1500, 1000, 2100));
-    expect(rightmost(p)).toBe(edge);
+    expect(rightmost(p, p.place(1500, 1000, 2100))).toBe(rightmost(p));
   });
 
   it("stays as the photograph was taken at Earth", () => {
     const p = projectionWith();
-    p.keepOnStage(nearEdge(p));
-    const [x, y] = p.within(0, 1e6, 1e6);
+    const [x, y] = p.within(0, 1e6, 1e6, nearEdge(p));
     expect(x).toBeCloseTo(width / 2, 9);
     expect(y).toBeCloseTo(height / 2, 9);
-  });
-
-  it("stops at the edges again once no star is kept", () => {
-    const p = projectionWith();
-    const edge = rightmost(p);
-    p.keepOnStage(nearEdge(p));
-    p.keepOnStage(undefined);
-    expect(rightmost(p)).toBe(edge);
   });
 });
 
@@ -287,5 +312,28 @@ describe("easing toward where the reader wants to be", () => {
     const before = { along: far, x: farEdge, y: 1000 };
     const after = { along: near, x: farEdge, y: 1000 };
     expect(p.easedWithin(before, after)[0]).toBe(nearEdge);
+  });
+});
+
+describe("where a line that runs past the reader starts being marked", () => {
+  it("starts a line that is ahead of the reader all the way at its start", () => {
+    expect(shareAheadOfReader(NEAREST_MARK, 100)).toBe(0);
+    expect(shareAheadOfReader(20, 100)).toBe(0);
+  });
+
+  it("starts a line that runs past the reader just ahead of them", () => {
+    const share = shareAheadOfReader(-100, 100)!;
+    expect(-100 + 200 * share).toBeCloseTo(NEAREST_MARK, 5);
+  });
+
+  it("never starts a line behind the reader through rounding", () => {
+    // Without a little extra, the cut on this line rounds to just under NEAREST_MARK.
+    const share = shareAheadOfReader(-100, 100)!;
+    expect(-100 + 200 * share).toBeGreaterThanOrEqual(NEAREST_MARK);
+  });
+
+  it("leaves out a line that never comes far enough ahead", () => {
+    expect(shareAheadOfReader(-100, NEAREST_MARK - 0.1)).toBe(undefined);
+    expect(shareAheadOfReader(-100, NEAREST_MARK)).toBe(undefined);
   });
 });
