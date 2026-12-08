@@ -39,7 +39,11 @@ src/components/pieces/     a piece's article (its header and the column its text
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
                            the viewer a photograph opens in, with its script and the 3D view, which
                            the script loads only when it's opened, with the sentences that describe
-                           a chosen star and the helper both scripts use to measure where a pointer is
+                           a chosen star and the helper both scripts use to measure where a pointer is.
+                           depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
+                           which draw the photograph and stars, move the reader, follow the wheel,
+                           pointer and keys, find and mark stars, and show the distance scale and
+                           the star panel, each part's markup in a component beside its script
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -196,7 +200,7 @@ Before saving, the script checks the plate solve by finding moderately bright st
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 
 The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one get the 3D view.
-The 3D view (`components/images/depth-view.ts`) draws with WebGL2 and no library, and browsers without WebGL2 don't offer it.
+The 3D view (`components/images/depth/`) draws with WebGL2 and no library, and browsers without WebGL2 don't offer it.
 It is the one place the site draws in 3D, so its code loads only when a reader opens it.
 It places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
 How brightly and widely a star is drawn was matched to the stars on the Rosette's photograph; a photograph processed very differently may need those numbers changed.
