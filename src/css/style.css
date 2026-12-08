@@ -54,6 +54,18 @@
   --color-accent: var(--accent);
 }
 
+/*
+ * Where the photo viewer puts a star's details. On a screen held upright,
+ * even a wide tablet, a panel beside the photograph would take too much of
+ * its width, so the panel goes underneath, as it does on a phone.
+ */
+@custom-variant beside-stage (@media (width >= 40rem) and (orientation: landscape));
+@custom-variant under-stage {
+  @media (width < 40rem), (orientation: portrait) {
+    @slot;
+  }
+}
+
 @layer base {
   :root,
   .surface-sky {

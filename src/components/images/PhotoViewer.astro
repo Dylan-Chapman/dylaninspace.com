@@ -6,6 +6,7 @@
  * it opens the full-size file instead. An image with star data can switch the
  * viewer to its 3D view.
  */
+import ChevronUp from "@lucide/astro/icons/chevron-up";
 import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
 import Close from "@lucide/astro/icons/x";
@@ -164,11 +165,11 @@ const chosenOnly =
         </p>
         {/*
           The panel about a chosen star takes room from the stage rather than
-          covering it: under the stage on a phone, and beside it on wider
-          screens. The view then moves sideways, as far as it can, to keep the
+          covering it: under the stage on a phone or a screen held upright,
+          and beside it on wider screens. The view then moves sideways, as far as it can, to keep the
           star on the stage.
         */}
-        <div class="flex min-h-0 flex-1 flex-col sm:flex-row">
+        <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
           <div
             data-depth-stage
             role="img"
@@ -184,12 +185,12 @@ const chosenOnly =
             {/*
               Shown where the toolbar has no hint: on touch screens, and in
               narrow windows. It hides while a star's details fill the lower
-              part of a phone's screen, so it doesn't cover the little of the
+              part of the screen, so it doesn't cover the little of the
               photograph left above them.
             */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden max-sm:[dialog:has([data-star-about][data-more])_&]:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
             >
               <span class="pointer-fine:hidden">
                 Pinch to travel · drag to move sideways · tap a star
@@ -245,36 +246,45 @@ const chosenOnly =
             </div>
           </div>
           {/*
-            The panel slides open: on a phone it grows upward from under the
-            stage, and on wider screens it widens from the right. Its content
+            The panel slides open: under the stage it grows upward, and beside
+            it it widens from the right. Its content
             keeps its size while it does, so the text doesn't reflow.
           */}
           <div
             data-star-about
-            class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none sm:grid-cols-[0fr] sm:grid-rows-[1fr] sm:data-open:grid-cols-[1fr]"
+            class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
           >
-            <div class="relative min-h-0 min-w-0 overflow-hidden border-rule max-sm:border-t sm:border-l">
+            <div class="relative min-h-0 min-w-0 overflow-hidden border-rule under-stage:border-t beside-stage:border-l">
               {/*
                 Under the stage, the reader drags this bar to make the panel
-                taller or shorter, or taps it to show or hide the details.
-                Keyboard and screen reader users reach the details by moving
-                into them, so the bar is left out for them.
+                taller or shorter, or taps it to show or hide the details. Its
+                label says the details are there, since only the summary shows
+                at first. Keyboard and screen reader users reach the details by
+                moving into them, so the bar is left out for them.
               */}
               <div
                 data-star-handle
                 aria-hidden="true"
-                class="flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing sm:hidden"
+                class="grid h-5 cursor-grab touch-none grid-cols-[1fr_auto_1fr] items-end active:cursor-grabbing beside-stage:hidden"
               >
-                <span class="h-1 w-10 rounded-full bg-rule"></span>
+                <span class="col-start-2 mb-px h-1 w-10 rounded-full bg-rule"></span>
+                <span class="label ml-3 flex items-center gap-1 leading-none text-ink-muted">
+                  Details
+                  <ChevronUp
+                    size={12}
+                    stroke-width={1.5}
+                    class="transition-transform duration-300 group-data-more/about:rotate-180 motion-reduce:transition-none"
+                  />
+                </span>
               </div>
               <div
                 data-star-scroll
-                class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none max-sm:h-(--panel-height) max-sm:overflow-hidden max-sm:transition-[height] max-sm:duration-300 max-sm:ease-out max-sm:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none sm:w-96"
+                class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
               >
                 <div
                   data-star-summary
                   aria-live="polite"
-                  class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 max-sm:touch-none max-sm:pt-2 max-sm:group-data-more/about:touch-auto"
+                  class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:pt-2 under-stage:group-data-more/about:touch-auto"
                 >
                   <p data-star-kind class="label pr-8 text-ink-muted"></p>
                   <p
