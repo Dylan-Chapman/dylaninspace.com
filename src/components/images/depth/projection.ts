@@ -5,8 +5,8 @@ import type { Travel } from "./travel";
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
 export const NEAREST_MARK = 0.5;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
-// both when the panel about it takes room from the stage and when the reader
-// drags the view past the photograph's edges to follow it.
+// when the panel about it takes room from the stage. While a star is chosen,
+// it also sets how far past the photograph's edges the reader can drag.
 const KEEP_CLEAR = 48;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
@@ -141,8 +141,8 @@ export function projectionFor(
     return [range(0, canvas.clientWidth), range(1, canvas.clientHeight)];
   }
 
-  // The middle of the view nearest the spot's that keeps a point on the
-  // stage, or the spot's own if the point isn't ahead.
+  // The middle of the view closest to the spot's own that still keeps a point
+  // on the stage, or the spot's own if the point isn't ahead.
   function nearestMiddleKeeping(
     point: ArrayLike<number>,
     { along, x, y }: Spot,
