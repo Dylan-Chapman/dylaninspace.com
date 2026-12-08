@@ -114,7 +114,7 @@ Astro builds only what pages import, so the tests never reach the built site.
 The tests are for code that needs no browser, such as the math of the 3D view, the stars.bin layout and the rules that describe a star.
 They state those rules as examples with realistic made-up values, so a test's name reads like the rule and a refactor can't change the rule without a test failing.
 A test of a rule checks what was decided, such as which sentence the panel chose and the numbers in it, not the exact words, so rewording a sentence doesn't break the rules' tests.
-The exact words are checked in one place, in inline snapshots; after rewording on purpose, `npx vitest -u` updates them, and the diff shows what changed.
+The exact words are checked in one place, in inline snapshots; after rewording on purpose, `npx vitest run -u` updates them, and the diff shows what changed.
 Values that were tuned by eye, such as how fast dragging moves the view, aren't tested, so retuning them breaks nothing.
 Code that draws with WebGL or handles the pointer isn't tested; check it in the browser instead.
 Code that is pure except for a value from the browser, such as the screen's pixel ratio or the canvas's size, takes that value as an argument instead of reading it from `window` or the page, so its tests can pass a plain number or object.
@@ -185,7 +185,7 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
 Glyphs, the deckled edges and the horizon are drawn at build time from a seed with `utils/random.ts`, so a page's art is the same on every build.
 A glyph's seed is its entry's slug.
 Changing how an art component draws changes it on every page that uses it, so look over the specimen page before committing such a change.
-Snapshot tests keep each glyph form, the orbit, the horizon, each kind of reed and the deckled edges as they were drawn when the snapshot was taken, so a change that wasn't meant fails `npm test`.
+Snapshot tests keep each glyph form at the favicon's size and the home page's, the orbit, the horizon, each kind of reed and the deckled edges as they were drawn when the snapshot was taken, so a change that wasn't meant fails `npm test`.
 After a deliberate change, `npx vitest run -u` updates the snapshots, and their diff shows which strokes changed.
 The moon has no snapshot: it's drawn for a date rather than a seed, and `utils/moon.test.ts` states the rules for its shape.
 
