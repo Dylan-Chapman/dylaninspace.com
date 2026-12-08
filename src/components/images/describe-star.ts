@@ -81,30 +81,22 @@ const TIMES: Record<number, string> = {
 // Gaia's fits of a star's spectrum put the hottest stars, the O types, well
 // below their real temperatures, and it has no fit at all for some of the
 // brightest. For an O star SIMBAD gives a spectral type for, the summary uses
-// the temperature astronomers find for that type instead, from Martins,
-// Schaerer and Hillier (2005), for dwarfs, giants and supergiants.
-const O_SUBTYPES = [3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
-const O_TEMPERATURES = {
-  dwarf: [
-    44620, 43420, 41540, 40060, 38150, 37090, 35530, 34420, 33380, 32520, 31520,
-    30490,
-  ],
-  giant: [
-    42940, 41490, 39510, 38000, 36670, 35640, 34640, 33490, 32570, 31690, 30740,
-    29830,
-  ],
-  supergiant: [
-    42550, 40700, 38520, 37070, 35750, 34650, 33330, 31910, 31010, 30500, 29570,
-    28430,
-  ],
+// the temperature astronomers find for that type instead. Martins, Schaerer
+// and Hillier (2005) fit a straight line to the temperatures found for O3 to
+// O9.5 stars in the Milky Way, separately for dwarfs, giants and supergiants:
+// the temperature is the first number less the second times the subtype.
+const O_SCALES = {
+  dwarf: [50_838, 1995],
+  giant: [50_882, 2115],
+  supergiant: [47_666, 1811],
 };
 
 /**
  * The surface temperature of an O star from its spectral type, such as
  * "O5V((f))z", in kelvin, or nothing for another kind of star or a type
- * without a number. A type between two in the table gets a temperature
- * between theirs, and one past either end gets the end's. A type with no
- * luminosity class is taken to be a dwarf, as most O stars are.
+ * without a number. A type past O3 or O9.5 gets the temperature at that end,
+ * since the line fits only the types between. A type with no luminosity class
+ * is taken to be a dwarf, as most O stars are.
  */
 export function temperatureOfType(spectralType?: string) {
   const match = spectralType?.match(/^O(\d+(?:\.\d+)?)\s*(IV|V|III|II|I)?/);
@@ -115,17 +107,9 @@ export function temperatureOfType(spectralType?: string) {
       : match[2]?.startsWith("II")
         ? "giant"
         : "dwarf";
-  const temperatures = O_TEMPERATURES[size];
-  const subtype = Number(match[1]);
-  const above = O_SUBTYPES.findIndex((step) => step >= subtype);
-  if (above === 0) return temperatures[0];
-  if (above === -1) return temperatures.at(-1)!;
-  const [from, to] = [O_SUBTYPES[above - 1], O_SUBTYPES[above]];
-  const share = (subtype - from) / (to - from);
-  return Math.round(
-    temperatures[above - 1] +
-      (temperatures[above] - temperatures[above - 1]) * share,
-  );
+  const [hottest, perSubtype] = O_SCALES[size];
+  const subtype = Math.min(Math.max(Number(match[1]), 3), 9.5);
+  return Math.round(hottest - perSubtype * subtype);
 }
 
 /**
