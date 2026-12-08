@@ -17,7 +17,7 @@
  * stops moving or chooses a star, so copying it shares the same view.
  */
 import { navigate } from "astro:transitions/client";
-import type { View } from "./depth-view";
+import type { View } from "./depth/depth-view";
 import { pointOn } from "./point-on";
 
 // How far past its actual size the photograph can be zoomed.
@@ -224,7 +224,7 @@ function setUp(
     // Turning the 3D view off and on again starts a new load; only the
     // latest one hides the loading line or reports an error.
     const load = ++depthLoads;
-    depthView = import("./depth-view")
+    depthView = import("./depth/depth-view")
       .then(({ openDepthView }) =>
         openDepthView(
           {

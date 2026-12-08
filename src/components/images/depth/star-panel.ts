@@ -1,0 +1,210 @@
+/**
+ * The panel that describes a chosen star, beside the stage or under it.
+ *
+ * Under the stage it has two heights: as tall as its summary, with a glimpse
+ * of the details below it, or tall enough for the details too, and
+ * data-more says which. The reader drags its bar, or its summary while
+ * that's all it shows, to make it taller or shorter. Letting go settles it at
+ * the height it was moving toward, or closes it if it's nearly gone. Tapping
+ * the bar switches between the two heights, and tapping the glimpse of the
+ * details shows them. Beside the stage it's always as tall as the stage.
+ */
+import {
+  describeStar,
+  lookUp,
+  measurementsOf,
+  nameOf,
+  MEASUREMENTS,
+  type ChosenStar,
+  type Photographed,
+} from "../describe-star";
+import { TAP } from "./gestures";
+
+// Under the stage, the panel grows to at most this much of the window's
+// height, so the stage keeps room to show the star.
+const TALL = 0.5;
+// Under the stage, the summary alone leaves this many pixels of the details
+// showing below it, faded out, as a sign there's more.
+const PEEK = 28;
+// Letting go of the bar after dragging it below this much of the summary's
+// height closes the panel.
+const CLOSE_BELOW = 0.6;
+
+export function starPanel(
+  about: HTMLElement,
+  {
+    photographed,
+    pointOnStage,
+    onClose,
+    signal,
+  }: {
+    photographed: Photographed;
+    /** Where a pointer is on the stage, which the bar is dragged across. */
+    pointOnStage: (event: PointerEvent) => { x: number; y: number };
+    /** Called when the reader closes the panel, which deselects the star. */
+    onClose: () => void;
+    signal: AbortSignal;
+  },
+) {
+  const part = <T extends Element = HTMLElement>(
+    within: Element,
+    name: string,
+  ) => within.querySelector<T>(`[data-star-${name}]`)!;
+  const scroll = part(about, "scroll");
+  const summary = part(about, "summary");
+  const handle = part(about, "handle");
+  const peek = part(about, "peek");
+
+  const heightOf = (showing: boolean) =>
+    showing
+      ? Math.min(scroll.scrollHeight, innerHeight * TALL)
+      : Math.min(summary.offsetHeight + PEEK, scroll.scrollHeight);
+  const fit = () =>
+    about.style.setProperty(
+      "--panel-height",
+      `${heightOf(about.hasAttribute("data-more"))}px`,
+    );
+  const showDetails = (showing: boolean) => {
+    if (about.hasAttribute("data-more") === showing) return;
+    about.toggleAttribute("data-more", showing);
+    if (!showing) scroll.scrollTop = 0;
+    fit();
+  };
+
+  function describe(star: ChosenStar) {
+    const { kind, where, notable, certainty } = describeStar(
+      star,
+      photographed,
+    );
+    part(about, "kind").hidden = !kind;
+    part(about, "kind").textContent = kind ?? "";
+    part(about, "name").textContent = nameOf(star.details) ?? "This star";
+    part(about, "text").textContent = notable ? `${where} ${notable}` : where;
+    part(about, "certainty").textContent = certainty;
+    const measurements = measurementsOf(star);
+    const links = star.details && lookUp(star.details);
+    for (const source of ["gaia", "simbad"] as const) {
+      const section = about.querySelector<HTMLElement>(
+        `[data-star-source="${source}"]`,
+      )!;
+      section.hidden = !links?.[source];
+      part<HTMLAnchorElement>(section, "look-up").href = links?.[source] ?? "";
+      for (const [name] of MEASUREMENTS[source]) {
+        const row = section.querySelector<HTMLElement>(
+          `[data-star-measurement="${name}"]`,
+        )!;
+        row.hidden = measurements[name] === undefined;
+        part(row, "value").textContent = measurements[name] ?? "";
+      }
+    }
+  }
+
+  let drag:
+    | {
+        pointer: number;
+        startY: number;
+        lastY: number;
+        from: number;
+        rising: boolean;
+        moved: boolean;
+      }
+    | undefined;
+  const startDrag = (event: PointerEvent) => {
+    if (drag || event.button !== 0) return;
+    const target = event.currentTarget as HTMLElement;
+    if (
+      target === summary &&
+      (event.pointerType === "mouse" || about.hasAttribute("data-more"))
+    )
+      return;
+    target.setPointerCapture(event.pointerId);
+    const { y } = pointOnStage(event);
+    drag = {
+      pointer: event.pointerId,
+      startY: y,
+      lastY: y,
+      from: scroll.offsetHeight,
+      rising: false,
+      moved: false,
+    };
+    about.setAttribute("data-dragging", "");
+  };
+  const moveDrag = (event: PointerEvent) => {
+    if (drag?.pointer !== event.pointerId) return;
+    const { y } = pointOnStage(event);
+    if (Math.abs(y - drag.startY) >= TAP) drag.moved = true;
+    if (y !== drag.lastY) drag.rising = y < drag.lastY;
+    drag.lastY = y;
+    const height = drag.from + drag.startY - y;
+    about.style.setProperty(
+      "--panel-height",
+      `${Math.min(Math.max(height, 0), heightOf(true))}px`,
+    );
+  };
+  const endDrag = (event: PointerEvent) => {
+    if (drag?.pointer !== event.pointerId) return;
+    const { moved, rising } = drag;
+    drag = undefined;
+    about.removeAttribute("data-dragging");
+    if (event.type === "pointercancel") return fit();
+    if (!moved) {
+      if (event.currentTarget !== summary)
+        showDetails(!about.hasAttribute("data-more"));
+      return fit();
+    }
+    if (!rising && scroll.offsetHeight < heightOf(false) * CLOSE_BELOW)
+      return onClose();
+    showDetails(rising);
+    fit();
+  };
+  for (const grip of [handle, summary, peek]) {
+    grip.addEventListener("pointerdown", startDrag, { signal });
+    grip.addEventListener("pointermove", moveDrag, { signal });
+    grip.addEventListener("pointerup", endDrag, { signal });
+    grip.addEventListener("pointercancel", endDrag, { signal });
+  }
+  // A keyboard or screen reader reaching the details shows them.
+  about.addEventListener(
+    "focusin",
+    (event) => {
+      if (part(about, "details").contains(event.target as Node))
+        showDetails(true);
+    },
+    { signal },
+  );
+  part(about, "deselect").addEventListener("click", onClose, { signal });
+  addEventListener("resize", fit, { signal });
+
+  return {
+    showDetails,
+
+    /**
+     * Fades the panel while it waits for another star's details, rather than
+     * hiding it, so the stage doesn't change size. It stays as tall as it
+     * was, so a reader looking at stars' details one after another doesn't
+     * have to keep showing them.
+     */
+    wait() {
+      about.setAttribute("data-loading", "");
+      scroll.scrollTop = 0;
+    },
+
+    /** Describes a star and opens the panel. */
+    show(star: ChosenStar) {
+      describe(star);
+      about.removeAttribute("data-loading");
+      fit();
+      about.setAttribute("data-open", "");
+    },
+
+    /** Closes the panel, so the next star starts at its summary. */
+    close() {
+      // Hiding the panel while focus is in it would leave the focus outside
+      // the viewer, where its keys don't work, so the viewer takes it back.
+      if (about.contains(document.activeElement))
+        about.closest("dialog")?.focus();
+      about.removeAttribute("data-open");
+      showDetails(false);
+    },
+  };
+}
