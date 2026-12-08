@@ -36,10 +36,14 @@ src/components/pieces/     a piece's article (its header and the column its text
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them, and the one that serves images written in Markdown
                            at several widths
-src/components/images/     the image card, an image's row in the list of images, the observation log, and
-                           the viewer a photograph opens in, with its script and the 3D view, which
-                           the script loads only when it's opened, with the sentences that describe
-                           a chosen star and the helper both scripts use to measure where a pointer is.
+src/components/images/     the image card, an image's row in the list of images, the observation log, the
+                           sentences that describe a chosen star, and the helper both the viewer and the
+                           3D view use to measure where a pointer is.
+                           viewer/ holds the viewer a photograph opens in: photo-viewer.ts connects
+                           the rest, which read and write the viewer's address, keep the browser's
+                           history in step with it, zoom and move the photograph with the pointer
+                           and keys, load the full-size file, fit the viewer to a zoomed-in page,
+                           and switch to the 3D view, which loads only when it's opened.
                            depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
                            which draw the photograph and stars, move the reader, follow the wheel,
                            pointer and keys, find and mark stars, and show the distance scale and
