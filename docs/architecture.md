@@ -39,7 +39,7 @@ src/components/pieces/     a piece's article (its header and the column its text
 src/components/images/     the image card, an image's row in the list of images, the observation log, and
                            the viewer a photograph opens in, with its script and the 3D view, which
                            the script loads only when it's opened, with the sentences that describe
-                           a chosen star
+                           a chosen star and the helper both scripts use to measure where a pointer is
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
@@ -240,15 +240,15 @@ browsers without WebGL2 don't offer it. It is the one place the site draws in 3D
 only when a reader opens it. It places the starless photograph, flat, at the object's distance, and
 each star along the line through its pixel, at its own distance, so the view from Earth shows every
 star where the photograph has it. How brightly and widely a star is drawn was matched to the stars on
-the Rosette's photograph; a photograph processed very differently may need those numbers changed.
-A star the reader comes closer to brightens by the true amount, not compressed as the photograph's
+the Rosette's photograph; a photograph processed very differently may need those numbers changed. A
+star the reader comes closer to brightens by the true amount, not compressed as the photograph's
 stretch compresses the differences between stars, and it swells into a wide glow made from the light
 it has gained, so from Earth the stars still match the photograph. The glow is sized in pixels of the
 screen, so it's as large on a phone as on a wide screen. Because the view is as narrow as the
 photograph, most stars leave the stage before the reader comes much closer to them, so only the few
-the reader passes close by grow large. A chosen star's ring goes around the edge of its light that
-choosing it uses, where the light is bright enough to notice against the nebula, not its faint
-edge, which reaches much further.
+the reader passes close by grow large. A chosen star's ring goes around the part of its light that's
+bright enough to notice against the nebula, which is also the part a click or tap chooses it by,
+rather than its faint edge, which reaches much further.
 
 A star the reader chooses is found by working out where each star is on the screen in the script,
 since WebGL can't say what was drawn where. Its marks are drawn in an SVG over the canvas rather than
@@ -269,16 +269,17 @@ sentences are worked out from those measurements (`components/images/describe-st
 with the same measurements are always described the same way. Its summary gives the kind of star
 SIMBAD lists it as, how far away it is, and at most one more sentence on the most notable thing Gaia
 found. A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star",
-and one SIMBAD lists as a galaxy is described as one. Its details are always shown below the summary on
-wider screens. On a phone the panel has two heights, the summary alone or the details too, and the
-reader drags or taps the bar at its top to move between them, or drags it down to close the panel.
-Keyboard and screen reader users reach the details by moving into them, which makes the panel taller.
-It stays as tall as it was when the reader chooses another star, and goes back to the summary alone
-when the reader closes it or drags, pinches or
-scrolls the view. The details are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.;
-what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star
-SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD. Each credit links to
-its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
+and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it
+inside the Milky Way. Its details are always shown below the summary on wider screens. On a phone the
+panel has two heights, the summary alone or the details too, and the reader drags or taps the bar at
+its top to move between them, or drags it down to close the panel. Keyboard and screen reader users
+reach the details by moving into them, which makes the panel taller. It stays as tall as it was when
+the reader chooses another star, and goes back to the summary alone when the reader closes it or
+drags, pinches or scrolls the view. The details are grouped by where they come from: how well the
+distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link to the star in
+VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists, with a link to the
+star there, credited to SIMBAD. Each credit links to its license, since Gaia's and SIMBAD's licenses
+ask for that wherever their data are shown.
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling
 and the keys travel faster far from the photograph and slower near it. Dragging moves stars a short
