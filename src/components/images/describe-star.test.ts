@@ -323,10 +323,15 @@ describe("a galaxy in SIMBAD", () => {
     expect(placed(star({ kind: "QSO" }))).toBe("distance doesn't apply");
   });
 
-  // Bug: the summary says it isn't a star, then calls it a hot star.
-  it.fails("isn't called a hot star", () => {
+  it("isn't called a hot star", () => {
     expect(
       extraSentence(star({ kind: "G", ...unmeasured, temperature: 11_500 })),
+    ).toBeUndefined();
+  });
+
+  it("isn't called a hot star when SIMBAD isn't sure it's a galaxy", () => {
+    expect(
+      extraSentence(star({ kind: "G?", ...unmeasured, temperature: 11_500 })),
     ).toBeUndefined();
   });
 
@@ -334,6 +339,19 @@ describe("a galaxy in SIMBAD", () => {
     const nearby = star({ kind: "G", parallax: 0.66, parallaxError: 0.03 });
     expect(said(nearby).kind).toBeUndefined();
     expect(placed(nearby)).toBe("in front");
+  });
+
+  it("can be called a hot star when Gaia's parallax puts it inside the Milky Way", () => {
+    expect(
+      extraSentence(
+        star({
+          kind: "G",
+          parallax: 0.66,
+          parallaxError: 0.03,
+          temperature: 11_500,
+        }),
+      ),
+    ).toBe("hot");
   });
 });
 
@@ -377,8 +395,7 @@ describe("how Gaia saw a star's brightness change", () => {
     expect(extraSentence(center)).toBeUndefined();
   });
 
-  // Bug: the summary says it isn't a star, then calls it a hot star.
-  it.fails("doesn't call a galaxy's bright center a hot star", () => {
+  it("doesn't call a galaxy's bright center a hot star", () => {
     expect(
       extraSentence(star({ temperature: 12_000, variable: "AGN" })),
     ).toBeUndefined();

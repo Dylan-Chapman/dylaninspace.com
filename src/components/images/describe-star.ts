@@ -402,6 +402,13 @@ const changesBrightness = (
 ): details is StarDetails & { variable: string } =>
   !!details?.variable && details.variable !== "AGN";
 
+// The summary describes the object as a star unless it says, where the
+// distance would be, that the object isn't one or possibly isn't: a galaxy's
+// bright center by Gaia's classification, or an object SIMBAD lists far beyond
+// the Milky Way.
+const describedAsStar = (details: StarDetails) =>
+  details.variable !== "AGN" && !isBeyond(details);
+
 function notableAbout({ details }: ChosenStar) {
   if (changesBrightness(details)) {
     return (
@@ -409,6 +416,8 @@ function notableAbout({ details }: ChosenStar) {
       "Gaia saw its brightness change over time."
     );
   }
+  // Calling it a hot star would contradict a summary that says it isn't a star.
+  if (details && !describedAsStar(details)) return undefined;
   const fromType = temperatureOfType(details?.spectralType);
   if (fromType) {
     return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(fromType)}.`;
