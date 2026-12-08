@@ -55,7 +55,9 @@ src/components/common/     small parts that any page uses: paper, the page headi
                            an entry's details line, links with arrows, lists of details, and the line a
                            list shows when it's empty
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
-                           is drawn from a seed or a date and imports only from utils. glyph-explorer/
+                           is drawn from a seed or a date and imports only from utils. The horizon, its
+                           reeds and the deckled edges are drawn in a module beside their component
+                           (horizon.ts, reeds.ts, paper-edges.ts), so they can be tested. glyph-explorer/
                            holds the glyph explorer's script and its list of forms
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
@@ -183,6 +185,9 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
 Glyphs, the deckled edges and the horizon are drawn at build time from a seed with `utils/random.ts`, so a page's art is the same on every build.
 A glyph's seed is its entry's slug.
 Changing how an art component draws changes it on every page that uses it, so look over the specimen page before committing such a change.
+Snapshot tests keep each glyph form, the orbit, the horizon, each kind of reed and the deckled edges as they were drawn when the snapshot was taken, so a change that wasn't meant fails `npm test`.
+After a deliberate change, `npx vitest run -u` updates the snapshots, and their diff shows which strokes changed.
+The moon has no snapshot: it's drawn for a date rather than a seed, and `utils/moon.test.ts` states the rules for its shape.
 
 A glyph is drawn in one of the forms in `utils/glyphs/`, contour rings unless it is given another.
 Its `size` is the width in pixels it's shown at, which sets how many lines it draws: its lines are the same width at any size, so a smaller glyph draws fewer to keep from becoming a smudge.
@@ -245,7 +250,7 @@ Fonts are downloaded from Fontsource when the site is built and served from the 
 - **A new kind of entry:** a collection in `src/content.config.ts` with its frontmatter schema, a page for the list and one for each entry built on the shells, and its place in the archive.
 - **A new kind of page that no shell fits:** a new shell in `src/layouts/` built on `Page`, and its sample on `design/[shell].astro`.
 - **A new color or token:** `@theme` in `style.css`, and its swatch on the specimen page.
-- **A new piece of generated art:** a component in `components/art/` that takes a seed, using `utils/random.ts`, and an example on the specimen page.
+- **A new piece of generated art:** a component in `components/art/` that takes a seed, using `utils/random.ts`, its drawing in a module beside it with a snapshot test, and an example on the specimen page.
 - **An icon on a control or a scale:** one Lucide icon at a time from `@lucide/astro/icons/<name>`, which draws it into the page as an SVG with no script.
   Icons are for controls and marks; an entry's mark is always its glyph.
 - **A placeholder image:** the file in `src/assets/placeholders/` and a line in that folder's `CREDITS.md` with the source, author and license.

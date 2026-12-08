@@ -3,6 +3,9 @@ import { drawForm, forms, glyphSvg, type Form } from "./glyph";
 
 const formNames = Object.keys(forms) as Form[];
 
+// One stroke to a line, so a snapshot's diff shows which strokes changed.
+const strokes = (svg: string) => svg.replaceAll("M", "\nM");
+
 describe("glyphs", () => {
   it.each(formNames)("draws %s the same way from the same seed", (form) => {
     const first = drawForm(form, "first-light", { size: 112 });
@@ -33,5 +36,17 @@ describe("glyphs", () => {
     });
     expect(titled).toContain('role="img"');
     expect(titled).toContain("<title>Rings &#38; a moon</title>");
+  });
+});
+
+describe("how glyphs look", () => {
+  it.each(formNames)("draws %s as in its snapshot", (form) => {
+    const drawing = drawForm(form, "first-light", { size: 16 });
+    expect(strokes(drawing.body)).toMatchSnapshot();
+  });
+
+  it("draws the orbit as in its snapshot", () => {
+    const drawing = drawForm("rings", "first-light", { size: 16 });
+    expect(strokes(glyphSvg(drawing, "first-light"))).toMatchSnapshot();
   });
 });

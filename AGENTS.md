@@ -113,5 +113,6 @@ When reviewing a branch, look beyond correctness for:
   A workaround in code that needs no browser has a test that fails without it, so the bug it works around can't come back unnoticed.
 - **Generated art:** a change to how glyphs, deckled edges, the horizon or other seeded art is drawn changes it on every page that uses it.
   Make that change on purpose and look over the result before committing.
+  Snapshot tests fail on any change to the drawings; after a deliberate one, update them with `npx vitest run -u`, and look over the snapshot diff with the change.
 - **Comments and text:** comments and page text follow the "Human-facing language" rules above.
   Flag comments that narrate the code.
