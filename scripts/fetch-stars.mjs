@@ -193,11 +193,14 @@ const stars = rows
         ),
         ...(hotStarFit && {
           hotStarTemperature: rounded(row.teff_esphs, -1),
-          hotStarTemperatureRange: wideRange(
-            row.teff_esphs,
-            row.teff_esphs - row.teff_esphs_uncertainty,
-            row.teff_esphs + row.teff_esphs_uncertainty,
-          ),
+          hotStarTemperatureRange:
+            row.teff_esphs_uncertainty == null
+              ? undefined
+              : wideRange(
+                  row.teff_esphs,
+                  row.teff_esphs - row.teff_esphs_uncertainty,
+                  row.teff_esphs + row.teff_esphs_uncertainty,
+                ),
         }),
         variable: row.best_class_name ?? undefined,
         fromParallaxAlone: photogeometric ? undefined : true,

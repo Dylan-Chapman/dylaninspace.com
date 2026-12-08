@@ -68,16 +68,16 @@ kind of star it is, how far away it is, and at most one more thing Gaia found ab
 brightness or isn't a star at all, or how hot its spectrum says it is. Every sentence is worked out from Gaia's
 measurements, or from what SIMBAD lists, so it never claims more than they do. Where Gaia can't pin down a star's
 temperature, because its two estimates disagree or its one estimate is too uncertain, the details give both estimates
-or the range, and the summary calls the star hot only if every estimate does, or says that they disagree. A star
-astronomers have written about often is called by its name. For a reader who wants to dig further, the details show
-how well the distance is known, what Gaia measured and what SIMBAD lists, each with a link to the star in that catalog
-and a caption crediting the source and its license there, where the data are shown, rather than on a separate page.
-Under the stage, the panel first shows only the summary, with the top of the details fading out below it, under a pair
-of arrows, to show there's more. Tapping the faded details, or dragging the bar at the panel's top up, shows the
-details in up to half the screen. Dragging the bar down closes the panel, and tapping the bar does the same as
-dragging it up or back down. The panel keeps its height from one star to the next, and the details fold away again
-when the reader moves the view, so the sky comes back without closing the panel. Beside the stage there's room to show
-them under the summary.
+or the range, and the summary calls the star hot only if every estimate does. When the estimates disagree, it says the
+star may be hot but that they disagree. A star astronomers have written about often is called by its name. For a
+reader who wants to dig further, the details show how well the distance is known, what Gaia measured and what SIMBAD
+lists, each with a link to the star in that catalog and a caption crediting the source and its license there, where
+the data are shown, rather than on a separate page. Under the stage, the panel first shows only the summary, with the
+top of the details fading out below it, under a pair of arrows, to show there's more. Tapping the faded details, or
+dragging the bar at the panel's top up, shows the details in up to half the screen. Dragging the bar down closes the
+panel, and tapping the bar does the same as dragging it up or back down. The panel keeps its height from one star to
+the next, and the details fold away again when the reader moves the view, so the sky comes back without closing the
+panel. Beside the stage there's room to show them under the summary.
 
 The 3D view shows only the sky in the photograph and a little way past its edges. On a screen of a different shape,
 such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula

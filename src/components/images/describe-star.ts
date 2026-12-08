@@ -417,7 +417,7 @@ function notableAbout({ details }: ChosenStar) {
   if (!gaia) return undefined;
   if ("either" in gaia) {
     return gaia.either[1] >= HOT
-      ? "Gaia’s two estimates of its temperature disagree on whether it’s a hot star."
+      ? "It may be a hot star, though Gaia’s two estimates of its temperature disagree."
       : undefined;
   }
   // A star is called hot only if all of its likely range is.
@@ -537,7 +537,7 @@ export function measurementsOf({
     temperature:
       temperature &&
       ("either" in temperature
-        ? `${kelvin(temperature.either[0])} K or ${kelvin(temperature.either[1])} K`
+        ? `${kelvin(temperature.either[0])} K or ${kelvin(temperature.either[1])} K (two estimates that disagree)`
         : "range" in temperature
           ? `${kelvin(temperature.range[0])}–${kelvin(temperature.range[1])} K`
           : `${kelvin(temperature.kelvin)} K`),
