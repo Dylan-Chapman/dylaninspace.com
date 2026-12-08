@@ -8,7 +8,6 @@
     "start": "astro dev --host",
     "lint": "oxlint --deny-warnings && prettier --check .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
     "build": "npm run lint && npm test && astro check && astro build",
     "test": "vitest run",
     "build:samples": "astro build --mode samples --outDir dist-samples && node scripts/check-samples.mjs",
