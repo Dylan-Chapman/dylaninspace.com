@@ -221,11 +221,9 @@ Before saving, the script checks the plate solve by finding moderately bright st
 `utils/stars.ts` writes and reads it, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 
-The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star (RUWE), temperature and the kind of change in brightness Gaia found, if any.
-Gaia fits each star's temperature with general models, and fits many O, B and A stars a second time with models made for hot stars.
-Both fits are saved, except that the hot-star fit is left out for a star SIMBAD lists as type A5 or cooler, which it makes far too hot.
-A fit's range is saved only when it's wider than a fifth of the temperature, since a narrower one doesn't change what the panel says.
+The script also saves more of Gaia's measurements of each star in `star-details.json`, in the same order as `stars.bin`: its Gaia DR3 number, parallax, how well its measurements fit a single star (RUWE), its temperature from Gaia's general fit and from its fit for hot stars, and the kind of change in brightness Gaia found, if any.
 For the stars SIMBAD lists, it adds their main name there, the kind of object SIMBAD lists them as, their spectral type and how many papers mention them.
+`StarDetails` in `utils/stars.ts` says what each value holds and when it's left out, and `scripts/stars/build-stars.ts` says why some are left out.
 
 The site serves each image's `stars.bin` at `/images/<slug>/stars.bin`, and only images that have one get the 3D view.
 A reader needs the details of only the stars they choose, so the site serves them in groups of 256 stars at `/images/<slug>/stars/<group>.json`, and the 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down the page or the 3D view.

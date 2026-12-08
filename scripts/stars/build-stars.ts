@@ -22,18 +22,6 @@ export interface FetchedStar {
   details: StarDetails;
 }
 
-// Gaia works out each star's temperature by fitting its spectrum, and fits
-// many O, B and A stars a second time with models made for hot stars. Both
-// fits are saved, and the panel decides how far to trust each. The hot-star
-// fit also runs on some stars SIMBAD lists as type A5 or cooler, and makes
-// them far too hot: NGC 2244 349, an A9 star near 7,400 K, comes out at
-// 17,380 K. Gaia's own quality flags don't pick those out, so the hot-star fit
-// isn't saved for those stars. Each fit comes with a range the temperature
-// probably lies in, which is saved only when it's wider than a fifth of the
-// temperature. A narrower range doesn't change what the panel says.
-const COOLER_THAN_A5 = /^(A[5-9]|[FGKM])/;
-const WIDE = 0.2;
-
 /**
  * The stars that fall on the photograph or in the margin around it,
  * brightest first, each with what SIMBAD lists about it.
@@ -138,7 +126,14 @@ function lightYears(parsecs: number | null): number | null {
   return parsecs == null ? null : parsecs * LIGHT_YEARS_PER_PARSEC;
 }
 
-/** Whether Gaia's hot-star fit is saved for a star of this spectral type in SIMBAD. */
+const COOLER_THAN_A5 = /^(A[5-9]|[FGKM])/;
+
+/**
+ * Whether Gaia's hot-star fit is saved for a star of this spectral type in
+ * SIMBAD. The fit also runs on some stars of type A5 or cooler and makes them
+ * far too hot: NGC 2244 349, an A9 star near 7,400 K, comes out at 17,380 K.
+ * Gaia's own quality flags don't pick those out.
+ */
 export function hotStarFitApplies(spectralType: string | null | undefined) {
   return !COOLER_THAN_A5.test(spectralType ?? "");
 }
@@ -193,9 +188,12 @@ export function rounded(
   return Math.round(value * scale) / scale;
 }
 
+const WIDE = 0.2;
+
 /**
  * The range a temperature probably lies in, rounded to tens, if it's wider
  * than a fifth of the temperature, or nothing if it's narrower or missing.
+ * A narrower range doesn't change what the panel says.
  */
 export function wideRange(
   temperature: number | null,
