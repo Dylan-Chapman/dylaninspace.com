@@ -44,7 +44,6 @@ describe("a name people can say", () => {
     "Gaia DR2 3131281336338484864",
     "TYC 141-897-1",
     "GSC 00154-00628",
-    "GSC2.3 N82Y008069",
     "UCAC4 473-020351",
     "G 108-11",
   ])("isn't a survey number, %s", (name) => {

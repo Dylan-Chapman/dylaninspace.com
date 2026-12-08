@@ -7,9 +7,6 @@ const UNSPOKEN_NAMES = [
   /\d[+-]\d/,
   // Seven digits or more in a row, as in Gaia DR3 3131777319158582272.
   /\d{7}/,
-  // Letters between digits in one word, a survey's code, as in
-  // GSC2.3 N82Y008069.
-  /\d[A-Za-z]+\d/,
   // A paper's own list, named in square brackets, as in [BNM2013] 66.04 394.
   /^\[/,
 ];

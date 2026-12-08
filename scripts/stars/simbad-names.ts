@@ -10,9 +10,10 @@ export function simbadName(id: string): string {
   return id.replace(/^(\*|\*\*|V\*|Cl\*|EM\*|NAME) +/, "").replace(/ +/g, " ");
 }
 
-// The kinds of name a star is best called by, best first, as SIMBAD writes
-// them. Any other name people can say comes after these.
-const PREFERRED_NAMES = [
+// The kinds of name people use for a star when they write about it, best
+// first, as SIMBAD writes them. Other catalogs, such as TASS4 or PPM, list
+// millions of stars by number, and no one calls a star by those.
+const NAMES_PEOPLE_USE = [
   // A proper name, as in NAME Rosette HH1.
   /^NAME /,
   // A Bayer or Flamsteed name, as in * 12 Mon.
@@ -26,24 +27,22 @@ const PREFERRED_NAMES = [
   /^(Cl\* |(NGC|IC) +\d+ +\d)/,
 ];
 
-const preference = (id: string) => {
-  const rank = PREFERRED_NAMES.findIndex((kind) => kind.test(id));
-  return rank === -1 ? PREFERRED_NAMES.length : rank;
-};
+const preference = (id: string) =>
+  NAMES_PEOPLE_USE.findIndex((kind) => kind.test(id));
 
 /**
- * The name people can say that a star is best called by, from SIMBAD's
- * other names for it, or nothing if it has none. Among names of the same
- * kind, the shortest is chosen, and then the first in alphabetical order, so
- * fetching again chooses the same one.
+ * The name a star is best called by, from SIMBAD's other names for it, or
+ * nothing if none is a name people use. Among names of the same kind, the
+ * shortest is chosen, and then the first in alphabetical order, so fetching
+ * again chooses the same one.
  */
 export function bestAlias(ids: string[]): string | undefined {
   const [best] = ids
-    .map((id) => ({ id, name: simbadName(id) }))
-    .filter(({ name }) => isSayable(name))
+    .map((id) => ({ id, name: simbadName(id), rank: preference(id) }))
+    .filter(({ name, rank }) => rank !== -1 && isSayable(name))
     .sort(
       (a, b) =>
-        preference(a.id) - preference(b.id) ||
+        a.rank - b.rank ||
         a.name.length - b.name.length ||
         (a.name < b.name ? -1 : 1),
     );

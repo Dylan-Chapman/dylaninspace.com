@@ -284,8 +284,8 @@ describe("fromSimbad", () => {
     });
   });
 
-  it("gives no other name when none of a star's names can be said", () => {
-    const row = simbadRow("11", { main_id: "2MASS J06314391+0502389" });
-    expect(fromSimbad(row, ["GSC2.3 N82Y008069"]).alias).toBeUndefined();
+  it("gives no other name when none of a star's other names is one people use", () => {
+    const row = simbadRow("11", { main_id: "2MASS J06342882+0431039" });
+    expect(fromSimbad(row, ["TASS4 663391"]).alias).toBeUndefined();
   });
 });

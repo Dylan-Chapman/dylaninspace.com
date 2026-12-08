@@ -43,6 +43,19 @@ describe("bestAlias", () => {
     );
   });
 
+  it.each([
+    ["TYC 141-143-1", ["AG+05  797", "PPM 150693"]],
+    ["G 108-11", ["NLTT 16654"]],
+    ["2MASS J06342882+0431039", ["TASS4 663391", "UBV M  31763"]],
+    ["IRAS 06311+0418", ["CGCS  6164", "OGLE GD-LPV-91"]],
+    ["UCAC4 477-021542", ["** SLE  300A", "SAO 114047", "GCRV 57719"]],
+  ])(
+    "gives %s no other name when its others come only from catalogs that list stars by number",
+    (_, others) => {
+      expect(bestAlias(others)).toBeUndefined();
+    },
+  );
+
   it("calls IRAS 06291+0456 by its shortest number in NGC 2244's catalogs", () => {
     expect(
       bestAlias([
@@ -64,22 +77,10 @@ describe("bestAlias", () => {
     ).toBe("NGC 2244 CDZ 175");
   });
 
-  it("chooses the shortest of the other names", () => {
-    expect(
-      bestAlias([
-        "OGLE GD1756.23.00004",
-        "OGLE GD-LPV-91",
-        "CGCS  6164",
-        "IRAS 06311+0418",
-      ]),
-    ).toBe("CGCS 6164");
-  });
-
   it("chooses nothing when none of the names can be said", () => {
     expect(
       bestAlias([
         "2MASS J06314391+0502389",
-        "GSC2.3 N82Y008069",
         "TYC  150-1919-1",
         "[BNM2013] 66.04 394",
       ]),
