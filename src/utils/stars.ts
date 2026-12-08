@@ -197,8 +197,8 @@ export interface StarDetails {
   ruwe?: number;
   /**
    * The temperature at its surface, in kelvin, from Gaia's general fit of its
-   * spectrum, and the range it probably lies in, only when that's wider than
-   * a fifth of the temperature.
+   * spectrum, which puts hot stars too cool, and the range it probably lies
+   * in, only when that's wider than a fifth of the temperature.
    */
   temperature?: number;
   temperatureRange?: [number, number];
