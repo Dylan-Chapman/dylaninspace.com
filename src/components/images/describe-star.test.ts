@@ -329,6 +329,12 @@ describe("a galaxy in SIMBAD", () => {
     ).toBeUndefined();
   });
 
+  it("isn't described as a star even when Gaia saw its brightness change", () => {
+    const varying = star({ kind: "G", ...unmeasured, variable: "ECL" });
+    expect(extraSentence(varying)).toBeUndefined();
+    expect(measurementsOf(varying).variable).toMatch(/eclipsing/);
+  });
+
   it("isn't called a hot star when SIMBAD isn't sure it's a galaxy", () => {
     expect(
       extraSentence(star({ kind: "G?", ...unmeasured, temperature: 11_500 })),

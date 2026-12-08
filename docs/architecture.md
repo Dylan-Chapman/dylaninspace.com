@@ -242,7 +242,7 @@ Its summary gives the kind of star SIMBAD lists it as, how far away it is, and a
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be, following the rules below.
 A star SIMBAD lists in at least 10 papers is called by its name there instead of "this star", and one SIMBAD lists as a galaxy is described as one, unless Gaia measured a distance that puts it inside the Milky Way.
-When the summary says an object isn't a star, or possibly isn't, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it doesn't say how hot the object is.
+When the summary says an object isn't a star, or possibly isn't, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it, neither how its brightness changes nor how hot it is.
 
 Gaia puts O stars far too cool, so when the summary gives the temperature from the spectral type, the details leave out Gaia's.
 Otherwise, Gaia's temperature is given as one number only when it's known well enough: when Gaia's two fits agree, when there's only one and its range is narrow, or when the star is hot by both or SIMBAD lists it as type O or B, in which case the hot-star fit is taken.

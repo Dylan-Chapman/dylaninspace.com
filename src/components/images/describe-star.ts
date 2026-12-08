@@ -377,8 +377,12 @@ export function describeStar(
   };
 }
 
-function whereIs(star: ChosenStar, object: Photographed) {
-  const { likely, nearest, farthest, details } = star;
+/**
+ * Why the distance shown doesn't apply, when the object isn't a star or
+ * possibly isn't: Gaia classifies it as a galaxy's bright center, or SIMBAD
+ * lists it as an object far beyond the Milky Way. Nothing for a star.
+ */
+function whyNotAStar(details?: StarDetails) {
   if (details?.variable === "AGN") return VARIABLES.AGN.saw;
   if (details?.kind && isBeyond(details)) {
     const name = KINDS[details.kind].replace(/^possibly /, "");
@@ -386,6 +390,12 @@ function whereIs(star: ChosenStar, object: Photographed) {
       ? `SIMBAD lists this as possibly not a star but ${name} far beyond the Milky Way, in which case the distance shown for it doesn’t apply.`
       : `SIMBAD lists this not as a star but as ${name} far beyond the Milky Way, so the distance shown for it doesn’t apply.`;
   }
+}
+
+function whereIs(star: ChosenStar, object: Photographed) {
+  const { likely, nearest, farthest, details } = star;
+  const notAStar = whyNotAStar(details);
+  if (notAStar) return notAStar;
   const uncertainty = uncertaintyOf(star);
   const where =
     nearest <= object.distance && object.distance <= farthest
@@ -402,22 +412,16 @@ const changesBrightness = (
 ): details is StarDetails & { variable: string } =>
   !!details?.variable && details.variable !== "AGN";
 
-// The summary describes the object as a star unless it says, where the
-// distance would be, that the object isn't one or possibly isn't: a galaxy's
-// bright center by Gaia's classification, or an object SIMBAD lists far beyond
-// the Milky Way.
-const describedAsStar = (details: StarDetails) =>
-  details.variable !== "AGN" && !isBeyond(details);
-
 function notableAbout({ details }: ChosenStar) {
+  // Once the summary says the object isn't a star, a sentence that describes
+  // it as one, by how it varies or how hot it is, would contradict that.
+  if (whyNotAStar(details)) return undefined;
   if (changesBrightness(details)) {
     return (
       VARIABLES[details.variable]?.saw ??
       "Gaia saw its brightness change over time."
     );
   }
-  // Calling it a hot star would contradict a summary that says it isn't a star.
-  if (details && !describedAsStar(details)) return undefined;
   const fromType = temperatureOfType(details?.spectralType);
   if (fromType) {
     return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(fromType)}.`;
