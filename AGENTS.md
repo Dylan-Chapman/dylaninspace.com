@@ -19,7 +19,8 @@ Then run `npm run build:samples`, which builds the sample entries in `samples/`,
 Add a sample when a new feature needs one.
 
 `npm run format` formats everything Prettier checks.
-Prettier leaves MDX alone, because it formats MDX as the older MDX 1: it would either rewrap text inside a component such as a figure, breaking the one-sentence-per-line rule, or join it onto the component's line, which turns the figure into inline text.
+It never rewraps prose, so each sentence stays on its own line.
+In MDX it formats the Markdown but leaves components such as figures as they are written, since it formats them as the older MDX 1 would and can turn a figure into inline text.
 
 ### Human-facing language
 

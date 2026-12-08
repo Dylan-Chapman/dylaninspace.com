@@ -1,5 +1,11 @@
 {
   "plugins": ["prettier-plugin-astro"],
   "endOfLine": "auto",
-  "proseWrap": "preserve"
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.mdx",
+      "options": { "embeddedLanguageFormatting": "off" }
+    }
+  ]
 }
