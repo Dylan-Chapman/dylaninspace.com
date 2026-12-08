@@ -202,6 +202,9 @@ const TAP = 6;
 // Under the stage, the star panel grows to at most this much of the window's
 // height, so the stage keeps room to show the star.
 const TALL = 0.5;
+// Under the stage, the summary alone leaves this many pixels of the details
+// showing below it, faded out, as a sign there's more.
+const PEEK = 28;
 // Letting go of the panel's bar after dragging it below this much of the
 // summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
@@ -306,16 +309,16 @@ export async function openDepthView(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part(marks, "tag");
-  // Under the stage, the panel is either as tall as its summary or tall
-  // enough for its details too, up to TALL of the window, and data-more says
-  // which. Beside the stage it's always as tall as the stage, and its height
-  // here changes nothing.
+  // Under the stage, the panel is either as tall as its summary, with a
+  // glimpse of the details below it, or tall enough for its details too, up
+  // to TALL of the window, and data-more says which. Beside the stage it's
+  // always as tall as the stage, and its height here changes nothing.
   const scroll = part(about, "scroll");
   const summary = part(about, "summary");
   const heightOf = (showing: boolean) =>
     showing
       ? Math.min(scroll.scrollHeight, innerHeight * TALL)
-      : summary.offsetHeight;
+      : Math.min(summary.offsetHeight + PEEK, scroll.scrollHeight);
   const fitPanel = () =>
     about.style.setProperty(
       "--panel-height",
