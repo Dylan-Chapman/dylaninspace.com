@@ -1,5 +1,6 @@
 /** Places the marks for a chosen star, and the ring around the star a click would choose. */
 import type { Stars } from "@/utils/stars";
+import { cutAtRing } from "./cut-dash";
 import { roughly, uncertaintyOf } from "./star-description/distance";
 import { NEAREST_MARK, type Projection } from "./projection";
 
@@ -130,23 +131,13 @@ export function starMarks(
         const half = Math.min(WIDEST_DASH, Math.max(NARROWEST_DASH, width)) / 2;
         return { ...point, half };
       };
-      // Close up, one dash can cross the whole ring or stage, so both are
-      // judged by the whole dash, not by its ends.
+      // Close up, one dash can cross the whole stage, so it's judged by the
+      // whole dash, not by its ends.
       const offStage = (from: Point, to: Point, margin: number) =>
         Math.max(from.x, to.x) < -margin ||
         Math.min(from.x, to.x) > w + margin ||
         Math.max(from.y, to.y) < -margin ||
         Math.min(from.y, to.y) > h + margin;
-      const intoRing = (from: Point, to: Point, margin: number) => {
-        if (!seen) return false;
-        const [dx, dy] = [to.x - from.x, to.y - from.y];
-        const across =
-          ((star.x - from.x) * dx + (star.y - from.y) * dy) /
-          (dx * dx + dy * dy || 1);
-        const t = Math.min(1, Math.max(0, across));
-        const [x, y] = [from.x + t * dx, from.y + t * dy];
-        return Math.hypot(x - star.x, y - star.y) < ring + margin;
-      };
       // The part of the line behind the photograph is drawn fainter, so a dash
       // that crosses the photograph is split where it does.
       const paths = { front: ["", ""], behind: ["", ""] };
@@ -156,18 +147,34 @@ export function starMarks(
         side: "front" | "behind",
       ) => {
         if (end <= start) return;
-        const [from, to] = [pointAt(start), pointAt(end)];
-        if (from.ahead < NEAREST_MARK || to.ahead < NEAREST_MARK) return;
+        const to = pointAt(end);
+        if (to.ahead < NEAREST_MARK) return;
+        let from = pointAt(start);
+        // A dash that runs past the reader starts just ahead of them. How far
+        // ahead a point is changes evenly along the line, so the cut is exact;
+        // it's a millionth of a light-year further, so rounding can't put it
+        // behind the reader.
+        if (from.ahead < NEAREST_MARK) {
+          const cut =
+            (NEAREST_MARK + 1e-6 - from.ahead) / (to.ahead - from.ahead);
+          if (cut >= 1) return;
+          from = pointAt(start + (end - start) * cut);
+        }
         const margin = Math.max(from.half, to.half) + DASH_EDGE;
-        if (offStage(from, to, margin) || intoRing(from, to, margin)) return;
-        paths[side][0] += dash(from, to, from.half, to.half, 0);
-        paths[side][1] += dash(
-          from,
-          to,
-          from.half + DASH_EDGE,
-          to.half + DASH_EDGE,
-          DASH_EDGE,
-        );
+        if (offStage(from, to, margin)) return;
+        const pieces = seen
+          ? cutAtRing(from, to, star, ring + margin)
+          : [[from, to]];
+        for (const [a, b] of pieces) {
+          paths[side][0] += dash(a, b, a.half, b.half, 0);
+          paths[side][1] += dash(
+            a,
+            b,
+            a.half + DASH_EDGE,
+            b.half + DASH_EDGE,
+            DASH_EDGE,
+          );
+        }
       };
       const through = (nebula - nearest) / (farthest - nearest || 1);
       for (let i = 0; i < DASHES; i++) {
