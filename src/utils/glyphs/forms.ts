@@ -195,7 +195,10 @@ export function chords(rng: Rng, detail: Detail): Drawing {
     const a = view(hoop(t, 1, height / 2, 1));
     const b = view(hoop(t + twist, lower, -height / 2, -1));
     threads.push([a, b]);
-    if (i % 2 === 0) (top.push(a), bottom.push(b));
+    if (i % 2 === 0) {
+      top.push(a);
+      bottom.push(b);
+    }
   }
   const flat = threads.flat();
   const [ends, topFit, bottomFit] = fit([flat, top, bottom], 172).map((g) =>

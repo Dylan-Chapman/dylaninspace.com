@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // Destructuring a property out to drop it, as in `const { position, ...rest } = node`, is intended.
+    "no-unused-vars": ["warn", { "ignoreRestSiblings": true }],
+    // `new Array(n).fill(0)` is the clearest way to make a zero-filled array of a known length.
+    "unicorn/no-new-array": "off"
+  },
+  "overrides": [
+    {
+      // Astro generates this file and expects its triple-slash references.
+      "files": ["src/env.d.ts"],
+      "rules": { "typescript/triple-slash-reference": "off" }
+    }
+  ]
+}
