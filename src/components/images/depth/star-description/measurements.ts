@@ -29,8 +29,9 @@ type Measurement = (typeof MEASUREMENTS)[keyof typeof MEASUREMENTS][number][0];
 
 /**
  * What Gaia measured and SIMBAD lists about a star, written out, leaving out
- * what's missing. A star's name in SIMBAD is left out if it's the star's
- * Gaia DR3 name, or if the panel's heading already gives it.
+ * what's missing. A star's name in SIMBAD is left out if it's a Gaia name
+ * with the same number as the Gaia DR3 row, as some Gaia DR2 names are, or
+ * if the panel's heading already gives it.
  */
 export function measurementsOf({
   magnitude,
@@ -61,7 +62,9 @@ export function measurementsOf({
         : `${fitsPoorly(details) ? "poor" : "good"} (RUWE ${ruwe.toFixed(2)})`,
     variable: variable && variesLike(variable),
     simbad:
-      simbad?.startsWith("Gaia DR3") || nameOf(details) ? undefined : simbad,
+      simbad?.replace(/^Gaia DR\d /, "") === gaia || nameOf(details)
+        ? undefined
+        : simbad,
     spectralType,
     papers:
       papers === undefined

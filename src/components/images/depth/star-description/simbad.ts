@@ -1,4 +1,4 @@
-/** What SIMBAD lists a star as, and its name if astronomers know it. */
+/** What SIMBAD lists a star as, and its name if people can say it. */
 import type { StarDetails } from "@/utils/stars";
 import { parallaxMeasured } from "./distance";
 
@@ -86,23 +86,20 @@ const BEYOND = new Set(
 );
 
 const UNSPOKEN_NAMES = [
-  // A position on the sky ending the name, as in 2MASS J06342465+0449296,
-  // IRAS 06314+0533 or ATO J098.5823+05.2595. A Tycho number such as
-  // TYC 4835-1123-1 doesn't end like one.
-  /\d{4}(\.\d+)?[+-]\d{2}\.?\d{2}[\d.]*$/,
+  // Numbers joined by a plus or minus sign: a position on the sky, as in
+  // 2MASS J06342465+0449296 or IRAS 06314+0533, or a survey number, as in
+  // TYC 141-897-1 or GSC 00154-00628.
+  /\d[+-]\d/,
   // Seven digits or more in a row, as in Gaia DR3 3131777319158582272.
   /\d{7}/,
-  // A survey number padded with zeros, as in GSC 00154-00628, or with six
-  // digits after a dash, as in UCAC4 473-120351.
-  /\b0\d{4}|-\d{6}/,
   // A paper's own list, named in square brackets, as in [BNM2013] 66.04 394.
   /^\[/,
 ];
 
 /**
  * A star's SIMBAD name, for the panel's heading, unless it's a name no one
- * would say aloud: one built from the star's position, a long survey number,
- * or a number from one paper's own list.
+ * would say aloud: one built from the star's position, a survey number, or
+ * a number from one paper's own list.
  */
 export function nameOf(details?: StarDetails) {
   const name = details?.simbad;

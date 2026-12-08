@@ -10,8 +10,6 @@ describe("a star's name", () => {
     "HD 46612",
     "HD 259171",
     "BD+05 1294",
-    "TYC 141-897-1",
-    "TYC 4835-1123-1",
     "LS VI +04 12",
     "ALS 15339",
     "GGA 399",
@@ -20,7 +18,6 @@ describe("a star's name", () => {
     "12 Mon",
     "V578 Mon",
     "CT Mon",
-    "G 108-11",
     "NGC 2244 173",
     "NGC 2244 PS 129",
   ])("calls a star by a name people can say, such as %s", (name) => {
@@ -28,8 +25,8 @@ describe("a star's name", () => {
   });
 
   it("calls a star by its name however few papers mention it", () => {
-    expect(nameOf({ gaia: "1", simbad: "TYC 154-2153-1", papers: 1 })).toBe(
-      "TYC 154-2153-1",
+    expect(nameOf({ gaia: "1", simbad: "HD 259171", papers: 1 })).toBe(
+      "HD 259171",
     );
     expect(nameOf({ gaia: "1", simbad: "HD 259135" })).toBe("HD 259135");
   });
@@ -52,10 +49,11 @@ describe("a star's name", () => {
   it.each([
     "Gaia DR3 3131777319158582272",
     "Gaia DR2 3131281336338484864",
-    "UCAC4 473-020351",
-    "UCAC4 473-120351",
+    "TYC 141-897-1",
     "GSC 00154-00628",
-  ])("doesn't call a star by a long survey number, %s", (name) => {
+    "UCAC4 473-020351",
+    "G 108-11",
+  ])("doesn't call a star by a survey number, %s", (name) => {
     expect(named(name)).toBeUndefined();
   });
 
@@ -76,9 +74,21 @@ describe("a star's name", () => {
     expect(
       measurementsOf(star({ simbad: "2MASS J06342465+0449296" })).simbad,
     ).toBe("2MASS J06342465+0449296");
+    expect(measurementsOf(star({ simbad: "TYC 141-897-1" })).simbad).toBe(
+      "TYC 141-897-1",
+    );
+  });
+
+  it("doesn't list a Gaia name in the details when it repeats the Gaia DR3 number", () => {
     expect(
       measurementsOf(star({ simbad: "Gaia DR3 3131777319158582272" })).simbad,
     ).toBeUndefined();
+    expect(
+      measurementsOf(star({ simbad: "Gaia DR2 3131777319158582272" })).simbad,
+    ).toBeUndefined();
+    expect(
+      measurementsOf(star({ simbad: "Gaia DR2 3131281336338484864" })).simbad,
+    ).toBe("Gaia DR2 3131281336338484864");
   });
 });
 
