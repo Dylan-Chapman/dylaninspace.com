@@ -37,10 +37,16 @@ export const LIGHT_YEARS = "light-⁠years";
 /**
  * A number of light-years written out, as "2,870", rounded to the nearest ten
  * or, when it's uncertain by more than a hundred, as coarsely as that
- * uncertainty: to the nearest hundred, thousand and so on.
+ * uncertainty: to the nearest hundred, thousand and so on. It's never rounded
+ * past its own first digit, so 4,300 stays 4,000 however uncertain it is,
+ * rather than becoming 0. Pass a finer step than ten to round more finely.
  */
-export function roughly(lightYears: number, uncertainty = 0) {
-  const step = 10 ** Math.max(1, Math.floor(Math.log10(uncertainty || 1)));
+export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
+  const power = (x: number) => 10 ** Math.floor(Math.log10(Math.max(x, 1)));
+  const step = Math.max(
+    finest,
+    Math.min(power(uncertainty), power(lightYears)),
+  );
   return (Math.round(lightYears / step) * step).toLocaleString("en-US");
 }
 
@@ -256,7 +262,12 @@ export function describeStar(
   object: Photographed,
 ): Description {
   const { details } = star;
-  const kind = details?.kind && KINDS[details.kind];
+  // A galaxy's kind is left out when Gaia measured a distance that puts it
+  // inside the Milky Way, so the label doesn't contradict that distance.
+  const kind =
+    details?.kind && (!BEYOND.has(details.kind) || isBeyond(details))
+      ? KINDS[details.kind]
+      : undefined;
   return {
     kind: kind && kind[0].toUpperCase() + kind.slice(1),
     where: whereIs(star, object),
@@ -268,14 +279,7 @@ export function describeStar(
 function whereIs(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest, details } = star;
   if (details?.variable === "AGN") return VARIABLES.AGN.saw;
-  // SIMBAD sometimes lists a star as a galaxy from a single survey, so its
-  // word is taken only when Gaia couldn't measure a parallax either, as it
-  // couldn't for something that far away.
-  if (
-    details?.kind &&
-    BEYOND.has(details.kind) &&
-    (parallaxStrength(details) ?? 0) < MEASURED_ROUGHLY
-  ) {
+  if (details?.kind && isBeyond(details)) {
     const name = KINDS[details.kind].replace(/^possibly /, "");
     return details.kind.endsWith("?")
       ? `SIMBAD lists this as possibly not a star but ${name} far beyond the Milky Way, in which case the distance shown for it doesn’t apply.`
@@ -318,8 +322,11 @@ export const uncertaintyOf = ({
 function certainty(star: ChosenStar) {
   const { likely, nearest, farthest, details } = star;
   const uncertainty = uncertaintyOf(star);
-  const from = roughly(nearest, uncertainty);
-  const to = `${roughly(farthest, uncertainty)} ${LIGHT_YEARS}`;
+  // A short dashed line is written to the light-year, so that its two ends
+  // aren't the same number.
+  const finest = farthest - nearest < 20 ? 1 : 10;
+  const from = roughly(nearest, uncertainty, finest);
+  const to = `${roughly(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
   if ((details?.ruwe ?? 0) > POOR_FIT) {
     return `The dashed line runs from ${from} to ${to}, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.`;
   }
@@ -344,6 +351,14 @@ function certainty(star: ChosenStar) {
     : "its color and brightness, and from how stars are usually spread in this direction";
   return `It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from ${from} to ${to}, is an estimate from ${basis}.`;
 }
+
+// SIMBAD sometimes lists a star as a galaxy from a single survey, so its word
+// is taken only when Gaia couldn't measure a parallax either, as it couldn't
+// for something that far away.
+const isBeyond = (details: StarDetails) =>
+  details.kind !== undefined &&
+  BEYOND.has(details.kind) &&
+  (parallaxStrength(details) ?? 0) < MEASURED_ROUGHLY;
 
 const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
   parallax !== undefined && parallaxError
