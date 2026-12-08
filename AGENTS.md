@@ -25,6 +25,7 @@ Prettier leaves MDX alone, because it would rewrap text inside a component and b
 
 Page text, alt text, code comments and commit messages are read by someone who hasn't followed your implementation.
 Write as you would naturally explain something to a friend.
+For comments, that means a brief explanation, not an essay; the next section says when a comment is needed at all.
 
 - Use the words in `docs/glossary.md` for the site's concepts (writing, image, note, surface, glyph and so on), and not the ones it lists to avoid.
 - Use plain verbs and make relationships explicit.
@@ -39,8 +40,21 @@ Write as you would naturally explain something to a friend.
 - Before finishing, read human-facing text on its own, without the code in mind.
   If it sounds unnatural, leaves relationships implicit, or requires a second read, rewrite it.
 
-Comments explain intent, non-obvious invariants, and required platform contracts, not the obvious mechanics of the code.
+### Code that explains itself
 
+Code explains itself through its structure and names, so most of it needs no comment.
+Comments explain intent, non-obvious invariants, and required platform contracts, not the obvious mechanics of the code, and they are brief.
+
+- Name modules, functions and constants for what they do, so a reader can follow the code without a comment.
+  When a comment explains what a value or a step is, a better name usually replaces it.
+- Give each module a one-line heading that says its job.
+- Prefer small modules with one job each, and keep a constant next to the code that uses it.
+- Keep a comment only for a reason a reader couldn't see from the code:
+  - a value tuned by eye or measured, saying in a line or two what it was matched to;
+  - a workaround for a browser or platform;
+  - an invariant that another part of the code depends on.
+- Don't describe step by step what a function does when its name and its calls already say it.
+- Don't restate in a comment what a test's name already says; the tests state the rules as examples.
 - Write in present tense.
   Leave out refactor history and notes about minimum supported versions.
 - Don't point to another file or function as the source of truth; those references go stale.
@@ -53,6 +67,8 @@ Examples:
   ✓ "Draw an entry's glyph from its slug, so the same entry always gets the same glyph"
 - ✗ "Notes sit in the margin when wide."
   ✓ "On screens at least 80rem wide, notes move into the right margin beside the paragraph that refers to them."
+- ✗ A paragraph on how the glow was worked out, step by step, above three constants.
+  ✓ "Matched by eye to the stars on the Rosette's photograph."
 
 ### Links
 
