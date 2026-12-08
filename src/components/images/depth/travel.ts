@@ -1,33 +1,26 @@
-/**
- * How the reader travels from Earth toward an object `nebula` light-years
- * away. How far along the way they are runs from 0 at Earth to 1 as close as
- * they can come, and is paced so that travel is slow near Earth, where the
- * nearest stars are, as well as near the photograph.
- */
+/** How the reader travels from Earth toward an object `nebula` light-years away. */
+
+// How far along the way the reader is runs from 0 at Earth to 1 as close as
+// they can come, paced to be slow near Earth's nearest stars and near the
+// photograph.
 
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 export const NEAR_EARTH = 5;
 
-// The photograph is shown at most this many times larger than from Earth,
-// which for the Rosette is about 380 light-years from it. Much closer and it
-// turns to blur.
+// The photograph is shown at most this many times larger than from Earth;
+// any closer and it turns to blur.
 const MOST_MAGNIFIED = 12;
-// Each step brings the photograph a share of the way closer and takes the
-// reader a share further from a point this share of the way behind Earth.
-// Paced by the photograph alone, the first turn of the wheel would pass every
-// star within about 300 light-years of the Rosette's 4,600 at once. Counted
-// from Earth itself, leaving Earth would take forever.
+// Steps are paced from a point this share of the way behind Earth. Paced from
+// the photograph, the first turn of the wheel would pass every star near
+// Earth at once; paced from Earth, leaving it would take forever.
 const BEHIND_EARTH = 0.2;
-// Dragging moves the stars this share of the way to the photograph ahead of
-// the reader as far as the pointer moves. Nearer stars pass faster than the
-// pointer, and the photograph more slowly. As the reader comes closer, these
-// stars are a larger part of the way that's left, so the photograph moves
-// faster, until it keeps up with the pointer itself.
+// Dragging moves the stars this share of the way to the photograph as far as
+// the pointer moves, so the photograph itself moves more slowly: at closest,
+// six-tenths as fast as the pointer.
 const KEEPING_UP = 0.05;
-// A pinch travels this share of the way to the photograph each time the
-// fingers spread twice as far apart, so the whole way takes a dozen or two
-// pinches. Near the photograph, that would make it grow suddenly, so there
-// each pinch makes it grow PINCH_GROWTH times instead.
+// Each time the fingers spread twice as far apart, a pinch travels this share
+// of the way, or near the photograph makes it grow PINCH_GROWTH times, so it
+// never grows suddenly.
 const PINCH_TRAVEL = 0.05;
 const PINCH_GROWTH = 1.3;
 
@@ -64,9 +57,8 @@ export function travelFor(nebula: number) {
         (nebula - slowFrom) *
           Math.exp(-(pinches - slowFrom / steadily) * growing);
 
-  // Seen from the side, things pass more slowly the further away they are,
-  // so the photograph moves at the share of the pointer's speed that the
-  // stars keeping up with it are of the distance left to the photograph.
+  // Things further away pass more slowly, so the photograph's share of the
+  // pointer's speed is the share of the distance left that those stars are.
   const dragSpeed = (along: number) => {
     const left = nebula - lightYearsFromEarth(along);
     return Math.min(KEEPING_UP * nebula, left) / left;

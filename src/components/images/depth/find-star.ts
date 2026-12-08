@@ -1,7 +1,4 @@
-/**
- * Finds stars by where they are on the stage or on the sky. WebGL can't say
- * what it drew where, so each star's place on the stage is worked out here.
- */
+/** Finds stars by where they are on the stage or the sky, since WebGL can't say what it drew where. */
 import { skyToPixel, type PlateSolve, type Stars } from "@/utils/stars";
 import {
   NEAREST_MARK,
@@ -11,10 +8,9 @@ import {
 } from "./projection";
 import { FLOATS_PER_STAR, reachOf } from "./star-light";
 
-// Only stars drawn at least this bright, from 0 to 1, can be chosen, and the
-// edge of a star's light is where it becomes fainter than that. Fainter stars
-// are hard to see, and in a field as crowded as the Milky Way they would
-// leave no empty sky to drag from.
+// Only stars drawn at least this bright (0 to 1) can be chosen, and the edge
+// of a star's light is where it becomes fainter. With fainter stars, a field
+// as crowded as the Milky Way would leave no empty sky to drag from.
 const NOTICEABLE = 0.1;
 
 export type StarFinder = ReturnType<typeof starFinder>;
@@ -33,18 +29,13 @@ export function starFinder({
   solve: PlateSolve;
   projection: Projection;
   canvas: StageSize;
-  /**
-   * How many pixels of the canvas one pixel of the page spans now. It changes
-   * as the reader zooms the page.
-   */
+  /** How many pixels of the canvas one pixel of the page spans, which zooming the page changes. */
   screenPixel: () => number;
   /** Where the view shows the reader now. */
   shown: Spot;
 }) {
   const { camera, onStage, photoPixelsPerPixel, pixel, nebula } = projection;
 
-  // How far the noticeable part of a star's light reaches on the stage, in
-  // pixels, or 0 if none of it is noticeable.
   const noticeableReach = (star: number, eye: number[]) =>
     reachOf(
       vertices,

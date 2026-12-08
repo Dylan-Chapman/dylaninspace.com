@@ -1,8 +1,4 @@
-/**
- * The 3D view: the photograph placed at the photographed object's distance,
- * with the real stars in front of and behind it, which the reader travels
- * through from Earth. The viewer loads this only when it's opened.
- */
+/** Opens the 3D view on the stage and connects its parts. */
 import {
   readStars,
   pixelToSky,
@@ -28,11 +24,7 @@ export interface Scene {
   photograph: string;
   starless: string;
   stars: string;
-  /**
-   * Where each group of star details is, if the image has them: the first
-   * group at `${details}/0.json`. Without them, a chosen star is described
-   * from its distance alone.
-   */
+  /** The folder of star details, if the image has them; without them, a star is described by its distance alone. */
   details?: string;
   /** How far away the photographed object is, in light-years. */
   distance: number;
@@ -84,7 +76,7 @@ export interface View {
 }
 
 // How long the reader has to stop moving, in milliseconds, before the view
-// reports where they are. The glide itself takes several seconds to finish.
+// reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
 // when the panel about it takes room from the stage.
@@ -107,10 +99,8 @@ export async function openDepthView(
   canvas.className = "absolute inset-0 size-full";
   const gl = webgl2On(canvas);
 
-  // The photograph with its stars is shown only near Earth, where it's no
-  // larger than the screen, so it's loaded only as large as the screen's
-  // longer side. The starless one is loaded in full, since the reader comes
-  // much closer to it.
+  // The photograph with its stars shows only near Earth, no larger than the
+  // screen; the reader comes much closer to the starless one, so it's full size.
   const screenSize =
     Math.max(screen.width, screen.height) * window.devicePixelRatio;
   const [photograph, starless, stars] = await Promise.all([
@@ -143,7 +133,7 @@ export async function openDepthView(
   const stop = new AbortController();
   const signal = stop.signal;
   const detailsOf = starDetailsFrom(scene.details);
-  // The star the reader has chosen, by its place in the list of stars, or -1.
+  // The chosen star's place in the list of stars, or -1.
   let chosen = -1;
 
   const motion = createMotion(
@@ -224,9 +214,8 @@ export async function openDepthView(
     marks.show({ eye, aim, along }, chosen, gestures.hovered);
   }
 
-  // Chooses a star, or with -1 deselects it. The panel describes a star once
-  // its details have loaded, or failed to, so its text doesn't change while
-  // the reader is reading it.
+  // Chooses a star, or with -1 deselects it. The panel waits for the star's
+  // details, so its text doesn't change while the reader is reading it.
   function choose(star: number) {
     chosen = star;
     report();
@@ -257,10 +246,8 @@ export async function openDepthView(
     motion.redraw();
   }
 
-  // Moves the reader sideways, as far as the photograph's edges allow, so the
-  // chosen star is at least KEEP_CLEAR inside the stage's edges. A star moves
-  // across the stage more slowly than the reader the further away it is, so
-  // the reader moves further to bring a distant star in.
+  // A star moves across the stage more slowly than the reader the further
+  // away it is, so the reader moves further to bring a distant star in.
   function keepInView() {
     if (chosen < 0) return;
     const { wanted } = motion;
@@ -288,7 +275,6 @@ export async function openDepthView(
     motion.go(wanted.along, wanted.x + dx * moved, wanted.y + dy * moved);
   }
 
-  // Reports what the reader is looking at, once they've stopped moving.
   let resting = 0;
   function report() {
     clearTimeout(resting);
@@ -310,8 +296,6 @@ export async function openDepthView(
     return view;
   }
 
-  // Travels to a place, if the view has one, and chooses its star, or none.
-  // The travel glides unless `jump` is set.
   function goTo({ place, star }: View, jump = false) {
     if (place) {
       const lightYears = Math.min(

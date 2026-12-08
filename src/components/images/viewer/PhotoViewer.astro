@@ -1,10 +1,7 @@
 ---
 /**
- * An image's photograph, which opens in a viewer that fills the screen when
- * it's clicked, so it can be zoomed in on and looked at closely. The
- * photograph shown on the page goes in the slot. Without JavaScript, clicking
- * it opens the full-size file instead. An image with star data can switch the
- * viewer to its 3D view.
+ * An image's photograph, which opens in the viewer when it's clicked, or
+ * without JavaScript opens the full-size file. The page's photograph goes in the slot.
  */
 import type { PlateSolve } from "@/utils/stars";
 import DistanceScale from "../depth/DistanceScale.astro";
@@ -65,11 +62,9 @@ const id = VIEWER_ID;
 >
   <div class="flex h-full flex-col">
     {/*
-      When the viewer is too narrow for its buttons, as it is on a page the
-      reader has zoomed in on, the buttons wrap onto another line rather than
-      running off the screen. Below the width where the hints show, the title
-      shortens first. On phones the zoom buttons are left out so the title
-      fits: pinching and double-tapping zoom there.
+      On a zoomed-in page the buttons wrap rather than run off the screen.
+      Phones leave out the zoom buttons so the title fits, since pinching and
+      double-tapping zoom there.
     */}
     <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3 text-ink-muted">
       <p class="min-w-0 truncate text-ink max-lg:flex-1">{title}</p>
@@ -172,10 +167,9 @@ const id = VIEWER_ID;
               Loading the 3D view…
             </p>
             {/*
-              Shown where the toolbar has no hint: on touch screens, and in
-              narrow windows. It hides while a star's details fill the lower
-              part of the screen, so it doesn't cover the little of the
-              photograph left above them.
+              Shown where the toolbar has no hint. It hides while a star's
+              details fill the lower part of the screen, so it doesn't cover
+              what's left of the photograph.
             */}
             <p
               data-depth-hint

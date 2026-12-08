@@ -1,13 +1,5 @@
-/**
- * The stars in an astrophotography image, for its 3D view: where each one
- * falls on the photograph, how far away it is, how bright it is and what color.
- * `npm run stars` fetches them from the Gaia catalog and saves them in the
- * entry's folder as stars.bin; the browser reads that file back. It also saves
- * more of Gaia's measurements of each star, and what SIMBAD lists about it,
- * in star-details.json, which the browser reads a group of stars at a time,
- * only when the reader chooses one.
- * Nothing here uses Node, so browser scripts can import it.
- */
+/** An image's stars for its 3D view: the plate solve, writing and reading stars.bin, and the star details. */
+// Nothing here uses Node, so browser scripts can import it.
 
 /**
  * Where a photograph points on the sky, from a plate solve. The names are a
@@ -187,10 +179,9 @@ export function readStars(buffer: ArrayBuffer): Stars {
 }
 
 /**
- * More of Gaia's measurements of a star, and what SIMBAD knows about it, for
- * the panel that describes it when the reader chooses it. star-details.json
- * lists these in the same order as stars.bin, and a measurement Gaia didn't
- * make is left out, as is everything from SIMBAD for a star it doesn't list.
+ * More of Gaia's measurements of a star, and what SIMBAD lists about it, in
+ * star-details.json in the same order as stars.bin. What wasn't measured or
+ * listed is left out.
  */
 export interface StarDetails {
   /** The star's number in Gaia's third data release, Gaia DR3. */
@@ -213,10 +204,9 @@ export interface StarDetails {
   temperature?: number;
   temperatureRange?: [number, number];
   /**
-   * The temperature at its surface from Gaia's fit made for hot stars, which
-   * Gaia makes for many O, B and A stars, and its range, again only when it's
-   * wide. It's left out for a star SIMBAD lists as type A5 or cooler, which
-   * this fit makes far too hot.
+   * The temperature from Gaia's fit made for hot stars, and its range, again
+   * only when it's wide. It's left out for a star SIMBAD lists as type A5 or
+   * cooler, which this fit makes far too hot.
    */
   hotStarTemperature?: number;
   hotStarTemperatureRange?: [number, number];

@@ -1,39 +1,20 @@
-/**
- * How a star is drawn: how bright it is, how far its light reaches and its
- * color. The star shader draws it on the GPU, and `reachOf` repeats the
- * shader's sums, since WebGL can't say what it drew where. Both read the
- * numbers below, so they always agree.
- */
+/** How a star is drawn: its brightness, how far its light reaches and its color. */
 import { NO_COLOR, type Stars } from "@/utils/stars";
 
-// How the processed photograph shows a star, measured on the Rosette: a
-// narrow core with a faint wide halo, in pixels of the photograph, and how
-// bright a star must be to fill its core. Shown smaller than its actual size,
-// as it is from Earth, a star is mostly its total light, so these match each
-// star's total light on the photograph rather than its brightest pixel.
+// Measured on the Rosette's processed photograph: a narrow core and a faint
+// wide halo, in pixels of the photograph, matched to each star's total light.
 const CORE = 1.7;
 const HALO = 5.7;
 const HALO_SHARE = 0.1;
 const FULL_MAGNITUDE = 12.7;
-// The photograph's stretch compresses brightness: a star one magnitude
-// brighter shows about 1.7 times the light, not 2.5 times. A star the reader
-// comes closer to brightens by the true amount, though, so that passing a
-// star close by is as striking as it would be.
+// The photograph's stretch shows a star one magnitude brighter with about
+// 1.7 times the light, rather than 2.5 times.
 const STRETCH = 0.59;
-// The narrowest a star is drawn, in pixels of the screen, so that it doesn't
+// The narrowest a star is drawn, in pixels of the screen, so it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;
-// A star the reader comes closer to also swells into a glow whose light
-// fades slowly, as scattered light does around a bright star in a
-// photograph, so that passing it feels like passing something. The glow
-// comes only from coming closer: from Earth there's none, and the stars
-// match the photograph. It's measured in pixels of the screen rather than of
-// the photograph, so it's as large on a phone as on a wide screen. GLOW is
-// how wide its middle is, GLOW_SHARE how bright it is next to the core for
-// the light the star has gained, and GLOW_FALLOFF how quickly it fades: its
-// light at r pixels out is (1 + r² / GLOW²) to the power of -GLOW_FALLOFF.
-// The stars the reader passes closest grow 20 to 50 pixels across before
-// they leave the stage.
+// The glow a star gains as the reader comes closer, in pixels of the screen.
+// Chosen by eye so the stars passed closest grow 20 to 50 pixels across.
 const GLOW = 2;
 const GLOW_SHARE = 0.003;
 const GLOW_FALLOFF = 1;
@@ -69,10 +50,9 @@ export function starVertices(
 }
 
 /**
- * How far a star's light reaches on the stage, in pixels, as the star shader
- * draws it once the drawn stars have faded in: out to where it's fainter than
- * `faintest`, from 0 to 1, or 0 if even its middle is. `pixelsPerPixel` and
- * `screenPixel` are the shader's uniforms of the same names.
+ * How far a star's light reaches on the stage, in pixels, out to where it's
+ * fainter than `faintest` (0 to 1), or 0 if even its middle is. It repeats
+ * the star shader's sums, since WebGL can't say what it drew where.
  */
 export function reachOf(
   vertices: Float32Array,
@@ -141,9 +121,7 @@ function tint(color: number): [number, number, number] {
   return from.map((v, i) => v + (to[i] - v) * t) as [number, number, number];
 }
 
-// Each star is a point as wide as its light reaches. Its brightness is how
-// Gaia measured it from Earth, compressed as the photograph's stretch
-// compresses it, then made brighter by how much nearer the reader is.
+// Each star is a point as wide as its light reaches.
 export const STAR_VERTEX = `#version 300 es
 uniform mat4 viewProjection;
 uniform vec3 eye;
@@ -177,7 +155,6 @@ void main() {
   halo = max(wantedHalo, ${SMALLEST.toFixed(2)});
   coreLight = min(brightness * ${(1 - HALO_SHARE).toFixed(3)} * pow(wantedCore / core, 2.0), 1e5);
   haloLight = min(brightness * ${HALO_SHARE.toFixed(3)} * pow(wantedHalo / halo, 2.0), 1e5);
-  // The glow's light is a share of what the star has gained by coming closer.
   glow = ${GLOW.toFixed(2)} * screenPixel;
   glowLight = min(brightness * ${GLOW_SHARE.toFixed(3)} * max(1.0 - 1.0 / (closer * closer), 0.0), 1e5);
   // A star too faint to change a pixel's value isn't drawn at all.

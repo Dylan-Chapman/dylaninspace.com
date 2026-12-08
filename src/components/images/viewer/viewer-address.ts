@@ -1,6 +1,4 @@
-// The viewer's address after the #: #photograph, or #3d followed by where the
-// reader is and the star they chose, such as
-// #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556.
+/** Reads and writes the viewer's address after the #, such as #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556. */
 import type { View } from "../depth/depth-view";
 
 /** The viewer's id, which its address names. */

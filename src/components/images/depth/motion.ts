@@ -1,18 +1,12 @@
-/**
- * Moves the reader. The view eases toward where the reader wants to be, one
- * frame at a time, and keeps moving after a flick. It draws only while
- * something is moving, so a still view costs nothing.
- */
+/** Moves the reader, easing toward where they want to be and drawing only while something moves. */
 import type { Projection, Spot } from "./projection";
 import type { Travel } from "./travel";
 
-// How quickly the view catches up with the reader's scrolling and follows a
-// finger, in milliseconds. Travel glides for a while after each turn of the
-// wheel, rather than jumping.
+// How quickly the view catches up with scrolling and with a finger, in
+// milliseconds, chosen by eye.
 const EASE_MS = 400;
 const FOLLOW_MS = 30;
-// After a flick, the view slows to a stop over about this long, as a page
-// does when it's flicked.
+// About how long a flicked view takes to slow to a stop, as a flicked page does.
 const COAST_MS = 300;
 
 /**
@@ -58,8 +52,7 @@ export function createMotion(
     const elapsed = last ? Math.min(now - last, 100) : 16;
     last = now;
     if (coast) coastFor(coast, elapsed);
-    // Each value stops easing once it's closer than `near` to where it's
-    // going, which is too little to see.
+    // A gap smaller than `near` is too little to see, so it closes at once.
     const settle = (key: keyof Spot, ms: number, near: number) => {
       const gap = wanted[key] - shown[key];
       shown[key] =
@@ -67,8 +60,6 @@ export function createMotion(
           ? wanted[key]
           : shown[key] + gap * (1 - Math.exp(-elapsed / ms));
     };
-    // While the view coasts, it follows its movement as closely as it follows
-    // a finger.
     const following = motion.held || coast !== undefined;
     const travelMs = following ? FOLLOW_MS : EASE_MS;
     settle("along", travelMs, 5e-4);
@@ -90,7 +81,6 @@ export function createMotion(
     const x = wanted.x + speed.x * elapsed;
     const y = wanted.y + speed.y * elapsed;
     moveTo(alongAt(lightYears), x, y);
-    // It stops moving in a direction the view can't go any further.
     if (lightYears <= 0 || lightYears >= closest) speed.pinches = 0;
     if (wanted.x !== x) speed.x = 0;
     if (wanted.y !== y) speed.y = 0;
@@ -98,7 +88,7 @@ export function createMotion(
     speed.pinches *= slowing;
     speed.x *= slowing;
     speed.y *= slowing;
-    // Once the rest of the movement would be too little to see, it stops.
+    // Stop once the rest of the movement would be too little to see.
     const pinchesLeft = Math.abs(speed.pinches) * COAST_MS;
     const pixelsLeft =
       (Math.hypot(speed.x, speed.y) * COAST_MS) /

@@ -1,7 +1,4 @@
-/**
- * Fetches the details of the stars the reader points at or chooses, such as
- * their names and Gaia's measurements, which the star panel describes.
- */
+/** Fetches the details of the stars the reader points at or chooses. */
 import { STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 
 // How long to wait for a group of star details, in milliseconds, before
@@ -10,10 +7,8 @@ const DETAILS_MS = 4000;
 
 /**
  * Fetches a star's details from the groups in `folder`, the first group at
- * `${folder}/0.json`, and none if the image has no details. Each group is
- * fetched the first time the reader points at or chooses a star in it. A
- * group that fails to load, or takes too long, is asked for again the next
- * time.
+ * `${folder}/0.json`. A group that fails to load, or takes too long, is asked
+ * for again the next time.
  */
 export function starDetailsFrom(folder?: string) {
   const groups = new Map<number, Promise<StarDetails[] | undefined>>();

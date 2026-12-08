@@ -1,9 +1,4 @@
-/**
- * What the reader does on the stage with a mouse, a trackpad or fingers:
- * scrolling and pinching travel, dragging moves sideways, a quick drag or
- * pinch keeps the view moving, and a click or tap chooses a star. With a
- * mouse, a star a click would choose is ringed before it's clicked.
- */
+/** What the reader does on the stage with a mouse, a trackpad or fingers. */
 import { pointOn } from "../point-on";
 import type { StarFinder } from "./find-star";
 import type { Motion } from "./motion";
@@ -13,18 +8,15 @@ import type { Travel } from "./travel";
 // A pointer that moves less than this many pixels between pressing and
 // letting go is a click or a tap, not a drag.
 export const TAP = 6;
-// How far one pixel of scrolling travels, in the steps `wholeWay` is measured
-// in: near the photograph, one turn of a mouse wheel brings it about 6%
-// closer, and near Earth it moves the reader about 50 light-years for the
-// Rosette. Slow enough that stars pass one by one, which shows how far apart
-// they are.
+// How far one pixel of scrolling travels, in the steps of `wholeWay`. Chosen
+// by eye so that stars pass one by one: one turn of a mouse wheel brings the
+// photograph about 6% closer.
 const ZOOM_PER_PIXEL = 0.00065;
 // A pinch on a trackpad arrives as scrolling with the Control key held, in
 // much smaller steps than a mouse wheel, so it travels this many times as far
 // per pixel.
 const TRACKPAD_PINCH = 5;
-// How many pixels of scrolling a line counts as, for browsers that scroll by
-// lines.
+// For browsers that scroll by lines.
 const PIXELS_PER_LINE = 16;
 // How far from the edge of a star's noticeable light, in pixels, a click or a
 // finger can be and still choose it.
@@ -66,13 +58,10 @@ export function stageGestures(
   const { fromMiddle, photoPixelsPerPixel } = projection;
   const stagePoint = (event: { clientX: number; clientY: number }) =>
     pointOn(canvas, event);
-  // The pointers pressed on the stage, by id, where they are now.
   const pointers = new Map<number, { x: number; y: number }>();
 
-  // The star a click would choose, while a mouse is over the stage with no
-  // button pressed, or -1. Over one, the cursor becomes a crosshair, which
-  // shows exactly where a click lands without covering the star as the hand
-  // does.
+  // The star a click would choose, or -1. Over one, the cursor becomes a
+  // crosshair, which shows where a click lands without covering the star.
   let hovered = -1;
   let pointedAt: { x: number; y: number } | undefined;
   let looking = 0;
@@ -111,8 +100,6 @@ export function stageGestures(
     { passive: false, signal },
   );
 
-  // One pointer moves the reader sideways; two pinch to travel, spreading
-  // apart to go closer, and move the reader as they move together.
   let start = { x: 0, y: 0, spread: 0, along: 0, aimX: 0, aimY: 0 };
   const spreadOf = () => {
     const [a, b] = [...pointers.values()];
@@ -134,12 +121,10 @@ export function stageGestures(
     };
   };
 
-  // Where the view was during the last moments of a drag or pinch, for
-  // measuring how fast it was moving.
+  // Where the view was over the last SPEED_MS, to measure a flick's speed.
   const recent: { time: number; pinches: number; x: number; y: number }[] = [];
 
-  // Whether the pointers pressed on the stage could still be a click or a
-  // tap: only one has been pressed, and it hasn't moved far.
+  // Only one pointer has been pressed, and it hasn't moved far.
   let tapping = false;
   stage.addEventListener(
     "pointerdown",
@@ -190,15 +175,13 @@ export function stageGestures(
         remember(event.timeStamp);
         return;
       }
-      // Dragging right moves the reader left, so the view moves the way the
-      // pointer does.
       const scale = photoPixelsPerPixel(wanted.along);
       const speed = dragSpeed(wanted.along);
       const x = start.aimX - (now.x - start.x) * scale * speed;
       const y = start.aimY - (now.y - start.y) * scale * speed;
       motion.go(wanted.along, x, y);
-      // The photograph stops at its edges, and dragging back moves it again
-      // straight away.
+      // Where the photograph stopped at its edge, dragging back moves it
+      // again straight away.
       start.aimX += wanted.x - x;
       start.aimY += wanted.y - y;
       remember(event.timeStamp);
@@ -215,8 +198,6 @@ export function stageGestures(
     });
     while (time - recent[0].time > SPEED_MS) recent.shift();
   };
-  // The view keeps moving after the last finger lifts if it was moving just
-  // before.
   const fling = (time: number) => {
     const [first, latest] = [recent[0], recent.at(-1)];
     recent.length = 0;

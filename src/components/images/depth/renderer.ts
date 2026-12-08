@@ -1,7 +1,4 @@
-/**
- * Draws the 3D view with WebGL2 and no library: the photograph, flat at the
- * object's distance, and each star as a point.
- */
+/** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
 import {
   FLOATS_PER_STAR,
   STAR_ATTRIBUTES,
@@ -251,10 +248,9 @@ function lookingFrom(eye: number[]) {
 
 /**
  * A perspective projection showing `tanHalf` above and below the middle of
- * the view, per unit of distance, shifted so that `center` stays in the
- * middle of the screen. The camera never turns, so the photograph stays a
- * flat rectangle facing the reader while the stars move against it. Nothing
- * nearer than a tenth of a light-year is shown.
+ * the view, per unit of distance, shifted rather than turned so that
+ * `center` stays in the middle and the photograph stays a flat rectangle
+ * facing the reader. Nothing nearer than a tenth of a light-year is shown.
  */
 function perspective(
   tanHalf: number,

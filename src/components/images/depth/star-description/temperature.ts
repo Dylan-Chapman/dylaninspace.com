@@ -19,19 +19,15 @@ const NUMBERS: Record<number, string> = {
 const inWords = (n: number) => NUMBERS[n] ?? String(n);
 
 // Gaia's two fits disagree when one is more than a third hotter than the
-// other. Dust in front of a hot star can make it look like a cooler one to
-// the general fit, but the hot-star fit is sometimes far too hot as well, so
-// then the hot-star fit is taken only if the star is hot by both, or if SIMBAD
-// lists it as type O or B, which are always hot.
+// other, often because dust makes a hot star look cooler to the general fit.
+// The hot-star fit can be far too hot as well, so then it's trusted only for
+// a star of type O or B, which are always hot.
 const DISAGREE = 4 / 3;
 const HOT_TYPE = /^[OB]/;
 
-// Gaia's fits put O stars well below their real temperatures, and it has no
-// fit at all for some of the brightest, so an O star's temperature comes from
-// its spectral type instead. Martins, Schaerer and Hillier (2005) fit a
-// straight line to the temperatures of O3 to O9.5 stars in the Milky Way,
-// separately for dwarfs, giants and supergiants: the temperature is the first
-// number less the second times the subtype.
+// Gaia puts O stars far too cool, so their temperature comes from the
+// straight lines Martins, Schaerer and Hillier (2005) fit to O3 to O9.5 stars
+// in the Milky Way: the first number less the second times the subtype.
 const O_SCALES = {
   dwarf: [50_838, 1995],
   giant: [50_882, 2115],
@@ -48,11 +44,7 @@ export type GaiaTemperature =
   | { range: [number, number] }
   | { either: [number, number] };
 
-/**
- * A star's temperature from Gaia's fits. Where it has both, the hot-star fit
- * is taken unless they disagree, since the general fit puts hot stars too
- * cool.
- */
+/** A star's temperature from Gaia's fits, preferring the hot-star fit, since the general fit puts hot stars too cool. */
 export function gaiaTemperature({
   temperature: general,
   temperatureRange,

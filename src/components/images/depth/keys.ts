@@ -1,8 +1,4 @@
-/**
- * The 3D view's keys: + and − travel, the arrow keys move sideways, Home and
- * End go to either end of the way, N and Shift+N choose the next or previous
- * star, and Escape deselects a chosen star before it closes the viewer.
- */
+/** The 3D view's keys; Escape deselects a chosen star before it closes the viewer. */
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";

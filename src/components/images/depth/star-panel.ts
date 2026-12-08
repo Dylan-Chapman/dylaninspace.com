@@ -1,14 +1,4 @@
-/**
- * The panel that describes a chosen star, beside the stage or under it.
- *
- * Under the stage it has two heights: as tall as its summary, with a glimpse
- * of the details below it, or tall enough for the details too, and
- * data-more says which. The reader drags its bar, or its summary while
- * that's all it shows, to make it taller or shorter. Letting go settles it at
- * the height it was moving toward, or closes it if it's nearly gone. Tapping
- * the bar switches between the two heights, and tapping the glimpse of the
- * details shows them. Beside the stage it's always as tall as the stage.
- */
+/** The panel that describes a chosen star, beside the stage or under it. */
 import { TAP } from "./gestures";
 import type { ChosenStar } from "./star-description/chosen-star";
 import type { Photographed } from "./star-description/distance";
@@ -20,14 +10,11 @@ import {
 import { nameOf } from "./star-description/simbad";
 import { describeStar } from "./star-description/summary";
 
-// Under the stage, the panel grows to at most this much of the window's
-// height, so the stage keeps room to show the star.
+// At most this much of the window's height, so the stage keeps room to show the star.
 const TALL = 0.5;
-// Under the stage, the summary alone leaves this many pixels of the details
-// showing below it, faded out, as a sign there's more.
+// How many pixels of the details show below the summary, faded out, as a sign there's more.
 const PEEK = 28;
-// Letting go of the bar after dragging it below this much of the summary's
-// height closes the panel.
+// Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
 
 export function starPanel(
@@ -180,9 +167,7 @@ export function starPanel(
 
     /**
      * Fades the panel while it waits for another star's details, rather than
-     * hiding it, so the stage doesn't change size. It stays as tall as it
-     * was, so a reader looking at stars' details one after another doesn't
-     * have to keep showing them.
+     * hiding it, so the stage doesn't change size and the panel keeps its height.
      */
     wait() {
       about.setAttribute("data-loading", "");

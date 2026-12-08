@@ -1,18 +1,11 @@
-/**
- * The scale of distance from Earth under the stage: the slider the reader
- * travels with, which says how far from Earth they are, and the range a
- * chosen star probably lies in, drawn under the scale.
- */
+/** The scale of distance from Earth under the stage, its slider, and a chosen star's range. */
 import { roughly, LIGHT_YEARS } from "./star-description/distance";
 import { NEAR_EARTH, type Travel } from "./travel";
 
-// The scale is even in distance, and the photograph is this far along it, so
-// it runs on a little way past the photograph.
+// How far along the scale the photograph is, so the scale runs a little past it.
 const PHOTOGRAPH_ON_SCALE = 0.8;
-// A star's range that goes on past the scale's end is at least this share of
-// it long, so it still shows as a short band fading out toward that end.
-// Every other range is drawn at its true length, and one too short to see
-// lies under the star's ring.
+// A range that goes on past the scale's end is drawn at least this long, so it
+// still shows as a short band fading out toward that end.
 const SHORTEST_RANGE = 0.04;
 // The part of a star's range behind the photograph is drawn this strongly,
 // as faint as the dashes behind it are over the photograph.
@@ -37,15 +30,13 @@ export function distanceScale(
     signal,
   }: { onSlide: (along: number) => void; signal: AbortSignal },
 ) {
-  // How far from Earth the end of the scale is.
   const furthest = nebula / PHOTOGRAPH_ON_SCALE;
   scale.style.setProperty("--reach", String(closest / furthest));
   scale.style.setProperty("--photograph", String(PHOTOGRAPH_ON_SCALE));
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
 
-  // The slider runs from Earth to as close as the reader can come, in even
-  // steps of light-years.
+  // Unlike scrolling, the slider moves in even steps of light-years.
   slider.addEventListener(
     "input",
     () => onSlide(alongAt(Number(slider.value) * closest)),

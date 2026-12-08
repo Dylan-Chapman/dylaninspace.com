@@ -50,7 +50,6 @@ export function photoGestures(
     { passive: false },
   );
 
-  // One pointer drags the photograph; two pinch to zoom, and move it as they go.
   const pointers = new Map<number, Point>();
   let start: (Placement & { center: Point; spread: number }) | null = null;
   let travel = 0;

@@ -1,15 +1,12 @@
-/**
- * Where things are in the 3D view, and where they appear on the stage.
- *
- * Earth is at the origin, looking along z toward the photograph; x and y
- * follow the photograph's pixels, so y points down the photograph. A plate
- * solve is the same projection a pinhole camera makes, so a star at a pixel
- * lies along the ray through that pixel, at its distance, and the view from
- * Earth shows every star exactly where the photograph has it. Distances are in
- * light-years.
- */
+/** Where things are in the 3D view, and where they appear on the stage. */
 import type { PlateSolve } from "@/utils/stars";
 import type { Travel } from "./travel";
+
+// Earth is at the origin, looking along z toward the photograph; x and y
+// follow the photograph's pixels, so y points down it. Distances are in
+// light-years. A plate solve is a pinhole camera's projection, so a star
+// placed along the ray through its pixel appears from Earth exactly where the
+// photograph has it.
 
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
 export const NEAREST_MARK = 0.5;
@@ -90,11 +87,9 @@ export function projectionFor(
     canvas.clientHeight /
     (nebula / (nebula - lightYearsFromEarth(along)));
 
-  // The reader never turns. They travel toward the photograph and move
-  // sideways only as far as keeps the photograph covering the stage, so at
-  // Earth they can't move sideways at all, and coming back to Earth always
-  // shows the photograph exactly as it was taken. Across a direction where
-  // the photograph is smaller than the stage, it stays centered.
+  // The reader never turns, and moves sideways only as far as keeps the
+  // photograph covering the stage, so back at Earth it's exactly as taken.
+  // Where the photograph is smaller than the stage, it stays centered.
   function within(along: number, x: number, y: number): [number, number] {
     const scale = photoPixelsPerPixel(along);
     const fit = (at: number, half: number, size: number) =>
@@ -126,8 +121,8 @@ export function projectionFor(
   }
 
   // Where a point ahead of the reader appears on the stage, in pixels from
-  // its middle. The photograph's plane is shown at a known scale, so the
-  // point is followed along the line from the eye to where it meets the plane.
+  // its middle, found where the line from the eye through it meets the
+  // photograph's plane, whose scale is known.
   function onStage(
     point: ArrayLike<number>,
     eye: number[],
@@ -142,7 +137,6 @@ export function projectionFor(
     );
   }
 
-  // How far a point on the stage is from its middle, in pixels.
   const fromMiddle = (point: { x: number; y: number }) => [
     point.x - canvas.clientWidth / 2,
     point.y - canvas.clientHeight / 2,

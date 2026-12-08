@@ -1,24 +1,16 @@
-/**
- * The marks for a chosen star: a ring around it, a tag with its distance,
- * and a dashed line along where it probably is. Also the ring around the star
- * a click would choose. They're drawn in an SVG over the canvas rather than
- * in WebGL, so they stay the same size on the screen.
- */
+/** Places the marks for a chosen star, and the ring around the star a click would choose. */
 import type { Stars } from "@/utils/stars";
 import { roughly, uncertaintyOf } from "./star-description/distance";
 import { NEAREST_MARK, type Projection } from "./projection";
 
-// The ring is at least RING pixels from the star, and RING_GAP pixels
-// further out than its noticeable light, which is the part a click or tap
-// chooses it by. Its faintest light reaches much further but can't be seen
-// against the nebula. The tag is LEADER pixels further out than the ring.
+// The ring goes around a star's noticeable light, the part a click chooses
+// it by, rather than its faint edge, which can't be seen against the nebula.
+// Sizes are in pixels of the screen.
 const RING = 6;
 const RING_GAP = 3;
 const LEADER = 12;
-// The dashed line has DASHES dashes, each covering DASH_SHARE of its share of
-// the line and leaving the rest as a gap. At the star's distance a dash is
-// DASH_WIDTH pixels wide, kept between NARROWEST_DASH and WIDEST_DASH, and its
-// dark edge reaches DASH_EDGE pixels further.
+// DASH_SHARE is how much of each dash's share of the line it covers, the rest
+// being the gap. Widths are in pixels at the star's distance.
 const DASHES = 16;
 const DASH_SHARE = 0.55;
 const DASH_WIDTH = 2.1;
@@ -54,9 +46,7 @@ export function starMarks(
   const { nebula } = projection;
 
   // Where a point on the line from Earth through a star is on the stage, in
-  // pixels from its top-left corner, given its distance from Earth, and how
-  // far ahead of the reader it is, in light-years. Only a point ahead of the
-  // reader has a place on the stage.
+  // pixels from its top-left corner, and how far ahead of the reader it is.
   function onLine(
     star: number,
     lightYears: number,
@@ -117,12 +107,10 @@ export function starMarks(
       const seen = star.ahead >= NEAREST_MARK;
       const ring = seen ? ringAround(chosen, eye) : 0;
 
-      // Each dash and the gap after it cover the same number of light-years,
-      // so further dashes are shorter and closer together, like the markings
-      // down the middle of a road. Each dash also narrows the further it is
-      // from the reader. From far away perspective barely changes their
-      // width, so the dashes also narrow from the near end to the far end,
-      // which shows which way the line runs even then.
+      // Each dash covers the same number of light-years, so perspective makes
+      // further dashes shorter, like a road's markings. Dashes also narrow
+      // toward the far end, which shows which way the line runs even from far
+      // away, where perspective barely changes their width.
       const [nearest, farthest] = [
         stars.nearest[chosen],
         stars.farthest[chosen],
@@ -142,9 +130,8 @@ export function starMarks(
         const half = Math.min(WIDEST_DASH, Math.max(NARROWEST_DASH, width)) / 2;
         return { ...point, half };
       };
-      // Dashes that reach into the ring, or lie wholly off the stage, are left
-      // out. Close up, one dash can be long enough to cross the whole ring or
-      // stage, so both are judged by the dash, not by its ends.
+      // Close up, one dash can cross the whole ring or stage, so both are
+      // judged by the whole dash, not by its ends.
       const offStage = (from: Point, to: Point, margin: number) =>
         Math.max(from.x, to.x) < -margin ||
         Math.min(from.x, to.x) > w + margin ||
@@ -160,9 +147,8 @@ export function starMarks(
         const [x, y] = [from.x + t * dx, from.y + t * dy];
         return Math.hypot(x - star.x, y - star.y) < ring + margin;
       };
-      // The part of the line further away than the photographed object lies
-      // behind the photograph, and is drawn fainter, so the photograph shows
-      // through it. A dash that crosses the photograph is split where it does.
+      // The part of the line behind the photograph is drawn fainter, so a dash
+      // that crosses the photograph is split where it does.
       const paths = { front: ["", ""], behind: ["", ""] };
       const addDash = (
         start: number,
@@ -252,7 +238,6 @@ function dash(
   const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
   const [ax, ay] = [from.x - dx * extend, from.y - dy * extend];
   const [bx, by] = [to.x + dx * extend, to.y + dy * extend];
-  // Across the line, at a right angle to it.
   const [nx, ny] = [-dy, dx];
   return (
     `M${ax + nx * fromHalf} ${ay + ny * fromHalf}` +
