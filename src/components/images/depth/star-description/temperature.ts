@@ -20,8 +20,8 @@ const inWords = (n: number) => NUMBERS[n] ?? String(n);
 
 // Gaia's two fits disagree when one is more than a third hotter than the
 // other, often because dust makes a hot star look cooler to the general fit.
-// The hot-star fit can be far too hot as well, so then it's trusted only for
-// a star of type O or B, which are always hot.
+// The hot-star fit can be far too hot as well, so then it's trusted only when
+// both fits call the star hot, or its type is O or B, which are always hot.
 const DISAGREE = 4 / 3;
 const HOT_TYPE = /^[OB]/;
 
