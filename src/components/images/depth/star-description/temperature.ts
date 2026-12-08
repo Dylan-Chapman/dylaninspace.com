@@ -105,6 +105,7 @@ export function howHot(details?: StarDetails) {
       ? "It may be a hot star, though Gaia’s two estimates of its temperature disagree."
       : undefined;
   }
+  // A star is called hot only if all of its likely range is.
   const [low, high] = "range" in gaia ? gaia.range : [gaia.kelvin, gaia.kelvin];
   if (low >= HOT) return `It’s a hot star, ${asHotAsTheSun(low, high)}.`;
 }
