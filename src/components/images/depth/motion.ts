@@ -1,4 +1,5 @@
 /** Moves the reader, easing toward where they want to be and drawing only while something moves. */
+import { easedToward } from "./ease";
 import type { Projection, Spot } from "./projection";
 import type { Travel } from "./travel";
 
@@ -58,13 +59,10 @@ export function createMotion(
     const elapsed = last ? Math.min(now - last, 100) : 16;
     last = now;
     if (coast) coastFor(coast, elapsed);
-    // A gap smaller than `near` is too little to see, so it closes at once.
     const settle = (key: keyof Spot, ms: number, near: number) => {
-      const gap = wanted[key] - shown[key];
-      shown[key] =
-        reducedMotion.matches || Math.abs(gap) < near
-          ? wanted[key]
-          : shown[key] + gap * (1 - Math.exp(-elapsed / ms));
+      shown[key] = reducedMotion.matches
+        ? wanted[key]
+        : easedToward(shown[key], wanted[key], elapsed, ms, near);
     };
     const following = motion.held || coast !== undefined;
     const travelMs = following ? FOLLOW_MS : EASE_MS;
