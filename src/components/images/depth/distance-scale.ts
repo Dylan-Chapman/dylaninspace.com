@@ -127,8 +127,8 @@ export function distanceScale(
 
   // The break hides under the thumb. The stars' label stays under the
   // middle of their part of the scale until that part is too narrow for it,
-  // then under its start, and hides while a chosen star's range is drawn in
-  // its place. The space past them is labeled under the middle of the rest.
+  // then under its start. The space past them is labeled under the middle of
+  // the rest. Both hide while a chosen star's range is drawn under the scale.
   function placeBreak() {
     const { at, starsEnd, breaks } = layout();
     const strength = Math.min(1, breaks / BREAK_FADES_FROM);
@@ -139,7 +139,7 @@ export function distanceScale(
     gap.style.opacity = String(covered ? 0 : strength);
     starsLabel.hidden = amongStars.breaks === 0 || star !== undefined;
     starsLabel.style.left = `max(0px, ${middleOf(0, starsEnd, starsLabel)})`;
-    spaceLabel.hidden = amongStars.breaks === 0;
+    spaceLabel.hidden = starsLabel.hidden;
     spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
   }
 

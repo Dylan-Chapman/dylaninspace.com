@@ -52,7 +52,7 @@ While the reader is among the stars, the scale gives them its first 40%, in even
 The stars' part is labeled "Milky Way", so the reader knows they're passing our own galaxy's stars, not every star there is: the galaxy ahead is made of stars too.
 The rest is labeled "Intergalactic space".
 Strictly, the Milky Way's sparse outskirts reach a few times further than the break, which is only as far as our star data goes, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
-The break hides under the thumb as the thumb passes it, and the label hides while a chosen star's range is drawn under the scale in its place.
+The break hides under the thumb as the thumb passes it, and both labels hide while a chosen star's range is drawn under the scale.
 As the reader passes the last stars, the scale zooms out over most of a second to even light-years all the way, so everything they've traveled so far shrinks to a sliver at its start.
 The break slides toward Earth with the stars' part of the scale and fades only near the end, where that part is too thin to point to.
 The "Milky Way" label stays, under the start of the scale, so the reader can see that the whole of our galaxy they've passed through is that thin sliver, and "Intergalactic space" moves under the middle of the rest.
