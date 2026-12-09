@@ -176,6 +176,45 @@ describe("moving sideways", () => {
   });
 });
 
+describe("moving sideways on the way to a galaxy", () => {
+  const galaxy = 21_000_000;
+  const galaxyTravel = travelFor(galaxy);
+  const galaxyProjection = projectionFor(
+    { ...photographed, distance: galaxy },
+    canvas,
+    galaxyTravel,
+  );
+  const alongAt = galaxyTravel.alongAt;
+
+  it("stays on the line to the photograph's middle among the stars", () => {
+    const along = alongAt(galaxyTravel.starsPassed - 1);
+    expect(galaxyProjection.within(along, 0, 0)).toEqual([
+      width / 2,
+      height / 2,
+    ]);
+  });
+
+  it("moves sideways once past the stars, as the photograph grows", () => {
+    const along = alongAt(galaxy / 2);
+    const [x, y] = galaxyProjection.within(along, 0, 0);
+    expect(x).toBeLessThan(width / 2);
+    expect(y).toBeLessThan(height / 2);
+  });
+
+  it("still moves as far as keeping a chosen star on the stage needs", () => {
+    const along = alongAt(20_000);
+    const star = galaxyProjection.place(2900, 1000, 30_000);
+    const [x] = galaxyProjection.nearestMiddleKeeping(star, {
+      along,
+      x: width / 2,
+      y: height / 2,
+    });
+    expect(x).toBeGreaterThan(width / 2);
+    const [keptX] = galaxyProjection.within(along, x, height / 2, star);
+    expect(keptX).toBeCloseTo(x, 9);
+  });
+});
+
 describe("keeping a chosen star on the stage", () => {
   // The same photograph on a stage narrowed by the panel beside it, so the
   // photograph fills its width from Earth.

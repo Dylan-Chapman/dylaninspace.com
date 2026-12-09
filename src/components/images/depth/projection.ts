@@ -74,7 +74,7 @@ export function projectionFor(
     distance: number;
   },
   canvas: StageSize,
-  { lightYearsFromEarth }: Travel,
+  { lightYearsFromEarth, starsPassed }: Travel,
 ) {
   const { plateSolve: solve, width, height, distance: nebula } = photographed;
   // How much sky one pixel of the photograph spans, in radians.
@@ -161,6 +161,10 @@ export function projectionFor(
   // Where the photograph is smaller than the stage, it stays centered.
   // Away from Earth, the view goes past the edges only as far as keeping the
   // `kept` point on the stage needs.
+  //
+  // On the way to a galaxy, the reader moves sideways only once past the
+  // stars. A pixel of the photograph spans hundreds of light-years sideways
+  // there, so the slightest drag would sweep the stars across the stage.
   function within(
     along: number,
     x: number,
@@ -169,9 +173,12 @@ export function projectionFor(
   ): [number, number] {
     const scale = photoPixelsPerPixel(along);
     const keeping = kept && along > 0 ? middlesKeeping(kept, along) : undefined;
+    const amongStars = lightYearsFromEarth(along) < starsPassed;
     const fit = (at: number, half: number, size: number, axis: 0 | 1) => {
       let [low, high] =
-        half >= size / 2 ? [size / 2, size / 2] : [half, size - half];
+        half >= size / 2 || amongStars
+          ? [size / 2, size / 2]
+          : [half, size - half];
       if (keeping) {
         const [lowest, highest] = keeping[axis];
         high = Math.max(high, lowest);

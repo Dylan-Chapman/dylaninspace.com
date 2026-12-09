@@ -1,4 +1,5 @@
 /** How the reader travels from Earth toward an object `nebula` light-years away. */
+import { FURTHEST } from "@/utils/stars";
 
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 export const NEAR_EARTH = 5;
@@ -19,6 +20,17 @@ const KEEPING_UP = 0.05;
 // never grows suddenly.
 const PINCH_TRAVEL = 0.05;
 const PINCH_GROWTH = 1.3;
+// An object at least this many times as far as the furthest star, such as
+// a galaxy, looks no more than 5% larger from there. Paced by its distance,
+// the first step would pass every star, so the way there passes the stars
+// first, then goes on as the way to a nebula does.
+const BEYOND_THE_STARS = 21;
+// Through the stars, steps are paced from this many light-years behind
+// Earth, and each pinch travels STAR_PINCH steps. Chosen by eye so the stars
+// pass one by one, near ones as well as far ones, in about 50 turns of the
+// wheel.
+const STARS_BEHIND_EARTH = 3000;
+const STAR_PINCH = 0.25;
 
 export type Travel = ReturnType<typeof travelFor>;
 
@@ -32,33 +44,55 @@ export type Travel = ReturnType<typeof travelFor>;
 export function travelFor(nebula: number) {
   const behind = BEHIND_EARTH * nebula;
   const closest = nebula * (1 - 1 / MOST_MAGNIFIED);
-  const pace = (lightYears: number) =>
+  const starsPassed = nebula >= BEYOND_THE_STARS * FURTHEST ? FURTHEST : 0;
+
+  // Steps from Earth, through the stars and then toward the object.
+  const throughStars = (lightYears: number) =>
+    Math.log((lightYears + STARS_BEHIND_EARTH) / STARS_BEHIND_EARTH);
+  const towardObject = (lightYears: number) =>
     Math.log((lightYears + behind) / (nebula - lightYears));
-  const wholeWay = pace(closest) - pace(0);
+  const starSteps = starsPassed ? throughStars(starsPassed) : 0;
+  const pace = (lightYears: number) =>
+    lightYears < starsPassed
+      ? throughStars(lightYears)
+      : starSteps + towardObject(lightYears) - towardObject(starsPassed);
+  const wholeWay = pace(closest);
 
   const lightYearsFromEarth = (along: number) => {
-    const ratio = Math.exp(pace(0) + along * wholeWay);
+    const steps = along * wholeWay;
+    if (steps < starSteps) return STARS_BEHIND_EARTH * Math.expm1(steps);
+    const ratio = Math.exp(steps - starSteps + towardObject(starsPassed));
     return (nebula * ratio - behind) / (1 + ratio);
   };
   const alongAt = (lightYears: number) =>
-    (pace(Math.min(closest, Math.max(0, lightYears))) - pace(0)) / wholeWay;
+    pace(Math.min(closest, Math.max(0, lightYears))) / wholeWay;
 
   // Pinches are counted from Earth, so travel is the same however the reader
-  // got where they are.
+  // got where they are. Past the stars, they're counted from where the
+  // stars end.
   const steadily = PINCH_TRAVEL * nebula;
   const growing = Math.log(PINCH_GROWTH);
   const slowFrom = nebula - steadily / growing;
-  const pinchesTo = (lightYears: number) =>
+  const starPinches = starSteps / STAR_PINCH;
+  const pinchesFromStars = (lightYears: number) =>
     lightYears <= slowFrom
-      ? lightYears / steadily
-      : slowFrom / steadily +
+      ? (lightYears - starsPassed) / steadily
+      : (slowFrom - starsPassed) / steadily +
         Math.log((nebula - slowFrom) / (nebula - lightYears)) / growing;
-  const pinchedTo = (pinches: number) =>
-    pinches <= slowFrom / steadily
-      ? pinches * steadily
+  const pinchesTo = (lightYears: number) =>
+    lightYears < starsPassed
+      ? throughStars(lightYears) / STAR_PINCH
+      : starPinches + pinchesFromStars(lightYears);
+  const pinchedTo = (pinches: number) => {
+    if (pinches < starPinches)
+      return STARS_BEHIND_EARTH * Math.expm1(pinches * STAR_PINCH);
+    const fromStars = pinches - starPinches;
+    const steady = (slowFrom - starsPassed) / steadily;
+    return fromStars <= steady
+      ? starsPassed + fromStars * steadily
       : nebula -
-        (nebula - slowFrom) *
-          Math.exp(-(pinches - slowFrom / steadily) * growing);
+          (nebula - slowFrom) * Math.exp(-(fromStars - steady) * growing);
+  };
 
   // Things further away pass more slowly, so the photograph's share of the
   // pointer's speed is the share of the distance left that those stars are.
@@ -70,6 +104,11 @@ export function travelFor(nebula: number) {
   return {
     /** How far from Earth the reader can come, in light-years. */
     closest,
+    /**
+     * How far from Earth, in light-years, the way to a galaxy has passed
+     * every star, or 0 on the way to anything nearer.
+     */
+    starsPassed,
     /** The whole way from Earth to `closest`, in the steps that scrolling and the keys travel by. */
     wholeWay,
     lightYearsFromEarth,

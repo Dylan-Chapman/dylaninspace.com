@@ -41,6 +41,14 @@ Pinching travels the same number of light-years each time the fingers spread twi
 Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
 The slider stops as close as the reader can come, and the scale it sits on runs a little further, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
+
+A galaxy is so far beyond every star that, paced by its distance, the first scroll would pass them all at once, and the slider would hold them in its first fraction of a percent.
+So for an object at least 21 times as far as the furthest star, where it looks no more than 5% larger than from Earth, the way passes the stars first, paced by their own distances, in about 50 turns of the wheel.
+The few turns after that cross the empty space between the stars and the galaxy, with the distance from Earth climbing quickly and nothing on the stage changing but the galaxy beginning to grow.
+From there it's paced as the way to a nebula is, so the galaxy grows as slowly as a nebula does.
+Pinching follows the same stretches, about a dozen pinches through the stars and the rest as for a nebula.
+The scale gives the stars its first 40%, in even light-years, then shows a break and runs on in much larger even light-years to the galaxy.
+Among the stars, the reader can't move sideways, unless a chosen star needs it: a pixel of the photograph spans hundreds of light-years sideways that far away, so the slightest drag would sweep the stars across the stage, while the galaxy wouldn't move at all.
 A chosen star's range is drawn under the scale as it is over the photograph, faint behind it.
 
 ## Choosing a star

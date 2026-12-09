@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { NO_COLOR, readStars } from "../../src/utils/stars.ts";
+import { FURTHEST, NO_COLOR, readStars } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
-import {
-  FURTHEST,
-  savedLightYears,
-  starDetailsJson,
-  starsBin,
-} from "./star-files.ts";
+import { savedLightYears, starDetailsJson, starsBin } from "./star-files.ts";
 
 const stars: FetchedStar[] = [
   {

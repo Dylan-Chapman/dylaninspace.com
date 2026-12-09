@@ -2,8 +2,9 @@
 /**
  * The scale of distance from Earth under the 3D view's stage: the slider over
  * the part the reader can travel, a dotted line past it, and a chosen star's
- * range under it. Their lengths depend on the object's distance, so the 3D
- * view sets them when it opens.
+ * range under it. On the way to a galaxy, a break marks where the stars end.
+ * Their lengths depend on the object's distance, so the 3D view sets them
+ * when it opens.
  */
 import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
@@ -34,6 +35,11 @@ import Photograph from "@lucide/astro/icons/image";
       />
       <span class="pointer-events-none absolute inset-x-2 inset-y-0">
         <span class="absolute top-1/2 right-0 left-[calc(var(--reach)*100%+0.75rem)] border-t border-dotted border-ink-muted mask-r-from-80%"></span>
+        <span
+          data-scale-break
+          hidden
+          class="absolute top-1/2 h-3 w-1.5 -translate-1/2 -skew-x-20 border-x border-ink-muted bg-night-950"
+        ></span>
         <Photograph
           size={14}
           stroke-width={1.5}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FURTHEST } from "@/utils/stars";
 import { travelFor } from "./travel";
 
 // The Rosette Nebula, about 5,200 light-years from Earth.
@@ -50,6 +51,71 @@ describe("travel toward the photograph", () => {
       lightYearsFromEarth(along + 0.01) - lightYearsFromEarth(along);
     expect(stepAt(0)).toBeLessThan(stepAt(0.5));
     expect(stepAt(0.99)).toBeLessThan(stepAt(0.5));
+  });
+});
+
+describe("the way to a galaxy", () => {
+  // The Pinwheel Galaxy, about 21 million light-years from Earth.
+  const galaxy = 21_000_000;
+  const toGalaxy = travelFor(galaxy);
+  // How many turns of a mouse wheel travel between two distances.
+  const turns = (way: typeof travel, from: number, to: number) =>
+    ((way.alongAt(to) - way.alongAt(from)) * way.wholeWay) / 0.065;
+  // Where the galaxy looks 5% larger than from Earth.
+  const startsToGrow = (object: number) => object * (1 - 1 / 1.05);
+
+  it("passes every star before going on to the galaxy", () => {
+    expect(toGalaxy.starsPassed).toBe(FURTHEST);
+  });
+
+  it("passes the stars one by one, in a few dozen turns of the wheel", () => {
+    expect(
+      toGalaxy.lightYearsFromEarth(0.065 / toGalaxy.wholeWay),
+    ).toBeLessThan(300);
+    expect(turns(toGalaxy, 0, FURTHEST)).toBeGreaterThan(30);
+    expect(turns(toGalaxy, 0, FURTHEST)).toBeLessThan(60);
+  });
+
+  it("crosses the empty space past the stars in a few turns", () => {
+    expect(turns(toGalaxy, FURTHEST, startsToGrow(galaxy))).toBeLessThan(5);
+  });
+
+  it("comes toward the galaxy as slowly as toward a nebula", () => {
+    expect(turns(toGalaxy, startsToGrow(galaxy), toGalaxy.closest)).toBeCloseTo(
+      turns(travel, startsToGrow(nebula), closest),
+      6,
+    );
+  });
+
+  it("turns a distance into how far along the way it is, and back", () => {
+    for (const lightYears of [0, 150, 5000, FURTHEST, 1e6, 1.5e7]) {
+      expect(
+        toGalaxy.lightYearsFromEarth(toGalaxy.alongAt(lightYears)),
+      ).toBeCloseTo(lightYears, 3);
+    }
+  });
+
+  it("only ever moves the reader closer as they go along", () => {
+    const distances = steps(2000).map(toGalaxy.lightYearsFromEarth);
+    for (let i = 1; i < distances.length; i++) {
+      expect(distances[i]).toBeGreaterThan(distances[i - 1]);
+    }
+  });
+
+  it("passes the stars over a dozen pinches, and the rest of the way as toward a nebula", () => {
+    expect(toGalaxy.pinchesTo(FURTHEST)).toBeGreaterThan(10);
+    for (const lightYears of [0, 150, 5000, FURTHEST, 1e6, 1.5e7]) {
+      expect(toGalaxy.pinchedTo(toGalaxy.pinchesTo(lightYears))).toBeCloseTo(
+        lightYears,
+        3,
+      );
+    }
+  });
+
+  it("is paced as toward a nebula for an object not far enough beyond the stars", () => {
+    // The Large Magellanic Cloud, about 160,000 light-years away.
+    expect(travelFor(160_000).starsPassed).toBe(0);
+    expect(travel.starsPassed).toBe(0);
   });
 });
 

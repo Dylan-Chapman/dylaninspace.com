@@ -1,14 +1,11 @@
 /** The contents of stars.bin and star-details.json for the fetched stars. */
 import {
+  FURTHEST,
   NO_COLOR,
   writeStars,
   type PhotographedStar,
 } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
-
-// Distances are saved as whole light-years in 16 bits, so anything further
-// than 65,535 light-years is saved as that.
-export const FURTHEST = 65535;
 
 export function savedLightYears(lightYears: number): number {
   return Math.min(FURTHEST, Math.round(lightYears));

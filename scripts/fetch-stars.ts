@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { parse } from "yaml";
-import type { PlateSolve } from "../src/utils/stars.ts";
+import { FURTHEST, type PlateSolve } from "../src/utils/stars.ts";
 import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { fail } from "./stars/fail.ts";
@@ -38,7 +38,6 @@ import {
 } from "./stars/queries.ts";
 import { skyPatch } from "./stars/sky-patch.ts";
 import {
-  FURTHEST,
   savedLightYears,
   starDetailsJson,
   starsBin,

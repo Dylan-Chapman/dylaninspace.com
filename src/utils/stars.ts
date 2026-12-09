@@ -116,6 +116,12 @@ export interface Stars {
 export const NO_COLOR = -32768;
 
 /**
+ * Distances are saved as whole light-years in 16 bits, so anything further
+ * than 65,535 light-years is saved as that.
+ */
+export const FURTHEST = 65535;
+
+/**
  * Bumped whenever the file's layout changes, so an old file is refused
  * rather than misread.
  */
