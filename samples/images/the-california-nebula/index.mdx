@@ -1,15 +1,31 @@
 ---
 # A sample astrophotography image just north of overhead from the site's
-# latitude, so its finder chart faces north. It isn't part of the site.
+# latitude, so its finder chart faces north, with a filter whose frames come
+# in two lengths. It isn't part of the site.
 title: The California Nebula
-date: 2026-08-14
+subtitle: Gold mountains under a blue sky
+date: 2022-11-20
+taken: [2022-10-26, 2022-10-31, 2022-11-01, 2022-11-06]
 tags: [nebula, narrowband]
 image: ../../../src/assets/images/california.jpg
 alt: The California Nebula, a long band of red-orange gas across the middle of the frame under a soft blue glow, in a dense field of stars.
 log:
   Object: NGC 1499
   Type: Emission nebula
-  Site: Oklahoma (backyard)
+  Telescope: AT65EDQ
+  Camera: ASI1600MM Pro, cooled to −15 °C
+  Filters: Chroma 3 nm SII, Astrodon 5 nm Hα, Chroma 3 nm OIII
+  Mount: Atlas EQ-G
+  Guiding: ASI290MM Mini through a ZWO off-axis guider
+  Accessories: ZWO focuser, ZWO filter wheel, HeaterDream3 dew heater
+  Software: N.I.N.A., GS Server, PHD2, PixInsight
+  Settings: Gain 200, offset 50, bin 1×1
+  Calibration: 50 darks for each exposure length, 25 flats and 25 flat darks for each session
+  Site: My backyard in Oklahoma
+exposures:
+  SII: [18x10m, 38x15m]
+  Hα: 39x10m
+  OIII: [16x10m, 33x20m]
 plate-solve:
   CRPIX1: 1000.4543
   CRPIX2: 752.15071
@@ -20,3 +36,11 @@ plate-solve:
   CD2_1: -0.0004656080301
   CD2_2: 0.001064487931
 ---
+
+NGC 1499, also known as the California Nebula, is one of the largest emission nebulae in our night sky.
+It spans about 2.5 degrees, or about five times the size of the full moon.
+Its name comes from its shape when zoomed out, and its size, only roughly 450 billion times larger than California.
+At around 1,000 light-years away and 60 light-years across, its gas is ionized by the blue giant Menkib, near the top center of this image.
+That star is over 12,000 times as bright as the Sun and 30 times its mass, one of the hottest and most massive stars that can be seen with the naked eye.
+
+This image shows sulfur mapped to red, hydrogen to orange and oxygen to blue.

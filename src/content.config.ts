@@ -11,7 +11,15 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { forms, type Form } from "@/utils/glyphs/glyph";
-import { EXPOSURE, parseExposure } from "@/utils/exposures";
+import { parseExposure } from "@/utils/exposures";
+
+/** Frames of one length, written as how many times how long, such as 33x10m. */
+const exposure = z
+  .string()
+  .refine((text) => parseExposure(text) !== undefined, {
+    message: "Write an exposure as frames x length, such as 33x10m or 44x90s.",
+  })
+  .transform((text) => parseExposure(text)!);
 
 /** What every entry has, whether it's a piece or an image. */
 const entry = {
@@ -66,21 +74,22 @@ const images = defineCollection({
         log: z.record(z.string(), z.string()).optional(),
         /**
          * For astrophotography, the frames taken through each filter, as how
-         * many times how long, such as `SII: 33x10m` or `R: 44x90s`. The log
-         * lists them with each filter's total and the integration time.
+         * many times how long, such as `SII: 33x10m` or `R: 44x90s`, or a
+         * list of them for frames of several lengths, such as
+         * `SII: [18x10m, 38x15m]`. The log lists them with each filter's total
+         * and the integration time.
          */
         exposures: z
           .record(
             z.string(),
-            z.string().regex(EXPOSURE, {
-              message:
-                "Write an exposure as frames x length, such as 33x10m or 44x90s.",
-            }),
+            z
+              .union([exposure, z.array(exposure).min(1)])
+              .transform((sets) => [sets].flat()),
           )
           .transform((exposures) =>
-            Object.entries(exposures).map(([filter, text]) => ({
+            Object.entries(exposures).map(([filter, sets]) => ({
               filter,
-              ...parseExposure(text)!,
+              sets,
             })),
           )
           .optional(),

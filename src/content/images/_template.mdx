@@ -25,20 +25,19 @@ log:
   Camera: ASI1600MM Pro
   Filters: Chroma 3 nm SII, Astrodon 5 nm Hα, Chroma 3 nm OIII
   Mount: Atlas EQ-G
-  Site: Oklahoma (backyard)
+  Site: My backyard in Oklahoma
 # The frames through each filter, as how many times how long each one was
-# (s, m or h). The log adds up each filter's total and the integration time.
-# Each name can appear only once, so a filter used at two lengths needs a name
-# for each, such as "Hα 5 min" and "Hα 10 min".
+# (s, m or h), or a list of them when a filter's frames have several lengths.
+# The log adds up each filter's total and the integration time.
 exposures:
-  SII: 33x10m
+  SII: [18x10m, 15x15m]
   Hα: 35x10m
   OIII: 34x10m
   R: 44x90s
 # For astrophotography, where the photograph points on the sky, from a plate
 # solve such as PixInsight's, with pixels counted from the top-left corner.
-# The observation log works out the constellation, the middle of the
-# photograph, how much sky it spans and the pixel scale from it.
+# The page works out from it where the photograph is in the sky and draws its
+# finder chart, and the observation log shows its middle and pixel scale.
 plate-solve:
   CRPIX1: 2292.43372871
   CRPIX2: 1737.73480086

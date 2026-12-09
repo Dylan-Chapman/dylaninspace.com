@@ -11,14 +11,14 @@ import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
 import LabelText from "@/components/common/LabelText.astro";
 import { dateParts, dateRange, formatDate } from "@/utils/format";
-import { formatDuration, type Exposure } from "@/utils/exposures";
+import { formatDuration, totalSeconds, type Exposure } from "@/utils/exposures";
 import { MOON_PIXELS, moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
 interface Props {
   details: { label: string; value: string }[];
-  /** The frames taken through each filter. */
-  exposures?: (Exposure & { filter: string })[];
+  /** The frames taken through each filter, in sets of frames of one length. */
+  exposures?: { filter: string; sets: Exposure[] }[];
   /** The nights the photograph was taken, each as the date of its evening. */
   nights?: Date[];
   class?: string;
@@ -26,10 +26,7 @@ interface Props {
 
 const { details, exposures = [], nights = [], class: className } = Astro.props;
 
-const integration = exposures.reduce(
-  (total, { frames, seconds }) => total + frames * seconds,
-  0,
-);
+const integration = totalSeconds(exposures.flatMap(({ sets }) => sets));
 
 // The moons are grouped by month, each month under its name when the nights
 // span more than one.
@@ -68,7 +65,7 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
           <SectionLabel as="h3">Exposures</SectionLabel>
           <table class="mt-4 w-full font-serif text-lg leading-tight">
             <tbody>
-              {exposures.map(({ filter, frames, seconds }) => (
+              {exposures.map(({ filter, sets }) => (
                 <tr>
                   <th
                     scope="row"
@@ -76,11 +73,15 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
                   >
                     <LabelText text={filter} />
                   </th>
-                  <td class="py-1.5 pr-4">
-                    {frames} × {formatDuration(seconds)}
+                  <td class="py-1.5 pr-4 align-baseline">
+                    {sets.map(({ frames, seconds }) => (
+                      <span class="block">
+                        {frames} × {formatDuration(seconds)}
+                      </span>
+                    ))}
                   </td>
-                  <td class="py-1.5 text-right whitespace-nowrap">
-                    {formatDuration(frames * seconds)}
+                  <td class="py-1.5 text-right align-baseline whitespace-nowrap">
+                    {formatDuration(totalSeconds(sets))}
                   </td>
                 </tr>
               ))}

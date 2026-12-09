@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, parseExposure } from "./exposures";
+import { formatDuration, parseExposure, totalSeconds } from "./exposures";
 
 describe("reading exposures", () => {
   it.each([
@@ -19,6 +19,13 @@ describe("reading exposures", () => {
       expect(parseExposure(text)).toBeUndefined();
     },
   );
+});
+
+describe("adding up exposures", () => {
+  it("adds up how long frames of several lengths took", () => {
+    const sets = ["18x10m", "38x15m"].map((text) => parseExposure(text)!);
+    expect(totalSeconds(sets)).toBe((12 * 60 + 30) * 60);
+  });
 });
 
 describe("writing a length of time", () => {

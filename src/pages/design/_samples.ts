@@ -107,16 +107,16 @@ export const observationLog = [
     value:
       "50 darks for each exposure length, 25 flats and 25 flat darks for each session",
   },
-  { label: "Site", value: "Oklahoma (backyard)" },
+  { label: "Site", value: "My backyard in Oklahoma" },
 ];
 
 export const observationExposures = [
-  { filter: "SII", frames: 33, seconds: 600 },
-  { filter: "Hα", frames: 35, seconds: 600 },
-  { filter: "OIII", frames: 34, seconds: 600 },
-  { filter: "R", frames: 44, seconds: 90 },
-  { filter: "G", frames: 42, seconds: 90 },
-  { filter: "B", frames: 42, seconds: 90 },
+  { filter: "SII", sets: [{ frames: 33, seconds: 600 }] },
+  { filter: "Hα", sets: [{ frames: 35, seconds: 600 }] },
+  { filter: "OIII", sets: [{ frames: 34, seconds: 600 }] },
+  { filter: "R", sets: [{ frames: 44, seconds: 90 }] },
+  { filter: "G", sets: [{ frames: 42, seconds: 90 }] },
+  { filter: "B", sets: [{ frames: 42, seconds: 90 }] },
 ];
 
 export const observationNights = [
