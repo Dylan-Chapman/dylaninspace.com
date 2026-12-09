@@ -60,6 +60,7 @@ export function distanceScale(
   const { furthest, even, amongStars, zoomsIn } = scaleSpacing(nebula, travel);
   const gap = scale.querySelector<HTMLElement>("[data-scale-break]")!;
   const starsLabel = scale.querySelector<HTMLElement>("[data-scale-stars]")!;
+  const spaceLabel = scale.querySelector<HTMLElement>("[data-scale-space]")!;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -127,7 +128,7 @@ export function distanceScale(
   // The break hides under the thumb. The stars' label stays under the
   // middle of their part of the scale until that part is too narrow for it,
   // then under its start, and hides while a chosen star's range is drawn in
-  // its place.
+  // its place. The space past them is labeled under the middle of the rest.
   function placeBreak() {
     const { at, starsEnd, breaks } = layout();
     const strength = Math.min(1, breaks / BREAK_FADES_FROM);
@@ -137,9 +138,14 @@ export function distanceScale(
     gap.style.left = `${starsEnd * 100}%`;
     gap.style.opacity = String(covered ? 0 : strength);
     starsLabel.hidden = amongStars.breaks === 0 || star !== undefined;
-    const middle = (starsEnd * width - starsLabel.offsetWidth) / 2;
-    starsLabel.style.left = `${Math.max(0, middle)}px`;
+    starsLabel.style.left = `max(0px, ${middleOf(0, starsEnd, starsLabel)})`;
+    spaceLabel.hidden = amongStars.breaks === 0;
+    spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
   }
+
+  // Where a label goes to sit under the middle of a part of the scale.
+  const middleOf = (from: number, to: number, label: HTMLElement) =>
+    `calc(${(from + to) * 50}% - ${label.offsetWidth / 2}px)`;
 
   function placeRange(on: ScaleLayout = layout()) {
     range.hidden = !star;

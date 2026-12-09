@@ -3,7 +3,8 @@
  * The scale of distance from Earth under the 3D view's stage: the slider over
  * the part the reader can travel, a dotted line past it, and a chosen star's
  * range under it. On the way to a galaxy, the part of the scale through the
- * Milky Way's stars is labeled, and a break marks where it ends.
+ * Milky Way's stars and the space past them are labeled, and a break marks
+ * where the stars end.
  * Their lengths depend on the object's distance, so the 3D view sets them
  * when it opens.
  */
@@ -11,7 +12,7 @@ import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
 ---
 
-<label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted">
+<label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-5 text-ink-muted">
   <output data-depth-distance class="text-ink" aria-live="off">
     You’re at Earth
   </output>
@@ -48,6 +49,14 @@ import Photograph from "@lucide/astro/icons/image";
           class="absolute top-full mt-0.5 whitespace-nowrap leading-none"
         >
           Milky Way
+        </span>
+        <span
+          data-scale-space
+          hidden
+          aria-hidden="true"
+          class="absolute top-full mt-0.5 whitespace-nowrap leading-none"
+        >
+          Intergalactic space
         </span>
         <Photograph
           size={14}

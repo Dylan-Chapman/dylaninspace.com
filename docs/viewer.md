@@ -50,10 +50,12 @@ From there it's paced as the way to a nebula is, so the galaxy grows as slowly a
 Pinching follows the same stretches, about a dozen pinches through the stars and the rest as for a nebula.
 While the reader is among the stars, the scale gives them its first 40%, in even light-years, then shows a break and runs on in much larger even light-years to the galaxy.
 The stars' part is labeled "Milky Way", so the reader knows they're passing our own galaxy's stars, not every star there is: the galaxy ahead is made of stars too.
+The rest is labeled "Intergalactic space".
+Strictly, the Milky Way's sparse outskirts reach a few times further than the break, which is only as far as our star data goes, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
 The break hides under the thumb as the thumb passes it, and the label hides while a chosen star's range is drawn under the scale in its place.
 As the reader passes the last stars, the scale zooms out over most of a second to even light-years all the way, so everything they've traveled so far shrinks to a sliver at its start.
 The break slides toward Earth with the stars' part of the scale and fades only near the end, where that part is too thin to point to.
-The "Milky Way" label stays, under the start of the scale, so the reader can see that the whole of our galaxy they've passed through is that thin sliver.
+The "Milky Way" label stays, under the start of the scale, so the reader can see that the whole of our galaxy they've passed through is that thin sliver, and "Intergalactic space" moves under the middle of the rest.
 Each turn of the wheel still moves the thumb about as far as before, so without the zoom nothing would show that each turn now covers far more light-years than it did among the stars.
 It zooms back in as they return among the stars, and it waits while the reader holds the slider, so the thumb doesn't jump out from under their pointer.
 Past a million light-years, the distance is written in millions, as "1.3 million light-years", so the change from thousands to millions is easy to notice.
