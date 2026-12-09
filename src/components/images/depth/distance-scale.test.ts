@@ -12,7 +12,8 @@ describe("how far from Earth the reader is, in words", () => {
     expect(lightYearsInWords(19_250_000)).toBe("19.3 million");
   });
 
-  it("leaves off the tenths when there are none", () => {
-    expect(lightYearsInWords(21_000_000)).toBe("21 million");
+  it("keeps the tenths when they're none, so the words don't change length", () => {
+    expect(lightYearsInWords(11_960_000)).toBe("12.0 million");
+    expect(lightYearsInWords(21_000_000)).toBe("21.0 million");
   });
 });

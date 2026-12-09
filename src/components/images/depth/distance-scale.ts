@@ -17,8 +17,12 @@ const ZOOM_MS = 800;
 /** A distance from Earth written out, as "4,950", or past a million, "1.3 million". */
 export function lightYearsInWords(lightYears: number) {
   if (lightYears < 1e6) return roughly(lightYears);
-  const millions = Math.round(lightYears / 1e5) / 10;
-  return `${millions.toLocaleString("en-US")} million`;
+  // Always to a tenth, so the words keep their length while traveling.
+  const millions = (lightYears / 1e6).toLocaleString("en-US", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return `${millions} million`;
 }
 
 interface Range {

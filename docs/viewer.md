@@ -53,6 +53,7 @@ As the reader passes the last stars, the scale zooms out over most of a second t
 Each turn of the wheel still moves the thumb about as far as before, so without the zoom nothing would show that each turn now covers far more light-years than it did among the stars.
 It zooms back in as they return among the stars, and it waits while the reader holds the slider, so the thumb doesn't jump out from under their pointer.
 Past a million light-years, the distance is written in millions, as "1.3 million light-years", so the change from thousands to millions is easy to notice.
+It always has a tenth, as "12.0 million", so the words keep their length while the reader travels.
 Among the stars, the reader can't move sideways, unless a chosen star needs it: a pixel of the photograph spans hundreds of light-years sideways that far away, so the slightest drag would sweep the stars across the stage, while the galaxy wouldn't move at all.
 A chosen star's range is drawn under the scale as it is over the photograph, faint behind it.
 
