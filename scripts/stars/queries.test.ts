@@ -61,6 +61,7 @@ describe("matching distances to stars", () => {
     dec: 2,
     phot_g_mean_mag: 12,
     bp_rp: 0.8,
+    phot_bp_rp_excess_factor: 1.2,
     parallax: 1,
     parallax_error: 0.1,
     ruwe: 1,

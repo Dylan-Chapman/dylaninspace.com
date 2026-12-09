@@ -8,6 +8,7 @@ export type GaiaRow = {
   dec: number;
   phot_g_mean_mag: number | null;
   bp_rp: number | null;
+  phot_bp_rp_excess_factor: number | null;
   parallax: number | null;
   parallax_error: number | null;
   ruwe: number | null;
@@ -89,7 +90,7 @@ export type StarRow = Omit<
 // a polygon, so the circle picks them out and the polygon trims the corners.
 export function starQuery(patch: SkyPatch): string {
   return `
-SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp,
+SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, phot_bp_rp_excess_factor,
   parallax, parallax_error, ruwe,
   teff_gspphot, teff_gspphot_lower, teff_gspphot_upper
 FROM gaiadr3.gaia_source

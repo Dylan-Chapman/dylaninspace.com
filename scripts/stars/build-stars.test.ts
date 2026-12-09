@@ -34,6 +34,7 @@ function gaiaRow(x: number, y: number, values: Partial<GaiaRow> = {}): GaiaRow {
     dec,
     phot_g_mean_mag: 12.345,
     bp_rp: 0.42,
+    phot_bp_rp_excess_factor: 1.18,
     parallax: 0.6734,
     parallax_error: 0.0213,
     ruwe: 1.0437,

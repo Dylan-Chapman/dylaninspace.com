@@ -16,6 +16,7 @@ import { FURTHEST, type PlateSolve } from "../src/utils/stars.ts";
 import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { fail } from "./stars/fail.ts";
+import { isLikelyStar } from "./stars/likely-stars.ts";
 import {
   MEASURED_MAGNITUDES,
   measurePhotographedStar,
@@ -88,15 +89,20 @@ const withDistance = withDistances(
   found,
   await lookUp(DISTANCES, found, "distances"),
 );
-console.log(`${withDistance.length} of them have distances.`);
+const likely = withDistance.filter((row) =>
+  isLikelyStar(row, { inFrontOfAGalaxy: nebula > FURTHEST }),
+);
+console.log(
+  `${withDistance.length} of them have distances. ${withDistance.length - likely.length} of those are left out as probably not stars of our galaxy.`,
+);
 const gaia = withLookedUp(
   withLookedUp(
-    withDistance,
+    likely,
     VARIABILITY,
-    await lookUp(VARIABILITY, withDistance, "variable star classes"),
+    await lookUp(VARIABILITY, likely, "variable star classes"),
   ),
   HOT_STAR_FIT,
-  await lookUp(HOT_STAR_FIT, withDistance, "hot-star temperatures"),
+  await lookUp(HOT_STAR_FIT, likely, "hot-star temperatures"),
 );
 const simbad = await askArchive<SimbadRow>(SIMBAD, simbadQuery(patch), {
   refresh,
