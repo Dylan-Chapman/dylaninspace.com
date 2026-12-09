@@ -60,13 +60,17 @@ Every heading puts the title first and the details, such as dates, under it; on 
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.
 A small box labeled "To scale" draws that comparison: the photograph as photographed, printed as a negative in ink the way sky surveys printed their plates, beside a full moon the size of the moons in the observation log.
 On wider screens it sits beside these lines, hanging from the section heading's rule, and on phones it goes under them.
-It also says how to find it from the nearest bright star people know, measured in fists held at arm's length.
-It comes before the observation log because anyone can use it to find the photograph by eye, while the log is for photographers.
+It also says how to find it from a star near it, measured in fists held at arm's length, the way people find things in the sky: start from a pattern they know, then from one of its stars, such as "About half a fist at arm's length below Aljanah, at one end of the Northern Cross's arms".
+The star is one of the brightest stars, which people know by name alone, or a star of a pattern the chart draws, down to magnitude 3.5, with where it is in the pattern.
+It's the nearest of these, unless a much brighter one is only a little farther; a photograph farther than three fists from all of them doesn't get the line.
+It comes before the observation log because it shows anyone where the photograph is in the sky, while the log is for photographers.
+Most of what's photographed is too faint to see by eye, so the section mostly gives a sense of place, such as "just beside Tejat, at Gemini's feet"; for the few things the eye can see, the same lines work as directions too.
 The numbers a photographer would use, the middle of the photograph in right ascension and declination and its pixel scale, go in the observation log.
 These are worked out from the plate solve when the site is built, so they're never typed by hand.
 Under them, a finder chart closes in on the photograph in two numbered panels.
 The photograph's frame is in the accent color wherever it appears, and nothing else is.
-The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills drawn in diagonal hatching, with the compass points on the ground: the bright stars by name, the patterns most people know, and the photograph's frame, drawn to scale but never smaller than a speck, in the middle of a small square outlined like the second panel's border and numbered 2, as an atlas marks an enlarged inset.
+The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills drawn in diagonal hatching, with the compass points on the ground: the bright stars by name, the patterns people know and the ones near popular photographs, and the photograph's frame, drawn to scale but never smaller than a speck, in the middle of a small square outlined like the second panel's border and numbered 2, as an atlas marks an enlarged inset.
+It names a pattern when most of it is in view, and always names the one "Finding it" starts from, so the reader knows what to look for.
 The second is that area enlarged, a little more sky than binoculars show, or four times the photograph's width if that's more, showing what the first does and adding every star the eye can see from a dark site, with the photograph in its frame printed as a negative.
 It stretches to take in the star or pattern that "Finding it" starts from, as long as it then spans no more than 20°, and names it in place of the names of its own stars; a landmark farther away gets its name at the panel's edge with an arrow pointing toward it.
 Its compass goes in whichever corner covers the fewest stars and lines.

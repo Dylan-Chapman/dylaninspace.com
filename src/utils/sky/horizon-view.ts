@@ -125,13 +125,16 @@ export function groundView(center: Point, latitude: number) {
 /**
  * The view facing a photograph's middle when it's highest, from a northern
  * latitude, with the area the close-up shows and the figure of
- * `constellation`, given by its abbreviation.
+ * `constellation`, given by its abbreviation. The pattern "Finding it"
+ * starts from, `landmarkPattern`, is named whenever any of it is in view,
+ * so the reader can look for it; other patterns only when most of them is.
  */
 export function horizonView(
   center: Point,
   constellation: string,
   latitude: number,
   area: CloseUpArea,
+  landmarkPattern?: string,
 ): HorizonView {
   const { facing, place, placeDirection } = groundView(center, latitude);
 
@@ -261,7 +264,9 @@ export function horizonView(
     starNames,
     names: [
       ...nameOf(figure, constellationNames[constellation]),
-      ...shown.flatMap(({ lines, name }) => nameOf(lines, name, MOSTLY)),
+      ...shown.flatMap(({ lines, name }) =>
+        nameOf(lines, name, name === landmarkPattern ? 0 : MOSTLY),
+      ),
     ],
     compass: compassPoints.flatMap((text, i) => {
       const placed = placeDirection([

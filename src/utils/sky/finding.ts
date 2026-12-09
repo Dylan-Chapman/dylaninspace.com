@@ -16,6 +16,9 @@ const FIST = 10;
 // A point farther than three fists from every landmark is easier to find
 // from the chart than from one.
 const FARTHEST = 3.25 * FIST;
+// Each magnitude fainter counts as this many degrees farther, so a much
+// brighter star a little farther away is the one to start from.
+const PER_MAGNITUDE = 3;
 
 const amounts: Record<number, string> = {
   0.5: "half a fist",
@@ -61,9 +64,10 @@ function wayFrom(landmark: Point, point: Point, latitude: number) {
 }
 
 /**
- * How to find a point on the sky from the nearest landmark that rises high
+ * How to find a point on the sky from a landmark near it that rises high
  * enough, from a northern latitude, such as "About a fist at arm's length
- * to the left of Betelgeuse". Nothing if no landmark is near enough.
+ * to the left of Betelgeuse". It starts from the nearest, unless a brighter
+ * one is only a little farther. Nothing if no landmark is near enough.
  */
 export function howToFind(
   point: Point,
@@ -75,7 +79,12 @@ export function howToFind(
       (landmark) =>
         away(landmark) <= FARTHEST && risesHighEnough(landmark.point, latitude),
     )
-    .sort((a, b) => away(a) - away(b));
+    .sort(
+      (a, b) =>
+        away(a) +
+        a.magnitude * PER_MAGNITUDE -
+        (away(b) + b.magnitude * PER_MAGNITUDE),
+    );
   if (!from) return undefined;
 
   const fists = Math.round((away(from) / FIST) * 2) / 2;

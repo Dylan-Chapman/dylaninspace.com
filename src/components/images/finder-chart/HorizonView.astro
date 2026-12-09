@@ -30,11 +30,26 @@ interface Props {
   area: CloseUpArea;
   /** The photograph's frame, as an SVG path in the view's units. */
   frame: string;
+  /** The pattern "Finding it" starts from, which the view always names. */
+  landmarkPattern?: string;
   class?: string;
 }
 
-const { center, constellation, area, frame, class: className } = Astro.props;
-const view = horizonView(center, constellation, config.latitude, area);
+const {
+  center,
+  constellation,
+  area,
+  frame,
+  landmarkPattern,
+  class: className,
+} = Astro.props;
+const view = horizonView(
+  center,
+  constellation,
+  config.latitude,
+  area,
+  landmarkPattern,
+);
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
 

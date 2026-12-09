@@ -162,7 +162,7 @@ describe("closeUp's landmark", () => {
       3000,
       "UMa",
       35,
-      landmark("the end of the Big Dipper’s handle"),
+      landmark("Alkaid, at the end of the Big Dipper’s handle"),
     );
     expect(alone.names.map(({ text }) => text)).not.toContain("Alkaid");
     expect(reaching.names[0].text).toBe("Alkaid");
@@ -237,7 +237,7 @@ describe("closeUp's landmark", () => {
 
 describe("closeUp's landmark, wherever it is", () => {
   it("points toward a landmark behind the viewer", () => {
-    // Cassiopeia is in the north, behind someone facing south toward a
+    // Caph is in the north, behind someone facing south toward a
     // photograph in Andromeda.
     const panel = closeUp(
       northUp(0, 30, 0.0005),
@@ -245,9 +245,9 @@ describe("closeUp's landmark, wherever it is", () => {
       1000,
       "And",
       35,
-      landmark("Cassiopeia’s W"),
+      landmark("Caph, at one end of Cassiopeia’s W"),
     );
-    expect(panel.names[0].text).toMatch(/^Cassiopeia’s W [↑↗↖]$/);
+    expect(panel.names[0].text).toMatch(/^Caph [↑↗↖]$/);
   });
 
   it("names a landmark on the photograph, even across its frame", () => {

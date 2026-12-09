@@ -1,43 +1,64 @@
 /**
- * The stars and patterns of stars most people know, for finding a
- * photograph's place from them.
+ * The stars and patterns of stars people know, for finding a photograph's
+ * place from them.
  */
-import { figures, type Point } from "@/utils/sky/chart";
+import { figures, separation, starNames, type Point } from "@/utils/sky/chart";
 import { highestAltitude } from "@/utils/sky/horizon";
 
 export interface Landmark {
-  /** Its name as a sentence would use it, such as "the Pleiades". */
+  /**
+   * Its name as a sentence would use it, such as "the Pleiades" or "Dubhe,
+   * in the Big Dipper's bowl".
+   */
   name: string;
   /** Its name as a chart prints it beside its star, when that's different. */
   label?: string;
   /** Its right ascension and declination, in degrees. */
   point: Point;
+  magnitude: number;
+  /** The name of the pattern it's in, as the chart prints it. */
+  pattern?: string;
 }
+
+const named = (name: string): Landmark => {
+  const [ra, dec, magnitude] = starNames.find((star) => star[3] === name)!;
+  return { name, point: [ra, dec], magnitude };
+};
+
+const star = (name: string) => named(name).point;
 
 /**
  * The brightest stars, Polaris and the Pleiades, by the names people know
  * them by. The Pleiades are at their brightest star, the only one the
- * horizon view shows.
+ * horizon view shows, and together they're about as bright as a star of
+ * magnitude 1.6.
  */
 export const namedStars: Landmark[] = [
-  { name: "Sirius", point: [101.287, -16.716] },
-  { name: "Canopus", point: [95.988, -52.696] },
-  { name: "Arcturus", point: [213.915, 19.182] },
-  { name: "Vega", point: [279.235, 38.784] },
-  { name: "Capella", point: [79.172, 45.998] },
-  { name: "Rigel", point: [78.634, -8.202] },
-  { name: "Procyon", point: [114.825, 5.225] },
-  { name: "Betelgeuse", point: [88.793, 7.407] },
-  { name: "Altair", point: [297.696, 8.868] },
-  { name: "Aldebaran", point: [68.98, 16.509] },
-  { name: "Antares", point: [247.352, -26.432] },
-  { name: "Spica", point: [201.298, -11.161] },
-  { name: "Pollux", point: [116.329, 28.026] },
-  { name: "Fomalhaut", point: [344.413, -29.622] },
-  { name: "Deneb", point: [310.358, 45.28] },
-  { name: "Regulus", point: [152.093, 11.967] },
-  { name: "Polaris", point: [37.954, 89.264] },
-  { name: "the Pleiades", label: "Pleiades", point: [56.871, 24.105] },
+  ...[
+    "Sirius",
+    "Canopus",
+    "Arcturus",
+    "Vega",
+    "Capella",
+    "Rigel",
+    "Procyon",
+    "Betelgeuse",
+    "Altair",
+    "Aldebaran",
+    "Antares",
+    "Spica",
+    "Pollux",
+    "Fomalhaut",
+    "Deneb",
+    "Regulus",
+    "Polaris",
+  ].map(named),
+  {
+    name: "the Pleiades",
+    label: "Pleiades",
+    point: [56.871, 24.105],
+    magnitude: 1.6,
+  },
 ];
 
 // Lower than this, in degrees above the horizon, a star is dimmed by the air
@@ -48,56 +69,178 @@ const LOWEST = 10;
 export const risesHighEnough = ([, dec]: Point, latitude: number) =>
   highestAltitude(dec, latitude) >= LOWEST;
 
-const star = (name: string) =>
-  namedStars.find((named) => named.name === name)!.point;
-
-const megrez: Point = [183.857, 57.033];
-const alkaid: Point = [206.885, 49.313];
-
-/**
- * The patterns of stars most people know, each with the constellation it
- * is, when it's a whole one, so it isn't drawn twice.
- */
-export const patterns: {
+export interface Pattern {
+  /** Its name as the chart prints it, such as "Big Dipper". */
   name: string;
+  /** Its name as a sentence uses it, when that's different. */
+  called?: string;
   lines: Point[][];
+  /**
+   * The constellation it's named for, so the chart doesn't draw and name
+   * both.
+   */
   constellation?: string;
-}[] = [
+  /**
+   * Where some of its stars are in it, as a sentence says it, by the star's
+   * name. Any other star is just "in" the pattern.
+   */
+  places?: Record<string, string>;
+}
+
+const BOWL = "in the Big Dipper’s bowl";
+const HANDLE = "in the Big Dipper’s handle";
+const W_ENDS = "at one end of Cassiopeia’s W";
+const CROSS_ARMS = "at one end of the Northern Cross’s arms";
+const FEET = "at Gemini’s feet";
+const SQUARE = "at a corner of the Great Square";
+
+/** The patterns of stars people know, and the ones near popular targets. */
+export const patterns: Pattern[] = [
   {
     name: "Big Dipper",
+    called: "the Big Dipper",
     lines: [
       [
-        megrez,
-        [165.932, 61.751], // Dubhe
-        [165.46, 56.382], // Merak
-        [178.458, 53.695], // Phecda
-        megrez,
-        [193.507, 55.96], // Alioth
-        [200.981, 54.925], // Mizar
-        alkaid,
+        star("Megrez"),
+        star("Dubhe"),
+        star("Merak"),
+        star("Phecda"),
+        star("Megrez"),
+        star("Alioth"),
+        star("Mizar"),
+        star("Alkaid"),
       ],
     ],
+    places: {
+      Dubhe: BOWL,
+      Merak: BOWL,
+      Phecda: BOWL,
+      Megrez: BOWL,
+      Alioth: HANDLE,
+      Mizar: HANDLE,
+      Alkaid: "at the end of the Big Dipper’s handle",
+    },
   },
-  { name: "Cassiopeia", lines: figures.Cas, constellation: "Cas" },
+  {
+    name: "Cassiopeia",
+    called: "Cassiopeia’s W",
+    lines: figures.Cas,
+    constellation: "Cas",
+    places: { Caph: W_ENDS, Segin: W_ENDS },
+  },
   { name: "Orion", lines: figures.Ori, constellation: "Ori" },
   { name: "Leo", lines: figures.Leo, constellation: "Leo" },
   { name: "Scorpius", lines: figures.Sco, constellation: "Sco" },
   {
     name: "Summer Triangle",
+    called: "the Summer Triangle",
     lines: [[star("Vega"), star("Deneb"), star("Altair"), star("Vega")]],
+  },
+  {
+    name: "Northern Cross",
+    called: "the Northern Cross",
+    lines: [
+      [star("Deneb"), star("Sadr"), star("Albireo")],
+      [star("Aljanah"), star("Sadr"), star("Fawaris")],
+    ],
+    places: {
+      Sadr: "at the middle of the Northern Cross",
+      Albireo: "at the foot of the Northern Cross",
+      Aljanah: CROSS_ARMS,
+      Fawaris: CROSS_ARMS,
+    },
+  },
+  {
+    name: "Gemini",
+    lines: figures.Gem,
+    constellation: "Gem",
+    places: { Propus: FEET, Tejat: FEET, Alhena: FEET },
+  },
+  {
+    name: "Great Square",
+    called: "the Great Square",
+    lines: [
+      [
+        star("Alpheratz"),
+        star("Scheat"),
+        star("Markab"),
+        star("Algenib"),
+        star("Alpheratz"),
+      ],
+    ],
+    places: {
+      Alpheratz: SQUARE,
+      Scheat: SQUARE,
+      Markab: SQUARE,
+      Algenib: SQUARE,
+    },
+  },
+  {
+    // The line of stars from a corner of the Great Square, the part of
+    // Andromeda people find.
+    name: "Andromeda",
+    lines: [
+      [star("Alpheratz"), [9.832, 30.861], star("Mirach"), star("Almach")],
+    ],
+    constellation: "And",
+  },
+  { name: "Cepheus", lines: figures.Cep, constellation: "Cep" },
+  { name: "Auriga", lines: figures.Aur, constellation: "Aur" },
+];
+
+// Fainter than this, a pattern's star is too hard to pick out to start from.
+const FAINTEST = 3.5;
+// A pattern's star this close to a landmark people know better, in degrees,
+// such as the stars of Orion's Belt, is left to that landmark.
+const BESIDE = 2;
+
+const known: Landmark[] = [
+  ...namedStars,
+  // At Alnilam, the middle star of the three, which together are about as
+  // bright as a star of magnitude 0.7.
+  {
+    name: "Orion’s Belt",
+    point: star("Alnilam"),
+    magnitude: 0.7,
+    pattern: "Orion",
   },
 ];
 
-/** The named stars, and the parts of patterns that are easy to pick out. */
+/**
+ * The named stars at the corners of a pattern's lines that are bright
+ * enough to start from, each with where it is in the pattern.
+ */
+function starsOf({ name, called = name, lines, places = {} }: Pattern) {
+  const corners = lines.flat();
+  return starNames.flatMap(([ra, dec, magnitude, star]): Landmark[] => {
+    const point: Point = [ra, dec];
+    const inPattern = corners.some((corner) => separation(corner, point) < 0.2);
+    const nearKnown = known.some(
+      (landmark) => separation(landmark.point, point) < BESIDE,
+    );
+    if (magnitude > FAINTEST || !inPattern || nearKnown) return [];
+    return [
+      {
+        name: `${star}, ${places[star] ?? `in ${called}`}`,
+        label: star,
+        point,
+        magnitude,
+        pattern: name,
+      },
+    ];
+  });
+}
+
+/**
+ * The named stars, Orion's Belt, and the bright stars of the patterns, each
+ * star once, in the first pattern it's in.
+ */
 export const landmarks: Landmark[] = [
-  ...namedStars,
-  {
-    name: "the end of the Big Dipper’s handle",
-    label: "Alkaid",
-    point: alkaid,
-  },
-  // Alnilam, the middle star of the three.
-  { name: "Orion’s Belt", point: [84.053, -1.202] },
-  // Navi, the middle star of the five.
-  { name: "Cassiopeia’s W", point: [14.177, 60.717] },
+  ...known,
+  ...patterns
+    .flatMap(starsOf)
+    .filter(
+      (landmark, i, all) =>
+        all.findIndex(({ label }) => label === landmark.label) === i,
+    ),
 ];

@@ -24,14 +24,9 @@ describe("howToFind", () => {
 
   it("says which way as the finder chart faces, even when the star is behind the viewer", () => {
     // Nearly overhead, a little to the north, so the chart faces north, with
-    // Regulus high in the south: over the top of the chart.
-    const found = howToFind([160, 40], 35);
-    expect(found?.from.name).toBe("Regulus");
-    expect(found?.text).toMatch(/^About .* at arm’s length below Regulus$/);
-    // Just south of overhead, so the chart faces south, with Cassiopeia in
-    // the north, over the top of it.
-    expect(howToFind([10, 32], 35)?.text).toMatch(
-      /^About .* at arm’s length below Cassiopeia’s W$/,
+    // Arcturus high in the south: over the top of the chart.
+    expect(howToFind([220, 37], 35)?.text).toBe(
+      "About two fists at arm’s length below Arcturus",
     );
   });
 
@@ -43,14 +38,30 @@ describe("howToFind", () => {
     }
   });
 
-  it("finds a point from the patterns people know, too", () => {
-    expect(howToFind([56.6, 25], 35)?.text).toBe("Just beside the Pleiades");
-    // The Pinwheel Galaxy.
-    expect(howToFind([210.8, 54.35], 35)?.from.name).toBe(
-      "the end of the Big Dipper’s handle",
+  it("finds a point from a star in a pattern, saying where it is in the pattern", () => {
+    // The Veil Nebula.
+    expect(howToFind([312.75, 30.7], 35)?.text).toBe(
+      "About half a fist at arm’s length below Aljanah, at one end of the Northern Cross’s arms",
     );
-    expect(howToFind([84, -4], 35)?.from.name).toBe("Orion’s Belt");
-    expect(howToFind([16, 58], 35)?.from.name).toBe("Cassiopeia’s W");
+    // The Jellyfish Nebula.
+    expect(howToFind([94.25, 22.5], 35)?.text).toBe(
+      "Just beside Tejat, at Gemini’s feet",
+    );
+    // The Elephant's Trunk Nebula.
+    expect(howToFind([324.7, 57.5], 35)?.from.name).toBe(
+      "Alderamin, in Cepheus",
+    );
+  });
+
+  it("finds a point from a group of stars people know as one", () => {
+    expect(howToFind([56.6, 25], 35)?.text).toBe("Just beside the Pleiades");
+    // The Orion Nebula, nearer Rigel but found from the Belt above it.
+    expect(howToFind([83.82, -5.39], 35)?.from.name).toBe("Orion’s Belt");
+  });
+
+  it("starts from a brighter star a little farther away over a fainter one nearer", () => {
+    // Lower's Nebula, about 6° from Alhena and 9° from Betelgeuse.
+    expect(howToFind([92.9, 15.5], 35)?.from.name).toBe("Betelgeuse");
   });
 
   it("never starts from a star too low in the south to see", () => {

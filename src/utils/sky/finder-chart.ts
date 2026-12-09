@@ -166,6 +166,8 @@ export interface CloseUp {
  * How big the close-up is and where its middle is, in the horizon view's
  * units: `usual` across around the photograph's middle, or, to take in a
  * landmark near enough, as near the middle as it can be while reaching it.
+ * A wide photograph's usual close-up can already take in a landmark farther
+ * than `REACH`.
  */
 function reachFor(
   outline: Point[],
@@ -182,7 +184,7 @@ function reachFor(
   const [left, right] = [Math.min(...xs) - room, Math.max(...xs) + room];
   const [top, bottom] = [Math.min(...ys) - room, Math.max(...ys) + room];
   const size = Math.max(usual, right - left, bottom - top);
-  if (size > REACH * perDegree) return centered;
+  if (size > Math.max(usual, REACH * perDegree)) return centered;
   return {
     size,
     middle: [

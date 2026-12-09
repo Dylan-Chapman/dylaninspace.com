@@ -62,6 +62,11 @@ describe("horizonView", () => {
     expect(california.names.map(({ text }) => text)).not.toContain("Orion");
   });
 
+  it("names the pattern “Finding it” starts from, even with only some of it in view", () => {
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, "Orion");
+    expect(california.names.map(({ text }) => text)).toContain("Orion");
+  });
+
   it("numbers the close-up's area at its top-left corner when that corner is clear", () => {
     const clear = { x: 150, y: 20, size: 10 };
     expect(horizonView([98, 5], "Mon", 35, clear).areaNumber).toEqual(
