@@ -1,7 +1,7 @@
 /** The queries for the Gaia archive and SIMBAD, which name the patch of sky or the stars in it. */
 import type { SkyPatch } from "./sky-patch.ts";
 
-/** A star from Gaia with its distance: a row of the star query joined to one of the distance queries. */
+/** A star from Gaia: a row of the star query with what the lookups found for it. */
 export type GaiaRow = {
   source_id: string;
   ra: number;
@@ -38,64 +38,90 @@ export type SimbadRow = {
 // text, even its spacing or the digits it rounds to, asks the archives again.
 const fixed = (n: number) => n.toFixed(6);
 
-const DISTANCE_COLUMNS = [
-  "r_med_geo",
-  "r_lo_geo",
-  "r_hi_geo",
-  "r_med_photogeo",
-  "r_lo_photogeo",
-  "r_hi_photogeo",
-] as const;
+/** A table that Gaia's stars are looked up in by number, and the columns read from it. */
+export interface Lookup {
+  table: string;
+  columns: readonly (keyof GaiaRow)[];
+}
+
+/** Bailer-Jones et al.'s distances, which the archive keeps apart from Gaia's own tables. */
+export const DISTANCES = {
+  table: "external.gaiaedr3_distance",
+  columns: [
+    "r_med_geo",
+    "r_lo_geo",
+    "r_hi_geo",
+    "r_med_photogeo",
+    "r_lo_photogeo",
+    "r_hi_photogeo",
+  ],
+} as const satisfies Lookup;
+
+/** The kind of variable star Gaia classes a star as, for the stars it found varying. */
+export const VARIABILITY = {
+  table: "gaiadr3.vari_classifier_result",
+  columns: ["best_class_name"],
+} as const satisfies Lookup;
+
+/** The temperature from Gaia's fit for hot stars. */
+export const HOT_STAR_FIT = {
+  table: "gaiadr3.astrophysical_parameters",
+  columns: ["teff_esphs", "teff_esphs_uncertainty"],
+} as const satisfies Lookup;
+
+/** A row of a lookup's answer. */
+export type LookupRow<Of extends Lookup> = Pick<
+  GaiaRow,
+  "source_id" | Of["columns"][number]
+>;
 
 /** A row of the star query's answer. */
-export type StarRow = Omit<GaiaRow, (typeof DISTANCE_COLUMNS)[number]>;
-/** A row of a distance query's answer. */
-export type DistanceRow = Pick<
+export type StarRow = Omit<
   GaiaRow,
-  "source_id" | (typeof DISTANCE_COLUMNS)[number]
+  [
+    typeof DISTANCES,
+    typeof VARIABILITY,
+    typeof HOT_STAR_FIT,
+  ][number]["columns"][number]
 >;
 
 // The archive finds stars in a circle quickly but searches the whole sky for
 // a polygon, so the circle picks them out and the polygon trims the corners.
 export function starQuery(patch: SkyPatch): string {
   return `
-SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
-  g.parallax, g.parallax_error, g.ruwe,
-  g.teff_gspphot, g.teff_gspphot_lower, g.teff_gspphot_upper,
-  v.best_class_name, a.teff_esphs, a.teff_esphs_uncertainty
-FROM gaiadr3.gaia_source AS g
-LEFT JOIN gaiadr3.vari_classifier_result AS v ON v.source_id = g.source_id
-LEFT JOIN gaiadr3.astrophysical_parameters AS a ON a.source_id = g.source_id
+SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp,
+  parallax, parallax_error, ruwe,
+  teff_gspphot, teff_gspphot_lower, teff_gspphot_upper
+FROM gaiadr3.gaia_source
 WHERE 1 = CONTAINS(
-  POINT('ICRS', g.ra, g.dec),
+  POINT('ICRS', ra, dec),
   CIRCLE('ICRS', ${fixed(patch.centerRa)}, ${fixed(patch.centerDec)}, ${fixed(patch.radius + 0.001)})
 ) AND 1 = CONTAINS(
-  POINT('ICRS', g.ra, g.dec),
+  POINT('ICRS', ra, dec),
   POLYGON('ICRS', ${patch.corners.flat().map(fixed).join(", ")})
 )`.trim();
 }
 
-// Joining Gaia's own tables to Bailer-Jones et al.'s distances, which the
-// archive keeps apart, takes it most of a minute whatever the patch's size,
-// long enough that it gives up some days. Looking the distances up by star
-// takes a second or two for this many, and each batch's answer is saved, so
+// The archive gives an anonymous query 60 seconds, and joining its tables
+// over a patch of sky can take longer. Looking a batch of this many stars up
+// in one table takes ten seconds or so, and each batch's answer is saved, so
 // a failed run picks up where it stopped.
-const STARS_PER_DISTANCE_QUERY = 1000;
+const STARS_PER_LOOKUP = 1000;
 
 /**
- * Queries for the distances of the given Gaia stars, each asking about a
+ * Queries that look the given Gaia stars up in a table, each asking about a
  * batch of them. The stars are sorted first, so the same stars make the same
  * batches, and the saved answers are found, whatever order Gaia lists them in.
  */
-export function distanceQueries(ids: string[]): string[] {
+export function lookupQueries(lookup: Lookup, ids: string[]): string[] {
   const sorted = ids.toSorted((a, b) => (BigInt(a) < BigInt(b) ? -1 : 1));
   const queries: string[] = [];
-  for (let i = 0; i < sorted.length; i += STARS_PER_DISTANCE_QUERY) {
-    const batch = sorted.slice(i, i + STARS_PER_DISTANCE_QUERY);
+  for (let i = 0; i < sorted.length; i += STARS_PER_LOOKUP) {
+    const batch = sorted.slice(i, i + STARS_PER_LOOKUP);
     queries.push(
       `
-SELECT source_id, ${DISTANCE_COLUMNS.join(", ")}
-FROM external.gaiaedr3_distance
+SELECT source_id, ${lookup.columns.join(", ")}
+FROM ${lookup.table}
 WHERE source_id IN (${batch.join(", ")})`.trim(),
     );
   }
@@ -108,13 +134,28 @@ WHERE source_id IN (${batch.join(", ")})`.trim(),
  */
 export function withDistances(
   stars: StarRow[],
-  distances: DistanceRow[],
-): GaiaRow[] {
+  distances: LookupRow<typeof DISTANCES>[],
+): (StarRow & LookupRow<typeof DISTANCES>)[] {
   const byId = new Map(distances.map((row) => [row.source_id, row]));
   return stars.flatMap((star) => {
     const distance = byId.get(star.source_id);
     return distance ? [{ ...star, ...distance }] : [];
   });
+}
+
+/** The stars with what a lookup found for them, and nothing for the stars it didn't find. */
+export function withLookedUp<
+  Row extends { source_id: string },
+  Of extends Lookup,
+>(stars: Row[], lookup: Of, found: LookupRow<Of>[]): (Row & LookupRow<Of>)[] {
+  const byId = new Map(found.map((row) => [row.source_id, row]));
+  const nothing = Object.fromEntries(
+    lookup.columns.map((column) => [column, null]),
+  ) as LookupRow<Of>;
+  return stars.map((star) => ({
+    ...star,
+    ...(byId.get(star.source_id) ?? nothing),
+  }));
 }
 
 // SIMBAD's positions can differ slightly from Gaia's, so its circle is a

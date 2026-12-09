@@ -246,8 +246,9 @@ What the reader can do in it, and why it behaves as it does, is in [`viewer.md`]
 
 It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, and its `depth` frontmatter, which gives that distance and the photograph with its stars removed.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
+The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up their distances, how their brightness varies and their temperatures from Gaia's fit for hot stars, a thousand stars at a time.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
-The queries name only the patch of sky, and their answers are kept in `node_modules/.cache/stars/` so running the script again doesn't ask again.
+The answers are kept in `node_modules/.cache/stars/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how the photograph shows a star of magnitude 13, from the light that stars near that magnitude add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them.
 

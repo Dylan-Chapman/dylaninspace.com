@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  distanceQueries,
+  DISTANCES,
+  lookupQueries,
+  VARIABILITY,
   withDistances,
-  type DistanceRow,
+  withLookedUp,
+  type LookupRow,
   type StarRow,
 } from "./queries.ts";
+
+const distanceQueries = (ids: string[]) => lookupQueries(DISTANCES, ids);
 
 const ids = (count: number) =>
   Array.from({ length: count }, (_, i) =>
@@ -13,13 +18,21 @@ const ids = (count: number) =>
 
 const idsIn = (query: string) => query.match(/IN \(([^)]*)\)/)![1].split(", ");
 
-describe("asking for distances", () => {
+describe("looking stars up", () => {
   it("asks about 2,500 stars in batches of at most 1,000, each star once", () => {
     const queries = distanceQueries(ids(2500));
     expect(queries.map((query) => idsIn(query).length)).toEqual([
       1000, 1000, 500,
     ]);
     expect(queries.flatMap(idsIn)).toEqual(ids(2500));
+  });
+
+  it("reads the lookup's columns from its table", () => {
+    expect(lookupQueries(VARIABILITY, ["11", "22"])).toEqual([
+      `SELECT source_id, best_class_name
+FROM gaiadr3.vari_classifier_result
+WHERE source_id IN (11, 22)`,
+    ]);
   });
 
   it("asks nothing when there are no stars", () => {
@@ -54,11 +67,11 @@ describe("matching distances to stars", () => {
     teff_gspphot: 5800,
     teff_gspphot_lower: 5700,
     teff_gspphot_upper: 5900,
-    best_class_name: null,
-    teff_esphs: null,
-    teff_esphs_uncertainty: null,
   });
-  const distance = (source_id: string, parsecs: number): DistanceRow => ({
+  const distance = (
+    source_id: string,
+    parsecs: number,
+  ): LookupRow<typeof DISTANCES> => ({
     source_id,
     r_med_geo: parsecs,
     r_lo_geo: parsecs - 10,
@@ -86,5 +99,28 @@ describe("matching distances to stars", () => {
       [distance("22", 200)],
     );
     expect(matched.map((row) => row.source_id)).toEqual(["22"]);
+  });
+});
+
+describe("matching what a lookup found to stars", () => {
+  const stars = [{ source_id: "11" }, { source_id: "22" }];
+
+  it("gives each star what was found for it, whatever order it came back in", () => {
+    expect(
+      withLookedUp(stars, VARIABILITY, [
+        { source_id: "22", best_class_name: "RS" },
+        { source_id: "11", best_class_name: "SOLAR_LIKE" },
+      ]),
+    ).toEqual([
+      { source_id: "11", best_class_name: "SOLAR_LIKE" },
+      { source_id: "22", best_class_name: "RS" },
+    ]);
+  });
+
+  it("keeps a star the lookup found nothing for, with nothing in its columns", () => {
+    expect(withLookedUp(stars, VARIABILITY, [])).toEqual([
+      { source_id: "11", best_class_name: null },
+      { source_id: "22", best_class_name: null },
+    ]);
   });
 });

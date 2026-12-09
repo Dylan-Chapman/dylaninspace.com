@@ -27,12 +27,17 @@ import {
 } from "./stars/plate-solve-check.ts";
 import {
   aliasQuery,
-  distanceQueries,
+  DISTANCES,
+  HOT_STAR_FIT,
+  lookupQueries,
   simbadQuery,
   starQuery,
+  VARIABILITY,
   withDistances,
+  withLookedUp,
   type AliasRow,
-  type DistanceRow,
+  type Lookup,
+  type LookupRow,
   type SimbadRow,
   type StarRow,
 } from "./stars/queries.ts";
@@ -78,16 +83,21 @@ if (starless.width !== width || starless.height !== height) {
 
 const patch = skyPatch(solve, width, height);
 const found = await askArchive<StarRow>(GAIA, starQuery(patch), { refresh });
-const queries = distanceQueries(found.map((star) => star.source_id));
-console.log(
-  `Gaia has ${found.length} stars in this patch of sky. Asking for their distances in ${queries.length} batches.`,
+console.log(`Gaia has ${found.length} stars in this patch of sky.`);
+const withDistance = withDistances(
+  found,
+  await lookUp(DISTANCES, found, "distances"),
 );
-const distances: DistanceRow[] = [];
-for (const query of queries) {
-  distances.push(...(await askArchive<DistanceRow>(GAIA, query, { refresh })));
-}
-const gaia = withDistances(found, distances);
-console.log(`${gaia.length} of them have distances.`);
+console.log(`${withDistance.length} of them have distances.`);
+const gaia = withLookedUp(
+  withLookedUp(
+    withDistance,
+    VARIABILITY,
+    await lookUp(VARIABILITY, withDistance, "variable star classes"),
+  ),
+  HOT_STAR_FIT,
+  await lookUp(HOT_STAR_FIT, withDistance, "hot-star temperatures"),
+);
 const simbad = await askArchive<SimbadRow>(SIMBAD, simbadQuery(patch), {
   refresh,
 });
@@ -169,6 +179,24 @@ console.log(
     `and ${count - inFront} behind it. SIMBAD lists ${listed} of them. ` +
     `${renamed} of those have a main name no one would say, so the panel calls them by another of their names.`,
 );
+
+/** Looks the stars up in one of Gaia's tables, a batch at a time. */
+async function lookUp<Of extends Lookup>(
+  lookup: Of,
+  stars: { source_id: string }[],
+  what: string,
+): Promise<LookupRow<Of>[]> {
+  const queries = lookupQueries(
+    lookup,
+    stars.map((star) => star.source_id),
+  );
+  console.log(`Asking for their ${what} in ${queries.length} batches.`);
+  const rows: LookupRow<Of>[] = [];
+  for (const query of queries) {
+    rows.push(...(await askArchive<LookupRow<Of>>(GAIA, query, { refresh })));
+  }
+  return rows;
+}
 
 /** A path in the frontmatter, which is relative to the entry's folder. */
 function resolve(file: string): string {
