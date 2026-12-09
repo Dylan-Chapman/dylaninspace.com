@@ -12,6 +12,7 @@ import {
 // Three stars on a photograph of the Rosette Nebula, brightest first.
 const stars: Stars = {
   count: 3,
+  photographed: { peak: 1.25, spread: 36.5 },
   x: Float32Array.from([1480.25, 212.5, 2999.75]),
   y: Float32Array.from([1020.5, 1873.125, 0.5]),
   distance: Uint16Array.from([5180, 1520, 9310]),
@@ -30,6 +31,7 @@ describe("stars.bin", () => {
   it("reads back a photograph with no stars", () => {
     const none: Stars = {
       count: 0,
+      photographed: { peak: 1.25, spread: 36.5 },
       x: new Float32Array(),
       y: new Float32Array(),
       distance: new Uint16Array(),
@@ -43,7 +45,7 @@ describe("stars.bin", () => {
 
   it("refuses a file written in another version of the layout", () => {
     const bytes = writeStars(stars);
-    new DataView(bytes.buffer).setUint32(0, 2, true);
+    new DataView(bytes.buffer).setUint32(0, 1, true);
     expect(() => readStars(bytes.buffer)).toThrow(/version/);
   });
 

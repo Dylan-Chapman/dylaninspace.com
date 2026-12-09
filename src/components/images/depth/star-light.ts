@@ -1,5 +1,5 @@
 /** How a star is drawn: its brightness, how far its light reaches and its color. */
-import { NO_COLOR, type Stars } from "@/utils/stars";
+import { NO_COLOR, type PhotographedStar, type Stars } from "@/utils/stars";
 
 // Measured on the Rosette's processed photograph: a narrow core and a faint
 // wide halo, matched to each star's total light.
@@ -7,6 +7,11 @@ const CORE = 1.7; // the core's size, in pixels of the photograph
 const HALO = 5.7; // the halo's size, in pixels of the photograph
 const HALO_SHARE = 0.1; // the share of a star's light in the halo
 const FULL_MAGNITUDE = 12.7; // how bright a star must be to fill its core
+// How a star of magnitude 13 measures on the Rosette's photograph. Stars on
+// another photograph are drawn brighter or fainter, and wider or narrower, by
+// how its own stars measure against this, since a different camera, filters
+// or processing can show the same star very differently.
+const ROSETTE_STAR: PhotographedStar = { peak: 1.016, spread: 38.3 };
 // The photograph's stretch shows a star one magnitude brighter with about
 // 1.7 times the light, rather than 2.5 times.
 const STRETCH = 0.59;
@@ -19,26 +24,38 @@ const GLOW = 2; // the size of the glow's middle, in pixels of the screen
 const GLOW_SHARE = 0.003; // the glow's share of the light the star has gained
 const GLOW_FALLOFF = 1; // how quickly the glow fades away from the star
 
-/** Each star's vertex holds where it is, its magnitude and its tint. */
+/**
+ * Each star's vertex holds where it is, how bright its middle is from Earth,
+ * how wide its light is drawn compared with the Rosette's stars, and its tint.
+ */
 export const STAR_ATTRIBUTES: [string, number][] = [
   ["position", 3],
-  ["magnitude", 1],
+  ["brightnessAtEarth", 1],
+  ["width", 1],
   ["tint", 3],
 ];
-export const FLOATS_PER_STAR = 7;
+export const FLOATS_PER_STAR = 8;
 
-/** The stars' vertices, each star placed by `place` at its distance. */
+/**
+ * The stars' vertices, each star placed by `place` at its distance and drawn
+ * as the photograph shows its stars.
+ */
 export function starVertices(
   stars: Stars,
   place: (x: number, y: number, distance: number) => number[],
 ) {
+  const { peak, spread } = stars.photographed;
+  const brighter = peak / ROSETTE_STAR.peak;
+  const width = Math.sqrt(spread / ROSETTE_STAR.spread);
   const vertices = new Float32Array(stars.count * FLOATS_PER_STAR);
   for (let i = 0; i < stars.count; i++) {
     const [r, g, b] = tint(stars.color[i]);
+    const magnitude = stars.magnitude[i] / 1000;
     vertices.set(
       [
         ...place(stars.x[i], stars.y[i], stars.distance[i]),
-        stars.magnitude[i] / 1000,
+        brighter * 10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE)),
+        width,
         r,
         g,
         b,
@@ -71,14 +88,14 @@ export function reachOf(
     position[2] - eye[2],
   );
   const closer = Math.hypot(...position) / fromEye;
-  const brightness =
-    10 ** (-0.4 * STRETCH * (vertices[at + 3] - FULL_MAGNITUDE)) * closer ** 2;
+  const brightness = vertices[at + 3] * closer ** 2;
+  const width = vertices[at + 4];
   const gained = Math.max(1 - 1 / closer ** 2, 0);
   let reach = 0;
   let light = 0;
   for (const [wanted, share, falloff] of [
-    [CORE * pixelsPerPixel, 1 - HALO_SHARE, 0],
-    [HALO * pixelsPerPixel, HALO_SHARE, 0],
+    [CORE * width * pixelsPerPixel, 1 - HALO_SHARE, 0],
+    [HALO * width * pixelsPerPixel, HALO_SHARE, 0],
     [GLOW * screenPixel, GLOW_SHARE * gained, GLOW_FALLOFF],
   ]) {
     const drawn = Math.max(wanted, SMALLEST);
@@ -133,7 +150,8 @@ uniform float pixelsPerPixel;
 uniform float screenPixel;
 uniform float largestPoint;
 in vec3 position;
-in float magnitude;
+in float brightnessAtEarth;
+in float width;
 in vec3 tint;
 out vec3 light;
 out float coreLight;
@@ -146,11 +164,11 @@ out float size;
 void main() {
   gl_Position = viewProjection * vec4(position, 1.0);
   float closer = length(position) / distance(position, eye);
-  float brightness = fade * pow(10.0, -0.4 * ${STRETCH} * (magnitude - ${FULL_MAGNITUDE})) * closer * closer;
+  float brightness = fade * brightnessAtEarth * closer * closer;
   // A core or halo narrower than the screen can draw smoothly is drawn
   // wider, and fainter to keep the same total light.
-  float wantedCore = ${CORE.toFixed(2)} * pixelsPerPixel;
-  float wantedHalo = ${HALO.toFixed(2)} * pixelsPerPixel;
+  float wantedCore = ${CORE.toFixed(2)} * width * pixelsPerPixel;
+  float wantedHalo = ${HALO.toFixed(2)} * width * pixelsPerPixel;
   core = max(wantedCore, ${SMALLEST.toFixed(2)});
   halo = max(wantedHalo, ${SMALLEST.toFixed(2)});
   coreLight = min(brightness * ${(1 - HALO_SHARE).toFixed(3)} * pow(wantedCore / core, 2.0), 1e5);

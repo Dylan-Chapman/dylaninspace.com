@@ -17,6 +17,10 @@ import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { fail } from "./stars/fail.ts";
 import {
+  MEASURED_MAGNITUDES,
+  measurePhotographedStar,
+} from "./stars/photographed-star.ts";
+import {
   CHECKED_MAGNITUDES,
   checkPlateSolve,
   CLOSE_PIXELS,
@@ -118,6 +122,27 @@ if (check.close < check.measured / 2) {
   );
 }
 
+const rgb = (file: string) =>
+  sharp(file)
+    .removeAlpha()
+    .toColourspace("srgb")
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+const photographed = measurePhotographedStar(
+  await rgb(photograph),
+  await rgb(resolve(depth.starless)),
+  stars,
+);
+if (!photographed) {
+  fail(
+    `Too few stars from magnitude ${MEASURED_MAGNITUDES.brightest} to ${MEASURED_MAGNITUDES.faintest} stand clear of others on the photograph ` +
+      "to measure how it shows its stars.",
+  );
+}
+console.log(
+  `A star of magnitude 13 on the photograph peaks at ${photographed.peak.toFixed(3)} and spreads over ${photographed.spread.toFixed(1)} pixels.`,
+);
+
 const tooFar = stars.filter(
   (star) => savedLightYears(star.farthest) === FURTHEST,
 ).length;
@@ -127,7 +152,7 @@ if (tooFar) {
       "and are saved as at most that far.",
   );
 }
-const file = starsBin(stars);
+const file = starsBin(stars, photographed);
 const saved = path.join(folder, "stars.bin");
 fs.writeFileSync(saved, file);
 fs.writeFileSync(

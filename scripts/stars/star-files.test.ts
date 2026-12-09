@@ -31,9 +31,11 @@ const stars: FetchedStar[] = [
   },
 ];
 
+const photographed = { peak: 1.25, spread: 36.5 };
+
 describe("stars.bin", () => {
   it("saves distances as whole light-years, and brightness and color in thousandths", () => {
-    const saved = readStars(starsBin(stars).buffer);
+    const saved = readStars(starsBin(stars, photographed).buffer);
     expect(Array.from(saved.distance)).toEqual([5180, 61_000]);
     expect(Array.from(saved.nearest)).toEqual([4871, 40_000]);
     expect(Array.from(saved.magnitude)).toEqual([6789, 18_950]);
@@ -42,8 +44,13 @@ describe("stars.bin", () => {
 
   it("saves a distance further than 65,535 light-years as that", () => {
     expect(savedLightYears(98_000)).toBe(FURTHEST);
-    const saved = readStars(starsBin(stars).buffer);
+    const saved = readStars(starsBin(stars, photographed).buffer);
     expect(saved.farthest[1]).toBe(65_535);
+  });
+
+  it("saves how the photograph shows a star of magnitude 13", () => {
+    const saved = readStars(starsBin(stars, photographed).buffer);
+    expect(saved.photographed).toEqual(photographed);
   });
 });
 

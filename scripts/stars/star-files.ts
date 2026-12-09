@@ -1,5 +1,9 @@
 /** The contents of stars.bin and star-details.json for the fetched stars. */
-import { NO_COLOR, writeStars } from "../../src/utils/stars.ts";
+import {
+  NO_COLOR,
+  writeStars,
+  type PhotographedStar,
+} from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
 
 // Distances are saved as whole light-years in 16 bits, so anything further
@@ -10,9 +14,13 @@ export function savedLightYears(lightYears: number): number {
   return Math.min(FURTHEST, Math.round(lightYears));
 }
 
-export function starsBin(stars: FetchedStar[]): Uint8Array<ArrayBuffer> {
+export function starsBin(
+  stars: FetchedStar[],
+  photographed: PhotographedStar,
+): Uint8Array<ArrayBuffer> {
   return writeStars({
     count: stars.length,
+    photographed,
     x: Float32Array.from(stars, (star) => star.x),
     y: Float32Array.from(stars, (star) => star.y),
     distance: Uint16Array.from(stars, (star) => savedLightYears(star.distance)),

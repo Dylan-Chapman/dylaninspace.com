@@ -50,6 +50,8 @@ const [bright, corner, besideBright, faint, tooFaint] = [0, 1, 2, 3, 4];
 
 const stars: Stars = {
   count: measured.length,
+  // As the Rosette's photograph shows its stars.
+  photographed: { peak: 1.016, spread: 38.3 },
   x: Float32Array.from(measured, (s) => s.x),
   y: Float32Array.from(measured, (s) => s.y),
   distance: Uint16Array.from(measured, (s) => s.distance),

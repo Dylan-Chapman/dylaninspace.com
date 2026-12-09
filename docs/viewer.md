@@ -16,7 +16,10 @@ Browsers without WebGL2 don't offer the 3D view.
 ## What the 3D view shows
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
-How brightly and widely a star is drawn was matched to the stars on the Rosette's photograph; a photograph processed very differently may need those numbers changed.
+How brightly and widely a star is drawn was matched by eye to the stars on the Rosette's photograph.
+Other photographs show the same star differently: the California Nebula's, taken through narrowband filters alone, with each pixel spanning more than three times as much sky, shows a magnitude-13 star with about an eighth of the Rosette's light, packed into fewer pixels.
+So each photograph's stars are measured against its starless version, and its stars are drawn brighter or fainter, and wider or narrower, by how they compare with the Rosette's.
+Without that, the drawn stars would swamp the California Nebula as soon as the reader left Earth, and those the reader passes would swell into glows much larger than the Rosette's.
 A star the reader comes closer to brightens by the true amount, not compressed as the photograph's stretch compresses the differences between stars, and it swells into a wide glow made from the light it has gained, so from Earth the stars still match the photograph.
 The glow is sized in pixels of the screen, so it's as large on a phone as on a wide screen.
 Because the view is as narrow as the photograph, most stars leave the stage before the reader comes much closer to them, so only the few the reader passes close by grow large.

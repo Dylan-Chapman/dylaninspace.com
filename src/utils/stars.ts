@@ -76,11 +76,23 @@ export function pixelToSky(
 }
 
 /**
+ * How a star of magnitude 13 looks on the photograph: the light its brightest
+ * pixel adds, and how many pixels its light would fill at that brightness.
+ * Light is counted as the 3D view adds it, so a pixel with light L is filled
+ * 1 − e^(−L) of the way to white.
+ */
+export interface PhotographedStar {
+  peak: number;
+  spread: number;
+}
+
+/**
  * The stars, one array per property, brightest first. A star's index is the
  * same in every array.
  */
 export interface Stars {
   count: number;
+  photographed: PhotographedStar;
   /** Where each star falls on the photograph, in pixels, counted as in the plate solve. */
   x: Float32Array;
   y: Float32Array;
@@ -107,11 +119,12 @@ export const NO_COLOR = -32768;
  * Bumped whenever the file's layout changes, so an old file is refused
  * rather than misread.
  */
-const VERSION = 1;
+const VERSION = 2;
 
 /*
  * stars.bin is little-endian: the version and the number of stars as two
- * 32-bit integers, then each array of Stars in the order listed there. The
+ * 32-bit integers, the photographed star's peak and spread as two 32-bit
+ * floats, then each array of Stars in the order listed there. The
  * 32-bit arrays come first so that every array starts on a multiple of its
  * own size, which typed arrays need.
  */
@@ -126,7 +139,7 @@ const columns = [
 ] as const;
 type Listed = (typeof columns)[number][0];
 
-const HEADER = 8;
+const HEADER = 16;
 
 /** The contents of a stars.bin file. */
 export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
@@ -138,6 +151,8 @@ export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   const header = new DataView(bytes.buffer);
   header.setUint32(0, VERSION, true);
   header.setUint32(4, stars.count, true);
+  header.setFloat32(8, stars.photographed.peak, true);
+  header.setFloat32(12, stars.photographed.spread, true);
   let offset = HEADER;
   for (const [name, Type] of columns) {
     const column = stars[name];
@@ -165,9 +180,16 @@ export function readStars(buffer: ArrayBuffer): Stars {
     );
   }
   const count = header.getUint32(4, true);
+  const photographed = {
+    peak: header.getFloat32(8, true),
+    spread: header.getFloat32(12, true),
+  };
   // Typed by the list of columns, so returning it as Stars fails to compile
   // if Stars has a column the list leaves out.
-  const stars = { count } as { count: number } & {
+  const stars = { count, photographed } as Pick<
+    Stars,
+    "count" | "photographed"
+  > & {
     [Name in Listed]: Stars[Name];
   };
   let offset = HEADER;

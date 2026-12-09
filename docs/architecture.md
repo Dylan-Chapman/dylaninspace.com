@@ -249,8 +249,9 @@ It needs the image's plate solve, which says where the photograph points on the 
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
 The queries name only the patch of sky, and their answers are kept in `node_modules/.cache/stars/` so running the script again doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
+It also measures how the photograph shows a star of magnitude 13, from the light that stars near that magnitude add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them.
 
-`stars.bin` holds, for each star from brightest to faintest, where it falls on the photograph in pixels, its distance and the range it probably lies in, in light-years, and its brightness and color as Gaia measured them.
+`stars.bin` holds how the photograph shows a star of magnitude 13, then, for each star from brightest to faintest, where it falls on the photograph in pixels, its distance and the range it probably lies in, in light-years, and its brightness and color as Gaia measured them.
 `utils/stars.ts` writes and reads it, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 

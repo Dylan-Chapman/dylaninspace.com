@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { measurePhotographedStar, type RgbImage } from "./photographed-star.ts";
+
+const width = 400;
+const height = 300;
+// A dim nebula behind every star.
+const BEHIND = 40;
+
+// A photograph of stars drawn as round blurs, `peak` light at their middle
+// and `blur` pixels wide, over the starless photograph.
+function photographOf(
+  stars: { x: number; y: number }[],
+  peak: number,
+  blur: number,
+): RgbImage {
+  const data = new Uint8Array(width * height * 3).fill(BEHIND);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let light = 0;
+      for (const star of stars) {
+        const r2 = (x + 0.5 - star.x) ** 2 + (y + 0.5 - star.y) ** 2;
+        light += peak * Math.exp(-r2 / (2 * blur * blur));
+      }
+      const filled = 1 - Math.exp(-light);
+      data.fill(
+        Math.round(BEHIND + filled * (256 - BEHIND)),
+        (y * width + x) * 3,
+        (y * width + x + 1) * 3,
+      );
+    }
+  }
+  return { data, info: { width, height } };
+}
+
+const starless: RgbImage = {
+  data: new Uint8Array(width * height * 3).fill(BEHIND),
+  info: { width, height },
+};
+
+// Thirty stars of magnitude 13 on a grid, well apart.
+const grid = Array.from({ length: 30 }, (_, i) => ({
+  x: 30.5 + (i % 6) * 60,
+  y: 30.5 + Math.floor(i / 6) * 55,
+  magnitude: 13,
+}));
+
+describe("how the photograph shows a star of magnitude 13", () => {
+  it("measures a star's brightest pixel and how far its light spreads", () => {
+    const measured = measurePhotographedStar(
+      photographOf(grid, 0.8, 1.5),
+      starless,
+      grid,
+    );
+    expect(measured?.peak).toBeCloseTo(0.8, 1);
+    // A round blur's light, summed, fills 2π times its width squared.
+    expect(measured?.spread).toBeCloseTo(2 * Math.PI * 1.5 ** 2, 0);
+  });
+
+  it("measures more spread on a photograph with wider stars", () => {
+    const sharp = measurePhotographedStar(
+      photographOf(grid, 0.8, 1),
+      starless,
+      grid,
+    );
+    const soft = measurePhotographedStar(
+      photographOf(grid, 0.8, 2),
+      starless,
+      grid,
+    );
+    expect(soft!.spread).toBeGreaterThan(sharp!.spread);
+  });
+
+  it("leaves out a star with a bright neighbor, whose light would be counted with its own", () => {
+    const neighbors = grid.map((star) => ({
+      x: star.x + 6,
+      y: star.y,
+      magnitude: 12,
+    }));
+    const photograph = photographOf([...grid, ...neighbors], 0.8, 1.5);
+    expect(
+      measurePhotographedStar(photograph, starless, [...neighbors, ...grid]),
+    ).toBeUndefined();
+  });
+
+  it("measures nothing when too few stars are near magnitude 13", () => {
+    const few = grid.slice(0, 10);
+    expect(
+      measurePhotographedStar(photographOf(few, 0.8, 1.5), starless, few),
+    ).toBeUndefined();
+  });
+});

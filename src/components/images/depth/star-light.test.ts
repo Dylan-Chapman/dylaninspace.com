@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import { NO_COLOR, type Stars } from "@/utils/stars";
 import { FLOATS_PER_STAR, reachOf, starVertices } from "./star-light";
 
-// Stars from Gaia, each given as its magnitude and its color (BP − RP).
+// As the Rosette's photograph shows its stars.
+const rosette = { peak: 1.016, spread: 38.3 };
+
+// Stars from Gaia, each given as its magnitude and its color (BP − RP), on a
+// photograph that shows them as the Rosette's does.
 function starsOf(...measured: { magnitude: number; color: number }[]): Stars {
   const count = measured.length;
   return {
     count,
+    photographed: rosette,
     x: new Float32Array(count),
     y: new Float32Array(count),
     distance: new Uint16Array(count).fill(1000),
@@ -25,7 +30,7 @@ function starsOf(...measured: { magnitude: number; color: number }[]): Stars {
 const ahead = (_x: number, _y: number, distance: number) => [0, 0, distance];
 const tintOf = (vertices: Float32Array, star: number) =>
   Array.from(
-    vertices.subarray(star * FLOATS_PER_STAR + 4, (star + 1) * FLOATS_PER_STAR),
+    vertices.subarray(star * FLOATS_PER_STAR + 5, (star + 1) * FLOATS_PER_STAR),
   );
 
 const atEarth = [0, 0, 0];
@@ -105,6 +110,22 @@ describe("how far a star's light reaches", () => {
   });
 });
 
+describe("how a photograph shows its stars", () => {
+  const reachOn = (photographed: Stars["photographed"]) => {
+    const stars = starsOf({ magnitude: 13, color: 0.9 });
+    const vertices = starVertices({ ...stars, photographed }, ahead);
+    return reachOf(vertices, 0, atEarth, 2, screenPixel, noticeable);
+  };
+
+  it("reaches further on a photograph whose stars are brighter", () => {
+    expect(reachOn({ ...rosette, peak: 4 })).toBeGreaterThan(reachOn(rosette));
+  });
+
+  it("reaches less far on a photograph whose stars spread over fewer pixels", () => {
+    expect(reachOn({ ...rosette, spread: 6 })).toBeLessThan(reachOn(rosette));
+  });
+});
+
 describe("a star's color", () => {
   it("is neutral for a star Gaia measured no color for", () => {
     const vertices = starVertices(
@@ -137,13 +158,12 @@ describe("a star's color", () => {
 });
 
 describe("a star's vertex", () => {
-  it("holds where the star is placed and its magnitude", () => {
+  it("holds where the star is placed", () => {
     const vertices = starVertices(
       starsOf({ magnitude: 12.345, color: 0.5 }),
       ahead,
     );
     expect(vertices.length).toBe(FLOATS_PER_STAR);
     expect(Array.from(vertices.subarray(0, 3))).toEqual([0, 0, 1000]);
-    expect(vertices[3]).toBeCloseTo(12.345, 5);
   });
 });
