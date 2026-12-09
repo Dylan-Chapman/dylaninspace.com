@@ -67,7 +67,14 @@ export function distanceScale(
   let frame = 0;
   let last = 0;
 
-  const layout = () => between(amongStars, even, zoom * zoom * (3 - 2 * zoom));
+  // Eased, and read as on the layout the zoom is heading for, which is the
+  // only one once it stops.
+  const layout = () => {
+    const out = zoom * zoom * (3 - 2 * zoom);
+    return zoomingOut
+      ? between(amongStars, even, out)
+      : between(even, amongStars, 1 - out);
+  };
 
   function zoomFor(lightYears: number) {
     const out = !zoomsIn(lightYears);
