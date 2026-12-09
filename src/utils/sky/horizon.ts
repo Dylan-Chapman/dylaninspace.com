@@ -6,7 +6,7 @@ import type { Point } from "@/utils/sky/chart";
 
 const RADIANS = Math.PI / 180;
 
-/** A direction from the ground, as a unit vector of its east, north and up parts. */
+/** A direction from the ground, as a unit vector of east, north and up. */
 export type Direction = [east: number, north: number, up: number];
 
 /**
@@ -29,11 +29,11 @@ export function directionOf(
   ];
 }
 
-/** The way to face to see a point when it's highest: south of overhead, or north. */
+/** Which way to face to see a point when it's highest, south or north. */
 export const facingFor = (dec: number, latitude: number): "south" | "north" =>
   dec < latitude ? "south" : "north";
 
-/** How high a point on the sky gets above the horizon from a latitude, in degrees. */
+/** How high a point on the sky gets from a latitude, in degrees. */
 export const highestAltitude = (dec: number, latitude: number) =>
   90 - Math.abs(latitude - dec);
 

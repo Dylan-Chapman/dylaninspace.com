@@ -1,36 +1,32 @@
 /**
  * The close-up of a finder chart: a small square area of the horizon view
  * around a photograph, enlarged, with the photograph in its frame. It's
- * drawn from the horizon view, so it's the same way up as the sky looks when
- * the photograph is highest: north up and east to the left facing south, and
- * the other way round facing north.
+ * drawn from the horizon view, so it's the same way up as the sky looks
+ * when the photograph is highest: north up and east to the left facing
+ * south, and the other way round facing north.
  */
 import {
   PANEL,
-  brightStars,
-  figures,
-  outlinePath,
-  pathOf,
-  besideStar,
-  boxOf,
+  boundsOf,
   circleBox,
-  isInside,
+  clamp,
+  figures,
+  inPanel,
   linesCross,
-  namePlacer,
-  separation,
+  outlinePath,
   overlaps,
+  pathOf,
+  placeStars,
   round,
-  starAt,
-  starNames,
-  starRadius,
   stepToward,
   type Box,
-  type Label,
   type Circle,
+  type Label,
   type Point,
 } from "@/utils/sky/chart";
+import { closeUpNames } from "@/utils/sky/close-up-names";
 import { groundView, type CloseUpArea } from "@/utils/sky/horizon-view";
-import { risesHighEnough, type Landmark } from "@/utils/sky/landmarks";
+import type { Landmark } from "@/utils/sky/landmarks";
 import { pixelToSky, type PlateSolve } from "@/utils/stars";
 
 /**
@@ -79,9 +75,6 @@ function frameOutline(solve: PlateSolve, width: number, height: number) {
   return outline;
 }
 
-const inPanel = (x: number, y: number, slack = 0) =>
-  x >= -slack && x <= PANEL + slack && y >= -slack && y <= PANEL + slack;
-
 /**
  * The faintest stars a panel shows, by how much sky it spans, so a wide
  * panel isn't crowded with stars. Tuned by eye: every star in the catalog,
@@ -96,9 +89,6 @@ export const faintestFor = (span: number) =>
 // at 18°.
 const STAR_STEP = 0.2;
 
-/** The font size of star names in the close-up, in the SVG's units. */
-export const CLOSE_UP_NAME_SIZE = 4.4;
-
 // The close-up is this many times as wide as the photograph's longer side,
 // and never less than MIN_SPAN degrees, a little more than binoculars show.
 const ZOOM = 4;
@@ -109,14 +99,8 @@ const MIN_SPAN = 8;
 // degrees clear around the landmark and the photograph for their names.
 const REACH = 20;
 const ROOM = 1.5;
-// How far a pointer to a landmark beyond the close-up sits from its edge,
-// in the SVG's units.
-const POINTER_INSET = 4;
 
-/**
- * The square the compass takes up in a corner of the panel, in the SVG's
- * units.
- */
+/** The side of the compass's square in a corner of the panel. */
 export const COMPASS_SIZE = 18;
 
 // A frame narrower than this, in the SVG's units, gets a ring around it.
@@ -178,11 +162,10 @@ function reachFor(
 ): { size: number; middle: Point; reaches: boolean } {
   const centered = { size: usual, middle: target, reaches: false };
   if (!landmark) return centered;
-  const room = ROOM * perDegree;
-  const xs = [...outline.map(([x]) => x), landmark[0]];
-  const ys = [...outline.map(([, y]) => y), landmark[1]];
-  const [left, right] = [Math.min(...xs) - room, Math.max(...xs) + room];
-  const [top, bottom] = [Math.min(...ys) - room, Math.max(...ys) + room];
+  const { left, right, top, bottom } = boundsOf(
+    [...outline, landmark],
+    ROOM * perDegree,
+  );
   const size = Math.max(usual, right - left, bottom - top);
   if (size > Math.max(usual, REACH * perDegree)) return centered;
   return {
@@ -226,48 +209,8 @@ function compassCorner(avoid: Box[], cost: (box: Box) => number): Box {
   );
 }
 
-/**
- * Places for a name just inside the panel's edge where a line from `from`
- * toward `toward` leaves it, with an arrow pointing that way: there first,
- * then further and further along the edge either side.
- */
-function pointerTo(from: Point, toward: Point, text: string): Label[] {
-  const [dx, dy] = [toward[0] - from[0], toward[1] - from[1]];
-  const reach = (start: number, step: number) =>
-    step === 0
-      ? Infinity
-      : ((step > 0 ? PANEL - POINTER_INSET : POINTER_INSET) - start) / step;
-  const t = Math.min(reach(from[0], dx), reach(from[1], dy));
-  const [x, y] = [from[0] + dx * t, from[1] + dy * t];
-  // Arrows for each eighth of a turn, starting from right and going
-  // counterclockwise, as the panel's y runs down.
-  const arrows = ["→", "↗", "↑", "↖", "←", "↙", "↓", "↘"];
-  const eighth = Math.round(Math.atan2(-dy, dx) / (Math.PI / 4));
-  const arrow = arrows[(eighth + 8) % 8];
-  const pointsLeft = dx < -Math.abs(dy) / 2;
-  const pointsRight = dx > Math.abs(dy) / 2;
-  const anchor = pointsRight ? "end" : pointsLeft ? "start" : "middle";
-  const alongTop = anchor === "middle";
-  const withArrow = pointsLeft ? `${arrow} ${text}` : `${text} ${arrow}`;
-  const halfWidth =
-    boxOf({ x: 0, y: 0, text: withArrow, anchor }, CLOSE_UP_NAME_SIZE).right +
-    1;
-  return [0, -8, 8, -16, 16, -24, 24].map((shift) => ({
-    x: round(alongTop ? clamp(x + shift, halfWidth, PANEL - halfWidth) : x),
-    y: round(
-      clamp(
-        y + 1.5 + (alongTop ? 0 : shift),
-        POINTER_INSET + 3,
-        PANEL - POINTER_INSET,
-      ),
-    ),
-    text: withArrow,
-    anchor,
-  }));
-}
-
-const clamp = (value: number, low: number, high: number) =>
-  Math.min(Math.max(value, low), high);
+const longestSide = ({ left, right, top, bottom }: Box) =>
+  Math.max(right - left, bottom - top);
 
 /**
  * An SVG transform that lays a photograph `width` by `height` pixels where
@@ -313,11 +256,7 @@ export function closeUp(
   const outline = frameOutline(solve, width, height)
     .map(ground.place)
     .filter((point) => point !== undefined);
-  const longest = Math.max(
-    Math.max(...outline.map(([x]) => x)) - Math.min(...outline.map(([x]) => x)),
-    Math.max(...outline.map(([, y]) => y)) -
-      Math.min(...outline.map(([, y]) => y)),
-  );
+  const longest = longestSide(boundsOf(outline));
   const usual = Math.max(MIN_SPAN, (ZOOM * longest) / perDegree) * perDegree;
   const reach = reachFor(
     outline,
@@ -347,37 +286,22 @@ export function closeUp(
     return placed && enlarge(placed);
   };
 
-  const faintest = faintestFor(span);
-  const stars: Circle[] = [];
-  for (const [ra, dec, magnitude] of brightStars) {
-    if (magnitude > faintest) continue;
-    const placed = place([ra, dec]);
-    if (placed && inPanel(...placed, 3))
-      stars.push({
-        x: round(placed[0]),
-        y: round(placed[1]),
-        r: starRadius(magnitude, faintest, STAR_STEP),
-      });
-  }
+  const stars = placeStars(
+    (point) => {
+      const placed = place(point);
+      return placed && inPanel(placed, 3) ? placed : undefined;
+    },
+    faintestFor(span),
+    STAR_STEP,
+  );
 
   const frame = outline.map(enlarge);
-  const xs = frame.map(([x]) => x);
-  const ys = frame.map(([, y]) => y);
-  const frameBox = {
-    left: Math.min(...xs) - 1,
-    right: Math.max(...xs) + 1,
-    top: Math.min(...ys) - 1,
-    bottom: Math.max(...ys) + 1,
-  };
+  const frameBounds = boundsOf(frame);
+  const frameBox = boundsOf(frame, 1);
   const middle = enlarge(target);
 
   const landmarkAt = landmark && place(landmark.point);
-  const landmarkBox = landmarkAt && {
-    left: landmarkAt[0] - 3,
-    right: landmarkAt[0] + 3,
-    top: landmarkAt[1] - 3,
-    bottom: landmarkAt[1] + 3,
-  };
+  const landmarkBox = landmarkAt && boundsOf([landmarkAt], 3);
   const figureLines = Object.values(figures)
     .flat()
     .map((line) => line.map(place));
@@ -388,7 +312,7 @@ export function closeUp(
       (linesCross(figureLines, box) ? 3 : 0),
   );
 
-  const names = namesFor({
+  const names = closeUpNames({
     stars,
     frame,
     compass,
@@ -425,120 +349,13 @@ export function closeUp(
       width,
       height,
     ),
-    photoSize: round(
-      Math.max(
-        frameBox.right - frameBox.left - 2,
-        frameBox.bottom - frameBox.top - 2,
-      ),
-    ),
+    photoSize: round(longestSide(frameBounds)),
     compass: [round(compass.left), round(compass.top)],
     ring:
-      frameBox.right - frameBox.left - 2 < SMALLEST_FRAME
+      frameBounds.right - frameBounds.left < SMALLEST_FRAME
         ? { x: round(middle[0]), y: round(middle[1]), r: SMALLEST_FRAME }
         : undefined,
     frameInView: outlinePath(frameInView),
     names,
   };
-}
-
-/**
- * The landmark "Finding it" starts from, whether the close-up takes it in,
- * and if not, a point in the panel in its direction.
- */
-type PanelLandmark = Landmark & { reached: boolean; way?: Point };
-
-/**
- * The names in the close-up, each clear of the others, the compass and the
- * photograph's frame. The landmark's goes first, so it always finds room:
- * beside it when the panel takes it in, or else at the panel's edge
- * pointing toward it from the photograph, at `middle`. Then the names of the
- * brighter stars, leaving out the landmark's own stars, such as Alcyone and
- * Atlas in the Pleiades.
- */
-function namesFor({
-  stars,
-  frame,
-  compass,
-  place,
-  latitude,
-  landmark,
-  middle,
-}: {
-  stars: Circle[];
-  frame: Point[];
-  compass: Box;
-  place: (point: Point) => Point | undefined;
-  latitude: number;
-  landmark?: PanelLandmark;
-  middle: Point;
-}): Label[] {
-  // A name can sit close beside the photograph's frame, but not across it
-  // or inside it. A star on the photograph itself has nowhere clear beside
-  // it, so its name only has to be mostly outside the frame, and clear of
-  // its corners so it doesn't read as the photograph's label.
-  const outsideFrame = (box: Box) =>
-    !linesCross([[...frame, frame[0]]], box) &&
-    !isInside([box.left, box.top], frame);
-  const mostlyOutsideFrame = (box: Box) =>
-    !isInside(
-      [(box.left + box.right) / 2, (box.top + box.bottom) / 2],
-      frame,
-    ) &&
-    frame.every(
-      ([x, y]) =>
-        x < box.left || x > box.right || y < box.top || y > box.bottom,
-    );
-  const placeName = namePlacer(
-    [PANEL, PANEL],
-    [
-      { box: compass },
-      ...stars
-        .filter(({ r }) => r > 1.2)
-        .map((star) => ({ box: circleBox(star), star })),
-    ],
-    outsideFrame,
-  );
-  const nameStar = (point: Point, name: string, acrossFrame = false) => {
-    const placed = place(point);
-    if (!placed || !inPanel(...placed) || !risesHighEnough(point, latitude))
-      return [];
-    const own = starAt(stars, placed);
-    const [x, y] = placed;
-    return placeName(
-      besideStar(own ?? { x, y, r: 0 }, name),
-      CLOSE_UP_NAME_SIZE,
-      own,
-      acrossFrame
-        ? () => true
-        : isInside(placed, frame)
-          ? mostlyOutsideFrame
-          : outsideFrame,
-    );
-  };
-  // "Finding it" starts from the landmark, so its name goes in even if it
-  // has to cross the photograph's frame.
-  const nameLandmark = ({
-    point,
-    name,
-    label,
-    reached,
-    way,
-  }: PanelLandmark) => {
-    const text = label ?? name;
-    if (!reached)
-      return way
-        ? placeName(pointerTo(middle, way, text), CLOSE_UP_NAME_SIZE)
-        : [];
-    const beside = nameStar(point, text);
-    return beside.length > 0 ? beside : nameStar(point, text, true);
-  };
-
-  return [
-    ...(landmark ? nameLandmark(landmark) : []),
-    ...starNames.flatMap(([ra, dec, , name]) =>
-      landmark && separation([ra, dec], landmark.point) < 1
-        ? []
-        : nameStar([ra, dec], name),
-    ),
-  ];
 }

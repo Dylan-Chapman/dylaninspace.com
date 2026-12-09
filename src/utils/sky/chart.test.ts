@@ -214,37 +214,49 @@ describe("namePlacer", () => {
   const left = { x: 40, y: 50, text: "Sirius", anchor: "end" } as const;
 
   it("takes the first side with room", () => {
-    const place = namePlacer([100, 100], []);
-    expect(place([right, left], 4)).toEqual([right]);
+    const names = namePlacer([100, 100], [], []);
+    expect(names.place([right, left], 4)).toEqual([right]);
   });
 
   it("moves to the next side when the first covers a name placed before", () => {
-    const place = namePlacer([100, 100], []);
-    place([right], 4);
-    expect(place([right, left], 4)).toEqual([left]);
+    const names = namePlacer([100, 100], [], []);
+    names.place([right], 4);
+    expect(names.place([right, left], 4)).toEqual([left]);
   });
 
   it("keeps a name inside the drawing", () => {
-    const place = namePlacer([60, 100], []);
-    expect(place([right, left], 4)).toEqual([left]);
+    const names = namePlacer([60, 100], [], []);
+    expect(names.place([right, left], 4)).toEqual([left]);
+  });
+
+  it("keeps a name off the boxes the drawing marks", () => {
+    const box = { left: 48, right: 70, top: 40, bottom: 60 };
+    const names = namePlacer([100, 100], [], [box]);
+    expect(names.place([right, left], 4)).toEqual([left]);
   });
 
   it("leaves out the places a drawing rules out", () => {
-    const place = namePlacer([100, 100], [], (box) => box.left >= 50);
-    expect(place([left, right], 4)).toEqual([right]);
+    const names = namePlacer([100, 100], [], [], (box) => box.left >= 50);
+    expect(names.place([left, right], 4)).toEqual([right]);
   });
 
   it("can rule out different places for one name", () => {
-    const place = namePlacer([100, 100], [], (box) => box.left >= 50);
-    expect(place([left, right], 4, undefined, () => true)).toEqual([left]);
+    const names = namePlacer([100, 100], [], [], (box) => box.left >= 50);
+    expect(names.place([left, right], 4, () => true)).toEqual([left]);
   });
 
-  it("lets a name cover its own star, but not another", () => {
-    const star = { x: 51, y: 49, r: 2 };
-    const box = { left: 49, right: 53, top: 47, bottom: 51 };
-    expect(namePlacer([100, 100], [{ box, star }])([right], 4, star)).toEqual([
-      right,
-    ]);
-    expect(namePlacer([100, 100], [{ box, star }])([right], 4)).toEqual([]);
+  it("lets a name cover its own star, but not another bright one", () => {
+    // Deneb's name to its right would cover Vega.
+    const deneb = { x: 47, y: 49, r: 2 };
+    const vega = { x: 60, y: 49, r: 2 };
+    const names = namePlacer([100, 100], [deneb, vega], []);
+    expect(names.beside([60, 49], "Vega", 4)[0].anchor).toBe("start");
+    expect(names.beside([47, 49], "Deneb", 4)[0].anchor).not.toBe("start");
+  });
+
+  it("lets a name cover a faint star", () => {
+    const faint = { x: 53, y: 49, r: 1 };
+    const names = namePlacer([100, 100], [faint], []);
+    expect(names.place([right], 4)).toEqual([right]);
   });
 });

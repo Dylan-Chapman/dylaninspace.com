@@ -13,7 +13,9 @@ export const rosette: PlateSolve = {
   CD2_2: 0.0003339371363531,
 };
 
-/** A photograph with north up, `scale` degrees to a pixel, centered on a point. */
+/**
+ * A photograph with north up, `scale` degrees to a pixel, centered on a point.
+ */
 export const northUp = (
   ra: number,
   dec: number,

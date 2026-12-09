@@ -1,0 +1,25 @@
+---
+/**
+ * A chart's constellation lines: every other constellation faintly, the
+ * patterns people know a little stronger, and the photograph's
+ * constellation in ink.
+ */
+interface Props {
+  /** Each as an SVG path. */
+  others: string;
+  patterns?: string;
+  figure: string;
+  /** A mask that hides the lines where they'd cross something. */
+  mask?: string;
+}
+
+const { others, patterns, figure, mask } = Astro.props;
+---
+
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" mask={mask}>
+  <path d={others} class="stroke-rule" stroke-width="0.3" />
+  {patterns && (
+    <path d={patterns} class="stroke-ink-muted" stroke-width="0.4" />
+  )}
+  <path d={figure} stroke="currentColor" stroke-width="0.45" />
+</g>

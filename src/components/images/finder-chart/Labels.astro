@@ -1,0 +1,30 @@
+---
+/**
+ * A chart's names in italic, each on a paper-colored outline that breaks
+ * the lines and stars behind it.
+ */
+import type { Label } from "@/utils/sky/chart";
+
+interface Props {
+  labels: Label[];
+  /** The font size, in the SVG's units. */
+  size: number;
+  /** The fill color, such as `fill-ink`. */
+  class: string;
+}
+
+const { labels, size, class: className } = Astro.props;
+---
+
+<g
+  class:list={["stroke-surface font-serif italic", className]}
+  stroke-width="1"
+  paint-order="stroke"
+  font-size={size}
+>
+  {labels.map(({ x, y, text, anchor }) => (
+    <text x={x} y={y} text-anchor={anchor}>
+      {text}
+    </text>
+  ))}
+</g>

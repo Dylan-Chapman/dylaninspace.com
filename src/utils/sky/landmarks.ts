@@ -20,10 +20,12 @@ export interface Landmark {
   pattern?: string;
 }
 
-const named = (name: string): Landmark => {
-  const [ra, dec, magnitude] = starNames.find((star) => star[3] === name)!;
+function named(name: string): Landmark {
+  const star = starNames.find((star) => star[3] === name);
+  if (!star) throw new Error(`No star is named ${name} in star-names.json`);
+  const [ra, dec, magnitude] = star;
   return { name, point: [ra, dec], magnitude };
-};
+}
 
 const star = (name: string) => named(name).point;
 
@@ -65,7 +67,7 @@ export const namedStars: Landmark[] = [
 // and hidden by trees and hills too often to find anything from.
 const LOWEST = 10;
 
-/** Whether a point on the sky gets high enough to see easily from a latitude. */
+/** Whether a point gets high enough to see easily from a latitude. */
 export const risesHighEnough = ([, dec]: Point, latitude: number) =>
   highestAltitude(dec, latitude) >= LOWEST;
 
@@ -180,7 +182,13 @@ export const patterns: Pattern[] = [
     // Andromeda people find.
     name: "Andromeda",
     lines: [
-      [star("Alpheratz"), [9.832, 30.861], star("Mirach"), star("Almach")],
+      [
+        star("Alpheratz"),
+        // Delta Andromedae, which has no name of its own.
+        [9.832, 30.861],
+        star("Mirach"),
+        star("Almach"),
+      ],
     ],
     constellation: "And",
   },

@@ -13,7 +13,7 @@ import type { Landmark } from "@/utils/sky/landmarks";
 import { pixelToSky, type PlateSolve } from "@/utils/stars";
 
 export interface SkyPosition {
-  /** The right ascension and declination of the photograph's middle, in degrees. */
+  /** The photograph's middle, by right ascension and declination in degrees. */
   center: { ra: number; dec: number };
   /** How much sky the photograph spans across and down, in degrees. */
   width: number;
@@ -78,7 +78,10 @@ export function skyPosition(
   };
 }
 
-/** A right ascension in degrees, written in hours, minutes and seconds: "6h 31m 42s". */
+/**
+ * A right ascension in degrees, written in hours, minutes and seconds:
+ * "6h 31m 42s".
+ */
 export function formatRightAscension(degrees: number) {
   const total = Math.round((degrees / 15) * 3600);
   const hours = Math.floor(total / 3600) % 24;
@@ -87,7 +90,10 @@ export function formatRightAscension(degrees: number) {
   return `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
 }
 
-/** A declination in degrees, written in degrees, arcminutes and arcseconds: "+5° 00′ 06″". */
+/**
+ * A declination in degrees, written in degrees, arcminutes and arcseconds:
+ * "+5° 00′ 06″".
+ */
 export function formatDeclination(degrees: number) {
   const total = Math.round(Math.abs(degrees) * 3600);
   const sign = total === 0 ? "" : degrees < 0 ? "−" : "+";

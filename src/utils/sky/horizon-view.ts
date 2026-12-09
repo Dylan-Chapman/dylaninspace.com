@@ -4,17 +4,17 @@
  * stars, the patterns people know, and the photograph's place.
  */
 import {
-  besideStar,
-  brightStars,
+  ASCENT,
+  boundsOf,
+  capitalsBoxOf,
   circleBox,
   figures,
   linesCross,
   namePlacer,
   overlaps,
   pathOf,
+  placeStars,
   round,
-  starAt,
-  starRadius,
   type Box,
   type Circle,
   type Label,
@@ -32,7 +32,7 @@ import { namedStars, patterns, risesHighEnough } from "@/utils/sky/landmarks";
 
 /** The view's width, in the SVG's units; it's as tall as the square panels. */
 export const WIDE = 200;
-/** How far down the view the horizon is, leaving room under it for the ground. */
+/** How far down the view the horizon is, leaving room for the ground. */
 export const HORIZON = 84;
 // How far down the view the top of the sky it shows is.
 const TOP = 8;
@@ -137,17 +137,10 @@ export function horizonView(
   landmarkPattern?: string,
 ): HorizonView {
   const { facing, place, placeDirection } = groundView(center, latitude);
-
-  const stars: Circle[] = [];
-  for (const [ra, dec, magnitude] of brightStars) {
-    const placed = magnitude <= FAINTEST && place([ra, dec]);
-    if (placed && inView(placed, 3))
-      stars.push({
-        x: round(placed[0]),
-        y: round(placed[1]),
-        r: starRadius(magnitude, FAINTEST),
-      });
-  }
+  const stars = placeStars((point) => {
+    const placed = place(point);
+    return placed && inView(placed, 3) ? placed : undefined;
+  }, FAINTEST);
 
   const shown = patterns.filter(
     (pattern) => pattern.constellation !== constellation,
@@ -158,20 +151,12 @@ export function horizonView(
   const target = place(center)!;
 
   // The close-up's number goes above the area's top-left corner, or at the
-  // first other corner where it covers no star or pattern's line. Its digit
-  // is 0.6 of the font size wide, as every monospaced letter is.
-  const numberBox = ({ x, y, anchor }: Label): Box => {
-    const width = AREA_NUMBER_SIZE * 0.6;
-    const left = anchor === "start" ? x : x - width;
-    return {
-      left: left - AREA_NUMBER_ROOM,
-      right: left + width + AREA_NUMBER_ROOM,
-      top: y - AREA_NUMBER_SIZE * 0.75 - AREA_NUMBER_ROOM,
-      bottom: y + AREA_NUMBER_ROOM,
-    };
-  };
+  // first other corner where it covers no star or pattern's line.
+  const numberBox = (label: Label) =>
+    capitalsBoxOf(label, AREA_NUMBER_SIZE, AREA_NUMBER_ROOM);
   const above = area.y - AREA_NUMBER_GAP;
-  const below = area.y + area.size + AREA_NUMBER_GAP + AREA_NUMBER_SIZE * 0.75;
+  const below =
+    area.y + area.size + AREA_NUMBER_GAP + AREA_NUMBER_SIZE * ASCENT;
   const corners: Label[] = [
     { x: area.x, y: above, text: "2", anchor: "start" },
     { x: area.x + area.size, y: above, text: "2", anchor: "end" },
@@ -190,51 +175,38 @@ export function horizonView(
   // Names are placed one at a time, each on the first side of its star or
   // pattern where it covers no other name, bright star, the close-up's area
   // or its number.
-  const placeName = namePlacer(
-    [WIDE, HORIZON - 4],
-    [
-      {
-        box: {
-          left: area.x - 1,
-          right: area.x + area.size + 1,
-          top: area.y - 1,
-          bottom: area.y + area.size + 1,
-        },
-      },
-      { box: numberBox(areaNumber) },
-      ...stars
-        .filter(({ r }) => r > 1.2)
-        .map((star) => ({ box: circleBox(star), star })),
-    ],
-  );
+  const names = namePlacer([WIDE, HORIZON - 4], stars, [
+    boundsOf(
+      [
+        [area.x, area.y],
+        [area.x + area.size, area.y + area.size],
+      ],
+      1,
+    ),
+    numberBox(areaNumber),
+  ]);
 
   const starNames = namedStars.flatMap(({ name, label = name, point }) => {
     const placed = place(point);
-    if (!placed || !inView(placed) || !risesHighEnough(point, latitude))
-      return [];
-    const own = starAt(stars, placed);
-    const [x, y] = placed;
-    return placeName(
-      besideStar(own ?? { x, y, r: 0 }, label),
-      STAR_NAME_SIZE,
-      own,
-    );
+    return placed && inView(placed) && risesHighEnough(point, latitude)
+      ? names.beside(placed, label, STAR_NAME_SIZE)
+      : [];
   });
 
-  const nameOf = (lines: Point[][], text: string, whole = 0) => {
-    const points = lines.flat();
-    const placed = points
+  function inViewOf(lines: Point[][]) {
+    return lines
+      .flat()
       .map(place)
       .filter((point): point is Point => point !== undefined && inView(point));
-    if (placed.length === 0 || placed.length <= whole * points.length)
-      return [];
-    const xs = placed.map(([x]) => x);
-    const ys = placed.map(([, y]) => y);
-    const [left, right] = [Math.min(...xs), Math.max(...xs)];
-    const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  }
+
+  /** Places a pattern's name below, above, right or left of it. */
+  function nameAround(placed: Point[], text: string) {
+    if (placed.length === 0) return [];
+    const { left, right, top, bottom } = boundsOf(placed);
     const x = round((left + right) / 2);
     const y = round((top + bottom) / 2 + 1.5);
-    return placeName(
+    return names.place(
       [
         { x, y: round(bottom + 5.5), text, anchor: "middle" },
         { x, y: round(top - 2.5), text, anchor: "middle" },
@@ -243,7 +215,14 @@ export function horizonView(
       ],
       NAME_SIZE,
     );
-  };
+  }
+
+  function nameOf(lines: Point[][], text: string, whole = 0) {
+    const placed = inViewOf(lines);
+    return placed.length > whole * lines.flat().length
+      ? nameAround(placed, text)
+      : [];
+  }
 
   return {
     facing,

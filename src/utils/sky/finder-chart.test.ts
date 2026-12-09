@@ -1,32 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { PANEL, boxOf, overlaps } from "@/utils/sky/chart";
 import {
-  CLOSE_UP_NAME_SIZE,
-  COMPASS_SIZE,
-  closeUp,
-  faintestFor,
-} from "@/utils/sky/finder-chart";
+  PANEL,
+  boundsOf,
+  boxOf,
+  overlaps,
+  type Point,
+} from "@/utils/sky/chart";
+import { CLOSE_UP_NAME_SIZE } from "@/utils/sky/close-up-names";
+import { COMPASS_SIZE, closeUp, faintestFor } from "@/utils/sky/finder-chart";
 import { horizonView } from "@/utils/sky/horizon-view";
 import { landmarks } from "@/utils/sky/landmarks";
 import { northUp, rosette } from "@/utils/sky/test-helpers";
 
 /** The points an SVG path passes through. */
 const points = (path: string) =>
-  [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [
+  [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]): Point => [
     Number(x),
     Number(y),
   ]);
 
-const bounds = (path: string) => {
-  const xs = points(path).map(([x]) => x);
-  const ys = points(path).map(([, y]) => y);
-  return {
-    left: Math.min(...xs),
-    right: Math.max(...xs),
-    top: Math.min(...ys),
-    bottom: Math.max(...ys),
-  };
-};
+const bounds = (path: string) => boundsOf(points(path));
 
 describe("faintestFor", () => {
   it("shows fainter stars the less sky a panel spans", () => {

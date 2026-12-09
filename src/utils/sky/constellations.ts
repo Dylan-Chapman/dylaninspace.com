@@ -94,7 +94,10 @@ export const constellationNames: Record<string, string> = {
   Vul: "Vulpecula",
 };
 
-/** The abbreviation of the constellation a J2000 position, in degrees, is in, such as "Mon". */
+/**
+ * The abbreviation of the constellation a J2000 position, in degrees, is in,
+ * such as "Mon".
+ */
 export function constellationAt(ra: number, dec: number): string {
   const [ra1875, dec1875] = toEquinox1875(ra, dec);
   const hours = ra1875 / 15;

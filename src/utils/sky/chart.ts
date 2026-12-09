@@ -18,8 +18,11 @@ export type Lines = Record<string, Point[][]>;
  */
 export const figures = figureData as unknown as Lines;
 
-/** The stars brighter than magnitude 6.5, brightest first, each its right ascension, declination and magnitude. */
-export const brightStars = brightStarData as [number, number, number][];
+/**
+ * The stars brighter than magnitude 6.5, brightest first, each its right
+ * ascension, declination and magnitude.
+ */
+const brightStars = brightStarData as [number, number, number][];
 
 /**
  * The stars brighter than magnitude 4 that have names, brightest first, each
@@ -38,6 +41,13 @@ export interface Circle {
 }
 
 export const round = (value: number) => Math.round(value * 100) / 100;
+
+export const clamp = (value: number, low: number, high: number) =>
+  Math.min(Math.max(value, low), high);
+
+/** Whether a place is inside a square panel, or within `slack` of it. */
+export const inPanel = ([x, y]: Point, slack = 0) =>
+  x >= -slack && x <= PANEL + slack && y >= -slack && y <= PANEL + slack;
 
 const RADIANS = Math.PI / 180;
 
@@ -75,7 +85,10 @@ export function stepToward(from: Point, to: Point, degrees: number): Point {
   return [(ra + 360) % 360, Math.asin(Math.max(-1, Math.min(1, z))) / RADIANS];
 }
 
-/** A piece of text in a drawing, and which end of it is at x, as SVG's text-anchor gives it. */
+/**
+ * A piece of text in a drawing, and which end of it is at x, as SVG's
+ * text-anchor gives it.
+ */
 export interface Label {
   x: number;
   y: number;
@@ -91,19 +104,55 @@ export interface Box {
   bottom: number;
 }
 
-/**
- * About the box a label covers in a font size. Garamond's letters average a
- * little under half their size across, measured on the star names.
- */
-export function boxOf({ x, y, text, anchor }: Label, size: number): Box {
-  const width = text.length * size * 0.46;
+// How wide a letter is, as a share of the font size. Garamond's letters
+// average a little under half, measured on the star names; every monospaced
+// letter is 0.6.
+const LETTER_WIDTH = { serif: 0.46, mono: 0.6 };
+
+/** How far a letter reaches above the baseline, as a share of the font size. */
+export const ASCENT = 0.75;
+
+/** About the box a label covers in a font size, from its baseline. */
+export function boxOf(
+  { x, y, text, anchor }: Label,
+  size: number,
+  font: keyof typeof LETTER_WIDTH = "serif",
+): Box {
+  const width = text.length * size * LETTER_WIDTH[font];
   const left =
     anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
   return {
     left,
     right: left + width,
-    top: y - size * 0.75,
+    top: y - size * ASCENT,
     bottom: y + size * 0.25,
+  };
+}
+
+/**
+ * The box a label of capitals or digits covers in a monospaced font, with
+ * `padding` all round. They stop at the baseline.
+ */
+export function capitalsBoxOf(label: Label, size: number, padding: number) {
+  const { left, right, top } = boxOf(label, size, "mono");
+  return boundsOf(
+    [
+      [left, top],
+      [right, label.y],
+    ],
+    padding,
+  );
+}
+
+/** The box around some points, with `padding` all round. */
+export function boundsOf(points: Point[], padding = 0): Box {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  return {
+    left: Math.min(...xs) - padding,
+    right: Math.max(...xs) + padding,
+    top: Math.min(...ys) - padding,
+    bottom: Math.max(...ys) + padding,
   };
 }
 
@@ -228,22 +277,56 @@ export const starRadius = (magnitude: number, faintest: number, step = 0.3) =>
   round(0.6 + step * Math.max(0, faintest - magnitude));
 
 /**
+ * The bright stars down to magnitude `faintest` that `place` puts in a
+ * drawing, as circles that grow by `step` for each magnitude brighter.
+ * `place` leaves out a star by putting it nowhere.
+ */
+export function placeStars(
+  place: (point: Point) => Point | undefined,
+  faintest: number,
+  step?: number,
+): Circle[] {
+  return brightStars.flatMap(([ra, dec, magnitude]) => {
+    const placed = magnitude <= faintest ? place([ra, dec]) : undefined;
+    return placed
+      ? [
+          {
+            x: round(placed[0]),
+            y: round(placed[1]),
+            r: starRadius(magnitude, faintest, step),
+          },
+        ]
+      : [];
+  });
+}
+
+// A name can cover a star drawn this small, in the SVG's units, but not a
+// bigger one.
+const SMALL_STAR = 1.2;
+
+/**
  * Places names one at a time in a drawing `size` wide and tall, each on the
- * first of its sides where it stays inside and covers nothing placed or
- * marked before it: a name can cover its own star, but no other star the
- * drawing marks. `isClear` can rule out more places for a name.
+ * first of its sides where it stays inside and covers nothing placed before
+ * it: no other name, none of `boxes` and no star but the smallest of
+ * `stars`. `isClear` can rule out more places for a name.
  */
 export function namePlacer(
   [width, height]: Point,
-  marks: { box: Box; star?: Circle }[],
+  stars: Circle[],
+  boxes: Box[],
   isClear: (box: Box) => boolean = () => true,
 ) {
-  const taken = [...marks];
-  return (
+  const taken: { box: Box; star?: Circle }[] = [
+    ...boxes.map((box) => ({ box })),
+    ...stars
+      .filter(({ r }) => r > SMALL_STAR)
+      .map((star) => ({ box: circleBox(star), star })),
+  ];
+  const placeFirstClear = (
     sides: Label[],
     size: number,
+    isClearHere: (box: Box) => boolean,
     own?: Circle,
-    isClearHere = isClear,
   ): Label[] => {
     const fits = (label: Label) => {
       const box = boxOf(label, size);
@@ -262,6 +345,28 @@ export function namePlacer(
     if (label) taken.push({ box: boxOf(label, size) });
     return label ? [label] : [];
   };
+  /**
+   * Places a name beside the star drawn at `at`, which it can cover, or
+   * beside `at` itself when no star is drawn there.
+   */
+  const beside = (
+    at: Point,
+    text: string,
+    size: number,
+    isClearHere = isClear,
+  ) => {
+    const own = starAt(stars, at);
+    const [x, y] = at;
+    return placeFirstClear(
+      besideStar(own ?? { x, y, r: 0 }, text),
+      size,
+      isClearHere,
+      own,
+    );
+  };
+  const place = (sides: Label[], size: number, isClearHere = isClear) =>
+    placeFirstClear(sides, size, isClearHere);
+  return { place, beside };
 }
 
 /**
@@ -284,5 +389,5 @@ export function besideStar({ x, y, r }: Circle, text: string): Label[] {
 }
 
 /** The star drawn at a place, if there's one. */
-export const starAt = (stars: Circle[], [x, y]: Point) =>
+const starAt = (stars: Circle[], [x, y]: Point) =>
   stars.find((star) => Math.hypot(star.x - x, star.y - y) < 0.5);

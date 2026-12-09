@@ -1,7 +1,8 @@
 /**
  * How to find a point on the sky by eye: how far it is from the nearest
  * bright star or pattern people know, in fists held at arm's length, and
- * which way, as the sky looks facing the point on the evenings it's highest.
+ * which way, as the sky looks facing the point on the evenings it's
+ * highest.
  */
 import { separation, stepToward, type Point } from "@/utils/sky/chart";
 import { directionOf, facingFor, lookingToward } from "@/utils/sky/horizon";
@@ -74,17 +75,14 @@ export function howToFind(
   latitude: number,
 ): { from: Landmark; text: string } | undefined {
   const away = (landmark: Landmark) => separation(landmark.point, point);
+  const score = (landmark: Landmark) =>
+    away(landmark) + landmark.magnitude * PER_MAGNITUDE;
   const [from] = landmarks
     .filter(
       (landmark) =>
         away(landmark) <= FARTHEST && risesHighEnough(landmark.point, latitude),
     )
-    .sort(
-      (a, b) =>
-        away(a) +
-        a.magnitude * PER_MAGNITUDE -
-        (away(b) + b.magnitude * PER_MAGNITUDE),
-    );
+    .sort((a, b) => score(a) - score(b));
   if (!from) return undefined;
 
   const fists = Math.round((away(from) / FIST) * 2) / 2;

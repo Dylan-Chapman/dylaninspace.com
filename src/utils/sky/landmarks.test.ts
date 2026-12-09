@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landmarks } from "@/utils/sky/landmarks";
+import { landmarks, patterns } from "@/utils/sky/landmarks";
 
 const names = landmarks.map(({ name }) => name);
 const labels = landmarks.map(({ label, name }) => label ?? name);
@@ -26,6 +26,12 @@ describe("landmarks", () => {
     // Deneb is in the Northern Cross, but people know it by itself.
     expect(names).toContain("Deneb");
     expect(labels.filter((label) => label === "Deneb")).toHaveLength(1);
+  });
+
+  it("uses every place a pattern gives for one of its stars", () => {
+    for (const { places = {} } of patterns)
+      for (const [star, place] of Object.entries(places))
+        expect(names).toContain(`${star}, ${place}`);
   });
 
   it("lists each star once, in the first pattern it's in", () => {

@@ -13,13 +13,19 @@ const DEGREES_A_DAY = 360 / 365.2422;
 const MARCH_EQUINOX = Date.UTC(2001, 2, 20);
 const DAY = 24 * 60 * 60 * 1000;
 
-/** The date in the year when a right ascension is highest in the sky at the evening hour. */
+/**
+ * The date in the year when a right ascension is highest in the sky at the
+ * evening hour.
+ */
 export function dateHighest(ra: number) {
   const degrees = (((ra - (EVENING - 12) * 15) % 360) + 360) % 360;
   return new Date(MARCH_EQUINOX + (degrees / DEGREES_A_DAY) * DAY);
 }
 
-/** When a point on the sky is highest in the evening from a northern latitude, and where. */
+/**
+ * When a point on the sky is highest in the evening from a northern latitude,
+ * and where.
+ */
 export interface Highest {
   /** The month it's highest in the evening, such as "February". */
   month: string;
@@ -30,7 +36,9 @@ export interface Highest {
   allYear: boolean;
 }
 
-/** When and where a point on the sky is highest, or nothing if it never rises. */
+/**
+ * When and where a point on the sky is highest, or nothing if it never rises.
+ */
 export function whenHighest(
   ra: number,
   dec: number,
