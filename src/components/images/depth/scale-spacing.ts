@@ -1,7 +1,9 @@
 /** Where distances from Earth fall along the scale under the stage, from 0 at Earth to 1 at its far end. */
+import { FURTHEST } from "@/utils/stars";
 import type { Travel } from "./travel";
 
-// How far along the scale the photograph is, so the scale runs a little past it.
+// How far along the scale the photograph is, so the scale runs a little past
+// it to show stars behind it, unless there can be none.
 const PHOTOGRAPH_ON_SCALE = 0.8;
 // On the way to a galaxy, while the reader is among the stars, the stars
 // take up this share of the scale and the rest of the way the remainder,
@@ -30,7 +32,10 @@ export function scaleSpacing(
   nebula: number,
   { closest, starsPassed }: Pick<Travel, "closest" | "starsPassed">,
 ) {
-  const furthest = nebula / PHOTOGRAPH_ON_SCALE;
+  const furthest = Math.max(
+    nebula,
+    Math.min(nebula / PHOTOGRAPH_ON_SCALE, FURTHEST),
+  );
 
   // A layout giving the stars `stars` of the scale, breaking after them if
   // that's more than their true share.

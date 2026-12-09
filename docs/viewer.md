@@ -41,6 +41,7 @@ Pinching travels the same number of light-years each time the fingers spread twi
 Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
 The slider stops as close as the reader can come, and the scale it sits on runs a little further, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
+Past that mark, the scale leaves room for the range of a chosen star behind the photograph, but it never runs past the furthest star, so for a galaxy, with no stars behind it, the scale ends at the photograph.
 
 A galaxy is so far beyond every star that, paced by its distance, the first scroll would pass them all at once, and the slider would hold them in its first fraction of a percent.
 So for an object at least 21 times as far as the furthest star, where it looks no more than 5% larger than from Earth, the way passes the stars first, paced by their own distances, in about 50 turns of the wheel.

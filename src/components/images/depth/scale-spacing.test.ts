@@ -20,6 +20,10 @@ describe("the scale toward a nebula", () => {
     expect(scale.reach).toBeLessThan(scale.photograph);
   });
 
+  it("runs only as far as the furthest star when the photograph is nearly as far", () => {
+    expect(scaleSpacing(60_000, travelFor(60_000)).furthest).toBe(FURTHEST);
+  });
+
   it("never breaks or zooms", () => {
     expect(scale.breaks).toBe(0);
     expect(spacing.amongStars).toBe(scale);
@@ -47,6 +51,12 @@ describe("the scale toward a galaxy", () => {
     expect(spacing.zoomsIn(FURTHEST)).toBe(false);
   });
 
+  it("ends at the galaxy, since no star is as far", () => {
+    expect(spacing.furthest).toBe(galaxy);
+    expect(even.photograph).toBeCloseTo(1, 9);
+    expect(amongStars.photograph).toBeCloseTo(1, 9);
+  });
+
   it("gives the stars a part of their own while zoomed in, ending in a break", () => {
     expect(amongStars.starsEnd).toBeCloseTo(0.4, 9);
     expect(amongStars.breaks).toBe(1);
@@ -58,7 +68,6 @@ describe("the scale toward a galaxy", () => {
   it("shows how small the stars' part of the way is once zoomed out", () => {
     expect(even.starsEnd).toBeLessThan(0.005);
     expect(even.breaks).toBe(0);
-    expect(even.photograph).toBeCloseTo(0.8, 9);
   });
 
   it("turns a place on the scale into a distance, and back", () => {
