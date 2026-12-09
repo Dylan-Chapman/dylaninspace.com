@@ -34,8 +34,12 @@ export function createMotion(
     projection: Projection;
     /** Called whenever where the reader wants to be changes. */
     onMove: () => void;
-    /** Draws the view where it's shown now. */
-    onFrame: () => void;
+    /**
+     * Draws the view where it's shown now, given how many milliseconds have
+     * passed since the last frame, or Infinity when the reader prefers reduced
+     * motion. Returns true while what it draws is still changing on its own.
+     */
+    onFrame: (elapsed: number) => boolean;
   },
 ) {
   const { lightYearsFromEarth, alongAt, pinchesTo, pinchedTo, closest } =
@@ -69,12 +73,12 @@ export function createMotion(
     settle("x", travelMs, 0.02);
     settle("y", travelMs, 0.02);
     [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
-    onFrame();
+    const changing = onFrame(reducedMotion.matches ? Infinity : elapsed);
     const still = (Object.keys(wanted) as (keyof Spot)[]).every(
       (key) => wanted[key] === shown[key],
     );
     // Coasting may already have asked for the next frame.
-    if (still) last = 0;
+    if (still && !changing) last = 0;
     else if (!frame) frame = requestAnimationFrame(step);
   }
 

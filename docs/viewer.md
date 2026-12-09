@@ -17,9 +17,11 @@ Browsers without WebGL2 don't offer the 3D view.
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
 At Earth it shows the photograph with its own stars, and as the reader leaves, it fades to the starless photograph with the stars drawn over it.
-The fade ends before the photograph's stars and the drawn ones have moved a pixel apart at the stage's corners, so no star is seen twice.
-That's within a few light-years of Earth, or the first moment of the first scroll: the photograph's stars move outward as the photograph grows, while the drawn stars move as their own distance says, and a slower fade showed each star twice, a few pixels apart.
+Where the reader is says how far the fade should have gone: it's complete before the photograph's stars and the drawn ones have moved a pixel apart at the stage's corners, which is within a few light-years of Earth.
+The photograph's stars move outward as the photograph grows, while the drawn stars move as their own distance says, so a fade that ended later left each star showing twice, a few pixels apart, wherever the reader stopped.
 The pace is set by whichever is nearer, the photograph or most of the stars, so a galaxy far beyond every star fades as quickly.
+The fade itself takes half a second, however quickly the reader leaves, so it's seen rather than snapping.
+While it runs, a star can show twice for a moment, but it's over before one turn of the wheel stops gliding, so wherever the reader stops, no star shows twice.
 How brightly and widely a star is drawn was matched by eye to the stars on the Rosette's photograph.
 Other photographs show the same star differently: the California Nebula's, taken through narrowband filters alone, with each pixel spanning more than three times as much sky, shows a magnitude-13 star with about an eighth of the Rosette's light, packed into fewer pixels.
 So each photograph's stars are measured against its starless version, and its stars are drawn brighter or fainter, and wider or narrower, by how they compare with the Rosette's.

@@ -7,6 +7,7 @@ import {
 } from "@/utils/stars";
 import { pointOn } from "../point-on";
 import { distanceScale } from "./distance-scale";
+import { fadedToward } from "./fade";
 import { starFinder } from "./find-star";
 import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
@@ -146,9 +147,10 @@ export async function openDepthView(
         scale.goingTo(motion.wanted.along);
         report();
       },
-      onFrame() {
-        draw();
+      onFrame(elapsed) {
+        const fading = draw(elapsed);
         gestures.afterFrame();
+        return fading;
       },
     },
   );
@@ -200,12 +202,21 @@ export async function openDepthView(
     signal,
   });
 
-  function draw() {
-    if (!canvas.width || !canvas.height) return;
+  // How far the photograph's own stars have faded to the drawn ones. It
+  // follows the reader's distance over time rather than at once.
+  let fade: number | undefined;
+
+  // Draws the view, fading by as much as `elapsed` milliseconds allow, and
+  // says whether the fade has further to go.
+  function draw(elapsed = 0) {
+    if (!canvas.width || !canvas.height) return false;
     const { fromEarth, eye, aim } = projection.camera(motion.shown);
     const along = motion.shown.along;
+    const wantedFade = projection.starsDrawn(along, typicalStar);
+    fade =
+      fade === undefined ? wantedFade : fadedToward(fade, wantedFade, elapsed);
     renderer.draw({
-      fade: projection.starsDrawn(along, typicalStar),
+      fade,
       eye,
       aim,
       tanHalf: projection.halfHeightOfView(),
@@ -213,6 +224,7 @@ export async function openDepthView(
     });
     scale.showDistance(fromEarth);
     marks.show({ eye, aim, along }, chosen, gestures.hovered);
+    return fade !== wantedFade;
   }
 
   // Chooses a star, or with -1 deselects it. The panel waits for the star's
