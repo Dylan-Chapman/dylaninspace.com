@@ -16,12 +16,13 @@ export const GAIA: Archive = {
   addresses: ["https://gea.esac.esa.int/tap-server/tap"],
 };
 
-// SIMBAD's own service, then a mirror of it for when that's down.
+// SIMBAD's own service, then mirrors of it for when that's down.
 export const SIMBAD: Archive = {
   name: "SIMBAD",
   addresses: [
     "https://simbad.cds.unistra.fr/simbad/sim-tap",
     "https://simbad.idia.ac.za/simbad/sim-tap",
+    "https://simbad.cfa.harvard.edu/simbad/sim-tap",
   ],
 };
 
