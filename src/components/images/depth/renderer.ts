@@ -6,9 +6,6 @@ import {
   STAR_VERTEX,
 } from "./star-light";
 
-// How much of the way the fade from the photograph to the drawn stars takes.
-const FADE = 0.025;
-
 /** The canvas's WebGL2 context, or an error the viewer shows the reader. */
 export function webgl2On(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -70,7 +67,8 @@ export async function loadTexture(
 
 /** What a frame is drawn from: where the reader is and how large things are. */
 export interface Frame {
-  along: number;
+  /** How far the photograph with its stars has faded to the starless one with the drawn stars, from 0 to 1. */
+  fade: number;
   eye: number[];
   aim: number[];
   /** How far the view reaches above and below its middle, per unit of distance. */
@@ -120,13 +118,12 @@ export function createRenderer(
   const starShape = shape(gl, starProgram.program, stars, STAR_ATTRIBUTES);
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
 
-  function draw({ along, eye, aim, tanHalf, pixelsPerPixel }: Frame) {
+  function draw({ fade, eye, aim, tanHalf, pixelsPerPixel }: Frame) {
     const { width, height } = gl.canvas;
     const viewProjection = multiply(
       perspective(tanHalf, width / height, eye, aim),
       lookingFrom(eye),
     );
-    const fade = smoothstep(Math.min(1, along / FADE));
 
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 1);
@@ -177,8 +174,6 @@ export function createRenderer(
     },
   };
 }
-
-const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const made = gl.createProgram()!;

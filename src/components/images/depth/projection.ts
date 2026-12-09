@@ -8,6 +8,11 @@ export const NEAREST_MARK = 0.5;
 // when the panel about it takes room from the stage. While a star is chosen,
 // it also sets how far past the photograph's edges the reader can drag.
 const KEEP_CLEAR = 48;
+// The photograph's own stars give way to the drawn ones before either has
+// moved this many pixels from the other at the stage's corners, so no star is
+// seen twice. The photograph's stars move as the photograph grows, and most
+// drawn stars as a star at their typical distance would.
+const FADED_WITHIN = 1;
 
 const RADIANS_PER_DEGREE = Math.PI / 180;
 
@@ -237,6 +242,20 @@ export function projectionFor(
     );
   }
 
+  // How far the photograph with its stars has faded to the starless one with
+  // the drawn stars over it, from 0 at Earth to 1, given the distance half the
+  // stars are nearer than. Whichever is nearer, the photograph or those
+  // stars, grows faster as the reader comes closer, and sets the pace.
+  function starsDrawn(along: number, typicalStar: number) {
+    const nearer = Math.min(nebula, typicalStar);
+    const fromEarth = lightYearsFromEarth(along);
+    if (fromEarth >= nearer) return 1;
+    const grown = fromEarth / (nearer - fromEarth);
+    const corner = Math.hypot(canvas.clientWidth, canvas.clientHeight) / 2;
+    const faded = Math.min(1, (grown * corner) / FADED_WITHIN);
+    return faded * faded * (3 - 2 * faded);
+  }
+
   const fromMiddle = (point: { x: number; y: number }) => [
     point.x - canvas.clientWidth / 2,
     point.y - canvas.clientHeight / 2,
@@ -257,6 +276,7 @@ export function projectionFor(
     nearestMiddleKeeping,
     camera,
     onStage,
+    starsDrawn,
     fromMiddle,
   };
 }

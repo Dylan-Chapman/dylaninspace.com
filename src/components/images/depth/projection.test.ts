@@ -337,3 +337,51 @@ describe("where a line that runs past the reader starts being marked", () => {
     expect(shareAheadOfReader(-100, NEAREST_MARK)).toBe(undefined);
   });
 });
+
+describe("fading from the photograph's own stars to the drawn ones", () => {
+  // Most stars are further away than the Rosette.
+  const typicalStar = 9000;
+  // The stage's corners are 500 pixels from its middle, so the photograph has
+  // grown a pixel there once the reader has come a 501st of the way to it.
+  const grownByAPixel = travel.alongAt(nebula / 501);
+  const grownByHalfAPixel = travel.alongAt(nebula / 1001);
+
+  it("shows only the photograph's own stars at Earth", () => {
+    expect(projection.starsDrawn(0, typicalStar)).toBe(0);
+  });
+
+  it("is partway there before the photograph has grown a pixel at the stage's corners", () => {
+    const halfway = projection.starsDrawn(grownByHalfAPixel, typicalStar);
+    expect(halfway).toBeGreaterThan(0);
+    expect(halfway).toBeLessThan(1);
+  });
+
+  it("shows only the drawn stars once the photograph has grown a pixel at the stage's corners", () => {
+    expect(projection.starsDrawn(grownByAPixel, typicalStar)).toBe(1);
+  });
+
+  it("finishes sooner on a larger stage, whose corners move further", () => {
+    const larger = projectionFor(
+      photographed,
+      { clientWidth: 1600, clientHeight: 1200, width: 3200, height: 2400 },
+      travel,
+    );
+    expect(larger.starsDrawn(grownByHalfAPixel, typicalStar)).toBeGreaterThan(
+      projection.starsDrawn(grownByHalfAPixel, typicalStar),
+    );
+  });
+
+  it("is paced by the stars when they're much nearer than the photograph, as for a galaxy", () => {
+    const galaxy = 21_000_000;
+    const galaxyTravel = travelFor(galaxy);
+    const galaxyProjection = projectionFor(
+      { ...photographed, distance: galaxy },
+      canvas,
+      galaxyTravel,
+    );
+    // Stars 5,000 light-years away have moved a pixel at the stage's corners
+    // once the reader has come a 501st of the way to them.
+    const along = galaxyTravel.alongAt(5000 / 501);
+    expect(galaxyProjection.starsDrawn(along, 5000)).toBe(1);
+  });
+});

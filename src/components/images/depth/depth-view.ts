@@ -119,6 +119,7 @@ export async function openDepthView(
   const travel = travelFor(nebula);
   const projection = projectionFor(scene, canvas, travel);
   const vertices = starVertices(stars, projection.place);
+  const typicalStar = stars.distance.toSorted()[stars.count >> 1] ?? nebula;
   const renderer = createRenderer(gl, {
     photograph,
     starless,
@@ -204,7 +205,7 @@ export async function openDepthView(
     const { fromEarth, eye, aim } = projection.camera(motion.shown);
     const along = motion.shown.along;
     renderer.draw({
-      along,
+      fade: projection.starsDrawn(along, typicalStar),
       eye,
       aim,
       tanHalf: projection.halfHeightOfView(),
