@@ -1,7 +1,7 @@
-/** The queries for the Gaia archive and SIMBAD, which name only the patch of sky. */
+/** The queries for the Gaia archive and SIMBAD, which name the patch of sky or the stars in it. */
 import type { SkyPatch } from "./sky-patch.ts";
 
-/** A row of the Gaia query's answer. */
+/** A star from Gaia with its distance: a row of the star query joined to one of the distance queries. */
 export type GaiaRow = {
   source_id: string;
   ra: number;
@@ -38,20 +38,32 @@ export type SimbadRow = {
 // text, even its spacing or the digits it rounds to, asks the archives again.
 const fixed = (n: number) => n.toFixed(6);
 
-// Joining Bailer-Jones et al.'s distances leaves out stars without a parallax,
-// almost all fainter than magnitude 20. The archive finds stars in a circle
-// quickly but searches the whole sky for a polygon, so the circle picks them
-// out and the polygon trims the corners.
-export function gaiaQuery(patch: SkyPatch): string {
+const DISTANCE_COLUMNS = [
+  "r_med_geo",
+  "r_lo_geo",
+  "r_hi_geo",
+  "r_med_photogeo",
+  "r_lo_photogeo",
+  "r_hi_photogeo",
+] as const;
+
+/** A row of the star query's answer. */
+export type StarRow = Omit<GaiaRow, (typeof DISTANCE_COLUMNS)[number]>;
+/** A row of a distance query's answer. */
+export type DistanceRow = Pick<
+  GaiaRow,
+  "source_id" | (typeof DISTANCE_COLUMNS)[number]
+>;
+
+// The archive finds stars in a circle quickly but searches the whole sky for
+// a polygon, so the circle picks them out and the polygon trims the corners.
+export function starQuery(patch: SkyPatch): string {
   return `
 SELECT g.source_id, g.ra, g.dec, g.phot_g_mean_mag, g.bp_rp,
   g.parallax, g.parallax_error, g.ruwe,
   g.teff_gspphot, g.teff_gspphot_lower, g.teff_gspphot_upper,
-  d.r_med_geo, d.r_lo_geo, d.r_hi_geo,
-  d.r_med_photogeo, d.r_lo_photogeo, d.r_hi_photogeo,
   v.best_class_name, a.teff_esphs, a.teff_esphs_uncertainty
 FROM gaiadr3.gaia_source AS g
-JOIN external.gaiaedr3_distance AS d ON d.source_id = g.source_id
 LEFT JOIN gaiadr3.vari_classifier_result AS v ON v.source_id = g.source_id
 LEFT JOIN gaiadr3.astrophysical_parameters AS a ON a.source_id = g.source_id
 WHERE 1 = CONTAINS(
@@ -61,6 +73,48 @@ WHERE 1 = CONTAINS(
   POINT('ICRS', g.ra, g.dec),
   POLYGON('ICRS', ${patch.corners.flat().map(fixed).join(", ")})
 )`.trim();
+}
+
+// Joining Gaia's own tables to Bailer-Jones et al.'s distances, which the
+// archive keeps apart, takes it most of a minute whatever the patch's size,
+// long enough that it gives up some days. Looking the distances up by star
+// takes a second or two for this many, and each batch's answer is saved, so
+// a failed run picks up where it stopped.
+const STARS_PER_DISTANCE_QUERY = 1000;
+
+/**
+ * Queries for the distances of the given Gaia stars, each asking about a
+ * batch of them. The stars are sorted first, so the same stars make the same
+ * batches, and the saved answers are found, whatever order Gaia lists them in.
+ */
+export function distanceQueries(ids: string[]): string[] {
+  const sorted = ids.toSorted((a, b) => (BigInt(a) < BigInt(b) ? -1 : 1));
+  const queries: string[] = [];
+  for (let i = 0; i < sorted.length; i += STARS_PER_DISTANCE_QUERY) {
+    const batch = sorted.slice(i, i + STARS_PER_DISTANCE_QUERY);
+    queries.push(
+      `
+SELECT source_id, ${DISTANCE_COLUMNS.join(", ")}
+FROM external.gaiaedr3_distance
+WHERE source_id IN (${batch.join(", ")})`.trim(),
+    );
+  }
+  return queries;
+}
+
+/**
+ * The stars with their distances. Stars without one are left out: they have
+ * no parallax, and almost all are fainter than magnitude 20.
+ */
+export function withDistances(
+  stars: StarRow[],
+  distances: DistanceRow[],
+): GaiaRow[] {
+  const byId = new Map(distances.map((row) => [row.source_id, row]));
+  return stars.flatMap((star) => {
+    const distance = byId.get(star.source_id);
+    return distance ? [{ ...star, ...distance }] : [];
+  });
 }
 
 // SIMBAD's positions can differ slightly from Gaia's, so its circle is a

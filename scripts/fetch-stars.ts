@@ -23,11 +23,14 @@ import {
 } from "./stars/plate-solve-check.ts";
 import {
   aliasQuery,
-  gaiaQuery,
+  distanceQueries,
   simbadQuery,
+  starQuery,
+  withDistances,
   type AliasRow,
-  type GaiaRow,
+  type DistanceRow,
   type SimbadRow,
+  type StarRow,
 } from "./stars/queries.ts";
 import { skyPatch } from "./stars/sky-patch.ts";
 import {
@@ -71,10 +74,17 @@ if (starless.width !== width || starless.height !== height) {
 }
 
 const patch = skyPatch(solve, width, height);
-const gaia = await askArchive<GaiaRow>(GAIA, gaiaQuery(patch), { refresh });
+const found = await askArchive<StarRow>(GAIA, starQuery(patch), { refresh });
+const queries = distanceQueries(found.map((star) => star.source_id));
 console.log(
-  `Gaia has ${gaia.length} stars with distances in this patch of sky.`,
+  `Gaia has ${found.length} stars in this patch of sky. Asking for their distances in ${queries.length} batches.`,
 );
+const distances: DistanceRow[] = [];
+for (const query of queries) {
+  distances.push(...(await askArchive<DistanceRow>(GAIA, query, { refresh })));
+}
+const gaia = withDistances(found, distances);
+console.log(`${gaia.length} of them have distances.`);
 const simbad = await askArchive<SimbadRow>(SIMBAD, simbadQuery(patch), {
   refresh,
 });
