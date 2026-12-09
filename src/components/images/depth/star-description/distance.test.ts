@@ -13,7 +13,23 @@ describe("where a star is", () => {
     const where = said(star({ ...wellMeasured })).where;
     expect(placed(star({ ...wellMeasured }))).toBe("in front");
     expect(where).toContain("1,520");
-    expect(where).toContain("3,680");
+    expect(where).toContain("3,700");
+  });
+
+  it("rounds how far it is from the object no finer than the object's distance is known", () => {
+    const rosette = { distance: 5200, name: "the Rosette Nebula" };
+    const near = { likely: 4870, nearest: 4860, farthest: 4880 };
+    expect(whereIs(star(undefined, near), rosette)).toContain(
+      "300 light-⁠years in front of",
+    );
+  });
+
+  it("says a star may be as far away as the object when they're closer than that", () => {
+    const rosette = { distance: 5200, name: "the Rosette Nebula" };
+    const near = { likely: 5160, nearest: 5150, farthest: 5170 };
+    expect(whereIs(star(undefined, near), rosette)).toContain(
+      "perhaps as far away as the Rosette Nebula itself",
+    );
   });
 
   it("rounds both distances as coarsely as the star's distance is uncertain", () => {

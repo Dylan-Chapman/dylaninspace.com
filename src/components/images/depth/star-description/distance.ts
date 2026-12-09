@@ -55,14 +55,19 @@ export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
 export function whereIs(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
   const uncertainty = uncertaintyOf(star);
+  // How far the star is from the object is rounded no finer than the
+  // object's distance is known, taken as to two significant figures.
+  const objectStep = 10 ** Math.floor(Math.log10(object.distance)) / 10;
+  const apart = Math.abs(object.distance - likely);
   // Past every star, the object is another galaxy, known to far less than
   // the star, so how far in front of it the star is would be false precision.
   const where =
     object.distance > FURTHEST
       ? `in our own galaxy, the Milky Way, not in ${object.name}`
-      : nearest <= object.distance && object.distance <= farthest
+      : (nearest <= object.distance && object.distance <= farthest) ||
+          apart < objectStep / 2
         ? `perhaps as far away as ${object.name} itself`
-        : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+        : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
   return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }
 

@@ -73,7 +73,7 @@ describe("the panel's wording", () => {
         "hot": "It’s a hot star, about twice as hot as the Sun at its surface.",
         "hotByType": "Its spectrum shows it’s one of the hottest kinds of star, about seven times as hot as the Sun at its surface.",
         "hotRange": "It’s a hot star, two to three times as hot as the Sun at its surface.",
-        "inFront": "It’s about 1,520 light-years from Earth, 3,680 light-years in front of the Rosette Nebula.",
+        "inFront": "It’s about 1,520 light-years from Earth, 3,700 light-years in front of the Rosette Nebula.",
         "mayBeHot": "It may be a hot star, though Gaia’s two estimates of its temperature disagree.",
         "maybeGalaxy": "SIMBAD lists this as possibly not a star but a galaxy far beyond the Milky Way, in which case the distance shown for it doesn’t apply.",
         "measuredWell": "Gaia measured its distance well: the dashed line shows it’s between 1,480 and 1,570 light-years away.",

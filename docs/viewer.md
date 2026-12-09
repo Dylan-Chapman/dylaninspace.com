@@ -92,6 +92,7 @@ The panel's sentences are worked out from the star's measurements, so stars with
 The tests beside the code (`star-description/*.test.ts`) state each rule below as named examples, with the cases this section leaves out.
 
 The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
+How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known, taken as to two significant figures, so 100 light-years for the Rosette's 4,600; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
