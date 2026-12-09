@@ -25,22 +25,27 @@ import {
   type Point,
 } from "@/utils/sky/chart";
 import { closeUpNames } from "@/utils/sky/close-up-names";
-import { groundView, type CloseUpArea } from "@/utils/sky/horizon-view";
+import {
+  groundView,
+  type CloseUpArea,
+  type CloseUpInView,
+} from "@/utils/sky/horizon-view";
 import type { Landmark } from "@/utils/sky/landmarks";
 import { pixelToSky, type PlateSolve } from "@/utils/stars";
 
 /**
- * The ground view around a photograph's middle, and how many of its units a
- * degree is there.
+ * The ground view around a photograph's middle, taking in `landmark`, and
+ * how many of its units a degree is there.
  */
 function groundAround(
   solve: PlateSolve,
   width: number,
   height: number,
   latitude: number,
+  landmark?: Point,
 ) {
   const center = pixelToSky(solve, width / 2, height / 2);
-  const ground = groundView(center, latitude);
+  const ground = groundView(center, latitude, landmark);
   const middle = ground.placeAnywhere(center)!;
   const north = ground.placeAnywhere([center[0], center[1] + 1])!;
   return {
@@ -109,11 +114,9 @@ const SMALLEST_FRAME = 3;
 // small photograph still shows as a speck.
 const SMALLEST_FRAME_IN_VIEW = 1.5;
 
-export interface CloseUp {
+export interface CloseUp extends CloseUpInView {
   /** How much sky the panel spans across, in degrees. */
   span: number;
-  /** The area of the horizon view that the panel shows enlarged. */
-  area: CloseUpArea;
   stars: Circle[];
   /** The lines of the constellation's figure. */
   figure: string;
@@ -251,7 +254,7 @@ export function closeUp(
   latitude: number,
   landmark?: Landmark,
 ): CloseUp {
-  const ground = groundAround(solve, width, height, latitude);
+  const ground = groundAround(solve, width, height, latitude, landmark?.point);
   const { middle: target, perDegree } = ground;
   const outline = frameOutline(solve, width, height)
     .map(ground.place)
@@ -357,5 +360,6 @@ export function closeUp(
         : undefined,
     frameInView: outlinePath(frameInView),
     names,
+    landmark,
   };
 }

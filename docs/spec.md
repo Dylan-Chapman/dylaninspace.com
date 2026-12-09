@@ -71,6 +71,7 @@ Under them, a finder chart closes in on the photograph in two numbered panels.
 The photograph's frame is in the accent color wherever it appears, and nothing else is.
 The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills drawn in diagonal hatching, with the compass points on the ground: the bright stars by name, the patterns people know and the ones near popular photographs, and the photograph's frame, drawn to scale but never smaller than a speck, in the middle of a small square outlined like the second panel's border and numbered 2, as an atlas marks an enlarged inset.
 It names a pattern when most of it is in view, and always names the one "Finding it" starts from, so the reader knows what to look for.
+When the star "Finding it" starts from is outside the usual view, the panel widens to take it in.
 The second is that area enlarged, a little more sky than binoculars show, or four times the photograph's width if that's more, showing what the first does and adding every star the eye can see from a dark site, with the photograph in its frame printed as a negative.
 It stretches to take in the star or pattern that "Finding it" starts from, as long as it then spans no more than 20°, and names it in place of the names of its own stars; a landmark farther away gets its name at the panel's edge with an arrow pointing toward it.
 Its compass goes in whichever corner covers the fewest stars and lines.

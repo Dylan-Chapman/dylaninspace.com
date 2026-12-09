@@ -23,8 +23,8 @@ import {
   NAME_SIZE,
   STAR_NAME_SIZE,
   horizonView,
-  type CloseUpArea,
 } from "@/utils/sky/horizon-view";
+import type { CloseUp } from "@/utils/sky/finder-chart";
 
 interface Props {
   /** The middle of the photograph. */
@@ -34,30 +34,14 @@ interface Props {
    * such as "Mon".
    */
   constellation: string;
-  /** The part of the view the close-up shows. */
-  area: CloseUpArea;
-  /** The photograph's frame, as an SVG path in the view's units. */
-  frame: string;
-  /** The pattern "Finding it" starts from, which the view always names. */
-  landmarkPattern?: string;
+  /** The close-up, whose area and frame the view outlines. */
+  closeUp: CloseUp;
   class?: string;
 }
 
-const {
-  center,
-  constellation,
-  area,
-  frame,
-  landmarkPattern,
-  class: className,
-} = Astro.props;
-const view = horizonView(
-  center,
-  constellation,
-  config.latitude,
-  area,
-  landmarkPattern,
-);
+const { center, constellation, closeUp, class: className } = Astro.props;
+const { area, frameInView } = closeUp;
+const view = horizonView(center, constellation, config.latitude, closeUp);
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
 
@@ -101,7 +85,7 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     />
   </g>
   <path
-    d={frame}
+    d={frameInView}
     fill="none"
     class="stroke-accent"
     stroke-width="0.45"

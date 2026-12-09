@@ -51,7 +51,7 @@ describe("closeUp", () => {
   });
 
   it("is a square area of the horizon view around the photograph", () => {
-    const [x, y] = horizonView([98, 5], "Mon", 35, panel.area).target;
+    const [x, y] = horizonView([98, 5], "Mon", 35, panel).target;
     expect(panel.area.x + panel.area.size / 2).toBeCloseTo(x, 1);
     expect(panel.area.y + panel.area.size / 2).toBeCloseTo(y, 1);
   });

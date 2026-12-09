@@ -28,7 +28,13 @@ import {
   facingFor,
   lookingToward,
 } from "@/utils/sky/horizon";
-import { namedStars, patterns, risesHighEnough } from "@/utils/sky/landmarks";
+import {
+  namedStars,
+  patterns,
+  risesHighEnough,
+  type Landmark,
+  type Pattern,
+} from "@/utils/sky/landmarks";
 
 /** The view's width, in the SVG's units; it's as tall as the square panels. */
 export const WIDE = 200;
@@ -36,6 +42,9 @@ export const WIDE = 200;
 export const HORIZON = 84;
 // How far down the view the top of the sky it shows is.
 const TOP = 8;
+// How far the view keeps a landmark it widens to take in from its sides,
+// as TOP keeps it from the top, so there's room for its name.
+const SIDE = 8;
 // The faintest stars the view shows, so the patterns stand out from them.
 const FAINTEST = 3.2;
 
@@ -84,15 +93,27 @@ export interface CloseUpArea {
   size: number;
 }
 
+/** What the view needs from the close-up to mark where it is. */
+export interface CloseUpInView {
+  /** The area of the view that the close-up shows enlarged. */
+  area: CloseUpArea;
+  /**
+   * The landmark the close-up was drawn for. The view has to take in the
+   * same one, since that can widen it, or the area won't line up.
+   */
+  landmark?: Landmark;
+}
+
 const inView = ([x, y]: Point, slack = 0) =>
   x >= -slack && x <= WIDE + slack && y >= -slack && y <= HORIZON;
 
 /**
  * The sky from the ground, facing a point when it's highest from a northern
  * latitude, in the view's units. It shows the sky from the horizon to a
- * little above the point, so a point low in the sky gets a closer view.
+ * little above the point, so a point low in the sky gets a closer view, and
+ * widens when it has to so that it takes in `landmark` too.
  */
-export function groundView(center: Point, latitude: number) {
+export function groundView(center: Point, latitude: number, landmark?: Point) {
   const highest = center[0];
   const facing = facingFor(center[1], latitude);
   const look = lookingToward(facing);
@@ -100,7 +121,16 @@ export function groundView(center: Point, latitude: number) {
   // The top of the view is `top` degrees up, straight ahead, so a point near
   // the zenith gets sky past it, behind the viewer.
   const top = Math.max(40, altitude + 15);
-  const scale = (HORIZON - TOP) / (2 * Math.tan(((top / 2) * Math.PI) / 180));
+  const toLandmark = landmark && look(directionOf(landmark, highest, latitude));
+  const scale = Math.min(
+    (HORIZON - TOP) / (2 * Math.tan(((top / 2) * Math.PI) / 180)),
+    ...(toLandmark && toLandmark[1] > 0
+      ? [
+          (HORIZON - TOP) / toLandmark[1],
+          (WIDE / 2 - SIDE) / Math.abs(toLandmark[0]),
+        ]
+      : []),
+  );
 
   const placeDirection = (direction: Direction) => {
     const flat = look(direction);
@@ -124,19 +154,23 @@ export function groundView(center: Point, latitude: number) {
 
 /**
  * The view facing a photograph's middle when it's highest, from a northern
- * latitude, with the area the close-up shows and the figure of
- * `constellation`, given by its abbreviation. The pattern "Finding it"
- * starts from, `landmarkPattern`, is named whenever any of it is in view,
- * so the reader can look for it; other patterns only when most of them is.
+ * latitude, with the figure of `constellation`, given by its abbreviation,
+ * and the area `closeUp` shows. It takes in the landmark the close-up was
+ * drawn for, as the close-up's own view did, so the area lines up with it.
+ * It always names the landmark's pattern, so the reader knows what to look
+ * for, and other patterns only when most of them is in view.
  */
 export function horizonView(
   center: Point,
   constellation: string,
   latitude: number,
-  area: CloseUpArea,
-  landmarkPattern?: string,
+  { area, landmark }: CloseUpInView,
 ): HorizonView {
-  const { facing, place, placeDirection } = groundView(center, latitude);
+  const { facing, place, placeDirection } = groundView(
+    center,
+    latitude,
+    landmark?.point,
+  );
   const stars = placeStars((point) => {
     const placed = place(point);
     return placed && inView(placed, 3) ? placed : undefined;
@@ -186,6 +220,14 @@ export function horizonView(
     numberBox(areaNumber),
   ]);
 
+  // The pattern "Finding it" starts from is named before anything else, so
+  // nothing takes its places, and beside one of its stars when there's no
+  // room around it.
+  const landmarkPattern = patterns.find(
+    ({ name }) => name === landmark?.pattern,
+  );
+  const landmarkName = landmarkPattern ? nameAlways(landmarkPattern) : [];
+
   const starNames = namedStars.flatMap(({ name, label = name, point }) => {
     const placed = place(point);
     return placed && inView(placed) && risesHighEnough(point, latitude)
@@ -224,6 +266,17 @@ export function horizonView(
       : [];
   }
 
+  function nameAlways({ lines, name }: Pattern) {
+    const placed = inViewOf(lines);
+    const around = nameAround(placed, name);
+    if (around.length > 0) return around;
+    for (const point of placed) {
+      const beside = names.beside(point, name, NAME_SIZE);
+      if (beside.length > 0) return beside;
+    }
+    return [];
+  }
+
   return {
     facing,
     stars,
@@ -242,10 +295,13 @@ export function horizonView(
     figure: pathOf(figure, place, size),
     starNames,
     names: [
-      ...nameOf(figure, constellationNames[constellation]),
-      ...shown.flatMap(({ lines, name }) =>
-        nameOf(lines, name, name === landmarkPattern ? 0 : MOSTLY),
-      ),
+      ...landmarkName,
+      ...(landmarkPattern?.constellation === constellation
+        ? []
+        : nameOf(figure, constellationNames[constellation])),
+      ...shown
+        .filter((pattern) => pattern !== landmarkPattern)
+        .flatMap(({ lines, name }) => nameOf(lines, name, MOSTLY)),
     ],
     compass: compassPoints.flatMap((text, i) => {
       const placed = placeDirection([

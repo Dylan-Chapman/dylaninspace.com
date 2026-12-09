@@ -1,18 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, overlaps } from "@/utils/sky/chart";
+import { boxOf, overlaps, type Point } from "@/utils/sky/chart";
 import { closeUp } from "@/utils/sky/finder-chart";
 import {
   HORIZON,
   NAME_SIZE,
   STAR_NAME_SIZE,
   WIDE,
+  groundView,
   horizonView,
+  type HorizonView,
 } from "@/utils/sky/horizon-view";
+import { landmarks } from "@/utils/sky/landmarks";
 import { rosette as rosetteSolve } from "@/utils/sky/test-helpers";
 
-const { area } = closeUp(rosetteSolve, 4585, 3475, "Mon", 35);
-const rosette = horizonView([98, 5], "Mon", 35, area);
-const unmarked = { x: -10, y: -10, size: 1 };
+const rosette = horizonView(
+  [98, 5],
+  "Mon",
+  35,
+  closeUp(rosetteSolve, 4585, 3475, "Mon", 35),
+);
+const unmarked = { area: { x: -10, y: -10, size: 1 } };
+const landmark = (label: string) =>
+  landmarks.find((landmark) => landmark.label === label)!;
+const namesIn = (view: HorizonView) => view.names.map(({ text }) => text);
 
 describe("horizonView", () => {
   it("faces south toward the Rosette, with it straight ahead and above the horizon", () => {
@@ -63,13 +73,56 @@ describe("horizonView", () => {
   });
 
   it("names the pattern “Finding it” starts from, even with only some of it in view", () => {
-    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, "Orion");
-    expect(california.names.map(({ text }) => text)).toContain("Orion");
+    // Below Elnath, at the tip of Taurus's horn, with most of Auriga above
+    // the view.
+    const point: Point = [85, 20];
+    expect(namesIn(horizonView(point, "Tau", 35, unmarked))).not.toContain(
+      "Auriga",
+    );
+    expect(
+      namesIn(
+        horizonView(point, "Tau", 35, {
+          ...unmarked,
+          landmark: landmark("Elnath"),
+        }),
+      ),
+    ).toContain("Auriga");
+  });
+
+  it("names the pattern “Finding it” starts from before other names can take its place", () => {
+    // Beside Aljanah, where the close-up's area leaves room around the
+    // Northern Cross for only one name, which Cygnus's would otherwise take.
+    const area = { x: 96.42, y: 19.84, size: 8.26 };
+    const aljanah = landmark("Aljanah");
+    const unpatterned = { ...aljanah, pattern: undefined };
+    const point: Point = [315, 30];
+    expect(
+      namesIn(horizonView(point, "Cyg", 35, { area, landmark: unpatterned })),
+    ).not.toContain("Northern Cross");
+    expect(
+      namesIn(horizonView(point, "Cyg", 35, { area, landmark: aljanah })),
+    ).toEqual(expect.arrayContaining(["Northern Cross", "Cygnus"]));
+  });
+
+  it("widens to take in the landmark “Finding it” starts from", () => {
+    // Two fists below Algenib, which is above the usual view.
+    const point: Point = [0, -6];
+    const algenib = landmark("Algenib");
+    expect(groundView(point, 35).place(algenib.point)![1]).toBeLessThan(0);
+    const [x, y] = groundView(point, 35, algenib.point).place(algenib.point)!;
+    expect(x).toBeGreaterThan(0);
+    expect(x).toBeLessThan(WIDE);
+    expect(y).toBeGreaterThan(0);
+    expect(
+      namesIn(
+        horizonView(point, "Psc", 35, { ...unmarked, landmark: algenib }),
+      ),
+    ).toContain("Great Square");
   });
 
   it("numbers the close-up's area at its top-left corner when that corner is clear", () => {
     const clear = { x: 150, y: 20, size: 10 };
-    expect(horizonView([98, 5], "Mon", 35, clear).areaNumber).toEqual(
+    expect(horizonView([98, 5], "Mon", 35, { area: clear }).areaNumber).toEqual(
       expect.objectContaining({ x: 150, anchor: "start", text: "2" }),
     );
   });
@@ -77,9 +130,7 @@ describe("horizonView", () => {
   it("moves the area's number to another corner when a star or line is in the way", () => {
     // The Pinwheel Galaxy, with Alkaid just below its area's top-left corner.
     const pinwheel = horizonView([210.8, 54.35], "UMa", 35, {
-      x: 94.32,
-      y: 20.21,
-      size: 11.37,
+      area: { x: 94.32, y: 20.21, size: 11.37 },
     });
     expect(pinwheel.areaNumber).toEqual(
       expect.objectContaining({ x: 94.32 + 11.37, anchor: "end" }),
