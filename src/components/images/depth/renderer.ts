@@ -75,6 +75,10 @@ export interface Frame {
   tanHalf: number;
   /** How many pixels of the canvas one pixel of the photograph spans, at the photograph's distance from Earth. */
   pixelsPerPixel: number;
+  /** Where the photograph's edges are on the stage, in pixels of the page from its middle. */
+  edges: { left: number; top: number; right: number; bottom: number };
+  /** The chosen star's place in the list of stars, or -1. */
+  chosen: number;
 }
 
 export function createRenderer(
@@ -118,7 +122,15 @@ export function createRenderer(
   const starShape = shape(gl, starProgram.program, stars, STAR_ATTRIBUTES);
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
 
-  function draw({ fade, eye, aim, tanHalf, pixelsPerPixel }: Frame) {
+  function draw({
+    fade,
+    eye,
+    aim,
+    tanHalf,
+    pixelsPerPixel,
+    edges,
+    chosen,
+  }: Frame) {
     const { width, height } = gl.canvas;
     const viewProjection = multiply(
       perspective(tanHalf, width / height, eye, aim),
@@ -163,7 +175,38 @@ export function createRenderer(
     gl.uniform1f(starProgram.uniforms("screenPixel"), window.devicePixelRatio);
     gl.uniform1f(starProgram.uniforms("largestPoint"), largestPoint);
     gl.bindVertexArray(starShape);
-    gl.drawArrays(gl.POINTS, 0, starCount);
+    // Stars are drawn only over the photograph, since the dark past its edges
+    // is sky that wasn't photographed. The chosen star is drawn wherever it
+    // is, so its ring never circles nothing.
+    gl.enable(gl.SCISSOR_TEST);
+    scissorTo(edges);
+    if (chosen >= 0 && chosen < starCount) {
+      gl.drawArrays(gl.POINTS, 0, chosen);
+      gl.drawArrays(gl.POINTS, chosen + 1, starCount - chosen - 1);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.drawArrays(gl.POINTS, chosen, 1);
+    } else {
+      gl.drawArrays(gl.POINTS, 0, starCount);
+    }
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  function scissorTo(edges: Frame["edges"]) {
+    const canvas = gl.canvas as HTMLCanvasElement;
+    const ratio = canvas.width / canvas.clientWidth;
+    const across = (at: number) => (at + canvas.clientWidth / 2) * ratio;
+    const down = (at: number) => (at + canvas.clientHeight / 2) * ratio;
+    const left = Math.max(0, Math.floor(across(edges.left)));
+    const right = Math.min(canvas.width, Math.ceil(across(edges.right)));
+    const top = Math.max(0, Math.floor(down(edges.top)));
+    const bottom = Math.min(canvas.height, Math.ceil(down(edges.bottom)));
+    // WebGL counts rows up from the bottom of the canvas.
+    gl.scissor(
+      left,
+      canvas.height - bottom,
+      Math.max(0, right - left),
+      Math.max(0, bottom - top),
+    );
   }
 
   return {

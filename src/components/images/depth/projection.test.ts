@@ -315,6 +315,50 @@ describe("easing toward where the reader wants to be", () => {
   });
 });
 
+describe("where the photograph's edges are on the stage", () => {
+  it("fills the stage's width from Earth, leaving room above and below", () => {
+    const { aim } = projection.camera(fromEarth);
+    const edges = projection.photographOnStage(aim, 0);
+    expect(edges.left).toBeCloseTo(-400, 6);
+    expect(edges.right).toBeCloseTo(400, 6);
+    expect(edges.top).toBeCloseTo(-800 / 3, 6);
+    expect(edges.bottom).toBeCloseTo(800 / 3, 6);
+  });
+
+  it("reaches past the stage on every side as the reader comes closer", () => {
+    const along = 0.5;
+    const [x, y] = projection.within(along, width / 2, height / 2);
+    const { aim } = projection.camera({ along, x, y });
+    const edges = projection.photographOnStage(aim, along);
+    expect(edges.left).toBeLessThan(-400);
+    expect(edges.right).toBeGreaterThan(400);
+    expect(edges.top).toBeLessThan(-300);
+    expect(edges.bottom).toBeGreaterThan(300);
+  });
+
+  it("puts the photograph's corners where they appear on the stage", () => {
+    const spot = { along: 0.7, x: 400, y: 1700 };
+    const { eye, aim } = projection.camera(spot);
+    const edges = projection.photographOnStage(aim, spot.along);
+    const topLeft = projection.onStage(
+      projection.onPlane(0, 0),
+      eye,
+      aim,
+      spot.along,
+    );
+    const bottomRight = projection.onStage(
+      projection.onPlane(width, height),
+      eye,
+      aim,
+      spot.along,
+    );
+    expect(topLeft[0]).toBeCloseTo(edges.left, 6);
+    expect(topLeft[1]).toBeCloseTo(edges.top, 6);
+    expect(bottomRight[0]).toBeCloseTo(edges.right, 6);
+    expect(bottomRight[1]).toBeCloseTo(edges.bottom, 6);
+  });
+});
+
 describe("where a line that runs past the reader starts being marked", () => {
   it("starts a line that is ahead of the reader all the way at its start", () => {
     expect(shareAheadOfReader(NEAREST_MARK, 100)).toBe(0);

@@ -34,7 +34,19 @@ export function starFinder({
   /** Where the view shows the reader now. */
   shown: Spot;
 }) {
-  const { camera, onStage, photoPixelsPerPixel, pixel, nebula } = projection;
+  const {
+    camera,
+    onStage,
+    photoPixelsPerPixel,
+    photographOnStage,
+    pixel,
+    nebula,
+  } = projection;
+  // Stars past the photograph's edges aren't drawn, so they can't be chosen.
+  const onPhotograph = (
+    [x, y]: number[],
+    { left, top, right, bottom }: ReturnType<typeof photographOnStage>,
+  ) => x >= left && x <= right && y >= top && y <= bottom;
 
   const noticeableReach = (star: number, eye: number[]) =>
     reachOf(
@@ -58,6 +70,7 @@ export function starFinder({
      */
     at(point: number[], reach: number) {
       const { eye, aim } = camera(shown);
+      const photograph = photographOnStage(aim, shown.along);
       let found = -1;
       let best = reach;
       // The same sums as onStage, written out, because this runs for every
@@ -71,7 +84,7 @@ export function starFinder({
         const x = (eye[0] + (vertices[at] - eye[0]) * out - aim[0]) / scale;
         const y = (eye[1] + (vertices[at + 1] - eye[1]) * out - aim[1]) / scale;
         const off = Math.hypot(x - point[0], y - point[1]);
-        if (off > reach + 50) continue;
+        if (off > reach + 50 || !onPhotograph([x, y], photograph)) continue;
         const light = noticeableReach(star, eye);
         if (light && off - light < best) [found, best] = [star, off - light];
       }
@@ -86,6 +99,7 @@ export function starFinder({
      */
     next(from: number, step: 1 | -1) {
       const { eye, aim } = camera(shown);
+      const photograph = photographOnStage(aim, shown.along);
       const [halfWidth, halfHeight] = [
         canvas.clientWidth / 2,
         canvas.clientHeight / 2,
@@ -101,6 +115,7 @@ export function starFinder({
         if (
           Math.abs(x) < halfWidth &&
           Math.abs(y) < halfHeight &&
+          onPhotograph([x, y], photograph) &&
           noticeableReach(star, eye)
         )
           return star;

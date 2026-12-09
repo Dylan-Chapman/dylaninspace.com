@@ -41,12 +41,16 @@ const projection = projectionFor(
 const measured = [
   { x: 1500, y: 1000, distance: 3000, magnitude: 6 },
   { x: 100, y: 100, distance: 5000, magnitude: 9 },
+  // Just above the photograph, which the stage has room for from Earth.
+  { x: 1200, y: -60, distance: 3000, magnitude: 10 },
   // Just right of the bright star, 4.5 pixels of the page away from Earth.
   { x: 1517, y: 1000, distance: 2000, magnitude: 12 },
   { x: 2000, y: 600, distance: 1500, magnitude: 12.5 },
   { x: 2500, y: 1500, distance: 4000, magnitude: 20 },
 ];
-const [bright, corner, besideBright, faint, tooFaint] = [0, 1, 2, 3, 4];
+const [bright, corner, pastEdge, besideBright, faint, tooFaint] = [
+  0, 1, 2, 3, 4, 5,
+];
 
 const stars: Stars = {
   count: measured.length,
@@ -124,6 +128,12 @@ describe("the star drawn at a point of the stage", () => {
 
   it("is no star when the click is on empty sky", () => {
     expect(finderAt(fromEarth).at([-200, 100], clickReach)).toBe(-1);
+  });
+
+  it("is no star past the photograph's edges, where stars aren't drawn", () => {
+    const [x, y] = drawnAt(pastEdge, fromEarth);
+    expect(onTheStage([x, y])).toBe(true);
+    expect(finderAt(fromEarth).at([x, y], clickReach)).toBe(-1);
   });
 });
 

@@ -29,6 +29,9 @@ Without that, the drawn stars would swamp the California Nebula as soon as the r
 A star the reader comes closer to brightens by the true amount, not compressed as the photograph's stretch compresses the differences between stars, and it swells into a wide glow made from the light it has gained, so from Earth the stars still match the photograph.
 The glow is sized in pixels of the screen, so it's as large on a phone as on a wide screen.
 Because the view is as narrow as the photograph, most stars leave the stage before the reader comes much closer to them, so only the few the reader passes close by grow large.
+Stars are drawn only over the photograph, since the dark beside it is sky that wasn't photographed.
+The star data reaches a little past the photograph's edges anyway, because stars further away than the photograph move across it more slowly than it grows, so stars from just past its edges come over it as the reader travels.
+A chosen star is drawn wherever it is, even when keeping it on the stage takes the view past the edges.
 
 ## Traveling
 

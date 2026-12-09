@@ -242,6 +242,20 @@ export function projectionFor(
     );
   }
 
+  // Where the photograph's edges are on the stage, in pixels from its middle,
+  // from a spot with `aim` in the middle of the view.
+  function photographOnStage(aim: number[], along: number) {
+    const scale = photoPixelsPerPixel(along) * pixel * nebula;
+    const [left, top] = onPlane(0, 0);
+    const [right, bottom] = onPlane(width, height);
+    return {
+      left: (left - aim[0]) / scale,
+      top: (top - aim[1]) / scale,
+      right: (right - aim[0]) / scale,
+      bottom: (bottom - aim[1]) / scale,
+    };
+  }
+
   // How far the photograph with its stars has faded to the starless one with
   // the drawn stars over it, from 0 at Earth to 1, given the distance half the
   // stars are nearer than. Whichever is nearer, the photograph or those
@@ -276,6 +290,7 @@ export function projectionFor(
     nearestMiddleKeeping,
     camera,
     onStage,
+    photographOnStage,
     starsDrawn,
     fromMiddle,
   };

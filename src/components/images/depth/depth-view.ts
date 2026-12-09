@@ -221,6 +221,8 @@ export async function openDepthView(
       aim,
       tanHalf: projection.halfHeightOfView(),
       pixelsPerPixel: projection.canvasPixelsPerPhotoPixel(),
+      edges: projection.photographOnStage(aim, along),
+      chosen,
     });
     scale.showDistance(fromEarth);
     marks.show({ eye, aim, along }, chosen, gestures.hovered);
