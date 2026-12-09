@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roughly } from "./distance";
+import { roughly, whereIs } from "./distance";
 import {
   distanceKnown,
   placed,
@@ -25,6 +25,14 @@ describe("where a star is", () => {
     expect(placed(far)).toBe("behind");
     expect(said(far).where).toContain("8,000");
     expect(said(far).where).toContain("3,000");
+  });
+
+  it("says a star in front of another galaxy is in our own galaxy, not that one", () => {
+    const pinwheel = { distance: 21_000_000, name: "the Pinwheel Galaxy" };
+    const near = { likely: 23_000, nearest: 20_000, farthest: 26_000 };
+    expect(whereIs(star(undefined, near), pinwheel)).toBe(
+      "It’s about 23,000 light-⁠years from Earth, in our own galaxy, the Milky Way, not in the Pinwheel Galaxy.",
+    );
   });
 
   it("says it may be as far away as the object when its range includes the object", () => {

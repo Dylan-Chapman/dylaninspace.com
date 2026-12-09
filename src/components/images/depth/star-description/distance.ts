@@ -1,5 +1,5 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
-import type { StarDetails } from "@/utils/stars";
+import { FURTHEST, type StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
 /** The photographed object, which the star is placed in front of or behind. */
@@ -55,10 +55,14 @@ export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
 export function whereIs(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
   const uncertainty = uncertaintyOf(star);
+  // Past every star, the object is another galaxy, known to far less than
+  // the star, so how far in front of it the star is would be false precision.
   const where =
-    nearest <= object.distance && object.distance <= farthest
-      ? `perhaps as far away as ${object.name} itself`
-      : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+    object.distance > FURTHEST
+      ? `in our own galaxy, the Milky Way, not in ${object.name}`
+      : nearest <= object.distance && object.distance <= farthest
+        ? `perhaps as far away as ${object.name} itself`
+        : `${roughly(Math.abs(object.distance - likely), uncertainty)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
   return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }
 
