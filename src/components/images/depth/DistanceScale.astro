@@ -2,7 +2,8 @@
 /**
  * The scale of distance from Earth under the 3D view's stage: the slider over
  * the part the reader can travel, a dotted line past it, and a chosen star's
- * range under it. On the way to a galaxy, a break marks where the stars end.
+ * range under it. On the way to a galaxy, a labeled break marks where the
+ * stars end.
  * Their lengths depend on the object's distance, so the 3D view sets them
  * when it opens.
  */
@@ -38,8 +39,16 @@ import Photograph from "@lucide/astro/icons/image";
         <span
           data-scale-break
           hidden
-          class="absolute top-1/2 h-4 w-2.5 -translate-1/2 -skew-x-20 border-x-[1.5px] border-ink bg-night-950"
+          class="absolute top-1/2 h-4 w-2.5 -translate-1/2 -skew-x-20 border-x-[1.5px] border-ink bg-night-950 transition-opacity duration-150"
         ></span>
+        <span
+          data-scale-break-label
+          hidden
+          aria-hidden="true"
+          class="absolute top-full mt-0.5 -translate-x-1/2 whitespace-nowrap leading-none"
+        >
+          Furthest stars
+        </span>
         <Photograph
           size={14}
           stroke-width={1.5}

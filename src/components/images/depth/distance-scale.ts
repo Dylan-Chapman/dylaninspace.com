@@ -13,6 +13,12 @@ const BEHIND = 0.35;
 // way to a galaxy, or back in as they return, in milliseconds: about as long
 // as one turn of the wheel glides for.
 const ZOOM_MS = 800;
+// The break after the stars fades only over this last part of the zoom out,
+// so the eye can follow it toward Earth as the stars' part shrinks.
+const BREAK_FADES_FROM = 0.25;
+// How close the thumb's middle comes to the break, in pixels, before it
+// covers it: half the thumb and half the break.
+const THUMB_COVERS = 15;
 
 /** A distance from Earth written out, as "4,950", or past a million, "1.3 million". */
 export function lightYearsInWords(lightYears: number) {
@@ -53,6 +59,9 @@ export function distanceScale(
   const { alongAt, lightYearsFromEarth } = travel;
   const { furthest, even, amongStars, zoomsIn } = scaleSpacing(nebula, travel);
   const gap = scale.querySelector<HTMLElement>("[data-scale-break]")!;
+  const gapLabel = scale.querySelector<HTMLElement>(
+    "[data-scale-break-label]",
+  )!;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -104,12 +113,9 @@ export function distanceScale(
   }
 
   function layOut() {
-    const { reach, photograph, starsEnd, breaks } = layout();
+    const { reach, photograph } = layout();
     scale.style.setProperty("--reach", String(reach));
     scale.style.setProperty("--photograph", String(photograph));
-    gap.hidden = breaks === 0;
-    gap.style.left = `${starsEnd * 100}%`;
-    gap.style.opacity = String(breaks);
     placeThumb();
     placeRange();
   }
@@ -117,6 +123,22 @@ export function distanceScale(
   function placeThumb() {
     const { at, reach } = layout();
     slider.value = String(at(wanted) / reach);
+    placeBreak();
+  }
+
+  // The break hides under the thumb, and its label while a chosen star's
+  // range is drawn in its place.
+  function placeBreak() {
+    const { at, starsEnd, breaks } = layout();
+    const strength = Math.min(1, breaks / BREAK_FADES_FROM);
+    const width = gap.parentElement!.clientWidth;
+    const covered = Math.abs(at(wanted) - starsEnd) * width < THUMB_COVERS;
+    gap.hidden = strength === 0;
+    gap.style.left = `${starsEnd * 100}%`;
+    gap.style.opacity = String(covered ? 0 : strength);
+    gapLabel.hidden = strength === 0 || star !== undefined;
+    gapLabel.style.left = `${starsEnd * 100}%`;
+    gapLabel.style.opacity = String(strength);
   }
 
   function placeRange(on: ScaleLayout = layout()) {
@@ -186,6 +208,7 @@ export function distanceScale(
     showRange(chosen: Range | undefined) {
       star = chosen;
       placeRange();
+      placeBreak();
     },
   };
 }

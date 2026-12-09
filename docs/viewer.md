@@ -48,8 +48,10 @@ So for an object at least 21 times as far as the furthest star, where it looks n
 The few turns after that cross the empty space between the stars and the galaxy, with the distance from Earth climbing quickly and nothing on the stage changing but the galaxy beginning to grow.
 From there it's paced as the way to a nebula is, so the galaxy grows as slowly as a nebula does.
 Pinching follows the same stretches, about a dozen pinches through the stars and the rest as for a nebula.
-While the reader is among the stars, the scale gives them its first 40%, in even light-years, then shows a break and runs on in much larger even light-years to the galaxy.
+While the reader is among the stars, the scale gives them its first 40%, in even light-years, then shows a break, labeled "Furthest stars", and runs on in much larger even light-years to the galaxy.
+The break hides under the thumb as the thumb passes it, and its label hides while a chosen star's range is drawn under the scale in its place.
 As the reader passes the last stars, the scale zooms out over most of a second to even light-years all the way, so everything they've traveled so far shrinks to a sliver at its start.
+The break and its label slide toward Earth with the stars' part of the scale and fade only near the end, where that part is too thin to point to.
 Each turn of the wheel still moves the thumb about as far as before, so without the zoom nothing would show that each turn now covers far more light-years than it did among the stars.
 It zooms back in as they return among the stars, and it waits while the reader holds the slider, so the thumb doesn't jump out from under their pointer.
 Past a million light-years, the distance is written in millions, as "1.3 million light-years", so the change from thousands to millions is easy to notice.
