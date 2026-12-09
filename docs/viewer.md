@@ -94,6 +94,7 @@ The tests beside the code (`star-description/*.test.ts`) state each rule below a
 The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known, taken as to two significant figures, so 100 light-years for the Rosette's 4,600; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
+When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
 The summary calls a star by its name in SIMBAD, such as HD 46150 or V578 Mon, instead of "this star", unless it's a name no one would say aloud.

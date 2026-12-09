@@ -80,7 +80,18 @@ export function distanceCertainty(star: ChosenStar) {
   const finest = farthest - nearest < 20 ? 1 : 10;
   const from = roughly(nearest, uncertainty, finest);
   const to = `${roughly(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
-  // A poor fit comes first, since then even a narrow range can't be trusted.
+  // An estimate is said first, since then the dashed line isn't a
+  // measurement at all, and a poor fit next, since then even a narrow range
+  // can't be trusted.
+  if (details && parallaxStrength(details) < MEASURED_AT_ALL) {
+    const basis = details.fromParallaxAlone
+      ? "how stars are usually spread in this direction"
+      : "its color and brightness, and from how stars are usually spread in this direction";
+    const fit = fitsPoorly(details)
+      ? " Gaia’s measurements of it also don’t fit a single star well, often a sign of a close companion."
+      : "";
+    return `It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from ${from} to ${to}, is an estimate from ${basis}.${fit}`;
+  }
   if (details && fitsPoorly(details)) {
     return `The dashed line runs from ${from} to ${to}, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.`;
   }
@@ -97,11 +108,5 @@ export function distanceCertainty(star: ChosenStar) {
   if (strength >= MEASURED_ROUGHLY) {
     return `Gaia measured its distance only roughly, so the dashed line runs from ${from} to ${to}.`;
   }
-  if (strength >= MEASURED_AT_ALL) {
-    return `Gaia could only just measure its distance, so the dashed line runs all the way from ${from} to ${to}.`;
-  }
-  const basis = details.fromParallaxAlone
-    ? "how stars are usually spread in this direction"
-    : "its color and brightness, and from how stars are usually spread in this direction";
-  return `It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from ${from} to ${to}, is an estimate from ${basis}.`;
+  return `Gaia could only just measure its distance, so the dashed line runs all the way from ${from} to ${to}.`;
 }

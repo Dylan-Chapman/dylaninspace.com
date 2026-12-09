@@ -132,6 +132,16 @@ describe("how well a star's distance is known", () => {
     expect(said(estimated).certainty).toContain("color and brightness");
   });
 
+  it("says the distance was estimated before warning about a poor fit", () => {
+    const estimated = star(
+      { parallax: -0.4, parallaxError: 0.6, ruwe: 1.65 },
+      far,
+    );
+    const { certainty } = said(estimated);
+    expect(certainty).toMatch(/^It’s too far or too faint .* is an estimate/);
+    expect(certainty).toContain("don’t fit a single star well");
+  });
+
   it("leaves out color and brightness when the estimate didn't use them", () => {
     const fromParallax = star(
       { parallax: 0.05, parallaxError: 0.12, fromParallaxAlone: true },
