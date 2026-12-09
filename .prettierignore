@@ -9,5 +9,8 @@ package-lock.json
 # written by npm run stars
 **/star-details.json
 
+# written by npm run sky-charts
+src/utils/sky/*.json
+
 # Claude Code's own settings and worktrees
 .claude/

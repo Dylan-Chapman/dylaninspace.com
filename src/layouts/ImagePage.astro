@@ -7,7 +7,8 @@
  * centered at its top like a title page and the text in a centered column
  * under it. The column stays centered on wide screens too, so its notes open
  * under the line that refers to them rather than in a margin. An
- * astrophotography image adds its observation log under the text. An image
+ * astrophotography image adds, under the text, where the photograph is in
+ * the sky when it has a plate solve, then its observation log. An image
  * with no text and no log still gets a sheet holding only its heading, like
  * the label under a print. The page ends with links to the newer and older
  * image.
@@ -15,14 +16,17 @@
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Page from "@/layouts/Page.astro";
+import config from "@/config.mjs";
 import ArrowLink from "@/components/common/ArrowLink.astro";
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
+import InTheSky from "@/components/images/InTheSky.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/viewer/PhotoViewer.astro";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
+import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
@@ -40,10 +44,12 @@ interface Props {
   /** The frames taken through each filter, listed in the log. */
   exposures?: ComponentProps<typeof ObservationLog>["exposures"];
   description?: string;
+  /** Where the photograph points on the sky, for astrophotography. */
+  plateSolve?: PlateSolve;
   /**
-   * For an image with star data, what its 3D view needs: the starless
-   * photograph, where to fetch the stars and any star details, how far away
-   * the photographed object is in light-years, and the plate solve.
+   * For an image with star data and a plate solve, what else its 3D view
+   * needs: the starless photograph, where to fetch the stars and any star
+   * details, and how far away the photographed object is in light-years.
    */
   depth?: {
     starless: ImageMetadata;
@@ -51,7 +57,6 @@ interface Props {
     details?: string;
     distance: number;
     name?: string;
-    plateSolve: PlateSolve;
   };
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
@@ -68,13 +73,30 @@ const {
   log,
   exposures,
   description,
-  depth,
+  plateSolve,
+  depth: depthOnly,
   newer,
   older,
 } = Astro.props;
 // Rendered first so that an image whose text is empty gets no space for it.
 const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
+
+const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
+const sky = plateSolve && {
+  solve: plateSolve,
+  photo: image.src,
+  position: skyPosition(
+    plateSolve,
+    image.src.width,
+    image.src.height,
+    config.latitude,
+  ),
+};
+const logDetails = [
+  ...(log ?? []),
+  ...(sky ? plateSolveDetails(sky.position) : []),
+];
 
 // A link to the image shows the photograph, as a JPEG 1200 pixels wide, which
 // sites that show shared links can all read.
@@ -167,19 +189,20 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
           lede={lede}
           details={{ date, taken }}
         />
-        {(hasText || log) && (
+        {(hasText || log || sky) && (
           <div class="mt-12">
             {hasText && (
               <div class="reading-width piece-body mx-auto">
                 <Fragment set:html={text} />
               </div>
             )}
-            {log && (
+            {sky && <InTheSky {...sky} class:list={[hasText && "mt-16"]} />}
+            {(log || sky) && (
               <ObservationLog
-                details={log}
+                details={logDetails}
                 exposures={exposures}
                 nights={taken}
-                class:list={[hasText && "mt-16"]}
+                class:list={[(hasText || sky) && "mt-16"]}
               />
             )}
           </div>

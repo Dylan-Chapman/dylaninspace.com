@@ -1,0 +1,22 @@
+---
+/**
+ * A chart's stars as ink dots. A paper-colored halo under each one breaks
+ * the lines around it, as on a printed star atlas.
+ */
+interface Props {
+  stars: { x: number; y: number; r: number }[];
+}
+
+const { stars } = Astro.props;
+---
+
+<g
+  fill="currentColor"
+  class="stroke-surface"
+  stroke-width="0.6"
+  paint-order="stroke"
+>
+  {stars.map(({ x, y, r }) => (
+    <circle cx={x} cy={y} r={r} />
+  ))}
+</g>

@@ -14,7 +14,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "grain": "node scripts/make-grain.mjs",
-    "stars": "node scripts/fetch-stars.ts"
+    "stars": "node scripts/fetch-stars.ts",
+    "sky-charts": "node scripts/fetch-sky-charts.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

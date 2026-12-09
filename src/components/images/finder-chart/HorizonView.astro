@@ -1,0 +1,183 @@
+---
+/**
+ * The first panel of a finder chart: the sky as it looks facing the
+ * photograph on the evenings it's highest, from the site's latitude, over
+ * the dusk sky's hills drawn in hatching. An outlined square numbered 2
+ * around the photograph marks the part the second panel shows enlarged.
+ */
+import { drawHorizon } from "@/components/art/horizon";
+import ChartFigure from "@/components/images/finder-chart/ChartFigure.astro";
+import Stars from "@/components/images/finder-chart/Stars.astro";
+import config from "@/config.mjs";
+import { whenHighest } from "@/utils/sky/best-seen";
+import type { Point } from "@/utils/sky/chart";
+import {
+  HORIZON,
+  NAME_SIZE,
+  AREA_NUMBER_SIZE,
+  STAR_NAME_SIZE,
+  WIDE,
+  horizonView,
+  type CloseUpArea,
+} from "@/utils/sky/horizon-view";
+
+interface Props {
+  /** The middle of the photograph. */
+  center: Point;
+  /** The abbreviation of the constellation the photograph shows most of, such as "Mon". */
+  constellation: string;
+  /** The part of the view the close-up shows. */
+  area: CloseUpArea;
+  /** The photograph's frame, as an SVG path in the view's units. */
+  frame: string;
+  class?: string;
+}
+
+const { center, constellation, area, frame, class: className } = Astro.props;
+const view = horizonView(center, constellation, config.latitude, area);
+const highest = whenHighest(...center, config.latitude);
+const when = highest ? ` on ${highest.month} evenings` : "";
+
+// The dusk sky's hills, squashed to a band 18 units tall whose farthest row
+// rises and falls about the horizon, with the ground below them to the
+// bottom of the view. Each row is hatched at the same slant and in the same
+// weight of line as the moon's dark side, closer together as it comes
+// nearer, like the shading in an engraving.
+const hills = drawHorizon("finder-chart", []);
+const hillsTop = HORIZON - 6.8;
+const toView = (d: string) =>
+  d.replace(
+    /(-?[\d.]+) (-?[\d.]+)/g,
+    (_, x, y) =>
+      `${(Number(x) * WIDE) / hills.width} ${hillsTop + (Number(y) * 18) / hills.height}`,
+  );
+const ground = `M0 ${hillsTop + 17.9}H${WIDE}V100H0Z`;
+// The gaps between hatching lines, farthest row first, tuned by eye so the
+// nearest row reads almost as solid ink.
+const hatching = [1.6, 1.05, 0.7];
+const HATCH_WIDTH = 0.4;
+
+// A plain paper label behind each compass point, cut cleanly out of the
+// hatching. Mono letters are 0.6 of the font size wide.
+const COMPASS_SIZE = 3;
+const plate = (text: string) => ({
+  width: text.length * COMPASS_SIZE * 0.6 + 2.4,
+  height: COMPASS_SIZE + 1.6,
+});
+---
+
+<ChartFigure
+  wide
+  startAt={view.target[0]}
+  number={1}
+  class={className}
+  label={`The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place, in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged.`}
+  caption={`Facing ${view.facing}${when}`}
+>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d={view.others} class="stroke-rule" stroke-width="0.3" />
+    <path d={view.patterns} class="stroke-ink-muted" stroke-width="0.4" />
+    <path d={view.figure} stroke="currentColor" stroke-width="0.45" />
+  </g>
+  <Stars stars={view.stars} />
+  {/* Drawn like the second panel's own border, and numbered like it. */}
+  <g fill="none">
+    <rect
+      x={area.x}
+      y={area.y}
+      width={area.size}
+      height={area.size}
+      class="stroke-surface"
+      stroke-width="1.2"
+    />
+    <rect
+      x={area.x}
+      y={area.y}
+      width={area.size}
+      height={area.size}
+      class="stroke-ink-muted"
+      stroke-width="0.35"
+    />
+  </g>
+  <path
+    d={frame}
+    fill="none"
+    class="stroke-accent"
+    stroke-width="0.45"
+    stroke-linejoin="round"
+  />
+  <text
+    x={view.areaNumber.x}
+    y={view.areaNumber.y}
+    text-anchor={view.areaNumber.anchor}
+    class="fill-ink stroke-surface font-mono"
+    stroke-width="1"
+    paint-order="stroke"
+    font-size={AREA_NUMBER_SIZE}
+  >
+    {view.areaNumber.text}
+  </text>
+  <defs>
+    {hatching.map((gap, i) => (
+      <pattern
+        id={`finder-hills-${i}`}
+        width={gap}
+        height="4"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(-35)"
+      >
+        <path
+          d={`M${gap / 2} 0V4`}
+          class="stroke-ink"
+          stroke-width={HATCH_WIDTH}
+        />
+      </pattern>
+    ))}
+  </defs>
+  {/* Each row is laid on paper first, so it hides what's behind it. */}
+  {hills.hills.map(({ d }, i) => (
+    <>
+      <path d={toView(d)} class="fill-surface" />
+      <path d={toView(d)} fill={`url(#finder-hills-${i})`} />
+    </>
+  ))}
+  <path d={ground} class="fill-surface" />
+  <path d={ground} fill={`url(#finder-hills-${hatching.length - 1})`} />
+  <g class="stroke-surface" stroke-width="1" paint-order="stroke">
+    <g class="fill-ink font-serif italic" font-size={NAME_SIZE}>
+      {view.names.map(({ x, y, text, anchor }) => (
+        <text x={x} y={y} text-anchor={anchor}>
+          {text}
+        </text>
+      ))}
+    </g>
+    <g class="fill-ink-muted font-serif italic" font-size={STAR_NAME_SIZE}>
+      {view.starNames.map(({ x, y, text, anchor }) => (
+        <text x={x} y={y} text-anchor={anchor}>
+          {text}
+        </text>
+      ))}
+    </g>
+  </g>
+  <g class="fill-surface">
+    {view.compass.map(({ x, y, text }) => {
+      const { width, height } = plate(text);
+      return (
+        <rect
+          x={x - width / 2}
+          y={y - COMPASS_SIZE * 0.35 - height / 2}
+          width={width}
+          height={height}
+          rx="0.6"
+        />
+      );
+    })}
+  </g>
+  <g class="fill-ink font-mono" font-size={COMPASS_SIZE} text-anchor="middle">
+    {view.compass.map(({ x, y, text }) => (
+      <text x={x} y={y}>
+        {text}
+      </text>
+    ))}
+  </g>
+</ChartFigure>

@@ -1,0 +1,103 @@
+---
+/**
+ * The second panel of a finder chart: the area numbered 2 in the first,
+ * enlarged, with every star the eye can see from a dark site added to what
+ * the first shows, and the photograph in its frame, printed as a negative so
+ * it sits on the paper like the rest of the chart.
+ */
+import type { ImageMetadata } from "astro";
+import ChartFigure from "@/components/images/finder-chart/ChartFigure.astro";
+import Compass from "@/components/images/finder-chart/Compass.astro";
+import Stars from "@/components/images/finder-chart/Stars.astro";
+import PhotoNegative from "@/components/images/PhotoNegative.astro";
+import { CLOSE_UP_NAME_SIZE, type CloseUp } from "@/utils/sky/finder-chart";
+
+interface Props {
+  panel: CloseUp;
+  photo: ImageMetadata;
+  /** The name of the constellation the photograph shows most of. */
+  constellation: string;
+  /** South is up, as the sky looks facing north. */
+  turned?: boolean;
+  class?: string;
+}
+
+const {
+  panel,
+  photo,
+  constellation,
+  turned = false,
+  class: className,
+} = Astro.props;
+const span = Math.round(panel.span);
+// The panel is at most 32rem wide, 512 pixels at the usual text size, and
+// the photograph is loaded at twice the size it's drawn there, for sharp
+// screens.
+const WIDEST = 512;
+const loadWidth = Math.min(
+  photo.width,
+  Math.ceil((panel.photoSize / 100) * WIDEST * 2),
+);
+---
+
+<ChartFigure
+  number={2}
+  class:list={["mx-auto max-w-lg", className]}
+  label={`The area outlined and numbered 2 in the first chart, enlarged: about ${span}° of sky in ${constellation}, with its fainter stars and the photograph in its frame. ${turned ? "South" : "North"} is up.`}
+  caption={`${span}° of sky around the photograph, in ${constellation}`}
+>
+  <defs>
+    <clipPath id="finder-frame">
+      <path d={panel.frame} />
+    </clipPath>
+    <mask id="finder-outside-frame">
+      <rect width="100" height="100" fill="white" />
+      <path d={panel.frame} fill="black" />
+    </mask>
+  </defs>
+  {/* The constellations' lines stop at the frame, so they don't cross the
+    photograph. */}
+  <g
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    mask="url(#finder-outside-frame)"
+  >
+    <path d={panel.others} class="stroke-rule" stroke-width="0.3" />
+    <path d={panel.figure} stroke="currentColor" stroke-width="0.45" />
+  </g>
+  {/* The clip path goes on a group around the photograph, since on the
+    image itself it would turn with the image. */}
+  <g clip-path="url(#finder-frame)">
+    <PhotoNegative
+      photo={photo}
+      loadWidth={loadWidth}
+      transform={panel.photo}
+    />
+  </g>
+  <Stars stars={panel.stars} />
+  <g
+    class="fill-ink-muted stroke-surface font-serif italic"
+    stroke-width="1"
+    paint-order="stroke"
+    font-size={CLOSE_UP_NAME_SIZE}
+  >
+    {panel.names.map(({ x, y, text, anchor }) => (
+      <text x={x} y={y} text-anchor={anchor}>
+        {text}
+      </text>
+    ))}
+  </g>
+  <g fill="none" class="stroke-accent" stroke-width="0.6">
+    <path d={panel.frame} stroke-linejoin="round" />
+    {panel.ring && (
+      <circle
+        cx={panel.ring.x}
+        cy={panel.ring.y}
+        r={panel.ring.r}
+        stroke-width="0.4"
+      />
+    )}
+  </g>
+  <Compass at={panel.compass} turned={turned} />
+</ChartFigure>

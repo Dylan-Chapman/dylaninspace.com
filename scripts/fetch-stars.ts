@@ -1,7 +1,8 @@
 /**
  * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
  * view, and saves them in the entry's folder as stars.bin and
- * star-details.json. Fill in the entry's `depth` frontmatter first, then run:
+ * star-details.json. Fill in the entry's `plate-solve` and `depth`
+ * frontmatter first, then run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
@@ -50,12 +51,12 @@ const frontmatter = parse(
     "",
 );
 const depth = frontmatter?.depth;
-if (!depth?.["plate-solve"] || !depth.starless || !depth.distance) {
+if (!frontmatter?.["plate-solve"] || !depth?.starless || !depth.distance) {
   fail(
-    `${entry} needs depth: with its distance, starless photograph and plate-solve.`,
+    `${entry} needs a plate-solve, and depth: with its distance and starless photograph.`,
   );
 }
-const solve: PlateSolve = depth["plate-solve"];
+const solve: PlateSolve = frontmatter["plate-solve"];
 const nebula: number = depth.distance;
 
 // The photograph and the starless one must be the same size, or the stars

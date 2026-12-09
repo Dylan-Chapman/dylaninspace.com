@@ -1,0 +1,288 @@
+/**
+ * What the sky charts share: the stars and constellation figures they draw,
+ * and drawing lines and stars in a panel, most of them square and 100 units
+ * wide.
+ */
+import brightStarData from "@/utils/sky/bright-stars.json";
+import figureData from "@/utils/sky/constellation-lines.json";
+import starNameData from "@/utils/sky/star-names.json";
+
+/** A right ascension and declination in degrees, or a place in a panel. */
+export type Point = [number, number];
+export type Lines = Record<string, Point[][]>;
+
+/**
+ * Each constellation's figure, by its IAU abbreviation, as lines of right
+ * ascensions and declinations. TypeScript reads JSON's pairs as arrays of
+ * any length.
+ */
+export const figures = figureData as unknown as Lines;
+
+/** The stars brighter than magnitude 6.5, brightest first, each its right ascension, declination and magnitude. */
+export const brightStars = brightStarData as [number, number, number][];
+
+/**
+ * The stars brighter than magnitude 4 that have names, brightest first, each
+ * its right ascension, declination, magnitude and name.
+ */
+export const starNames = starNameData as [number, number, number, string][];
+
+/** The side of each panel's square, in the SVG's units. */
+export const PANEL = 100;
+
+/** A circle, with its middle and radius in the SVG's units. */
+export interface Circle {
+  x: number;
+  y: number;
+  r: number;
+}
+
+export const round = (value: number) => Math.round(value * 100) / 100;
+
+const RADIANS = Math.PI / 180;
+
+/** How far apart two points on the sky are, in degrees. */
+export function separation([ra0, dec0]: Point, [ra1, dec1]: Point) {
+  const cosine =
+    Math.sin(dec0 * RADIANS) * Math.sin(dec1 * RADIANS) +
+    Math.cos(dec0 * RADIANS) *
+      Math.cos(dec1 * RADIANS) *
+      Math.cos((ra1 - ra0) * RADIANS);
+  return Math.acos(Math.min(1, Math.max(-1, cosine))) / RADIANS;
+}
+
+const unitVector = ([ra, dec]: Point) => [
+  Math.cos(dec * RADIANS) * Math.cos(ra * RADIANS),
+  Math.cos(dec * RADIANS) * Math.sin(ra * RADIANS),
+  Math.sin(dec * RADIANS),
+];
+
+/**
+ * The point `degrees` along the shortest way across the sky from `from`
+ * toward `to`, or `to` itself if that's nearer.
+ */
+export function stepToward(from: Point, to: Point, degrees: number): Point {
+  const whole = separation(from, to);
+  if (whole <= degrees) return to;
+  const [a, b] = [unitVector(from), unitVector(to)];
+  const sine = Math.sin(whole * RADIANS);
+  const [wa, wb] = [
+    Math.sin((whole - degrees) * RADIANS) / sine,
+    Math.sin(degrees * RADIANS) / sine,
+  ];
+  const [x, y, z] = a.map((value, i) => wa * value + wb * b[i]);
+  const ra = Math.atan2(y, x) / RADIANS;
+  return [(ra + 360) % 360, Math.asin(Math.max(-1, Math.min(1, z))) / RADIANS];
+}
+
+/** A piece of text in a drawing, and which end of it is at x, as SVG's text-anchor gives it. */
+export interface Label {
+  x: number;
+  y: number;
+  text: string;
+  anchor: "start" | "middle" | "end";
+}
+
+/** A box, in the SVG's units. */
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * About the box a label covers in a font size. Garamond's letters average a
+ * little under half their size across, measured on the star names.
+ */
+export function boxOf({ x, y, text, anchor }: Label, size: number): Box {
+  const width = text.length * size * 0.46;
+  const left =
+    anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+  return {
+    left,
+    right: left + width,
+    top: y - size * 0.75,
+    bottom: y + size * 0.25,
+  };
+}
+
+export const overlaps = (a: Box, b: Box) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** Whether a straight piece of a line crosses a box or touches it. */
+function segmentCrosses([x0, y0]: Point, [x1, y1]: Point, box: Box) {
+  // Clips the piece to each side of the box in turn, as the fraction of
+  // its length from its start, and checks something is left.
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  let from = 0;
+  let to = 1;
+  for (const [step, room] of [
+    [-dx, x0 - box.left],
+    [dx, box.right - x0],
+    [-dy, y0 - box.top],
+    [dy, box.bottom - y0],
+  ]) {
+    if (step === 0) {
+      if (room < 0) return false;
+      continue;
+    }
+    const at = room / step;
+    if (step < 0) from = Math.max(from, at);
+    else to = Math.min(to, at);
+    if (from > to) return false;
+  }
+  return true;
+}
+
+/**
+ * Whether any of some lines, already placed in a drawing, crosses a box. A
+ * line's missing points break it, as they do where it's drawn.
+ */
+export const linesCross = (lines: (Point | undefined)[][], box: Box) =>
+  lines.some((line) =>
+    line.some((point, i) => {
+      const next = line[i + 1];
+      return point && next && segmentCrosses(point, next, box);
+    }),
+  );
+
+/** Whether a point is inside a closed outline, already placed in a drawing. */
+export function isInside([x, y]: Point, outline: Point[]) {
+  // Counts the outline's sides that a line from the point straight to the
+  // right crosses: an odd number means the point is inside.
+  let inside = false;
+  outline.forEach(([x0, y0], i) => {
+    const [x1, y1] = outline[(i + 1) % outline.length];
+    if (y0 > y !== y1 > y && x < x0 + ((y - y0) * (x1 - x0)) / (y1 - y0))
+      inside = !inside;
+  });
+  return inside;
+}
+
+/** The box a circle covers. */
+export const circleBox = ({ x, y, r }: Circle): Box => ({
+  left: x - r,
+  right: x + r,
+  top: y - r,
+  bottom: y + r,
+});
+
+/** Whether a straight piece of a line could cross a panel of a size. */
+function crossesPanel(
+  [x0, y0]: Point,
+  [x1, y1]: Point,
+  [width, height]: Point,
+) {
+  return (
+    Math.max(x0, x1) >= 0 &&
+    Math.min(x0, x1) <= width &&
+    Math.max(y0, y1) >= 0 &&
+    Math.min(y0, y1) <= height
+  );
+}
+
+/**
+ * Lines on the sky as an SVG path, placed in a panel by `place`, which
+ * leaves out a point it can't draw. Only the pieces that could cross the
+ * panel are kept, so the page doesn't hold lines nobody sees.
+ */
+export function pathOf(
+  lines: Point[][],
+  place: (point: Point) => Point | undefined,
+  size: Point = [PANEL, PANEL],
+) {
+  let path = "";
+  for (const line of lines) {
+    let drawing = false;
+    const placed = line.map(place);
+    for (let i = 1; i < placed.length; i++) {
+      const from = placed[i - 1];
+      const to = placed[i];
+      if (!from || !to || !crossesPanel(from, to, size)) {
+        drawing = false;
+        continue;
+      }
+      if (!drawing) path += `M${round(from[0])} ${round(from[1])}`;
+      path += `L${round(to[0])} ${round(to[1])}`;
+      drawing = true;
+    }
+  }
+  return path;
+}
+
+/** A closed outline, already placed in the panel, as an SVG path. */
+export const outlinePath = (points: Point[]) =>
+  points
+    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${round(x)} ${round(y)}`)
+    .join("") + "Z";
+
+/**
+ * A star's radius, in the SVG's units, by its magnitude, growing by `step`
+ * for each magnitude brighter than the faintest shown. Matched by eye to a
+ * printed star atlas, kept small so the brightest stars don't outweigh a
+ * photograph's frame.
+ */
+export const starRadius = (magnitude: number, faintest: number, step = 0.3) =>
+  round(0.6 + step * Math.max(0, faintest - magnitude));
+
+/**
+ * Places names one at a time in a drawing `size` wide and tall, each on the
+ * first of its sides where it stays inside and covers nothing placed or
+ * marked before it: a name can cover its own star, but no other star the
+ * drawing marks. `isClear` can rule out more places for a name.
+ */
+export function namePlacer(
+  [width, height]: Point,
+  marks: { box: Box; star?: Circle }[],
+  isClear: (box: Box) => boolean = () => true,
+) {
+  const taken = [...marks];
+  return (
+    sides: Label[],
+    size: number,
+    own?: Circle,
+    isClearHere = isClear,
+  ): Label[] => {
+    const fits = (label: Label) => {
+      const box = boxOf(label, size);
+      return (
+        box.left > 0 &&
+        box.right < width &&
+        box.top > 0 &&
+        box.bottom < height &&
+        isClearHere(box) &&
+        taken.every(
+          (other) => (own && other.star === own) || !overlaps(box, other.box),
+        )
+      );
+    };
+    const label = sides.find(fits);
+    if (label) taken.push({ box: boxOf(label, size) });
+    return label ? [label] : [];
+  };
+}
+
+/**
+ * The sides of a star a name can go on: right, left, above and below, then
+ * the four corners between them.
+ */
+export function besideStar({ x, y, r }: Circle, text: string): Label[] {
+  const gap = r + 1;
+  const corner = gap * 0.7;
+  return [
+    { x: round(x + gap), y: round(y + 1.2), text, anchor: "start" },
+    { x: round(x - gap), y: round(y + 1.2), text, anchor: "end" },
+    { x: round(x), y: round(y - gap - 0.6), text, anchor: "middle" },
+    { x: round(x), y: round(y + gap + 3), text, anchor: "middle" },
+    { x: round(x + corner), y: round(y - corner), text, anchor: "start" },
+    { x: round(x - corner), y: round(y - corner), text, anchor: "end" },
+    { x: round(x + corner), y: round(y + corner + 2.4), text, anchor: "start" },
+    { x: round(x - corner), y: round(y + corner + 2.4), text, anchor: "end" },
+  ];
+}
+
+/** The star drawn at a place, if there's one. */
+export const starAt = (stars: Circle[], [x, y]: Point) =>
+  stars.find((star) => Math.hypot(star.x - x, star.y - y) < 0.5);

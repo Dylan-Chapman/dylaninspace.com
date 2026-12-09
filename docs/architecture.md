@@ -36,8 +36,13 @@ src/components/pieces/     a piece's article (its header and the column its text
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them, and the one that serves images written in Markdown
                            at several widths
-src/components/images/     the image card, an image's row in the list of images, the observation log, and
-                           the helper both the viewer and the 3D view use to measure where a pointer is.
+src/components/images/     the image card, an image's row in the list of images, the observation log
+                           with where the photograph is in the sky, the photograph drawn to scale
+                           beside the moon, the photograph printed as a negative, and the helper
+                           both the viewer and the 3D view use to measure where a pointer is.
+                           finder-chart/ holds the finder chart's two panels (the sky facing the
+                           photograph and its close-up), the figure each sits in, and the stars
+                           and compass they share.
                            viewer/ holds the viewer a photograph opens in: photo-viewer.ts connects
                            the rest, which read and write the viewer's address, keep the browser's
                            history in step with it, zoom and move the photograph with the pointer
@@ -66,7 +71,19 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
                            writing and reading stars.bin, the shape of the star details, and
-                           whether a star's name is one people would say aloud.
+                           whether a star's name is one people would say aloud. sky/ works out
+                           where a photograph is in the sky from its plate solve: sky-position.ts
+                           writes the observation log's lines, best-seen.ts works out when and
+                           where to look for it, finding.ts how to find it from a bright star,
+                           horizon.ts where a point is from the ground, horizon-view.ts draws the
+                           finder chart's view facing the photograph and finder-chart.ts its
+                           close-up, landmarks.ts lists the stars and patterns people know,
+                           chart.ts holds what the panels share, constellations.ts finds the constellation at a point from the
+                           IAU's borders in constellation-boundaries.ts, and precession.ts moves
+                           positions to the coordinates of 1875 that the borders use. Its JSON
+                           files hold the bright stars and the constellations' figures,
+                           fetched by scripts/fetch-sky-charts.ts and credited in
+                           sky/CREDITS.md.
                            test-helpers.ts holds what tests in several folders share, such as laying
                            out a drawing's strokes for a snapshot; only tests import it
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
@@ -81,14 +98,17 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            scripts/make-grain.mjs
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
                            images for the sky and paper (npm run grain), fetch-stars.ts fetches an
-                           image's stars from the Gaia catalog and SIMBAD (npm run stars), and
+                           image's stars from the Gaia catalog and SIMBAD (npm run stars),
+                           fetch-sky-charts.ts fetches the bright stars and the constellations'
+                           figures for the finder chart (npm run sky-charts), and
                            check-samples.mjs checks that the sample draft stays out of the built
                            samples. stars/ holds fetch-stars.ts's parts: working out the patch of
                            sky, the queries, asking the archives and saving their answers, reading
                            CSV, cleaning up SIMBAD's names and choosing the best of a star's
                            other names, turning the rows into stars, checking the plate solve,
                            and the contents of the files it saves
-src/config.mjs             the site's title, URL, place and coordinates, and the site's glyph
+src/config.mjs             the site's title, URL, place and coordinates (also as numbers, for the
+                           moon and the sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs and
                            any star data (stars.bin and star-details.json), and
@@ -149,7 +169,7 @@ Every page is built on one of four shells in `src/layouts/`, so pages share the 
   The menu above links to each section, so pages don't start with a link back to theirs.
 - `ImagePage`: the photograph centered on the sky, as large as fits on the first screen and reaching both edges of a phone's screen.
   Under it is a sheet of paper as wide as the page, with the heading centered at its top; the photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
-  The sheet holds the text after the heading, in a column centered under the heading, with its notes opening under the line, and, for astrophotography, the observation log under the text on the same sheet, then links to the newer and older image.
+  The sheet holds the text after the heading, in a column centered under the heading, with its notes opening under the line, and, for astrophotography, where the photograph is in the sky and then the observation log under the text on the same sheet, then links to the newer and older image.
   The photograph opens in the viewer, and an image with star data also has a "View in 3D" bar under the photograph, inside its outline.
   What the viewer and its 3D view do is in [`viewer.md`](viewer.md).
 
@@ -223,7 +243,7 @@ The Markdown processor is Sätteri, configured in `astro.config.mjs`:
 An astrophotography image can have a 3D view, which places the photograph at the photographed object's distance among the real stars in front of and behind it.
 What the reader can do in it, and why it behaves as it does, is in [`viewer.md`](viewer.md).
 
-Its `depth` frontmatter gives that distance, the photograph with its stars removed, and the plate solve, which says where the photograph points on the sky.
+It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, and its `depth` frontmatter, which gives that distance and the photograph with its stars removed.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
 The queries name only the patch of sky, and their answers are kept in `node_modules/.cache/stars/` so running the script again doesn't ask again.

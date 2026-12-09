@@ -51,75 +51,61 @@ const writing = defineCollection({
 const images = defineCollection({
   loader: glob({ base: `${entries}/images`, pattern: "**/[^_]*.mdx" }),
   schema: ({ image }) =>
-    z.object({
-      ...entry,
-      /** The photograph, shown as wide as the page. */
-      image: image(),
-      /** What the photograph shows, for someone who can't see it. */
-      alt: z.string(),
-      /**
-       * The observation log of an astrophotography image, in the order to show
-       * it, such as `Telescope: AT115EDT`. The page adds the moon on the
-       * nights it was taken.
-       */
-      log: z.record(z.string(), z.string()).optional(),
-      /**
-       * For astrophotography, the frames taken through each filter, as how
-       * many times how long, such as `SII: 33x10m` or `R: 44x90s`. The log
-       * lists them with each filter's total and the integration time.
-       */
-      exposures: z
-        .record(
-          z.string(),
-          z.string().regex(EXPOSURE, {
-            message:
-              "Write an exposure as frames x length, such as 33x10m or 44x90s.",
-          }),
-        )
-        .transform((exposures) =>
-          Object.entries(exposures).map(([filter, text]) => ({
-            filter,
-            ...parseExposure(text)!,
-          })),
-        )
-        .optional(),
-      /**
-       * When the photograph was taken: a date, or a list of them for several
-       * nights. For a night, give the date of its evening. The page shows the
-       * span of nights under the title, and an observation log shows the moon
-       * on each.
-       */
-      taken: z
-        .union([z.coerce.date(), z.array(z.coerce.date())])
-        .transform((taken) => [taken].flat())
-        .optional(),
-      /**
-       * For astrophotography, what the 3D view needs to place the
-       * photograph and the stars in front of and behind it. After filling it
-       * in, run `npm run stars -- <the entry's folder>` to fetch the stars.
-       */
-      depth: z
-        .object({
-          /** How far away the photographed object is, in light-years. */
-          distance: z.number().positive(),
-          /**
-           * What to call the photographed object when the 3D view says a
-           * star is in front of or behind it, such as "the Rosette Nebula".
-           * Without it, the view says "the photographed object".
-           */
-          name: z.string().optional(),
-          /** The photograph with its stars removed, at the same size. */
-          starless: image(),
-          /**
-           * Where the photograph points on the sky, from a plate solve: the
-           * reference pixel (CRPIX), its right ascension and declination in
-           * degrees (CRVAL), and the degrees each pixel spans (CD). The names
-           * are a FITS header's, but pixels are counted as PixInsight's
-           * astrometric solution counts them: from the photograph's top-left
-           * corner, with y increasing downward. `npm run stars` checks it
-           * against the photograph.
-           */
-          "plate-solve": z.object({
+    z
+      .object({
+        ...entry,
+        /** The photograph, shown as wide as the page. */
+        image: image(),
+        /** What the photograph shows, for someone who can't see it. */
+        alt: z.string(),
+        /**
+         * The observation log of an astrophotography image, in the order to show
+         * it, such as `Telescope: AT115EDT`. The page adds the moon on the
+         * nights it was taken.
+         */
+        log: z.record(z.string(), z.string()).optional(),
+        /**
+         * For astrophotography, the frames taken through each filter, as how
+         * many times how long, such as `SII: 33x10m` or `R: 44x90s`. The log
+         * lists them with each filter's total and the integration time.
+         */
+        exposures: z
+          .record(
+            z.string(),
+            z.string().regex(EXPOSURE, {
+              message:
+                "Write an exposure as frames x length, such as 33x10m or 44x90s.",
+            }),
+          )
+          .transform((exposures) =>
+            Object.entries(exposures).map(([filter, text]) => ({
+              filter,
+              ...parseExposure(text)!,
+            })),
+          )
+          .optional(),
+        /**
+         * When the photograph was taken: a date, or a list of them for several
+         * nights. For a night, give the date of its evening. The page shows the
+         * span of nights under the title, and an observation log shows the moon
+         * on each.
+         */
+        taken: z
+          .union([z.coerce.date(), z.array(z.coerce.date())])
+          .transform((taken) => [taken].flat())
+          .optional(),
+        /**
+         * For astrophotography, where the photograph points on the sky, from a
+         * plate solve: the reference pixel (CRPIX), its right ascension and
+         * declination in degrees (CRVAL), and the degrees each pixel spans
+         * (CD). The observation log shows where that is, and the 3D view
+         * needs it. The names are a FITS header's, but pixels are counted as
+         * PixInsight's astrometric solution counts them: from the photograph's
+         * top-left corner, with y increasing downward. `npm run stars` checks
+         * it against the photograph.
+         */
+        "plate-solve": z
+          .object({
             CRPIX1: z.number(),
             CRPIX2: z.number(),
             CRVAL1: z.number(),
@@ -128,10 +114,33 @@ const images = defineCollection({
             CD1_2: z.number(),
             CD2_1: z.number(),
             CD2_2: z.number(),
-          }),
-        })
-        .optional(),
-    }),
+          })
+          .optional(),
+        /**
+         * For astrophotography, what the 3D view needs, along with the plate
+         * solve, to place the photograph and the stars in front of and behind
+         * it. After filling both in, run `npm run stars -- <the entry's
+         * folder>` to fetch the stars.
+         */
+        depth: z
+          .object({
+            /** How far away the photographed object is, in light-years. */
+            distance: z.number().positive(),
+            /**
+             * What to call the photographed object when the 3D view says a
+             * star is in front of or behind it, such as "the Rosette Nebula".
+             * Without it, the view says "the photographed object".
+             */
+            name: z.string().optional(),
+            /** The photograph with its stars removed, at the same size. */
+            starless: image(),
+          })
+          .optional(),
+      })
+      .refine((data) => !data.depth || data["plate-solve"], {
+        message: "An image with depth needs a plate-solve too.",
+        path: ["plate-solve"],
+      }),
 });
 
 /** The site's own text: the about page, and the Lately passage on the home page. */

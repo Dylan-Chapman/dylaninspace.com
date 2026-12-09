@@ -1,0 +1,69 @@
+---
+/**
+ * A small mark in a corner of a finder chart's panel, with arrows showing
+ * which ways north and east are: north up and east to the left, or the other
+ * way round when the panel is turned. It goes inside the panel's SVG, in a
+ * square `COMPASS_SIZE` wide whose top-left corner is `at`.
+ */
+import { COMPASS_SIZE } from "@/utils/sky/finder-chart";
+import type { Point } from "@/utils/sky/chart";
+
+interface Props {
+  at: Point;
+  turned?: boolean;
+}
+
+const { at, turned = false } = Astro.props;
+
+const length = 8;
+const way = turned ? -1 : 1;
+// The arrows start from the corner they share, set in from the square's
+// edges by the same amount either way they point, so their letters stay
+// just inside it.
+const inset = turned ? 4 : COMPASS_SIZE - 4;
+const [x, y] = [at[0] + inset, at[1] + inset];
+
+/** An arrow from the corner, `dx` and `dy` being its direction. */
+const arrow = (dx: number, dy: number) => {
+  const [tipX, tipY] = [x + dx * length, y + dy * length];
+  const [backX, backY] = [tipX - dx * 2.2, tipY - dy * 2.2];
+  return (
+    `M${x} ${y}L${tipX} ${tipY}` +
+    `M${backX - dy * 1.4} ${backY + dx * 1.4}L${tipX} ${tipY}L${backX + dy * 1.4} ${backY - dx * 1.4}`
+  );
+};
+const arrows = arrow(0, -way) + arrow(-way, 0);
+---
+
+<g
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="text-ink-muted"
+>
+  {/* A paper-colored halo keeps the mark readable over stars and lines. */}
+  <path d={arrows} class="stroke-surface" stroke-width="1.6" />
+  <path d={arrows} stroke="currentColor" stroke-width="0.4" />
+  <g
+    fill="currentColor"
+    class="stroke-surface font-mono"
+    stroke-width="1"
+    paint-order="stroke"
+    font-size="3.6"
+  >
+    <text
+      x={x}
+      y={turned ? y + length + 4.4 : y - length - 1.8}
+      text-anchor="middle"
+    >
+      N
+    </text>
+    <text
+      x={turned ? x + length + 1.6 : x - length - 1.6}
+      y={y + 1.3}
+      text-anchor={turned ? "start" : "end"}
+    >
+      E
+    </text>
+  </g>
+</g>

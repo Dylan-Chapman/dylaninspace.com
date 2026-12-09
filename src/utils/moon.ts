@@ -1,4 +1,9 @@
 export const SYNODIC_MONTH = 29.530588853; // days
+
+/** The full moon's average width on the sky, in degrees. */
+export const MOON_WIDTH = 0.52;
+/** How wide the moon is drawn beside a date or a photograph, in pixels. */
+export const MOON_PIXELS = 28;
 const DAY = 86_400_000;
 const RADIANS = Math.PI / 180;
 

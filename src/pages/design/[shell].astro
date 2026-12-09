@@ -28,6 +28,7 @@ import {
   recent,
   rosetteDepth,
   rosetteImage,
+  rosettePlateSolve,
 } from "./_samples";
 
 export function getStaticPaths() {
@@ -156,6 +157,7 @@ const { shell } = Astro.params;
     log={observationLog}
     exposures={observationExposures}
     taken={observationNights}
+    plateSolve={rosettePlateSolve}
     depth={rosetteDepth}
     older={{ href: "/images", title: "The Pleiades over the barn" }}
   >

@@ -1,0 +1,87 @@
+---
+/**
+ * One numbered panel of a finder chart, with its caption under it. A square
+ * panel is a drawing 100 units wide in a thin outline. A wide one is twice as
+ * wide, with no outline and edges that fade into the paper. On phones a wide
+ * panel keeps a width of its own, so its names stay large enough to read, and
+ * scrolls sideways, starting at the photograph.
+ */
+import { PANEL } from "@/utils/sky/chart";
+import { WIDE } from "@/utils/sky/horizon-view";
+
+interface Props {
+  /** What the drawing shows, for someone who can't see it. */
+  label: string;
+  /** The panel's place in the chart, so captions can refer to each other. */
+  number: number;
+  caption: string;
+  wide?: boolean;
+  /** Where a wide panel starts on phones, in the SVG's units across. */
+  startAt?: number;
+  class?: string;
+}
+
+const {
+  label,
+  number,
+  caption,
+  wide = false,
+  startAt = WIDE / 2,
+  class: className,
+} = Astro.props;
+---
+
+<figure class={className}>
+  {wide ? (
+    <div
+      class="overflow-x-auto max-sm:mask-x-from-90%"
+      data-chart-start={startAt / WIDE}
+    >
+      <svg
+        viewBox={`0 0 ${WIDE} ${PANEL}`}
+        role="img"
+        aria-label={label}
+        class="aspect-2/1 w-full mask-t-from-85% mask-x-from-85% max-sm:w-160"
+      >
+        <slot />
+      </svg>
+    </div>
+  ) : (
+    <svg
+      viewBox={`0 0 ${PANEL} ${PANEL}`}
+      role="img"
+      aria-label={label}
+      class="aspect-square w-full border border-ink-muted"
+    >
+      <slot />
+    </svg>
+  )}
+  <figcaption class="caption mt-3 flex gap-3">
+    <span class="text-ink">{number}</span>
+    <span id={`chart-${number}`}>{caption}</span>
+  </figcaption>
+</figure>
+
+<script>
+  // Scroll each wide panel that's wider than the screen to its starting
+  // point, and let the keyboard scroll it too, as a region named by its
+  // caption.
+  function startCharts() {
+    for (const chart of document.querySelectorAll<HTMLElement>(
+      "[data-chart-start]",
+    )) {
+      const overflow = chart.scrollWidth - chart.clientWidth;
+      if (overflow <= 0) continue;
+      chart.tabIndex = 0;
+      chart.role = "region";
+      chart.setAttribute(
+        "aria-labelledby",
+        chart.closest("figure")!.querySelector("figcaption [id]")!.id,
+      );
+      chart.scrollLeft =
+        Number(chart.dataset.chartStart) * chart.scrollWidth -
+        chart.clientWidth / 2;
+    }
+  }
+  document.addEventListener("astro:page-load", startCharts);
+</script>

@@ -75,8 +75,9 @@ export const rosetteDepth = {
   details: "/design/samples/rosette-stars",
   distance: rosetteSample.depth.distance as number,
   name: rosetteSample.depth.name as string,
-  plateSolve: rosetteSample.depth["plate-solve"],
 };
+
+export const rosettePlateSolve = rosetteSample["plate-solve"];
 
 export const observationLog = [
   { label: "Object", value: "NGC 2237 · Caldwell 49" },

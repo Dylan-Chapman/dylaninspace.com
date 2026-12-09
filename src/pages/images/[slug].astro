@@ -37,6 +37,7 @@ const {
   exposures,
   taken,
   depth,
+  "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
 ---
@@ -51,6 +52,7 @@ const { Content } = await render(entry);
   image={{ src: image, alt }}
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}
+  plateSolve={plateSolve}
   depth={
     depth && starFileOf(entry)
       ? {
@@ -59,7 +61,6 @@ const { Content } = await render(entry);
           details: starDetailsFileOf(entry) && starDetailsHref(entry),
           distance: depth.distance,
           name: depth.name,
-          plateSolve: depth["plate-solve"],
         }
       : undefined
   }

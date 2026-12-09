@@ -1,0 +1,70 @@
+---
+/**
+ * The photograph, as photographed and printed as a negative, beside the full
+ * moon at the same scale, to show how much sky it spans, in a small box
+ * labeled "To scale" like a map's key. The moon is the size of each night's
+ * moon in the observation log, unless the photograph is too wide for the
+ * space the box is given, when both shrink together.
+ */
+import type { ImageMetadata } from "astro";
+import HatchedMoon from "@/components/art/HatchedMoon.astro";
+import PhotoNegative from "@/components/images/PhotoNegative.astro";
+import { MOON_PIXELS, MOON_WIDTH, SYNODIC_MONTH } from "@/utils/moon";
+
+interface Props {
+  photo: ImageMetadata;
+  /** How much sky the photograph spans across and down, in degrees. */
+  width: number;
+  height: number;
+  class?: string;
+}
+
+const { photo, width, height, class: className } = Astro.props;
+// Picked by eye so that no hatching line just grazes the lit edge, which
+// left a line cut off partway.
+const WAXING_GIBBOUS = SYNODIC_MONTH * 0.35;
+const gap = MOON_WIDTH * 0.75;
+const across = MOON_WIDTH + gap + width;
+const down = Math.max(MOON_WIDTH, height);
+const [left, top] = [MOON_WIDTH + gap, (down - height) / 2];
+const pixels = Math.round((across * MOON_PIXELS) / MOON_WIDTH);
+---
+
+<div
+  class:list={[
+    "flex w-fit max-w-full flex-col gap-3 border border-rule px-4 pt-2.5 pb-4",
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <span class="label text-ink-muted">To scale</span>
+  <svg
+    viewBox={`0 0 ${across} ${down}`}
+    width={pixels}
+    class="h-auto max-w-full overflow-visible"
+  >
+    <HatchedMoon
+      id="field-moon"
+      age={WAXING_GIBBOUS}
+      x={0}
+      y={(down - MOON_WIDTH) / 2}
+      width={MOON_WIDTH}
+      height={MOON_WIDTH}
+    />
+    <PhotoNegative
+      photo={photo}
+      loadWidth={Math.min(photo.width, pixels * 2)}
+      transform={`translate(${left} ${top}) scale(${width / photo.width} ${height / photo.height})`}
+    />
+    <rect
+      x={left}
+      y={top}
+      width={width}
+      height={height}
+      fill="none"
+      class="stroke-accent"
+      stroke-width="1.5"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+</div>

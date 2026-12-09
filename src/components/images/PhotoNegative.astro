@@ -1,0 +1,31 @@
+---
+/**
+ * A photograph printed as a negative in ink, the way sky surveys printed
+ * their plates, for drawing inside an SVG on paper: dark sky becomes paper,
+ * and bright gas and stars become ink. It's drawn at its size in pixels, so
+ * `transform` places and scales it.
+ */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+interface Props {
+  photo: ImageMetadata;
+  /** How wide to make the copy the page loads, in pixels. */
+  loadWidth: number;
+  transform: string;
+}
+
+const { photo, loadWidth, transform } = Astro.props;
+const small = await getImage({ src: photo, width: loadWidth, format: "webp" });
+---
+
+{/* The filters were tuned by eye on the Rosette, to turn its dark sky to
+  bare paper. */}
+<image
+  href={small.src}
+  width={photo.width}
+  height={photo.height}
+  preserveAspectRatio="none"
+  transform={transform}
+  class="opacity-80 mix-blend-multiply brightness-150 contrast-200 grayscale invert"
+/>

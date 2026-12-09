@@ -1,10 +1,10 @@
 ---
 /**
  * The observation log of an astrophotography image, on paper: the details,
- * in order, then the exposures through each filter with
- * the integration time, and a small calendar of the moon on each night the
- * photograph was taken, as it was at midnight where it was taken. On screens
- * at least 48rem wide, the exposures and the moon go in a second column.
+ * in order, then the exposures through each filter with the integration
+ * time, and a small calendar of the moon on each night the photograph was
+ * taken, as it was at midnight where it was taken. On screens at least 48rem
+ * wide, the exposures and the moon go in a second column.
  */
 import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
@@ -12,7 +12,7 @@ import DetailList from "@/components/common/DetailList.astro";
 import LabelText from "@/components/common/LabelText.astro";
 import { dateParts, dateRange, formatDate } from "@/utils/format";
 import { formatDuration, type Exposure } from "@/utils/exposures";
-import { moonPhase, nightOf } from "@/utils/moon";
+import { MOON_PIXELS, moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
 interface Props {
@@ -39,9 +39,9 @@ const months = Map.groupBy(sorted, (night) => {
   return `${month} ${year}`;
 });
 const summary =
-  sorted.length === 1
-    ? formatDate(sorted[0])
-    : `${sorted.length} nights, ${dateRange(sorted)}`;
+  sorted.length > 1
+    ? `${sorted.length} nights, ${dateRange(sorted)}`
+    : sorted.length === 1 && formatDate(sorted[0]);
 // Each night shows the moon at the night's middle. The moon changes by a few
 // percent over a night, so the page draws its phase rather than give one
 // number for how much of it is lit.
@@ -58,7 +58,7 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
 >
   <div>
     <SectionLabel>Observation log</SectionLabel>
-    <DetailList items={details} class="mt-5" />
+    {details.length > 0 && <DetailList items={details} class="mt-5" />}
   </div>
 
   {hasSecondColumn && (
@@ -126,7 +126,8 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
                       <HatchedMoon
                         id={`moon-${isoDate(night)}`}
                         age={phase.age}
-                        class="size-7"
+                        width={MOON_PIXELS}
+                        height={MOON_PIXELS}
                         aria-hidden="true"
                       />
                       <span class="label text-ink-muted" aria-hidden="true">
