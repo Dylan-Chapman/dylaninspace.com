@@ -341,12 +341,18 @@ function nearestPointOn([from, to]: [Point, Point], at: Point): Point {
 }
 
 // Whether two pieces cross each other, not counting where one only touches
-// the other.
+// the other or lies along it. A point within rounding error of a piece's line
+// counts as on it, since a nearest point worked out on a piece rarely lands
+// on its line exactly.
 function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
-  const side = (p: Point, q: Point, r: Point) =>
-    Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  const side = (p: Point, q: Point, r: Point) => {
+    const turn = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    return Math.abs(turn) < ROUNDING_ERROR ? 0 : Math.sign(turn);
+  };
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 }
+
+const ROUNDING_ERROR = 1e-6;
 
 /** Whether a point is inside a closed outline, already placed in a drawing. */
 export function isInside([x, y]: Point, outline: Point[]) {

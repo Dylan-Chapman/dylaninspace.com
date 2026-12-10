@@ -236,6 +236,26 @@ describe("isCutOff", () => {
     ] satisfies Point[][];
     expect(isCutOff(name, figure, fromStar)).toBe(false);
   });
+
+  // A slanted figure with uneven ends, and places for its name all around it,
+  // where rounding could put the nearest point a hair off the figure's line.
+  const slanted: [Point, Point] = [
+    [9.8, 2.7],
+    [47.9, 37.05],
+  ];
+  const around = Array.from({ length: 21 }, (_, i) =>
+    Array.from({ length: 21 }, (_, j): Point => [i * 3.1 + 1.7, j * 2.3 + 1.9]),
+  ).flat();
+
+  it("ignores another figure's line that lies along the figure", () => {
+    const along = [slanted];
+    expect(around.filter((at) => isCutOff(at, [slanted], along))).toEqual([]);
+  });
+
+  it("ignores a line that leaves the figure from its end star", () => {
+    const fromEnd = [[slanted[1], [70.3, 22.9]]] satisfies Point[][];
+    expect(around.filter((at) => isCutOff(at, [slanted], fromEnd))).toEqual([]);
+  });
 });
 
 describe("costOfCovering", () => {

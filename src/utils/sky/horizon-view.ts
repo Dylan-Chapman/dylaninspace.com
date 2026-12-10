@@ -255,11 +255,11 @@ export function horizonView(
 
   // Names are placed one at a time, each where it covers no other name,
   // bright star, the close-up's area or its number. A name keeps off every
-  // star and the bold lines where it can. Then it covers as little as it can
-  // of the faint lines and the faded edges, where reaching all the way into a
-  // fade counts the same as covering one unit of faint line. Before the faint
-  // lines, a pattern's name avoids places where another bold line runs
-  // between it and its own lines.
+  // star and the bold lines where it can. Next, a pattern's name avoids places
+  // where another bold line runs between it and its own lines. Then a name
+  // covers as little as it can of the faint lines and the faded edges, where
+  // reaching all the way into a fade counts the same as covering one unit of
+  // faint line.
   const names = namePlacer(
     [WIDE, HORIZON - 4],
     stars,
