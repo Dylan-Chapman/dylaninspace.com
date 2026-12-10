@@ -109,7 +109,7 @@ function measureStarsNear(
         peak = Math.max(peak, added);
         light += added;
         if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1)
-          whiteMiddle ||= Math.max(...channels(photograph.data, at)) >= WHITE;
+          whiteMiddle ||= whitened(photograph.data, starless.data, at);
       }
     }
     peaks.push(peak);
@@ -125,11 +125,17 @@ function measureStarsNear(
   };
 }
 
-const channels = (image: ArrayLike<number>, at: number) => [
-  image[at],
-  image[at + 1],
-  image[at + 2],
-];
+// Whether the star turns the pixel white in some color, where the starless
+// photograph isn't already white there, as in a galaxy's bright middle.
+const whitened = (
+  photograph: ArrayLike<number>,
+  starless: ArrayLike<number>,
+  at: number,
+) =>
+  [0, 1, 2].some(
+    (channel) =>
+      photograph[at + channel] >= WHITE && starless[at + channel] < WHITE,
+  );
 
 /**
  * The light a pixel of the photograph adds to the starless one, averaged

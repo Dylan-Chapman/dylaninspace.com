@@ -14,8 +14,9 @@ function photographOf(
   stars: { x: number; y: number; magnitude: number }[],
   peak: number,
   blur: number,
+  behind = BEHIND,
 ): RgbImage {
-  const data = new Uint8Array(width * height * 3).fill(BEHIND);
+  const data = new Uint8Array(width * height * 3).fill(behind);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       let light = 0;
@@ -26,7 +27,7 @@ function photographOf(
       }
       const filled = 1 - Math.exp(-light);
       data.fill(
-        Math.round(BEHIND + filled * (255 - BEHIND)),
+        Math.round(behind + filled * (255 - behind)),
         (y * width + x) * 3,
         (y * width + x + 1) * 3,
       );
@@ -35,10 +36,11 @@ function photographOf(
   return { data, info: { width, height } };
 }
 
-const starless: RgbImage = {
-  data: new Uint8Array(width * height * 3).fill(BEHIND),
+const starlessOf = (behind: number): RgbImage => ({
+  data: new Uint8Array(width * height * 3).fill(behind),
   info: { width, height },
-};
+});
+const starless = starlessOf(BEHIND);
 
 // Thirty stars of magnitude 13 on a grid, well apart.
 const grid = Array.from({ length: 30 }, (_, i) => ({
@@ -94,6 +96,16 @@ describe("how the photograph shows a star of magnitude 13", () => {
     );
     expect(measured?.magnitude).toBe(13);
     expect(measured?.clipped).toBe(true);
+  });
+
+  it("doesn't count a star's middle as white where the starless photograph is already white", () => {
+    const measured = measurePhotographedStar(
+      photographOf(grid, 0.8, 1.5, 252),
+      starlessOf(252),
+      grid,
+    );
+    expect(measured?.magnitude).toBe(13);
+    expect(measured?.clipped).toBe(false);
   });
 
   it("measures more spread on a photograph with wider stars", () => {
