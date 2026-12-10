@@ -39,7 +39,7 @@ const canvas: StageSize = {
   height: 1200,
 };
 
-const travel = travelFor(nebula);
+const travel = travelFor(nebula, 28_000);
 const projection = projectionFor(photographed, canvas, travel);
 
 // Where a point appears on the photograph, as seen from a spot: where it
@@ -178,7 +178,7 @@ describe("moving sideways", () => {
 
 describe("moving sideways on the way to a galaxy", () => {
   const galaxy = 21_000_000;
-  const galaxyTravel = travelFor(galaxy);
+  const galaxyTravel = travelFor(galaxy, 45_000);
   const galaxyProjection = projectionFor(
     { ...photographed, distance: galaxy },
     canvas,
@@ -456,7 +456,7 @@ describe("fading from the photograph's own stars to the drawn ones", () => {
 
   it("is paced by the stars when they're much nearer than the photograph, as for a galaxy", () => {
     const galaxy = 21_000_000;
-    const galaxyTravel = travelFor(galaxy);
+    const galaxyTravel = travelFor(galaxy, 45_000);
     const galaxyProjection = projectionFor(
       { ...photographed, distance: galaxy },
       canvas,

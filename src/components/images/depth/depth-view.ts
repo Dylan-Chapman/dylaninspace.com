@@ -18,7 +18,7 @@ import { starDetailsFrom } from "./star-details";
 import { starVertices } from "./star-light";
 import { starMarks } from "./star-marks";
 import { starPanel } from "./star-panel";
-import { NEAR_EARTH, travelFor } from "./travel";
+import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -117,11 +117,11 @@ export async function openDepthView(
 
   const solve = scene.plateSolve;
   const nebula = scene.distance;
-  const travel = travelFor(nebula);
+  const starDistances = stars.distance.toSorted();
+  const typicalStarDistance = starDistances[stars.count >> 1] ?? nebula;
+  const travel = travelFor(nebula, whereStarsEnd(starDistances));
   const projection = projectionFor(scene, canvas, travel);
   const vertices = starVertices(stars, projection.place);
-  const typicalStarDistance =
-    stars.distance.toSorted()[stars.count >> 1] ?? nebula;
   const renderer = createRenderer(gl, {
     photograph,
     starless,

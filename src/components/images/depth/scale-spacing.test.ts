@@ -6,7 +6,7 @@ import { travelFor } from "./travel";
 describe("the scale toward a nebula", () => {
   // The Rosette Nebula, about 4,600 light-years from Earth.
   const nebula = 4600;
-  const scale = scaleSpacing(nebula, travelFor(nebula));
+  const scale = scaleSpacing(nebula, travelFor(nebula, 28_000));
 
   it("runs in even light-years, a little past the photograph", () => {
     expect(scale.at(0)).toBe(0);
@@ -20,7 +20,9 @@ describe("the scale toward a nebula", () => {
   });
 
   it("runs only as far as the furthest star when the photograph is nearly as far", () => {
-    expect(scaleSpacing(60_000, travelFor(60_000)).furthest).toBe(FURTHEST);
+    expect(scaleSpacing(60_000, travelFor(60_000, 28_000)).furthest).toBe(
+      FURTHEST,
+    );
   });
 
   it("never breaks", () => {
@@ -40,7 +42,8 @@ describe("the scale toward a nebula", () => {
 describe("the scale toward a galaxy", () => {
   // The Pinwheel Galaxy, about 21 million light-years from Earth.
   const galaxy = 21_000_000;
-  const scale = scaleSpacing(galaxy, travelFor(galaxy));
+  const starsEnd = 45_000;
+  const scale = scaleSpacing(galaxy, travelFor(galaxy, starsEnd));
 
   it("ends at the galaxy, since no star is as far", () => {
     expect(scale.furthest).toBe(galaxy);
@@ -50,12 +53,12 @@ describe("the scale toward a galaxy", () => {
   it("gives the stars a part of their own, ending in a break", () => {
     expect(scale.starsEnd).toBeCloseTo(0.4, 9);
     expect(scale.breaks).toBe(true);
-    expect(scale.at(FURTHEST / 2)).toBeCloseTo(0.2, 9);
-    expect(scale.at((FURTHEST + galaxy) / 2)).toBeCloseTo(0.7, 9);
+    expect(scale.at(starsEnd / 2)).toBeCloseTo(0.2, 9);
+    expect(scale.at((starsEnd + galaxy) / 2)).toBeCloseTo(0.7, 9);
   });
 
   it("only ever moves the thumb further from Earth as the reader goes further", () => {
-    const distances = [0, 1000, FURTHEST - 1, FURTHEST, FURTHEST + 1, 1e6];
+    const distances = [0, 1000, starsEnd - 1, starsEnd, starsEnd + 1, 1e6];
     const places = distances.map(scale.at);
     for (let i = 1; i < places.length; i++) {
       expect(places[i]).toBeGreaterThan(places[i - 1]);
@@ -63,7 +66,7 @@ describe("the scale toward a galaxy", () => {
   });
 
   it("turns a place on the scale into a distance, and back", () => {
-    for (const lightYears of [0, 5000, FURTHEST, 1e6, 2e7]) {
+    for (const lightYears of [0, 5000, starsEnd, 1e6, 2e7]) {
       expect(scale.lightYearsAt(scale.at(lightYears))).toBeCloseTo(
         lightYears,
         3,

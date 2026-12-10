@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FURTHEST } from "@/utils/stars";
-import { travelFor } from "./travel";
+import { travelFor, whereStarsEnd } from "./travel";
 
-// The Rosette Nebula, about 5,200 light-years from Earth.
+// The Rosette Nebula, about 5,200 light-years from Earth, with stars on its
+// photograph out to about 28,000.
 const nebula = 5200;
-const travel = travelFor(nebula);
+const travel = travelFor(nebula, 28_000);
 const { closest, lightYearsFromEarth, alongAt, pinchesTo, pinchedTo } = travel;
 
 // Evenly spaced points along the way, from Earth (0) to as close as the reader can come (1).
@@ -55,9 +55,11 @@ describe("travel toward the photograph", () => {
 });
 
 describe("the way to a galaxy", () => {
-  // The Pinwheel Galaxy, about 21 million light-years from Earth.
+  // The Pinwheel Galaxy, about 21 million light-years from Earth, with stars
+  // in front of it out to about 45,000.
   const galaxy = 21_000_000;
-  const toGalaxy = travelFor(galaxy);
+  const starsEnd = 45_000;
+  const toGalaxy = travelFor(galaxy, starsEnd);
   // How many turns of a mouse wheel travel between two distances.
   const turns = (way: typeof travel, from: number, to: number) =>
     ((way.alongAt(to) - way.alongAt(from)) * way.wholeWay) / 0.065;
@@ -65,19 +67,19 @@ describe("the way to a galaxy", () => {
   const startsToGrow = (object: number) => object * (1 - 1 / 1.05);
 
   it("passes every star before going on to the galaxy", () => {
-    expect(toGalaxy.starsPassed).toBe(FURTHEST);
+    expect(toGalaxy.starsPassed).toBe(starsEnd);
   });
 
   it("passes the stars one by one, in a few dozen turns of the wheel", () => {
     expect(
       toGalaxy.lightYearsFromEarth(0.065 / toGalaxy.wholeWay),
     ).toBeLessThan(300);
-    expect(turns(toGalaxy, 0, FURTHEST)).toBeGreaterThan(30);
-    expect(turns(toGalaxy, 0, FURTHEST)).toBeLessThan(60);
+    expect(turns(toGalaxy, 0, starsEnd)).toBeGreaterThan(30);
+    expect(turns(toGalaxy, 0, starsEnd)).toBeLessThan(60);
   });
 
   it("crosses the empty space past the stars in a few turns", () => {
-    expect(turns(toGalaxy, FURTHEST, startsToGrow(galaxy))).toBeLessThan(5);
+    expect(turns(toGalaxy, starsEnd, startsToGrow(galaxy))).toBeLessThan(5);
   });
 
   it("comes toward the galaxy as slowly as toward a nebula", () => {
@@ -88,7 +90,7 @@ describe("the way to a galaxy", () => {
   });
 
   it("turns a distance into how far along the way it is, and back", () => {
-    for (const lightYears of [0, 150, 5000, FURTHEST, 1e6, 1.5e7]) {
+    for (const lightYears of [0, 150, 5000, starsEnd, 1e6, 1.5e7]) {
       expect(
         toGalaxy.lightYearsFromEarth(toGalaxy.alongAt(lightYears)),
       ).toBeCloseTo(lightYears, 3);
@@ -103,8 +105,8 @@ describe("the way to a galaxy", () => {
   });
 
   it("passes the stars over a dozen pinches, and the rest of the way as toward a nebula", () => {
-    expect(toGalaxy.pinchesTo(FURTHEST)).toBeGreaterThan(10);
-    for (const lightYears of [0, 150, 5000, FURTHEST, 1e6, 1.5e7]) {
+    expect(toGalaxy.pinchesTo(starsEnd)).toBeGreaterThan(10);
+    for (const lightYears of [0, 150, 5000, starsEnd, 1e6, 1.5e7]) {
       expect(toGalaxy.pinchedTo(toGalaxy.pinchesTo(lightYears))).toBeCloseTo(
         lightYears,
         3,
@@ -112,10 +114,27 @@ describe("the way to a galaxy", () => {
     }
   });
 
-  it("is paced as toward a nebula for an object not far enough beyond the stars", () => {
-    // The Large Magellanic Cloud, about 160,000 light-years away.
-    expect(travelFor(160_000).starsPassed).toBe(0);
+  it("passes the stars first only on the way to an object at least four times as far as they end", () => {
+    // The globular cluster NGC 2419, about 300,000 light-years away, is a
+    // part of our own galaxy far beyond its other stars.
+    expect(travelFor(300_000, 30_000).starsPassed).toBe(30_000);
+    expect(travelFor(160_000, 45_000).starsPassed).toBe(0);
     expect(travel.starsPassed).toBe(0);
+  });
+
+  it("goes straight to an object with no stars in front of it", () => {
+    expect(travelFor(galaxy, 0).starsPassed).toBe(0);
+  });
+});
+
+describe("where the stars end", () => {
+  it("is where all but the furthest 1% of the stars have been passed", () => {
+    const distances = Array.from({ length: 201 }, (_, i) => i * 100);
+    expect(whereStarsEnd(distances)).toBe(19_800);
+  });
+
+  it("is at Earth with no stars", () => {
+    expect(whereStarsEnd([])).toBe(0);
   });
 });
 

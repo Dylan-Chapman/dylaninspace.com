@@ -1,5 +1,4 @@
 /** How the reader travels from Earth toward an object `nebula` light-years away. */
-import { FURTHEST } from "@/utils/stars";
 
 // Closer to Earth than this, in light-years, the reader counts as at Earth.
 export const NEAR_EARTH = 5;
@@ -20,11 +19,14 @@ const KEEPING_UP = 0.05;
 // never grows suddenly.
 const PINCH_TRAVEL = 0.05;
 const PINCH_GROWTH = 1.3;
-// An object at least this many times as far as the furthest star, such as
-// a galaxy, looks no more than 5% larger from there. Paced by its distance,
-// the first step would pass every star, so the way there passes the stars
-// first, then goes on as the way to a nebula does.
-const BEYOND_THE_STARS = 21;
+// The stars end where all but this share of them have been passed, so a few
+// stars with poor distances don't stretch the stars' part of the way.
+const STARS_LEFT_AT_END = 0.01;
+// Paced by its distance, an object at least this many times as far as the
+// stars end, such as a galaxy, would leave them under a quarter of the way,
+// passing them in a few turns of the wheel. So the way there passes the
+// stars first, then goes on as the way to a nebula does.
+const BEYOND_THE_STARS = 4;
 // Through the stars, steps are paced from this many light-years behind
 // Earth, and each pinch travels STAR_PINCH steps. Chosen by eye so the stars
 // pass one by one, near ones as well as far ones, in about 50 turns of the
@@ -34,17 +36,27 @@ const STAR_PINCH = 0.25;
 
 export type Travel = ReturnType<typeof travelFor>;
 
+/** How far from Earth the stars end, in light-years, from their distances in order, or 0 with no stars. */
+export function whereStarsEnd(sortedDistances: ArrayLike<number>) {
+  const last = sortedDistances.length - 1;
+  return last < 0
+    ? 0
+    : sortedDistances[Math.floor((1 - STARS_LEFT_AT_END) * last)];
+}
+
 /**
  * Functions that turn how far along the way the reader is into light-years
  * from Earth and back, and that pace pinches and dragging.
  *
  * The way runs from 0 at Earth to 1 as close as the reader can come. It's
  * paced to be slow near Earth's nearest stars and near the photograph.
+ * `starsEnd` is how far from Earth the photograph's stars end.
  */
-export function travelFor(nebula: number) {
+export function travelFor(nebula: number, starsEnd: number) {
   const behind = BEHIND_EARTH * nebula;
   const closest = nebula * (1 - 1 / MOST_MAGNIFIED);
-  const starsPassed = nebula >= BEYOND_THE_STARS * FURTHEST ? FURTHEST : 0;
+  const starsPassed =
+    starsEnd > 0 && nebula >= BEYOND_THE_STARS * starsEnd ? starsEnd : 0;
 
   // Steps from Earth, through the stars and then toward the object.
   const throughStars = (lightYears: number) =>
@@ -105,8 +117,8 @@ export function travelFor(nebula: number) {
     /** How far from Earth the reader can come, in light-years. */
     closest,
     /**
-     * How far from Earth, in light-years, the way to a galaxy has passed
-     * every star, or 0 on the way to anything nearer.
+     * How far from Earth, in light-years, the way to an object far beyond the
+     * stars has passed them, or 0 on the way to anything nearer.
      */
     starsPassed,
     /** The whole way from Earth to `closest`, in the steps that scrolling and the keys travel by. */

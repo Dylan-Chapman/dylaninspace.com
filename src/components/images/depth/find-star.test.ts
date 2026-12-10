@@ -33,7 +33,7 @@ const canvas: StageSize = {
 const projection = projectionFor(
   { plateSolve, width, height, distance: nebula },
   canvas,
-  travelFor(nebula),
+  travelFor(nebula, 28_000),
 );
 
 // The stars, stored brightest first as stars.bin stores them: where each

@@ -44,14 +44,15 @@ The slider stops as close as the reader can come, and the scale it sits on runs 
 Past that mark, the scale leaves room for the range of a chosen star behind the photograph, but it never runs past the furthest star, so for a galaxy, with no stars behind it, the scale ends at the photograph.
 
 A galaxy is so far beyond every star that, paced by its distance, the first scroll would pass them all at once, and the slider would hold them in its first fraction of a percent.
-So for an object at least 21 times as far as the furthest star, where it looks no more than 5% larger than from Earth, the way passes the stars first, paced by their own distances, in about 50 turns of the wheel.
+So for an object at least four times as far as the photograph's stars end, the way passes the stars first, paced by their own distances, in about 50 turns of the wheel.
+The stars end where all but the furthest 1% of them have been passed, measured on each photograph, so the same rule fits a galaxy and a far-off cluster of our own galaxy's stars, such as NGC 2419.
 The few turns after that cross the empty space between the stars and the galaxy, with the distance from Earth climbing quickly and nothing on the stage changing but the galaxy beginning to grow.
 From there it's paced as the way to a nebula is, so the galaxy grows as slowly as a nebula does.
 Pinching follows the same stretches, about a dozen pinches through the stars and the rest as for a nebula.
 On the way to a galaxy, the scale gives the stars its first 40%, in even light-years, then shows a break and runs on in much larger even light-years to the galaxy.
 The stars' part is labeled "Milky Way", so the reader knows they're passing our own galaxy's stars, not every star there is: the galaxy ahead is made of stars too.
 The rest is labeled "Intergalactic", short enough that on a phone the two labels don't run together into one phrase.
-Strictly, the Milky Way's sparse outskirts reach a few times further than the break, which is only as far as our star data goes, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
+Strictly, the Milky Way's sparse outskirts reach a few times further than the break, which is only as far as Gaia's stars in that direction go, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
 The break hides under the thumb as the thumb passes it, and both labels hide while a chosen star's range is drawn under the scale.
 The labels are hidden from screen readers, so the slider's value says instead whether the reader is among the Milky Way's stars or in intergalactic space.
 The scale keeps the same layout for the whole way, so the thumb only ever moves away from Earth as the reader does, and the break, more than any change of pace, shows how much larger the light-years are past it.
