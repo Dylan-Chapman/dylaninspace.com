@@ -3,6 +3,7 @@ import {
   boxOf,
   circleBox,
   figures,
+  lengthInside,
   linesCross,
   overlaps,
   type Point,
@@ -98,18 +99,19 @@ describe("horizonView", () => {
   });
 
   it("names the pattern “Finding it” starts from before other names can take its place", () => {
-    // Beside Aljanah, where the close-up's area and the names placed before
-    // it leave the Northern Cross no room unless it's named first.
-    const area = { x: 81.42, y: 15.46, size: 20.37 };
-    const aljanah = landmark("Aljanah");
-    const unpatterned = { ...aljanah, pattern: undefined };
-    const point: Point = [291.6, 34];
+    // Beside Fawaris, at one end of the Northern Cross's arms, where the
+    // close-up's area and the names placed before it leave the cross no room
+    // unless it's named first.
+    const area = { x: 89.24, y: 6.73, size: 21.52 };
+    const fawaris = landmark("Fawaris");
+    const unpatterned = { ...fawaris, pattern: undefined };
+    const point: Point = [302.2, 60.1];
     expect(
-      namesIn(horizonView(point, "Cyg", 35, { area, landmark: unpatterned })),
+      namesIn(horizonView(point, "Cep", 35, { area, landmark: unpatterned })),
     ).not.toContain("Northern Cross");
     expect(
-      namesIn(horizonView(point, "Cyg", 35, { area, landmark: aljanah })),
-    ).toEqual(expect.arrayContaining(["Northern Cross", "Cygnus"]));
+      namesIn(horizonView(point, "Cep", 35, { area, landmark: fawaris })),
+    ).toEqual(expect.arrayContaining(["Northern Cross", "Cepheus"]));
   });
 
   it("widens to take in the landmark “Finding it” starts from", () => {
@@ -171,8 +173,10 @@ describe("horizonView's names", () => {
   const pinwheel = horizonView(pinwheelCenter, "UMa", 35, unmarked);
   const placeFor = (center: Point, landmark?: Point) =>
     groundView(center, 35, landmark).place;
-  const placedLines = (lines: Point[][], place: (point: Point) => unknown) =>
-    lines.map((line) => line.map(place) as (Point | undefined)[]);
+  const placedLines = (
+    lines: Point[][],
+    place: (point: Point) => Point | undefined,
+  ) => lines.map((line) => line.map(place));
   const boldLines = (center: Point, constellation: string) =>
     placedLines(
       [
@@ -194,7 +198,7 @@ describe("horizonView's names", () => {
     }
   });
 
-  it("keeps a pattern's name off its own stars when there's room", () => {
+  it("keeps a pattern's name off the stars when there's room", () => {
     // Facing north toward the California Nebula, the Big Dipper's name fits
     // inside its bowl only by covering one of its stars.
     const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
@@ -203,6 +207,33 @@ describe("horizonView's names", () => {
     expect(
       california.stars.some((star) => overlaps(box, circleBox(star))),
     ).toBe(false);
+  });
+
+  it("puts a name where it covers least when every place nearer crosses a line", () => {
+    // The Northern Cross shares Deneb with the Summer Triangle, so their lines
+    // leave no clear place near the cross's middle.
+    const name = pinwheel.names.find(({ text }) => text === "Northern Cross")!;
+    const lines = boldLines(pinwheelCenter, "UMa");
+    expect(lengthInside(lines, boxOf(name, NAME_SIZE))).toBeLessThan(2);
+  });
+
+  it("moves a name a little up or down to slip between stars", () => {
+    // Facing north toward the Pinwheel, every place around the Northern Cross
+    // covers a star until it moves a little up or down.
+    const name = pinwheel.names.find(({ text }) => text === "Northern Cross")!;
+    const box = boxOf(name, NAME_SIZE);
+    expect(pinwheel.stars.some((star) => overlaps(box, circleBox(star)))).toBe(
+      false,
+    );
+  });
+
+  it("keeps names out of the view's faded edges when there's room farther in", () => {
+    // Regulus is near the Pinwheel view's left edge, and Altair near its
+    // right, so each name goes on the side of its star toward the middle.
+    const name = (text: string) =>
+      pinwheel.starNames.find((label) => label.text === text)!;
+    expect(name("Regulus").anchor).toBe("start");
+    expect(name("Altair").anchor).toBe("end");
   });
 
   it("names a constellation near the middle of its lines, not off at one end", () => {

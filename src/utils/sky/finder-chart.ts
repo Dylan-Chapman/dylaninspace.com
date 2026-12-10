@@ -319,6 +319,11 @@ export function closeUp(
 
   const named = closeUpNames({
     stars,
+    figure: (figures[constellation] ?? []).map((line) => line.map(place)),
+    others: Object.entries(figures)
+      .filter(([name]) => name !== constellation)
+      .flatMap(([, lines]) => lines)
+      .map((line) => line.map(place)),
     frame,
     compass,
     place,

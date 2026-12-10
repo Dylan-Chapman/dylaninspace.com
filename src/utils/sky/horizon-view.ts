@@ -8,6 +8,8 @@ import {
   besideStar,
   boundsOf,
   boxOf,
+  costOfCovering,
+  nudgesOf,
   capitalsBoxOf,
   circleBox,
   clipSegment,
@@ -74,6 +76,22 @@ const VIEW: Box = { left: 0, right: WIDE, top: 0, bottom: HORIZON };
 // The least a pattern's name keeps from a line or star it's placed beside,
 // about the radius of a bright star.
 const LINE_GAP = 1.2;
+/**
+ * How far in from its top and from each side the view fades into the paper,
+ * in the SVG's units. Its panel draws the fade, and names keep out of it.
+ */
+export const FADE_TOP = 15;
+export const FADE_SIDE = 30;
+
+/** How far into the faded edges a box reaches, from 0 outside them to 1. */
+function fadedShare({ left, right, top }: Box) {
+  return Math.max(
+    0,
+    (FADE_TOP - top) / FADE_TOP,
+    (FADE_SIDE - left) / FADE_SIDE,
+    (right - (WIDE - FADE_SIDE)) / FADE_SIDE,
+  );
+}
 
 const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
@@ -226,11 +244,16 @@ export function horizonView(
   const otherFigures = Object.entries(figures)
     .filter(([name]) => name !== constellation)
     .flatMap(([, lines]) => lines);
-  const faintLines = otherFigures.map((line) => line.map(place));
+  const covering = costOfCovering({
+    stars,
+    bold: drawnLines,
+    faint: otherFigures.map((line) => line.map(place)),
+  });
 
   // Names are placed one at a time, each where it covers no other name,
   // bright star, the close-up's area or its number. A name keeps off every
-  // star and the patterns' lines where it can, and then off the faint lines.
+  // star and the bold lines where it can, then off the faint lines, and then
+  // out of the faded edges. Where it can't, it goes where it covers least.
   const names = namePlacer(
     [WIDE, HORIZON - 4],
     stars,
@@ -245,19 +268,14 @@ export function horizonView(
       numberBox(areaNumber),
     ],
     {
-      cost: (box) =>
-        linesCross(drawnLines, box) ||
-        stars.some((star) => overlaps(box, circleBox(star)))
-          ? 2
-          : linesCross(faintLines, box)
-            ? 1
-            : 0,
+      cost: (box) => covering(box) + fadedShare(box),
     },
   );
 
   // The pattern "Finding it" starts from is named before anything else, so
-  // nothing takes its places, and beside one of its stars when there's no
-  // room around it.
+  // nothing takes its places. When every place around its lines is taken, or
+  // none of its lines is drawn in the view, its name goes closer beside one
+  // of its stars, where it may cover that star.
   const landmarkPattern = patterns.find(
     ({ name }) => name === landmark?.pattern,
   );
@@ -330,7 +348,7 @@ export function horizonView(
   /**
    * Places a pattern's name as near the middle of its lines in view as it
    * fits: around them, at their middle, or beside one of their stars or
-   * pieces.
+   * pieces, or a little above or below any of those.
    */
   function nameAround(lines: Point[][], text: string) {
     const pieces = piecesInView(lines);
@@ -345,7 +363,7 @@ export function horizonView(
         return besideStar({ x: at[0], y: at[1], r }, text);
       },
     );
-    const places: Label[] = [
+    const spots: Label[] = [
       { x, y: round(bottom + 5.5), text, anchor: "middle" },
       { x, y: round(top - 2.5), text, anchor: "middle" },
       { x: round(right + 2), y, text, anchor: "start" },
@@ -358,6 +376,10 @@ export function horizonView(
       },
       ...besides,
     ];
+    const places = spots.flatMap((spot) => [
+      spot,
+      ...nudgesOf(spot, NAME_SIZE),
+    ]);
     const away = (label: Label) =>
       distance(midpointOfBox(boxOf(label, NAME_SIZE)), middle);
     return names.place(

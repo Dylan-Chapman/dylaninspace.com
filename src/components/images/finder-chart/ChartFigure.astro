@@ -7,7 +7,7 @@
  * scrolls sideways, starting at the photograph.
  */
 import { PANEL } from "@/utils/sky/chart";
-import { WIDE } from "@/utils/sky/horizon-view";
+import { FADE_SIDE, FADE_TOP, WIDE } from "@/utils/sky/horizon-view";
 
 interface Props {
   /** What the drawing shows, for someone who can't see it. */
@@ -29,6 +29,14 @@ const {
   startAt = WIDE / 2,
   class: className,
 } = Astro.props;
+
+const top = (FADE_TOP / PANEL) * 100;
+const side = (FADE_SIDE / WIDE) * 100;
+const fade = [
+  `mask-image: linear-gradient(to bottom, transparent, #000 ${top}%),`,
+  `linear-gradient(to right, transparent, #000 ${side}%, #000 ${100 - side}%, transparent);`,
+  "mask-composite: intersect",
+].join(" ");
 ---
 
 <figure class={className}>
@@ -41,7 +49,8 @@ const {
         viewBox={`0 0 ${WIDE} ${PANEL}`}
         role="img"
         aria-label={label}
-        class="aspect-2/1 w-full mask-t-from-85% mask-x-from-85% max-sm:w-160"
+        class="aspect-2/1 w-full max-sm:w-160"
+        style={fade}
       >
         <slot />
       </svg>

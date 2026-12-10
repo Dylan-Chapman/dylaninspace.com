@@ -237,6 +237,50 @@ export const linesCross = (lines: (Point | undefined)[][], box: Box) =>
     }),
   );
 
+/** How much of some lines, already placed in a drawing, lies inside a box. */
+export const lengthInside = (lines: (Point | undefined)[][], box: Box) =>
+  lines.reduce(
+    (total, line) =>
+      line.reduce((sum, point, i) => {
+        const next = line[i + 1];
+        const piece = point && next && clipSegment(point, next, box);
+        return piece
+          ? sum +
+              Math.hypot(piece[1][0] - piece[0][0], piece[1][1] - piece[0][1])
+          : sum;
+      }, total),
+    0,
+  );
+
+// What covering any star or bold line adds to a name's cost, more than the
+// faint lines a name could cover anywhere in a chart.
+const COVERS_BOLD = 1000;
+
+/**
+ * What a name costs where it covers a box: nothing where it's clear, more
+ * for covering any star or `bold` line than any amount of `faint` line, and
+ * within each, more the more it covers.
+ */
+export function costOfCovering({
+  stars,
+  bold,
+  faint,
+}: {
+  stars: Circle[];
+  bold: (Point | undefined)[][];
+  faint: (Point | undefined)[][];
+}) {
+  return (box: Box) => {
+    const covered =
+      lengthInside(bold, box) +
+      stars
+        .filter((star) => overlaps(box, circleBox(star)))
+        .reduce((sum, { r }) => sum + 2 * r, 0);
+    const faintCovered = lengthInside(faint, box);
+    return covered > 0 ? COVERS_BOLD + covered + faintCovered : faintCovered;
+  };
+}
+
 /** Whether a point is inside a closed outline, already placed in a drawing. */
 export function isInside([x, y]: Point, outline: Point[]) {
   // Counts the outline's sides that a line from the point straight to the
@@ -347,15 +391,29 @@ const SMALL_STAR = 1.2;
 interface PlacerOptions {
   /** Rules out more places for a name. */
   isClear?: (box: Box) => boolean;
-  /** How bad a place is for a name, such as for covering lines. */
+  /**
+   * How bad a place is for a name, such as for covering lines: 0 for a
+   * place that's free, and more for a worse one.
+   */
   cost?: (box: Box) => number;
 }
+
+// How far up or down a name can move, as a share of its size.
+const NUDGES = [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75];
+
+/**
+ * A name's place moved a little up or down, so it can slip between stars
+ * or past the end of a line.
+ */
+export const nudgesOf = (label: Label, size: number): Label[] =>
+  NUDGES.map((nudge) => ({ ...label, y: round(label.y + nudge * size) }));
 
 /**
  * Places names one at a time in a drawing `size` wide and tall. Each goes on
  * the first of its sides that costs least, among those where it stays inside
  * and covers nothing placed before it: no other name, none of `boxes` and no
- * star but the smallest of `stars`.
+ * star but the smallest of `stars`. When none of its sides is free, it also
+ * tries each a little higher or lower.
  */
 export function namePlacer(
   [width, height]: Point,
@@ -389,13 +447,22 @@ export function namePlacer(
         )
       );
     };
-    const label = sides
-      .filter(fits)
-      .map((side) => ({ side, cost: cost(boxOf(side, size)) }))
-      .reduce<{ side: Label; cost: number } | undefined>(
-        (best, next) => (best && best.cost <= next.cost ? best : next),
-        undefined,
-      )?.side;
+    const cheapest = (labels: Label[]) => {
+      let label: Label | undefined;
+      let least = Infinity;
+      for (const side of labels) {
+        if (!fits(side)) continue;
+        const sideCost = cost(boxOf(side, size));
+        if (sideCost < least) [label, least] = [side, sideCost];
+        if (sideCost === 0) break;
+      }
+      return { label, least };
+    };
+    let { label, least } = cheapest(sides);
+    if (least > 0) {
+      const nudged = cheapest(sides.flatMap((side) => nudgesOf(side, size)));
+      if (nudged.least < least) label = nudged.label;
+    }
     if (label) taken.push({ box: boxOf(label, size) });
     return label ? [label] : [];
   };

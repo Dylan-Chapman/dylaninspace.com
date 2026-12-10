@@ -7,6 +7,7 @@ import {
   PANEL,
   boxOf,
   clamp,
+  costOfCovering,
   inPanel,
   isInside,
   linesCross,
@@ -78,7 +79,8 @@ type PanelLandmark = Landmark & { reached: boolean; way?: Point };
 
 /**
  * The names in the close-up, each clear of the others, the compass and the
- * photograph's frame. The landmark's goes first, so it always finds room:
+ * photograph's frame, and off the stars and the constellations' lines where
+ * there's room. The landmark's goes first, so it always finds room:
  * beside it when the panel takes it in, or else at the panel's edge
  * pointing toward it from the photograph, at `middle`. Then the names of
  * the brighter stars, leaving out the landmark's own stars, such as Alcyone
@@ -87,6 +89,8 @@ type PanelLandmark = Landmark & { reached: boolean; way?: Point };
  */
 export function closeUpNames({
   stars,
+  figure,
+  others,
   frame,
   compass,
   place,
@@ -95,6 +99,8 @@ export function closeUpNames({
   middle,
 }: {
   stars: Circle[];
+  figure: (Point | undefined)[][];
+  others: (Point | undefined)[][];
   frame: Point[];
   compass: Box;
   place: (point: Point) => Point | undefined;
@@ -120,6 +126,7 @@ export function closeUpNames({
     );
   const names = namePlacer([PANEL, PANEL], stars, [compass], {
     isClear: outsideFrame,
+    cost: costOfCovering({ stars, bold: figure, faint: others }),
   });
   const nameStar = (point: Point, name: string, acrossFrame = false) => {
     const placed = place(point);

@@ -3,6 +3,9 @@ import {
   besideStar,
   clipSegment,
   isInside,
+  lengthInside,
+  costOfCovering,
+  nudgesOf,
   linesCross,
   namePlacer,
   outlinePath,
@@ -12,6 +15,7 @@ import {
   stepToward,
   starNames,
   starRadius,
+  type Box,
 } from "@/utils/sky/chart";
 
 describe("starRadius", () => {
@@ -135,6 +139,81 @@ describe("clipSegment", () => {
 
   it("gives nothing for a piece that misses the box", () => {
     expect(clipSegment([-5, -5], [-1, 20], box)).toBeUndefined();
+  });
+});
+
+describe("lengthInside", () => {
+  const box = { left: 0, right: 10, top: 0, bottom: 10 };
+
+  it("adds up the parts of the lines inside a box", () => {
+    expect(
+      lengthInside(
+        [
+          [
+            [-5, 5],
+            [5, 5],
+            [5, 20],
+          ],
+          [
+            [2, 2],
+            [2, 4],
+          ],
+        ],
+        box,
+      ),
+    ).toBe(5 + 5 + 2);
+  });
+
+  it("leaves out the pieces at a line's missing points", () => {
+    expect(lengthInside([[[1, 1], undefined, [9, 9]]], box)).toBe(0);
+  });
+});
+
+describe("nudgesOf", () => {
+  it("moves a name up and down by less than its size, but not across", () => {
+    const sirius = { x: 50, y: 50, text: "Sirius", anchor: "start" } as const;
+    const nudges = nudgesOf(sirius, 4);
+    expect(nudges.some(({ y }) => y < 50)).toBe(true);
+    expect(nudges.some(({ y }) => y > 50)).toBe(true);
+    for (const nudge of nudges) {
+      expect(nudge).toEqual({ ...sirius, y: nudge.y });
+      expect(Math.abs(nudge.y - 50)).toBeLessThan(4);
+    }
+  });
+});
+
+describe("costOfCovering", () => {
+  const cost = costOfCovering({
+    stars: [{ x: 5, y: 5, r: 1 }],
+    bold: [
+      [
+        [20, 0],
+        [20, 10],
+      ],
+    ],
+    faint: [
+      [
+        [40, 0],
+        [40, 10],
+        [60, 10],
+      ],
+    ],
+  });
+  const at = (left: number, right: number) =>
+    cost({ left, right, top: 0, bottom: 10 });
+
+  it("costs nothing where a box covers nothing", () => {
+    expect(at(10, 15)).toBe(0);
+  });
+
+  it("costs more for a star or a bold line than for any faint line", () => {
+    expect(at(0, 10)).toBeGreaterThan(at(35, 60));
+    expect(at(15, 25)).toBeGreaterThan(at(35, 60));
+  });
+
+  it("costs more the more a box covers", () => {
+    expect(at(35, 60)).toBeGreaterThan(at(35, 45));
+    expect(at(0, 25)).toBeGreaterThan(at(0, 10));
   });
 });
 
@@ -299,6 +378,22 @@ describe("namePlacer", () => {
   it("takes the first side that costs least when none is free", () => {
     const names = namePlacer([100, 100], [], [], { cost: () => 1 });
     expect(names.place([right, left], 4)).toEqual([right]);
+  });
+
+  it("moves a name a little up or down when none of its sides is free", () => {
+    // A line along the right side's y, which a name a little higher clears.
+    const cost = (box: Box) =>
+      box.top < right.y && box.bottom > right.y ? 1 : 0;
+    const [moved] = namePlacer([100, 100], [], [], { cost }).place([right], 4);
+    expect(moved.x).toBe(right.x);
+    expect(moved.y).not.toBe(right.y);
+    expect(Math.abs(moved.y - right.y)).toBeLessThan(4);
+  });
+
+  it("keeps a name on a side that's free rather than moving it", () => {
+    const cost = (box: Box) => (box.left < 50 ? 0 : 1);
+    const names = namePlacer([100, 100], [], [], { cost });
+    expect(names.place([right, left], 4)).toEqual([left]);
   });
 
   it("lets a name cover its own star, but not another bright one", () => {

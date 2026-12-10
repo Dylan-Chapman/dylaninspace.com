@@ -3,11 +3,14 @@ import {
   PANEL,
   boundsOf,
   boxOf,
+  circleBox,
+  linesCross,
   overlaps,
   type Point,
 } from "@/utils/sky/chart";
 import { CLOSE_UP_NAME_SIZE } from "@/utils/sky/close-up-names";
 import { COMPASS_SIZE, closeUp, faintestFor } from "@/utils/sky/finder-chart";
+import { howToFind } from "@/utils/sky/finding";
 import { horizonView } from "@/utils/sky/horizon-view";
 import { landmarks } from "@/utils/sky/landmarks";
 import { northUp, rosette } from "@/utils/sky/test-helpers";
@@ -21,6 +24,13 @@ const points = (path: string) =>
 
 const bounds = (path: string) => boundsOf(points(path));
 
+/** The lines an SVG path draws, one for each move. */
+const linesOf = (path: string) =>
+  path
+    .split("M")
+    .filter(Boolean)
+    .map((line) => points(`M${line}`));
+
 describe("faintestFor", () => {
   it("shows fainter stars the less sky a panel spans", () => {
     expect(faintestFor(30)).toBeCloseTo(5.78, 2);
@@ -32,6 +42,24 @@ describe("faintestFor", () => {
     expect(faintestFor(2)).toBe(6.5);
   });
 });
+
+const california = closeUp(
+  {
+    CRPIX1: 1000.4543,
+    CRPIX2: 752.15071,
+    CRVAL1: 59.906549230218275,
+    CRVAL2: 36.494861141337076,
+    CD1_1: 0.001064544915,
+    CD1_2: 0.0004656347252,
+    CD2_1: -0.0004656080301,
+    CD2_2: 0.001064487931,
+  },
+  2000,
+  1500,
+  "Per",
+  35,
+  howToFind([59.91, 36.49], 35)?.from,
+);
 
 describe("closeUp", () => {
   const panel = closeUp(rosette, 4585, 3475, "Mon", 35);
@@ -131,6 +159,22 @@ describe("closeUp", () => {
       35,
     );
     expect(pinwheel.names.map(({ text }) => text)).toContain("Alkaid");
+  });
+
+  it("keeps star names off the constellation's lines when another side has room", () => {
+    const atik = california.names.find(({ text }) => text === "Atik")!;
+    expect(
+      linesCross(linesOf(california.figure), boxOf(atik, CLOSE_UP_NAME_SIZE)),
+    ).toBe(false);
+  });
+
+  it("keeps names off the stars when there's room", () => {
+    for (const name of california.names) {
+      const box = boxOf(name, CLOSE_UP_NAME_SIZE);
+      expect(
+        california.stars.some((star) => overlaps(box, circleBox(star))),
+      ).toBe(false);
+    }
   });
 
   it("leaves out a star too low in the south to see", () => {
