@@ -5,7 +5,7 @@ import { measurementsOf } from "./measurements";
 import { describeStar } from "./summary";
 import { gaiaTemperature } from "./temperature";
 
-const rosette = { distance: 5200, name: "the Rosette Nebula" };
+const rosette = { distance: 5200, name: "the Rosette Nebula", galaxy: false };
 
 // A star about 1,520 light-years away, well in front of the Rosette, whose
 // distance Gaia measured well.

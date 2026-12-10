@@ -34,6 +34,8 @@ export interface Scene {
   distance: number;
   /** What to call the photographed object, such as "the Rosette Nebula". */
   name?: string;
+  /** Whether the photographed object is another galaxy. */
+  galaxy?: boolean;
   plateSolve: PlateSolve;
   width: number;
   height: number;
@@ -156,6 +158,7 @@ export async function openDepthView(
     },
   );
   const scale = distanceScale(controls, nebula, travel, {
+    galaxy: scene.galaxy ?? false,
     onSlide: (along) => motion.travelTo(along),
     signal,
   });
@@ -178,6 +181,7 @@ export async function openDepthView(
     photographed: {
       distance: nebula,
       name: scene.name ?? "the photographed object",
+      galaxy: scene.galaxy ?? false,
     },
     pointOnStage: (event) => pointOn(canvas, event),
     onClose: () => choose(-1),

@@ -141,6 +141,14 @@ const images = defineCollection({
              * Without it, the view says "the photographed object".
              */
             name: z.string().optional(),
+            /**
+             * Turn on when the photographed object is another galaxy, so the
+             * 3D view calls the space in front of it intergalactic, and the
+             * star script leaves out the galaxy's own knots. Leave it off for
+             * anything in our own galaxy, even far beyond its other stars,
+             * such as the globular cluster NGC 2419.
+             */
+            galaxy: z.boolean().optional(),
             /** The photograph with its stars removed, at the same size. */
             starless: image(),
           })

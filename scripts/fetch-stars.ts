@@ -90,7 +90,7 @@ const withDistance = withDistances(
   await lookUp(DISTANCES, found, "distances"),
 );
 const likely = withDistance.filter((row) =>
-  isLikelyStar(row, { inFrontOfAGalaxy: nebula > FURTHEST }),
+  isLikelyStar(row, { inFrontOfAGalaxy: depth.galaxy === true }),
 );
 console.log(
   `${withDistance.length} of them have distances. ${withDistance.length - likely.length} of those are left out as probably not stars of our galaxy.`,

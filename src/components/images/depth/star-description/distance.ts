@@ -1,11 +1,12 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
-import { FURTHEST, type StarDetails } from "@/utils/stars";
+import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
 /** The photographed object, which the star is placed in front of or behind. */
 export interface Photographed {
   distance: number;
   name: string;
+  galaxy: boolean;
 }
 
 // A word joiner keeps "light-years" on one line. A non-breaking hyphen would
@@ -59,15 +60,14 @@ export function whereIs(star: ChosenStar, object: Photographed) {
   // object's distance is known, taken as to two significant figures.
   const objectStep = 10 ** Math.floor(Math.log10(object.distance)) / 10;
   const apart = Math.abs(object.distance - likely);
-  // Past every star, the object is another galaxy, known to far less than
-  // the star, so how far in front of it the star is would be false precision.
-  const where =
-    object.distance > FURTHEST
-      ? `in our own galaxy, the Milky Way, not in ${object.name}`
-      : (nearest <= object.distance && object.distance <= farthest) ||
-          apart < objectStep / 2
-        ? `perhaps as far away as ${object.name} itself`
-        : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+  // Another galaxy's distance is known to far less than the star's, so how
+  // far in front of it the star is would be false precision.
+  const where = object.galaxy
+    ? `in our own galaxy, the Milky Way, not in ${object.name}`
+    : (nearest <= object.distance && object.distance <= farthest) ||
+        apart < objectStep / 2
+      ? `perhaps as far away as ${object.name} itself`
+      : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
   return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }
 

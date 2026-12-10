@@ -244,7 +244,7 @@ The Markdown processor is Sätteri, configured in `astro.config.mjs`:
 An astrophotography image can have a 3D view, which places the photograph at the photographed object's distance among the real stars in front of and behind it.
 What the reader can do in it, and why it behaves as it does, is in [`viewer.md`](viewer.md).
 
-It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, and its `depth` frontmatter, which gives that distance and the photograph with its stars removed.
+It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, and its `depth` frontmatter, which gives that distance, the photograph with its stars removed and whether the object is another galaxy.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up their distances, how their brightness varies and their temperatures from Gaia's fit for hot stars, a thousand stars at a time.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies further away.

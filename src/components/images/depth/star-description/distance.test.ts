@@ -17,7 +17,11 @@ describe("where a star is", () => {
   });
 
   it("rounds how far it is from the object no finer than the object's distance is known", () => {
-    const rosette = { distance: 5200, name: "the Rosette Nebula" };
+    const rosette = {
+      distance: 5200,
+      name: "the Rosette Nebula",
+      galaxy: false,
+    };
     const near = { likely: 4870, nearest: 4860, farthest: 4880 };
     expect(whereIs(star(undefined, near), rosette)).toContain(
       "300 light-⁠years in front of",
@@ -25,7 +29,11 @@ describe("where a star is", () => {
   });
 
   it("says a star may be as far away as the object when they're closer than that", () => {
-    const rosette = { distance: 5200, name: "the Rosette Nebula" };
+    const rosette = {
+      distance: 5200,
+      name: "the Rosette Nebula",
+      galaxy: false,
+    };
     const near = { likely: 5160, nearest: 5150, farthest: 5170 };
     expect(whereIs(star(undefined, near), rosette)).toContain(
       "perhaps as far away as the Rosette Nebula itself",
@@ -44,10 +52,22 @@ describe("where a star is", () => {
   });
 
   it("says a star in front of another galaxy is in our own galaxy, not that one", () => {
-    const pinwheel = { distance: 21_000_000, name: "the Pinwheel Galaxy" };
+    const pinwheel = {
+      distance: 21_000_000,
+      name: "the Pinwheel Galaxy",
+      galaxy: true,
+    };
     const near = { likely: 23_000, nearest: 20_000, farthest: 26_000 };
     expect(whereIs(star(undefined, near), pinwheel)).toBe(
       "It’s about 23,000 light-⁠years from Earth, in our own galaxy, the Milky Way, not in the Pinwheel Galaxy.",
+    );
+  });
+
+  it("says how far in front of a far-off cluster of our own galaxy a star is", () => {
+    const cluster = { distance: 300_000, name: "NGC 2419", galaxy: false };
+    const near = { likely: 23_000, nearest: 20_000, farthest: 26_000 };
+    expect(whereIs(star(undefined, near), cluster)).toContain(
+      "in front of NGC 2419",
     );
   });
 

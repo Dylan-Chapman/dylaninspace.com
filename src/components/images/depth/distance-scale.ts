@@ -45,9 +45,14 @@ export function distanceScale(
   nebula: number,
   travel: Travel,
   {
+    galaxy,
     onSlide,
     signal,
-  }: { onSlide: (along: number) => void; signal: AbortSignal },
+  }: {
+    galaxy: boolean;
+    onSlide: (along: number) => void;
+    signal: AbortSignal;
+  },
 ) {
   const { alongAt, lightYearsFromEarth, starsPassed } = travel;
   const layout = scaleSpacing(nebula, travel);
@@ -57,7 +62,9 @@ export function distanceScale(
   const spaceLabel = scale.querySelector<HTMLElement>("[data-scale-space]")!;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
-  const labeled = layout.breaks;
+  // Only on the way to another galaxy is the space past the stars
+  // intergalactic; a cluster far out in our own galaxy gets the break alone.
+  const labeled = galaxy && layout.breaks;
   scale.closest("label")?.toggleAttribute("data-labeled", labeled);
 
   // Where the reader wants to be, in light-years, and the chosen star's range.
