@@ -30,13 +30,12 @@ const {
   class: className,
 } = Astro.props;
 
-const top = (FADE_TOP / PANEL) * 100;
-const side = (FADE_SIDE / WIDE) * 100;
-const fade = [
-  `mask-image: linear-gradient(to bottom, transparent, #000 ${top}%),`,
-  `linear-gradient(to right, transparent, #000 ${side}%, #000 ${100 - side}%, transparent);`,
-  "mask-composite: intersect",
-].join(" ");
+// Where the wide panel's fade starts, measured from the far edge, as the
+// mask utilities take it.
+const fade = {
+  "--fade-top": `${100 - (FADE_TOP / PANEL) * 100}%`,
+  "--fade-side": `${100 - (FADE_SIDE / WIDE) * 100}%`,
+};
 ---
 
 <figure class={className}>
@@ -49,7 +48,7 @@ const fade = [
         viewBox={`0 0 ${WIDE} ${PANEL}`}
         role="img"
         aria-label={label}
-        class="aspect-2/1 w-full max-sm:w-160"
+        class="aspect-2/1 w-full mask-t-from-(--fade-top) mask-x-from-(--fade-side) max-sm:w-160"
         style={fade}
       >
         <slot />

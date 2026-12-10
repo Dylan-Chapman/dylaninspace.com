@@ -13,6 +13,7 @@ import {
   figures,
   inPanel,
   linesCross,
+  otherFigures,
   outlinePath,
   overlaps,
   pathOf,
@@ -307,23 +308,21 @@ export function closeUp(
 
   const landmarkAt = landmark && place(landmark.point);
   const landmarkBox = landmarkAt && boundsOf([landmarkAt], 3);
-  const figureLines = Object.values(figures)
-    .flat()
-    .map((line) => line.map(place));
+  const figure = figures[constellation] ?? [];
+  const others = otherFigures(constellation);
+  const figureLines = figure.map((line) => line.map(place));
+  const otherLines = others.map((line) => line.map(place));
   const compass = compassCorner(
     [frameBox, ...(landmarkBox ? [landmarkBox] : [])],
     (box) =>
       stars.filter((star) => overlaps(box, circleBox(star))).length +
-      (linesCross(figureLines, box) ? 3 : 0),
+      (linesCross([...figureLines, ...otherLines], box) ? 3 : 0),
   );
 
   const named = closeUpNames({
     stars,
-    figure: (figures[constellation] ?? []).map((line) => line.map(place)),
-    others: Object.entries(figures)
-      .filter(([name]) => name !== constellation)
-      .flatMap(([, lines]) => lines)
-      .map((line) => line.map(place)),
+    figure: figureLines,
+    others: otherLines,
     frame,
     compass,
     place,
@@ -346,13 +345,8 @@ export function closeUp(
       size: round(area.size),
     },
     stars: named.stars,
-    figure: pathOf(figures[constellation] ?? [], place),
-    others: pathOf(
-      Object.entries(figures)
-        .filter(([name]) => name !== constellation)
-        .flatMap(([, lines]) => lines),
-      place,
-    ),
+    figure: pathOf(figure, place),
+    others: pathOf(others, place),
     frame: outlinePath(frame),
     photo: photoTransform(
       (x, y) => place(pixelToSky(solve, x, y))!,

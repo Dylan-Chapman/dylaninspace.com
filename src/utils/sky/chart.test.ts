@@ -2,21 +2,34 @@ import { describe, expect, it } from "vitest";
 import {
   besideStar,
   clipSegment,
+  costOfCovering,
+  figures,
   isInside,
   lengthInside,
-  costOfCovering,
-  nudgesOf,
   linesCross,
   namePlacer,
+  nudgesOf,
+  otherFigures,
   outlinePath,
   pairKey,
   pathOf,
   separation,
-  stepToward,
   starNames,
   starRadius,
+  stepToward,
   type Box,
 } from "@/utils/sky/chart";
+
+describe("otherFigures", () => {
+  it("has every constellation's lines but the one named", () => {
+    const others = otherFigures("Ori");
+    expect(others).not.toContain(figures.Ori[0]);
+    expect(others).toContain(figures.Gem[0]);
+    expect(others).toHaveLength(
+      Object.values(figures).flat().length - figures.Ori.length,
+    );
+  });
+});
 
 describe("starRadius", () => {
   it("draws the faintest stars shown smallest, and each magnitude brighter larger", () => {

@@ -11,6 +11,8 @@ import {
 import { closeUp } from "@/utils/sky/finder-chart";
 import { howToFind } from "@/utils/sky/finding";
 import {
+  FADE_SIDE,
+  FADE_TOP,
   HORIZON,
   NAME_SIZE,
   STAR_NAME_SIZE,
@@ -98,31 +100,31 @@ describe("horizonView", () => {
     ).toContain("Auriga");
   });
 
-  it("names the pattern “Finding it” starts from before other names can take its place", () => {
-    // Beside Fawaris, at one end of the Northern Cross's arms, where the
-    // close-up's area and the names placed before it leave the cross no room
-    // unless it's named first.
-    const area = { x: 89.24, y: 6.73, size: 21.52 };
-    const fawaris = landmark("Fawaris");
-    const unpatterned = { ...fawaris, pattern: undefined };
+  it("names the pattern “Finding it” starts from before the photograph's constellation", () => {
+    // Facing Cepheus, starting from Fawaris, at one end of the Northern
+    // Cross's arms.
     const point: Point = [302.2, 60.1];
+    const fawaris = { ...unmarked, landmark: landmark("Fawaris") };
+    const unpatterned = { ...fawaris.landmark, pattern: undefined };
+    expect(namesIn(horizonView(point, "Cep", 35, fawaris))[0]).toBe(
+      "Northern Cross",
+    );
     expect(
-      namesIn(horizonView(point, "Cep", 35, { area, landmark: unpatterned })),
-    ).not.toContain("Northern Cross");
-    expect(
-      namesIn(horizonView(point, "Cep", 35, { area, landmark: fawaris })),
-    ).toEqual(expect.arrayContaining(["Northern Cross", "Cepheus"]));
+      namesIn(
+        horizonView(point, "Cep", 35, { ...unmarked, landmark: unpatterned }),
+      )[0],
+    ).toBe("Cepheus");
   });
 
-  it("widens to take in the landmark “Finding it” starts from", () => {
+  it("widens to take in the landmark “Finding it” starts from, clear of the faded edges with room above for its name", () => {
     // Two fists below Algenib, which is above the usual view.
     const point: Point = [0, -6];
     const algenib = landmark("Algenib");
     expect(groundView(point, 35).place(algenib.point)![1]).toBeLessThan(0);
     const [x, y] = groundView(point, 35, algenib.point).place(algenib.point)!;
-    expect(x).toBeGreaterThan(0);
-    expect(x).toBeLessThan(WIDE);
-    expect(y).toBeGreaterThan(0);
+    expect(x).toBeGreaterThanOrEqual(FADE_SIDE);
+    expect(x).toBeLessThanOrEqual(WIDE - FADE_SIDE);
+    expect(y).toBeGreaterThanOrEqual(FADE_TOP + NAME_SIZE);
     expect(
       namesIn(
         horizonView(point, "Psc", 35, { ...unmarked, landmark: algenib }),
@@ -217,9 +219,9 @@ describe("horizonView's names", () => {
     expect(lengthInside(lines, boxOf(name, NAME_SIZE))).toBeLessThan(2);
   });
 
-  it("moves a name a little up or down to slip between stars", () => {
-    // Facing north toward the Pinwheel, every place around the Northern Cross
-    // covers a star until it moves a little up or down.
+  it("finds the Northern Cross a place clear of the stars facing the Pinwheel", () => {
+    // Every place around the cross covers a star until it moves a little up
+    // or down.
     const name = pinwheel.names.find(({ text }) => text === "Northern Cross")!;
     const box = boxOf(name, NAME_SIZE);
     expect(pinwheel.stars.some((star) => overlaps(box, circleBox(star)))).toBe(

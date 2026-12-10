@@ -8,14 +8,14 @@ import {
   besideStar,
   boundsOf,
   boxOf,
-  costOfCovering,
-  nudgesOf,
   capitalsBoxOf,
   circleBox,
   clipSegment,
+  costOfCovering,
   figures,
   linesCross,
   namePlacer,
+  otherFigures,
   overlaps,
   pairKey,
   pairedWith,
@@ -51,9 +51,6 @@ export const WIDE = 200;
 export const HORIZON = 84;
 // How far down the view the top of the sky it shows is.
 const TOP = 8;
-// How far the view keeps a landmark it widens to take in from its sides,
-// as TOP keeps it from the top, so there's room for its name.
-const SIDE = 8;
 // The faintest stars the view shows, so the patterns stand out from them.
 const FAINTEST = 3.2;
 
@@ -82,6 +79,9 @@ const LINE_GAP = 1.2;
  */
 export const FADE_TOP = 15;
 export const FADE_SIDE = 30;
+// How far down the view keeps a landmark it widens to take in: below the
+// faded top, with room above it for a name.
+const LANDMARK_TOP = FADE_TOP + NAME_SIZE + 1;
 
 /** How far into the faded edges a box reaches, from 0 outside them to 1. */
 function fadedShare({ left, right, top }: Box) {
@@ -159,10 +159,11 @@ export function groundView(center: Point, latitude: number, landmark?: Point) {
   const toLandmark = landmark && look(directionOf(landmark, highest, latitude));
   const scale = Math.min(
     (HORIZON - TOP) / (2 * Math.tan(((top / 2) * Math.PI) / 180)),
+    // A landmark the view widens to take in stays out of the faded edges.
     ...(toLandmark && toLandmark[1] > 0
       ? [
-          (HORIZON - TOP) / toLandmark[1],
-          (WIDE / 2 - SIDE) / Math.abs(toLandmark[0]),
+          (HORIZON - LANDMARK_TOP) / toLandmark[1],
+          (WIDE / 2 - FADE_SIDE) / Math.abs(toLandmark[0]),
         ]
       : []),
   );
@@ -241,19 +242,18 @@ export function horizonView(
   const areaNumber =
     corners.find((label) => isClear(numberBox(label))) ?? corners[0];
 
-  const otherFigures = Object.entries(figures)
-    .filter(([name]) => name !== constellation)
-    .flatMap(([, lines]) => lines);
+  const others = otherFigures(constellation);
   const covering = costOfCovering({
     stars,
     bold: drawnLines,
-    faint: otherFigures.map((line) => line.map(place)),
+    faint: others.map((line) => line.map(place)),
   });
 
   // Names are placed one at a time, each where it covers no other name,
   // bright star, the close-up's area or its number. A name keeps off every
-  // star and the bold lines where it can, then off the faint lines, and then
-  // out of the faded edges. Where it can't, it goes where it covers least.
+  // star and the bold lines where it can. Then it covers as little as it can
+  // of the faint lines and the faded edges, where reaching all the way into a
+  // fade counts the same as covering one unit of faint line.
   const names = namePlacer(
     [WIDE, HORIZON - 4],
     stars,
@@ -348,7 +348,7 @@ export function horizonView(
   /**
    * Places a pattern's name as near the middle of its lines in view as it
    * fits: around them, at their middle, or beside one of their stars or
-   * pieces, or a little above or below any of those.
+   * pieces.
    */
   function nameAround(lines: Point[][], text: string) {
     const pieces = piecesInView(lines);
@@ -363,7 +363,7 @@ export function horizonView(
         return besideStar({ x: at[0], y: at[1], r }, text);
       },
     );
-    const spots: Label[] = [
+    const places: Label[] = [
       { x, y: round(bottom + 5.5), text, anchor: "middle" },
       { x, y: round(top - 2.5), text, anchor: "middle" },
       { x: round(right + 2), y, text, anchor: "start" },
@@ -376,10 +376,6 @@ export function horizonView(
       },
       ...besides,
     ];
-    const places = spots.flatMap((spot) => [
-      spot,
-      ...nudgesOf(spot, NAME_SIZE),
-    ]);
     const away = (label: Label) =>
       distance(midpointOfBox(boxOf(label, NAME_SIZE)), middle);
     return names.place(
@@ -409,7 +405,7 @@ export function horizonView(
   return {
     facing,
     stars: names.pairedStars(),
-    others: pathOf(otherFigures, place, size),
+    others: pathOf(others, place, size),
     patterns: [
       ...namedPatterns.map((pattern) => ({
         d: pathOf(pattern.lines, place, size),

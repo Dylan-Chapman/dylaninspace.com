@@ -18,6 +18,12 @@ export type Lines = Record<string, Point[][]>;
  */
 export const figures = figureData as unknown as Lines;
 
+/** The lines of every constellation's figure but `constellation`'s. */
+export const otherFigures = (constellation: string) =>
+  Object.entries(figures)
+    .filter(([name]) => name !== constellation)
+    .flatMap(([, lines]) => lines);
+
 /**
  * The stars brighter than magnitude 6.5, brightest first, each its right
  * ascension, declination and magnitude.
