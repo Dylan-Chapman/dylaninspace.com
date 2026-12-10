@@ -1,5 +1,5 @@
 /** Measuring how the photograph shows a star, so the 3D view can draw Gaia's stars to match. */
-import type { PhotographedStar } from "../../src/utils/stars.ts";
+import { STRETCH, type PhotographedStar } from "../../src/utils/stars.ts";
 
 /** A photograph in RGB, three bytes to a pixel, row by row from the top. */
 export interface RgbImage {
@@ -9,7 +9,16 @@ export interface RgbImage {
 
 // Stars around magnitude 13 stand out on most photographs without filling
 // their middles with white, so their light can be measured.
-export const MEASURED_MAGNITUDES = { brightest: 12.5, faintest: 13.5 };
+const MEASURED_MAGNITUDE = 13;
+const MEASURED_SPAN = 0.5;
+// On a photograph stretched so hard that more than this share of those stars
+// have a white middle, their brightest light is cut off, so stars a magnitude
+// fainter are measured instead, and so on, at most MOST_FAINTER magnitudes.
+// The Pinwheel's photograph whitens 83% of them, the Rosette's 1%.
+const MOST_WHITE = 0.05;
+const MOST_FAINTER = 4;
+// A pixel at least this bright in any color counts as white.
+const WHITE = 250;
 // How far from a star its light is summed, in pixels. A star with another
 // star within twice this, no more than two magnitudes fainter, is skipped.
 const RADIUS = 8;
@@ -17,29 +26,51 @@ const NEIGHBOR_MAGNITUDES = 2;
 // Fewer stars than this measured can't be trusted to describe the photograph.
 const FEWEST_MEASURED = 20;
 
+const BRIGHTER_PER_MAGNITUDE = 10 ** (0.4 * STRETCH);
+
 /**
  * How a star of magnitude 13 looks on the photograph, from the median of the
  * stars around that magnitude, or nothing if too few of them could be
  * measured. A star's light is what the photograph adds to the starless one.
+ * When those stars' middles are white, fainter stars are measured and their
+ * light scaled up as the 3D view scales it, and `magnitude` says which.
  */
 export function measurePhotographedStar(
   photograph: RgbImage,
   starless: RgbImage,
   stars: { x: number; y: number; magnitude: number }[],
-): PhotographedStar | undefined {
+): { photographed: PhotographedStar; magnitude: number } | undefined {
+  for (let fainter = 0; ; fainter++) {
+    const magnitude = MEASURED_MAGNITUDE + fainter;
+    const measured = measureStarsNear(magnitude, photograph, starless, stars);
+    if (!measured) return undefined;
+    if (measured.white <= MOST_WHITE || fainter === MOST_FAINTER) {
+      const { peak, spread } = measured;
+      const scaledPeak = peak * BRIGHTER_PER_MAGNITUDE ** fainter;
+      return { photographed: { peak: scaledPeak, spread }, magnitude };
+    }
+  }
+}
+
+// The median peak and spread of the stars within MEASURED_SPAN of
+// `magnitude` that stand clear of others, and the share with a white middle.
+function measureStarsNear(
+  magnitude: number,
+  photograph: RgbImage,
+  starless: RgbImage,
+  stars: { x: number; y: number; magnitude: number }[],
+) {
   const { width, height } = photograph.info;
+  const brightest = magnitude - MEASURED_SPAN;
+  const faintest = magnitude + MEASURED_SPAN;
   const neighbors = stars.filter(
-    (star) =>
-      star.magnitude < MEASURED_MAGNITUDES.faintest + NEIGHBOR_MAGNITUDES,
+    (star) => star.magnitude < faintest + NEIGHBOR_MAGNITUDES,
   );
   const peaks: number[] = [];
   const lights: number[] = [];
+  let white = 0;
   for (const star of stars) {
-    if (
-      star.magnitude < MEASURED_MAGNITUDES.brightest ||
-      star.magnitude > MEASURED_MAGNITUDES.faintest
-    )
-      continue;
+    if (star.magnitude < brightest || star.magnitude > faintest) continue;
     const cx = Math.round(star.x - 0.5);
     const cy = Math.round(star.y - 0.5);
     if (
@@ -58,6 +89,7 @@ export function measurePhotographedStar(
     if (crowded) continue;
     let peak = 0;
     let light = 0;
+    let whiteMiddle = false;
     for (let dy = -RADIUS; dy <= RADIUS; dy++) {
       for (let dx = -RADIUS; dx <= RADIUS; dx++) {
         if (dx * dx + dy * dy > RADIUS * RADIUS) continue;
@@ -65,15 +97,28 @@ export function measurePhotographedStar(
         const added = lightAdded(photograph.data, starless.data, at);
         peak = Math.max(peak, added);
         light += added;
+        if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1)
+          whiteMiddle ||= Math.max(...channels(photograph.data, at)) >= WHITE;
       }
     }
     peaks.push(peak);
     lights.push(light);
+    if (whiteMiddle) white++;
   }
   if (peaks.length < FEWEST_MEASURED) return undefined;
   const peak = median(peaks);
-  return { peak, spread: median(lights) / peak };
+  return {
+    peak,
+    spread: median(lights) / peak,
+    white: white / peaks.length,
+  };
 }
+
+const channels = (image: ArrayLike<number>, at: number) => [
+  image[at],
+  image[at + 1],
+  image[at + 2],
+];
 
 /**
  * The light a pixel of the photograph adds to the starless one, averaged
@@ -88,7 +133,9 @@ function lightAdded(
   let light = 0;
   for (let channel = 0; channel < 3; channel++) {
     const behind = starless[at + channel];
-    const filled = (photograph[at + channel] - behind) / (256 - behind);
+    // Over white in the starless photograph, a star can add nothing.
+    if (behind === 255) continue;
+    const filled = (photograph[at + channel] - behind) / (255 - behind);
     light -= Math.log(1 - Math.min(Math.max(filled, 0), 0.999));
   }
   return light / 3;

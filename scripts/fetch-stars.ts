@@ -17,10 +17,7 @@ import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { fail } from "./stars/fail.ts";
 import { isLikelyStar } from "./stars/likely-stars.ts";
-import {
-  MEASURED_MAGNITUDES,
-  measurePhotographedStar,
-} from "./stars/photographed-star.ts";
+import { measurePhotographedStar } from "./stars/photographed-star.ts";
 import {
   CHECKED_MAGNITUDES,
   checkPlateSolve,
@@ -143,19 +140,23 @@ const rgb = (file: string) =>
     .toColourspace("srgb")
     .raw()
     .toBuffer({ resolveWithObject: true });
-const photographed = measurePhotographedStar(
+const measured = measurePhotographedStar(
   await rgb(photograph),
   await rgb(resolve(depth.starless)),
   stars,
 );
-if (!photographed) {
+if (!measured) {
   fail(
-    `Too few stars from magnitude ${MEASURED_MAGNITUDES.brightest} to ${MEASURED_MAGNITUDES.faintest} stand clear of others on the photograph ` +
+    "Too few stars near magnitude 13 stand clear of others on the photograph " +
       "to measure how it shows its stars.",
   );
 }
+const { photographed, magnitude } = measured;
 console.log(
-  `A star of magnitude 13 on the photograph peaks at ${photographed.peak.toFixed(3)} and spreads over ${photographed.spread.toFixed(1)} pixels.`,
+  `A star of magnitude 13 on the photograph peaks at ${photographed.peak.toFixed(3)} and spreads over ${photographed.spread.toFixed(1)} pixels` +
+    (magnitude > 13
+      ? `, measured on stars of magnitude ${magnitude}, since brighter stars have white middles on this photograph.`
+      : "."),
 );
 
 const tooFar = stars.filter(

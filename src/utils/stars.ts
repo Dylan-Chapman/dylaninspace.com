@@ -86,6 +86,11 @@ export interface PhotographedStar {
   spread: number;
 }
 
+// A photograph's stretch shows a star one magnitude brighter with about 1.7
+// times the light, rather than 2.5 times. Measured on the Rosette's
+// photograph.
+export const STRETCH = 0.59;
+
 /**
  * The stars, one array per property, brightest first. A star's index is the
  * same in every array.

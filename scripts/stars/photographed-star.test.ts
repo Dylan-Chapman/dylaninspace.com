@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STRETCH } from "../../src/utils/stars.ts";
 import { measurePhotographedStar, type RgbImage } from "./photographed-star.ts";
 
 const width = 400;
@@ -6,10 +7,11 @@ const height = 300;
 // A dim nebula behind every star.
 const BEHIND = 40;
 
-// A photograph of stars drawn as round blurs, `peak` light at their middle
-// and `blur` pixels wide, over the starless photograph.
+// A photograph of stars drawn as round blurs, `peak` light at the middle of
+// a star of magnitude 13 and `blur` pixels wide, over the starless
+// photograph. Fainter stars are drawn as the 3D view draws them.
 function photographOf(
-  stars: { x: number; y: number }[],
+  stars: { x: number; y: number; magnitude: number }[],
   peak: number,
   blur: number,
 ): RgbImage {
@@ -19,11 +21,12 @@ function photographOf(
       let light = 0;
       for (const star of stars) {
         const r2 = (x + 0.5 - star.x) ** 2 + (y + 0.5 - star.y) ** 2;
-        light += peak * Math.exp(-r2 / (2 * blur * blur));
+        const fainter = 10 ** (-0.4 * STRETCH * (star.magnitude - 13));
+        light += peak * fainter * Math.exp(-r2 / (2 * blur * blur));
       }
       const filled = 1 - Math.exp(-light);
       data.fill(
-        Math.round(BEHIND + filled * (256 - BEHIND)),
+        Math.round(BEHIND + filled * (255 - BEHIND)),
         (y * width + x) * 3,
         (y * width + x + 1) * 3,
       );
@@ -51,9 +54,29 @@ describe("how the photograph shows a star of magnitude 13", () => {
       starless,
       grid,
     );
-    expect(measured?.peak).toBeCloseTo(0.8, 1);
+    expect(measured?.magnitude).toBe(13);
+    expect(measured?.photographed.peak).toBeCloseTo(0.8, 1);
     // A round blur's light, summed, fills 2π times its width squared.
-    expect(measured?.spread).toBeCloseTo(2 * Math.PI * 1.5 ** 2, 0);
+    expect(measured?.photographed.spread).toBeCloseTo(
+      2 * Math.PI * 1.5 ** 2,
+      0,
+    );
+  });
+
+  it("measures fainter stars when those of magnitude 13 have white middles, scaling their light up", () => {
+    const fainter = grid.map((star) => ({
+      x: star.x + 30,
+      y: star.y + 27,
+      magnitude: 14,
+    }));
+    const stars = [...grid, ...fainter];
+    const measured = measurePhotographedStar(
+      photographOf(stars, 6, 1.5),
+      starless,
+      stars,
+    );
+    expect(measured?.magnitude).toBe(14);
+    expect(measured?.photographed.peak).toBeCloseTo(6, 0);
   });
 
   it("measures more spread on a photograph with wider stars", () => {
@@ -67,7 +90,9 @@ describe("how the photograph shows a star of magnitude 13", () => {
       starless,
       grid,
     );
-    expect(soft!.spread).toBeGreaterThan(sharp!.spread);
+    expect(soft!.photographed.spread).toBeGreaterThan(
+      sharp!.photographed.spread,
+    );
   });
 
   it("leaves out a star with a bright neighbor, whose light would be counted with its own", () => {

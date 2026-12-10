@@ -1,5 +1,10 @@
 /** How a star is drawn: its brightness, how far its light reaches and its color. */
-import { NO_COLOR, type PhotographedStar, type Stars } from "@/utils/stars";
+import {
+  NO_COLOR,
+  STRETCH,
+  type PhotographedStar,
+  type Stars,
+} from "@/utils/stars";
 
 // Measured on the Rosette's processed photograph: a narrow core and a faint
 // wide halo, matched to each star's total light.
@@ -11,10 +16,7 @@ const FULL_MAGNITUDE = 12.7; // how bright a star must be to fill its core
 // another photograph are drawn brighter or fainter, and wider or narrower, by
 // how its own stars measure against this, since a different camera, filters
 // or processing can show the same star very differently.
-const ROSETTE_STAR: PhotographedStar = { peak: 1.016, spread: 38.3 };
-// The photograph's stretch shows a star one magnitude brighter with about
-// 1.7 times the light, rather than 2.5 times.
-const STRETCH = 0.59;
+const ROSETTE_STAR: PhotographedStar = { peak: 1.028, spread: 38.3 };
 // The narrowest a star is drawn, in pixels of the screen, so it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;

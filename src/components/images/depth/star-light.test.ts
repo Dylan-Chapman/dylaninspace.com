@@ -3,7 +3,7 @@ import { NO_COLOR, type Stars } from "@/utils/stars";
 import { FLOATS_PER_STAR, reachOf, starVertices } from "./star-light";
 
 // As the Rosette's photograph shows its stars.
-const rosette = { peak: 1.016, spread: 38.3 };
+const rosette = { peak: 1.028, spread: 38.3 };
 
 // Stars from Gaia, each given as its magnitude and its color (BP − RP), on a
 // photograph that shows them as the Rosette's does.

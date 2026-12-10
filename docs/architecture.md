@@ -252,6 +252,7 @@ It then asks SIMBAD which of those stars it lists, and what other names it lists
 The answers are kept in `node_modules/.cache/stars/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how the photograph shows a star of magnitude 13, from the light that stars near that magnitude add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them.
+On a photograph stretched so hard that most stars near magnitude 13 have white middles, as the Pinwheel's is, it measures fainter stars instead, a magnitude at a time, and scales their light up as the 3D view does, so a cut-off middle doesn't make every star look dimmer and wider than it is.
 
 `stars.bin` holds how the photograph shows a star of magnitude 13, then, for each star from brightest to faintest, where it falls on the photograph in pixels, its distance and the range it probably lies in, in light-years, and its brightness and color as Gaia measured them.
 `utils/stars.ts` writes and reads it, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
