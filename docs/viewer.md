@@ -146,7 +146,9 @@ Fainter stars come in as it closes in, as the close-up shows more stars than the
 Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.
 While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
-Stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
+Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
+The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
+The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
 
 The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.
 They get both panels of the still finder chart instead.

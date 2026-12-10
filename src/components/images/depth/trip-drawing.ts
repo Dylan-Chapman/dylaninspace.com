@@ -5,7 +5,9 @@
  */
 import {
   FRAME,
+  HIGHLIGHT,
   LINES,
+  POINTER_REACH,
   COMPASS_COLOR,
   NAME_OUTLINE,
   STARS,
@@ -18,6 +20,7 @@ import type { Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
 import type { finderHills } from "../finder-chart/hills";
 import { faintestAt, strengths } from "./trip-fades";
+import { pairAt, type Target } from "./trip-targets";
 import type { Stage, TripFrame } from "./trip-view";
 
 /** The trip's sky as the browser fetches it, with the first panel's hills. */
@@ -85,17 +88,27 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
   const ground = new Path2D(sky.hills.ground);
   const { width: wide, horizon } = sky.panel;
   const { drawn } = sky;
+  // The key of the name highlighted with what it names, and where the last
+  // drawing put everything the pointer can find.
+  let highlighted: string | undefined;
+  let targets: Target[] = [];
 
   function clear() {
+    targets = [];
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  function draw(frame: TripFrame, stage: Stage) {
+  /** Draws the trip at `frame`, highlighting the name, star or lines with the key `highlight`. */
+  function draw(frame: TripFrame, stage: Stage, highlight?: string) {
+    highlighted = highlight;
+    targets = [];
     const photograph = frame.corners;
     const ratio = canvas.width / stage.width;
     const shows = strengths(frame.zoom, frame.photoSize);
     const startScale = frame.scale / frame.zoom;
+    // Nothing is found once the sky has faded into the 3D view.
+    const reach = shows.sky > 0 ? POINTER_REACH * startScale : undefined;
     const middle = [stage.width / 2, stage.height / 2];
     const onStage = (x: number, y: number): Point => {
       const [sx, sy] = frame.onStage(x, y);
@@ -173,13 +186,24 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     outsidePhotograph();
     onSky();
     for (const group of ["others", "patterns", "figure"] as const) {
-      const { color, width } = LINES[group];
-      lines(sky.lines[group], styles.chart[color], width);
+      for (const { runs, pair } of sky.lines[group]) {
+        const { color, width } =
+          pair && pair === highlighted
+            ? { color: HIGHLIGHT.color, width: HIGHLIGHT.lineWidth }
+            : LINES[group];
+        lines(runs, styles.chart[color], width);
+        if (pair && reach)
+          targets.push({
+            pair,
+            runs: runs.map((run) => run.map(([x, y]) => onStage(x, y))),
+            band: reach,
+          });
+      }
     }
     context.restore();
 
     onScreen();
-    drawStars(frame, stage, startScale, shows, onStage, photographPath);
+    drawStars(frame, stage, startScale, shows, onStage, photographPath, reach);
 
     // The hills, each row hiding what's behind it, mirrored to either side
     // so they reach across any width of stage.
@@ -208,7 +232,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     drawFrame(frame, shows.frame * shows.sky, photograph, middle);
     context.save();
     outsidePhotograph();
-    drawNames(frame, startScale, shows, onStage);
+    drawNames(frame, startScale, shows, onStage, reach);
     context.restore();
     context.globalAlpha = 1;
   }
@@ -220,17 +244,19 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     shows: ReturnType<typeof strengths>,
     onStage: (x: number, y: number) => Point,
     photographPath: () => void,
+    reach: number | undefined,
   ) {
     const faintest = faintestAt(frame.zoom, drawn.faintest);
     const ratio = canvas.width / stage.width;
     const outline = STARS.outline * startScale;
-    const inside: [Point, number, number][] = [];
-    const outside: [Point, number, number][] = [];
+    const inside: [Point, number, number, number][] = [];
+    const outside: [Point, number, number, number][] = [];
     photographPath();
-    for (const [x, y, magnitude] of sky.stars) {
+    for (const [x, y, magnitude, pair] of sky.stars) {
       if (magnitude > faintest) continue;
       const at = onStage(x, y);
-      const r = starRadius(magnitude, faintest) * startScale;
+      const grow = pair && pair === highlighted ? HIGHLIGHT.starScale : 1;
+      const r = starRadius(magnitude, faintest) * startScale * grow;
       if (
         at[0] < -r - outline ||
         at[1] < -r - outline ||
@@ -242,17 +268,18 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       const list = context.isPointInPath(at[0] * ratio, at[1] * ratio)
         ? inside
         : outside;
-      list.push([at, r, appearing]);
+      list.push([at, r, appearing, grow]);
+      if (pair && reach) targets.push({ pair, star: at, reach: r + reach });
     }
     for (const [list, alpha] of [
       [inside, shows.starsOverPhotograph],
       [outside, 1],
     ] as const) {
       if (alpha <= 0) continue;
-      for (const [[x, y], r, appearing] of list) {
+      for (const [[x, y], r, appearing, grow] of list) {
         context.globalAlpha = alpha * appearing * shows.sky;
         context.beginPath();
-        context.arc(x, y, r + outline / 2, 0, 2 * Math.PI);
+        context.arc(x, y, r + (outline * grow) / 2, 0, 2 * Math.PI);
         context.fillStyle = styles.chart.surface;
         context.fill();
         context.beginPath();
@@ -299,6 +326,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     startScale: number,
     shows: ReturnType<typeof strengths>,
     onStage: (x: number, y: number) => Point,
+    reach: number | undefined,
   ) {
     context.lineJoin = "round";
     const textScale = Math.min(startScale, LARGEST_NAME / drawn.nameSize);
@@ -312,7 +340,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       color: string,
       alpha: number,
     ) => {
-      if (alpha <= 0) return;
+      if (alpha <= 0) return undefined;
       context.globalAlpha = alpha * shows.sky;
       context.font = font;
       context.textAlign = align;
@@ -321,9 +349,16 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       context.strokeText(text, x, y);
       context.fillStyle = color;
       context.fillText(text, x, y);
+      const measured = context.measureText(text);
+      return {
+        left: x - measured.actualBoundingBoxLeft,
+        right: x + measured.actualBoundingBoxRight,
+        top: y - measured.actualBoundingBoxAscent,
+        bottom: y + measured.actualBoundingBoxDescent,
+      };
     };
-    const serif = (size: number) =>
-      `italic ${size * textScale}px ${styles.serif}`;
+    const serif = (size: number, weight = 400) =>
+      `italic ${weight} ${size * textScale}px ${styles.serif}`;
     for (const name of sky.names) {
       const star = name.kind === "star";
       const size = star ? drawn.starNameSize : drawn.nameSize;
@@ -345,14 +380,16 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
               (name.y - name.of[1]) * startScale,
             ])
           : onStage(name.x, name.y);
-      write(
+      const lit = name.pair !== undefined && name.pair === highlighted;
+      const box = write(
         name.text,
         at,
         name.anchor === "middle" ? "center" : name.anchor,
-        serif(size),
-        styles.chart[nameColor(name.kind)],
+        serif(size, lit ? HIGHLIGHT.weight : undefined),
+        styles.chart[lit ? HIGHLIGHT.color : nameColor(name.kind)],
         alpha,
       );
+      if (box && name.pair && reach) targets.push({ pair: name.pair, box });
     }
     for (const point of sky.compass) {
       write(
@@ -366,5 +403,10 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     }
   }
 
-  return { draw, clear };
+  return {
+    draw,
+    clear,
+    /** The key of the name, star or lines at `point` on the stage, as last drawn. */
+    pairAt: (point: Point) => pairAt(point, targets),
+  };
 }

@@ -68,6 +68,37 @@ describe("tripSkyFor", () => {
     expect(landmark.every(({ late }) => !late)).toBe(true);
   });
 
+  it("pairs each name with the star or lines it names, so pointing at either highlights both", () => {
+    const keys = [
+      ...sky.stars.map(([, , , pair]) => pair),
+      ...Object.values(sky.lines)
+        .flat()
+        .map(({ pair }) => pair),
+    ];
+    expect(sky.names.map(({ pair }) => keys.includes(pair))).not.toContain(
+      false,
+    );
+    expect(
+      sky.stars.find(([, , , pair]) => pair === "star-sirius")?.[2],
+    ).toBeLessThan(-1);
+    expect(sky.lines.figure).toMatchObject([{ pair: "lines-monoceros" }]);
+  });
+
+  it("pairs a late landmark name with its star", () => {
+    const [x, y] = sky.landmark!;
+    expect(sky.stars.find(([sx, sy]) => sx === x && sy === y)?.[3]).toBe(
+      "star-betelgeuse",
+    );
+  });
+
+  it("leaves unpaired the lines the first panel doesn't name", () => {
+    expect(sky.lines.others.every(({ pair }) => pair === undefined)).toBe(true);
+    const named = new Set(sky.names.map(({ pair }) => pair));
+    for (const { pair } of sky.lines.patterns) {
+      if (pair) expect(named.has(pair)).toBe(true);
+    }
+  });
+
   it("lays the photograph's middle where the first panel puts it, near the middle of the panel", () => {
     const [x, y] = placed(4585 / 2, 3475 / 2);
     expect(x).toBeCloseTo(100, 0);

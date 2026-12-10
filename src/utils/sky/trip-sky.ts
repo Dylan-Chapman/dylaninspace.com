@@ -11,6 +11,7 @@ import {
   otherFigures,
   pairKey,
   PANEL,
+  starAt,
   type Label,
   type Matrix,
   type Point,
@@ -53,20 +54,26 @@ const REACH_BEHIND = 0.8;
 // The faintest stars the trip draws: every star the close-up can show.
 const FAINTEST_IN_TRIP = 6.5;
 
+/** Lines drawn together, as runs of points, and the key they share with their name. */
+interface TripLines {
+  runs: Point[][];
+  pair?: string;
+}
+
 export interface TripSky {
   facing: "south" | "north";
   /** The month the photograph is highest in the evening, such as "February". */
   month: string;
-  /** The stars, each its place and magnitude. */
-  stars: [x: number, y: number, magnitude: number][];
+  /** The stars, each its place and magnitude, and a named one the key it shares with its name. */
+  stars: [x: number, y: number, magnitude: number, pair?: string][];
   /** How high the stars reach, as the view's y. */
   top: number;
   /**
-   * The lines of the landmark's pattern and the photograph's constellation,
-   * of the other patterns people know, and of every other constellation,
-   * each as runs of points; a line is broken where it dips below the horizon.
+   * The lines of the photograph's constellation, of the patterns people
+   * know, and of every other constellation, grouped as the first panel
+   * groups them. A line is broken where it dips below the horizon.
    */
-  lines: { figure: Point[][]; patterns: Point[][]; others: Point[][] };
+  lines: { figure: TripLines[]; patterns: TripLines[]; others: TripLines[] };
   /**
    * The first panel's own names, each with what it names, and for a star's
    * name, where the star is, so the name can stay beside it however large
@@ -146,10 +153,6 @@ function tripSky(
   const landmarkPattern = patterns.find(
     ({ name }) => name === landmark?.pattern,
   );
-  const shown = patterns.filter(
-    (pattern) =>
-      pattern !== landmarkPattern && pattern.constellation !== constellation,
-  );
   const landmarkKeys = [
     landmark && pairKey("star", landmark.label ?? landmark.name),
     landmarkPattern && pairKey("lines", landmarkPattern.name),
@@ -186,6 +189,7 @@ function tripSky(
             x: rounded(landmarkAt[0]),
             y: rounded(landmarkAt[1]),
             text: landmark.label ?? landmark.name,
+            pair: pairKey("star", landmark.label ?? landmark.name),
             anchor: "start" as const,
             kind: "star" as const,
             landmark: true as const,
@@ -201,6 +205,22 @@ function tripSky(
       ? [[rounded(placed[0]), rounded(placed[1]), magnitude] as const]
       : [];
   }) as TripSky["stars"];
+  // Each star's name shares its key with the star it was placed beside.
+  const circles = stars.map(([x, y]) => ({ x, y, r: 0 }));
+  const allNames: TripSky["names"] = [...names, ...lateName];
+  for (const name of allNames) {
+    const own =
+      name.kind === "star" && starAt(circles, name.of ?? [name.x, name.y]);
+    if (own && name.pair) stars[circles.indexOf(own)][3] = name.pair;
+  }
+
+  // Lines are paired with a name only when the first panel names them.
+  const named = (pair?: string) =>
+    pair && names.some((name) => name.pair === pair) ? { pair } : {};
+  const linesOf = (lines: Point[][], pair?: string): TripLines[] => {
+    const runs = runsOf(lines);
+    return runs.length > 0 ? [{ runs, ...named(pair) }] : [];
+  };
 
   const middle = ground.placeAnywhere(center)!;
   const north = ground.placeAnywhere([center[0], center[1] + 1])!;
@@ -211,14 +231,13 @@ function tripSky(
     stars,
     top: Math.min(...stars.map(([, y]) => y)),
     lines: {
-      figure: runsOf([
-        ...(figures[constellation] ?? []),
-        ...(landmarkPattern?.lines ?? []),
-      ]),
-      patterns: runsOf(shown.flatMap(({ lines }) => lines)),
-      others: runsOf(otherFigures(constellation)),
+      figure: linesOf(figures[constellation] ?? [], view.figure.pair),
+      patterns: patterns
+        .filter((pattern) => pattern.constellation !== constellation)
+        .flatMap(({ name, lines }) => linesOf(lines, pairKey("lines", name))),
+      others: linesOf(otherFigures(constellation)),
     },
-    names: [...names, ...lateName],
+    names: allNames,
     ...(landmarkAt && {
       landmark: [rounded(landmarkAt[0]), rounded(landmarkAt[1])] as Point,
     }),

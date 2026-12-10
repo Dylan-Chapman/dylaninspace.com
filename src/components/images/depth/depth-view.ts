@@ -227,6 +227,7 @@ export async function openDepthView(
     choose,
     prefetch: detailsOf,
     onTravel: () => panel.showDetails(false),
+    tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     signal,
   });
   viewKeys(stage.closest("dialog"), controls.slider, canvas, {
@@ -264,7 +265,7 @@ export async function openDepthView(
       screen: onTrip?.photoOnStage,
     });
     if (onTrip && trip) {
-      tripDrawn?.draw(onTrip, stageSize());
+      tripDrawn?.draw(onTrip, stageSize(), gestures.highlighted);
       scale.showOnGround(`Facing ${trip.facing} on ${trip.month} evenings`);
     } else {
       tripDrawn?.clear();

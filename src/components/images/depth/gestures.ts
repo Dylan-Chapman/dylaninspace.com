@@ -38,6 +38,7 @@ export function stageGestures(
     choose,
     prefetch,
     onTravel,
+    tripPairAt,
     signal,
   }: {
     motion: Motion;
@@ -49,6 +50,8 @@ export function stageGestures(
     prefetch: (star: number) => void;
     /** Called when the reader scrolls, drags or pinches the view. */
     onTravel: () => void;
+    /** The key of the name, star or lines of the trip's sky at a point on the stage. */
+    tripPairAt: (point: { x: number; y: number }) => string | undefined;
     signal: AbortSignal;
   },
 ) {
@@ -62,19 +65,25 @@ export function stageGestures(
   // The star a click would choose, or -1. Over one, the cursor becomes a
   // crosshair, which shows where a click lands without covering the star.
   let hovered = -1;
+  // On the trip in from the ground, the name, star or lines under the mouse
+  // and the ones tapped or clicked last, as keys. As on the paper chart,
+  // what's tapped stays highlighted until the pointer is on something else.
+  let tripHovered: string | undefined;
+  let tripTapped: string | undefined;
   let pointedAt: { x: number; y: number } | undefined;
   let looking = 0;
   // The trip in from the ground, before Earth, has no stars to choose.
   const pastTrip = () => wanted.along >= 0 && motion.shown.along >= 0;
   function lookUnder() {
     looking = 0;
+    const still = pointedAt && pointers.size === 0 ? pointedAt : undefined;
     const star =
-      pointedAt && pointers.size === 0 && pastTrip()
-        ? finder.at(fromMiddle(pointedAt), CLICK_REACH)
-        : -1;
-    if (star === hovered) return;
+      still && pastTrip() ? finder.at(fromMiddle(still), CLICK_REACH) : -1;
+    const pair = still && !pastTrip() ? tripPairAt(still) : undefined;
+    if (star === hovered && pair === tripHovered) return;
+    if (star >= 0 && star !== hovered) prefetch(star);
     hovered = star;
-    if (star >= 0) prefetch(star);
+    tripHovered = pair;
     stage.style.cursor = star >= 0 ? "crosshair" : "";
     motion.redraw();
   }
@@ -220,6 +229,8 @@ export function stageGestures(
     if (tapping && event.type === "pointerup" && pastTrip()) {
       const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
       choose(finder.at(fromMiddle(stagePoint(event)), reach));
+    } else if (tapping && event.type === "pointerup") {
+      tripTapped = tripPairAt(stagePoint(event));
     }
     if (event.pointerType !== "touch") hover(stagePoint(event));
     motion.redraw();
@@ -231,6 +242,10 @@ export function stageGestures(
   return {
     get hovered() {
       return hovered;
+    },
+    /** The key of the name highlighted on the trip, with what it names. */
+    get highlighted() {
+      return tripHovered ?? tripTapped;
     },
     /** Looks again for the star under the mouse, since the view moved under it. */
     afterFrame() {
