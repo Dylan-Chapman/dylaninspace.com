@@ -45,6 +45,14 @@ export interface Spot {
   y: number;
 }
 
+/** Where the photograph's edges are on the stage, in pixels of the page from its middle. */
+export interface Edges {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 /**
  * How large the stage is on the page, and how many pixels the canvas that
  * draws it has.
@@ -251,7 +259,7 @@ export function projectionFor(
 
   // Where the photograph's edges are on the stage, in pixels from its middle,
   // from a spot with `aim` in the middle of the view.
-  function photographOnStage(aim: number[], along: number) {
+  function photographOnStage(aim: number[], along: number): Edges {
     const scale = photoPixelsPerPixel(along) * pixel * nebula;
     const [left, top] = onPlane(0, 0);
     const [right, bottom] = onPlane(width, height);

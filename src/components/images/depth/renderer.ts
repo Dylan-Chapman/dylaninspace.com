@@ -1,4 +1,5 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
+import type { Edges } from "./projection";
 import {
   FLOATS_PER_STAR,
   STAR_ATTRIBUTES,
@@ -75,8 +76,7 @@ export interface Frame {
   tanHalf: number;
   /** How many pixels of the canvas one pixel of the photograph spans, at the photograph's distance from Earth. */
   pixelsPerPixel: number;
-  /** Where the photograph's edges are on the stage, in pixels of the page from its middle. */
-  edges: { left: number; top: number; right: number; bottom: number };
+  edges: Edges;
   /** The chosen star's place in the list of stars, or -1. */
   chosen: number;
 }
@@ -191,7 +191,7 @@ export function createRenderer(
     gl.disable(gl.SCISSOR_TEST);
   }
 
-  function scissorTo(edges: Frame["edges"]) {
+  function scissorTo(edges: Edges) {
     const canvas = gl.canvas as HTMLCanvasElement;
     const ratio = canvas.width / canvas.clientWidth;
     const across = (at: number) => (at + canvas.clientWidth / 2) * ratio;

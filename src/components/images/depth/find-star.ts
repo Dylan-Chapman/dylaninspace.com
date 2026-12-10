@@ -2,6 +2,7 @@
 import { skyToPixel, type PlateSolve, type Stars } from "@/utils/stars";
 import {
   NEAREST_MARK,
+  type Edges,
   type Projection,
   type Spot,
   type StageSize,
@@ -45,7 +46,7 @@ export function starFinder({
   // Stars past the photograph's edges aren't drawn, so they can't be chosen.
   const onPhotograph = (
     [x, y]: number[],
-    { left, top, right, bottom }: ReturnType<typeof photographOnStage>,
+    { left, top, right, bottom }: Edges,
   ) => x >= left && x <= right && y >= top && y <= bottom;
 
   const noticeableReach = (star: number, eye: number[]) =>
