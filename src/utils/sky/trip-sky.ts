@@ -53,9 +53,6 @@ const REACH_BEHIND = 0.8;
 // The faintest stars the trip draws: every star the close-up can show.
 const FAINTEST_IN_TRIP = 6.5;
 
-/** What a name in the trip names, which says how it's drawn. */
-type NameKind = "landmark" | "pattern" | "star";
-
 export interface TripSky {
   facing: "south" | "north";
   /** The month the photograph is highest in the evening, such as "February". */
@@ -69,15 +66,22 @@ export interface TripSky {
    * of the other patterns people know, and of every other constellation,
    * each as runs of points; a line is broken where it dips below the horizon.
    */
-  lines: { bold: Point[][]; patterns: Point[][]; others: Point[][] };
+  lines: { figure: Point[][]; patterns: Point[][]; others: Point[][] };
   /**
    * The first panel's own names, each with what it names, and for a star's
    * name, where the star is, so the name can stay beside it however large
-   * the trip draws the sky. When the panel had no room for the landmark's
-   * name, it's added `late`, at its star, to show once the trip has made
-   * room for it.
+   * the trip draws the sky. A name of the landmark or its pattern is marked
+   * as the `landmark`'s. When the panel had no room for the landmark's name,
+   * it's added `late`, at its star, with the star's `magnitude` so it can be
+   * drawn clear of the star, to show once the trip has made room for it.
    */
-  names: (Label & { kind: NameKind; of?: Point; late?: boolean })[];
+  names: (Label & {
+    kind: "star" | "pattern";
+    landmark?: true;
+    of?: Point;
+    late?: true;
+    magnitude?: number;
+  })[];
   /** Where the star "Finding it" starts from is, if it's in reach. */
   landmark?: Point;
   /** The compass points along the horizon. */
@@ -150,11 +154,15 @@ function tripSky(
     landmark && pairKey("star", landmark.label ?? landmark.name),
     landmarkPattern && pairKey("lines", landmarkPattern.name),
   ];
-  const kindOf = (label: Label, star: boolean): NameKind =>
-    landmarkKeys.includes(label.pair) ? "landmark" : star ? "star" : "pattern";
+  const landmarkOf = (label: Label) =>
+    landmarkKeys.includes(label.pair) ? { landmark: true as const } : {};
 
   const names = [
-    ...view.names.map((label) => ({ ...label, kind: kindOf(label, false) })),
+    ...view.names.map((label) => ({
+      ...label,
+      kind: "pattern" as const,
+      ...landmarkOf(label),
+    })),
     ...view.starNames.map((label) => {
       const star = namedStars.find(
         ({ name, label: shortName = name }) =>
@@ -163,13 +171,14 @@ function tripSky(
       const at = star && ground.place(star.point);
       return {
         ...label,
-        kind: kindOf(label, true),
+        kind: "star" as const,
+        ...landmarkOf(label),
         ...(at && { of: [rounded(at[0]), rounded(at[1])] as Point }),
       };
     }),
   ];
   const landmarkAt = landmark && place(landmark.point);
-  const lateName = names.some(({ kind }) => kind === "landmark")
+  const lateName = names.some(({ landmark }) => landmark)
     ? []
     : landmarkAt
       ? [
@@ -178,8 +187,10 @@ function tripSky(
             y: rounded(landmarkAt[1]),
             text: landmark.label ?? landmark.name,
             anchor: "start" as const,
-            kind: "landmark" as const,
-            late: true,
+            kind: "star" as const,
+            landmark: true as const,
+            late: true as const,
+            magnitude: landmark.magnitude,
           },
         ]
       : [];
@@ -200,7 +211,7 @@ function tripSky(
     stars,
     top: Math.min(...stars.map(([, y]) => y)),
     lines: {
-      bold: runsOf([
+      figure: runsOf([
         ...(figures[constellation] ?? []),
         ...(landmarkPattern?.lines ?? []),
       ]),

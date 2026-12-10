@@ -3,6 +3,16 @@
  * hills and names, drawn as the panel draws them but on the night sky, giving
  * way to the photograph as the trip closes in on it.
  */
+import {
+  FRAME,
+  LINES,
+  COMPASS_COLOR,
+  NAME_OUTLINE,
+  STARS,
+  colorVariable,
+  nameColor,
+  type ChartColor,
+} from "@/utils/sky/chart-style";
 import { starRadius } from "@/utils/sky/star-radius";
 import type { Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
@@ -13,14 +23,6 @@ import type { Stage, TripFrame } from "./trip-view";
 /** The trip's sky as the browser fetches it, with the first panel's hills. */
 export type SkyData = TripSky & { hills: ReturnType<typeof finderHills> };
 
-// The panel's line widths and the outline its stars and names are cut out
-// with, in its units.
-const OTHERS_WIDTH = 0.3;
-const PATTERNS_WIDTH = 0.4;
-const FIGURE_WIDTH = 0.45;
-const STAR_OUTLINE = 0.6;
-const NAME_OUTLINE = 1;
-const FRAME_WIDTH = 0.45;
 // The photograph's outline is drawn at least this many CSS pixels across, as
 // the panel enlarges it, so it can be found among the stars.
 const SMALLEST_FRAME = 10;
@@ -33,7 +35,11 @@ const FADING_IN = 0.5;
 // names on a large screen stop growing with the sky well before they loom.
 const LARGEST_NAME = 28;
 
-/** The stage's colors and fonts, read from the page's styles. */
+/**
+ * The stage's colors and fonts, read from the page's styles. The chart's
+ * surface color is the trip's own sky, so outlines cut stars and names out
+ * of it.
+ */
 function stylesOf(element: HTMLElement) {
   const probe = document.createElement("span");
   probe.hidden = true;
@@ -48,18 +54,22 @@ function stylesOf(element: HTMLElement) {
     const [r, g, b] = (color(value).match(/[\d.]+/g) ?? []).map(Number);
     return `rgb(${r * by} ${g * by} ${b * by})`;
   };
+  const sky = color("var(--color-night-950)");
   const styles = {
-    sky: color("var(--color-night-950)"),
+    sky,
     glow: color("var(--color-night-800)"),
     hills: [
       color("var(--color-night-900)"),
       darkened("var(--color-night-950)", 0.6),
       darkened("var(--color-night-950)", 0.3),
     ],
-    ink: color("var(--ink)"),
-    muted: color("var(--ink-muted)"),
-    rule: color("var(--rule)"),
-    accent: color("var(--accent)"),
+    chart: {
+      ink: color(colorVariable.ink),
+      muted: color(colorVariable.muted),
+      rule: color(colorVariable.rule),
+      accent: color(colorVariable.accent),
+      surface: sky,
+    } satisfies Record<ChartColor, string>,
     serif: getComputedStyle(probe).getPropertyValue("--font-serif"),
     mono: getComputedStyle(probe).getPropertyValue("--font-mono"),
   };
@@ -162,9 +172,10 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     context.save();
     outsidePhotograph();
     onSky();
-    lines(sky.lines.others, styles.rule, OTHERS_WIDTH);
-    lines(sky.lines.patterns, styles.muted, PATTERNS_WIDTH);
-    lines(sky.lines.bold, styles.ink, FIGURE_WIDTH);
+    for (const group of ["others", "patterns", "figure"] as const) {
+      const { color, width } = LINES[group];
+      lines(sky.lines[group], styles.chart[color], width);
+    }
     context.restore();
 
     onScreen();
@@ -197,7 +208,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     drawFrame(frame, shows.frame * shows.sky, photograph, middle);
     context.save();
     outsidePhotograph();
-    drawNames(startScale, shows, onStage);
+    drawNames(frame, startScale, shows, onStage);
     context.restore();
     context.globalAlpha = 1;
   }
@@ -212,7 +223,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
   ) {
     const faintest = faintestAt(frame.zoom, drawn.faintest);
     const ratio = canvas.width / stage.width;
-    const outline = STAR_OUTLINE * startScale;
+    const outline = STARS.outline * startScale;
     const inside: [Point, number, number][] = [];
     const outside: [Point, number, number][] = [];
     photographPath();
@@ -242,11 +253,11 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
         context.globalAlpha = alpha * appearing * shows.sky;
         context.beginPath();
         context.arc(x, y, r + outline / 2, 0, 2 * Math.PI);
-        context.fillStyle = styles.sky;
+        context.fillStyle = styles.chart.surface;
         context.fill();
         context.beginPath();
         context.arc(x, y, r, 0, 2 * Math.PI);
-        context.fillStyle = styles.ink;
+        context.fillStyle = styles.chart[STARS.color];
         context.fill();
       }
     }
@@ -270,8 +281,8 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     );
     const grow = Math.max(1, SMALLEST_FRAME / across);
     context.globalAlpha = alpha;
-    context.strokeStyle = styles.accent;
-    context.lineWidth = Math.max(1, FRAME_WIDTH * (frame.scale / frame.zoom));
+    context.strokeStyle = styles.chart[FRAME.color];
+    context.lineWidth = Math.max(1, FRAME.width * (frame.scale / frame.zoom));
     context.beginPath();
     photograph.forEach(([x, y], i) =>
       context[i ? "lineTo" : "moveTo"](
@@ -284,12 +295,14 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
   }
 
   function drawNames(
+    frame: TripFrame,
     startScale: number,
     shows: ReturnType<typeof strengths>,
     onStage: (x: number, y: number) => Point,
   ) {
     context.lineJoin = "round";
     const textScale = Math.min(startScale, LARGEST_NAME / drawn.nameSize);
+    const faintest = faintestAt(frame.zoom, drawn.faintest);
     const beside = ([x, y]: Point, [dx, dy]: Point): Point => [x + dx, y + dy];
     const write = (
       text: string,
@@ -303,7 +316,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       context.globalAlpha = alpha * shows.sky;
       context.font = font;
       context.textAlign = align;
-      context.strokeStyle = styles.sky;
+      context.strokeStyle = styles.chart.surface;
       context.lineWidth = NAME_OUTLINE * textScale;
       context.strokeText(text, x, y);
       context.fillStyle = color;
@@ -316,10 +329,14 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       const size = star ? drawn.starNameSize : drawn.nameSize;
       const alpha = name.late ? shows.lateLandmark : 1;
       // A star's name keeps the same distance from its star as on the
-      // first panel, rather than drifting away as the sky grows.
+      // first panel, rather than drifting away as the sky grows. A late name
+      // has no place on the panel, so it goes just right of its star as the
+      // star is drawn now.
       const at: Point = name.late
         ? beside(onStage(name.x, name.y), [
-            0.6 * size * textScale,
+            (starRadius(name.magnitude ?? 0, faintest) + STARS.outline) *
+              startScale +
+              0.4 * size * textScale,
             0.35 * size * textScale,
           ])
         : name.of
@@ -333,7 +350,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
         at,
         name.anchor === "middle" ? "center" : name.anchor,
         serif(size),
-        star && name.kind !== "landmark" ? styles.muted : styles.ink,
+        styles.chart[nameColor(name.kind)],
         alpha,
       );
     }
@@ -343,7 +360,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
         onStage(point.x, point.y),
         "center",
         `${drawn.compassSize * textScale}px ${styles.mono}`,
-        styles.muted,
+        styles.chart[COMPASS_COLOR],
         1,
       );
     }

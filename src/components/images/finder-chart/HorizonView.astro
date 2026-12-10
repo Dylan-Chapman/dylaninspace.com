@@ -13,8 +13,13 @@ import Highlighting from "@/components/images/finder-chart/Highlighting.astro";
 import Hills from "@/components/images/finder-chart/Hills.astro";
 import Labels from "@/components/images/finder-chart/Labels.astro";
 import Stars from "@/components/images/finder-chart/Stars.astro";
+import {
+  fillClass,
+  strokeClass,
+} from "@/components/images/finder-chart/chart-colors";
 import config from "@/config.mjs";
 import { whenHighest } from "@/utils/sky/best-seen";
+import { COMPASS_COLOR, FRAME, nameColor } from "@/utils/sky/chart-style";
 import {
   capitalsBoxOf,
   round,
@@ -104,8 +109,8 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   <path
     d={frameInView}
     fill="none"
-    class="stroke-accent"
-    stroke-width="0.45"
+    class={strokeClass[FRAME.color]}
+    stroke-width={FRAME.width}
     stroke-linejoin="round"
   />
   <text
@@ -128,11 +133,11 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     lines={[view.figure, ...view.patterns]}
     names={[...view.names, ...view.starNames]}
   />
-  <Labels labels={view.names} size={NAME_SIZE} class="fill-ink" />
+  <Labels labels={view.names} size={NAME_SIZE} color={nameColor("pattern")} />
   <Labels
     labels={view.starNames}
     size={STAR_NAME_SIZE}
-    class="fill-ink-muted"
+    color={nameColor("star")}
   />
   <g class="fill-surface">
     {view.compass.map((label) => {
@@ -149,7 +154,7 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     })}
   </g>
   <g
-    class="fill-ink font-mono"
+    class:list={[fillClass[COMPASS_COLOR], "font-mono"]}
     font-size={COMPASS_LETTER_SIZE}
     text-anchor="middle"
   >

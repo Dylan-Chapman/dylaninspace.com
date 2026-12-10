@@ -4,22 +4,23 @@
  * the lines and stars behind it. A name of a star or lines is marked with
  * the key it shares with them, and can be tapped to highlight them.
  */
+import { fillClass } from "@/components/images/finder-chart/chart-colors";
 import type { Label } from "@/utils/sky/chart";
+import { NAME_OUTLINE, type ChartColor } from "@/utils/sky/chart-style";
 
 interface Props {
   labels: Label[];
   /** The font size, in the SVG's units. */
   size: number;
-  /** The fill color, such as `fill-ink`. */
-  class: string;
+  color: ChartColor;
 }
 
-const { labels, size, class: className } = Astro.props;
+const { labels, size, color } = Astro.props;
 ---
 
 <g
-  class:list={["stroke-surface font-serif italic", className]}
-  stroke-width="1"
+  class:list={["stroke-surface font-serif italic", fillClass[color]]}
+  stroke-width={NAME_OUTLINE}
   paint-order="stroke"
   font-size={size}
 >

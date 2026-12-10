@@ -4,7 +4,9 @@
  * the lines around it, as on a printed star atlas. A named star is marked
  * with the key it shares with its name.
  */
+import { fillClass } from "@/components/images/finder-chart/chart-colors";
 import type { Star } from "@/utils/sky/chart";
+import { STARS } from "@/utils/sky/chart-style";
 
 interface Props {
   stars: Star[];
@@ -14,9 +16,8 @@ const { stars } = Astro.props;
 ---
 
 <g
-  fill="currentColor"
-  class="stroke-surface"
-  stroke-width="0.6"
+  class:list={[fillClass[STARS.color], "stroke-surface"]}
+  stroke-width={STARS.outline}
   paint-order="stroke"
 >
   {stars.map(({ x, y, r, pair }) => (

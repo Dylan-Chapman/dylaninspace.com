@@ -7,6 +7,11 @@
  * it draws and under its names.
  */
 import type { ChartLines, Label, Star } from "@/utils/sky/chart";
+import {
+  HIGHLIGHT,
+  POINTER_REACH,
+  colorVariable,
+} from "@/utils/sky/chart-style";
 
 interface Props {
   stars: Star[];
@@ -16,11 +21,6 @@ interface Props {
 }
 
 const { stars, lines = [], names } = Astro.props;
-
-// How far a target reaches past what it stands for, in the SVG's units:
-// about 10 pixels at the size the charts are drawn on a phone.
-const STAR_TARGET = 3;
-const LINE_TARGET = 3;
 
 const pairs = [...new Set(names.flatMap(({ pair }) => (pair ? [pair] : [])))];
 
@@ -36,10 +36,11 @@ const highlighted = (element: string) =>
       return `svg:is(:has(${half}:hover), :not(:has([data-pair]:hover)):has(${half}:focus)) ${element}${half}:not([data-target])`;
     })
     .join(",\n");
+const ink = colorVariable[HIGHLIGHT.color];
 const rules = `
-${highlighted("text")} { fill: var(--ink); font-weight: 600; }
-${highlighted("path")} { stroke: var(--ink); stroke-width: 0.8px; }
-${highlighted("circle")} { scale: 1.35; }`;
+${highlighted("text")} { fill: ${ink}; font-weight: ${HIGHLIGHT.weight}; }
+${highlighted("path")} { stroke: ${ink}; stroke-width: ${HIGHLIGHT.lineWidth}px; }
+${highlighted("circle")} { scale: ${HIGHLIGHT.starScale}; }`;
 ---
 
 <g fill="transparent" stroke="transparent" aria-hidden="true">
@@ -49,7 +50,7 @@ ${highlighted("circle")} { scale: 1.35; }`;
       <path
         d={d}
         fill="none"
-        stroke-width={LINE_TARGET}
+        stroke-width={POINTER_REACH}
         stroke-linecap="round"
         stroke-linejoin="round"
         tabindex="-1"
@@ -63,7 +64,7 @@ ${highlighted("circle")} { scale: 1.35; }`;
       <circle
         cx={x}
         cy={y}
-        r={r + STAR_TARGET}
+        r={r + POINTER_REACH}
         tabindex="-1"
         data-pair={pair}
         data-target

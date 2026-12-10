@@ -5,7 +5,9 @@
  * constellation in ink. Lines that have a name are marked with the key they
  * share with it.
  */
+import { strokeClass } from "@/components/images/finder-chart/chart-colors";
 import type { ChartLines } from "@/utils/sky/chart";
+import { LINES } from "@/utils/sky/chart-style";
 
 interface Props {
   others: string;
@@ -16,17 +18,16 @@ interface Props {
 }
 
 const { others, patterns, figure, mask } = Astro.props;
+const look = (group: keyof typeof LINES) => ({
+  class: strokeClass[LINES[group].color],
+  "stroke-width": LINES[group].width,
+});
 ---
 
 <g fill="none" stroke-linecap="round" stroke-linejoin="round" mask={mask}>
-  <path d={others} class="stroke-rule" stroke-width="0.3" />
+  <path d={others} {...look("others")} />
   {patterns?.map(({ d, pair }) => (
-    <path d={d} class="stroke-ink-muted" stroke-width="0.4" data-pair={pair} />
+    <path d={d} {...look("patterns")} data-pair={pair} />
   ))}
-  <path
-    d={figure.d}
-    stroke="currentColor"
-    stroke-width="0.45"
-    data-pair={figure.pair}
-  />
+  <path d={figure.d} {...look("figure")} data-pair={figure.pair} />
 </g>

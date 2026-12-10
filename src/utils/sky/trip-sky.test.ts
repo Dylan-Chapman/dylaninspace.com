@@ -57,13 +57,13 @@ describe("tripSkyFor", () => {
   });
 
   it("adds the landmark's name, late, when the first panel had no room for it", () => {
-    const landmark = sky.names.filter(({ kind }) => kind === "landmark");
+    const landmark = sky.names.filter(({ landmark }) => landmark);
     expect(landmark).toMatchObject([{ text: "Betelgeuse", late: true }]);
   });
 
   it("keeps the landmark's name from the first panel when it's there", () => {
     const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
-    const landmark = pinwheel.names.filter(({ kind }) => kind === "landmark");
+    const landmark = pinwheel.names.filter(({ landmark }) => landmark);
     expect(landmark.length).toBeGreaterThan(0);
     expect(landmark.every(({ late }) => !late)).toBe(true);
   });
