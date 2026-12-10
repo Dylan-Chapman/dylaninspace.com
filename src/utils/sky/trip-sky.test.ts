@@ -40,6 +40,17 @@ describe("tripSkyFor", () => {
     expect(sky.top).toBe(Math.min(...ys));
   });
 
+  it("knows where each named star is, so its name can stay beside it", () => {
+    const sirius = sky.names.find(({ text }) => text === "Sirius")!;
+    const [x, y] = sirius.of!;
+    expect(Math.hypot(sirius.x - x, sirius.y - y)).toBeLessThan(10);
+    expect(
+      sky.stars.some(
+        ([sx, sy, magnitude]) => sx === x && sy === y && magnitude < -1,
+      ),
+    ).toBe(true);
+  });
+
   it("adds the landmark's name, late, when the first panel had no room for it", () => {
     const landmark = sky.names.filter(({ kind }) => kind === "landmark");
     expect(landmark).toMatchObject([{ text: "Betelgeuse", late: true }]);

@@ -135,14 +135,8 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     const lineWidth = (width: number) => (width * startScale) / frame.scale;
     context.lineCap = "round";
     context.lineJoin = "round";
-    const lines = (
-      runs: Point[][],
-      color: string,
-      width: number,
-      alpha: number,
-    ) => {
-      if (alpha <= 0) return;
-      context.globalAlpha = alpha * shows.sky;
+    const lines = (runs: Point[][], color: string, width: number) => {
+      context.globalAlpha = shows.sky;
       context.strokeStyle = color;
       context.lineWidth = lineWidth(width);
       context.beginPath();
@@ -151,9 +145,24 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       }
       context.stroke();
     };
-    lines(sky.lines.others, styles.rule, OTHERS_WIDTH, shows.others);
-    lines(sky.lines.patterns, styles.muted, PATTERNS_WIDTH, shows.patterns);
-    lines(sky.lines.bold, styles.ink, FIGURE_WIDTH, shows.figure);
+    // Lines and names stop at the photograph's frame, so they never cover it.
+    const outsidePhotograph = () => {
+      onScreen();
+      context.beginPath();
+      context.rect(0, 0, stage.width, stage.height);
+      photograph.forEach(([x, y], i) =>
+        context[i ? "lineTo" : "moveTo"](x + middle[0], y + middle[1]),
+      );
+      context.closePath();
+      context.clip("evenodd");
+    };
+    context.save();
+    outsidePhotograph();
+    onSky();
+    lines(sky.lines.others, styles.rule, OTHERS_WIDTH);
+    lines(sky.lines.patterns, styles.muted, PATTERNS_WIDTH);
+    lines(sky.lines.bold, styles.ink, FIGURE_WIDTH);
+    context.restore();
 
     onScreen();
     drawStars(frame, stage, startScale, shows, onStage, photographPath);
@@ -183,7 +192,10 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
 
     onScreen();
     drawFrame(frame, shows.frame * shows.sky, photograph, middle);
+    context.save();
+    outsidePhotograph();
     drawNames(startScale, shows, onStage);
+    context.restore();
     context.globalAlpha = 1;
   }
 
@@ -220,7 +232,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     }
     for (const [list, alpha] of [
       [inside, shows.starsOverPhotograph],
-      [outside, shows.starsAround],
+      [outside, 1],
     ] as const) {
       if (alpha <= 0) continue;
       for (const [[x, y], r, appearing] of list) {
@@ -274,6 +286,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     onStage: (x: number, y: number) => Point,
   ) {
     context.lineJoin = "round";
+    const beside = ([x, y]: Point, [dx, dy]: Point): Point => [x + dx, y + dy];
     const write = (
       text: string,
       [x, y]: Point,
@@ -297,17 +310,20 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     for (const name of sky.names) {
       const star = name.kind === "star";
       const size = star ? drawn.starNameSize : drawn.nameSize;
-      const alpha = name.late
-        ? shows.lateLandmark
-        : name.kind === "landmark"
-          ? shows.landmark
-          : shows.names;
-      // A late name is placed by its star, so it stays beside it however
-      // large the trip draws the sky.
-      const [x, y] = onStage(name.x, name.y);
+      const alpha = name.late ? shows.lateLandmark : 1;
+      // A star's name keeps the same distance from its star as on the
+      // first panel, rather than drifting away as the sky grows.
       const at: Point = name.late
-        ? [x + 0.6 * size * startScale, y + 0.35 * size * startScale]
-        : [x, y];
+        ? beside(onStage(name.x, name.y), [
+            0.6 * size * startScale,
+            0.35 * size * startScale,
+          ])
+        : name.of
+          ? beside(onStage(...name.of), [
+              (name.x - name.of[0]) * startScale,
+              (name.y - name.of[1]) * startScale,
+            ])
+          : onStage(name.x, name.y);
       write(
         name.text,
         at,
@@ -324,7 +340,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
         "center",
         `${drawn.compassSize * startScale}px ${styles.mono}`,
         styles.muted,
-        shows.compass,
+        1,
       );
     }
   }

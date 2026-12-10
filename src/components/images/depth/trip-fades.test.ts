@@ -4,29 +4,26 @@ import { faintestAt, strengths } from "./trip-fades";
 describe("what the trip shows as it closes in", () => {
   it("shows the first panel in full on the ground", () => {
     const shown = strengths(1, 0.01);
-    expect(shown.names).toBe(1);
-    expect(shown.compass).toBe(1);
-    expect(shown.figure).toBe(1);
     expect(shown.sky).toBe(1);
+    expect(shown.frame).toBe(1);
     expect(shown.lateLandmark).toBe(0);
   });
 
-  it("lets the names go before the pattern that holds the photograph", () => {
-    const shown = strengths(4, 0.05);
-    expect(shown.names).toBe(0);
-    expect(shown.figure).toBe(1);
+  it("keeps the sky around the photograph until the photograph nearly fills the stage", () => {
+    expect(strengths(40, 0.8).sky).toBe(1);
+    expect(strengths(80, 0.95).sky).toBeLessThan(1);
   });
 
-  it("names the landmark late, once the panel's names have gone", () => {
+  it("names the landmark late, once the trip has made room for it", () => {
+    expect(strengths(1.5, 0.02).lateLandmark).toBe(0);
     expect(strengths(3, 0.05).lateLandmark).toBe(1);
-    expect(strengths(10, 0.1).lateLandmark).toBe(0);
   });
 
   it("leaves only the photograph on arrival", () => {
     const shown = strengths(90, 1);
-    for (const [part, strength] of Object.entries(shown)) {
-      expect(strength, part).toBe(0);
-    }
+    expect(shown.sky).toBe(0);
+    expect(shown.frame).toBe(0);
+    expect(shown.starsOverPhotograph).toBe(0);
   });
 
   it("shows fainter stars as it closes in, down to a limit", () => {

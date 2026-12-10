@@ -29,7 +29,7 @@ import {
   horizonView,
   type CloseUpInView,
 } from "@/utils/sky/horizon-view";
-import { patterns } from "@/utils/sky/landmarks";
+import { namedStars, patterns } from "@/utils/sky/landmarks";
 import { skyPosition } from "@/utils/sky/sky-position";
 import { pixelToSky, type PlateSolve } from "@/utils/stars";
 
@@ -53,7 +53,7 @@ const REACH_BEHIND = 0.8;
 // The faintest stars the trip draws: every star the close-up can show.
 const FAINTEST_IN_TRIP = 6.5;
 
-/** What a name in the trip names, which says how long it stays. */
+/** What a name in the trip names, which says how it's drawn. */
 type NameKind = "landmark" | "pattern" | "star";
 
 export interface TripSky {
@@ -71,11 +71,13 @@ export interface TripSky {
    */
   lines: { bold: Point[][]; patterns: Point[][]; others: Point[][] };
   /**
-   * The first panel's own names, each with what it names. When the panel had
-   * no room for the landmark's name, it's added `late`, at its star,
-   * to show only once the panel's other names have gone.
+   * The first panel's own names, each with what it names, and for a star's
+   * name, where the star is, so the name can stay beside it however large
+   * the trip draws the sky. When the panel had no room for the landmark's
+   * name, it's added `late`, at its star, to show once the trip has made
+   * room for it.
    */
-  names: (Label & { kind: NameKind; late?: boolean })[];
+  names: (Label & { kind: NameKind; of?: Point; late?: boolean })[];
   /** The compass points along the horizon. */
   compass: Label[];
   /** The first panel's size, and how far down it the horizon is, in its units. */
@@ -151,7 +153,18 @@ function tripSky(
 
   const names = [
     ...view.names.map((label) => ({ ...label, kind: kindOf(label, false) })),
-    ...view.starNames.map((label) => ({ ...label, kind: kindOf(label, true) })),
+    ...view.starNames.map((label) => {
+      const star = namedStars.find(
+        ({ name, label: shortName = name }) =>
+          pairKey("star", shortName) === label.pair,
+      );
+      const at = star && ground.place(star.point);
+      return {
+        ...label,
+        kind: kindOf(label, true),
+        ...(at && { of: [rounded(at[0]), rounded(at[1])] as Point }),
+      };
+    }),
   ];
   const landmarkAt = landmark && place(landmark.point);
   const lateName = names.some(({ kind }) => kind === "landmark")

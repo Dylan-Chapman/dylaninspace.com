@@ -15,20 +15,13 @@ const fadingOut = (from: number, to: number, value: number) =>
  * How strongly each part of the trip shows as it closes in, from 1 to 0, by
  * how much larger it draws the sky than the first panel does, `zoom`, and
  * how large the photograph is next to its size from Earth, `photoSize`. The
- * panel's names, lines and compass points go first, then the landmark that
- * "Finding it" starts from, then the stars as the photograph takes over.
+ * first panel's sky stays until the photograph nearly fills the stage, so
+ * it leaves the stage as the trip closes in rather than fading early.
  */
 export function strengths(zoom: number, photoSize: number) {
   return {
-    compass: fadingOut(1.2, 1.8, zoom),
-    names: fadingOut(1.6, 3, zoom),
-    landmark: fadingOut(4, 8, zoom),
-    lateLandmark: smoothstep(1.8, 2.6, zoom) * fadingOut(4, 8, zoom),
-    others: fadingOut(1.5, 3, zoom),
-    patterns: fadingOut(2, 5, zoom),
-    figure: fadingOut(5, 14, zoom),
+    lateLandmark: smoothstep(1.8, 2.6, zoom),
     starsOverPhotograph: fadingOut(0.05, 0.3, photoSize),
-    starsAround: fadingOut(0.5, 0.95, photoSize),
     frame: fadingOut(0.6, 0.95, photoSize),
     sky: fadingOut(0.9, 1, photoSize),
   };

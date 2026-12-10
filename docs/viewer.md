@@ -131,10 +131,14 @@ The first panel's view is drawn so that, near the photograph, it is the photogra
 A photograph that is mirrored on the sky can't be reached by zooming and turning, so it gets no trip.
 Neither does a photograph that never climbs higher than 10° above the horizon at the site's latitude, since the first panel would be mostly hills.
 
-As the trip closes in, the panel's compass points and names fade first, then its other lines, then the pattern around the photograph, so the reader keeps the shape they need until they're close.
-When the panel has no room to name the star "Finding it" starts from, the trip names it once the panel's own names have faded, beside the star itself.
+The panel's lines, stars and names stay as the trip closes in, and leave by moving off the stage, so the sky around the photograph never thins out on its own.
+They fade only at the very end, once the photograph nearly fills the stage, since the view from Earth shows nothing beside the photograph.
+Lines and names stop at the photograph's frame, so they never cover it.
+A star's name keeps the same distance from its star as on the panel, so it stays beside the star however large the sky is drawn.
+When the panel has no room to name the star "Finding it" starts from, the trip names it beside the star itself, once it has drawn the sky large enough to make room.
 It turns the sky only once the hills have left the stage, so the ground never tips, and it finishes turning before the photograph fills much of the stage, so the reader arrives at it the right way up.
-Fainter stars come in as it closes in, as the close-up shows more stars than the first panel, and they fade out once the photograph is large, since from there the 3D view's own stars take over.
+Fainter stars come in as it closes in, as the close-up shows more stars than the first panel.
+Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.
 While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
 Stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
