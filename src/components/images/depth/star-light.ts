@@ -16,7 +16,7 @@ const FULL_MAGNITUDE = 12.7; // how bright a star must be to fill its core
 // another photograph are drawn brighter or fainter, and wider or narrower, by
 // how its own stars measure against this, since a different camera, filters
 // or processing can show the same star very differently.
-const ROSETTE_STAR: PhotographedStar = { peak: 1.028, spread: 38.3 };
+export const ROSETTE_STAR: PhotographedStar = { peak: 1.028, spread: 38.3 };
 // The narrowest a star is drawn, in pixels of the screen, so it doesn't
 // flicker as it moves between pixels.
 const SMALLEST = 0.6;

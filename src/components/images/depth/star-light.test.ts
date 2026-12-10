@@ -1,6 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { NO_COLOR, type Stars } from "@/utils/stars";
-import { FLOATS_PER_STAR, reachOf, starVertices } from "./star-light";
+import { NO_COLOR, readStars, type Stars } from "@/utils/stars";
+import {
+  FLOATS_PER_STAR,
+  reachOf,
+  ROSETTE_STAR,
+  starVertices,
+} from "./star-light";
 
 // As the Rosette's photograph shows its stars.
 const rosette = { peak: 1.028, spread: 38.3 };
@@ -111,6 +117,20 @@ describe("how far a star's light reaches", () => {
 });
 
 describe("how a photograph shows its stars", () => {
+  it("is measured against the stars on the Rosette sample's photograph, which the drawing was matched to", () => {
+    const file = readFileSync(
+      new URL(
+        "../../../../samples/images/the-rosette-nebula/stars.bin",
+        import.meta.url,
+      ),
+    );
+    const { photographed } = readStars(
+      file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
+    );
+    expect(photographed.peak).toBeCloseTo(ROSETTE_STAR.peak, 3);
+    expect(photographed.spread).toBeCloseTo(ROSETTE_STAR.spread, 1);
+  });
+
   const reachOn = (photographed: Stars["photographed"]) => {
     const stars = starsOf({ magnitude: 13, color: 0.9 });
     const vertices = starVertices({ ...stars, photographed }, ahead);
