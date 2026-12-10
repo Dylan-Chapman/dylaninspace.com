@@ -27,7 +27,6 @@ export function strengths(zoom: number, photoSize: number) {
     others: fadingOut(1.5, 3, zoom),
     patterns: fadingOut(2, 5, zoom),
     figure: fadingOut(5, 14, zoom),
-    photograph: smoothstep(0.03, 0.3, photoSize),
     starsOverPhotograph: fadingOut(0.05, 0.3, photoSize),
     starsAround: fadingOut(0.5, 0.95, photoSize),
     frame: fadingOut(0.6, 0.95, photoSize),

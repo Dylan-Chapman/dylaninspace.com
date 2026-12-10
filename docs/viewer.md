@@ -123,6 +123,7 @@ Each credit links to its license, since Gaia's and SIMBAD's licenses ask for tha
 For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
 A link under that panel, "Close in from the ground", opens the viewer there.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching, the keys or the slider, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
+The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
 
 The trip only zooms and turns, so the view from Earth is still exactly the photograph.

@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { faintestAt, strengths } from "./trip-fades";
 
 describe("what the trip shows as it closes in", () => {
-  it("shows the first panel in full on the ground, without the photograph", () => {
+  it("shows the first panel in full on the ground", () => {
     const shown = strengths(1, 0.01);
     expect(shown.names).toBe(1);
     expect(shown.compass).toBe(1);
     expect(shown.figure).toBe(1);
     expect(shown.sky).toBe(1);
-    expect(shown.photograph).toBe(0);
     expect(shown.lateLandmark).toBe(0);
   });
 
@@ -23,10 +22,10 @@ describe("what the trip shows as it closes in", () => {
     expect(strengths(10, 0.1).lateLandmark).toBe(0);
   });
 
-  it("shows nothing but the photograph on arrival", () => {
+  it("leaves only the photograph on arrival", () => {
     const shown = strengths(90, 1);
     for (const [part, strength] of Object.entries(shown)) {
-      expect(strength, part).toBe(part === "photograph" ? 1 : 0);
+      expect(strength, part).toBe(0);
     }
   });
 

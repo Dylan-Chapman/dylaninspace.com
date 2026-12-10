@@ -123,10 +123,10 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     context.fillStyle = glow;
     context.fillRect(-wide, horizon - GLOW, 3 * wide, GLOW);
 
-    // The photograph shows through the sky as the trip closes in on it.
+    // The photograph always shows through the sky, however small it is.
     onScreen();
     context.globalCompositeOperation = "destination-out";
-    context.globalAlpha = shows.photograph;
+    context.globalAlpha = 1;
     photographPath();
     context.fill();
     context.globalCompositeOperation = "source-over";
