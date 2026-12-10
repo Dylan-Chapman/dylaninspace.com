@@ -75,6 +75,7 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   label={`The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place${square}.`}
   caption={`Facing ${view.facing}${when}`}
 >
+  <slot name="action" slot="action" />
   <ConstellationLines
     others={view.others}
     patterns={view.patterns}

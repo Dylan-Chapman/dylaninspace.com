@@ -121,7 +121,7 @@ Each credit links to its license, since Gaia's and SIMBAD's licenses ask for tha
 ## The trip in from the ground
 
 For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
-A scrap of night paper under that panel, "Travel there in 3D", opens the viewer there.
+A scrap of night paper beside that panel's caption, "Travel there in 3D", opens the viewer there.
 The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching, the keys or the slider, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.

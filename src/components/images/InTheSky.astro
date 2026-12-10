@@ -6,7 +6,7 @@
  * it in two panels, both the same way up: the sky facing it on the evenings
  * it's highest from the site's latitude, and a small area of that sky
  * enlarged, with the photograph in it. Where the 3D view can travel in from
- * the first panel, a scrap of paper under it starts that trip, which takes
+ * the first panel, a scrap of paper at the end of its caption starts that trip, which takes
  * the second panel's place.
  */
 import type { ImageMetadata } from "astro";
@@ -76,13 +76,20 @@ const enlarged = closeUp(
     closeUp={enlarged}
     travelsIn={travelsIn}
     class="mt-16"
-  />
-  {travelsIn && (
-    /* Shown by the viewer's script when the 3D view can run the trip. */
-    <div data-trip-open hidden class="mt-10 flex justify-center">
-      <ScrapLink href="#3d?sky">Travel there in 3D</ScrapLink>
-    </div>
-  )}
+  >
+    {travelsIn && (
+      /* Shown by the viewer's script when the 3D view can run the trip. On
+         phones it goes on its own line under the caption. */
+      <div
+        slot="action"
+        data-trip-open
+        hidden
+        class="flex w-full justify-end sm:ml-auto sm:w-auto"
+      >
+        <ScrapLink href="#3d?sky">Travel there in 3D</ScrapLink>
+      </div>
+    )}
+  </HorizonView>
   <div class="mt-10" data-replaced-by-trip={travelsIn || undefined}>
     <CloseUp
       panel={enlarged}

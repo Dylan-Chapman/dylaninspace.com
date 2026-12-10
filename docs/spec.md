@@ -78,7 +78,7 @@ Its compass goes in whichever corner covers the fewest stars and lines.
 The second is drawn from the first, so both are the same way up as the sky looks on those evenings: north up and east to the left facing south, and the other way round facing north.
 Stars are drawn small enough that the brightest don't outweigh the photograph.
 They're drawn in ink like the rest of the paper, with names in italic like a printed star atlas, and their captions are set like any other figure's.
-For an image with a 3D view, a small scrap of night paper centered under the first panel, "Travel there in 3D", opens the 3D view on that same sky at night and travels in to the photograph, ending at the view from Earth.
+For an image with a 3D view, a small scrap of night paper at the right end of the first panel's caption, or on its own line under the caption on a phone, "Travel there in 3D", opens the 3D view on that same sky at night and travels in to the photograph, ending at the view from Earth.
 It's there because a still chart shows where the photograph is, but closing in from the whole sky to the photograph shows how small it is and how it sits among the stars the reader knows.
 The trip takes the second panel's place, so for these images the second panel, its square on the first panel and the first panel's number show only to readers who prefer reduced motion, have JavaScript turned off, or whose browser can't show the 3D view.
 The scrap is hidden for those readers, since the trip is all motion or can't run, and they get both still panels instead.

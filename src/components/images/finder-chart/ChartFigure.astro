@@ -1,6 +1,7 @@
 ---
 /**
- * One numbered panel of a finder chart, with its caption under it. A square
+ * One numbered panel of a finder chart, with its caption under it and
+ * anything in the `action` slot at the caption's right end. A square
  * panel is a drawing 100 units wide in a thin outline. A wide one is twice as
  * wide, with no outline and edges that fade into the paper. On phones a wide
  * panel keeps a width of its own, so its names stay large enough to read, and
@@ -67,7 +68,7 @@ const fade = {
       <slot />
     </svg>
   )}
-  <figcaption class="caption mt-3 flex gap-3">
+  <figcaption class="caption mt-3 flex flex-wrap items-center gap-x-3 gap-y-4">
     <span
       class="text-ink"
       data-replaced-by-trip={numberReplacedByTrip || undefined}
@@ -75,6 +76,7 @@ const fade = {
       {number}
     </span>
     <span id={`chart-${number}`}>{caption}</span>
+    <slot name="action" />
   </figcaption>
 </figure>
 
