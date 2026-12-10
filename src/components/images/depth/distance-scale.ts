@@ -73,10 +73,8 @@ export function distanceScale(
   }
 
   // The break hides under the thumb. Each part of the scale is labeled under
-  // its middle, with the space's label kept on the scale and the stars'
-  // label moved toward Earth to stay 2rem from it, so on a narrow screen the
-  // two don't read as one phrase. Both hide while a chosen star's range is
-  // drawn under the scale.
+  // its middle. Both labels hide while a chosen star's range is drawn under
+  // the scale.
   function placeBreak() {
     const width = gap.parentElement!.clientWidth;
     const covered = Math.abs(at(wanted) - starsEnd) * width < THUMB_COVERS;
@@ -85,12 +83,13 @@ export function distanceScale(
     gap.style.opacity = covered ? "0" : "1";
     starsLabel.hidden = !labeled || star !== undefined;
     spaceLabel.hidden = starsLabel.hidden;
-    const starsWidth = starsLabel.offsetWidth;
-    const spaceWidth = spaceLabel.offsetWidth;
-    const spaceLeft = `min(${(starsEnd + 1) * 50}% - ${spaceWidth / 2}px, 100% - ${spaceWidth}px)`;
-    spaceLabel.style.left = `calc(${spaceLeft})`;
-    starsLabel.style.left = `max(0px, min(${starsEnd * 50}% - ${starsWidth / 2}px, ${spaceLeft} - 2rem - ${starsWidth}px))`;
+    starsLabel.style.left = middleOf(0, starsEnd, starsLabel);
+    spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
   }
+
+  // Where a label goes to sit under the middle of a part of the scale.
+  const middleOf = (from: number, to: number, label: HTMLElement) =>
+    `calc(${(from + to) * 50}% - ${label.offsetWidth / 2}px)`;
 
   function placeRange() {
     range.hidden = !star;
