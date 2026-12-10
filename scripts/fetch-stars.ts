@@ -151,13 +151,19 @@ if (!measured) {
       "to measure how it shows its stars.",
   );
 }
-const { photographed, magnitude } = measured;
+const { photographed, magnitude, clipped } = measured;
 console.log(
   `A star of magnitude 13 on the photograph peaks at ${photographed.peak.toFixed(3)} and spreads over ${photographed.spread.toFixed(1)} pixels` +
     (magnitude > 13
       ? `, measured on stars of magnitude ${magnitude}, since brighter stars have white middles on this photograph.`
       : "."),
 );
+if (clipped) {
+  console.warn(
+    `Most stars of magnitude ${magnitude} have white middles on this photograph, and too few fainter ones stand clear of others to measure instead, ` +
+      "so the 3D view may draw its stars too dim in the middle and too wide.",
+  );
+}
 
 const tooFar = stars.filter(
   (star) => savedLightYears(star.farthest) === FURTHEST,

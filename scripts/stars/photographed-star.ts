@@ -13,7 +13,8 @@ const MEASURED_MAGNITUDE = 13;
 const MEASURED_SPAN = 0.5;
 // On a photograph stretched so hard that more than this share of those stars
 // have a white middle, their brightest light is cut off, so stars a magnitude
-// fainter are measured instead, and so on, at most MOST_FAINTER magnitudes.
+// fainter are measured instead, and so on, at most MOST_FAINTER magnitudes
+// or until too few fainter stars stand clear of others.
 // The Pinwheel's photograph whitens 83% of them, the Rosette's 1%.
 const MOST_WHITE = 0.05;
 const MOST_FAINTER = 4;
@@ -34,22 +35,32 @@ const BRIGHTER_PER_MAGNITUDE = 10 ** (0.4 * STRETCH);
  * measured. A star's light is what the photograph adds to the starless one.
  * When those stars' middles are white, fainter stars are measured and their
  * light scaled up as the 3D view scales it, and `magnitude` says which.
+ * `clipped` says the stars measured still have white middles, when no
+ * fainter ones could be measured.
  */
 export function measurePhotographedStar(
   photograph: RgbImage,
   starless: RgbImage,
   stars: { x: number; y: number; magnitude: number }[],
-): { photographed: PhotographedStar; magnitude: number } | undefined {
-  for (let fainter = 0; ; fainter++) {
+):
+  | { photographed: PhotographedStar; magnitude: number; clipped: boolean }
+  | undefined {
+  let found;
+  for (let fainter = 0; fainter <= MOST_FAINTER; fainter++) {
     const magnitude = MEASURED_MAGNITUDE + fainter;
     const measured = measureStarsNear(magnitude, photograph, starless, stars);
-    if (!measured) return undefined;
-    if (measured.white <= MOST_WHITE || fainter === MOST_FAINTER) {
-      const { peak, spread } = measured;
-      const scaledPeak = peak * BRIGHTER_PER_MAGNITUDE ** fainter;
-      return { photographed: { peak: scaledPeak, spread }, magnitude };
-    }
+    if (!measured) break;
+    found = { ...measured, fainter, magnitude };
+    if (measured.white <= MOST_WHITE) break;
   }
+  if (!found) return undefined;
+  const { peak, spread, fainter, magnitude, white } = found;
+  const scaledPeak = peak * BRIGHTER_PER_MAGNITUDE ** fainter;
+  return {
+    photographed: { peak: scaledPeak, spread },
+    magnitude,
+    clipped: white > MOST_WHITE,
+  };
 }
 
 // The median peak and spread of the stars within MEASURED_SPAN of

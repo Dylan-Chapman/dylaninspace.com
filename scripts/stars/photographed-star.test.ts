@@ -77,6 +77,23 @@ describe("how the photograph shows a star of magnitude 13", () => {
     );
     expect(measured?.magnitude).toBe(14);
     expect(measured?.photographed.peak).toBeCloseTo(6, 0);
+    expect(measured?.clipped).toBe(false);
+  });
+
+  it("keeps the stars of magnitude 13, saying they're clipped, when too few fainter stars can be measured", () => {
+    const fainter = grid.slice(0, 10).map((star) => ({
+      x: star.x + 30,
+      y: star.y + 27,
+      magnitude: 14,
+    }));
+    const stars = [...grid, ...fainter];
+    const measured = measurePhotographedStar(
+      photographOf(stars, 6, 1.5),
+      starless,
+      stars,
+    );
+    expect(measured?.magnitude).toBe(13);
+    expect(measured?.clipped).toBe(true);
   });
 
   it("measures more spread on a photograph with wider stars", () => {
