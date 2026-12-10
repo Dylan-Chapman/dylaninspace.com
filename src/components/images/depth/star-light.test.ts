@@ -9,7 +9,7 @@ import {
 } from "./star-light";
 
 // As the Rosette's photograph shows its stars.
-const rosette = { peak: 1.028, spread: 38.3 };
+const rosette = ROSETTE_STAR;
 
 // Stars from Gaia, each given as its magnitude and its color (BP − RP), on a
 // photograph that shows them as the Rosette's does.

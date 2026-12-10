@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pixelToSky, type PlateSolve, type Stars } from "@/utils/stars";
 import { starFinder } from "./find-star";
 import { projectionFor, type Spot, type StageSize } from "./projection";
-import { FLOATS_PER_STAR, starVertices } from "./star-light";
+import { FLOATS_PER_STAR, ROSETTE_STAR, starVertices } from "./star-light";
 import { travelFor } from "./travel";
 
 // A photograph 3,000 by 2,000 pixels at 2 arcseconds a pixel, of a nebula
@@ -55,7 +55,7 @@ const [bright, corner, pastEdge, besideBright, faint, tooFaint] = [
 const stars: Stars = {
   count: measured.length,
   // As the Rosette's photograph shows its stars.
-  photographed: { peak: 1.028, spread: 38.3 },
+  photographed: ROSETTE_STAR,
   x: Float32Array.from(measured, (s) => s.x),
   y: Float32Array.from(measured, (s) => s.y),
   distance: Uint16Array.from(measured, (s) => s.distance),
