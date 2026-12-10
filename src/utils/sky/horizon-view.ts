@@ -5,6 +5,7 @@
  */
 import {
   ASCENT,
+  CUT_OFF,
   besideStar,
   boundsOf,
   boxOf,
@@ -12,8 +13,11 @@ import {
   circleBox,
   clipSegment,
   costOfCovering,
+  distance,
   figures,
+  isCutOff,
   linesCross,
+  midpointOfBox,
   namePlacer,
   otherFigures,
   overlaps,
@@ -233,9 +237,8 @@ export function horizonView(
     { x: area.x, y: below, text: "2", anchor: "start" },
     { x: area.x + area.size, y: below, text: "2", anchor: "end" },
   ];
-  const drawnLines = [...shown.flatMap(({ lines }) => lines), ...figure].map(
-    (line) => line.map(place),
-  );
+  const boldLines = [...shown.flatMap(({ lines }) => lines), ...figure];
+  const drawnLines = boldLines.map((line) => line.map(place));
   const isClear = (box: Box) =>
     !linesCross(drawnLines, box) &&
     stars.every((star) => !overlaps(box, circleBox(star)));
@@ -248,12 +251,15 @@ export function horizonView(
     bold: drawnLines,
     faint: others.map((line) => line.map(place)),
   });
+  const cost = (box: Box) => covering(box) + fadedShare(box);
 
   // Names are placed one at a time, each where it covers no other name,
   // bright star, the close-up's area or its number. A name keeps off every
   // star and the bold lines where it can. Then it covers as little as it can
   // of the faint lines and the faded edges, where reaching all the way into a
-  // fade counts the same as covering one unit of faint line.
+  // fade counts the same as covering one unit of faint line. Before the faint
+  // lines, a pattern's name avoids places where another bold line runs
+  // between it and its own lines.
   const names = namePlacer(
     [WIDE, HORIZON - 4],
     stars,
@@ -267,9 +273,7 @@ export function horizonView(
       ),
       numberBox(areaNumber),
     ],
-    {
-      cost: (box) => covering(box) + fadedShare(box),
-    },
+    { cost },
   );
 
   // The pattern "Finding it" starts from is named before anything else, so
@@ -378,9 +382,17 @@ export function horizonView(
     ];
     const away = (label: Label) =>
       distance(midpointOfBox(boxOf(label, NAME_SIZE)), middle);
+    const otherBold = drawnLines.filter(
+      (_, i) => !lines.includes(boldLines[i]),
+    );
     return names.place(
       places.sort((a, b) => away(a) - away(b)),
       NAME_SIZE,
+      {
+        cost: (box) =>
+          cost(box) +
+          (isCutOff(midpointOfBox(box), pieces, otherBold) ? CUT_OFF : 0),
+      },
     );
   }
 
@@ -443,17 +455,9 @@ export function horizonView(
 
 const linesKey = ({ name }: Pattern) => pairKey("lines", name);
 
-const distance = ([x0, y0]: Point, [x1, y1]: Point) =>
-  Math.hypot(x1 - x0, y1 - y0);
-
 const midpointOf = ([[x0, y0], [x1, y1]]: [Point, Point]): Point => [
   (x0 + x1) / 2,
   (y0 + y1) / 2,
-];
-
-const midpointOfBox = ({ left, right, top, bottom }: Box): Point => [
-  (left + right) / 2,
-  (top + bottom) / 2,
 ];
 
 /** The middle of some pieces of lines, each counted by its length. */

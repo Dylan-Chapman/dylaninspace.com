@@ -3,8 +3,10 @@ import {
   boxOf,
   circleBox,
   figures,
+  isCutOff,
   lengthInside,
   linesCross,
+  midpointOfBox,
   overlaps,
   type Point,
 } from "@/utils/sky/chart";
@@ -227,6 +229,27 @@ describe("horizonView's names", () => {
     expect(pinwheel.stars.some((star) => overlaps(box, circleBox(star)))).toBe(
       false,
     );
+  });
+
+  it("keeps a pattern's name on the same side of another pattern's lines as its own", () => {
+    // The Summer Triangle's line from Vega to Altair runs beside the
+    // Northern Cross, which shares Deneb with it.
+    const linesOf = (name: string) =>
+      placedLines(
+        patterns.find((pattern) => pattern.name === name)!.lines,
+        placeFor(pinwheelCenter),
+      );
+    const pieces = linesOf("Northern Cross").flatMap((line) =>
+      line.slice(1).map((to, i): [Point, Point] => [line[i]!, to!]),
+    );
+    const name = pinwheel.names.find(({ text }) => text === "Northern Cross")!;
+    expect(
+      isCutOff(
+        midpointOfBox(boxOf(name, NAME_SIZE)),
+        pieces,
+        linesOf("Summer Triangle"),
+      ),
+    ).toBe(false);
   });
 
   it("keeps names out of the view's faded edges when there's room farther in", () => {

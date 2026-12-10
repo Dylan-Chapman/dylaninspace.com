@@ -287,6 +287,67 @@ export function costOfCovering({
   };
 }
 
+/**
+ * What a name adds to its cost when it's cut off from the figure it names:
+ * more than the faint lines a name could cover, less than covering a star or
+ * a bold line.
+ */
+export const CUT_OFF = COVERS_BOLD / 2;
+
+/**
+ * Whether one of `lines` runs between a place and the nearest point of
+ * `pieces`, cutting off a name there from the figure the pieces draw. A line
+ * that only meets the figure, such as at a star they share, doesn't count.
+ */
+export function isCutOff(
+  at: Point,
+  pieces: [Point, Point][],
+  lines: (Point | undefined)[][],
+) {
+  const nearest = pieces
+    .map((piece) => nearestPointOn(piece, at))
+    .reduce<Point | undefined>(
+      (best, point) =>
+        best && distance(best, at) <= distance(point, at) ? best : point,
+      undefined,
+    );
+  return (
+    nearest !== undefined &&
+    lines.some((line) =>
+      line.some((point, i) => {
+        const next = line[i + 1];
+        return point && next && segmentsCross(at, nearest, point, next);
+      }),
+    )
+  );
+}
+
+/** The middle of a box. */
+export const midpointOfBox = ({ left, right, top, bottom }: Box): Point => [
+  (left + right) / 2,
+  (top + bottom) / 2,
+];
+
+/** How far apart two places in a drawing are. */
+export const distance = ([x0, y0]: Point, [x1, y1]: Point) =>
+  Math.hypot(x1 - x0, y1 - y0);
+
+function nearestPointOn([from, to]: [Point, Point], at: Point): Point {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const along =
+    ((at[0] - from[0]) * dx + (at[1] - from[1]) * dy) / (dx * dx + dy * dy);
+  const t = Number.isFinite(along) ? clamp(along, 0, 1) : 0;
+  return [from[0] + t * dx, from[1] + t * dy];
+}
+
+// Whether two pieces cross each other, not counting where one only touches
+// the other.
+function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+  const side = (p: Point, q: Point, r: Point) =>
+    Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
 /** Whether a point is inside a closed outline, already placed in a drawing. */
 export function isInside([x, y]: Point, outline: Point[]) {
   // Counts the outline's sides that a line from the point straight to the
@@ -438,6 +499,7 @@ export function namePlacer(
     sides: Label[],
     size: number,
     isClearHere: (box: Box) => boolean,
+    costHere: (box: Box) => number,
     own?: Circle,
   ): Label[] => {
     const fits = (label: Label) => {
@@ -458,7 +520,7 @@ export function namePlacer(
       let least = Infinity;
       for (const side of labels) {
         if (!fits(side)) continue;
-        const sideCost = cost(boxOf(side, size));
+        const sideCost = costHere(boxOf(side, size));
         if (sideCost < least) [label, least] = [side, sideCost];
         if (sideCost === 0) break;
       }
@@ -489,20 +551,34 @@ export function namePlacer(
       besideStar(own ?? { x, y, r: 0 }, text),
       size,
       isClearHere,
+      cost,
       own,
     );
     if (!pair || !own) return labels;
     if (labels.length > 0) named.set(own, pair);
     return pairedWith(labels, pair);
   };
-  const place = (sides: Label[], size: number, isClearHere = isClear) =>
-    placeFirstClear(sides, size, isClearHere);
+  const place = (
+    sides: Label[],
+    size: number,
+    {
+      isClear: isClearHere = isClear,
+      cost: costHere = cost,
+    }: PlaceOptions = {},
+  ) => placeFirstClear(sides, size, isClearHere, costHere);
   /** The stars, each named one with the key it shares with its name. */
   const pairedStars = (): Star[] =>
     stars.map((star) =>
       named.has(star) ? { ...star, pair: named.get(star) } : star,
     );
   return { place, beside, pairedStars };
+}
+
+interface PlaceOptions {
+  /** Rules out places for this name in place of the drawing's own rule. */
+  isClear?: (box: Box) => boolean;
+  /** How bad a place is for this name, in place of the drawing's own rule. */
+  cost?: (box: Box) => number;
 }
 
 interface BesideOptions {

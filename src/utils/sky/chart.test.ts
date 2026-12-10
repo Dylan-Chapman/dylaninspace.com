@@ -4,6 +4,7 @@ import {
   clipSegment,
   costOfCovering,
   figures,
+  isCutOff,
   isInside,
   lengthInside,
   linesCross,
@@ -18,6 +19,7 @@ import {
   starRadius,
   stepToward,
   type Box,
+  type Point,
 } from "@/utils/sky/chart";
 
 describe("otherFigures", () => {
@@ -192,6 +194,47 @@ describe("nudgesOf", () => {
       expect(nudge).toEqual({ ...sirius, y: nudge.y });
       expect(Math.abs(nudge.y - 50)).toBeLessThan(4);
     }
+  });
+});
+
+describe("isCutOff", () => {
+  // A figure along the bottom, and a name's place above it.
+  const figure: [Point, Point][] = [
+    [
+      [0, 10],
+      [20, 10],
+    ],
+  ];
+  const name: Point = [10, 0];
+
+  it("finds a line between a place and the nearest part of its figure", () => {
+    const across = [
+      [
+        [0, 5],
+        [20, 5],
+      ],
+    ] satisfies Point[][];
+    expect(isCutOff(name, figure, across)).toBe(true);
+  });
+
+  it("ignores a line off to the side", () => {
+    const aside = [
+      [
+        [15, 0],
+        [15, 9],
+      ],
+    ] satisfies Point[][];
+    expect(isCutOff(name, figure, aside)).toBe(false);
+  });
+
+  it("ignores a line that only meets the figure at a shared star", () => {
+    const fromStar = [
+      [
+        [10, 10],
+        [30, 0],
+      ],
+    ] satisfies Point[][];
+    expect(isCutOff(name, figure, fromStar)).toBe(false);
   });
 });
 
@@ -378,7 +421,15 @@ describe("namePlacer", () => {
     const names = namePlacer([100, 100], [], [], {
       isClear: (box) => box.left >= 50,
     });
-    expect(names.place([left, right], 4, () => true)).toEqual([left]);
+    expect(names.place([left, right], 4, { isClear: () => true })).toEqual([
+      left,
+    ]);
+  });
+
+  it("can weigh places differently for one name", () => {
+    const names = namePlacer([100, 100], [], [], { cost: () => 0 });
+    const cost = (box: Box) => (box.left < 50 ? 1 : 0);
+    expect(names.place([left, right], 4, { cost })).toEqual([right]);
   });
 
   it("moves to a later side that costs less, such as one off a line", () => {
