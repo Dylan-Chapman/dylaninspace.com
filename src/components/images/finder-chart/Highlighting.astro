@@ -1,7 +1,7 @@
 ---
 /**
  * Highlights a name in a chart together with the star or lines it names,
- * while the reader points at or focuses either one. Invisible targets wider
+ * while the reader points at or taps either one. Invisible targets wider
  * than the stars and lines make them as easy to point at as their names,
  * and can be tapped on a phone. It goes inside the chart's SVG, above what
  * it draws and under its names.
@@ -26,21 +26,20 @@ const pairs = [...new Set(names.flatMap(({ pair }) => (pair ? [pair] : [])))];
 
 // CSS can't match two elements by a shared value, so each pair gets its own
 // selector. A pair is highlighted while either half is pointed at, or
-// focused while nothing else is pointed at, so a name tapped or clicked
-// earlier gives way to whatever the pointer is on now.
-const highlighted = pairs
-  .map((pair) => {
-    const half = `[data-pair="${pair}"]`;
-    return `svg:is(:has(${half}:hover), :not(:has([data-pair]:hover)):has(${half}:focus)) ${half}:not([data-target])`;
-  })
-  .join(",\n");
-const rules = `${highlighted} {
-  fill-opacity: 1;
-  stroke-opacity: 1;
-  &:is(text) { fill: var(--ink); font-weight: 600; }
-  &:is(path) { stroke: var(--ink); stroke-width: 0.8px; }
-  &:is(circle) { scale: 1.35; }
-}`;
+// focused by a tap while nothing else is pointed at, so a name tapped or
+// clicked earlier gives way to whatever the pointer is on now. The rules
+// aren't nested, since the build leaves inline styles as they're written.
+const highlighted = (element: string) =>
+  pairs
+    .map((pair) => {
+      const half = `[data-pair="${pair}"]`;
+      return `svg:is(:has(${half}:hover), :not(:has([data-pair]:hover)):has(${half}:focus)) ${element}${half}:not([data-target])`;
+    })
+    .join(",\n");
+const rules = `
+${highlighted("text")} { fill: var(--ink); font-weight: 600; }
+${highlighted("path")} { stroke: var(--ink); stroke-width: 0.8px; }
+${highlighted("circle")} { scale: 1.35; }`;
 ---
 
 <g fill="transparent" stroke="transparent" aria-hidden="true">
@@ -74,15 +73,10 @@ const rules = `${highlighted} {
 {pairs.length > 0 && <style is:inline set:html={rules} />}
 
 <style is:global>
-  /* A focused name is underlined rather than outlined in the usual accent,
-    which the chart keeps for the photograph's frame, and which would be
-    drawn several pixels thick as the chart scales up. Chrome outlines a
-    tapped name or target even when it doesn't count as focus-visible. */
+  /* Names and targets take focus only so that a tap can highlight them,
+    and the highlight shows it. Chrome outlines them anyway after a tap. */
   [data-pair]:focus {
     outline: none;
-  }
-  text[data-pair]:focus-visible {
-    text-decoration: underline;
   }
   circle[data-pair] {
     transform-box: fill-box;
@@ -91,8 +85,9 @@ const rules = `${highlighted} {
   @media (prefers-reduced-motion: no-preference) {
     [data-pair]:not([data-target]) {
       transition:
-        fill-opacity 0.15s,
-        stroke-opacity 0.15s,
+        fill 0.15s,
+        stroke 0.15s,
+        stroke-width 0.15s,
         scale 0.15s;
     }
   }

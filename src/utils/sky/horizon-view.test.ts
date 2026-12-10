@@ -179,18 +179,26 @@ describe("horizonView's pairs", () => {
     expect(pinwheel.figure.pair).toBe("lines-ursa-major");
   });
 
-  it("pairs a named star in a pattern with its name only", () => {
+  it("pairs a named star in a pattern with its name, and the pattern's lines with the pattern's name", () => {
     // Capella, in Auriga, facing north toward the California Nebula.
     const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
-    expect(pairOf(california, "Capella")).toBe("star-capella");
-    expect(pairOf(california, "Auriga")).toBe("lines-auriga");
+    expect(pairsOf(california.stars)).toContain(pairOf(california, "Capella"));
+    expect(pairsOf(california.patterns)).toContain(
+      pairOf(california, "Auriga"),
+    );
+    expect(pairsOf(california.patterns)).not.toContain(
+      pairOf(california, "Capella"),
+    );
   });
 
-  it("pairs only lines that are named, and leaves the rest in one path", () => {
+  it("pairs only lines that are named", () => {
     const names = pairsOf([...rosette.names, ...rosette.starNames]);
     pairsOf([rosette.figure, ...rosette.patterns]).forEach((pair) =>
       expect(names).toContain(pair),
     );
-    expect(rosette.patterns.at(-1)?.pair).toBeUndefined();
+  });
+
+  it("draws no empty path when every pattern in view is named", () => {
+    expect(rosette.patterns.every(({ d }) => d)).toBe(true);
   });
 });

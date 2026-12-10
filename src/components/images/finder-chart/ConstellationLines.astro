@@ -5,7 +5,7 @@
  * constellation in ink. Lines that have a name are marked with the key they
  * share with it.
  */
-import { RESTING_OPACITY, type ChartLines } from "@/utils/sky/chart";
+import type { ChartLines } from "@/utils/sky/chart";
 
 interface Props {
   others: string;
@@ -18,13 +18,7 @@ interface Props {
 const { others, patterns, figure, mask } = Astro.props;
 ---
 
-<g
-  fill="none"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  mask={mask}
-  stroke-opacity={RESTING_OPACITY}
->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" mask={mask}>
   <path d={others} class="stroke-rule" stroke-width="0.3" />
   {patterns?.map(({ d, pair }) => (
     <path d={d} class="stroke-ink-muted" stroke-width="0.4" data-pair={pair} />

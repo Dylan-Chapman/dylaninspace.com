@@ -33,13 +33,6 @@ export const starNames = starNameData as [number, number, number, string][];
 /** The side of each panel's square, in the SVG's units. */
 export const PANEL = 100;
 
-/**
- * How strongly a chart draws its stars, lines and names until the reader
- * highlights one, a little short of full, so a highlighted one stands out
- * without the rest dimming. Chosen by eye.
- */
-export const RESTING_OPACITY = 0.9;
-
 /** A circle, with its middle and radius in the SVG's units. */
 export interface Circle {
   x: number;
@@ -385,7 +378,7 @@ export function namePlacer(
   /**
    * Places a name beside the star drawn at `at`, which it can cover, or
    * beside `at` itself when no star is drawn there. A name given a `pair`
-   * shares it with that star.
+   * shares it with that star, and with nothing when there's no star.
    */
   const beside = (
     at: Point,
@@ -401,8 +394,8 @@ export function namePlacer(
       isClearHere,
       own,
     );
-    if (!pair) return labels;
-    if (own && labels.length > 0) named.set(own, pair);
+    if (!pair || !own) return labels;
+    if (labels.length > 0) named.set(own, pair);
     return pairedWith(labels, pair);
   };
   const place = (sides: Label[], size: number, isClearHere = isClear) =>

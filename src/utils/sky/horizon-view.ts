@@ -271,6 +271,13 @@ export function horizonView(
   const allNames = [...landmarkName, ...figureName, ...patternNames];
   const isNamed = (pair: string) => allNames.some((name) => name.pair === pair);
   const namedPatterns = shown.filter((pattern) => isNamed(linesKey(pattern)));
+  const unnamedPatterns = pathOf(
+    shown
+      .filter((pattern) => !namedPatterns.includes(pattern))
+      .flatMap(({ lines }) => lines),
+    place,
+    size,
+  );
   const figureKey = pairKey("lines", figureNamedFor);
 
   function inViewOf(lines: Point[][]) {
@@ -330,16 +337,8 @@ export function horizonView(
         d: pathOf(pattern.lines, place, size),
         pair: linesKey(pattern),
       })),
-      {
-        d: pathOf(
-          shown
-            .filter((pattern) => !namedPatterns.includes(pattern))
-            .flatMap(({ lines }) => lines),
-          place,
-          size,
-        ),
-      },
-    ],
+      { d: unnamedPatterns },
+    ].filter(({ d }) => d),
     figure: {
       d: pathOf(figure, place, size),
       ...(isNamed(figureKey) && { pair: figureKey }),

@@ -294,10 +294,9 @@ describe("namePlacer", () => {
     expect(names.pairedStars()).toEqual([vega]);
   });
 
-  it("pairs no star when none is drawn where the name goes", () => {
+  it("leaves a name unpaired when no star is drawn where it goes", () => {
     const names = namePlacer([100, 100], [], []);
     const [name] = names.beside([60, 49], "Vega", 4, { pair: "star-vega" });
-    expect(name.pair).toBe("star-vega");
-    expect(names.pairedStars()).toEqual([]);
+    expect(name.pair).toBeUndefined();
   });
 });

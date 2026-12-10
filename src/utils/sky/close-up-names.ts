@@ -82,8 +82,8 @@ type PanelLandmark = Landmark & { reached: boolean; way?: Point };
  * beside it when the panel takes it in, or else at the panel's edge
  * pointing toward it from the photograph, at `middle`. Then the names of
  * the brighter stars, leaving out the landmark's own stars, such as Alcyone
- * and Atlas in the Pleiades. Each name beside a star shares a key with it,
- * which the stars come back with.
+ * and Atlas in the Pleiades. Each name beside a star shares a key with
+ * that star, and the stars are returned with the keys they share.
  */
 export function closeUpNames({
   stars,

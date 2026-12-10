@@ -42,8 +42,9 @@ src/components/images/     the image card, an image's row in the list of images,
                            both the viewer and the 3D view use to measure where a pointer is.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
-                           constellation lines and names they share, the close-up's compass and
-                           the first panel's hills.
+                           constellation lines and names they share, the highlighting that lights
+                           a name with the star or lines it names, the close-up's compass and the
+                           first panel's hills.
                            viewer/ holds the viewer a photograph opens in: photo-viewer.ts connects
                            the rest, which read and write the viewer's address, keep the browser's
                            history in step with it, zoom and move the photograph with the pointer

@@ -4,7 +4,7 @@
  * the lines around it, as on a printed star atlas. A named star is marked
  * with the key it shares with its name.
  */
-import { RESTING_OPACITY, type Star } from "@/utils/sky/chart";
+import type { Star } from "@/utils/sky/chart";
 
 interface Props {
   stars: Star[];
@@ -18,7 +18,6 @@ const { stars } = Astro.props;
   class="stroke-surface"
   stroke-width="0.6"
   paint-order="stroke"
-  fill-opacity={RESTING_OPACITY}
 >
   {stars.map(({ x, y, r, pair }) => (
     <circle cx={x} cy={y} r={r} data-pair={pair} />
