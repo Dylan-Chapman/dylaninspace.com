@@ -64,6 +64,8 @@ export function distanceScale(
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const labeled = amongStars.breaks > 0;
+  scale.closest("label")?.toggleAttribute("data-labeled", labeled);
 
   // Where the reader wants to be and is shown, in light-years, and the
   // chosen star's range.
@@ -137,7 +139,7 @@ export function distanceScale(
     gap.hidden = strength === 0;
     gap.style.left = `${starsEnd * 100}%`;
     gap.style.opacity = String(covered ? 0 : strength);
-    starsLabel.hidden = amongStars.breaks === 0 || star !== undefined;
+    starsLabel.hidden = !labeled || star !== undefined;
     starsLabel.style.left = `max(0px, ${middleOf(0, starsEnd, starsLabel)})`;
     spaceLabel.hidden = starsLabel.hidden;
     spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
@@ -207,7 +209,15 @@ export function distanceScale(
         lightYears < NEAR_EARTH
           ? "You’re at Earth"
           : `You’re ${lightYearsInWords(lightYears)} ${LIGHT_YEARS} from Earth`;
-      slider.setAttribute("aria-valuetext", label.textContent);
+      // The labels under the scale are hidden from screen readers, so the
+      // slider's value says which part of the scale the reader is in.
+      const part =
+        !labeled || lightYears < NEAR_EARTH
+          ? ""
+          : zoomsIn(lightYears)
+            ? ", among the Milky Way’s stars"
+            : ", in intergalactic space";
+      slider.setAttribute("aria-valuetext", label.textContent + part);
     },
 
     /** Shows the range a star probably lies in, or hides it. */

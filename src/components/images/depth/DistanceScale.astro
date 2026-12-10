@@ -12,7 +12,8 @@ import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
 ---
 
-<label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-5 text-ink-muted">
+{/* A little more room below for the labels, when there are any. */}
+<label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted data-labeled:pb-5">
   <output data-depth-distance class="text-ink" aria-live="off">
     You’re at Earth
   </output>
