@@ -115,3 +115,87 @@ describe("canArrive", () => {
     expect(canArrive([1, 0, 0, -1, 0, 0])).toBe(false);
   });
 });
+
+describe("keeping the landmark in sight", () => {
+  // Betelgeuse, up and to the right of the Rosette on the first panel, with
+  // the photograph as small on the sky as the Rosette's is and fitted to the
+  // stage as the view from Earth fits it.
+  const [a, b, c, d] = rosette.photo.map((value) => value / 10);
+  const withLandmark = (stage: { width: number; height: number }) => ({
+    ...rosette,
+    photo: [
+      a,
+      b,
+      c,
+      d,
+      100 - (a * 4585 + c * 3475) / 2,
+      27 - (b * 4585 + d * 3475) / 2,
+    ] as TripSetting["photo"],
+    landmark: [111, 24] as [number, number],
+    fromEarth: Math.min(stage.width / 4585, stage.height / 3475),
+  });
+  const onTheStage = (
+    [x, y]: number[],
+    stage: { width: number; height: number },
+  ) => Math.abs(x) <= stage.width / 2 && Math.abs(y) <= stage.height / 2;
+  const frames = (
+    setting: TripSetting,
+    stage: { width: number; height: number },
+  ) => {
+    const at = tripView(setting, stage);
+    return Array.from({ length: 201 }, (_, i) => at(i / 200));
+  };
+
+  it("keeps the landmark and the photograph on the stage while both fit", () => {
+    for (const stage of [wide, phone]) {
+      for (const frame of frames(withLandmark(stage), stage)) {
+        const landmark = frame.onStage(111, 24);
+        const photograph = frame.onStage(100, 27);
+        const fitsEasily =
+          Math.abs(landmark[0] - photograph[0]) <= stage.width / 2 &&
+          Math.abs(landmark[1] - photograph[1]) <= stage.height / 2;
+        if (!fitsEasily) continue;
+        expect(onTheStage(landmark, stage)).toBe(true);
+        expect(onTheStage(photograph, stage)).toBe(true);
+      }
+    }
+  });
+
+  it("leans the view toward the landmark rather than centering the photograph", () => {
+    for (const stage of [wide, phone]) {
+      const leaning = frames(withLandmark(stage), stage).some(
+        (frame) =>
+          frame.onStage(100, 27)[0] < -10 &&
+          onTheStage(frame.onStage(111, 24), stage),
+      );
+      expect(leaning).toBe(true);
+    }
+  });
+
+  it("doesn't turn while the landmark is on the stage", () => {
+    for (const stage of [wide, phone]) {
+      for (const frame of frames(withLandmark(stage), stage)) {
+        if (onTheStage(frame.onStage(111, 24), stage)) {
+          expect(frame.turn).toBeCloseTo(0, 9);
+        }
+      }
+    }
+  });
+
+  it("turns anyway when the landmark would stay until nearly the end", () => {
+    const nextToIt = { ...rosette, landmark: [102, 26] as [number, number] };
+    const at = tripView(nextToIt, wide);
+    expect(onTheStage(at(0.8).onStage(102, 26), wide)).toBe(true);
+    expect(at(0.8).turn).not.toBe(0);
+  });
+
+  it("still arrives at the photograph exactly as it is from Earth", () => {
+    for (const stage of [wide, phone]) {
+      close(
+        tripView(withLandmark(stage), stage)(1).photoOnStage,
+        [1, 0, 0, 1, 0, 0],
+        9,
+      );
+    }
+  });
+});

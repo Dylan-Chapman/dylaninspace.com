@@ -136,7 +136,11 @@ They fade only at the very end, once the photograph nearly fills the stage, sinc
 Lines and names stop at the photograph's frame, so they never cover it.
 A star's name keeps the same distance from its star as on the panel, so it stays beside the star however large the sky is drawn.
 When the panel has no room to name the star "Finding it" starts from, the trip names it beside the star itself, once it has drawn the sky large enough to make room.
-It turns the sky only once the hills have left the stage, so the ground never tips, and it finishes turning before the photograph fills much of the stage, so the reader arrives at it the right way up.
+As it closes in, the view leans toward the star "Finding it" starts from, so that star and the photograph stay on the stage together for as long as they fit.
+The lean grows and fades with the zoom alone, so the view drifts along one smooth curve rather than aiming at one framing and then another.
+It turns the sky only once the hills and that star have left the stage, so the ground never tips and directions such as "below Betelgeuse" still match what the reader sees.
+It finishes turning before the photograph fills much of the stage, so the reader arrives at it the right way up.
+When that star is so close to the photograph that it would stay on the stage almost to the end, the trip turns anyway, since by then the reader has found the photograph.
 Fainter stars come in as it closes in, as the close-up shows more stars than the first panel.
 Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.

@@ -78,6 +78,8 @@ export interface TripSky {
    * room for it.
    */
   names: (Label & { kind: NameKind; of?: Point; late?: boolean })[];
+  /** Where the star "Finding it" starts from is, if it's in reach. */
+  landmark?: Point;
   /** The compass points along the horizon. */
   compass: Label[];
   /** The first panel's size, and how far down it the horizon is, in its units. */
@@ -206,6 +208,9 @@ function tripSky(
       others: runsOf(otherFigures(constellation)),
     },
     names: [...names, ...lateName],
+    ...(landmarkAt && {
+      landmark: [rounded(landmarkAt[0]), rounded(landmarkAt[1])] as Point,
+    }),
     compass: view.compass,
     panel: { width: WIDE, height: PANEL, horizon: HORIZON },
     drawn: {

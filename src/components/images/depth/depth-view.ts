@@ -288,6 +288,7 @@ export async function openDepthView(
         width: scene.width,
         height: scene.height,
         top: trip.top,
+        landmark: trip.landmark,
         panel: trip.panel,
         fromEarth: 1 / projection.photoPixelsPerPixel(0),
       },

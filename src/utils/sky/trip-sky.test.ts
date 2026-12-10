@@ -51,6 +51,11 @@ describe("tripSkyFor", () => {
     ).toBe(true);
   });
 
+  it("says where the landmark is, for the trip to keep it in sight", () => {
+    const betelgeuse = sky.names.find(({ text }) => text === "Betelgeuse")!;
+    expect(sky.landmark).toEqual([betelgeuse.x, betelgeuse.y]);
+  });
+
   it("adds the landmark's name, late, when the first panel had no room for it", () => {
     const landmark = sky.names.filter(({ kind }) => kind === "landmark");
     expect(landmark).toMatchObject([{ text: "Betelgeuse", late: true }]);

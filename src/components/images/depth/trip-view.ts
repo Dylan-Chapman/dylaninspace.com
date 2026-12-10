@@ -9,9 +9,25 @@ import type { TripSky } from "@/utils/sky/trip-sky";
 // How far the hills rise above the horizon, in the view's units, at most.
 const HILLS = 7;
 // The turn to put the photograph the way up it is from Earth starts once the
-// hills are off the stage and ends at this much of the zoom, measured in how
-// many times larger the sky is drawn, so it's over well before arriving.
-const TURNED_BY = 0.8;
+// hills and the landmark are off the stage and ends at this much of the zoom,
+// measured in how many times larger the sky is drawn, so it's over well before
+// arriving. It always starts early enough to take at least half of what's
+// left, and never later than this much of the zoom.
+const TURNED_BY = 0.9;
+const TURN_STARTS_BY = 0.7;
+// Room kept at the stage's edges for the landmark's name, in CSS pixels, and
+// never more than a quarter of the stage.
+const NAME_ROOM_SIDE = 110;
+const NAME_ROOM_TOP = 70;
+// The view leans toward the landmark once the two are this far apart, in how
+// many times the room there is beside the photograph's middle, and leans
+// fully by this far, moving the photograph at most this much of the room off
+// the middle. It slides back to the photograph between the last two, which
+// are far enough apart to look like a slow drift rather than a correction.
+const LEAN_FROM = 0.8;
+const LEANS_FULLY = 2;
+const LEANS_AT_MOST = 0.6;
+const RECENTERS_BY = 6;
 // The photograph's middle slides to the middle of the stage over this much
 // of the trip.
 const CENTERED_BY = 0.5;
@@ -32,6 +48,8 @@ export interface TripSetting {
   /** How high the sky's stars reach, as the view's y. */
   top: number;
   panel: TripSky["panel"];
+  /** The star "Finding it" starts from, which the view keeps in sight while it can. */
+  landmark?: Point;
   /** How many CSS pixels a pixel of the photograph spans from Earth. */
   fromEarth: number;
 }
@@ -76,7 +94,7 @@ export const canArrive = ([a, b, c, d]: Matrix) => a * d - b * c > 0;
  * the view from Earth, on a stage of `stage`'s size.
  */
 export function tripView(setting: TripSetting, stage: Stage) {
-  const { photo, width, height, top, panel, fromEarth } = setting;
+  const { photo, width, height, top, panel, landmark, fromEarth } = setting;
   const [a, b, , , e, f] = photo;
   const size = Math.hypot(a, b);
   const angle = Math.atan2(b, a);
@@ -104,28 +122,86 @@ export function tripView(setting: TripSetting, stage: Stage) {
     startScale * (target[1] - startMiddle[1]),
   ];
 
+  // The view leans from the photograph toward the landmark to keep it on the
+  // stage while they're close, then drifts back to the photograph. How far it
+  // leans depends only on the zoom, so the view moves along one smooth curve.
+  const toLandmark = landmark
+    ? [landmark[0] - target[0], landmark[1] - target[1]]
+    : [0, 0];
+  const room = [
+    Math.max(stage.width / 2 - NAME_ROOM_SIDE, stage.width / 4),
+    Math.max(stage.height / 2 - NAME_ROOM_TOP, stage.height / 4),
+  ];
+  // How far apart the two are, in rooms, for each CSS pixel a unit of the sky
+  // spans. The view leans only before the turn, while the sky is still the
+  // way up the first panel draws it.
+  const apart = Math.max(
+    Math.abs(toLandmark[0]) / room[0],
+    Math.abs(toLandmark[1]) / room[1],
+  );
+  const leanAt = (scale: number) => {
+    if (apart === 0) return 0;
+    const far = Math.log(apart * scale);
+    const leaning = smoothstep(Math.log(LEAN_FROM), Math.log(LEANS_FULLY), far);
+    const recentering = smoothstep(
+      Math.log(LEANS_FULLY),
+      Math.log(RECENTERS_BY),
+      far,
+    );
+    return (LEANS_AT_MOST * leaning * (1 - recentering)) / (apart * scale);
+  };
+  // Where the photograph's middle is on the stage before any turn: sliding
+  // from the first panel's layout to the stage's middle, less the lean.
+  const unturnedOffset = (trip: number, scale: number, leaning: number) => {
+    const sliding = 1 - smoothstep(0, CENTERED_BY, trip);
+    const lean = (1 - sliding) * leaning * leanAt(scale) * scale;
+    return [
+      startOffset[0] * sliding - lean * toLandmark[0],
+      startOffset[1] * sliding - lean * toLandmark[1],
+    ];
+  };
+
   // Turn the shortest way round.
   const fullTurn = -angle;
   const halfDiagonal = Math.hypot(stage.width, stage.height) / 2;
   const hillsBelow = panel.horizon - HILLS - target[1];
-  const hillsGone = Math.min(
-    (halfDiagonal + Math.hypot(...startOffset)) / (startScale * hillsBelow),
-    zoomed,
+  const hillsGone =
+    (halfDiagonal + Math.hypot(...startOffset)) / (startScale * hillsBelow);
+  const turnStart = Math.min(
+    Math.max(Math.log(hillsGone), landmark ? Math.log(landmarkLeaves()) : 0),
+    TURN_STARTS_BY * Math.log(zoomed),
   );
-  const turnStart = Math.log(hillsGone);
-  const turnEnd = Math.max(turnStart, TURNED_BY * Math.log(zoomed));
+  const turnEnd = Math.max(
+    TURNED_BY * Math.log(zoomed),
+    (turnStart + Math.log(zoomed)) / 2,
+  );
+
+  /** How much larger the sky is drawn when the landmark leaves the stage for good. */
+  function landmarkLeaves() {
+    for (let step = 1000; step >= 0; step--) {
+      const zoom = zoomed ** (step / 1000);
+      const scale = startScale * zoom;
+      const [x, y] = unturnedOffset(step / 1000, scale, 1);
+      if (
+        Math.abs(x + scale * toLandmark[0]) <= stage.width / 2 &&
+        Math.abs(y + scale * toLandmark[1]) <= stage.height / 2
+      )
+        return zoom;
+    }
+    return 1;
+  }
 
   return function at(trip: number): TripFrame {
     const zoom = zoomed ** trip;
     const scale = startScale * zoom;
-    const turn =
-      turnEnd > turnStart
-        ? fullTurn * smoothstep(turnStart, turnEnd, Math.log(zoom))
-        : fullTurn * Number(trip >= 1);
-    const sliding = 1 - smoothstep(0, CENTERED_BY, trip);
-    const offset = [startOffset[0] * sliding, startOffset[1] * sliding];
+    const turning = smoothstep(turnStart, turnEnd, Math.log(zoom));
+    const turn = fullTurn * turning;
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
+    // Any lean left once the turn starts goes with it, so the trip still
+    // arrives centered on the photograph.
+    const [x, y] = unturnedOffset(trip, scale, 1 - turning);
+    const offset = [cos * x - sin * y, sin * x + cos * y];
     const photoSize = zoom / zoomed;
     const turned = turn + angle;
     const photoOnStage: Matrix = [
