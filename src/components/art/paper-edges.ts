@@ -22,6 +22,12 @@ const INSET = 1.3;
 const OUTSIDE = 2;
 const STRIP = OUTSIDE + DEPTH + 1;
 
+/**
+ * How much shallower a scrap's edge is than a sheet's: matched by eye, so a
+ * scrap the size of a button looks as slightly deckled as a page does.
+ */
+const SCRAP = 0.5;
+
 /** Distance between the points of the uneven line, in pixels. */
 const STEP = 2;
 
@@ -95,12 +101,15 @@ function strip(
   return `url("data:image/svg+xml,${svg.replace(/[<>#%]/g, encodeURIComponent)}")`;
 }
 
+const depths = (scale: number) =>
+  `--deckle-depth:${DEPTH * scale}px;--deckle-outside:${OUTSIDE * scale}px;--deckle-strip:${STRIP * scale}px`;
+
 /**
  * The CSS variables that hold each side's strip and its length, and the depths
- * that the paper's mask is measured in.
+ * that the paper's mask is measured in, which are smaller on a scrap.
  */
 export const deckleCss = () =>
-  `:root{--deckle-depth:${DEPTH}px;--deckle-outside:${OUTSIDE}px;--deckle-strip:${STRIP}px;${SIDES.map(
+  `:root{${depths(1)};${SIDES.map(
     ({ side, length, seed }) =>
       `--deckle-${side}:${strip(side, length, seed)};--deckle-${side}-length:${length}px`,
-  ).join(";")}}`;
+  ).join(";")}}.paper-scrap{${depths(SCRAP)}}`;

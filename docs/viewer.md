@@ -121,7 +121,8 @@ Each credit links to its license, since Gaia's and SIMBAD's licenses ask for tha
 ## The trip in from the ground
 
 For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
-A link under that panel, "Close in from the ground", opens the viewer there.
+A scrap of night paper under that panel, "Travel there in 3D", opens the viewer there.
+The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching, the keys or the slider, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
@@ -147,8 +148,8 @@ On a phone or a screen held upright, the sky above the first panel runs out befo
 While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
 Stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
 
-The trip is all motion, so a reader who prefers reduced motion doesn't get one: the link isn't shown, and the 3D view starts at Earth, as it does without a trip.
-The still finder chart stays as it is for them, and for sharing and printing.
+The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.
+They get both panels of the still finder chart instead.
 
 ## The address
 

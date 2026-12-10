@@ -78,9 +78,11 @@ Its compass goes in whichever corner covers the fewest stars and lines.
 The second is drawn from the first, so both are the same way up as the sky looks on those evenings: north up and east to the left facing south, and the other way round facing north.
 Stars are drawn small enough that the brightest don't outweigh the photograph.
 They're drawn in ink like the rest of the paper, with names in italic like a printed star atlas, and their captions are set like any other figure's.
-Under the first panel, for an image with a 3D view, a link, "Close in from the ground", opens the 3D view on that same sky at night and travels in to the photograph, ending at the view from Earth.
+For an image with a 3D view, a small scrap of night paper centered under the first panel, "Travel there in 3D", opens the 3D view on that same sky at night and travels in to the photograph, ending at the view from Earth.
 It's there because a still chart shows where the photograph is, but closing in from the whole sky to the photograph shows how small it is and how it sits among the stars the reader knows.
-The link is hidden for readers who prefer reduced motion, since the trip is all motion, and the chart above it stays the same for everyone.
+The trip takes the second panel's place, so for these images the second panel, its square on the first panel and the first panel's number show only to readers who prefer reduced motion, have JavaScript turned off, or whose browser can't show the 3D view.
+The scrap is hidden for those readers, since the trip is all motion or can't run, and they get both still panels instead.
+The scrap is a piece of the sky's own paper laid on the page, with the link in the serif and an arrow, so it reads as something to choose rather than as one of the labels; it lifts a little under the pointer.
 An image has a subtitle only when there's something to say that the details and the observation log don't already cover, rather than a stock line such as how many nights it took.
 
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the photographed object through the real stars in front of and behind it, placed at their distances from Gaia.

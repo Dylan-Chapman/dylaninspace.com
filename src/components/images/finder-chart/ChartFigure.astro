@@ -18,6 +18,8 @@ interface Props {
   wide?: boolean;
   /** Where a wide panel starts on phones, in the SVG's units across. */
   startAt?: number;
+  /** Hides the panel's number whenever the trip in replaces the second panel. */
+  numberReplacedByTrip?: boolean;
   class?: string;
 }
 
@@ -27,6 +29,7 @@ const {
   caption,
   wide = false,
   startAt = WIDE / 2,
+  numberReplacedByTrip = false,
   class: className,
 } = Astro.props;
 
@@ -65,7 +68,12 @@ const fade = {
     </svg>
   )}
   <figcaption class="caption mt-3 flex gap-3">
-    <span class="text-ink">{number}</span>
+    <span
+      class="text-ink"
+      data-replaced-by-trip={numberReplacedByTrip || undefined}
+    >
+      {number}
+    </span>
     <span id={`chart-${number}`}>{caption}</span>
   </figcaption>
 </figure>

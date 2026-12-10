@@ -124,6 +124,11 @@ function setUp(
   if (tripOpener && hasTrip) {
     tripOpener.hidden = false;
     openFrom(tripOpener.querySelector("a")!, true, { sky: 0 });
+  } else {
+    // Without the trip, the second panel shows to everyone again.
+    for (const part of document.querySelectorAll("[data-replaced-by-trip]")) {
+      part.removeAttribute("data-replaced-by-trip");
+    }
   }
 
   const followAddress = () => {

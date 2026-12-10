@@ -5,11 +5,13 @@
  * a drawing of it next to the moon. Under them, a finder chart closes in on
  * it in two panels, both the same way up: the sky facing it on the evenings
  * it's highest from the site's latitude, and a small area of that sky
- * enlarged, with the photograph in it.
+ * enlarged, with the photograph in it. Where the 3D view can travel in from
+ * the first panel, a scrap of paper under it starts that trip, which takes
+ * the second panel's place.
  */
 import type { ImageMetadata } from "astro";
-import ArrowLink from "@/components/common/ArrowLink.astro";
 import DetailList from "@/components/common/DetailList.astro";
+import ScrapLink from "@/components/common/ScrapLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import FieldBesideTheMoon from "@/components/images/FieldBesideTheMoon.astro";
 import CloseUp from "@/components/images/finder-chart/CloseUp.astro";
@@ -26,10 +28,18 @@ interface Props {
   photo: ImageMetadata;
   /** Where the photograph is in the sky, worked out from `solve`. */
   position: SkyPosition;
+  /** Starts the 3D view on the first panel's sky, in place of the second panel. */
+  travelsIn?: boolean;
   class?: string;
 }
 
-const { solve, photo, position, class: className } = Astro.props;
+const {
+  solve,
+  photo,
+  position,
+  travelsIn = false,
+  class: className,
+} = Astro.props;
 const center = [position.center.ra, position.center.dec] as const;
 const constellation = position.constellations[0];
 // The compass marks show which way north is; both charts are the same
@@ -64,18 +74,21 @@ const enlarged = closeUp(
     center={[...center]}
     constellation={constellation}
     closeUp={enlarged}
+    travelsIn={travelsIn}
     class="mt-16"
   />
-  {/* Shown by the viewer's script when the image's 3D view can start with
-    a trip in from this sky to the photograph. */}
-  <p data-trip-open hidden class="mt-3">
-    <ArrowLink href="#3d?sky">Close in from the ground</ArrowLink>
-  </p>
-  <CloseUp
-    panel={enlarged}
-    photo={photo}
-    constellation={constellationNames[constellation]}
-    turned={turned}
-    class="mt-10"
-  />
+  {travelsIn && (
+    /* Shown by the viewer's script when the 3D view can run the trip. */
+    <div data-trip-open hidden class="mt-10 flex justify-center">
+      <ScrapLink href="#3d?sky">Travel there in 3D</ScrapLink>
+    </div>
+  )}
+  <div class="mt-10" data-replaced-by-trip={travelsIn || undefined}>
+    <CloseUp
+      panel={enlarged}
+      photo={photo}
+      constellation={constellationNames[constellation]}
+      turned={turned}
+    />
+  </div>
 </section>

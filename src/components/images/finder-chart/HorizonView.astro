@@ -4,6 +4,8 @@
  * photograph on the evenings it's highest, from the site's latitude, over
  * the dusk sky's hills drawn in hatching. An outlined square numbered 2
  * around the photograph marks the part the second panel shows enlarged.
+ * Where the 3D view travels in from this panel instead, the square and the
+ * panel's number show only when the second panel does.
  */
 import ChartFigure from "@/components/images/finder-chart/ChartFigure.astro";
 import ConstellationLines from "@/components/images/finder-chart/ConstellationLines.astro";
@@ -38,10 +40,22 @@ interface Props {
   constellation: string;
   /** The close-up, whose area and frame the view outlines. */
   closeUp: CloseUp;
+  /** Hides the second panel's square whenever the trip in replaces that panel. */
+  travelsIn?: boolean;
   class?: string;
 }
 
-const { center, constellation, closeUp, class: className } = Astro.props;
+const {
+  center,
+  constellation,
+  closeUp,
+  travelsIn = false,
+  class: className,
+} = Astro.props;
+const replacedByTrip = travelsIn || undefined;
+const square = travelsIn
+  ? ""
+  : ", in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged";
 const { area, frameInView } = closeUp;
 const view = horizonView(center, constellation, config.latitude, closeUp);
 const highest = whenHighest(...center, config.latitude);
@@ -56,8 +70,9 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   wide
   startAt={view.target[0]}
   number={1}
+  numberReplacedByTrip={travelsIn}
   class={className}
-  label={`The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place, in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged.`}
+  label={`The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place${square}.`}
   caption={`Facing ${view.facing}${when}`}
 >
   <ConstellationLines
@@ -67,7 +82,7 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   />
   <Stars stars={view.stars} />
   {/* Drawn like the second panel's own border, and numbered like it. */}
-  <g fill="none">
+  <g fill="none" data-replaced-by-trip={replacedByTrip}>
     <rect
       x={area.x}
       y={area.y}
@@ -93,10 +108,11 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     stroke-linejoin="round"
   />
   <text
+    class="fill-ink stroke-surface font-mono"
+    data-replaced-by-trip={replacedByTrip}
     x={view.areaNumber.x}
     y={view.areaNumber.y}
     text-anchor={view.areaNumber.anchor}
-    class="fill-ink stroke-surface font-mono"
     stroke-width="1"
     paint-order="stroke"
     font-size={AREA_NUMBER_SIZE}

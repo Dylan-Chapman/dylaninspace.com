@@ -1,0 +1,30 @@
+---
+/**
+ * A link written on a small scrap of night paper laid on a page, in the serif
+ * with an arrow, so it reads as something to choose rather than a label. The
+ * whole scrap can be chosen.
+ */
+import Paper from "@/components/common/Paper.astro";
+
+interface Props {
+  href: string;
+  class?: string;
+}
+
+const { href, class: className } = Astro.props;
+---
+
+<Paper tone="night" seed={href} class:list={["paper-scrap", className]}>
+  <a
+    href={href}
+    class="group inline-flex items-baseline gap-2 font-serif whitespace-nowrap text-base italic outline-none after:absolute after:inset-0"
+  >
+    <slot />
+    <span
+      class="not-italic transition-transform group-hover:translate-x-0.5"
+      aria-hidden="true"
+    >
+      →
+    </span>
+  </a>
+</Paper>

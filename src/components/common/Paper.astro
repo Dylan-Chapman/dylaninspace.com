@@ -8,8 +8,11 @@ import { seedFrom } from "@/utils/random";
 
 interface Props {
   as?: "div" | "section" | "article" | "aside" | "li" | "figure";
-  /** Cream paper by default; rose for the Lately passage and callouts. */
-  tone?: "cream" | "rose";
+  /**
+   * Cream paper by default; rose for the Lately passage and callouts; night
+   * for a scrap of the sky's own paper laid on cream.
+   */
+  tone?: "cream" | "rose" | "night";
   /** Decides how the deckled edge falls, so that neighbors differ. */
   seed?: string;
   class?: string;
@@ -28,7 +31,7 @@ const shift = seedFrom(seed) % 1000;
 
 <Tag
   class:list={[
-    "surface-paper paper",
+    tone === "night" ? "surface-sky paper paper-night" : "surface-paper paper",
     tone === "rose" && "paper-rose",
     className,
   ]}

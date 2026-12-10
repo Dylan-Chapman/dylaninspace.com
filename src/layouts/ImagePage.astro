@@ -200,7 +200,13 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
                 <Fragment set:html={text} />
               </div>
             )}
-            {sky && <InTheSky {...sky} class:list={[hasText && "mt-16"]} />}
+            {sky && (
+              <InTheSky
+                {...sky}
+                travelsIn={Boolean(depth?.sky)}
+                class:list={[hasText && "mt-16"]}
+              />
+            )}
             {(log || sky) && (
               <ObservationLog
                 details={logDetails}

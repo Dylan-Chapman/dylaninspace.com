@@ -206,6 +206,11 @@
     --paper-rim: 1px;
     --paper-rim-color: color-mix(in oklab, var(--paper-dark), black 45%);
     --paper-shadow: 0 0.1rem 0.3rem rgb(0 0 0 / 0.35);
+    --paper-edge-shade: color-mix(
+      in oklab,
+      var(--color-clay-600) 35%,
+      transparent
+    );
     position: relative;
     isolation: isolate;
     background-color: transparent;
@@ -282,7 +287,7 @@
          with the scanned grain on top, worked out ahead of time for light
          surfaces. */
       background:
-        url("../assets/textures/grain-light.webp"),
+        var(--paper-grain, url("../assets/textures/grain-light.webp")),
         radial-gradient(
           140% 130% at 45% 40%,
           var(--paper-light) 35%,
@@ -291,8 +296,7 @@
       background-clip: padding-box;
       /* A warm shade that fades inward from the edge. It starts as deep in
          as the deckled edge can cut, so the cut never removes it. */
-      box-shadow: inset 0 0 1.5rem var(--deckle-depth)
-        color-mix(in oklab, var(--color-clay-600) 35%, transparent);
+      box-shadow: inset 0 0 1.5rem var(--deckle-depth) var(--paper-edge-shade);
     }
   }
 
@@ -317,6 +321,52 @@
       var(--color-rose-300),
       var(--color-clay-400) 35%
     );
+  }
+
+  /* The sky's own paper, darker toward its edges, with the grain worked out
+     for dark surfaces and a cool shade at the edge rather than a warm one. */
+  .paper-night {
+    --paper-light: var(--color-night-800);
+    --paper-dark: var(--color-night-950);
+    --paper-rim-color: var(--color-night-950);
+    --paper-grain: url("../assets/textures/grain-dark.webp");
+    --paper-edge-shade: rgb(0 0 0 / 0.35);
+  }
+
+  /* A small scrap of paper laid on a page that does something when chosen,
+     such as opening the 3D view. Its edge is shallower than a sheet's, its
+     shadow is paper on paper, and it lifts a little under the pointer. */
+  .paper-scrap {
+    --paper-shadow: 0 0.15rem 0.3rem rgb(74 52 30 / 0.25);
+    display: inline-block;
+    padding: 0.4rem 1.1rem 0.5rem;
+    transition:
+      translate 150ms,
+      box-shadow 150ms;
+
+    &::after {
+      box-shadow: inset 0 0 0.6rem var(--deckle-depth) var(--paper-edge-shade);
+    }
+
+    &:hover,
+    &:has(:focus-visible) {
+      translate: 0 -2px;
+      --paper-shadow: 0 0.35rem 0.6rem rgb(74 52 30 / 0.3);
+    }
+  }
+  .paper-scrap:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* The trip in from the ground takes the second panel's place for readers
+     who can take it. Without JavaScript or with reduced motion the panel
+     stays, and the viewer's script shows it again when the 3D view can't
+     run. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    [data-replaced-by-trip] {
+      display: none;
+    }
   }
 }
 
