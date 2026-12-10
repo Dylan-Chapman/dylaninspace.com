@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, overlaps, type Point } from "@/utils/sky/chart";
+import {
+  boxOf,
+  circleBox,
+  figures,
+  linesCross,
+  overlaps,
+  type Point,
+} from "@/utils/sky/chart";
 import { closeUp } from "@/utils/sky/finder-chart";
+import { howToFind } from "@/utils/sky/finding";
 import {
   HORIZON,
   NAME_SIZE,
@@ -10,7 +18,7 @@ import {
   horizonView,
   type HorizonView,
 } from "@/utils/sky/horizon-view";
-import { landmarks } from "@/utils/sky/landmarks";
+import { landmarks, patterns } from "@/utils/sky/landmarks";
 import { rosette as rosetteSolve } from "@/utils/sky/test-helpers";
 
 const rosette = horizonView(
@@ -90,12 +98,12 @@ describe("horizonView", () => {
   });
 
   it("names the pattern “Finding it” starts from before other names can take its place", () => {
-    // Beside Aljanah, where the close-up's area leaves room around the
-    // Northern Cross for only one name, which Cygnus's would otherwise take.
-    const area = { x: 96.42, y: 19.84, size: 8.26 };
+    // Beside Aljanah, where the close-up's area and the names placed before
+    // it leave the Northern Cross no room unless it's named first.
+    const area = { x: 81.42, y: 15.46, size: 20.37 };
     const aljanah = landmark("Aljanah");
     const unpatterned = { ...aljanah, pattern: undefined };
-    const point: Point = [315, 30];
+    const point: Point = [291.6, 34];
     expect(
       namesIn(horizonView(point, "Cyg", 35, { area, landmark: unpatterned })),
     ).not.toContain("Northern Cross");
@@ -155,6 +163,61 @@ describe("horizonView", () => {
         expect(overlaps(box, other)).toBe(false);
       });
     });
+  });
+});
+
+describe("horizonView's names", () => {
+  const pinwheelCenter: Point = [210.8, 54.35];
+  const pinwheel = horizonView(pinwheelCenter, "UMa", 35, unmarked);
+  const placeFor = (center: Point, landmark?: Point) =>
+    groundView(center, 35, landmark).place;
+  const placedLines = (lines: Point[][], place: (point: Point) => unknown) =>
+    lines.map((line) => line.map(place) as (Point | undefined)[]);
+  const boldLines = (center: Point, constellation: string) =>
+    placedLines(
+      [
+        ...patterns
+          .filter((pattern) => pattern.constellation !== constellation)
+          .flatMap(({ lines }) => lines),
+        ...figures[constellation],
+      ],
+      placeFor(center),
+    );
+
+  it("keeps star names off the patterns' lines when another side has room", () => {
+    // Facing north toward the Pinwheel, Pollux's and Deneb's names would
+    // otherwise go on their right, across Gemini and the Northern Cross.
+    const lines = boldLines(pinwheelCenter, "UMa");
+    for (const text of ["Pollux", "Deneb"]) {
+      const name = pinwheel.starNames.find((label) => label.text === text)!;
+      expect(linesCross(lines, boxOf(name, STAR_NAME_SIZE))).toBe(false);
+    }
+  });
+
+  it("keeps a pattern's name off its own stars when there's room", () => {
+    // Facing north toward the California Nebula, the Big Dipper's name fits
+    // inside its bowl only by covering one of its stars.
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    const name = california.names.find(({ text }) => text === "Big Dipper")!;
+    const box = boxOf(name, NAME_SIZE);
+    expect(
+      california.stars.some((star) => overlaps(box, circleBox(star))),
+    ).toBe(false);
+  });
+
+  it("names a constellation near the middle of its lines, not off at one end", () => {
+    // The Rosette as its page shows it, found from Betelgeuse. Monoceros is
+    // wide and faint, and the close-up's area and the names around it take
+    // the places beside its outer edges.
+    const from = howToFind([98, 5], 35)!.from;
+    const found = closeUp(rosetteSolve, 4585, 3475, "Mon", 35, from);
+    const view = horizonView([98, 5], "Mon", 35, found);
+    const monoceros = view.names.find(({ text }) => text === "Monoceros")!;
+    const { left, right } = boxOf(monoceros, NAME_SIZE);
+    const place = placeFor([98, 5], from.point);
+    const xs = figures.Mon.flat().flatMap((point) => place(point)?.[0] ?? []);
+    expect((left + right) / 2).toBeGreaterThan(Math.min(...xs));
+    expect((left + right) / 2).toBeLessThan(Math.max(...xs));
   });
 });
 

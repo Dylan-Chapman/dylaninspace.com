@@ -5,9 +5,12 @@
  */
 import {
   ASCENT,
+  besideStar,
   boundsOf,
+  boxOf,
   capitalsBoxOf,
   circleBox,
+  clipSegment,
   figures,
   linesCross,
   namePlacer,
@@ -17,6 +20,7 @@ import {
   pathOf,
   placeStars,
   round,
+  starAt,
   type Box,
   type ChartLines,
   type Label,
@@ -64,6 +68,12 @@ const AREA_NUMBER_ROOM = 0.6;
 // A pattern is named only when more than this share of its points are in
 // view, so a piece of one at the edge isn't named as though it were whole.
 const MOSTLY = 0.5;
+
+// The sky part of the view, where lines are drawn.
+const VIEW: Box = { left: 0, right: WIDE, top: 0, bottom: HORIZON };
+// The least a pattern's name keeps from a line or star it's placed beside,
+// about the radius of a bright star.
+const LINE_GAP = 1.2;
 
 const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
@@ -213,19 +223,37 @@ export function horizonView(
   const areaNumber =
     corners.find((label) => isClear(numberBox(label))) ?? corners[0];
 
-  // Names are placed one at a time, each on the first side of its star or
-  // pattern where it covers no other name, bright star, the close-up's area
-  // or its number.
-  const names = namePlacer([WIDE, HORIZON - 4], stars, [
-    boundsOf(
-      [
-        [area.x, area.y],
-        [area.x + area.size, area.y + area.size],
-      ],
-      1,
-    ),
-    numberBox(areaNumber),
-  ]);
+  const otherFigures = Object.entries(figures)
+    .filter(([name]) => name !== constellation)
+    .flatMap(([, lines]) => lines);
+  const faintLines = otherFigures.map((line) => line.map(place));
+
+  // Names are placed one at a time, each where it covers no other name,
+  // bright star, the close-up's area or its number. A name keeps off every
+  // star and the patterns' lines where it can, and then off the faint lines.
+  const names = namePlacer(
+    [WIDE, HORIZON - 4],
+    stars,
+    [
+      boundsOf(
+        [
+          [area.x, area.y],
+          [area.x + area.size, area.y + area.size],
+        ],
+        1,
+      ),
+      numberBox(areaNumber),
+    ],
+    {
+      cost: (box) =>
+        linesCross(drawnLines, box) ||
+        stars.some((star) => overlaps(box, circleBox(star)))
+          ? 2
+          : linesCross(faintLines, box)
+            ? 1
+            : 0,
+    },
+  );
 
   // The pattern "Finding it" starts from is named before anything else, so
   // nothing takes its places, and beside one of its stars when there's no
@@ -287,19 +315,53 @@ export function horizonView(
       .filter((point): point is Point => point !== undefined && inView(point));
   }
 
-  /** Places a pattern's name below, above, right or left of it. */
-  function nameAround(placed: Point[], text: string) {
-    if (placed.length === 0) return [];
-    const { left, right, top, bottom } = boundsOf(placed);
+  /** The pieces of some lines that are drawn in the view. */
+  function piecesInView(lines: Point[][]) {
+    return lines.flatMap((line) => {
+      const placed = line.map(place);
+      return placed.flatMap((from, i) => {
+        const to = placed[i + 1];
+        const piece = from && to && clipSegment(from, to, VIEW);
+        return piece ? [piece] : [];
+      });
+    });
+  }
+
+  /**
+   * Places a pattern's name as near the middle of its lines in view as it
+   * fits: around them, at their middle, or beside one of their stars or
+   * pieces.
+   */
+  function nameAround(lines: Point[][], text: string) {
+    const pieces = piecesInView(lines);
+    if (pieces.length === 0) return [];
+    const { left, right, top, bottom } = boundsOf(pieces.flat());
+    const middle = middleOf(pieces);
     const x = round((left + right) / 2);
     const y = round((top + bottom) / 2 + 1.5);
+    const besides = [...inViewOf(lines), ...pieces.map(midpointOf)].flatMap(
+      (at) => {
+        const r = Math.max(starAt(stars, at)?.r ?? 0, LINE_GAP);
+        return besideStar({ x: at[0], y: at[1], r }, text);
+      },
+    );
+    const places: Label[] = [
+      { x, y: round(bottom + 5.5), text, anchor: "middle" },
+      { x, y: round(top - 2.5), text, anchor: "middle" },
+      { x: round(right + 2), y, text, anchor: "start" },
+      { x: round(left - 2), y, text, anchor: "end" },
+      {
+        x: round(middle[0]),
+        y: round(middle[1] + 1.5),
+        text,
+        anchor: "middle",
+      },
+      ...besides,
+    ];
+    const away = (label: Label) =>
+      distance(midpointOfBox(boxOf(label, NAME_SIZE)), middle);
     return names.place(
-      [
-        { x, y: round(bottom + 5.5), text, anchor: "middle" },
-        { x, y: round(top - 2.5), text, anchor: "middle" },
-        { x: round(right + 2), y, text, anchor: "start" },
-        { x: round(left - 2), y, text, anchor: "end" },
-      ],
+      places.sort((a, b) => away(a) - away(b)),
       NAME_SIZE,
     );
   }
@@ -307,13 +369,13 @@ export function horizonView(
   function nameOf(lines: Point[][], text: string, whole = 0) {
     const placed = inViewOf(lines);
     return placed.length > whole * lines.flat().length
-      ? nameAround(placed, text)
+      ? nameAround(lines, text)
       : [];
   }
 
   function nameAlways({ lines, name }: Pattern) {
     const placed = inViewOf(lines);
-    const around = nameAround(placed, name);
+    const around = nameAround(lines, name);
     if (around.length > 0) return around;
     for (const point of placed) {
       const beside = names.beside(point, name, NAME_SIZE);
@@ -325,13 +387,7 @@ export function horizonView(
   return {
     facing,
     stars: names.pairedStars(),
-    others: pathOf(
-      Object.entries(figures)
-        .filter(([name]) => name !== constellation)
-        .flatMap(([, lines]) => lines),
-      place,
-      size,
-    ),
+    others: pathOf(otherFigures, place, size),
     patterns: [
       ...namedPatterns.map((pattern) => ({
         d: pathOf(pattern.lines, place, size),
@@ -368,3 +424,33 @@ export function horizonView(
 }
 
 const linesKey = ({ name }: Pattern) => pairKey("lines", name);
+
+const distance = ([x0, y0]: Point, [x1, y1]: Point) =>
+  Math.hypot(x1 - x0, y1 - y0);
+
+const midpointOf = ([[x0, y0], [x1, y1]]: [Point, Point]): Point => [
+  (x0 + x1) / 2,
+  (y0 + y1) / 2,
+];
+
+const midpointOfBox = ({ left, right, top, bottom }: Box): Point => [
+  (left + right) / 2,
+  (top + bottom) / 2,
+];
+
+/** The middle of some pieces of lines, each counted by its length. */
+function middleOf(pieces: [Point, Point][]): Point {
+  const lengths = pieces.map(([from, to]) => distance(from, to));
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const weights = total > 0 ? lengths : lengths.map(() => 1);
+  const sum = total > 0 ? total : pieces.length;
+  return pieces
+    .map(midpointOf)
+    .reduce<Point>(
+      ([x, y], [mx, my], i) => [
+        x + (mx * weights[i]) / sum,
+        y + (my * weights[i]) / sum,
+      ],
+      [0, 0],
+    );
+}

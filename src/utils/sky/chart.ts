@@ -189,7 +189,15 @@ export const overlaps = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** Whether a straight piece of a line crosses a box or touches it. */
-function segmentCrosses([x0, y0]: Point, [x1, y1]: Point, box: Box) {
+const segmentCrosses = (from: Point, to: Point, box: Box) =>
+  clipSegment(from, to, box) !== undefined;
+
+/** The part of a straight piece of a line inside a box, if any. */
+export function clipSegment(
+  [x0, y0]: Point,
+  [x1, y1]: Point,
+  box: Box,
+): [Point, Point] | undefined {
   // Clips the piece to each side of the box in turn, as the fraction of
   // its length from its start, and checks something is left.
   const dx = x1 - x0;
@@ -203,15 +211,18 @@ function segmentCrosses([x0, y0]: Point, [x1, y1]: Point, box: Box) {
     [dy, box.bottom - y0],
   ]) {
     if (step === 0) {
-      if (room < 0) return false;
+      if (room < 0) return undefined;
       continue;
     }
     const at = room / step;
     if (step < 0) from = Math.max(from, at);
     else to = Math.min(to, at);
-    if (from > to) return false;
+    if (from > to) return undefined;
   }
-  return true;
+  return [
+    [x0 + dx * from, y0 + dy * from],
+    [x0 + dx * to, y0 + dy * to],
+  ];
 }
 
 /**
@@ -333,17 +344,24 @@ export function placeStars(
 // bigger one.
 const SMALL_STAR = 1.2;
 
+interface PlacerOptions {
+  /** Rules out more places for a name. */
+  isClear?: (box: Box) => boolean;
+  /** How bad a place is for a name, such as for covering lines. */
+  cost?: (box: Box) => number;
+}
+
 /**
- * Places names one at a time in a drawing `size` wide and tall, each on the
- * first of its sides where it stays inside and covers nothing placed before
- * it: no other name, none of `boxes` and no star but the smallest of
- * `stars`. `isClear` can rule out more places for a name.
+ * Places names one at a time in a drawing `size` wide and tall. Each goes on
+ * the first of its sides that costs least, among those where it stays inside
+ * and covers nothing placed before it: no other name, none of `boxes` and no
+ * star but the smallest of `stars`.
  */
 export function namePlacer(
   [width, height]: Point,
   stars: Circle[],
   boxes: Box[],
-  isClear: (box: Box) => boolean = () => true,
+  { isClear = () => true, cost = () => 0 }: PlacerOptions = {},
 ) {
   const taken: { box: Box; star?: Circle }[] = [
     ...boxes.map((box) => ({ box })),
@@ -371,7 +389,13 @@ export function namePlacer(
         )
       );
     };
-    const label = sides.find(fits);
+    const label = sides
+      .filter(fits)
+      .map((side) => ({ side, cost: cost(boxOf(side, size)) }))
+      .reduce<{ side: Label; cost: number } | undefined>(
+        (best, next) => (best && best.cost <= next.cost ? best : next),
+        undefined,
+      )?.side;
     if (label) taken.push({ box: boxOf(label, size) });
     return label ? [label] : [];
   };
@@ -435,5 +459,5 @@ export function besideStar({ x, y, r }: Circle, text: string): Label[] {
 }
 
 /** The star drawn at a place, if there's one. */
-const starAt = (stars: Circle[], [x, y]: Point) =>
+export const starAt = (stars: Circle[], [x, y]: Point) =>
   stars.find((star) => Math.hypot(star.x - x, star.y - y) < 0.5);

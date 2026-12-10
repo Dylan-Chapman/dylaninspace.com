@@ -118,7 +118,9 @@ export function closeUpNames({
       ([x, y]) =>
         x < box.left || x > box.right || y < box.top || y > box.bottom,
     );
-  const names = namePlacer([PANEL, PANEL], stars, [compass], outsideFrame);
+  const names = namePlacer([PANEL, PANEL], stars, [compass], {
+    isClear: outsideFrame,
+  });
   const nameStar = (point: Point, name: string, acrossFrame = false) => {
     const placed = place(point);
     if (!placed || !inPanel(placed) || !risesHighEnough(point, latitude))

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   besideStar,
+  clipSegment,
   isInside,
   linesCross,
   namePlacer,
@@ -108,6 +109,32 @@ describe("starNames", () => {
   it("gives each name to one star", () => {
     const names = starNames.map(([, , , name]) => name);
     expect(new Set(names).size).toBe(names.length);
+  });
+});
+
+describe("clipSegment", () => {
+  const box = { left: 0, right: 10, top: 0, bottom: 10 };
+
+  it("keeps the part of a piece inside a box", () => {
+    expect(clipSegment([-5, 5], [5, 5], box)).toEqual([
+      [0, 5],
+      [5, 5],
+    ]);
+    expect(clipSegment([-10, -10], [20, 20], box)).toEqual([
+      [0, 0],
+      [10, 10],
+    ]);
+  });
+
+  it("keeps a piece wholly inside as it is", () => {
+    expect(clipSegment([2, 3], [4, 5], box)).toEqual([
+      [2, 3],
+      [4, 5],
+    ]);
+  });
+
+  it("gives nothing for a piece that misses the box", () => {
+    expect(clipSegment([-5, -5], [-1, 20], box)).toBeUndefined();
   });
 });
 
@@ -249,13 +276,29 @@ describe("namePlacer", () => {
   });
 
   it("leaves out the places a drawing rules out", () => {
-    const names = namePlacer([100, 100], [], [], (box) => box.left >= 50);
+    const names = namePlacer([100, 100], [], [], {
+      isClear: (box) => box.left >= 50,
+    });
     expect(names.place([left, right], 4)).toEqual([right]);
   });
 
   it("can rule out different places for one name", () => {
-    const names = namePlacer([100, 100], [], [], (box) => box.left >= 50);
+    const names = namePlacer([100, 100], [], [], {
+      isClear: (box) => box.left >= 50,
+    });
     expect(names.place([left, right], 4, () => true)).toEqual([left]);
+  });
+
+  it("moves to a later side that costs less, such as one off a line", () => {
+    const names = namePlacer([100, 100], [], [], {
+      cost: (box) => (box.left >= 50 ? 1 : 0),
+    });
+    expect(names.place([right, left], 4)).toEqual([left]);
+  });
+
+  it("takes the first side that costs least when none is free", () => {
+    const names = namePlacer([100, 100], [], [], { cost: () => 1 });
+    expect(names.place([right, left], 4)).toEqual([right]);
   });
 
   it("lets a name cover its own star, but not another bright one", () => {
@@ -287,7 +330,9 @@ describe("namePlacer", () => {
 
   it("pairs no star when the name has no room", () => {
     const vega = { x: 60, y: 49, r: 2 };
-    const names = namePlacer([100, 100], [vega], [], () => false);
+    const names = namePlacer([100, 100], [vega], [], {
+      isClear: () => false,
+    });
     expect(names.beside([60, 49], "Vega", 4, { pair: "star-vega" })).toEqual(
       [],
     );
