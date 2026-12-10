@@ -1,0 +1,99 @@
+---
+/**
+ * Highlights a name in a chart together with the star or lines it names,
+ * while the reader points at or focuses either one. Invisible targets wider
+ * than the stars and lines make them as easy to point at as their names,
+ * and can be tapped on a phone. It goes inside the chart's SVG, above what
+ * it draws and under its names.
+ */
+import type { ChartLines, Label, Star } from "@/utils/sky/chart";
+
+interface Props {
+  stars: Star[];
+  lines?: ChartLines[];
+  /** Every name in the chart that names a star or lines. */
+  names: Label[];
+}
+
+const { stars, lines = [], names } = Astro.props;
+
+// How far a target reaches past what it stands for, in the SVG's units:
+// about 10 pixels at the size the charts are drawn on a phone.
+const STAR_TARGET = 3;
+const LINE_TARGET = 3;
+
+const pairs = [...new Set(names.flatMap(({ pair }) => (pair ? [pair] : [])))];
+
+// CSS can't match two elements by a shared value, so each pair gets its own
+// selector. A pair is highlighted while either half is pointed at, or
+// focused while nothing else is pointed at, so a name tapped or clicked
+// earlier gives way to whatever the pointer is on now.
+const highlighted = pairs
+  .map((pair) => {
+    const half = `[data-pair="${pair}"]`;
+    return `svg:is(:has(${half}:hover), :not(:has([data-pair]:hover)):has(${half}:focus)) ${half}:not([data-target])`;
+  })
+  .join(",\n");
+const rules = `${highlighted} {
+  fill-opacity: 1;
+  stroke-opacity: 1;
+  &:is(text) { fill: var(--ink); font-weight: 600; }
+  &:is(path) { stroke: var(--ink); stroke-width: 0.8px; }
+  &:is(circle) { scale: 1.35; }
+}`;
+---
+
+<g fill="transparent" stroke="transparent" aria-hidden="true">
+  {lines
+    .filter(({ pair }) => pair)
+    .map(({ d, pair }) => (
+      <path
+        d={d}
+        fill="none"
+        stroke-width={LINE_TARGET}
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        tabindex="-1"
+        data-pair={pair}
+        data-target
+      />
+    ))}
+  {stars
+    .filter(({ pair }) => pair)
+    .map(({ x, y, r, pair }) => (
+      <circle
+        cx={x}
+        cy={y}
+        r={r + STAR_TARGET}
+        tabindex="-1"
+        data-pair={pair}
+        data-target
+      />
+    ))}
+</g>
+{pairs.length > 0 && <style is:inline set:html={rules} />}
+
+<style is:global>
+  /* A focused name is underlined rather than outlined in the usual accent,
+    which the chart keeps for the photograph's frame, and which would be
+    drawn several pixels thick as the chart scales up. Chrome outlines a
+    tapped name or target even when it doesn't count as focus-visible. */
+  [data-pair]:focus {
+    outline: none;
+  }
+  text[data-pair]:focus-visible {
+    text-decoration: underline;
+  }
+  circle[data-pair] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-pair]:not([data-target]) {
+      transition:
+        fill-opacity 0.15s,
+        stroke-opacity 0.15s,
+        scale 0.15s;
+    }
+  }
+</style>

@@ -2,13 +2,15 @@
 /**
  * A chart's constellation lines: every other constellation faintly, the
  * patterns people know a little stronger, and the photograph's
- * constellation in ink.
+ * constellation in ink. Lines that have a name are marked with the key they
+ * share with it.
  */
+import { RESTING_OPACITY, type ChartLines } from "@/utils/sky/chart";
+
 interface Props {
-  /** Each as an SVG path. */
   others: string;
-  patterns?: string;
-  figure: string;
+  patterns?: ChartLines[];
+  figure: ChartLines;
   /** A mask that hides the lines where they'd cross something. */
   mask?: string;
 }
@@ -16,10 +18,21 @@ interface Props {
 const { others, patterns, figure, mask } = Astro.props;
 ---
 
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" mask={mask}>
+<g
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  mask={mask}
+  stroke-opacity={RESTING_OPACITY}
+>
   <path d={others} class="stroke-rule" stroke-width="0.3" />
-  {patterns && (
-    <path d={patterns} class="stroke-ink-muted" stroke-width="0.4" />
-  )}
-  <path d={figure} stroke="currentColor" stroke-width="0.45" />
+  {patterns?.map(({ d, pair }) => (
+    <path d={d} class="stroke-ink-muted" stroke-width="0.4" data-pair={pair} />
+  ))}
+  <path
+    d={figure.d}
+    stroke="currentColor"
+    stroke-width="0.45"
+    data-pair={figure.pair}
+  />
 </g>

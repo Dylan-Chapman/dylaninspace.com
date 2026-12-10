@@ -113,6 +113,10 @@ describe("closeUp", () => {
     // Just beside Betelgeuse.
     const nearby = closeUp(northUp(90, 8, 0.001), 1000, 1000, "Ori", 35);
     expect(nearby.names.map(({ text }) => text)).toEqual(["Betelgeuse"]);
+    expect(nearby.names[0].pair).toBe("star-betelgeuse");
+    expect(nearby.stars.filter(({ pair }) => pair)).toEqual([
+      expect.objectContaining({ pair: "star-betelgeuse" }),
+    ]);
     const name = boxOf(nearby.names[0], CLOSE_UP_NAME_SIZE);
     const { left, right, top, bottom } = bounds(nearby.frame);
     expect(overlaps(name, { left, right, top, bottom })).toBe(false);
@@ -225,6 +229,7 @@ describe("closeUp's landmark", () => {
     expect(panel.names[0].text).toBe("Polaris ↓");
     expect(panel.names[0].y).toBeGreaterThan(PANEL / 2);
     expect(panel.names.map(({ text }) => text)).not.toContain("Polaris");
+    expect(panel.names[0].pair).toBeUndefined();
   });
 });
 

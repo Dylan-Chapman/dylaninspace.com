@@ -1,10 +1,13 @@
 ---
 /**
  * A chart's stars as ink dots. A paper-colored halo under each one breaks
- * the lines around it, as on a printed star atlas.
+ * the lines around it, as on a printed star atlas. A named star is marked
+ * with the key it shares with its name.
  */
+import { RESTING_OPACITY, type Star } from "@/utils/sky/chart";
+
 interface Props {
-  stars: { x: number; y: number; r: number }[];
+  stars: Star[];
 }
 
 const { stars } = Astro.props;
@@ -15,8 +18,9 @@ const { stars } = Astro.props;
   class="stroke-surface"
   stroke-width="0.6"
   paint-order="stroke"
+  fill-opacity={RESTING_OPACITY}
 >
-  {stars.map(({ x, y, r }) => (
-    <circle cx={x} cy={y} r={r} />
+  {stars.map(({ x, y, r, pair }) => (
+    <circle cx={x} cy={y} r={r} data-pair={pair} />
   ))}
 </g>

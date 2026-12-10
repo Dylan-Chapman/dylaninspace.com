@@ -5,6 +5,7 @@ import {
   linesCross,
   namePlacer,
   outlinePath,
+  pairKey,
   pathOf,
   separation,
   stepToward,
@@ -18,6 +19,18 @@ describe("starRadius", () => {
     expect(starRadius(3.5, 4.5)).toBe(0.9);
     expect(starRadius(-1.5, 4.5)).toBe(2.4);
     expect(starRadius(-1.5, 4.5, 0.2)).toBe(1.8);
+  });
+});
+
+describe("pairKey", () => {
+  it("keys a name by what it names and a plain form of the name", () => {
+    expect(pairKey("star", "Betelgeuse")).toBe("star-betelgeuse");
+    expect(pairKey("lines", "Big Dipper")).toBe("lines-big-dipper");
+    expect(pairKey("star", "Alcyóne")).toBe("star-alcyone");
+  });
+
+  it("keeps a star apart from lines of the same name", () => {
+    expect(pairKey("star", "Polaris")).not.toBe(pairKey("lines", "Polaris"));
   });
 });
 
@@ -258,5 +271,33 @@ describe("namePlacer", () => {
     const faint = { x: 53, y: 49, r: 1 };
     const names = namePlacer([100, 100], [faint], []);
     expect(names.place([right], 4)).toEqual([right]);
+  });
+
+  it("pairs a name with the star it's placed beside", () => {
+    const vega = { x: 60, y: 49, r: 2 };
+    const deneb = { x: 20, y: 49, r: 2 };
+    const names = namePlacer([100, 100], [vega, deneb], []);
+    const [name] = names.beside([60, 49], "Vega", 4, { pair: "star-vega" });
+    expect(name.pair).toBe("star-vega");
+    expect(names.pairedStars()).toEqual([
+      { ...vega, pair: "star-vega" },
+      deneb,
+    ]);
+  });
+
+  it("pairs no star when the name has no room", () => {
+    const vega = { x: 60, y: 49, r: 2 };
+    const names = namePlacer([100, 100], [vega], [], () => false);
+    expect(names.beside([60, 49], "Vega", 4, { pair: "star-vega" })).toEqual(
+      [],
+    );
+    expect(names.pairedStars()).toEqual([vega]);
+  });
+
+  it("pairs no star when none is drawn where the name goes", () => {
+    const names = namePlacer([100, 100], [], []);
+    const [name] = names.beside([60, 49], "Vega", 4, { pair: "star-vega" });
+    expect(name.pair).toBe("star-vega");
+    expect(names.pairedStars()).toEqual([]);
   });
 });

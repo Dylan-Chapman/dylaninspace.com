@@ -1,9 +1,10 @@
 ---
 /**
  * A chart's names in italic, each on a paper-colored outline that breaks
- * the lines and stars behind it.
+ * the lines and stars behind it. A name of a star or lines is marked with
+ * the key it shares with them, and can be focused to highlight them.
  */
-import type { Label } from "@/utils/sky/chart";
+import { RESTING_OPACITY, type Label } from "@/utils/sky/chart";
 
 interface Props {
   labels: Label[];
@@ -21,9 +22,16 @@ const { labels, size, class: className } = Astro.props;
   stroke-width="1"
   paint-order="stroke"
   font-size={size}
+  fill-opacity={RESTING_OPACITY}
 >
-  {labels.map(({ x, y, text, anchor }) => (
-    <text x={x} y={y} text-anchor={anchor}>
+  {labels.map(({ x, y, text, anchor, pair }) => (
+    <text
+      x={x}
+      y={y}
+      text-anchor={anchor}
+      data-pair={pair}
+      tabindex={pair ? 0 : undefined}
+    >
       {text}
     </text>
   ))}

@@ -12,13 +12,16 @@ import {
   linesCross,
   namePlacer,
   overlaps,
+  pairKey,
+  pairedWith,
   pathOf,
   placeStars,
   round,
   type Box,
-  type Circle,
+  type ChartLines,
   type Label,
   type Point,
+  type Star,
 } from "@/utils/sky/chart";
 import { constellationNames } from "@/utils/sky/constellations";
 import {
@@ -66,13 +69,17 @@ const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
 export interface HorizonView {
   facing: "south" | "north";
-  stars: Circle[];
+  /** The stars, each named one paired with its name. */
+  stars: Star[];
   /** The lines of every constellation's figure, drawn faintly. */
   others: string;
-  /** The lines of the patterns people know. */
-  patterns: string;
-  /** The lines of the photograph's constellation. */
-  figure: string;
+  /**
+   * The lines of the patterns people know: each named pattern's apart,
+   * paired with its name, and the rest together.
+   */
+  patterns: ChartLines[];
+  /** The lines of the photograph's constellation, paired with its name. */
+  figure: ChartLines;
   /** The names of the patterns and of the photograph's constellation. */
   names: Label[];
   /** The names of the brightest stars. */
@@ -226,14 +233,45 @@ export function horizonView(
   const landmarkPattern = patterns.find(
     ({ name }) => name === landmark?.pattern,
   );
-  const landmarkName = landmarkPattern ? nameAlways(landmarkPattern) : [];
+  const landmarkName = landmarkPattern
+    ? pairedWith(nameAlways(landmarkPattern), linesKey(landmarkPattern))
+    : [];
 
   const starNames = namedStars.flatMap(({ name, label = name, point }) => {
     const placed = place(point);
     return placed && inView(placed) && risesHighEnough(point, latitude)
-      ? names.beside(placed, label, STAR_NAME_SIZE)
+      ? names.beside(placed, label, STAR_NAME_SIZE, {
+          pair: pairKey("star", label),
+        })
       : [];
   });
+
+  const constellationName = constellationNames[constellation];
+  // A landmark's pattern that is the photograph's constellation, such as
+  // Orion, is named in place of the constellation, and drawn as its figure.
+  const figureNamedFor =
+    landmarkPattern?.constellation === constellation
+      ? landmarkPattern.name
+      : constellationName;
+  const figureName =
+    landmarkPattern?.constellation === constellation
+      ? []
+      : pairedWith(
+          nameOf(figure, constellationName),
+          pairKey("lines", constellationName),
+        );
+  const patternNames = shown
+    .filter((pattern) => pattern !== landmarkPattern)
+    .flatMap((pattern) =>
+      pairedWith(
+        nameOf(pattern.lines, pattern.name, MOSTLY),
+        linesKey(pattern),
+      ),
+    );
+  const allNames = [...landmarkName, ...figureName, ...patternNames];
+  const isNamed = (pair: string) => allNames.some((name) => name.pair === pair);
+  const namedPatterns = shown.filter((pattern) => isNamed(linesKey(pattern)));
+  const figureKey = pairKey("lines", figureNamedFor);
 
   function inViewOf(lines: Point[][]) {
     return lines
@@ -279,7 +317,7 @@ export function horizonView(
 
   return {
     facing,
-    stars,
+    stars: names.pairedStars(),
     others: pathOf(
       Object.entries(figures)
         .filter(([name]) => name !== constellation)
@@ -287,22 +325,27 @@ export function horizonView(
       place,
       size,
     ),
-    patterns: pathOf(
-      shown.flatMap(({ lines }) => lines),
-      place,
-      size,
-    ),
-    figure: pathOf(figure, place, size),
-    starNames,
-    names: [
-      ...landmarkName,
-      ...(landmarkPattern?.constellation === constellation
-        ? []
-        : nameOf(figure, constellationNames[constellation])),
-      ...shown
-        .filter((pattern) => pattern !== landmarkPattern)
-        .flatMap(({ lines, name }) => nameOf(lines, name, MOSTLY)),
+    patterns: [
+      ...namedPatterns.map((pattern) => ({
+        d: pathOf(pattern.lines, place, size),
+        pair: linesKey(pattern),
+      })),
+      {
+        d: pathOf(
+          shown
+            .filter((pattern) => !namedPatterns.includes(pattern))
+            .flatMap(({ lines }) => lines),
+          place,
+          size,
+        ),
+      },
     ],
+    figure: {
+      d: pathOf(figure, place, size),
+      ...(isNamed(figureKey) && { pair: figureKey }),
+    },
+    starNames,
+    names: allNames,
     compass: compassPoints.flatMap((text, i) => {
       const placed = placeDirection([
         Math.sin((i * Math.PI) / 4),
@@ -324,3 +367,5 @@ export function horizonView(
     target: [round(target[0]), round(target[1])],
   };
 }
+
+const linesKey = ({ name }: Pattern) => pairKey("lines", name);

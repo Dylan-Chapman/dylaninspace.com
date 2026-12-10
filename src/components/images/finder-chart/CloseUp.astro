@@ -9,6 +9,7 @@ import type { ImageMetadata } from "astro";
 import ChartFigure from "@/components/images/finder-chart/ChartFigure.astro";
 import Compass from "@/components/images/finder-chart/Compass.astro";
 import ConstellationLines from "@/components/images/finder-chart/ConstellationLines.astro";
+import Highlighting from "@/components/images/finder-chart/Highlighting.astro";
 import Labels from "@/components/images/finder-chart/Labels.astro";
 import Stars from "@/components/images/finder-chart/Stars.astro";
 import PhotoNegative from "@/components/images/PhotoNegative.astro";
@@ -62,7 +63,7 @@ const loadWidth = Math.min(
     photograph. */}
   <ConstellationLines
     others={panel.others}
-    figure={panel.figure}
+    figure={{ d: panel.figure }}
     mask="url(#finder-outside-frame)"
   />
   {/* The clip path goes on a group around the photograph, since on the
@@ -75,6 +76,7 @@ const loadWidth = Math.min(
     />
   </g>
   <Stars stars={panel.stars} />
+  <Highlighting stars={panel.stars} names={panel.names} />
   <Labels
     labels={panel.names}
     size={CLOSE_UP_NAME_SIZE}

@@ -23,6 +23,7 @@ import {
   type Circle,
   type Label,
   type Point,
+  type Star,
 } from "@/utils/sky/chart";
 import { closeUpNames } from "@/utils/sky/close-up-names";
 import {
@@ -117,7 +118,8 @@ const SMALLEST_FRAME_IN_VIEW = 1.5;
 export interface CloseUp extends CloseUpInView {
   /** How much sky the panel spans across, in degrees. */
   span: number;
-  stars: Circle[];
+  /** The stars, each named one paired with its name. */
+  stars: Star[];
   /** The lines of the constellation's figure. */
   figure: string;
   /** The lines of the other constellations' figures. */
@@ -315,7 +317,7 @@ export function closeUp(
       (linesCross(figureLines, box) ? 3 : 0),
   );
 
-  const names = closeUpNames({
+  const named = closeUpNames({
     stars,
     frame,
     compass,
@@ -338,7 +340,7 @@ export function closeUp(
       y: round(area.y),
       size: round(area.size),
     },
-    stars,
+    stars: named.stars,
     figure: pathOf(figures[constellation] ?? [], place),
     others: pathOf(
       Object.entries(figures)
@@ -359,7 +361,7 @@ export function closeUp(
         ? { x: round(middle[0]), y: round(middle[1]), r: SMALLEST_FRAME }
         : undefined,
     frameInView: outlinePath(frameInView),
-    names,
+    names: named.names,
     landmark,
   };
 }

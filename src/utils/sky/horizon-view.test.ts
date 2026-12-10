@@ -157,3 +157,40 @@ describe("horizonView", () => {
     });
   });
 });
+
+describe("horizonView's pairs", () => {
+  const pairsOf = (things: { pair?: string }[]) =>
+    things.flatMap(({ pair }) => (pair ? [pair] : []));
+  const pairOf = (view: HorizonView, text: string) =>
+    [...view.names, ...view.starNames].find((name) => name.text === text)?.pair;
+
+  it("pairs each star's name with its star", () => {
+    expect(rosette.starNames.length).toBeGreaterThan(0);
+    expect(pairsOf(rosette.stars).sort()).toEqual(
+      pairsOf(rosette.starNames).sort(),
+    );
+  });
+
+  it("pairs a pattern's name with its own lines, apart from its constellation's", () => {
+    const pinwheel = horizonView([210.8, 54.35], "UMa", 35, unmarked);
+    expect(pairOf(pinwheel, "Big Dipper")).toBe("lines-big-dipper");
+    expect(pairsOf(pinwheel.patterns)).toContain("lines-big-dipper");
+    expect(pairOf(pinwheel, "Ursa Major")).toBe("lines-ursa-major");
+    expect(pinwheel.figure.pair).toBe("lines-ursa-major");
+  });
+
+  it("pairs a named star in a pattern with its name only", () => {
+    // Capella, in Auriga, facing north toward the California Nebula.
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    expect(pairOf(california, "Capella")).toBe("star-capella");
+    expect(pairOf(california, "Auriga")).toBe("lines-auriga");
+  });
+
+  it("pairs only lines that are named, and leaves the rest in one path", () => {
+    const names = pairsOf([...rosette.names, ...rosette.starNames]);
+    pairsOf([rosette.figure, ...rosette.patterns]).forEach((pair) =>
+      expect(names).toContain(pair),
+    );
+    expect(rosette.patterns.at(-1)?.pair).toBeUndefined();
+  });
+});

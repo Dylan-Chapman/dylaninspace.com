@@ -33,11 +33,41 @@ export const starNames = starNameData as [number, number, number, string][];
 /** The side of each panel's square, in the SVG's units. */
 export const PANEL = 100;
 
+/**
+ * How strongly a chart draws its stars, lines and names until the reader
+ * highlights one, a little short of full, so a highlighted one stands out
+ * without the rest dimming. Chosen by eye.
+ */
+export const RESTING_OPACITY = 0.9;
+
 /** A circle, with its middle and radius in the SVG's units. */
 export interface Circle {
   x: number;
   y: number;
   r: number;
+}
+
+/**
+ * The key a name shares with the star or the lines it names, so a chart can
+ * highlight the two together when either is pointed at or focused.
+ */
+export const pairKey = (named: "star" | "lines", name: string) =>
+  `${named}-${name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+
+/** A star in a chart, and the key it shares with its name if it has one. */
+export interface Star extends Circle {
+  pair?: string;
+}
+
+/** Lines in a chart as an SVG path, and the key they share with their name. */
+export interface ChartLines {
+  d: string;
+  pair?: string;
 }
 
 export const round = (value: number) => Math.round(value * 100) / 100;
@@ -94,7 +124,13 @@ export interface Label {
   y: number;
   text: string;
   anchor: "start" | "middle" | "end";
+  /** The key it shares with the star or lines it names. */
+  pair?: string;
 }
+
+/** Labels that all name the same thing, given by its key. */
+export const pairedWith = (labels: Label[], pair: string) =>
+  labels.map((label) => ({ ...label, pair }));
 
 /** A box, in the SVG's units. */
 export interface Box {
@@ -322,6 +358,7 @@ export function namePlacer(
       .filter(({ r }) => r > SMALL_STAR)
       .map((star) => ({ box: circleBox(star), star })),
   ];
+  const named = new Map<Circle, string>();
   const placeFirstClear = (
     sides: Label[],
     size: number,
@@ -347,26 +384,42 @@ export function namePlacer(
   };
   /**
    * Places a name beside the star drawn at `at`, which it can cover, or
-   * beside `at` itself when no star is drawn there.
+   * beside `at` itself when no star is drawn there. A name given a `pair`
+   * shares it with that star.
    */
   const beside = (
     at: Point,
     text: string,
     size: number,
-    isClearHere = isClear,
+    { isClear: isClearHere = isClear, pair }: BesideOptions = {},
   ) => {
     const own = starAt(stars, at);
     const [x, y] = at;
-    return placeFirstClear(
+    const labels = placeFirstClear(
       besideStar(own ?? { x, y, r: 0 }, text),
       size,
       isClearHere,
       own,
     );
+    if (!pair) return labels;
+    if (own && labels.length > 0) named.set(own, pair);
+    return pairedWith(labels, pair);
   };
   const place = (sides: Label[], size: number, isClearHere = isClear) =>
     placeFirstClear(sides, size, isClearHere);
-  return { place, beside };
+  /** The stars, each named one with the key it shares with its name. */
+  const pairedStars = (): Star[] =>
+    stars.map((star) =>
+      named.has(star) ? { ...star, pair: named.get(star) } : star,
+    );
+  return { place, beside, pairedStars };
+}
+
+interface BesideOptions {
+  /** Rules out places for this name in place of the drawing's own rule. */
+  isClear?: (box: Box) => boolean;
+  /** The key the name shares with its star. */
+  pair?: string;
 }
 
 /**

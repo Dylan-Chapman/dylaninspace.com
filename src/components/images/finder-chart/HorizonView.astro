@@ -7,6 +7,7 @@
  */
 import ChartFigure from "@/components/images/finder-chart/ChartFigure.astro";
 import ConstellationLines from "@/components/images/finder-chart/ConstellationLines.astro";
+import Highlighting from "@/components/images/finder-chart/Highlighting.astro";
 import Hills from "@/components/images/finder-chart/Hills.astro";
 import Labels from "@/components/images/finder-chart/Labels.astro";
 import Stars from "@/components/images/finder-chart/Stars.astro";
@@ -103,6 +104,13 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     {view.areaNumber.text}
   </text>
   <Hills />
+  {/* A pattern's targets go over the constellation's, so that hovering the
+    Big Dipper lights the Big Dipper rather than all of Ursa Major. */}
+  <Highlighting
+    stars={view.stars}
+    lines={[view.figure, ...view.patterns]}
+    names={[...view.names, ...view.starNames]}
+  />
   <Labels labels={view.names} size={NAME_SIZE} class="fill-ink" />
   <Labels
     labels={view.starNames}

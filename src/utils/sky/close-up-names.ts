@@ -1,6 +1,7 @@
 /**
  * The names in a finder chart's close-up: the landmark "Finding it" starts
- * from, or a pointer toward it, and the brighter stars that have names.
+ * from, or a pointer toward it, and the brighter stars that have names,
+ * each paired with its star.
  */
 import {
   PANEL,
@@ -10,6 +11,7 @@ import {
   isInside,
   linesCross,
   namePlacer,
+  pairKey,
   round,
   separation,
   starNames,
@@ -17,6 +19,7 @@ import {
   type Circle,
   type Label,
   type Point,
+  type Star,
 } from "@/utils/sky/chart";
 import { risesHighEnough, type Landmark } from "@/utils/sky/landmarks";
 
@@ -79,7 +82,8 @@ type PanelLandmark = Landmark & { reached: boolean; way?: Point };
  * beside it when the panel takes it in, or else at the panel's edge
  * pointing toward it from the photograph, at `middle`. Then the names of
  * the brighter stars, leaving out the landmark's own stars, such as Alcyone
- * and Atlas in the Pleiades.
+ * and Atlas in the Pleiades. Each name beside a star shares a key with it,
+ * which the stars come back with.
  */
 export function closeUpNames({
   stars,
@@ -97,7 +101,7 @@ export function closeUpNames({
   latitude: number;
   landmark?: PanelLandmark;
   middle: Point;
-}): Label[] {
+}): { names: Label[]; stars: Star[] } {
   // A name can sit close beside the photograph's frame, but not across it
   // or inside it. A star on the photograph itself has nowhere clear beside
   // it, so its name only has to be mostly outside the frame, and clear of
@@ -119,16 +123,14 @@ export function closeUpNames({
     const placed = place(point);
     if (!placed || !inPanel(placed) || !risesHighEnough(point, latitude))
       return [];
-    return names.beside(
-      placed,
-      name,
-      CLOSE_UP_NAME_SIZE,
-      acrossFrame
+    return names.beside(placed, name, CLOSE_UP_NAME_SIZE, {
+      isClear: acrossFrame
         ? () => true
         : isInside(placed, frame)
           ? mostlyOutsideFrame
           : outsideFrame,
-    );
+      pair: pairKey("star", name),
+    });
   };
   // "Finding it" starts from the landmark, so its name goes in even if it
   // has to cross the photograph's frame.
@@ -148,12 +150,15 @@ export function closeUpNames({
     return beside.length > 0 ? beside : nameStar(point, text, true);
   };
 
-  return [
-    ...(landmark ? nameLandmark(landmark) : []),
-    ...starNames.flatMap(([ra, dec, , name]) =>
-      landmark && separation([ra, dec], landmark.point) < 1
-        ? []
-        : nameStar([ra, dec], name),
-    ),
-  ];
+  return {
+    names: [
+      ...(landmark ? nameLandmark(landmark) : []),
+      ...starNames.flatMap(([ra, dec, , name]) =>
+        landmark && separation([ra, dec], landmark.point) < 1
+          ? []
+          : nameStar([ra, dec], name),
+      ),
+    ],
+    stars: names.pairedStars(),
+  };
 }
