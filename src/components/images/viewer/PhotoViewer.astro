@@ -76,9 +76,14 @@ const id = VIEWER_ID;
         Scroll or pinch to zoom · drag to move
       </p>
       {depth && (
-        <p data-depth-only hidden class="hidden shrink-0 pointer-fine:lg:block">
-          Scroll to travel · drag to move sideways · click a star or
-          press&nbsp;N
+        <p data-depth-only hidden class="hidden shrink-0 lg:block">
+          <span class="pointer-fine:hidden">
+            Pinch to travel · drag to move sideways · tap a star
+          </span>
+          <span class="hidden pointer-fine:inline">
+            Scroll to travel · drag to move sideways · click a star or
+            press&nbsp;N
+          </span>
         </p>
       )}
       <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">
@@ -171,13 +176,14 @@ const id = VIEWER_ID;
               Loading the 3D view…
             </p>
             {/*
-              Shown where the toolbar has no hint. It hides while a star's
-              details fill the lower part of the screen, so it doesn't cover
-              what's left of the photograph.
+              Shown where the toolbar has no room for the hint. It hides while
+              a star's details fill the lower part of the screen, so it
+              doesn't cover what's left of the photograph. A dark halo keeps
+              it readable over the stars and the trip's lines.
             */}
             <p
               data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted pointer-fine:lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
+              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted text-shadow-[0_0_2px_var(--color-night-950),0_0_6px_var(--color-night-950),0_0_12px_var(--color-night-950)] lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
             >
               <span class="pointer-fine:hidden">
                 Pinch to travel · drag to move sideways · tap a star
