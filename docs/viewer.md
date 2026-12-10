@@ -51,7 +51,7 @@ From there it's paced as the way to a nebula is, so the galaxy grows as slowly a
 Pinching follows the same stretches, about a dozen pinches through the stars and the rest as for a nebula.
 On the way to a galaxy, the scale gives the stars its first 40%, in even light-years, then shows a break and runs on in much larger even light-years to the galaxy.
 When the entry says the object is another galaxy, the stars' part is labeled "Milky Way", so the reader knows they're passing our own galaxy's stars, not every star there is: the galaxy ahead is made of stars too.
-The rest is labeled "Intergalactic", short enough that on a phone the two labels don't run together into one phrase.
+The rest is labeled "Intergalactic space", shortened on a phone to "Intergalactic", so the two labels don't run together into one phrase.
 Strictly, the Milky Way's sparse outskirts reach a few times further than the break, which is only where all but the furthest 1% of Gaia's stars in that direction end, and the last few stars are passed after the break, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
 On the way to a far-off cluster of our own galaxy's stars, the break shows without labels, since the space past the stars is still our galaxy's.
 The break hides under the thumb as the thumb passes it, and both labels hide while a chosen star's range is drawn under the scale.

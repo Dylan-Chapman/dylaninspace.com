@@ -47,7 +47,7 @@ import Photograph from "@lucide/astro/icons/image";
           data-scale-stars
           hidden
           aria-hidden="true"
-          class="absolute top-full mt-0.5 whitespace-nowrap leading-none"
+          class="absolute top-full mt-0.5 -translate-x-1/2 whitespace-nowrap leading-none"
         >
           Milky Way
         </span>
@@ -55,9 +55,10 @@ import Photograph from "@lucide/astro/icons/image";
           data-scale-space
           hidden
           aria-hidden="true"
-          class="absolute top-full mt-0.5 whitespace-nowrap leading-none"
+          class="absolute top-full mt-0.5 -translate-x-1/2 whitespace-nowrap leading-none"
         >
-          Intergalactic
+          {/* Shortened on narrow screens, so the two labels stay apart. */}
+          Intergalactic<span class="max-sm:hidden"> space</span>
         </span>
         <Photograph
           size={14}

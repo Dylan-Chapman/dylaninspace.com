@@ -90,13 +90,9 @@ export function distanceScale(
     gap.style.opacity = covered ? "0" : "1";
     starsLabel.hidden = !labeled || star !== undefined;
     spaceLabel.hidden = starsLabel.hidden;
-    starsLabel.style.left = middleOf(0, starsEnd, starsLabel);
-    spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
+    starsLabel.style.left = `${starsEnd * 50}%`;
+    spaceLabel.style.left = `${(starsEnd + 1) * 50}%`;
   }
-
-  // Where a label goes to sit under the middle of a part of the scale.
-  const middleOf = (from: number, to: number, label: HTMLElement) =>
-    `calc(${(from + to) * 50}% - ${label.offsetWidth / 2}px)`;
 
   function placeRange() {
     range.hidden = !star;
