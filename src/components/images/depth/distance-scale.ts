@@ -1,5 +1,5 @@
 /** The scale of distance from Earth under the stage, its slider, and a chosen star's range. */
-import { between, scaleSpacing, type ScaleLayout } from "./scale-spacing";
+import { scaleSpacing } from "./scale-spacing";
 import { roughly, LIGHT_YEARS } from "./star-description/distance";
 import { NEAR_EARTH, type Travel } from "./travel";
 
@@ -9,13 +9,6 @@ const SHORTEST_RANGE = 0.04;
 // The part of a star's range behind the photograph is drawn this strongly,
 // as faint as the dashes behind it are over the photograph.
 const BEHIND = 0.35;
-// How long the scale takes to zoom out as the reader leaves the stars on the
-// way to a galaxy, or back in as they return, in milliseconds: about as long
-// as one turn of the wheel glides for.
-const ZOOM_MS = 800;
-// The break after the stars fades only over this last part of the zoom out,
-// so the eye can follow it toward Earth as the stars' part shrinks.
-const BREAK_FADES_FROM = 0.25;
 // How close the thumb's middle comes to the break, in pixels, before it
 // covers it: half the thumb and half the break.
 const THUMB_COVERS = 15;
@@ -56,103 +49,52 @@ export function distanceScale(
     signal,
   }: { onSlide: (along: number) => void; signal: AbortSignal },
 ) {
-  const { alongAt, lightYearsFromEarth } = travel;
-  const { furthest, even, amongStars, zoomsIn } = scaleSpacing(nebula, travel);
+  const { alongAt, lightYearsFromEarth, starsPassed } = travel;
+  const layout = scaleSpacing(nebula, travel);
+  const { at, lightYearsAt, furthest, photograph, reach, starsEnd } = layout;
   const gap = scale.querySelector<HTMLElement>("[data-scale-break]")!;
   const starsLabel = scale.querySelector<HTMLElement>("[data-scale-stars]")!;
   const spaceLabel = scale.querySelector<HTMLElement>("[data-scale-space]")!;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const labeled = amongStars.breaks > 0;
+  const labeled = layout.breaks;
   scale.closest("label")?.toggleAttribute("data-labeled", labeled);
 
-  // Where the reader wants to be and is shown, in light-years, and the
-  // chosen star's range.
+  // Where the reader wants to be, in light-years, and the chosen star's range.
   let wanted = 0;
-  let shown = 0;
   let star: Range | undefined;
-  // How far the scale has zoomed out from the stars, from 0 to 1, and
-  // whether it's zooming out or in. It waits while the reader holds the
-  // slider, so the slider doesn't move under the pointer.
-  let zoom = 0;
-  let zoomingOut: boolean | undefined;
-  let sliding = false;
-  let frame = 0;
-  let last = 0;
 
-  // Eased, and read as on the layout the zoom is heading for, which is the
-  // only one once it stops.
-  const layout = () => {
-    const out = zoom * zoom * (3 - 2 * zoom);
-    return zoomingOut
-      ? between(amongStars, even, out)
-      : between(even, amongStars, 1 - out);
-  };
-
-  function zoomFor(lightYears: number) {
-    const out = !zoomsIn(lightYears);
-    if (out === zoomingOut) return;
-    const first = zoomingOut === undefined;
-    zoomingOut = out;
-    if (first || reducedMotion.matches) {
-      zoom = out ? 1 : 0;
-      layOut();
-    } else if (!frame) {
-      last = 0;
-      frame = requestAnimationFrame(zoomStep);
-    }
-  }
-
-  function zoomStep(now: number) {
-    frame = 0;
-    const most = (last ? now - last : 16) / ZOOM_MS;
-    last = now;
-    zoom = zoomingOut ? Math.min(1, zoom + most) : Math.max(0, zoom - most);
-    layOut();
-    if (zoom !== (zoomingOut ? 1 : 0)) frame = requestAnimationFrame(zoomStep);
-  }
-
-  function layOut() {
-    const { reach, photograph } = layout();
-    scale.style.setProperty("--reach", String(reach));
-    scale.style.setProperty("--photograph", String(photograph));
-    placeThumb();
-    placeRange();
-  }
+  scale.style.setProperty("--reach", String(reach));
+  scale.style.setProperty("--photograph", String(photograph));
 
   function placeThumb() {
-    const { at, reach } = layout();
     slider.value = String(at(wanted) / reach);
     placeBreak();
   }
 
-  // The break hides under the thumb. The stars' label stays under the
-  // middle of their part of the scale until that part is too narrow for it,
-  // then under its start. The space past them is labeled under the middle of
-  // the rest. Both hide while a chosen star's range is drawn under the scale.
+  // The break hides under the thumb. Each part of the scale is labeled under
+  // its middle, with the space's label kept on the scale and the stars'
+  // label moved toward Earth to stay 2rem from it, so on a narrow screen the
+  // two don't read as one phrase. Both hide while a chosen star's range is
+  // drawn under the scale.
   function placeBreak() {
-    const { at, starsEnd, breaks } = layout();
-    const strength = Math.min(1, breaks / BREAK_FADES_FROM);
     const width = gap.parentElement!.clientWidth;
     const covered = Math.abs(at(wanted) - starsEnd) * width < THUMB_COVERS;
-    gap.hidden = strength === 0;
+    gap.hidden = !layout.breaks;
     gap.style.left = `${starsEnd * 100}%`;
-    gap.style.opacity = String(covered ? 0 : strength);
+    gap.style.opacity = covered ? "0" : "1";
     starsLabel.hidden = !labeled || star !== undefined;
-    starsLabel.style.left = `max(0px, ${middleOf(0, starsEnd, starsLabel)})`;
     spaceLabel.hidden = starsLabel.hidden;
-    spaceLabel.style.left = middleOf(starsEnd, 1, spaceLabel);
+    const starsWidth = starsLabel.offsetWidth;
+    const spaceWidth = spaceLabel.offsetWidth;
+    const spaceLeft = `min(${(starsEnd + 1) * 50}% - ${spaceWidth / 2}px, 100% - ${spaceWidth}px)`;
+    spaceLabel.style.left = `calc(${spaceLeft})`;
+    starsLabel.style.left = `max(0px, min(${starsEnd * 50}% - ${starsWidth / 2}px, ${spaceLeft} - 2rem - ${starsWidth}px))`;
   }
 
-  // Where a label goes to sit under the middle of a part of the scale.
-  const middleOf = (from: number, to: number, label: HTMLElement) =>
-    `calc(${(from + to) * 50}% - ${label.offsetWidth / 2}px)`;
-
-  function placeRange(on: ScaleLayout = layout()) {
+  function placeRange() {
     range.hidden = !star;
     if (!star) return;
-    const { at, photograph } = on;
     const { nearest, likely, farthest } = star;
     const pastEnd = farthest > furthest;
     const end = Math.min(at(farthest), 1);
@@ -174,25 +116,10 @@ export function distanceScale(
   // Unlike scrolling, the slider moves in even steps of light-years.
   slider.addEventListener(
     "input",
-    () => {
-      const { lightYearsAt, reach } = layout();
-      onSlide(alongAt(lightYearsAt(Number(slider.value) * reach)));
-    },
+    () => onSlide(alongAt(lightYearsAt(Number(slider.value) * reach))),
     { signal },
   );
-  slider.addEventListener("pointerdown", () => (sliding = true), { signal });
-  for (const type of ["pointerup", "pointercancel"]) {
-    slider.addEventListener(
-      type,
-      () => {
-        sliding = false;
-        zoomFor(shown);
-      },
-      { signal },
-    );
-  }
-  signal.addEventListener("abort", () => cancelAnimationFrame(frame));
-  layOut();
+  placeThumb();
 
   return {
     /** Moves the slider to a point along the way. */
@@ -201,10 +128,8 @@ export function distanceScale(
       placeThumb();
     },
 
-    /** Says how far from Earth the reader is, and zooms the scale to match. */
+    /** Says how far from Earth the reader is. */
     showDistance(lightYears: number) {
-      shown = lightYears;
-      if (!sliding) zoomFor(lightYears);
       label.textContent =
         lightYears < NEAR_EARTH
           ? "You’re at Earth"
@@ -214,7 +139,7 @@ export function distanceScale(
       const part =
         !labeled || lightYears < NEAR_EARTH
           ? ""
-          : zoomsIn(lightYears)
+          : lightYears < starsPassed
             ? ", among the Milky Way’s stars"
             : ", in intergalactic space";
       slider.setAttribute("aria-valuetext", label.textContent + part);
