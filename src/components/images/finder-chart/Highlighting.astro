@@ -73,8 +73,8 @@ ${highlighted("circle")} { scale: 1.35; }`;
 {pairs.length > 0 && <style is:inline set:html={rules} />}
 
 <style is:global>
-  /* Names and targets take focus only so that a tap can highlight them,
-    and the highlight shows it. Chrome outlines them anyway after a tap. */
+  /* Names and targets take focus only so that a tap can highlight them, so
+    the highlight takes the place of the outline Chrome draws after a tap. */
   [data-pair]:focus {
     outline: none;
   }

@@ -199,6 +199,7 @@ describe("horizonView's pairs", () => {
   });
 
   it("draws no empty path when every pattern in view is named", () => {
+    expect(rosette.patterns.every(({ pair }) => pair)).toBe(true);
     expect(rosette.patterns.every(({ d }) => d)).toBe(true);
   });
 });
