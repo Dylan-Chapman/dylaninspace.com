@@ -29,6 +29,9 @@ const GLOW = 40;
 // Stars this many magnitudes brighter than the faintest shown fade in, so
 // none appears all at once.
 const FADING_IN = 0.5;
+// The largest a pattern's name is drawn, in CSS pixels: chosen by eye, so
+// names on a large screen stop growing with the sky well before they loom.
+const LARGEST_NAME = 28;
 
 /** The stage's colors and fonts, read from the page's styles. */
 function stylesOf(element: HTMLElement) {
@@ -286,6 +289,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
     onStage: (x: number, y: number) => Point,
   ) {
     context.lineJoin = "round";
+    const textScale = Math.min(startScale, LARGEST_NAME / drawn.nameSize);
     const beside = ([x, y]: Point, [dx, dy]: Point): Point => [x + dx, y + dy];
     const write = (
       text: string,
@@ -300,13 +304,13 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       context.font = font;
       context.textAlign = align;
       context.strokeStyle = styles.sky;
-      context.lineWidth = NAME_OUTLINE * startScale;
+      context.lineWidth = NAME_OUTLINE * textScale;
       context.strokeText(text, x, y);
       context.fillStyle = color;
       context.fillText(text, x, y);
     };
     const serif = (size: number) =>
-      `italic ${size * startScale}px ${styles.serif}`;
+      `italic ${size * textScale}px ${styles.serif}`;
     for (const name of sky.names) {
       const star = name.kind === "star";
       const size = star ? drawn.starNameSize : drawn.nameSize;
@@ -315,8 +319,8 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
       // first panel, rather than drifting away as the sky grows.
       const at: Point = name.late
         ? beside(onStage(name.x, name.y), [
-            0.6 * size * startScale,
-            0.35 * size * startScale,
+            0.6 * size * textScale,
+            0.35 * size * textScale,
           ])
         : name.of
           ? beside(onStage(...name.of), [
@@ -338,7 +342,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
         point.text,
         onStage(point.x, point.y),
         "center",
-        `${drawn.compassSize * startScale}px ${styles.mono}`,
+        `${drawn.compassSize * textScale}px ${styles.mono}`,
         styles.muted,
         1,
       );
