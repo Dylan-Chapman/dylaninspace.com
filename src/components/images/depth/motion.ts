@@ -43,8 +43,7 @@ export function createMotion(
     onFrame: (elapsed: number) => boolean;
   },
 ) {
-  const { lightYearsFromEarth, alongAt, pinchesTo, pinchedTo, closest } =
-    travel;
+  const { pinchesAt, alongAfterPinches, start: wayStart } = travel;
   const wanted = { ...start };
   const shown = { ...start };
   let coast: Coast | undefined;
@@ -81,13 +80,13 @@ export function createMotion(
   }
 
   function coastFor(speed: Coast, elapsed: number) {
-    const lightYears = pinchedTo(
-      pinchesTo(lightYearsFromEarth(wanted.along)) + speed.pinches * elapsed,
+    const along = alongAfterPinches(
+      pinchesAt(wanted.along) + speed.pinches * elapsed,
     );
     const x = wanted.x + speed.x * elapsed;
     const y = wanted.y + speed.y * elapsed;
-    moveTo(alongAt(lightYears), x, y);
-    if (lightYears <= 0 || lightYears >= closest) speed.pinches = 0;
+    moveTo(along, x, y);
+    if (along <= wayStart || along >= 1) speed.pinches = 0;
     if (wanted.x !== x) speed.x = 0;
     if (wanted.y !== y) speed.y = 0;
     const slowing = Math.exp(-elapsed / COAST_MS);
@@ -108,7 +107,7 @@ export function createMotion(
 
   // Moves the reader as `go` does, but lets the view keep coasting.
   function moveTo(along: number, x: number, y: number) {
-    wanted.along = Math.min(1, Math.max(0, along));
+    wanted.along = Math.min(1, Math.max(wayStart, along));
     [wanted.x, wanted.y] = projection.within(wanted.along, x, y, kept);
     onMove();
     redraw();

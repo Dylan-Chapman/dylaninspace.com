@@ -192,3 +192,40 @@ describe("dragging", () => {
     }
   });
 });
+
+describe("the trip in from the ground", () => {
+  const withTrip = travelFor(nebula, 28_000, true);
+
+  it("starts before Earth only when there's a trip", () => {
+    expect(travel.start).toBe(0);
+    expect(withTrip.start).toBeLessThan(0);
+  });
+
+  it("stays at Earth the whole trip", () => {
+    for (const along of steps(10, withTrip.start, 0)) {
+      expect(withTrip.lightYearsFromEarth(along)).toBe(0);
+    }
+  });
+
+  it("runs from the ground at the way's start to Earth", () => {
+    expect(withTrip.tripAt(withTrip.start)).toBeCloseTo(0, 9);
+    expect(withTrip.tripAt(0)).toBe(1);
+    expect(withTrip.tripAt(0.5)).toBe(1);
+    expect(withTrip.alongInTrip(0.25)).toBeCloseTo(withTrip.start * 0.75, 9);
+    expect(travel.tripAt(0)).toBe(1);
+  });
+
+  it("counts pinches back from Earth through the trip, and on toward the photograph as before", () => {
+    const { pinchesAt, alongAfterPinches, start } = withTrip;
+    expect(pinchesAt(0)).toBeCloseTo(0, 9);
+    expect(pinchesAt(start)).toBeLessThan(0);
+    for (const along of [...steps(4, start, 0), ...steps(4)]) {
+      expect(alongAfterPinches(pinchesAt(along))).toBeCloseTo(along, 6);
+    }
+    expect(alongAfterPinches(pinchesAt(start) - 3)).toBe(start);
+  });
+
+  it("can't pinch out past Earth without a trip", () => {
+    expect(travel.alongAfterPinches(-2)).toBe(0);
+  });
+});

@@ -1,4 +1,5 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
+import type { Matrix } from "@/utils/sky/chart";
 import type { Edges } from "./projection";
 import {
   FLOATS_PER_STAR,
@@ -79,6 +80,11 @@ export interface Frame {
   edges: Edges;
   /** The chosen star's place in the list of stars, or -1. */
   chosen: number;
+  /**
+   * During the trip in from the ground, where it moves the view from Earth
+   * to on the stage, in CSS pixels from the stage's middle.
+   */
+  screen?: Matrix;
 }
 
 export function createRenderer(
@@ -130,12 +136,17 @@ export function createRenderer(
     pixelsPerPixel,
     edges,
     chosen,
+    screen,
   }: Frame) {
     const { width, height } = gl.canvas;
-    const viewProjection = multiply(
+    const fromEarth = multiply(
       perspective(tanHalf, width / height, eye, aim),
       lookingFrom(eye),
     );
+    const { clientWidth, clientHeight } = gl.canvas as HTMLCanvasElement;
+    const viewProjection = screen
+      ? multiply(movedOnStage(screen, clientWidth, clientHeight), fromEarth)
+      : fromEarth;
 
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 1);
@@ -315,7 +326,26 @@ function perspective(
 }
 
 /** Two 4×4 matrices multiplied, column by column, as WebGL stores them. */
-function multiply(a: number[], b: number[]) {
+/**
+ * The matrix that moves what's drawn by `screen`, a transform of CSS pixels
+ * from the middle of a canvas `width` by `height` CSS pixels, with y down,
+ * as clip space measures it, with y up.
+ */
+function movedOnStage(
+  [a, b, c, d, e, f]: Matrix,
+  width: number,
+  height: number,
+) {
+  // prettier-ignore
+  return [
+    a, (-b * width) / height, 0, 0,
+    (-c * height) / width, d, 0, 0,
+    0, 0, 1, 0,
+    (2 * e) / width, (-2 * f) / height, 0, 1,
+  ];
+}
+
+function multiply(a: ArrayLike<number>, b: ArrayLike<number>) {
   const out = new Float32Array(16);
   for (let column = 0; column < 4; column++) {
     for (let row = 0; row < 4; row++) {

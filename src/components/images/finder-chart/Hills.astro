@@ -1,26 +1,13 @@
 ---
 /**
- * The dusk sky's hills under the first panel of a finder chart, squashed to
- * a band 18 units tall whose farthest row rises and falls about the
- * horizon, with the ground below them to the bottom of the view. Each row
- * is hatched at the same slant and in the same weight of line as the moon's
- * dark side, closer together as it comes nearer, like the shading in an
- * engraving.
+ * The dusk sky's hills under the first panel of a finder chart, with the
+ * ground below them to the bottom of the view. Each row is hatched at the
+ * same slant and in the same weight of line as the moon's dark side, closer
+ * together as it comes nearer, like the shading in an engraving.
  */
-import { drawHorizon } from "@/components/art/horizon";
-import { HORIZON, WIDE } from "@/utils/sky/horizon-view";
+import { finderHills } from "./hills";
 
-const hills = drawHorizon("finder-chart", []);
-const hillsTop = HORIZON - 6.8;
-// The paths themselves are rescaled, since an SVG transform would stretch
-// the hatching with them.
-const toView = (d: string) =>
-  d.replace(
-    /(-?[\d.]+) (-?[\d.]+)/g,
-    (_, x, y) =>
-      `${(Number(x) * WIDE) / hills.width} ${hillsTop + (Number(y) * 18) / hills.height}`,
-  );
-const ground = `M0 ${hillsTop + 17.9}H${WIDE}V100H0Z`;
+const { rows, ground } = finderHills();
 // The gaps between hatching lines, farthest row first, tuned by eye so the
 // nearest row reads almost as solid ink.
 const hatching = [1.6, 1.05, 0.7];
@@ -45,10 +32,10 @@ const HATCH_WIDTH = 0.4;
   ))}
 </defs>
 {/* Each row is laid on paper first, so it hides what's behind it. */}
-{hills.hills.map(({ d }, i) => (
+{rows.map((d, i) => (
   <>
-    <path d={toView(d)} class="fill-surface" />
-    <path d={toView(d)} fill={`url(#finder-hills-${i})`} />
+    <path d={d} class="fill-surface" />
+    <path d={d} fill={`url(#finder-hills-${i})`} />
   </>
 ))}
 <path d={ground} class="fill-surface" />

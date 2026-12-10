@@ -6,6 +6,7 @@
 import brightStarData from "@/utils/sky/bright-stars.json";
 import figureData from "@/utils/sky/constellation-lines.json";
 import starNameData from "@/utils/sky/star-names.json";
+import { starRadius } from "@/utils/sky/star-radius";
 
 /** A right ascension and declination in degrees, or a place in a panel. */
 export type Point = [number, number];
@@ -28,7 +29,7 @@ export const otherFigures = (constellation: string) =>
  * The stars brighter than magnitude 6.5, brightest first, each its right
  * ascension, declination and magnitude.
  */
-const brightStars = brightStarData as [number, number, number][];
+export const brightStars = brightStarData as [number, number, number][];
 
 /**
  * The stars brighter than magnitude 4 that have names, brightest first, each
@@ -424,14 +425,41 @@ export const outlinePath = (points: Point[]) =>
     .map(([x, y], i) => `${i === 0 ? "M" : "L"}${round(x)} ${round(y)}`)
     .join("") + "Z";
 
+/** A flat transform, listed in the order SVG's matrix() takes. */
+export type Matrix = [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+];
+
 /**
- * A star's radius, in the SVG's units, by its magnitude, growing by `step`
- * for each magnitude brighter than the faintest shown. Matched by eye to a
- * printed star atlas, kept small so the brightest stars don't outweigh a
- * photograph's frame.
+ * The transform that lays a photograph `width` by `height` pixels where
+ * `placePixel` puts its pixels, by how one step across and one down its
+ * middle move. It's exact at the photograph's middle and close enough
+ * elsewhere for any field a chart shows.
  */
-export const starRadius = (magnitude: number, faintest: number, step = 0.3) =>
-  round(0.6 + step * Math.max(0, faintest - magnitude));
+export function matrixLaying(
+  placePixel: (x: number, y: number) => Point,
+  width: number,
+  height: number,
+): Matrix {
+  const [cx, cy] = placePixel(width / 2, height / 2);
+  const [ax, ay] = placePixel(width / 2 + 1, height / 2);
+  const [dx, dy] = placePixel(width / 2, height / 2 + 1);
+  const across = [ax - cx, ay - cy];
+  const down = [dx - cx, dy - cy];
+  return [
+    across[0],
+    across[1],
+    down[0],
+    down[1],
+    cx - (across[0] * width) / 2 - (down[0] * height) / 2,
+    cy - (across[1] * width) / 2 - (down[1] * height) / 2,
+  ];
+}
 
 /**
  * The bright stars down to magnitude `faintest` that `place` puts in a

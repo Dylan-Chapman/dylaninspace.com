@@ -53,8 +53,7 @@ export function stageGestures(
   },
 ) {
   const { wanted } = motion;
-  const { lightYearsFromEarth, alongAt, pinchesTo, pinchedTo, dragSpeed } =
-    travel;
+  const { pinchesAt, alongAfterPinches, dragSpeed } = travel;
   const { fromMiddle, photoPixelsPerPixel } = projection;
   const stagePoint = (event: { clientX: number; clientY: number }) =>
     pointOn(canvas, event);
@@ -65,10 +64,12 @@ export function stageGestures(
   let hovered = -1;
   let pointedAt: { x: number; y: number } | undefined;
   let looking = 0;
+  // The trip in from the ground, before Earth, has no stars to choose.
+  const pastTrip = () => wanted.along >= 0 && motion.shown.along >= 0;
   function lookUnder() {
     looking = 0;
     const star =
-      pointedAt && pointers.size === 0
+      pointedAt && pointers.size === 0 && pastTrip()
         ? finder.at(fromMiddle(pointedAt), CLICK_REACH)
         : -1;
     if (star === hovered) return;
@@ -156,11 +157,8 @@ export function stageGestures(
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.
-        const along = alongAt(
-          pinchedTo(
-            pinchesTo(lightYearsFromEarth(start.along)) +
-              Math.log2(spreadOf() / start.spread),
-          ),
+        const along = alongAfterPinches(
+          pinchesAt(start.along) + Math.log2(spreadOf() / start.spread),
         );
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
@@ -192,7 +190,7 @@ export function stageGestures(
   const remember = (time: number) => {
     recent.push({
       time,
-      pinches: pinchesTo(lightYearsFromEarth(wanted.along)),
+      pinches: pinchesAt(wanted.along),
       x: wanted.x,
       y: wanted.y,
     });
@@ -219,7 +217,7 @@ export function stageGestures(
       return begin();
     }
     if (!tapping && event.type === "pointerup") fling(event.timeStamp);
-    if (tapping && event.type === "pointerup") {
+    if (tapping && event.type === "pointerup" && pastTrip()) {
       const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
       choose(finder.at(fromMiddle(stagePoint(event)), reach));
     }

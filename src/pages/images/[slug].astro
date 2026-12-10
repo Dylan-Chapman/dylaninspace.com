@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import {
+  hasTripSky,
   imageHref,
   images,
   neighborsOf,
@@ -10,6 +11,7 @@ import {
   starDetailsHref,
   starFileOf,
   starsHref,
+  tripSkyHref,
   type ImageEntry,
 } from "@/entries";
 
@@ -59,6 +61,7 @@ const { Content } = await render(entry);
           starless: depth.starless,
           stars: starsHref(entry),
           details: starDetailsFileOf(entry) && starDetailsHref(entry),
+          sky: hasTripSky(entry) ? tripSkyHref(entry) : undefined,
           distance: depth.distance,
           name: depth.name,
           galaxy: depth.galaxy,

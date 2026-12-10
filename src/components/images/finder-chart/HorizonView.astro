@@ -21,6 +21,7 @@ import {
 } from "@/utils/sky/chart";
 import {
   AREA_NUMBER_SIZE,
+  COMPASS_LETTER_SIZE,
   NAME_SIZE,
   STAR_NAME_SIZE,
   horizonView,
@@ -48,7 +49,6 @@ const when = highest ? ` on ${highest.month} evenings` : "";
 
 // A plain paper label behind each compass point, cut cleanly out of the
 // hatching.
-const COMPASS_LETTER_SIZE = 3;
 const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
 ---
 

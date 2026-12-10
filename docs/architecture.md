@@ -13,7 +13,8 @@ src/pages/                 one file per route: the home page, writing/ and image
                            per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons and home screen icon, the share images (share/), an
                            image's stars for its 3D view (images/<slug>/stars.bin) and their
-                           details in groups (images/<slug>/stars/<group>.json), the sitemap
+                           details in groups (images/<slug>/stars/<group>.json), the sky the trip in from
+                           the ground starts from (images/<slug>/sky.json), the sitemap
                            and robots.txt. [design].astro is the design specimen,
                            design/[shell].astro shows each page shell with sample content, with
                            the sample Rosette's stars and star details from design/samples/ for
@@ -54,6 +55,9 @@ src/components/images/     the image card, an image's row in the list of images,
                            which draw the photograph and stars, move the reader, follow the wheel,
                            pointer and keys, find and mark stars, and show the distance scale and
                            the star panel, each part's markup in a component beside its script.
+                           trip-view.ts works out how the trip in from the ground zooms and
+                           turns, trip-fades.ts what it shows as it closes in, and
+                           trip-drawing.ts draws its sky over the stage.
                            depth/star-description/ writes the star panel's sentences and details,
                            one module for each thing it describes: a star's distance, temperature,
                            changes in brightness and what SIMBAD lists, then the summary and the
@@ -78,7 +82,8 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            writes the observation log's lines, best-seen.ts works out when and
                            where to look for it, finding.ts how to find it from a bright star,
                            horizon.ts where a point is from the ground, horizon-view.ts draws the
-                           finder chart's view facing the photograph, finder-chart.ts its
+                           finder chart's view facing the photograph, trip-sky.ts the same view
+                           with more sky around it for the trip in from the ground, finder-chart.ts its
                            close-up and close-up-names.ts the close-up's names, landmarks.ts lists the stars and patterns people know,
                            chart.ts holds what the panels share, constellations.ts finds the constellation at a point from the
                            IAU's borders in constellation-boundaries.ts, and precession.ts moves

@@ -14,8 +14,10 @@ export const isDepthAddress = (hash: string) =>
 export const isViewerAddress = (hash: string, has3d: boolean) =>
   hash === PHOTO_ADDRESS || (has3d && isDepthAddress(hash));
 
-export function depthAddressOf({ place, star }: View) {
+export function depthAddressOf({ place, star, sky }: View) {
   const parts: string[] = [];
+  // On the ground, at the trip's start, it's just `sky`, so a link can open it.
+  if (sky !== undefined) parts.push(sky > 0 ? `sky=${sky}` : "sky");
   if (place) {
     parts.push(
       `ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`,
@@ -44,5 +46,10 @@ export function viewIn(hash: string): View {
   const star = (values.get("star") ?? "").split(",").map(numberIn);
   if (star.length === 2 && star.every(Number.isFinite))
     view.star = { ra: star[0], dec: star[1] };
+  const sky = values.get("sky");
+  if (sky !== null && !view.place) {
+    const through = sky.trim() ? Number(sky) : 0;
+    if (Number.isFinite(through)) view.sky = Math.min(1, Math.max(0, through));
+  }
   return view;
 }

@@ -118,6 +118,29 @@ If the hotter estimate is at least 10,000 K, the summary says the star may be ho
 The details are grouped by where they come from: how well the distance is known, credited to Bailer-Jones et al.; what Gaia measured, with a link to the star in VizieR, credited to ESA/Gaia/DPAC; and, for a star SIMBAD lists, what SIMBAD lists, with a link to the star there, credited to SIMBAD.
 Each credit links to its license, since Gaia's and SIMBAD's licenses ask for that wherever their data are shown.
 
+## The trip in from the ground
+
+For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
+A link under that panel, "Close in from the ground", opens the viewer there.
+From the ground the reader travels in as they travel anywhere else, by scrolling, pinching, the keys or the slider, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
+So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
+
+The trip only zooms and turns, so the view from Earth is still exactly the photograph.
+The first panel's view is drawn so that, near the photograph, it is the photograph's pixels zoomed and turned, which is why zooming into it can arrive exactly at Earth without a jump.
+A photograph that is mirrored on the sky can't be reached by zooming and turning, so it gets no trip.
+Neither does a photograph that never climbs higher than 10° above the horizon at the site's latitude, since the first panel would be mostly hills.
+
+As the trip closes in, the panel's compass points and names fade first, then its other lines, then the pattern around the photograph, so the reader keeps the shape they need until they're close.
+When the panel has no room to name the star "Finding it" starts from, the trip names it once the panel's own names have faded, beside the star itself.
+It turns the sky only once the hills have left the stage, so the ground never tips, and it finishes turning before the photograph fills much of the stage, so the reader arrives at it the right way up.
+Fainter stars come in as it closes in, as the close-up shows more stars than the first panel, and they fade out once the photograph is large, since from there the 3D view's own stars take over.
+On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.
+While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
+Stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
+
+The trip is all motion, so a reader who prefers reduced motion doesn't get one: the link isn't shown, and the 3D view starts at Earth, as it does without a trip.
+The still finder chart stays as it is for them, and for sharing and printing.
+
 ## The address
 
 While the viewer is open the address ends in `#photograph`, so the back button closes it and a link with that ending opens it.
@@ -125,3 +148,4 @@ The 3D view's address ends in `#3d` instead.
 Once the reader leaves Earth, the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and declination of the middle of the view).
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star chosen.
+On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

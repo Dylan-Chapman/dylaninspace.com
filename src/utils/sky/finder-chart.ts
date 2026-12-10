@@ -13,6 +13,7 @@ import {
   figures,
   inPanel,
   linesCross,
+  matrixLaying,
   otherFigures,
   outlinePath,
   overlaps,
@@ -228,17 +229,7 @@ function photoTransform(
   width: number,
   height: number,
 ) {
-  const [cx, cy] = placePixel(width / 2, height / 2);
-  const [ax, ay] = placePixel(width / 2 + 1, height / 2);
-  const [dx, dy] = placePixel(width / 2, height / 2 + 1);
-  const across = [ax - cx, ay - cy];
-  const down = [dx - cx, dy - cy];
-  const matrix = [
-    ...across,
-    ...down,
-    cx - (across[0] * width) / 2 - (down[0] * height) / 2,
-    cy - (across[1] * width) / 2 - (down[1] * height) / 2,
-  ];
+  const matrix = matrixLaying(placePixel, width, height);
   return `matrix(${matrix.map((value) => Number(value.toPrecision(6))).join(" ")})`;
 }
 

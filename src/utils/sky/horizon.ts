@@ -44,14 +44,15 @@ export const altitudeOf = ([, , up]: Direction) => Math.asin(up) / RADIANS;
  * The sky drawn flat facing south or north, with the stereographic
  * projection, which keeps the shapes of constellations true. The horizon is
  * a straight line through the middle of the view: positions come out with x
- * to the right and y up, where 2 is 90° from straight ahead. Directions
- * behind the viewer are left out.
+ * to the right and y up, where 2 is 90° from straight ahead. A direction is
+ * left out when the cosine of its angle from straight ahead is below
+ * `-behind`, so only a little of the sky behind the viewer is drawn.
  */
-export function lookingToward(facing: "south" | "north") {
+export function lookingToward(facing: "south" | "north", behind = 0.3) {
   const ahead = facing === "north" ? 1 : -1;
   return ([east, north, up]: Direction): Point | undefined => {
     const forward = ahead * north;
-    if (forward < -0.3) return undefined;
+    if (forward < -behind) return undefined;
     return [(2 * ahead * east) / (1 + forward), (2 * up) / (1 + forward)];
   };
 }

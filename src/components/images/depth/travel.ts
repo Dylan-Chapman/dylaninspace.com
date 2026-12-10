@@ -33,6 +33,10 @@ const BEYOND_THE_STARS = 4;
 // wheel.
 const STARS_BEHIND_EARTH = 3000;
 const STAR_PINCH = 0.25;
+// The trip in from the ground takes this many steps, about 20 turns of the
+// wheel, or this many pinches, chosen by eye.
+const TRIP_STEPS = 1.3;
+const TRIP_PINCHES = 7;
 
 export type Travel = ReturnType<typeof travelFor>;
 
@@ -50,9 +54,11 @@ export function whereStarsEnd(sortedDistances: ArrayLike<number>) {
  *
  * The way runs from 0 at Earth to 1 as close as the reader can come. It's
  * paced to be slow near Earth's nearest stars and near the photograph.
- * `starsEnd` is how far from Earth the photograph's stars end.
+ * `starsEnd` is how far from Earth the photograph's stars end. With
+ * `withTrip`, the way starts before Earth, below 0, with the trip in from
+ * the ground, all of it at Earth.
  */
-export function travelFor(nebula: number, starsEnd: number) {
+export function travelFor(nebula: number, starsEnd: number, withTrip = false) {
   const behind = BEHIND_EARTH * nebula;
   const closest = nebula * (1 - 1 / MOST_MAGNIFIED);
   const starsPassed =
@@ -69,8 +75,10 @@ export function travelFor(nebula: number, starsEnd: number) {
       ? throughStars(lightYears)
       : starSteps + towardObject(lightYears) - towardObject(starsPassed);
   const wholeWay = pace(closest);
+  const start = withTrip ? -TRIP_STEPS / wholeWay : 0;
 
   const lightYearsFromEarth = (along: number) => {
+    if (along <= 0) return 0;
     const steps = along * wholeWay;
     if (steps < starSteps) return STARS_BEHIND_EARTH * Math.expm1(steps);
     const ratio = Math.exp(steps - starSteps + towardObject(starsPassed));
@@ -106,6 +114,16 @@ export function travelFor(nebula: number, starsEnd: number) {
           (nebula - slowFrom) * Math.exp(-(fromStars - steady) * growing);
   };
 
+  // The trip's pinches count back from Earth, below 0.
+  const pinchesAt = (along: number) =>
+    along < 0
+      ? (along / start) * -TRIP_PINCHES
+      : pinchesTo(lightYearsFromEarth(along));
+  const alongAfterPinches = (pinches: number) =>
+    pinches < 0
+      ? Math.max(start, (pinches / -TRIP_PINCHES) * start)
+      : alongAt(pinchedTo(pinches));
+
   // Things further away pass more slowly, so the photograph's share of the
   // pointer's speed is the share of the distance left that those stars are.
   const dragSpeed = (along: number) => {
@@ -123,11 +141,23 @@ export function travelFor(nebula: number, starsEnd: number) {
     starsPassed,
     /** The whole way from Earth to `closest`, in the steps that scrolling and the keys travel by. */
     wholeWay,
+    /** Where the way starts: before Earth with the trip in from the ground, or else at Earth. */
+    start,
+    /** How far through the trip a point of the way is, from 0 on the ground to 1 at Earth. */
+    tripAt: (along: number) => (start < 0 ? 1 - Math.min(0, along) / start : 1),
+    /** The point of the way a point of the trip is at. */
+    alongInTrip: (trip: number) => start * (1 - trip),
     lightYearsFromEarth,
     alongAt,
     /** How many pinches travel from Earth to a distance, and back. */
     pinchesTo,
     pinchedTo,
+    /**
+     * How many pinches travel from Earth to a point along the way, and back,
+     * counted below 0 through the trip in from the ground.
+     */
+    pinchesAt,
+    alongAfterPinches,
     /** How fast the photograph moves when dragging, as a share of the pointer's speed. */
     dragSpeed,
   };

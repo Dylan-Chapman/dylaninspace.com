@@ -102,3 +102,25 @@ describe("reading a 3D view from an address", () => {
     expect(viewIn("#3d?ly=&ra=&dec=&star=98.11234,4.71556")).toEqual({ star });
   });
 });
+
+describe("the trip in from the ground", () => {
+  it("opens on the ground at #3d?sky", () => {
+    expect(viewIn("#3d?sky")).toEqual({ sky: 0 });
+    expect(depthAddressOf({ sky: 0 })).toBe("#3d?sky");
+  });
+
+  it("says how far through the trip the reader is", () => {
+    expect(depthAddressOf({ sky: 0.4 })).toBe("#3d?sky=0.4");
+    expect(viewIn("#3d?sky=0.4")).toEqual({ sky: 0.4 });
+  });
+
+  it("keeps the trip between the ground and Earth", () => {
+    expect(viewIn("#3d?sky=3")).toEqual({ sky: 1 });
+    expect(viewIn("#3d?sky=-1")).toEqual({ sky: 0 });
+    expect(viewIn("#3d?sky=far")).toEqual({});
+  });
+
+  it("goes to a place rather than the trip when an address gives both", () => {
+    expect(viewIn("#3d?sky&ly=3270&ra=98.0123&dec=4.9061")).toEqual({ place });
+  });
+});

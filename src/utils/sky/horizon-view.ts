@@ -55,12 +55,13 @@ export const WIDE = 200;
 export const HORIZON = 84;
 // How far down the view the top of the sky it shows is.
 const TOP = 8;
-// The faintest stars the view shows, so the patterns stand out from them.
-const FAINTEST = 3.2;
+/** The faintest stars the view shows, so the patterns stand out from them. */
+export const FAINTEST = 3.2;
 
 /** The font sizes of the names, in the SVG's units. */
 export const NAME_SIZE = 4.4;
 export const STAR_NAME_SIZE = 3.6;
+export const COMPASS_LETTER_SIZE = 3;
 /** The font size of the close-up area's number. */
 export const AREA_NUMBER_SIZE = 3.2;
 // How far the number sits from the area's corner, and how much room it
@@ -150,12 +151,18 @@ const inView = ([x, y]: Point, slack = 0) =>
  * The sky from the ground, facing a point when it's highest from a northern
  * latitude, in the view's units. It shows the sky from the horizon to a
  * little above the point, so a point low in the sky gets a closer view, and
- * widens when it has to so that it takes in `landmark` too.
+ * widens when it has to so that it takes in `landmark` too. `behind` says
+ * how far behind the viewer it reaches, as `lookingToward` takes it.
  */
-export function groundView(center: Point, latitude: number, landmark?: Point) {
+export function groundView(
+  center: Point,
+  latitude: number,
+  landmark?: Point,
+  behind?: number,
+) {
   const highest = center[0];
   const facing = facingFor(center[1], latitude);
-  const look = lookingToward(facing);
+  const look = lookingToward(facing, behind);
   const altitude = altitudeOf(directionOf(center, highest, latitude));
   // The top of the view is `top` degrees up, straight ahead, so a point near
   // the zenith gets sky past it, behind the viewer.

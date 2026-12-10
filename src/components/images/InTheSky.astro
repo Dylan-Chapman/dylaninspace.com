@@ -8,6 +8,7 @@
  * enlarged, with the photograph in it.
  */
 import type { ImageMetadata } from "astro";
+import ArrowLink from "@/components/common/ArrowLink.astro";
 import DetailList from "@/components/common/DetailList.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import FieldBesideTheMoon from "@/components/images/FieldBesideTheMoon.astro";
@@ -65,6 +66,11 @@ const enlarged = closeUp(
     closeUp={enlarged}
     class="mt-16"
   />
+  {/* Shown by the viewer's script when the image's 3D view can start with
+    a trip in from this sky to the photograph. */}
+  <p data-trip-open hidden class="mt-3">
+    <ArrowLink href="#3d?sky">Close in from the ground</ArrowLink>
+  </p>
   <CloseUp
     panel={enlarged}
     photo={photo}

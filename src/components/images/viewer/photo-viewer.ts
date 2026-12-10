@@ -94,7 +94,7 @@ function setUp(
     if (isViewerAddress(location.hash, has3d)) leaveViewerStep();
   });
 
-  const openFrom = (opener: HTMLAnchorElement, in3d: boolean) =>
+  const openFrom = (opener: HTMLAnchorElement, in3d: boolean, view?: View) =>
     opener.addEventListener("click", (event) => {
       if (
         event.button !== 0 ||
@@ -105,14 +105,25 @@ function setUp(
         return;
       event.preventDefault();
       open();
-      showDepth(in3d);
-      addViewerStep(in3d ? DEPTH_ADDRESS : PHOTO_ADDRESS);
+      showDepth(in3d, view);
+      addViewerStep(in3d ? depthAddressOf(view ?? {}) : PHOTO_ADDRESS);
     });
   openFrom(link, false);
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {
     depthOpener.hidden = false;
     openFrom(depthOpener.querySelector("a")!, true);
+  }
+  // The trip is all motion, so a reader who prefers less gets the still
+  // chart alone.
+  const tripOpener = document.querySelector<HTMLElement>("[data-trip-open]");
+  const hasTrip =
+    has3d &&
+    JSON.parse(dialog.dataset.depth ?? "{}").sky !== undefined &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (tripOpener && hasTrip) {
+    tripOpener.hidden = false;
+    openFrom(tripOpener.querySelector("a")!, true, { sky: 0 });
   }
 
   const followAddress = () => {

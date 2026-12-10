@@ -20,12 +20,15 @@ interface Props {
    * What the 3D view needs, for an image with star data: the starless
    * photograph at full size, where to fetch the stars and any star details,
    * how far away the photographed object is in light-years, whether it's
-   * another galaxy, and the plate solve. Without it the viewer has no 3D view.
+   * another galaxy, the plate solve, and where to fetch the sky its trip in
+   * from the ground starts from, if it has one. Without it the viewer has no
+   * 3D view.
    */
   depth?: {
     starless: string;
     stars: string;
     details?: string;
+    sky?: string;
     distance: number;
     name?: string;
     galaxy?: boolean;

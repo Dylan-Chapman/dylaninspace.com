@@ -130,6 +130,12 @@ export function distanceScale(
       placeThumb();
     },
 
+    /** Says where the reader is on the trip in from the ground, such as "Facing south on February evenings". */
+    showOnGround(text: string) {
+      label.textContent = text;
+      slider.setAttribute("aria-valuetext", text);
+    },
+
     /** Says how far from Earth the reader is. */
     showDistance(lightYears: number) {
       label.textContent =

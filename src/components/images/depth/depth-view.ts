@@ -19,6 +19,8 @@ import { starVertices } from "./star-light";
 import { starMarks } from "./star-marks";
 import { starPanel } from "./star-panel";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
+import { tripDrawing, type SkyData } from "./trip-drawing";
+import { canArrive, tripView } from "./trip-view";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -39,6 +41,11 @@ export interface Scene {
   plateSolve: PlateSolve;
   width: number;
   height: number;
+  /**
+   * The sky the trip in from the ground starts from, if the photograph
+   * climbs high enough for one.
+   */
+  sky?: string;
 }
 
 /** The parts of the viewer the 3D view fills. Each part's script finds what it needs inside it. */
@@ -74,11 +81,13 @@ interface Place {
 /**
  * What the reader is looking at: where they are, or nothing at Earth, and
  * the star they've chosen, if any, by its right ascension and declination in
- * degrees.
+ * degrees. On the trip in from the ground, before Earth, `sky` says how far
+ * through it they are, from 0 on the ground to 1 at Earth.
  */
 export interface View {
   place?: Place;
   star?: { ra: number; dec: number };
+  sky?: number;
 }
 
 // How long the reader has to stop moving, in milliseconds, before the view
@@ -106,7 +115,7 @@ export async function openDepthView(
   // screen; the reader comes much closer to the starless one, so it's full size.
   const screenSize =
     Math.max(screen.width, screen.height) * window.devicePixelRatio;
-  const [photograph, starless, stars] = await Promise.all([
+  const [photograph, starless, stars, sky] = await Promise.all([
     loadTexture(gl, scene.photograph, screenSize),
     loadTexture(gl, scene.starless),
     fetch(scene.stars)
@@ -115,13 +124,31 @@ export async function openDepthView(
         return response.arrayBuffer();
       })
       .then(readStars),
+    scene.sky
+      ? fetch(scene.sky).then(
+          (response) =>
+            (response.ok ? response.json() : undefined) as Promise<
+              SkyData | undefined
+            >,
+        )
+      : undefined,
   ]);
 
   const solve = scene.plateSolve;
   const nebula = scene.distance;
   const starDistances = stars.distance.toSorted();
   const typicalStarDistance = starDistances[stars.count >> 1] ?? nebula;
-  const travel = travelFor(nebula, whereStarsEnd(starDistances));
+  // The trip only zooms and turns, so it can't arrive at a photograph that's
+  // mirrored on the sky; and it's all motion, so a reader who prefers less
+  // gets none.
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const trip =
+    sky && canArrive(sky.photo) && !reducedMotion.matches ? sky : undefined;
+  const travel = travelFor(
+    nebula,
+    whereStarsEnd(starDistances),
+    trip !== undefined,
+  );
   const projection = projectionFor(scene, canvas, travel);
   const vertices = starVertices(stars, projection.place);
   const renderer = createRenderer(gl, {
@@ -134,6 +161,11 @@ export async function openDepthView(
   });
   stage.prepend(canvas);
   fitCanvas(canvas);
+  const tripCanvas = document.createElement("canvas");
+  tripCanvas.className = "pointer-events-none absolute inset-0 size-full";
+  canvas.after(tripCanvas);
+  fitCanvas(tripCanvas);
+  const tripDrawn = trip && tripDrawing(tripCanvas, trip);
 
   const stop = new AbortController();
   const signal = stop.signal;
@@ -217,6 +249,7 @@ export async function openDepthView(
     if (!canvas.width || !canvas.height) return false;
     const { fromEarth, eye, aim } = projection.camera(motion.shown);
     const along = motion.shown.along;
+    const onTrip = tripFrame(along);
     const wantedFade = projection.starsDrawn(along, typicalStarDistance);
     fade =
       fade === undefined ? wantedFade : fadedToward(fade, wantedFade, elapsed);
@@ -228,15 +261,47 @@ export async function openDepthView(
       pixelsPerPixel: projection.canvasPixelsPerPhotoPixel(),
       edges: projection.photographOnStage(aim, along),
       chosen,
+      screen: onTrip?.photoOnStage,
     });
-    scale.showDistance(fromEarth);
+    if (onTrip && trip) {
+      tripDrawn?.draw(onTrip, stageSize());
+      scale.showOnGround(`Facing ${trip.facing} on ${trip.month} evenings`);
+    } else {
+      tripDrawn?.clear();
+      scale.showDistance(fromEarth);
+    }
     marks.show({ eye, aim, along }, chosen, gestures.hovered);
     return fade !== wantedFade;
+  }
+
+  const stageSize = () => ({
+    width: canvas.clientWidth,
+    height: canvas.clientHeight,
+  });
+  // Where the trip in from the ground is at a point along the way, or
+  // nothing past it.
+  function tripFrame(along: number) {
+    if (!trip || along >= 0) return undefined;
+    return tripView(
+      {
+        photo: trip.photo,
+        width: scene.width,
+        height: scene.height,
+        top: trip.top,
+        panel: trip.panel,
+        fromEarth: 1 / projection.photoPixelsPerPixel(0),
+      },
+      stageSize(),
+    )(travel.tripAt(along));
   }
 
   // Chooses a star, or with -1 deselects it. The panel waits for the star's
   // details, so its text doesn't change while the reader is reading it.
   function choose(star: number) {
+    // A star is chosen at Earth, past the trip in from the ground.
+    if (star >= 0 && motion.wanted.along < 0) {
+      motion.go(0, motion.wanted.x, motion.wanted.y);
+    }
     chosen = star;
     motion.keepOnStage(star < 0 ? undefined : placeOf(star));
     marks.choose(star);
@@ -286,6 +351,9 @@ export async function openDepthView(
   function viewOf(): View {
     const { wanted } = motion;
     const view: View = {};
+    if (wanted.along < 0) {
+      return { sky: Math.round(travel.tripAt(wanted.along) * 100) / 100 };
+    }
     const lightYears = Math.round(travel.lightYearsFromEarth(wanted.along));
     if (lightYears >= NEAR_EARTH) {
       const [ra, dec] = pixelToSky(solve, wanted.x, wanted.y);
@@ -298,7 +366,7 @@ export async function openDepthView(
     return view;
   }
 
-  function goTo({ place, star }: View, jump = false) {
+  function goTo({ place, star, sky }: View, jump = false) {
     // The star is chosen first, so a place past the photograph's edges that
     // keeps it on the stage is allowed.
     choose(star ? finder.on(star) : -1);
@@ -311,6 +379,12 @@ export async function openDepthView(
         travel.alongAt(lightYears),
         ...skyToPixel(solve, place.ra, place.dec),
       );
+    } else if (sky !== undefined && sky < 1 && trip) {
+      motion.go(
+        travel.alongInTrip(Math.max(0, sky)),
+        scene.width / 2,
+        scene.height / 2,
+      );
     } else {
       // A view with no place is at Earth.
       motion.go(0, motion.wanted.x, motion.wanted.y);
@@ -320,6 +394,7 @@ export async function openDepthView(
 
   const resizes = new ResizeObserver(() => {
     fitCanvas(canvas);
+    fitCanvas(tripCanvas);
     // A different shape of stage shows more or less of the photograph.
     motion.moveTo(motion.wanted.along, motion.wanted.x, motion.wanted.y);
     keepInView();
@@ -347,6 +422,7 @@ export async function openDepthView(
       clearTimeout(resting);
       renderer.close();
       canvas.remove();
+      tripCanvas.remove();
     },
   };
 }

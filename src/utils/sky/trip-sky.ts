@@ -1,0 +1,235 @@
+/**
+ * The sky the 3D view's trip starts from and closes in through: the first
+ * panel of the finder chart, in the same units, reaching past its edges so
+ * it fills a stage of any shape, with the transform that lays the
+ * photograph onto it.
+ */
+import {
+  brightStars,
+  figures,
+  matrixLaying,
+  otherFigures,
+  pairKey,
+  PANEL,
+  type Label,
+  type Matrix,
+  type Point,
+} from "@/utils/sky/chart";
+import { whenHighest } from "@/utils/sky/best-seen";
+import { closeUp } from "@/utils/sky/finder-chart";
+import { highestAltitude } from "@/utils/sky/horizon";
+import {
+  COMPASS_LETTER_SIZE,
+  FAINTEST as PANEL_FAINTEST,
+  HORIZON,
+  NAME_SIZE,
+  STAR_NAME_SIZE,
+  WIDE,
+  groundView,
+  horizonView,
+  type CloseUpInView,
+} from "@/utils/sky/horizon-view";
+import { patterns } from "@/utils/sky/landmarks";
+import { skyPosition } from "@/utils/sky/sky-position";
+import { pixelToSky, type PlateSolve } from "@/utils/stars";
+
+/**
+ * An object that never climbs higher than this, in degrees, gets no trip:
+ * from the site it stays in the haze just above the hills.
+ */
+const LOWEST_FOR_TRIP = 10;
+
+/** Whether a photograph centered at declination `dec` climbs high enough for a trip. */
+export const hasTrip = (dec: number, latitude: number) =>
+  highestAltitude(dec, latitude) >= LOWEST_FOR_TRIP;
+
+// How far past the first panel's edges the trip's sky reaches, in its units:
+// enough to fill a phone held upright, where the panel fills only the width,
+// and an ultrawide screen, where it fills only the height. Upright, that's
+// past the zenith, so it reaches farther behind the viewer than the panel,
+// though not so far that the stars there spread far apart.
+const REACH_SIDE = 100;
+const REACH_BEHIND = 0.8;
+// The faintest stars the trip draws: every star the close-up can show.
+const FAINTEST_IN_TRIP = 6.5;
+
+/** What a name in the trip names, which says how long it stays. */
+type NameKind = "landmark" | "pattern" | "star";
+
+export interface TripSky {
+  facing: "south" | "north";
+  /** The month the photograph is highest in the evening, such as "February". */
+  month: string;
+  /** The stars, each its place and magnitude. */
+  stars: [x: number, y: number, magnitude: number][];
+  /** How high the stars reach, as the view's y. */
+  top: number;
+  /**
+   * The lines of the landmark's pattern and the photograph's constellation,
+   * of the other patterns people know, and of every other constellation,
+   * each as runs of points; a line is broken where it dips below the horizon.
+   */
+  lines: { bold: Point[][]; patterns: Point[][]; others: Point[][] };
+  /**
+   * The first panel's own names, each with what it names. When the panel had
+   * no room for the landmark's name, it's added `late`, at its star,
+   * to show only once the panel's other names have gone.
+   */
+  names: (Label & { kind: NameKind; late?: boolean })[];
+  /** The compass points along the horizon. */
+  compass: Label[];
+  /** The first panel's size, and how far down it the horizon is, in its units. */
+  panel: { width: number; height: number; horizon: number };
+  /** The sizes the first panel draws its names and compass points at, in its units, and its faintest stars. */
+  drawn: {
+    nameSize: number;
+    starNameSize: number;
+    compassSize: number;
+    faintest: number;
+  };
+  /** How many of the view's units a degree of sky is at the photograph. */
+  perDegree: number;
+  /** The transform that lays the photograph's pixels onto the view. */
+  photo: Matrix;
+}
+
+const rounded = (value: number) => Math.round(value * 1000) / 1000;
+
+/**
+ * The trip's sky for a photograph `width` by `height` pixels: the first
+ * panel's view facing it, with the panel's names, placed as the panel places
+ * them for `closeUp`.
+ */
+function tripSky(
+  solve: PlateSolve,
+  width: number,
+  height: number,
+  constellation: string,
+  latitude: number,
+  closeUp: CloseUpInView,
+): TripSky {
+  const center = pixelToSky(solve, width / 2, height / 2);
+  const ground = groundView(
+    center,
+    latitude,
+    closeUp.landmark?.point,
+    REACH_BEHIND,
+  );
+  const view = horizonView(center, constellation, latitude, closeUp);
+  const inReach = ([x, y]: Point) =>
+    x >= -REACH_SIDE && x <= WIDE + REACH_SIDE && y <= HORIZON;
+  const place = (point: Point) => {
+    const placed = ground.place(point);
+    return placed && inReach(placed) ? placed : undefined;
+  };
+
+  const runsOf = (lines: Point[][]) =>
+    lines.flatMap((line) => {
+      const runs: Point[][] = [[]];
+      for (const point of line) {
+        const placed = place(point);
+        if (placed) runs.at(-1)!.push([rounded(placed[0]), rounded(placed[1])]);
+        else if (runs.at(-1)!.length > 0) runs.push([]);
+      }
+      return runs.filter((run) => run.length > 1);
+    });
+
+  const landmark = closeUp.landmark;
+  const landmarkPattern = patterns.find(
+    ({ name }) => name === landmark?.pattern,
+  );
+  const shown = patterns.filter(
+    (pattern) =>
+      pattern !== landmarkPattern && pattern.constellation !== constellation,
+  );
+  const landmarkKeys = [
+    landmark && pairKey("star", landmark.label ?? landmark.name),
+    landmarkPattern && pairKey("lines", landmarkPattern.name),
+  ];
+  const kindOf = (label: Label, star: boolean): NameKind =>
+    landmarkKeys.includes(label.pair) ? "landmark" : star ? "star" : "pattern";
+
+  const names = [
+    ...view.names.map((label) => ({ ...label, kind: kindOf(label, false) })),
+    ...view.starNames.map((label) => ({ ...label, kind: kindOf(label, true) })),
+  ];
+  const landmarkAt = landmark && place(landmark.point);
+  const lateName = names.some(({ kind }) => kind === "landmark")
+    ? []
+    : landmarkAt
+      ? [
+          {
+            x: rounded(landmarkAt[0]),
+            y: rounded(landmarkAt[1]),
+            text: landmark.label ?? landmark.name,
+            anchor: "start" as const,
+            kind: "landmark" as const,
+            late: true,
+          },
+        ]
+      : [];
+
+  const stars = brightStars.flatMap(([ra, dec, magnitude]) => {
+    const placed = magnitude <= FAINTEST_IN_TRIP && place([ra, dec]);
+    return placed
+      ? [[rounded(placed[0]), rounded(placed[1]), magnitude] as const]
+      : [];
+  }) as TripSky["stars"];
+
+  const middle = ground.placeAnywhere(center)!;
+  const north = ground.placeAnywhere([center[0], center[1] + 1])!;
+
+  return {
+    facing: ground.facing,
+    month: whenHighest(...center, latitude)!.month,
+    stars,
+    top: Math.min(...stars.map(([, y]) => y)),
+    lines: {
+      bold: runsOf([
+        ...(figures[constellation] ?? []),
+        ...(landmarkPattern?.lines ?? []),
+      ]),
+      patterns: runsOf(shown.flatMap(({ lines }) => lines)),
+      others: runsOf(otherFigures(constellation)),
+    },
+    names: [...names, ...lateName],
+    compass: view.compass,
+    panel: { width: WIDE, height: PANEL, horizon: HORIZON },
+    drawn: {
+      nameSize: NAME_SIZE,
+      starNameSize: STAR_NAME_SIZE,
+      compassSize: COMPASS_LETTER_SIZE,
+      faintest: PANEL_FAINTEST,
+    },
+    perDegree: Math.hypot(north[0] - middle[0], north[1] - middle[1]),
+    photo: matrixLaying(
+      (x, y) => ground.placeAnywhere(pixelToSky(solve, x, y))!,
+      width,
+      height,
+    ),
+  };
+}
+
+/**
+ * The trip's sky for a photograph, with the same constellation and landmark
+ * as its "In the sky" section, or nothing if it doesn't climb high enough.
+ */
+export function tripSkyFor(
+  solve: PlateSolve,
+  width: number,
+  height: number,
+  latitude: number,
+) {
+  const position = skyPosition(solve, width, height, latitude);
+  if (!hasTrip(position.center.dec, latitude)) return undefined;
+  const constellation = position.constellations[0];
+  const enlarged = closeUp(
+    solve,
+    width,
+    height,
+    constellation,
+    latitude,
+    position.finding?.from,
+  );
+  return tripSky(solve, width, height, constellation, latitude, enlarged);
+}

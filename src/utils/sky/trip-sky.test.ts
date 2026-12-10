@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { HORIZON } from "@/utils/sky/horizon-view";
+import { northUp, rosette } from "@/utils/sky/test-helpers";
+import { hasTrip, tripSkyFor } from "@/utils/sky/trip-sky";
+import { pixelToSky } from "@/utils/stars";
+
+const sky = tripSkyFor(rosette, 4585, 3475, 35)!;
+
+/** Where the trip's sky puts a pixel of the Rosette's photograph. */
+const placed = (x: number, y: number) => {
+  const [a, b, c, d, e, f] = sky.photo;
+  return [a * x + c * y + e, b * x + d * y + f];
+};
+
+describe("hasTrip", () => {
+  it("offers a trip for anything that climbs at least 10° from the site", () => {
+    expect(hasTrip(5, 35)).toBe(true);
+    expect(hasTrip(-45, 35)).toBe(true);
+    expect(hasTrip(-46, 35)).toBe(false);
+  });
+});
+
+describe("tripSkyFor", () => {
+  it("faces the way the finder chart faces, in the month it names", () => {
+    expect(sky.facing).toBe("south");
+    expect(sky.month).toBe("February");
+  });
+
+  it("keeps every star above the horizon", () => {
+    expect(sky.stars.length).toBeGreaterThan(500);
+    expect(sky.stars.every(([, y]) => y <= HORIZON)).toBe(true);
+  });
+
+  it("reaches past the first panel's edges", () => {
+    const xs = sky.stars.map(([x]) => x);
+    const ys = sky.stars.map(([, y]) => y);
+    expect(Math.min(...xs)).toBeLessThan(-20);
+    expect(Math.max(...xs)).toBeGreaterThan(220);
+    expect(Math.min(...ys)).toBeLessThan(-150);
+    expect(sky.top).toBe(Math.min(...ys));
+  });
+
+  it("adds the landmark's name, late, when the first panel had no room for it", () => {
+    const landmark = sky.names.filter(({ kind }) => kind === "landmark");
+    expect(landmark).toMatchObject([{ text: "Betelgeuse", late: true }]);
+  });
+
+  it("keeps the landmark's name from the first panel when it's there", () => {
+    const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
+    const landmark = pinwheel.names.filter(({ kind }) => kind === "landmark");
+    expect(landmark.length).toBeGreaterThan(0);
+    expect(landmark.every(({ late }) => !late)).toBe(true);
+  });
+
+  it("lays the photograph's middle where the first panel puts it, near the middle of the panel", () => {
+    const [x, y] = placed(4585 / 2, 3475 / 2);
+    expect(x).toBeCloseTo(100, 0);
+    expect(y).toBeGreaterThan(0);
+    expect(y).toBeLessThan(HORIZON);
+  });
+
+  it("lays the photograph at the scale a degree of sky has", () => {
+    const [x0, y0] = placed(0, 3475 / 2);
+    const [x1, y1] = placed(4585, 3475 / 2);
+    const [ra0, dec0] = pixelToSky(rosette, 0, 3475 / 2);
+    const [ra1, dec1] = pixelToSky(rosette, 4585, 3475 / 2);
+    const degrees = Math.hypot(
+      (ra1 - ra0) * Math.cos((dec0 * Math.PI) / 180),
+      dec1 - dec0,
+    );
+    const across = Math.hypot(x1 - x0, y1 - y0);
+    expect(across / degrees / sky.perDegree).toBeCloseTo(1, 1);
+  });
+
+  it("offers no trip for a photograph that stays low", () => {
+    expect(tripSkyFor(northUp(100, -60, 0.001), 1000, 1000, 35)).toBe(
+      undefined,
+    );
+  });
+});

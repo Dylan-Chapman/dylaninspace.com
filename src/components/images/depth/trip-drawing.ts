@@ -1,0 +1,333 @@
+/**
+ * Draws the trip in from the ground over the 3D view: the first panel's sky,
+ * hills and names, drawn as the panel draws them but on the night sky, giving
+ * way to the photograph as the trip closes in on it.
+ */
+import { starRadius } from "@/utils/sky/star-radius";
+import type { Point } from "@/utils/sky/chart";
+import type { TripSky } from "@/utils/sky/trip-sky";
+import type { finderHills } from "../finder-chart/hills";
+import { faintestAt, strengths } from "./trip-fades";
+import type { Stage, TripFrame } from "./trip-view";
+
+/** The trip's sky as the browser fetches it, with the first panel's hills. */
+export type SkyData = TripSky & { hills: ReturnType<typeof finderHills> };
+
+// The panel's line widths and the outline its stars and names are cut out
+// with, in its units.
+const OTHERS_WIDTH = 0.3;
+const PATTERNS_WIDTH = 0.4;
+const FIGURE_WIDTH = 0.45;
+const STAR_OUTLINE = 0.6;
+const NAME_OUTLINE = 1;
+const FRAME_WIDTH = 0.45;
+// The photograph's outline is drawn at least this many CSS pixels across, as
+// the panel enlarges it, so it can be found among the stars.
+const SMALLEST_FRAME = 10;
+// How far the glow above the hills reaches, in the panel's units.
+const GLOW = 40;
+// Stars this many magnitudes brighter than the faintest shown fade in, so
+// none appears all at once.
+const FADING_IN = 0.5;
+
+/** The stage's colors and fonts, read from the page's styles. */
+function stylesOf(element: HTMLElement) {
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  element.append(probe);
+  const color = (value: string) => {
+    probe.style.color = value;
+    return getComputedStyle(probe).color;
+  };
+  // A canvas can't take every color a browser computes, such as a
+  // color-mix, so the hills darken the night color here instead.
+  const darkened = (value: string, by: number) => {
+    const [r, g, b] = (color(value).match(/[\d.]+/g) ?? []).map(Number);
+    return `rgb(${r * by} ${g * by} ${b * by})`;
+  };
+  const styles = {
+    sky: color("var(--color-night-950)"),
+    glow: color("var(--color-night-800)"),
+    hills: [
+      color("var(--color-night-900)"),
+      darkened("var(--color-night-950)", 0.6),
+      darkened("var(--color-night-950)", 0.3),
+    ],
+    ink: color("var(--ink)"),
+    muted: color("var(--ink-muted)"),
+    rule: color("var(--rule)"),
+    accent: color("var(--accent)"),
+    serif: getComputedStyle(probe).getPropertyValue("--font-serif"),
+    mono: getComputedStyle(probe).getPropertyValue("--font-mono"),
+  };
+  probe.remove();
+  return styles;
+}
+
+/** Draws the trip on `canvas`, a canvas over the 3D view's. */
+export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
+  const context = canvas.getContext("2d")!;
+  const styles = stylesOf(canvas.parentElement!);
+  const hills = sky.hills.rows.map((d) => new Path2D(d));
+  const ground = new Path2D(sky.hills.ground);
+  const { width: wide, horizon } = sky.panel;
+  const { drawn } = sky;
+
+  function clear() {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function draw(frame: TripFrame, stage: Stage) {
+    const photograph = frame.corners;
+    const ratio = canvas.width / stage.width;
+    const shows = strengths(frame.zoom, frame.photoSize);
+    const startScale = frame.scale / frame.zoom;
+    const middle = [stage.width / 2, stage.height / 2];
+    const onStage = (x: number, y: number): Point => {
+      const [sx, sy] = frame.onStage(x, y);
+      return [sx + middle[0], sy + middle[1]];
+    };
+    const onScreen = () => context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    // Draws in the panel's units, turned and zoomed as the trip is.
+    const onSky = () => {
+      const [ox, oy] = onStage(0, 0);
+      const [ax, ay] = onStage(1, 0);
+      const [bx, by] = onStage(0, 1);
+      context.setTransform(
+        ratio * (ax - ox),
+        ratio * (ay - oy),
+        ratio * (bx - ox),
+        ratio * (by - oy),
+        ratio * ox,
+        ratio * oy,
+      );
+    };
+    const photographPath = () => {
+      context.beginPath();
+      photograph.forEach(([x, y], i) =>
+        context[i ? "lineTo" : "moveTo"](x + middle[0], y + middle[1]),
+      );
+      context.closePath();
+    };
+
+    clear();
+    context.globalAlpha = shows.sky;
+    context.fillStyle = styles.sky;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    onSky();
+    const glow = context.createLinearGradient(0, horizon, 0, horizon - GLOW);
+    glow.addColorStop(0, styles.glow);
+    glow.addColorStop(1, styles.sky);
+    context.fillStyle = glow;
+    context.fillRect(-wide, horizon - GLOW, 3 * wide, GLOW);
+
+    // The photograph shows through the sky as the trip closes in on it.
+    onScreen();
+    context.globalCompositeOperation = "destination-out";
+    context.globalAlpha = shows.photograph;
+    photographPath();
+    context.fill();
+    context.globalCompositeOperation = "source-over";
+
+    onSky();
+    const lineWidth = (width: number) => (width * startScale) / frame.scale;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    const lines = (
+      runs: Point[][],
+      color: string,
+      width: number,
+      alpha: number,
+    ) => {
+      if (alpha <= 0) return;
+      context.globalAlpha = alpha * shows.sky;
+      context.strokeStyle = color;
+      context.lineWidth = lineWidth(width);
+      context.beginPath();
+      for (const run of runs) {
+        run.forEach(([x, y], i) => context[i ? "lineTo" : "moveTo"](x, y));
+      }
+      context.stroke();
+    };
+    lines(sky.lines.others, styles.rule, OTHERS_WIDTH, shows.others);
+    lines(sky.lines.patterns, styles.muted, PATTERNS_WIDTH, shows.patterns);
+    lines(sky.lines.bold, styles.ink, FIGURE_WIDTH, shows.figure);
+
+    onScreen();
+    drawStars(frame, stage, startScale, shows, onStage, photographPath);
+
+    // The hills, each row hiding what's behind it, mirrored to either side
+    // so they reach across any width of stage.
+    onSky();
+    context.globalAlpha = shows.sky;
+    for (const mirror of [-1, 1, 3]) {
+      const flipped = mirror !== 1;
+      context.save();
+      if (flipped) {
+        context.translate(mirror === -1 ? 0 : 2 * wide, 0);
+        context.scale(-1, 1);
+      }
+      hills.forEach((row, i) => {
+        context.fillStyle = styles.hills[i] ?? styles.hills.at(-1)!;
+        context.fill(row);
+      });
+      context.fillStyle = styles.hills.at(-1)!;
+      context.fill(ground);
+      context.restore();
+    }
+    // Below the panel's bottom edge, on a stage too tall for the sky above.
+    context.fillStyle = styles.hills.at(-1)!;
+    context.fillRect(-wide, sky.panel.height - 0.1, 3 * wide, 10 * wide);
+
+    onScreen();
+    drawFrame(frame, shows.frame * shows.sky, photograph, middle);
+    drawNames(startScale, shows, onStage);
+    context.globalAlpha = 1;
+  }
+
+  function drawStars(
+    frame: TripFrame,
+    stage: Stage,
+    startScale: number,
+    shows: ReturnType<typeof strengths>,
+    onStage: (x: number, y: number) => Point,
+    photographPath: () => void,
+  ) {
+    const faintest = faintestAt(frame.zoom, drawn.faintest);
+    const ratio = canvas.width / stage.width;
+    const outline = STAR_OUTLINE * startScale;
+    const inside: [Point, number, number][] = [];
+    const outside: [Point, number, number][] = [];
+    photographPath();
+    for (const [x, y, magnitude] of sky.stars) {
+      if (magnitude > faintest) continue;
+      const at = onStage(x, y);
+      const r = starRadius(magnitude, faintest) * startScale;
+      if (
+        at[0] < -r - outline ||
+        at[1] < -r - outline ||
+        at[0] > stage.width + r + outline ||
+        at[1] > stage.height + r + outline
+      )
+        continue;
+      const appearing = Math.min(1, (faintest - magnitude) / FADING_IN + 0.2);
+      const list = context.isPointInPath(at[0] * ratio, at[1] * ratio)
+        ? inside
+        : outside;
+      list.push([at, r, appearing]);
+    }
+    for (const [list, alpha] of [
+      [inside, shows.starsOverPhotograph],
+      [outside, shows.starsAround],
+    ] as const) {
+      if (alpha <= 0) continue;
+      for (const [[x, y], r, appearing] of list) {
+        context.globalAlpha = alpha * appearing * shows.sky;
+        context.beginPath();
+        context.arc(x, y, r + outline / 2, 0, 2 * Math.PI);
+        context.fillStyle = styles.sky;
+        context.fill();
+        context.beginPath();
+        context.arc(x, y, r, 0, 2 * Math.PI);
+        context.fillStyle = styles.ink;
+        context.fill();
+      }
+    }
+  }
+
+  // The photograph's outline, enlarged around its middle when it's small.
+  function drawFrame(
+    frame: TripFrame,
+    alpha: number,
+    photograph: Point[],
+    middle: number[],
+  ) {
+    if (alpha <= 0) return;
+    const [cx, cy] = [
+      photograph.reduce((sum, [x]) => sum + x, 0) / photograph.length,
+      photograph.reduce((sum, [, y]) => sum + y, 0) / photograph.length,
+    ];
+    const across = Math.hypot(
+      photograph[1][0] - photograph[0][0],
+      photograph[1][1] - photograph[0][1],
+    );
+    const grow = Math.max(1, SMALLEST_FRAME / across);
+    context.globalAlpha = alpha;
+    context.strokeStyle = styles.accent;
+    context.lineWidth = Math.max(1, FRAME_WIDTH * (frame.scale / frame.zoom));
+    context.beginPath();
+    photograph.forEach(([x, y], i) =>
+      context[i ? "lineTo" : "moveTo"](
+        middle[0] + cx + (x - cx) * grow,
+        middle[1] + cy + (y - cy) * grow,
+      ),
+    );
+    context.closePath();
+    context.stroke();
+  }
+
+  function drawNames(
+    startScale: number,
+    shows: ReturnType<typeof strengths>,
+    onStage: (x: number, y: number) => Point,
+  ) {
+    context.lineJoin = "round";
+    const write = (
+      text: string,
+      [x, y]: Point,
+      align: CanvasTextAlign,
+      font: string,
+      color: string,
+      alpha: number,
+    ) => {
+      if (alpha <= 0) return;
+      context.globalAlpha = alpha * shows.sky;
+      context.font = font;
+      context.textAlign = align;
+      context.strokeStyle = styles.sky;
+      context.lineWidth = NAME_OUTLINE * startScale;
+      context.strokeText(text, x, y);
+      context.fillStyle = color;
+      context.fillText(text, x, y);
+    };
+    const serif = (size: number) =>
+      `italic ${size * startScale}px ${styles.serif}`;
+    for (const name of sky.names) {
+      const star = name.kind === "star";
+      const size = star ? drawn.starNameSize : drawn.nameSize;
+      const alpha = name.late
+        ? shows.lateLandmark
+        : name.kind === "landmark"
+          ? shows.landmark
+          : shows.names;
+      // A late name is placed by its star, so it stays beside it however
+      // large the trip draws the sky.
+      const [x, y] = onStage(name.x, name.y);
+      const at: Point = name.late
+        ? [x + 0.6 * size * startScale, y + 0.35 * size * startScale]
+        : [x, y];
+      write(
+        name.text,
+        at,
+        name.anchor === "middle" ? "center" : name.anchor,
+        serif(size),
+        star && name.kind !== "landmark" ? styles.muted : styles.ink,
+        alpha,
+      );
+    }
+    for (const point of sky.compass) {
+      write(
+        point.text,
+        onStage(point.x, point.y),
+        "center",
+        `${drawn.compassSize * startScale}px ${styles.mono}`,
+        styles.muted,
+        shows.compass,
+      );
+    }
+  }
+
+  return { draw, clear };
+}

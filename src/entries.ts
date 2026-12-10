@@ -8,7 +8,14 @@ import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
-import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
+import config from "@/config.mjs";
+import { hasTrip } from "@/utils/sky/trip-sky";
+import {
+  pixelToSky,
+  readStars,
+  STARS_PER_GROUP,
+  type StarDetails,
+} from "@/utils/stars";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -44,6 +51,21 @@ export function starFileOf(image: ImageEntry) {
 }
 /** The address the browser fetches an image's stars from. */
 export const starsHref = (image: ImageEntry) => `${imageHref(image)}/stars.bin`;
+
+/**
+ * Whether an image's 3D view starts with a trip in from the ground: it needs
+ * star data, and a photograph that climbs high enough at the site's latitude.
+ */
+export function hasTripSky(image: ImageEntry) {
+  const solve = image.data["plate-solve"];
+  if (!solve || !starFileOf(image)) return false;
+  const { width, height } = image.data.image;
+  const [, dec] = pixelToSky(solve, width / 2, height / 2);
+  return hasTrip(dec, config.latitude);
+}
+/** The address the browser fetches the sky an image's trip starts from. */
+export const tripSkyHref = (image: ImageEntry) =>
+  `${imageHref(image)}/sky.json`;
 
 /**
  * Where on disk an image's star details are, if `npm run stars` saved them
