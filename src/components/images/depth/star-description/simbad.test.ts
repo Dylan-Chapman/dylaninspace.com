@@ -64,11 +64,11 @@ describe("a star's name", () => {
     ).toBe("IRAS 06291+0456");
   });
 
-  it("lists a Bayer name in the details with its Greek letter", () => {
+  it("lists a Bayer name in the details as SIMBAD writes it, so it can be searched for there", () => {
     expect(
       measurementsOf(star({ simbad: "ksi Per", alias: "Menkib" })).simbad,
-    ).toBe("ξ Per");
-    expect(measurementsOf(star({ simbad: "ksi Per" })).simbad).toBeUndefined();
+    ).toBe("ksi Per");
+    expect(measurementsOf(star({ simbad: "ksi Per" })).simbad).toBe("ksi Per");
   });
 
   it("doesn't list a Gaia name in the details when it repeats the Gaia DR3 number", () => {

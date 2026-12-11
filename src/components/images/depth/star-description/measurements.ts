@@ -2,7 +2,7 @@
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { fitsPoorly } from "./distance";
-import { nameOf, withGreekLetters } from "./simbad";
+import { nameOf } from "./simbad";
 import { gaiaTemperature, temperatureFromType } from "./temperature";
 import { variesLike } from "./variability";
 
@@ -31,9 +31,10 @@ type Measurement = (typeof MEASUREMENTS)[keyof typeof MEASUREMENTS][number][0];
  * What Gaia measured and SIMBAD lists about a star, written out, leaving out
  * what's missing. A star's main name in SIMBAD is left out if it's a Gaia
  * name with the same number as the Gaia DR3 row, as some Gaia DR2 names
- * are, or if the panel's heading already gives it. When the heading calls
- * the star by another of its names, the main name is still listed, so it
- * can be looked up.
+ * are, or if the panel's heading already gives it as SIMBAD writes it.
+ * When the heading calls the star by another of its names, or writes its
+ * Greek letter in Greek, as in "ξ Per", the main name is still listed as
+ * SIMBAD writes it, as in "ksi Per", so it can be searched for there.
  */
 export function measurementsOf({
   magnitude,
@@ -64,11 +65,9 @@ export function measurementsOf({
         : `${fitsPoorly(details) ? "poor" : "good"} (RUWE ${ruwe.toFixed(2)})`,
     variable: variable && variesLike(variable),
     simbad:
-      !simbad ||
-      simbad.replace(/^Gaia DR\d /, "") === gaia ||
-      withGreekLetters(simbad) === nameOf(details)
+      simbad?.replace(/^Gaia DR\d /, "") === gaia || simbad === nameOf(details)
         ? undefined
-        : withGreekLetters(simbad),
+        : simbad,
     spectralType,
     papers:
       papers === undefined
