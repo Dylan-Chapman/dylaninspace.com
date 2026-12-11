@@ -37,7 +37,7 @@ A chosen star is drawn wherever it is, even when keeping it on the stage takes t
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
 Clicking the slider, or pressing Home or End, glides there at a steady pace, as if the reader scrolled there quickly, rather than cutting to it, so a long jump still shows the way it covers.
-A glide takes about a second for the trip in from the ground and never more than about two seconds in all, plus the pause at Earth.
+A glide goes more slowly on the trip in from the ground, where the view turns and narrows at once, taking three seconds for the whole trip; past Earth it takes at most about two and a half seconds, plus the pause at Earth.
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them (see below).
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and the same distance back each time they come together by as much, so the whole way takes a dozen or two pinches in either direction.
 Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.

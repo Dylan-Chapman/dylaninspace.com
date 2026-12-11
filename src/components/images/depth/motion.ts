@@ -11,11 +11,13 @@ const EASE_MS = 400;
 const FOLLOW_MS = 30;
 // About how long a flicked view takes to slow to a stop, as a flicked page does.
 const COAST_MS = 300;
-// A glide covers the way at a steady pace, in pinches per millisecond, so the
-// trip in from the ground takes about a second, but goes faster where it
-// would otherwise take longer than this many milliseconds. Both chosen by eye.
-const GLIDE_PACE = 0.006;
-const LONGEST_GLIDE_MS = 2000;
+// A glide takes this many milliseconds for the whole trip in from the ground,
+// where the view turns and narrows at once. Past Earth it goes at a steady
+// pace, in pinches per millisecond, but faster where that would take longer
+// than this many milliseconds. All chosen by eye.
+const WHOLE_TRIP_GLIDE_MS = 3000;
+const GLIDE_PACE = 0.0045;
+const LONGEST_GLIDE_MS = 2500;
 
 /**
  * How fast the view keeps moving on its own after a flick, in pinches,
@@ -59,6 +61,7 @@ export function createMotion(
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const pause = earthPause(-wayStart);
+  const tripPace = -pinchesAt(wayStart) / WHOLE_TRIP_GLIDE_MS;
 
   let frame = 0;
   let last = 0;
@@ -113,14 +116,18 @@ export function createMotion(
     if (pinchesLeft < 0.005 && pixelsLeft < 1) coast = undefined;
   }
 
-  // On the way in from the ground, Earth is a stop, where the pause holds the
-  // reader before the glide goes on.
+  // Earth is a stop between the trip's pace and the one past it, where on the
+  // way in the pause also holds the reader.
   function glideFor(
     current: { to: number; pace: number; moving: number },
     elapsed: number,
   ) {
-    const { to, pace } = current;
-    const stop = wanted.along < 0 && to > 0 ? 0 : to;
+    const { to } = current;
+    const crossesEarth = wanted.along * to < 0;
+    const stop = crossesEarth ? 0 : to;
+    // The stretch to the next stop lies on one side of Earth.
+    const side = wanted.along === 0 ? to : wanted.along;
+    const pace = side < 0 ? tripPace : current.pace;
     const from = pinchesAt(wanted.along);
     current.moving += elapsed;
     const step = glideStep(
@@ -136,7 +143,8 @@ export function createMotion(
       wanted.y,
     );
     if (wanted.along === to) glide = undefined;
-    else if (wanted.along === before) current.moving = 0;
+    else if (wanted.along === before || wanted.along === stop)
+      current.moving = 0;
   }
 
   function redraw() {
@@ -219,7 +227,8 @@ export function createMotion(
       if (reducedMotion.matches) return motion.travelTo(along);
       coast = undefined;
       const to = Math.min(1, Math.max(wayStart, along));
-      const pinches = Math.abs(pinchesAt(to) - pinchesAt(wanted.along));
+      const pastEarth = (along: number) => pinchesAt(Math.max(0, along));
+      const pinches = Math.abs(pastEarth(to) - pastEarth(wanted.along));
       glide = {
         to,
         pace: Math.max(GLIDE_PACE, pinches / LONGEST_GLIDE_MS),
