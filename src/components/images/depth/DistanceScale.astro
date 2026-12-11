@@ -29,7 +29,11 @@ import Telescope from "@lucide/astro/icons/telescope";
     />
     {/* Inset by half the slider's thumb, so the scale lines up with the thumb. */}
     <span data-depth-scale class="relative min-w-0 flex-1">
-      {/* Behind the slider, whose line starts at the wedge's point. */}
+      {/*
+        Behind the slider, whose line starts at the wedge's point. The wedge is
+        as tall as the thumb, and its wide end is rounded to the thumb's curve,
+        so it closes around the thumb on the ground, like a lens.
+      */}
       <span
         data-scale-trip
         hidden
@@ -39,10 +43,23 @@ import Telescope from "@lucide/astro/icons/telescope";
           viewBox="0 0 100 10"
           preserveAspectRatio="none"
           aria-hidden="true"
-          class="absolute top-1/2 left-0 h-4 w-[calc(var(--trip-end)*100%)] -translate-y-1/2 text-ink-muted"
+          class="absolute top-1/2 left-0 h-4 w-[calc(var(--trip-end)*100%)] -translate-y-1/2 overflow-visible text-ink-muted"
         >
           <path
             d="M0 0 L100 5 L0 10"
+            fill="currentColor"
+            fill-opacity="0.15"
+            stroke="currentColor"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <svg
+          viewBox="0 0 8 16"
+          aria-hidden="true"
+          class="absolute top-1/2 -left-2 h-4 w-2 -translate-y-1/2 overflow-visible text-ink-muted"
+        >
+          <path
+            d="M8 0 A8 8 0 0 0 8 16"
             fill="currentColor"
             fill-opacity="0.15"
             stroke="currentColor"
