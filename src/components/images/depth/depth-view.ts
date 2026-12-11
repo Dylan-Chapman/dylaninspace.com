@@ -192,7 +192,7 @@ export async function openDepthView(
   );
   const scale = distanceScale(controls, nebula, travel, {
     galaxy: scene.galaxy ?? false,
-    onSlide: (along) => motion.travelTo(along),
+    onSlide: (along) => motion.travelTo(along, { withoutPause: true }),
     signal,
   });
   const finder = starFinder({
@@ -379,10 +379,8 @@ export async function openDepthView(
         travel.closest,
         Math.max(0, place.lightYears),
       );
-      motion.go(
-        travel.alongAt(lightYears),
-        ...skyToPixel(solve, place.ra, place.dec),
-      );
+      const [x, y] = skyToPixel(solve, place.ra, place.dec);
+      motion.go(travel.alongAt(lightYears), x, y, true);
     } else if (sky !== undefined && sky < 1 && trip) {
       motion.go(
         travel.alongInTrip(Math.max(0, sky)),

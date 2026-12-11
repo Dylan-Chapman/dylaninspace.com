@@ -1,4 +1,5 @@
 /** Moves the reader, easing toward where they want to be and drawing only while something moves. */
+import { earthPause } from "./earth-pause";
 import { easedToward } from "./ease";
 import type { Projection, Spot } from "./projection";
 import type { Travel } from "./travel";
@@ -50,6 +51,7 @@ export function createMotion(
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const pause = earthPause(-wayStart);
 
   let frame = 0;
   let last = 0;
@@ -67,6 +69,7 @@ export function createMotion(
     const travelMs = following ? FOLLOW_MS : EASE_MS;
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
+    pause.shown(shown.along, now);
     settle("x", travelMs, 0.02);
     settle("y", travelMs, 0.02);
     [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
@@ -86,7 +89,7 @@ export function createMotion(
     const x = wanted.x + speed.x * elapsed;
     const y = wanted.y + speed.y * elapsed;
     moveTo(along, x, y);
-    if (along <= wayStart || along >= 1) speed.pinches = 0;
+    if (wanted.along !== along) speed.pinches = 0;
     if (wanted.x !== x) speed.x = 0;
     if (wanted.y !== y) speed.y = 0;
     const slowing = Math.exp(-elapsed / COAST_MS);
@@ -106,8 +109,10 @@ export function createMotion(
   }
 
   // Moves the reader as `go` does, but lets the view keep coasting.
-  function moveTo(along: number, x: number, y: number) {
-    wanted.along = Math.min(1, Math.max(wayStart, along));
+  function moveTo(along: number, x: number, y: number, withoutPause = false) {
+    if (withoutPause) pause.end();
+    const allowed = pause.limit(wanted.along, along, performance.now());
+    wanted.along = Math.min(1, Math.max(wayStart, allowed));
     [wanted.x, wanted.y] = projection.within(wanted.along, x, y, kept);
     onMove();
     redraw();
@@ -137,17 +142,25 @@ export function createMotion(
      * Moves the reader to a point along the way, with the middle of the view
      * at a point of the photograph, as near it as the photograph's edges
      * allow. Moving the view any other way than coasting stops it coasting.
+     * Travel in from the ground pauses at Earth, unless `withoutPause` says
+     * the reader chose where to go.
      */
-    go(along: number, x: number, y: number) {
+    go(along: number, x: number, y: number, withoutPause = false) {
       coast = undefined;
-      moveTo(along, x, y);
+      moveTo(along, x, y, withoutPause);
     },
     /**
-     * Travels to a point along the way. The point of the photograph under
-     * `anchor`, a point on the stage, stays where it is; without one, the
-     * middle of the view does.
+     * Travels to a point along the way, pausing at Earth as `go` does. The
+     * point of the photograph under `anchor`, a point on the stage, stays
+     * where it is; without one, the middle of the view does.
      */
-    travelTo(along: number, anchor?: { x: number; y: number }) {
+    travelTo(
+      along: number,
+      {
+        anchor,
+        withoutPause = false,
+      }: { anchor?: { x: number; y: number }; withoutPause?: boolean } = {},
+    ) {
       const [dx, dy] = anchor ? projection.fromMiddle(anchor) : [0, 0];
       const before = projection.photoPixelsPerPixel(wanted.along);
       const after = projection.photoPixelsPerPixel(
@@ -157,6 +170,7 @@ export function createMotion(
         along,
         wanted.x + dx * (before - after),
         wanted.y + dy * (before - after),
+        withoutPause,
       );
     },
     /** Keeps the view moving at a speed, slowing to a stop. */

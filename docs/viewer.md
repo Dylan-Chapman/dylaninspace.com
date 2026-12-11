@@ -125,6 +125,7 @@ A scrap of night paper beside that panel's caption, "Travel there in 3D", opens 
 The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching or the keys, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
 The slider covers only distance from Earth, so it stays at Earth through the trip.
+Traveling in stops at Earth for half a second, so the photograph exactly as it was taken registers before the stars start passing; travel that the reader aims somewhere, with the slider, Home or End, or a link, goes straight through.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
 

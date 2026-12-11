@@ -105,7 +105,9 @@ export function stageGestures(
       // As in the plain viewer, scrolling up goes closer.
       const sensitivity = event.ctrlKey ? TRACKPAD_PINCH : 1;
       const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
-      motion.travelTo(wanted.along - zoom / travel.wholeWay, stagePoint(event));
+      motion.travelTo(wanted.along - zoom / travel.wholeWay, {
+        anchor: stagePoint(event),
+      });
     },
     { passive: false, signal },
   );

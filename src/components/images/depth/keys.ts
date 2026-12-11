@@ -81,9 +81,11 @@ export function viewKeys(
           wanted.x + right * step,
           wanted.y + down * step,
         );
-      } else if (event.key === "Home" || event.key === "0") motion.travelTo(0);
-      else if (event.key === "End") motion.travelTo(1);
-      else if (
+      } else if (event.key === "Home" || event.key === "0") {
+        motion.travelTo(0, { withoutPause: true });
+      } else if (event.key === "End") {
+        motion.travelTo(1, { withoutPause: true });
+      } else if (
         event.key.toLowerCase() === "n" &&
         !event.ctrlKey &&
         !event.metaKey &&
