@@ -142,7 +142,10 @@ The lean grows and fades with the zoom alone, so the view drifts along one smoot
 It turns the sky only once the hills and that star have left the stage, so the ground never tips and directions such as "below Betelgeuse" still match what the reader sees.
 It finishes turning before the photograph fills much of the stage, so the reader arrives at it the right way up.
 When that star is so close to the photograph that it would stay on the stage almost to the end, the trip turns anyway, since by then the reader has found the photograph.
-Fainter stars come in as it closes in, as the close-up shows more stars than the first panel.
+Midway, the trip passes through the close-up's area, so it shows what the close-up shows by the time the stage takes that area in.
+Fainter stars come in steadily from the start, so the trip has every star the close-up shows when it gets there, rather than an empty stretch between the two panels.
+The close-up's star names that the first panel doesn't have fade in as the trip reaches its area, each on the same side of its star as on the close-up, and as large as the close-up writes them when it fills the stage's shorter side, so they're readable on a phone.
+A name with no place on the first panel can slide under the photograph as the photograph grows, so it fades out as the frame reaches it rather than showing cut off.
 Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.
 While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.

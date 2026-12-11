@@ -9,7 +9,6 @@ import {
   clamp,
   costOfCovering,
   inPanel,
-  isInside,
   linesCross,
   namePlacer,
   pairKey,
@@ -23,6 +22,7 @@ import {
   type Star,
 } from "@/utils/sky/chart";
 import { risesHighEnough, type Landmark } from "@/utils/sky/landmarks";
+import { isInside } from "@/utils/sky/outline";
 
 /** The font size of star names in the close-up, in the SVG's units. */
 export const CLOSE_UP_NAME_SIZE = 4.4;

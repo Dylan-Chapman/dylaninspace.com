@@ -5,7 +5,6 @@ import {
   costOfCovering,
   figures,
   isCutOff,
-  isInside,
   lengthInside,
   linesCross,
   namePlacer,
@@ -353,25 +352,6 @@ describe("linesCross", () => {
 
   it("treats a line's missing point as a break in it", () => {
     expect(linesCross([[[0, 15], undefined, [30, 15]]], box)).toBe(false);
-  });
-});
-
-describe("isInside", () => {
-  const diamond: [number, number][] = [
-    [10, 0],
-    [20, 10],
-    [10, 20],
-    [0, 10],
-  ];
-
-  it("finds points inside an outline", () => {
-    expect(isInside([10, 10], diamond)).toBe(true);
-    expect(isInside([4, 10], diamond)).toBe(true);
-  });
-
-  it("finds points outside it, even inside the box around it", () => {
-    expect(isInside([2, 2], diamond)).toBe(false);
-    expect(isInside([30, 10], diamond)).toBe(false);
   });
 });
 

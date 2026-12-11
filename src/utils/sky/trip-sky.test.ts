@@ -63,9 +63,26 @@ describe("tripSkyFor", () => {
 
   it("keeps the landmark's name from the first panel when it's there", () => {
     const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
-    const landmark = pinwheel.names.filter(({ landmark }) => landmark);
-    expect(landmark.length).toBeGreaterThan(0);
+    const landmark = pinwheel.names.filter(
+      ({ landmark, closeUp }) => landmark && !closeUp,
+    );
+    expect(landmark).toMatchObject([{ text: "Big Dipper" }]);
     expect(landmark.every(({ late }) => !late)).toBe(true);
+  });
+
+  it("adds the close-up's star names that the first panel doesn't have, late", () => {
+    const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
+    expect(pinwheel.names.filter(({ closeUp }) => closeUp)).toMatchObject([
+      { text: "Alkaid", landmark: true, late: true, pair: "star-alkaid" },
+    ]);
+    expect(pinwheel.stars.some(([, , , pair]) => pair === "star-alkaid")).toBe(
+      true,
+    );
+  });
+
+  it("doesn't name a star twice when the close-up names it too", () => {
+    const texts = sky.names.map(({ text }) => text);
+    expect(new Set(texts).size).toBe(texts.length);
   });
 
   it("pairs each name with the star or lines it names, so pointing at either highlights both", () => {

@@ -12,12 +12,14 @@ import {
   pairKey,
   PANEL,
   starAt,
+  starNames,
   type Label,
   type Matrix,
   type Point,
 } from "@/utils/sky/chart";
 import { whenHighest } from "@/utils/sky/best-seen";
-import { closeUp } from "@/utils/sky/finder-chart";
+import { CLOSE_UP_NAME_SIZE } from "@/utils/sky/close-up-names";
+import { closeUp, type CloseUp } from "@/utils/sky/finder-chart";
 import { highestAltitude } from "@/utils/sky/horizon";
 import {
   COMPASS_LETTER_SIZE,
@@ -29,7 +31,6 @@ import {
   groundView,
   horizonView,
   patternsBeside,
-  type CloseUpInView,
 } from "@/utils/sky/horizon-view";
 import { namedStars, patterns } from "@/utils/sky/landmarks";
 import { skyPosition } from "@/utils/sky/sky-position";
@@ -82,24 +83,37 @@ export interface TripSky {
    * as the `landmark`'s. When the panel had no room for the landmark's name,
    * it's added `late`, at its star, with the star's `magnitude` so it can be
    * drawn clear of the star, to show once the trip has made room for it.
+   * The close-up's star names that the panel doesn't have are added the
+   * same way and marked `closeUp`, to show as the trip reaches the
+   * close-up's area, each with how far it sits from its star there,
+   * `offset`, in multiples of its size.
    */
   names: (Label & {
     kind: "star" | "pattern";
     landmark?: true;
     of?: Point;
     late?: true;
+    closeUp?: true;
+    offset?: Point;
     magnitude?: number;
   })[];
+  /** How large the close-up's area is, in the view's units. */
+  closeUpSize: number;
   /** Where the star "Finding it" starts from is, if it's in reach. */
   landmark?: Point;
   /** The compass points along the horizon. */
   compass: Label[];
   /** The first panel's size, and how far down it the horizon is, in its units. */
   panel: { width: number; height: number; horizon: number };
-  /** The sizes the first panel draws its names and compass points at, in its units, and its faintest stars. */
+  /**
+   * The sizes the first panel draws its names and compass points at, in its
+   * units, and its faintest stars, and the size the close-up draws its
+   * names at, in its own.
+   */
   drawn: {
     nameSize: number;
     starNameSize: number;
+    closeUpNameSize: number;
     compassSize: number;
     faintest: number;
   };
@@ -122,7 +136,7 @@ function tripSky(
   height: number,
   constellation: string,
   latitude: number,
-  closeUp: CloseUpInView,
+  closeUp: CloseUp,
 ): TripSky {
   const center = pixelToSky(solve, width / 2, height / 2);
   const ground = groundView(
@@ -200,6 +214,42 @@ function tripSky(
         ]
       : [];
 
+  const panelNames = [...names, ...lateName];
+  const closeUpNames = closeUp.names.flatMap((label) => {
+    if (!label.pair || panelNames.some(({ pair }) => pair === label.pair))
+      return [];
+    const named = starNames.find(
+      ([, , , name]) => pairKey("star", name) === label.pair,
+    );
+    const star = named
+      ? { point: [named[0], named[1]] as Point, magnitude: named[2] }
+      : landmarkKeys[0] === label.pair
+        ? landmark
+        : undefined;
+    const at = star && place(star.point);
+    const drawn = closeUp.stars.find(({ pair }) => pair === label.pair);
+    return at && drawn
+      ? [
+          {
+            x: rounded(at[0]),
+            y: rounded(at[1]),
+            text: label.text,
+            pair: label.pair,
+            anchor: label.anchor,
+            offset: [
+              rounded((label.x - drawn.x) / CLOSE_UP_NAME_SIZE),
+              rounded((label.y - drawn.y) / CLOSE_UP_NAME_SIZE),
+            ] as Point,
+            kind: "star" as const,
+            ...landmarkOf(label),
+            late: true as const,
+            closeUp: true as const,
+            magnitude: star.magnitude,
+          },
+        ]
+      : [];
+  });
+
   const stars = brightStars.flatMap(([ra, dec, magnitude]) => {
     const placed = magnitude <= FAINTEST_IN_TRIP && place([ra, dec]);
     return placed
@@ -208,7 +258,7 @@ function tripSky(
   }) as TripSky["stars"];
   // Each star's name shares its key with the star it was placed beside.
   const circles = stars.map(([x, y]) => ({ x, y, r: 0 }));
-  const allNames: TripSky["names"] = [...names, ...lateName];
+  const allNames: TripSky["names"] = [...panelNames, ...closeUpNames];
   for (const name of allNames) {
     const own =
       name.kind === "star" && starAt(circles, name.of ?? [name.x, name.y]);
@@ -243,10 +293,12 @@ function tripSky(
       landmark: [rounded(landmarkAt[0]), rounded(landmarkAt[1])] as Point,
     }),
     compass: view.compass,
+    closeUpSize: closeUp.area.size,
     panel: { width: WIDE, height: PANEL, horizon: HORIZON },
     drawn: {
       nameSize: NAME_SIZE,
       starNameSize: STAR_NAME_SIZE,
+      closeUpNameSize: CLOSE_UP_NAME_SIZE,
       compassSize: COMPASS_LETTER_SIZE,
       faintest: PANEL_FAINTEST,
     },

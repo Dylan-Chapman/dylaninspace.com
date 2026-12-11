@@ -3,7 +3,7 @@ import { POINTER_REACH } from "@/utils/sky/chart-style";
 import type { Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
 import type { finderHills } from "../finder-chart/hills";
-import { faintestAt, strengths } from "./trip-fades";
+import { faintestAt, strengths, towardCloseUp } from "./trip-fades";
 import type { TripStyles } from "./trip-styles";
 import type { Stage, TripFrame } from "./trip-view";
 
@@ -15,6 +15,8 @@ export type TripMoment = ReturnType<typeof tripMoment>;
 // The largest a pattern's name is drawn, in CSS pixels: chosen by eye, so
 // names on a large screen stop growing with the sky well before they loom.
 const LARGEST_NAME = 28;
+// The widest the close-up is drawn on the page, in CSS pixels.
+const WIDEST_CLOSE_UP = 512;
 
 /**
  * The trip at `frame` on `stage`, drawn with `context`, highlighting the
@@ -29,10 +31,14 @@ export function tripMoment(
   highlighted?: string,
 ) {
   const ratio = context.canvas.width / stage.width;
-  const shows = strengths(frame.zoom, frame.photoSize);
   // CSS pixels to one of the panel's units as the trip starts. Widths and
   // stars keep this size as the sky grows, as names do up to a limit.
   const startScale = frame.scale / frame.zoom;
+  // The stage takes in the close-up's area across its shorter side.
+  const closeUpZoom =
+    Math.min(stage.width, stage.height) / (sky.closeUpSize * startScale);
+  const nearCloseUp = towardCloseUp(frame.zoom, closeUpZoom);
+  const shows = strengths(frame.zoom, nearCloseUp, frame.photoSize);
   const middle: Point = [stage.width / 2, stage.height / 2];
   const onStage = (x: number, y: number): Point => {
     const [sx, sy] = frame.onStage(x, y);
@@ -55,7 +61,10 @@ export function tripMoment(
     shows,
     startScale,
     textScale: Math.min(startScale, LARGEST_NAME / sky.drawn.nameSize),
-    faintest: faintestAt(frame.zoom, sky.drawn.faintest),
+    /** CSS pixels to one of the close-up's units, when it fills the stage's shorter side, as large as the page draws it at most. */
+    closeUpTextScale:
+      Math.min(stage.width, stage.height, WIDEST_CLOSE_UP) / sky.panel.height,
+    faintest: faintestAt(nearCloseUp, sky.drawn.faintest),
     /** How far past a star or line the pointer finds it, in CSS pixels, or nothing once the sky has faded into the 3D view. */
     reach: shows.sky > 0 ? POINTER_REACH * startScale : undefined,
     isHighlighted: (pair?: string) =>

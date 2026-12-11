@@ -355,19 +355,6 @@ function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
 
 const ROUNDING_ERROR = 1e-6;
 
-/** Whether a point is inside a closed outline, already placed in a drawing. */
-export function isInside([x, y]: Point, outline: Point[]) {
-  // Counts the outline's sides that a line from the point straight to the
-  // right crosses: an odd number means the point is inside.
-  let inside = false;
-  outline.forEach(([x0, y0], i) => {
-    const [x1, y1] = outline[(i + 1) % outline.length];
-    if (y0 > y !== y1 > y && x < x0 + ((y - y0) * (x1 - x0)) / (y1 - y0))
-      inside = !inside;
-  });
-  return inside;
-}
-
 /** The box a circle covers. */
 export const circleBox = ({ x, y, r }: Circle): Box => ({
   left: x - r,
