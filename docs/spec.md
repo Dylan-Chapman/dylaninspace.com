@@ -71,7 +71,7 @@ Right after the line on how much sky it spans, another says how large the photog
 The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
 It's rounded to one figure, or two when it starts with 1, and says "about", since catalogs disagree: the Pinwheel is 21.9′ across in the measurement SIMBAD lists, about 130,000 light-years, but 170,000 light-years is often quoted from an older, wider measurement.
 Something a catalog measures as long and thin is "from end to end" rather than "across".
-A note on the line names the catalog and links to its record of the object: the object's page in SIMBAD, or its row of the Sharpless catalog in VizieR, rather than the paper that measured it, since a reader can find the size on that page but would have to search a paper's tables for it.
+A note on the line names the catalog and the name it lists the object under, such as M 101 or Sh2-275, since the page itself may call it something else, and that name links to the catalog's record of the object: the object's page in SIMBAD, or its row of the Sharpless catalog in VizieR, rather than the paper that measured it, since a reader can find the size on that page but would have to search a paper's tables for it.
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 Under the section's lines, a finder chart closes in on the photograph in two numbered panels.

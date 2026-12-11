@@ -5,6 +5,7 @@ import {
   formatLightYears,
   isLargerThanThePhotograph,
   lightYearsAcross,
+  catalogName,
   recordHref,
   roundRoughly,
   SHARPLESS_BIBCODE,
@@ -112,6 +113,17 @@ describe("comparing the size with the photograph", () => {
 
   it("finds a galaxy that fits inside the photograph", () => {
     expect(isLargerThanThePhotograph(pinwheel, 1.56, 1.17)).toBe(false);
+  });
+});
+
+describe("the name the catalog lists the object under", () => {
+  it.each([
+    [pinwheel, "M 101"],
+    [{ ...pinwheel, object: "NGC  1499" }, "NGC 1499"],
+    [{ ...pinwheel, object: "NAME Rosette Nebula" }, "Rosette Nebula"],
+    [rosette, "Sh2-275"],
+  ])("calls %o %s", (size, name) => {
+    expect(catalogName(size)).toBe(name);
   });
 });
 

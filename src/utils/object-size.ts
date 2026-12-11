@@ -106,6 +106,15 @@ export const isLargerThanThePhotograph = (
 ) => size.major / 60 > Math.max(width, height);
 
 /**
+ * The name the catalog lists the object under, which its record of the
+ * object shows: "M 101", "Sh2-275". SIMBAD marks a proper name with "NAME".
+ */
+export const catalogName = (size: CatalogSize) =>
+  size.catalog === "simbad"
+    ? size.object.replace(/^NAME +/, "").replace(/ +/g, " ")
+    : `Sh2-${size.number}`;
+
+/**
  * The address of the catalog's record of the object, which lists its size:
  * its page in SIMBAD, or its row of the Sharpless catalog in VizieR.
  */

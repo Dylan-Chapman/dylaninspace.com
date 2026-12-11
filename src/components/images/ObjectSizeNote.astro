@@ -1,12 +1,13 @@
 ---
 /**
  * The note on an object's size line: which catalog the size on the sky comes
- * from, linked to its record of the object so a reader can find the same
- * numbers there, whether it's more than the photograph spans, and why other
- * catalogs give other sizes.
+ * from and the name it lists the object under, linked to its record of the
+ * object so a reader can find the same numbers there, whether it's more than
+ * the photograph spans, and why other catalogs give other sizes.
  */
 import Note from "@/components/common/Note.astro";
 import {
+  catalogName,
   describeExtent,
   isLargerThanThePhotograph,
   recordHref,
@@ -23,7 +24,12 @@ interface Props {
 
 const { number, size, width, height } = Astro.props;
 const extent = describeExtent(size);
-const href = recordHref(size);
+const record = {
+  href: recordHref(size),
+  target: "_blank",
+  rel: "noopener noreferrer",
+  class: "whitespace-nowrap",
+};
 ---
 
 {/* Kept as written, since the formatter would put spaces inside the links. */}
@@ -31,24 +37,15 @@ const href = recordHref(size);
 <Note number={number}>
   {size.catalog === "sharpless" ? (
     <>
-      Stewart Sharpless’s <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="whitespace-nowrap"
-      >1959 catalog&nbsp;<span aria-hidden="true">↗</span></a> of clouds of
-      glowing hydrogen lists it as {extent} on the sky at its widest, taking in
-      all of its glow.
+      Stewart Sharpless’s 1959 catalog of clouds of glowing hydrogen calls it <a {...record}
+      >{catalogName(size)}&nbsp;<span aria-hidden="true">↗</span></a> and lists it
+      as {extent} on the sky at its widest, taking in all of its glow.
     </>
   ) : (
     <>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="whitespace-nowrap"
-      >SIMBAD&nbsp;<span aria-hidden="true">↗</span></a>, a database of
-      astronomical objects, lists it as {extent} on the sky.
+      SIMBAD, a database of astronomical objects, calls it <a {...record}
+      >{catalogName(size)}&nbsp;<span aria-hidden="true">↗</span></a> and lists it
+      as {extent} on the sky.
     </>
   )}{" "}
   {isLargerThanThePhotograph(size, width, height) &&
