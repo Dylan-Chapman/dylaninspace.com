@@ -75,11 +75,20 @@ const hasSecondColumn = hasFirstColumn && details.length > 0;
         {totalComparedWithTheEye && (
           <p class="mt-2 flow-root font-serif text-lg leading-snug">
             {totalComparedWithTheEye}
+            {/* Kept as written, since the formatter would put spaces inside the parentheses. */}
+            <!-- prettier-ignore -->
             <Note number="*">
-              In the dark, your eye adds up light for about a tenth of a second
-              before it sees; researchers call this temporal summation. This
-              compares only time: the telescope’s wider opening and the camera’s
-              sensor also gather far more light than your eye in that time.
+              In the dark, your eye pools faint light arriving within about a
+              tenth of a second, as though it were a single flash. Researchers
+              call this temporal summation (<a
+                href="https://doi.org/10.1113/jphysiol.1958.sp005978"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="whitespace-nowrap"
+              >Barlow, 1958&nbsp;<span aria-hidden="true">↗</span></a>). The
+              comparison is one of time alone: the telescope’s wider opening
+              gathers far more light, and the camera’s sensor records far more
+              of the light that reaches it.
             </Note>
           </p>
         )}

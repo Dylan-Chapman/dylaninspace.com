@@ -600,4 +600,10 @@
   .note-ref:has(.note-toggle:checked) + .note-text {
     display: block;
   }
+  .note-text a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
 }
