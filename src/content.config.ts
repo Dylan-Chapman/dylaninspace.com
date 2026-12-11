@@ -126,15 +126,18 @@ const images = defineCollection({
           })
           .optional(),
         /**
+         * For astrophotography, how far away the photographed object is, in
+         * light-years. The 3D view needs it.
+         */
+        distance: z.number().positive().optional(),
+        /**
          * For astrophotography, what the 3D view needs, along with the plate
-         * solve, to place the photograph and the stars in front of and behind
-         * it. After filling both in, run `npm run stars -- <the entry's
-         * folder>` to fetch the stars.
+         * solve and the distance, to place the photograph and the stars in
+         * front of and behind it. After filling them in, run `npm run stars --
+         * <the entry's folder>` to fetch the stars.
          */
         depth: z
           .object({
-            /** How far away the photographed object is, in light-years. */
-            distance: z.number().positive(),
             /**
              * What to call the photographed object when the 3D view says a
              * star is in front of or behind it, such as "the Rosette Nebula".
@@ -157,6 +160,10 @@ const images = defineCollection({
       .refine((data) => !data.depth || data["plate-solve"], {
         message: "An image with depth needs a plate-solve too.",
         path: ["plate-solve"],
+      })
+      .refine((data) => !data.depth || data.distance, {
+        message: "An image with depth needs a distance too.",
+        path: ["distance"],
       }),
 });
 

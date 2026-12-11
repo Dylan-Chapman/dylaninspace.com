@@ -27,6 +27,7 @@ interface Props {
 
 const { image } = Astro.props;
 const depth = image.data.depth!;
+const distance = image.data.distance!;
 const photograph = await getImage({ src: image.data.image, format: "webp" });
 const starless = await getImage({ src: depth.starless, format: "webp" });
 const { width, height } = image.data.image;
@@ -104,7 +105,7 @@ const button =
       <p class="label text-ink-muted">
         <span class="text-sage-300">◯</span> in front of the nebula ·
         <span class="text-clay-400">◯</span> behind it, at{" "}
-        {depth.distance.toLocaleString("en-US")} light-years ·{" "}
+        {distance.toLocaleString("en-US")} light-years ·{" "}
         <output id="shown"></output>
       </p>
     </form>
@@ -126,7 +127,7 @@ const button =
           width={width}
           height={height}
           data-stars={starsHref(image)}
-          data-distance={depth.distance}
+          data-distance={distance}
           class="absolute inset-0 size-full"
         ></canvas>
       </div>

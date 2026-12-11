@@ -38,6 +38,7 @@ const {
   log,
   exposures,
   taken,
+  distance,
   depth,
   "plate-solve": plateSolve,
 } = entry.data;
@@ -56,13 +57,13 @@ const { Content } = await render(entry);
   exposures={exposures}
   plateSolve={plateSolve}
   depth={
-    depth && starFileOf(entry)
+    depth && distance && starFileOf(entry)
       ? {
           starless: depth.starless,
           stars: starsHref(entry),
           details: starDetailsFileOf(entry) && starDetailsHref(entry),
           sky: hasTripSky(entry) ? tripSkyHref(entry) : undefined,
-          distance: depth.distance,
+          distance,
           name: depth.name,
           galaxy: depth.galaxy,
         }
