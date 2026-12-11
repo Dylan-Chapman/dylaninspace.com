@@ -58,13 +58,13 @@ const {
   class: className,
 } = Astro.props;
 const replacedByTrip = travelsIn || undefined;
-const square = travelsIn
-  ? ""
-  : ", in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged";
+const square =
+  ", in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged";
 const { area, frameInView } = closeUp;
 const view = horizonView(center, constellation, config.latitude, closeUp);
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
+const described = `The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place`;
 
 // A plain paper label behind each compass point, cut cleanly out of the
 // hatching.
@@ -77,7 +77,8 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   number={1}
   numberReplacedByTrip={travelsIn}
   class={className}
-  label={`The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place${square}.`}
+  label={`${described}${square}.`}
+  labelWithTrip={travelsIn ? `${described}.` : undefined}
   caption={`Facing ${view.facing}${when}`}
 >
   <slot name="action" slot="action" />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HORIZON } from "@/utils/sky/horizon-view";
-import { canArrive, tripView, type TripSetting } from "./trip-view";
+import { tripView, type TripSetting } from "./trip-view";
 
 // Close to the Rosette's: laid on the sky nearly upside down.
 const turnedOver = (17.6 / 4585) * 1.16;
@@ -124,13 +124,6 @@ describe("tripView", () => {
   it("grows steadily, by the same factor for each step of the trip", () => {
     const at = tripView(rosette, wide);
     expect(at(0.5).zoom ** 2).toBeCloseTo(at(1).zoom, 6);
-  });
-});
-
-describe("canArrive", () => {
-  it("can't arrive at a photograph laid onto the sky mirrored", () => {
-    expect(canArrive(rosette.photo)).toBe(true);
-    expect(canArrive([1, 0, 0, -1, 0, 0])).toBe(false);
   });
 });
 

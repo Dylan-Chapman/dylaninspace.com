@@ -123,7 +123,8 @@ Each credit links to its license, since Gaia's and SIMBAD's licenses ask for tha
 For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
 A scrap of night paper beside that panel's caption, "Travel there in 3D", opens the viewer there.
 The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
-From the ground the reader travels in as they travel anywhere else, by scrolling, pinching, the keys or the slider, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
+From the ground the reader travels in as they travel anywhere else, by scrolling, pinching or the keys, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
+The slider covers only distance from Earth, so it stays at Earth through the trip.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
 
@@ -154,6 +155,8 @@ While on the ground, the distance scale says which way and when the reader is lo
 Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
 The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
+Dragging doesn't move the trip, and the hints say what the reader can do there instead: travel, and choose a name.
+On the way to another galaxy, the scale's "Milky Way" and "Intergalactic space" labels wait until Earth, since the trip comes before any of the distance they label.
 
 The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.
 They get both panels of the still finder chart instead.

@@ -5,6 +5,7 @@ import {
   skyToPixel,
   type PlateSolve,
 } from "@/utils/stars";
+import { offersTrip } from "../offers-trip";
 import { pointOn } from "../point-on";
 import { distanceScale } from "./distance-scale";
 import { fadedToward } from "./fade";
@@ -21,7 +22,7 @@ import { starPanel } from "./star-panel";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
 import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
-import { canArrive, tripView } from "./trip-view";
+import { tripView } from "./trip-view";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -108,6 +109,7 @@ export async function openDepthView(
   onRest?: (view: View) => void,
 ) {
   const { stage } = controls;
+  const viewer = stage.closest("dialog");
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
   const gl = webgl2On(canvas);
@@ -125,13 +127,16 @@ export async function openDepthView(
         return response.arrayBuffer();
       })
       .then(readStars),
+    // Without its sky, the 3D view still opens, at Earth.
     scene.sky
-      ? fetch(scene.sky).then(
-          (response) =>
-            (response.ok ? response.json() : undefined) as Promise<
-              SkyData | undefined
-            >,
-        )
+      ? fetch(scene.sky)
+          .then(
+            (response) =>
+              (response.ok ? response.json() : undefined) as Promise<
+                SkyData | undefined
+              >,
+          )
+          .catch(() => undefined)
       : undefined,
   ]);
 
@@ -139,12 +144,7 @@ export async function openDepthView(
   const nebula = scene.distance;
   const starDistances = stars.distance.toSorted();
   const typicalStarDistance = starDistances[stars.count >> 1] ?? nebula;
-  // The trip only zooms and turns, so it can't arrive at a photograph that's
-  // mirrored on the sky; and it's all motion, so a reader who prefers less
-  // gets none.
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const trip =
-    sky && canArrive(sky.photo) && !reducedMotion.matches ? sky : undefined;
+  const trip = sky && offersTrip() ? sky : undefined;
   const travel = travelFor(
     nebula,
     whereStarsEnd(starDistances),
@@ -231,7 +231,7 @@ export async function openDepthView(
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     signal,
   });
-  viewKeys(stage.closest("dialog"), controls.slider, canvas, {
+  viewKeys(viewer, controls.slider, canvas, {
     motion,
     travel,
     projection,
@@ -265,6 +265,7 @@ export async function openDepthView(
       chosen,
       screen: onTrip?.photoOnStage,
     });
+    viewer?.toggleAttribute("data-on-trip", onTrip !== undefined);
     if (onTrip && trip) {
       tripDrawn?.draw(onTrip, stageSize(), gestures.highlighted);
       scale.showOnGround(`Facing ${trip.facing} on ${trip.month} evenings`);
@@ -426,6 +427,7 @@ export async function openDepthView(
       renderer.close();
       canvas.remove();
       tripCanvas.remove();
+      viewer?.removeAttribute("data-on-trip");
     },
   };
 }

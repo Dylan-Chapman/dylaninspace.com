@@ -13,6 +13,12 @@ import { FADE_SIDE, FADE_TOP, WIDE } from "@/utils/sky/horizon-view";
 interface Props {
   /** What the drawing shows, for someone who can't see it. */
   label: string;
+  /**
+   * What a wide panel shows when the trip in replaces the second panel,
+   * which the viewer's script puts in place of `label` once it offers the
+   * trip.
+   */
+  labelWithTrip?: string;
   /** The panel's place in the chart, so captions can refer to each other. */
   number: number;
   caption: string;
@@ -26,6 +32,7 @@ interface Props {
 
 const {
   label,
+  labelWithTrip,
   number,
   caption,
   wide = false,
@@ -52,6 +59,7 @@ const fade = {
         viewBox={`0 0 ${WIDE} ${PANEL}`}
         role="img"
         aria-label={label}
+        data-label-with-trip={labelWithTrip}
         class="aspect-2/1 w-full mask-t-from-(--fade-top) mask-x-from-(--fade-side) max-sm:w-160"
         style={fade}
       >

@@ -1,5 +1,6 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
 import type { View } from "../depth/depth-view";
+import { offersTrip } from "../offers-trip";
 import { depthSwitch } from "./depth-switch";
 import { fitToScreen } from "./fit-to-screen";
 import { fullSizeLoader } from "./full-size";
@@ -114,16 +115,19 @@ function setUp(
     depthOpener.hidden = false;
     openFrom(depthOpener.querySelector("a")!, true);
   }
-  // The trip is all motion, so a reader who prefers less gets the still
-  // chart alone.
   const tripOpener = document.querySelector<HTMLElement>("[data-trip-open]");
   const hasTrip =
     has3d &&
     JSON.parse(dialog.dataset.depth ?? "{}").sky !== undefined &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    offersTrip();
   if (tripOpener && hasTrip) {
     tripOpener.hidden = false;
     openFrom(tripOpener.querySelector("a")!, true, { sky: 0 });
+    for (const chart of document.querySelectorAll<SVGElement>(
+      "[data-label-with-trip]",
+    )) {
+      chart.setAttribute("aria-label", chart.dataset.labelWithTrip!);
+    }
   } else {
     // Without the trip, the second panel shows to everyone again.
     for (const part of document.querySelectorAll("[data-replaced-by-trip]")) {

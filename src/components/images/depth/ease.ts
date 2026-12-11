@@ -1,5 +1,11 @@
 /** Eases a value toward where it's wanted, so it slows as it nears and arrives without a jump. */
 
+/** Goes smoothly from 0 to 1 as `value` goes from `from` to `to`, starting and ending gently. */
+export const smoothstep = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
 /**
  * Moves `shown` toward `wanted` by the share of the gap that `ms` gives
  * `elapsed` milliseconds. Easing alone never quite arrives, so once the gap

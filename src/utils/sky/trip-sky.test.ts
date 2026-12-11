@@ -14,13 +14,30 @@ const placed = (x: number, y: number) => {
 
 describe("hasTrip", () => {
   it("offers a trip for anything that climbs at least 10° from the site", () => {
-    expect(hasTrip(5, 35)).toBe(true);
-    expect(hasTrip(-45, 35)).toBe(true);
-    expect(hasTrip(-46, 35)).toBe(false);
+    const at = (dec: number) =>
+      hasTrip(northUp(100, dec, 0.001), 1000, 1000, 35);
+    expect(at(5)).toBe(true);
+    expect(at(-45)).toBe(true);
+    expect(at(-46)).toBe(false);
+  });
+
+  it("offers no trip for a photograph that's mirrored on the sky", () => {
+    expect(hasTrip(rosette, 4585, 3475, 35)).toBe(true);
+    const mirrored = {
+      ...rosette,
+      CD1_1: -rosette.CD1_1,
+      CD2_1: -rosette.CD2_1,
+    };
+    expect(hasTrip(mirrored, 4585, 3475, 35)).toBe(false);
   });
 });
 
 describe("tripSkyFor", () => {
+  it("lays the photograph onto the sky the right way round, so the trip can arrive by zooming and turning", () => {
+    const [a, b, c, d] = sky.photo;
+    expect(a * d - b * c).toBeGreaterThan(0);
+  });
+
   it("faces the way the finder chart faces, in the month it names", () => {
     expect(sky.facing).toBe("south");
     expect(sky.month).toBe("February");

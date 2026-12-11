@@ -5,6 +5,7 @@
  */
 import type { Matrix, Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
+import { smoothstep } from "./ease";
 
 // How far the hills rise above the horizon, in the view's units, at most.
 const HILLS = 7;
@@ -81,17 +82,6 @@ export interface TripFrame {
   /** The photograph's corners on the stage, from its top left, clockwise. */
   corners: Point[];
 }
-
-const smoothstep = (from: number, to: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
-
-/**
- * Whether the trip can arrive at the view from Earth exactly: it can't when
- * the photograph is laid onto the sky mirrored, since it only zooms and turns.
- */
-export const canArrive = ([a, b, c, d]: Matrix) => a * d - b * c > 0;
 
 /**
  * Where the trip is at each point of it, `at`, from 0 on the ground to 1 at

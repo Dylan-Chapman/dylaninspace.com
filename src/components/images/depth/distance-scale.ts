@@ -70,6 +70,7 @@ export function distanceScale(
   // Where the reader wants to be, in light-years, and the chosen star's range.
   let wanted = 0;
   let star: Range | undefined;
+  let onGround = false;
 
   scale.style.setProperty("--reach", String(reach));
   scale.style.setProperty("--photograph", String(photograph));
@@ -81,14 +82,14 @@ export function distanceScale(
 
   // The break hides under the thumb. Each part of the scale is labeled under
   // its middle. Both labels hide while a chosen star's range is drawn under
-  // the scale.
+  // the scale, and on the trip in from the ground, which is before any of it.
   function placeBreak() {
     const width = gap.parentElement!.clientWidth;
     const covered = Math.abs(at(wanted) - starsEnd) * width < THUMB_COVERS;
     gap.hidden = !layout.breaks;
     gap.style.left = `${starsEnd * 100}%`;
     gap.style.opacity = covered ? "0" : "1";
-    starsLabel.hidden = !labeled || star !== undefined;
+    starsLabel.hidden = !labeled || star !== undefined || onGround;
     spaceLabel.hidden = starsLabel.hidden;
     starsLabel.style.left = `${starsEnd * 50}%`;
     spaceLabel.style.left = `${(starsEnd + 1) * 50}%`;
@@ -134,10 +135,18 @@ export function distanceScale(
     showOnGround(text: string) {
       label.textContent = text;
       slider.setAttribute("aria-valuetext", text);
+      if (!onGround) {
+        onGround = true;
+        placeBreak();
+      }
     },
 
     /** Says how far from Earth the reader is. */
     showDistance(lightYears: number) {
+      if (onGround) {
+        onGround = false;
+        placeBreak();
+      }
       label.textContent =
         lightYears < NEAR_EARTH
           ? "You’re at Earth"

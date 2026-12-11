@@ -43,9 +43,22 @@ import { pixelToSky, type PlateSolve } from "@/utils/stars";
  */
 const LOWEST_FOR_TRIP = 10;
 
-/** Whether a photograph centered at declination `dec` climbs high enough for a trip. */
-export const hasTrip = (dec: number, latitude: number) =>
-  highestAltitude(dec, latitude) >= LOWEST_FOR_TRIP;
+/**
+ * Whether a photograph gets a trip: it has to climb high enough, and it
+ * can't be mirrored on the sky, since the trip only zooms and turns, so it
+ * couldn't arrive at the view from Earth. The photograph's y runs down, so
+ * one that isn't mirrored has a plate solve with a positive determinant.
+ */
+export function hasTrip(
+  solve: PlateSolve,
+  width: number,
+  height: number,
+  latitude: number,
+) {
+  const [, dec] = pixelToSky(solve, width / 2, height / 2);
+  const mirrored = solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1 < 0;
+  return !mirrored && highestAltitude(dec, latitude) >= LOWEST_FOR_TRIP;
+}
 
 // How far past the first panel's edges the trip's sky reaches, in its units:
 // enough to fill a phone held upright, where the panel fills only the width,
@@ -324,7 +337,7 @@ function tripSky(
 
 /**
  * The trip's sky for a photograph, with the same constellation and landmark
- * as its "In the sky" section, or nothing if it doesn't climb high enough.
+ * as its "In the sky" section, or nothing if it gets no trip.
  */
 export function tripSkyFor(
   solve: PlateSolve,
@@ -333,7 +346,7 @@ export function tripSkyFor(
   latitude: number,
 ) {
   const position = skyPosition(solve, width, height, latitude);
-  if (!hasTrip(position.center.dec, latitude)) return undefined;
+  if (!hasTrip(solve, width, height, latitude)) return undefined;
   const constellation = position.constellations[0];
   const enlarged = closeUp(
     solve,

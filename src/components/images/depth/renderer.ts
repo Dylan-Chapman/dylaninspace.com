@@ -325,7 +325,6 @@ function perspective(
   ];
 }
 
-/** Two 4×4 matrices multiplied, column by column, as WebGL stores them. */
 /**
  * The matrix that moves what's drawn by `screen`, a transform of CSS pixels
  * from the middle of a canvas `width` by `height` CSS pixels, with y down,
@@ -345,6 +344,7 @@ function movedOnStage(
   ];
 }
 
+/** Two 4×4 matrices multiplied, column by column, as WebGL stores them. */
 function multiply(a: ArrayLike<number>, b: ArrayLike<number>) {
   const out = new Float32Array(16);
   for (let column = 0; column < 4; column++) {

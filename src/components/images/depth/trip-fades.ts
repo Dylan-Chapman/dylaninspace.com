@@ -1,11 +1,8 @@
 /** How the trip in from the ground fades its parts in and out as it closes in. */
+import { smoothstep } from "./ease";
 
 // The faintest stars the close-up shows.
 const FAINTEST = 6.5;
-const smoothstep = (from: number, to: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
 const fadingOut = (from: number, to: number, value: number) =>
   1 - smoothstep(from, to, value);
 

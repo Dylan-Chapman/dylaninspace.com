@@ -10,12 +10,7 @@ import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
-import {
-  pixelToSky,
-  readStars,
-  STARS_PER_GROUP,
-  type StarDetails,
-} from "@/utils/stars";
+import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -60,8 +55,7 @@ export function hasTripSky(image: ImageEntry) {
   const solve = image.data["plate-solve"];
   if (!solve || !starFileOf(image)) return false;
   const { width, height } = image.data.image;
-  const [, dec] = pixelToSky(solve, width / 2, height / 2);
-  return hasTrip(dec, config.latitude);
+  return hasTrip(solve, width, height, config.latitude);
 }
 /** The address the browser fetches the sky an image's trip starts from. */
 export const tripSkyHref = (image: ImageEntry) =>
