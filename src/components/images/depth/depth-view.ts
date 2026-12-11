@@ -19,7 +19,8 @@ import { starVertices } from "./star-light";
 import { starMarks } from "./star-marks";
 import { starPanel } from "./star-panel";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
-import { tripDrawing, type SkyData } from "./trip-drawing";
+import { tripDrawing } from "./trip-drawing";
+import type { SkyData } from "./trip-moment";
 import { canArrive, tripView } from "./trip-view";
 
 export interface Scene {

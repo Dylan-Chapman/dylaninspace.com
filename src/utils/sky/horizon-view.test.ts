@@ -21,6 +21,7 @@ import {
   WIDE,
   groundView,
   horizonView,
+  patternsBeside,
   type HorizonView,
 } from "@/utils/sky/horizon-view";
 import { landmarks, patterns } from "@/utils/sky/landmarks";
@@ -274,6 +275,21 @@ describe("horizonView's names", () => {
     const xs = figures.Mon.flat().flatMap((point) => place(point)?.[0] ?? []);
     expect((left + right) / 2).toBeGreaterThan(Math.min(...xs));
     expect((left + right) / 2).toBeLessThan(Math.max(...xs));
+  });
+});
+
+describe("patternsBeside", () => {
+  it("leaves out the pattern that is the photograph's constellation, drawn as its figure", () => {
+    const names = (constellation: string) =>
+      patternsBeside(constellation).map(({ name }) => name);
+    expect(names("Ori")).not.toContain("Orion");
+    expect(names("Mon")).toContain("Orion");
+  });
+
+  it("keeps a pattern that is only part of the constellation", () => {
+    expect(patternsBeside("UMa").map(({ name }) => name)).toContain(
+      "Big Dipper",
+    );
   });
 });
 

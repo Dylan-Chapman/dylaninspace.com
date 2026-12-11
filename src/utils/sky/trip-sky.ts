@@ -28,6 +28,7 @@ import {
   WIDE,
   groundView,
   horizonView,
+  patternsBeside,
   type CloseUpInView,
 } from "@/utils/sky/horizon-view";
 import { namedStars, patterns } from "@/utils/sky/landmarks";
@@ -232,9 +233,9 @@ function tripSky(
     top: Math.min(...stars.map(([, y]) => y)),
     lines: {
       figure: linesOf(figures[constellation] ?? [], view.figure.pair),
-      patterns: patterns
-        .filter((pattern) => pattern.constellation !== constellation)
-        .flatMap(({ name, lines }) => linesOf(lines, pairKey("lines", name))),
+      patterns: patternsBeside(constellation).flatMap(({ name, lines }) =>
+        linesOf(lines, pairKey("lines", name)),
+      ),
       others: linesOf(otherFigures(constellation)),
     },
     names: allNames,

@@ -1,0 +1,98 @@
+/** One moment of the trip as its canvas draws it: where the first panel's sky goes on the stage, how strongly each part shows, and what's highlighted. */
+import { POINTER_REACH } from "@/utils/sky/chart-style";
+import type { Point } from "@/utils/sky/chart";
+import type { TripSky } from "@/utils/sky/trip-sky";
+import type { finderHills } from "../finder-chart/hills";
+import { faintestAt, strengths } from "./trip-fades";
+import type { TripStyles } from "./trip-styles";
+import type { Stage, TripFrame } from "./trip-view";
+
+/** The trip's sky as the browser fetches it, with the first panel's hills. */
+export type SkyData = TripSky & { hills: ReturnType<typeof finderHills> };
+
+export type TripMoment = ReturnType<typeof tripMoment>;
+
+// The largest a pattern's name is drawn, in CSS pixels: chosen by eye, so
+// names on a large screen stop growing with the sky well before they loom.
+const LARGEST_NAME = 28;
+
+/**
+ * The trip at `frame` on `stage`, drawn with `context`, highlighting the
+ * name, star or lines with the key `highlighted`.
+ */
+export function tripMoment(
+  context: CanvasRenderingContext2D,
+  styles: TripStyles,
+  sky: SkyData,
+  frame: TripFrame,
+  stage: Stage,
+  highlighted?: string,
+) {
+  const ratio = context.canvas.width / stage.width;
+  const shows = strengths(frame.zoom, frame.photoSize);
+  // CSS pixels to one of the panel's units as the trip starts. Widths and
+  // stars keep this size as the sky grows, as names do up to a limit.
+  const startScale = frame.scale / frame.zoom;
+  const middle: Point = [stage.width / 2, stage.height / 2];
+  const onStage = (x: number, y: number): Point => {
+    const [sx, sy] = frame.onStage(x, y);
+    return [sx + middle[0], sy + middle[1]];
+  };
+  const photograph = frame.corners.map(([x, y]): Point => [
+    x + middle[0],
+    y + middle[1],
+  ]);
+  const tracePhotograph = () =>
+    photograph.forEach(([x, y], i) => context[i ? "lineTo" : "moveTo"](x, y));
+  const onScreen = () => context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  return {
+    context,
+    styles,
+    sky,
+    frame,
+    stage,
+    shows,
+    startScale,
+    textScale: Math.min(startScale, LARGEST_NAME / sky.drawn.nameSize),
+    faintest: faintestAt(frame.zoom, sky.drawn.faintest),
+    /** How far past a star or line the pointer finds it, in CSS pixels, or nothing once the sky has faded into the 3D view. */
+    reach: shows.sky > 0 ? POINTER_REACH * startScale : undefined,
+    isHighlighted: (pair?: string) =>
+      pair !== undefined && pair === highlighted,
+    /** The photograph's corners on the stage. */
+    photograph,
+    onStage,
+    /** Draws in CSS pixels. */
+    onScreen,
+    /** Draws in the panel's units, turned and zoomed as the trip is. */
+    onSky() {
+      const [ox, oy] = onStage(0, 0);
+      const [ax, ay] = onStage(1, 0);
+      const [bx, by] = onStage(0, 1);
+      context.setTransform(
+        ratio * (ax - ox),
+        ratio * (ay - oy),
+        ratio * (bx - ox),
+        ratio * (by - oy),
+        ratio * ox,
+        ratio * oy,
+      );
+    },
+    photographPath() {
+      onScreen();
+      context.beginPath();
+      tracePhotograph();
+      context.closePath();
+    },
+    /** Clips what's drawn next to the stage outside the photograph's frame. */
+    outsidePhotograph() {
+      onScreen();
+      context.beginPath();
+      context.rect(0, 0, stage.width, stage.height);
+      tracePhotograph();
+      context.closePath();
+      context.clip("evenodd");
+    },
+  };
+}
