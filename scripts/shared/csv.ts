@@ -1,4 +1,4 @@
-/** Reading the CSV that the archives send back. */
+/** Reading the tables that the archives send back, as CSV or as VizieR's tab-separated text. */
 
 export type CsvRow = Record<string, string | number | null>;
 
@@ -23,6 +23,29 @@ export function parseCsv(csv: string): CsvRow[] {
         const number = Number(value);
         const keep = name === "source_id" || Number.isNaN(number);
         return [name, keep ? value : number];
+      }),
+    ),
+  );
+}
+
+/**
+ * Rows of a table VizieR sends back as tab-separated text, keyed by column,
+ * with numbers read as numbers and null for empty values. VizieR starts with
+ * comments marked by #, and puts a line of units and a line of dashes
+ * between the column names and the rows.
+ */
+export function parseVizierTsv(tsv: string): CsvRow[] {
+  const [header, , , ...lines] = tsv
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "" && !line.startsWith("#"))
+    .map((line) => line.split("\t").map((field) => field.trim()));
+  if (!header) return [];
+  return lines.map((line) =>
+    Object.fromEntries(
+      line.map((value, i) => {
+        if (value === "") return [header[i], null];
+        const number = Number(value);
+        return [header[i], Number.isNaN(number) ? value : number];
       }),
     ),
   );

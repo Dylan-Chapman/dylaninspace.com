@@ -1,0 +1,60 @@
+---
+/**
+ * The note on an object's size line: which catalog the size on the sky comes
+ * from, linked to the paper that measured it, whether it's more than the
+ * photograph spans, and why other catalogs give other sizes.
+ */
+import Note from "@/components/common/Note.astro";
+import {
+  describeExtent,
+  isLargerThanThePhotograph,
+  paperHref,
+  paperYear,
+  type CatalogSize,
+} from "@/utils/object-size";
+
+interface Props {
+  number: string;
+  size: CatalogSize;
+  /** How much sky the photograph spans across and down, in degrees. */
+  width: number;
+  height: number;
+}
+
+const { number, size, width, height } = Astro.props;
+const extent = describeExtent(size);
+const href = paperHref(size);
+const year = paperYear(size);
+---
+
+{/* Kept as written, since the formatter would put spaces inside the links. */}
+<!-- prettier-ignore -->
+<Note number={number}>
+  {size.catalog === "sharpless" ? (
+    <>
+      Stewart Sharpless’s <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="whitespace-nowrap"
+      >{year} catalog&nbsp;<span aria-hidden="true">↗</span></a> of clouds of
+      glowing hydrogen gives it as {extent} on the sky at its widest, taking in
+      all of its glow.
+    </>
+  ) : (
+    <>
+      SIMBAD, a database of astronomical objects, gives it as {extent} on the
+      sky, as measured in <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="whitespace-nowrap"
+      >a {year} study&nbsp;<span aria-hidden="true">↗</span></a>.
+    </>
+  )}{" "}
+  {isLargerThanThePhotograph(size, width, height) &&
+    "That’s more than this photograph spans from side to side."}
+  A galaxy or a nebula fades gradually into the dark, so how large it seems
+  depends on how faint an edge it’s measured to, and other catalogs give other
+  sizes.
+</Note>

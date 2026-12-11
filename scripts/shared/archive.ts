@@ -1,8 +1,8 @@
-/** Asking the Gaia archive and SIMBAD a query, and saving their answers. */
+/** Asking the Gaia archive, SIMBAD and VizieR a query, and saving their answers. */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { parseCsv, type CsvRow } from "./csv.ts";
+import { parseCsv, parseVizierTsv, type CsvRow } from "./csv.ts";
 import { fail } from "./fail.ts";
 
 export interface Archive {
@@ -26,34 +26,91 @@ export const SIMBAD: Archive = {
   ],
 };
 
-const CACHE = path.join("node_modules", ".cache", "stars");
+// VizieR's own service, then mirrors of it for when that's down.
+export const VIZIER: Archive = {
+  name: "VizieR",
+  addresses: [
+    "https://vizier.cds.unistra.fr/viz-bin/asu-tsv",
+    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+    "https://vizier.idia.ac.za/viz-bin/asu-tsv",
+  ],
+};
+
+const CACHE = path.join("node_modules", ".cache", "archives");
 
 // More rows than this means the query went wrong, such as a sky region read
 // inside out, so the archive stops there.
 const MOST_ROWS = 1_000_000;
 
 /**
- * Runs a query on an archive and returns the rows of its answer, which have
- * the columns the query asks for. Each answer is saved and used again for
- * the same query, unless `refresh` is set.
+ * Runs an ADQL query on an archive and returns the rows of its answer, which
+ * have the columns the query asks for. Each answer is saved and used again
+ * for the same query, unless `refresh` is set.
  */
 export async function askArchive<Row extends CsvRow>(
   archive: Archive,
   query: string,
   { refresh = false } = {},
 ): Promise<Row[]> {
+  const csv = await savedAnswer(archive, query, "csv", refresh, () =>
+    runQuery(archive, query),
+  );
+  return parseCsv(csv) as Row[];
+}
+
+/**
+ * Asks VizieR for rows of one of its catalogs, with the query written as
+ * VizieR's address takes it, such as `-source=VII/20/catalog&Sh2=275`. Each
+ * answer is saved like the archives' are.
+ */
+export async function askVizier<Row extends CsvRow>(
+  query: string,
+  { refresh = false } = {},
+): Promise<Row[]> {
+  const tsv = await savedAnswer(VIZIER, query, "tsv", refresh, () =>
+    fetchVizier(query),
+  );
+  return parseVizierTsv(tsv) as Row[];
+}
+
+/** The saved answer to a query, or else a new one from `ask`, which is then saved. */
+async function savedAnswer(
+  archive: Archive,
+  query: string,
+  extension: string,
+  refresh: boolean,
+  ask: () => Promise<string>,
+): Promise<string> {
   const saved = path.join(
     CACHE,
-    `${createHash("sha256").update(query).digest("hex").slice(0, 16)}.csv`,
+    `${createHash("sha256").update(query).digest("hex").slice(0, 16)}.${extension}`,
   );
   if (!refresh && fs.existsSync(saved)) {
     console.log(`Using the answer from ${archive.name} saved in ${saved}.`);
-    return parseCsv(fs.readFileSync(saved, "utf8")) as Row[];
+    return fs.readFileSync(saved, "utf8");
   }
-  const csv = await runQuery(archive, query);
+  const answer = await ask();
   fs.mkdirSync(CACHE, { recursive: true });
-  fs.writeFileSync(saved, csv);
-  return parseCsv(csv) as Row[];
+  fs.writeFileSync(saved, answer);
+  return answer;
+}
+
+async function fetchVizier(query: string): Promise<string> {
+  for (const address of VIZIER.addresses) {
+    console.log(`Asking VizieR (${address})…`);
+    try {
+      const response = await fetch(`${address}?${query}`);
+      const text = await response.text();
+      // VizieR answers with an HTML page, not an error, when it's down.
+      if (response.ok && !text.trimStart().startsWith("<")) return text;
+      console.warn(
+        `It didn't answer: ${response.status} ${response.statusText}`,
+      );
+    } catch (error) {
+      console.warn(`It couldn't be reached: ${(error as Error).message}`);
+    }
+  }
+  return fail("None of VizieR's addresses answered.");
 }
 
 async function runQuery(archive: Archive, query: string): Promise<string> {
@@ -88,7 +145,7 @@ async function runQuery(archive: Archive, query: string): Promise<string> {
 /** Starts the query at the first address that takes it, and returns the job's address. */
 async function startJob(archive: Archive, query: string): Promise<string> {
   for (const address of archive.addresses) {
-    console.log(`Asking ${archive.name} (${address}) about the stars…`);
+    console.log(`Asking ${archive.name} (${address})…`);
     const started = await fetch(`${address}/async`, {
       method: "POST",
       redirect: "manual",

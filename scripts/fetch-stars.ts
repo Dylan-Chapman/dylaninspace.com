@@ -11,11 +11,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { parse } from "yaml";
 import { FURTHEST, type PlateSolve } from "../src/utils/stars.ts";
-import { askArchive, GAIA, SIMBAD } from "./stars/archive.ts";
+import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
-import { fail } from "./stars/fail.ts";
+import { entryFromArguments } from "./shared/entry.ts";
+import { fail } from "./shared/fail.ts";
 import { isLikelyStar } from "./stars/likely-stars.ts";
 import { measurePhotographedStar } from "./stars/photographed-star.ts";
 import {
@@ -46,25 +46,14 @@ import {
   starsBin,
 } from "./stars/star-files.ts";
 
-const args = process.argv.slice(2);
-const refresh = args.includes("--refresh");
-const folder =
-  args.find((arg) => !arg.startsWith("--")) ??
-  fail(
-    "Give the entry's folder, such as npm run stars -- src/content/images/the-rosette-nebula",
-  );
-
-const entry = path.join(folder, "index.mdx");
-const frontmatter = parse(
-  fs.readFileSync(entry, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ??
-    "",
-);
-const depth = frontmatter?.depth;
-if (
-  !frontmatter?.["plate-solve"] ||
-  !frontmatter.distance ||
-  !depth?.starless
-) {
+const {
+  folder,
+  file: entry,
+  frontmatter,
+  refresh,
+} = entryFromArguments("stars");
+const depth = frontmatter.depth;
+if (!frontmatter["plate-solve"] || !frontmatter.distance || !depth?.starless) {
   fail(
     `${entry} needs a plate-solve, a distance, and depth: with its starless photograph.`,
   );

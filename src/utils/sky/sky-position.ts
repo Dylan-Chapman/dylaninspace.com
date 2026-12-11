@@ -2,6 +2,7 @@
  * Where a photograph is in the sky, worked out from its plate solve, and
  * the lines the observation log shows for it.
  */
+import { angleWriter } from "@/utils/angles";
 import { MOON_WIDTH } from "@/utils/moon";
 import { countInWords } from "@/utils/number-words";
 import { bestSeen } from "@/utils/sky/best-seen";
@@ -129,11 +130,7 @@ const fractions = [
  */
 export function describeField(width: number, height: number) {
   const longest = Math.max(width, height);
-  const angle =
-    longest >= 1
-      ? (degrees: number) =>
-          `${degrees >= 10 ? Math.round(degrees) : degrees.toFixed(1)}°`
-      : (degrees: number) => `${Math.round(degrees * 60)}′`;
+  const angle = angleWriter(longest);
 
   const moons = longest / MOON_WIDTH;
   let comparison: string;

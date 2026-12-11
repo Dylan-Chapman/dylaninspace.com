@@ -8,7 +8,8 @@
  * under it. The column stays centered on wide screens too, so its notes open
  * under the line that refers to them rather than in a margin. An
  * astrophotography image adds, under the text, where the photograph is in
- * the sky when it has a plate solve, then its observation log. An image
+ * the sky when it has a plate solve, with how large the photographed object
+ * is when a catalog gives its size, then its observation log. An image
  * with no text and no log still gets a sheet holding only its heading, like
  * the label under a print. The page ends with links to the newer and older
  * image.
@@ -27,6 +28,7 @@ import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
+import type { CatalogSize } from "@/utils/object-size";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
@@ -46,6 +48,11 @@ interface Props {
   description?: string;
   /** Where the photograph points on the sky, for astrophotography. */
   plateSolve?: PlateSolve;
+  /**
+   * The photographed object's size on the sky from a catalog, and its
+   * distance in light-years. "In the sky" says how large it is.
+   */
+  size?: CatalogSize & { distance: number };
   /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
@@ -78,6 +85,7 @@ const {
   exposures,
   description,
   plateSolve,
+  size,
   depth: depthOnly,
   newer,
   older,
@@ -203,6 +211,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             {sky && (
               <InTheSky
                 {...sky}
+                size={size}
                 travelsIn={Boolean(depth?.sky)}
                 class:list={[hasText && "mt-16"]}
               />
@@ -212,6 +221,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
                 details={logDetails}
                 exposures={exposures}
                 nights={taken}
+                noteNumber={sky && size ? "†" : "*"}
                 class:list={[(hasText || sky) && "mt-16"]}
               />
             )}

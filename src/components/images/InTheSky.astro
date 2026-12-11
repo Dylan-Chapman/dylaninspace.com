@@ -1,7 +1,8 @@
 ---
 /**
  * Where a photograph is in the sky, worked out from its plate solve. Lines
- * say how to find it from a star near it and how much sky it spans, beside
+ * say how to find it from a star near it and how much sky it spans, and,
+ * when a catalog gives one, how large the photographed object is, beside
  * a drawing of it next to the moon. Under them, a finder chart closes in on
  * it in two panels, both the same way up: the sky facing it on the evenings
  * it's highest from the site's latitude, and a small area of that sky
@@ -14,12 +15,14 @@ import DetailList from "@/components/common/DetailList.astro";
 import ScrapLink from "@/components/common/ScrapLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import FieldBesideTheMoon from "@/components/images/FieldBesideTheMoon.astro";
+import ObjectSizeNote from "@/components/images/ObjectSizeNote.astro";
 import CloseUp from "@/components/images/finder-chart/CloseUp.astro";
 import HorizonView from "@/components/images/finder-chart/HorizonView.astro";
 import config from "@/config.mjs";
 import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
+import { describeSize, type CatalogSize } from "@/utils/object-size";
 import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
@@ -28,6 +31,11 @@ interface Props {
   photo: ImageMetadata;
   /** Where the photograph is in the sky, worked out from `solve`. */
   position: SkyPosition;
+  /**
+   * The photographed object's size on the sky from a catalog, and its
+   * distance in light-years, for a line saying how large it is.
+   */
+  size?: CatalogSize & { distance: number };
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -37,9 +45,22 @@ const {
   solve,
   photo,
   position,
+  size,
   travelsIn = false,
   class: className,
 } = Astro.props;
+const details = [
+  ...skyPositionDetails(position),
+  ...(size
+    ? [
+        {
+          label: "Size",
+          value: describeSize(size, size.distance),
+          note: "size-note",
+        },
+      ]
+    : []),
+];
 const center = [position.center.ra, position.center.dec] as const;
 const constellation = position.constellations[0];
 // The compass marks show which way north is; both charts are the same
@@ -62,7 +83,17 @@ const enlarged = closeUp(
     a third of the width, and is raised so its top edge lies on the heading's
     rule: up by half the heading's line, then half the rule's own thickness. */}
   <div class="flex flex-col gap-6 md:flex-row md:justify-between">
-    <DetailList items={skyPositionDetails(position)} class="mt-5" />
+    <DetailList items={details} class="mt-5">
+      {size && (
+        <ObjectSizeNote
+          slot="size-note"
+          number="*"
+          size={size}
+          width={position.width}
+          height={position.height}
+        />
+      )}
+    </DetailList>
     <FieldBesideTheMoon
       photo={photo}
       width={position.width}

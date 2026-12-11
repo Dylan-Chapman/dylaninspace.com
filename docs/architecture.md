@@ -38,8 +38,8 @@ src/components/pieces/     a piece's article (its header and the column its text
                            without importing them, and the one that serves images written in Markdown
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log
-                           with where the photograph is in the sky, the photograph drawn to scale
-                           beside the moon, the photograph printed as a negative, and the helper
+                           with where the photograph is in the sky, the note on how large the
+                           photographed object is, the photograph drawn to scale beside the moon, the photograph printed as a negative, and the helper
                            both the viewer and the 3D view use to measure where a pointer is.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
@@ -72,7 +72,9 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
                            holds the glyph explorer's script and its list of forms
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
-                           forms and the image files drawn from them, the moon's phase and the browser script that
+                           forms and the image files drawn from them, writing angles on the sky, how
+                           large a photographed object is from its size on the sky and its distance
+                           (object-size.ts), the moon's phase and the browser script that
                            keeps today's moon current, fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
@@ -106,19 +108,25 @@ src/assets/                images processed by astro:assets. Placeholders by oth
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
                            images for the sky and paper (npm run grain), fetch-stars.ts fetches an
                            image's stars from the Gaia catalog and SIMBAD (npm run stars),
+                           fetch-sizes.ts fetches the size on the sky of an image's photographed
+                           object from SIMBAD or the Sharpless catalog (npm run sizes),
                            fetch-sky-charts.ts fetches the bright stars and the constellations'
                            figures for the finder chart (npm run sky-charts), and
                            check-samples.mjs checks that the sample draft stays out of the built
-                           samples. stars/ holds fetch-stars.ts's parts: working out the patch of
-                           sky, the queries, asking the archives and saving their answers, reading
-                           CSV, cleaning up SIMBAD's names and choosing the best of a star's
-                           other names, turning the rows into stars, checking the plate solve,
-                           and the contents of the files it saves
+                           samples. shared/ holds what they share: asking the archives and saving
+                           their answers, reading CSV and VizieR's tables, reading the entry a
+                           script is run on, and stopping with a message. stars/ holds
+                           fetch-stars.ts's parts: working out the patch of sky, the queries,
+                           cleaning up SIMBAD's names and choosing the best of a star's other
+                           names, turning the rows into stars, checking the plate solve, and the
+                           contents of the files it saves. sizes/ holds fetch-sizes.ts's queries
+                           and reading the size from their answers
 src/config.mjs             the site's title, URL, place and coordinates (also as numbers, for the
                            moon and the sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
-                           per piece, images/ a folder per image holding its index.mdx, photographs and
-                           any star data (stars.bin and star-details.json), and
+                           per piece, images/ a folder per image holding its index.mdx, photographs,
+                           any star data (stars.bin and star-details.json) and the size of its
+                           photographed object on the sky (sizes.json), and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
@@ -126,7 +134,8 @@ samples/                   sample entries that use every page and feature, inclu
                            which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
-                           links, glyphs, tags and reading times, and where an image's stars are. Drafts
+                           links, glyphs, tags and reading times, where an image's stars are, and
+                           the size of its photographed object on the sky. Drafts
                            are shown by the dev server only
 design/                    reference material that is not built: the concept images and the Markdown style guide
 public/                    files served as they are
@@ -256,7 +265,7 @@ It needs the image's plate solve, which says where the photograph points on the 
 The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up their distances, how their brightness varies and their temperatures from Gaia's fit for hot stars, a thousand stars at a time.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies further away.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
-The answers are kept in `node_modules/.cache/stars/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
+The answers are kept in `node_modules/.cache/archives/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how the photograph shows a star of magnitude 13, from the light that stars near that magnitude add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them.
 On a photograph stretched so hard that most stars near magnitude 13 have white middles, as the Pinwheel's is, it measures fainter stars instead, a magnitude at a time, and scales their light up as the 3D view does, so a cut-off middle doesn't make every star look dimmer and wider than it is.
@@ -275,6 +284,16 @@ A reader needs the details of only the stars they choose, so the site serves the
 The 3D view (`components/images/depth/`) draws with WebGL2 and no library.
 It is the one place the site draws in 3D, so its code loads only when a reader opens it.
 The star panel's sentences are worked out in `components/images/depth/star-description/`, one module for each thing they describe.
+
+## Object sizes
+
+An astrophotography image's "In the sky" section says how large the photographed object is, from the angle a catalog gives it on the sky and the image's `distance`.
+The object is named in the `simbad` frontmatter as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`; SIMBAD reads the name as its search box would, so `NGC 1499` finds `NGC  1499`.
+`npm run sizes -- <the entry's folder>` asks SIMBAD for the object's size, and the paper it comes from, through the same archive code and saved answers as the star script.
+SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead, trying VizieR's mirrors when its own service is down.
+It saves the size in the entry's folder as `sizes.json`, under the name it was asked for, with which catalog it came from and the paper's bibcode, so the page can link to it.
+The file holds sizes by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
+The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `sizes.json` without the entry's `simbad` name stops the build until the script is run again.
 
 ## Fonts
 

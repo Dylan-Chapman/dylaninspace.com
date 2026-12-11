@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import {
+  catalogSizeOf,
   hasTripSky,
   imageHref,
   images,
@@ -43,6 +44,7 @@ const {
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
+const catalogSize = catalogSizeOf(entry);
 ---
 
 <ImagePage
@@ -56,6 +58,7 @@ const { Content } = await render(entry);
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}
   plateSolve={plateSolve}
+  size={catalogSize && distance ? { ...catalogSize, distance } : undefined}
   depth={
     depth && distance && starFileOf(entry)
       ? {

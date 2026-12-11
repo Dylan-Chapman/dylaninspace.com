@@ -1,21 +1,33 @@
 ---
 /**
  * A list of details, each a label beside its value, such as the lines of an
- * observation log.
+ * observation log. A line can end with a note, passed in a slot named by the
+ * line's `note`.
  */
 interface Props {
-  items: { label: string; value: string }[];
+  items: { label: string; value: string; note?: string }[];
   class?: string;
 }
 
 const { items, class: className } = Astro.props;
+const notes = new Map(
+  await Promise.all(
+    items
+      .flatMap(({ note }) => (note ? [note] : []))
+      .map(async (note) => [note, await Astro.slots.render(note)] as const),
+  ),
+);
 ---
 
 <dl class:list={["grid grid-cols-[auto_1fr] gap-x-6 gap-y-3", className]}>
-  {items.map(({ label, value }) => (
+  {items.map(({ label, value, note }) => (
     <>
       <dt class="label text-ink-muted">{label}</dt>
-      <dd class="font-serif text-lg leading-tight">{value}</dd>
+      {/* flow-root keeps an open note, which floats, inside its line. */}
+      <dd class="flow-root font-serif text-lg leading-tight">
+        {value}
+        {note && <Fragment set:html={notes.get(note)} />}
+      </dd>
     </>
   ))}
 </dl>

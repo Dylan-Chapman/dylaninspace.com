@@ -126,8 +126,15 @@ const images = defineCollection({
           })
           .optional(),
         /**
+         * For astrophotography, the name SIMBAD knows the photographed object
+         * by, such as `M 101` or `NAME Rosette Nebula`. With a distance, the
+         * page says how large the object is, from the size on the sky that
+         * `npm run sizes -- <the entry's folder>` fetches from a catalog.
+         */
+        simbad: z.string().optional(),
+        /**
          * For astrophotography, how far away the photographed object is, in
-         * light-years. The 3D view needs it.
+         * light-years. The 3D view needs it, and so does the object's size.
          */
         distance: z.number().positive().optional(),
         /**

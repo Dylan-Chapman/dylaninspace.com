@@ -1,7 +1,7 @@
 /**
  * The site's entries as pages and lists show them: the published pieces and
  * images, newest first, with their links, glyphs, tags and reading times, and
- * an image's star data for its 3D view.
+ * an image's star data for its 3D view and the size its object is on the sky.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,7 @@ import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
+import type { CatalogSize, CatalogSizes } from "@/utils/object-size";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -96,6 +97,26 @@ export function starDetailGroups(file: string) {
     (_, group) =>
       all.slice(group * STARS_PER_GROUP, (group + 1) * STARS_PER_GROUP),
   );
+}
+
+/**
+ * The size on the sky of an image's photographed object, if `npm run sizes`
+ * has fetched it into the image's folder. A size saved under another name
+ * stops the build, since the object was renamed after it was fetched.
+ */
+export function catalogSizeOf(image: ImageEntry): CatalogSize | undefined {
+  const name = image.data.simbad;
+  if (!name || !image.filePath) return undefined;
+  const file = path.join(path.dirname(image.filePath), "sizes.json");
+  if (!fs.existsSync(file)) return undefined;
+  const sizes: CatalogSizes = JSON.parse(fs.readFileSync(file, "utf8"));
+  const size = sizes[name];
+  if (!size) {
+    throw new Error(
+      `${file} has no size for ${name}. Run npm run sizes again for this image.`,
+    );
+  }
+  return size;
 }
 
 /**

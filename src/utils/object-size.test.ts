@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import {
+  describeExtent,
+  describeSize,
+  formatLightYears,
+  isLargerThanThePhotograph,
+  lightYearsAcross,
+  paperHref,
+  paperYear,
+  roundRoughly,
+  SHARPLESS_BIBCODE,
+  type CatalogSize,
+} from "./object-size";
+
+const pinwheel: CatalogSize = {
+  major: 21.88,
+  minor: 20.89,
+  catalog: "simbad",
+  bibcode: "2003A&A...412...45P",
+};
+const rosette: CatalogSize = {
+  major: 100,
+  catalog: "sharpless",
+  bibcode: SHARPLESS_BIBCODE,
+};
+
+describe("turning an angle on the sky into light-years", () => {
+  it("spans about 134 light-years for 100′ at 4,600 light-years", () => {
+    expect(lightYearsAcross(100, 4600)).toBeCloseTo(133.8, 1);
+  });
+
+  it("grows in step with the distance", () => {
+    expect(lightYearsAcross(21.88, 21_000_000)).toBeCloseTo(
+      1000 * lightYearsAcross(21.88, 21_000),
+      6,
+    );
+  });
+});
+
+describe("rounding a size", () => {
+  it.each([
+    [93.1, 90],
+    [96, 100],
+    [133.8, 130],
+    [195, 200],
+    [133_700, 130_000],
+    [170_000, 170_000],
+    [420, 400],
+    [0.83, 0.8],
+    [0.15, 0.15],
+  ])("rounds %s to %s", (value, rounded) => {
+    expect(roundRoughly(value)).toBe(rounded);
+  });
+});
+
+describe("writing light-years", () => {
+  it.each([
+    [1, "one light-year"],
+    [9, "nine light-years"],
+    [0.8, "0.8 light-years"],
+    [4600, "4,600 light-years"],
+    [130_000, "130,000 light-years"],
+    [1_000_000, "a million light-years"],
+    [2_500_000, "2.5 million light-years"],
+    [21_000_000, "21 million light-years"],
+  ])("writes %s as %s", (value, written) => {
+    expect(formatLightYears(value)).toBe(written);
+  });
+});
+
+describe("the size line", () => {
+  it("gives the size across and the distance it was worked out at", () => {
+    expect(describeSize(rosette, 4600)).toMatchInlineSnapshot(
+      `"About 130 light-years across, 4,600 light-years away"`,
+    );
+  });
+
+  it("measures a galaxy in millions of light-years away", () => {
+    expect(describeSize(pinwheel, 21_000_000)).toBe(
+      "About 130,000 light-years across, 21 million light-years away",
+    );
+  });
+
+  it("measures something long and thin from end to end", () => {
+    const thin = { ...pinwheel, major: 20, minor: 8 };
+    expect(describeSize(thin, 1000)).toContain("from end to end");
+  });
+
+  it("measures something with only one extent in the catalog across", () => {
+    expect(describeSize({ ...rosette, major: 320 }, 1000)).toContain(
+      "90 light-years across",
+    );
+  });
+});
+
+describe("the size on the sky", () => {
+  it.each([
+    [{ major: 21.88, minor: 20.89 }, "22′ by 21′"],
+    [{ major: 100 }, "1.7°"],
+    [{ major: 320 }, "5.3°"],
+  ])("writes %o as %s", (extent, written) => {
+    expect(describeExtent({ ...rosette, ...extent })).toBe(written);
+  });
+});
+
+describe("comparing the size with the photograph", () => {
+  it("finds a nebula larger than the photograph's longest side", () => {
+    expect(isLargerThanThePhotograph(rosette, 1.56, 1.18)).toBe(true);
+  });
+
+  it("finds a galaxy that fits inside the photograph", () => {
+    expect(isLargerThanThePhotograph(pinwheel, 1.56, 1.17)).toBe(false);
+  });
+});
+
+describe("the paper a size comes from", () => {
+  it("links to the paper in the Astrophysics Data System", () => {
+    expect(paperHref(pinwheel)).toBe(
+      "https://ui.adsabs.harvard.edu/abs/2003A%26A...412...45P/abstract",
+    );
+  });
+
+  it("was published in the year its bibcode starts with", () => {
+    expect(paperYear(rosette)).toBe("1959");
+  });
+});

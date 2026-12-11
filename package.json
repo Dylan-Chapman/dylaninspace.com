@@ -15,6 +15,7 @@
     "astro": "astro",
     "grain": "node scripts/make-grain.mjs",
     "stars": "node scripts/fetch-stars.ts",
+    "sizes": "node scripts/fetch-sizes.ts",
     "sky-charts": "node scripts/fetch-sky-charts.ts"
   },
   "dependencies": {

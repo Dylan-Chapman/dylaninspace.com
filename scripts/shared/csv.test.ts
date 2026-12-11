@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv } from "./csv.ts";
+import { parseCsv, parseVizierTsv } from "./csv.ts";
 
 describe("parseCsv", () => {
   it("reads each row as an object keyed by the header's columns", () => {
@@ -50,5 +50,33 @@ describe("parseCsv", () => {
     expect(parseCsv(csv)).toEqual([
       { main_id: 'NAME Rosette, "the" nebula', otype: "Cl*" },
     ]);
+  });
+});
+
+describe("parseVizierTsv", () => {
+  const answer = [
+    "#",
+    "#   VizieR Astronomical Server vizier.cfa.harvard.edu",
+    "#Column\tSh2\t(I4)\t[1/313]+ Sharpless HII catalog number",
+    "",
+    "Sh2\tDiam\tForm",
+    " \tarcmin\t ",
+    "----\t----\t-",
+    " 220\t 320\t3",
+    " 275\t 100\t",
+    "",
+  ].join("\n");
+
+  it("reads each row after the units and dashes as an object keyed by the columns", () => {
+    expect(parseVizierTsv(answer)).toEqual([
+      { Sh2: 220, Diam: 320, Form: 3 },
+      { Sh2: 275, Diam: 100, Form: null },
+    ]);
+  });
+
+  it("reads an answer with no rows as none", () => {
+    expect(
+      parseVizierTsv("#Comment\n\nSh2\tDiam\n \tarcmin\n----\t----\n"),
+    ).toEqual([]);
   });
 });

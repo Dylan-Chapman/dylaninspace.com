@@ -28,10 +28,18 @@ interface Props {
   exposures?: { filter: string; sets: Exposure[] }[];
   /** The nights the photograph was taken, each as the date of its evening. */
   nights?: Date[];
+  /** The number of the note on the comparison with the eye, after any note above the log. */
+  noteNumber?: string;
   class?: string;
 }
 
-const { details, exposures = [], nights = [], class: className } = Astro.props;
+const {
+  details,
+  exposures = [],
+  nights = [],
+  noteNumber = "*",
+  class: className,
+} = Astro.props;
 
 const totalExposure = totalSeconds(exposures.flatMap(({ sets }) => sets));
 
@@ -77,7 +85,7 @@ const hasSecondColumn = hasFirstColumn && details.length > 0;
             {totalComparedWithTheEye}
             {/* Kept as written, since the formatter would put spaces inside the parentheses. */}
             <!-- prettier-ignore -->
-            <Note number="*">
+            <Note number={noteNumber}>
               In the dark, your eye pools faint light arriving within about a
               tenth of a second, as though it were a single flash. Researchers
               call this temporal summation (<a

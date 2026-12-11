@@ -10,7 +10,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fail } from "./stars/fail.ts";
+import { VIZIER } from "./shared/archive.ts";
+import { fail } from "./shared/fail.ts";
 
 const FOLDER = path.join("src", "utils", "sky");
 
@@ -21,11 +22,6 @@ const FAINTEST = 6.5;
 // to few people.
 const FAINTEST_NAMED = 4;
 
-// VizieR, then its mirror at Harvard for when that's down.
-const VIZIER = [
-  "https://vizier.cds.unistra.fr/viz-bin/asu-tsv",
-  "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
-];
 // The IAU's catalog of star names, kept by its Working Group on Star Names.
 const IAU_STAR_NAMES =
   "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt";
@@ -53,7 +49,9 @@ const position = ([ra, dec]: number[]) => [round((ra + 360) % 360), round(dec)];
 
 async function brightStars() {
   const query = `?-source=V/50/catalog&-out=_RAJ2000,_DEJ2000,Vmag&-oc.form=d&Vmag=<${FAINTEST}&-sort=Vmag&-out.max=unlimited`;
-  const tsv = await fetchText(VIZIER.map((address) => address + query));
+  const tsv = await fetchText(
+    VIZIER.addresses.map((address) => address + query),
+  );
   // Data rows are the lines made only of numbers; the rest is the header.
   const stars = tsv
     .split("\n")
