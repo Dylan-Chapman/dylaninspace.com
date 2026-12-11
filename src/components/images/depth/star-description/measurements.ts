@@ -2,7 +2,7 @@
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { fitsPoorly } from "./distance";
-import { nameOf } from "./simbad";
+import { nameOf, withGreekLetters } from "./simbad";
 import { gaiaTemperature, temperatureFromType } from "./temperature";
 import { variesLike } from "./variability";
 
@@ -64,9 +64,11 @@ export function measurementsOf({
         : `${fitsPoorly(details) ? "poor" : "good"} (RUWE ${ruwe.toFixed(2)})`,
     variable: variable && variesLike(variable),
     simbad:
-      simbad?.replace(/^Gaia DR\d /, "") === gaia || simbad === nameOf(details)
+      !simbad ||
+      simbad.replace(/^Gaia DR\d /, "") === gaia ||
+      withGreekLetters(simbad) === nameOf(details)
         ? undefined
-        : simbad,
+        : withGreekLetters(simbad),
     spectralType,
     papers:
       papers === undefined

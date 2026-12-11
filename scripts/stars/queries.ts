@@ -179,7 +179,8 @@ export type AliasRow = {
 };
 
 // Every other name SIMBAD lists for the same stars as the query above, so a
-// star whose main name no one would say can be called by one of those.
+// star can be called by its IAU name, or, when no one would say its main
+// name, by another of its names.
 export function aliasQuery(patch: SkyPatch): string {
   return `
 SELECT g.id AS gaia_id, i.id

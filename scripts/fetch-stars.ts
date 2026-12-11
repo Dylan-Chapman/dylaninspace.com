@@ -190,7 +190,7 @@ console.log(
   `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
     `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
     `and ${count - inFront} behind it. SIMBAD lists ${listed} of them. ` +
-    `${renamed} of those have a main name no one would say, so the panel calls them by another of their names.`,
+    `The panel calls ${renamed} of those by a name other than their main one: their IAU name, or another of their names when no one would say their main one.`,
 );
 
 /** Looks the stars up in one of Gaia's tables, a batch at a time. */

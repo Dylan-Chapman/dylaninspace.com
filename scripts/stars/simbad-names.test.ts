@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestAlias, simbadName } from "./simbad-names.ts";
+import { bestAlias, iauName, simbadName } from "./simbad-names.ts";
 
 describe("simbadName", () => {
   it("removes the mark SIMBAD puts before a star's name", () => {
@@ -86,5 +86,22 @@ describe("bestAlias", () => {
       ]),
     ).toBeUndefined();
     expect(bestAlias([])).toBeUndefined();
+  });
+});
+
+describe("iauName", () => {
+  it("finds a star's name in the IAU's catalog among its names in SIMBAD", () => {
+    expect(
+      iauName(["* ksi Per", "NAME Menkhib", "*  46 Per", "NAME Menkib"]),
+    ).toBe("Menkib");
+  });
+
+  it("gives nothing when none of a star's proper names is in the IAU's catalog", () => {
+    expect(iauName(["NAME Menkhib", "NAME Rosette HH1"])).toBeUndefined();
+    expect(iauName(["* ksi Per", "HD 24912"])).toBeUndefined();
+  });
+
+  it("takes only a proper name, not another kind of name that matches one", () => {
+    expect(iauName(["V* Algol"])).toBeUndefined();
   });
 });

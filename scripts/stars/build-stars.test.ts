@@ -285,6 +285,18 @@ describe("fromSimbad", () => {
     });
   });
 
+  it("calls a star by its IAU name even when people can say its main name", () => {
+    const row = simbadRow("11", { main_id: "* ksi Per" });
+    expect(
+      fromSimbad(row, ["* ksi Per", "NAME Menkhib", "NAME Menkib"]),
+    ).toMatchObject({ simbad: "ksi Per", alias: "Menkib" });
+  });
+
+  it("gives no other name to a star people can call by its main name", () => {
+    const row = simbadRow("11", { main_id: "HD 46150" });
+    expect(fromSimbad(row, ["V* V999 Mon"]).alias).toBeUndefined();
+  });
+
   it("gives no other name when none of a star's other names is one people use", () => {
     const row = simbadRow("11", { main_id: "2MASS J06342882+0431039" });
     expect(fromSimbad(row, ["TASS4 663391"]).alias).toBeUndefined();

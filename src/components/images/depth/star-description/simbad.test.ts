@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { measurementsOf } from "./measurements";
-import { nameOf } from "./simbad";
+import { nameOf, withGreekLetters } from "./simbad";
 import { extraSentence, placed, said, star } from "./test-helpers";
 
 describe("a star's name", () => {
@@ -29,10 +29,17 @@ describe("a star's name", () => {
     ).toBe("NGC 2244 131");
   });
 
-  it("calls a star by its main name when people can say it, even if it has another", () => {
-    expect(nameOf({ gaia: "1", simbad: "HD 46150", alias: "V999 Mon" })).toBe(
-      "HD 46150",
+  it("calls a star by the name saved for it ahead of a main name people can say", () => {
+    expect(nameOf({ gaia: "1", simbad: "ksi Per", alias: "Menkib" })).toBe(
+      "Menkib",
     );
+  });
+
+  it("writes the Greek letter of a Bayer name in Greek", () => {
+    expect(nameOf({ gaia: "1", simbad: "ksi Per" })).toBe("ξ Per");
+    expect(
+      nameOf({ gaia: "1", simbad: "IRAS 03558+3539", alias: "alf02 Lib" }),
+    ).toBe("α² Lib");
   });
 
   it("calls a star nothing when SIMBAD doesn't list it", () => {
@@ -57,6 +64,13 @@ describe("a star's name", () => {
     ).toBe("IRAS 06291+0456");
   });
 
+  it("lists a Bayer name in the details with its Greek letter", () => {
+    expect(
+      measurementsOf(star({ simbad: "ksi Per", alias: "Menkib" })).simbad,
+    ).toBe("ξ Per");
+    expect(measurementsOf(star({ simbad: "ksi Per" })).simbad).toBeUndefined();
+  });
+
   it("doesn't list a Gaia name in the details when it repeats the Gaia DR3 number", () => {
     expect(
       measurementsOf(star({ simbad: "Gaia DR3 3131777319158582272" })).simbad,
@@ -68,6 +82,26 @@ describe("a star's name", () => {
       measurementsOf(star({ simbad: "Gaia DR2 3131281336338484864" })).simbad,
     ).toBe("Gaia DR2 3131281336338484864");
   });
+});
+
+describe("withGreekLetters", () => {
+  it.each([
+    ["ksi Per", "ξ Per"],
+    ["alf Cen A", "α Cen A"],
+    ["mu. Sco", "μ Sco"],
+    ["pi.03 Ori", "π³ Ori"],
+    ["ksi01 Cet", "ξ¹ Cet"],
+    ["ups04 Eri", "υ⁴ Eri"],
+  ])("writes SIMBAD's %s as %s", (simbad, greek) => {
+    expect(withGreekLetters(simbad)).toBe(greek);
+  });
+
+  it.each(["12 Mon", "V578 Mon", "HD 46150", "NGC 2244 131", "eta"])(
+    "leaves %s as it is",
+    (name) => {
+      expect(withGreekLetters(name)).toBe(name);
+    },
+  );
 });
 
 describe("a galaxy in SIMBAD", () => {

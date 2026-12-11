@@ -6,7 +6,7 @@ import {
 } from "../../src/utils/stars.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
 import type { AliasRow, GaiaRow, SimbadRow } from "./queries.ts";
-import { bestAlias, simbadName } from "./simbad-names.ts";
+import { bestAlias, iauName, simbadName } from "./simbad-names.ts";
 import { isInside, type SkyPatch } from "./sky-patch.ts";
 
 const LIGHT_YEARS_PER_PARSEC = 3.261563777;
@@ -154,15 +154,17 @@ function hotStarRange(row: GaiaRow): [number, number] | undefined {
 }
 
 /**
- * What SIMBAD lists about a star, with the best of its other names when no
- * one would say its main name.
+ * What SIMBAD lists about a star, with the name to call it by when that isn't
+ * its main name: its name in the IAU's catalog of star names, if it has one,
+ * or else the best of its other names when no one would say its main name.
  */
 export function fromSimbad(row: SimbadRow | undefined, aliases: string[] = []) {
   if (!row) return {};
   const simbad = simbadName(row.main_id);
   return {
     simbad,
-    alias: isSayable(simbad) ? undefined : bestAlias(aliases),
+    alias:
+      iauName(aliases) ?? (isSayable(simbad) ? undefined : bestAlias(aliases)),
     kind: row.otype ?? undefined,
     spectralType: row.sp_type ?? undefined,
     papers: row.nbref || undefined,

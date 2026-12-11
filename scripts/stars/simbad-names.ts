@@ -1,4 +1,5 @@
-/** A star's names in SIMBAD, cleaned up, and the best of its other names for a star whose main name no one would say. */
+/** A star's names in SIMBAD, cleaned up, and which of its other names to call it by. */
+import iauStarNames from "../../src/utils/sky/star-names.json" with { type: "json" };
 import { isSayable } from "../../src/utils/star-names.ts";
 
 /**
@@ -47,4 +48,19 @@ export function bestAlias(ids: string[]): string | undefined {
         (a.name < b.name ? -1 : 1),
     );
   return best?.name;
+}
+
+const IAU_NAMES = new Set(iauStarNames.map((star) => star[3]));
+
+/**
+ * The star's name in the IAU's catalog of star names, the list the sky charts
+ * name stars from, if SIMBAD lists it among the star's names. SIMBAD's other
+ * proper names include other spellings, such as Menkhib for Menkib, and names
+ * that aren't a star's, such as Rosette HH1, so only the IAU's are taken.
+ */
+export function iauName(ids: string[]): string | undefined {
+  return ids
+    .filter((id) => id.startsWith("NAME "))
+    .map(simbadName)
+    .find((name) => IAU_NAMES.has(name));
 }

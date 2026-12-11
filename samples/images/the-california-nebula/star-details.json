@@ -1,5 +1,5 @@
 [
-{"gaia":"219375904303684224","parallax":2.446,"parallaxError":0.262,"ruwe":2.24,"temperature":21760,"simbad":"ksi Per","kind":"**","spectralType":"O7.5III(n)((f))","papers":850},
+{"gaia":"219375904303684224","parallax":2.446,"parallaxError":0.262,"ruwe":2.24,"temperature":21760,"simbad":"ksi Per","alias":"Menkib","kind":"**","spectralType":"O7.5III(n)((f))","papers":850},
 {"gaia":"219547565555375488","parallax":6.407,"parallaxError":0.094,"ruwe":2.21,"simbad":"HD 25152","kind":"*","spectralType":"A0V","papers":50},
 {"gaia":"220175489774424960","parallax":18.659,"parallaxError":0.024,"ruwe":0.9,"temperature":6550,"simbad":"HD 24747","kind":"PM*","spectralType":"F0","papers":32},
 {"gaia":"225540419323545344","parallax":5.076,"parallaxError":0.024,"ruwe":1.05,"temperature":4640,"simbad":"HD 25338","kind":"*","spectralType":"G5","papers":13},

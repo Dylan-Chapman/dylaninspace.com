@@ -101,13 +101,16 @@ In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not 
 When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
 That sentence says how Gaia saw the star's brightness change, if it did.
 Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
-The summary calls a star by its name in SIMBAD, such as HD 46150 or V578 Mon, instead of "this star", unless it's a name no one would say aloud.
+A star with a name in the IAU's catalog of star names, the list the sky charts name stars from, is called by that name, so Menkib is called Menkib in the 3D view as on the charts, even though SIMBAD's main name for it is ξ Per.
+That list names only stars brighter than magnitude 4, as the charts do, and SIMBAD's other proper names aren't used this way, since some are other spellings, such as Menkhib, and some aren't names of stars, such as Rosette HH1.
+Otherwise the summary calls a star by its name in SIMBAD, such as HD 46150 or V578 Mon, instead of "this star", unless it's a name no one would say aloud.
 Those are names built from the star's position, such as 2MASS J06342465+0449296, survey numbers, such as Gaia DR3 3131777319158582272 or TYC 141-897-1, and numbers from one paper's own list, such as [BNM2013] 66.04 394.
 When a star's main name in SIMBAD is one of those, the summary calls it by the best of its other names in SIMBAD that people use when they write about it, if it has one, and the details still give the main name under "Known as", so the star can be looked up by it.
 The best is a proper name, then a Bayer or Flamsteed name, such as 12 Mon, then a variable star's name, such as V578 Mon, then an HD number, then a star's number in a cluster's catalog; among names of the same kind, it's the shortest.
 Names from catalogs that list millions of stars by number, such as TASS4 663391 or PPM 150693, aren't names people use, so a star with only those is still called "this star".
 So IRAS 06291+0456, which SIMBAD also lists as NGC 2244 131 and NGC 2244 PS 151, is called NGC 2244 131.
-The script that fetches the stars chooses that name and saves it with the star's details, so the panel doesn't have to fetch all of a star's names.
+The script that fetches the stars chooses the IAU name or that other name and saves it with the star's details, so the panel doesn't have to fetch all of a star's names.
+SIMBAD writes the Greek letter of a Bayer name in Latin letters, as in ksi Per or pi.03 Ori, and the panel writes it in Greek, as ξ Per or π³ Ori.
 A star numbered in a cluster's catalog, such as NGC 2244 173, is called by that name rather than "star 173 in NGC 2244", because Gaia puts many of the stars in those catalogs well in front of the cluster or behind it.
 An object SIMBAD lists as a galaxy, or possibly one, is described that way, unless Gaia measured a distance that puts it inside the Milky Way.
 When the summary says an object isn't a star, or may not be one, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it.

@@ -87,14 +87,67 @@ const BEYOND = new Set(
 );
 
 /**
- * A star's name for the panel's heading: its main name in SIMBAD, or, when
- * that's a name no one would say aloud, the best of its other names that
- * people can, if it has one.
+ * A star's name for the panel's heading: the name saved to call it by, if
+ * there is one, or else its main name in SIMBAD, if people can say it.
  */
 export function nameOf(details?: StarDetails) {
-  const name = details?.simbad;
-  return name && isSayable(name) ? name : details?.alias;
+  const main = details?.simbad;
+  const name = details?.alias ?? (main && isSayable(main) ? main : undefined);
+  return name && withGreekLetters(name);
 }
+
+/**
+ * SIMBAD's abbreviations of the Greek letters in Bayer names, as in
+ * "ksi Per".
+ */
+const GREEK_LETTERS: Record<string, string> = {
+  alf: "α",
+  bet: "β",
+  gam: "γ",
+  del: "δ",
+  eps: "ε",
+  zet: "ζ",
+  eta: "η",
+  tet: "θ",
+  iot: "ι",
+  kap: "κ",
+  lam: "λ",
+  mu: "μ",
+  nu: "ν",
+  ksi: "ξ",
+  omi: "ο",
+  pi: "π",
+  rho: "ρ",
+  sig: "σ",
+  tau: "τ",
+  ups: "υ",
+  phi: "φ",
+  chi: "χ",
+  psi: "ψ",
+  ome: "ω",
+};
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+// SIMBAD pads the two-letter abbreviations with a dot, as in "pi. Ori", and
+// numbers stars that share a letter with two digits, as in "ksi01 Cet".
+const BAYER = new RegExp(
+  `^(${Object.keys(GREEK_LETTERS).join("|")})\\.?(\\d\\d)? `,
+);
+
+/**
+ * A name from SIMBAD with its Bayer letter written in Greek, as in "ξ Per"
+ * for "ksi Per" and "ξ¹ Cet" for "ksi01 Cet".
+ */
+export function withGreekLetters(name: string) {
+  return name.replace(
+    BAYER,
+    (_, letter: string, number?: string) =>
+      `${GREEK_LETTERS[letter]}${number ? superscript(Number(number)) : ""} `,
+  );
+}
+
+const superscript = (number: number) =>
+  [...String(number)].map((digit) => SUPERSCRIPTS[Number(digit)]).join("");
 
 /** The kind of object SIMBAD lists a star as, such as "A young star". */
 export function listedKind(details?: StarDetails) {

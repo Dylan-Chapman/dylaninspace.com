@@ -259,9 +259,11 @@ export interface StarDetails {
    */
   simbad?: string;
   /**
-   * The best of the star's other names in SIMBAD, such as "NGC 2244 131",
-   * only when its main name is one no one would say aloud, such as
-   * "IRAS 06291+0456", and it has another that people can.
+   * The name to call the star by when that isn't its main name in SIMBAD:
+   * its name in the IAU's catalog of star names, such as "Menkib" for
+   * "ksi Per", or else, when its main name is one no one would say aloud,
+   * such as "IRAS 06291+0456", the best of its other names in SIMBAD that
+   * people can, such as "NGC 2244 131".
    */
   alias?: string;
   /** What kind of object SIMBAD lists it as, by SIMBAD's code, such as "Y*O" for a young star. */
