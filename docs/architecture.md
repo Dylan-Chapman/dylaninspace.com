@@ -120,9 +120,9 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            project while the dev server is running, so they don't replace the
                            entries it shows in .astro/ (astro/ works out where the copy's build
                            goes), and check-samples.mjs checks that the sample draft stays out of
-                           the built samples. shared/ holds what they share: asking the archives and saving
-                           their answers, reading CSV and VizieR's tables, reading the entry a
-                           script is run on, and stopping with a message. stars/ holds
+                           the built samples. shared/ holds what they share: asking the archives
+                           and saving their answers, reading CSV and VizieR's tables, reading the
+                           entry a script is run on, and stopping with a message. stars/ holds
                            fetch-stars.ts's parts: working out the patch of sky, the queries,
                            cleaning up SIMBAD's names and choosing the best of a star's other
                            names, turning the rows into stars, checking the plate solve, and the
