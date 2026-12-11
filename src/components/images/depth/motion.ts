@@ -111,7 +111,9 @@ export function createMotion(
   // Moves the reader as `go` does, but lets the view keep coasting.
   function moveTo(along: number, x: number, y: number, withoutPause = false) {
     if (withoutPause) pause.end();
-    const allowed = pause.limit(wanted.along, along, performance.now());
+    const allowed = withoutPause
+      ? along
+      : pause.limit(wanted.along, along, performance.now());
     wanted.along = Math.min(1, Math.max(wayStart, allowed));
     [wanted.x, wanted.y] = projection.within(wanted.along, x, y, kept);
     onMove();
