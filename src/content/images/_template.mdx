@@ -17,12 +17,17 @@ image: ./rosette.jpg
 alt: The Rosette Nebula in narrowband color, a ring of gold and teal gas around a dark, star-filled center.
 # Shown only by the dev server until this line is removed.
 draft: true
-# For astrophotography, what the photograph shows, on a line under the
-# title: the kind of object and the catalog names people know it by. The
-# page adds the object's Sharpless name when npm run catalog finds one.
+# For astrophotography, what the photograph shows. The kind of object and the
+# catalog names people know it by go on a line under the title, and the page
+# adds its Sharpless name when npm run catalog finds one. With the name SIMBAD
+# knows it by and how far away it is in light-years, "In the sky" says how
+# large it is, once npm run catalog -- <this folder> fetches its size on the
+# sky.
 object:
   type: Emission nebula and open cluster
   names: [NGC 2237, Caldwell 49]
+  simbad: NAME Rosette Nebula
+  distance: 4600
 # For astrophotography, the details to list in the observation log under the
 # text, in this order. Any label works. Give the site to whole degrees at most.
 log:
@@ -52,12 +57,6 @@ plate-solve:
   CD1_2: 0.0000686936955502
   CD2_1: -0.0000687760654167
   CD2_2: 0.0003339371363531
-# For astrophotography, the name SIMBAD knows the photographed object by, and
-# how far away it is in light-years. With both, "In the sky" says how large
-# the object is, once npm run catalog -- <this folder> fetches its size on the
-# sky.
-simbad: NAME Rosette Nebula
-distance: 4600
 ---
 
 A few lines about the photograph.

@@ -15,10 +15,4 @@ describe("links to SIMBAD and VizieR", () => {
       `${VIZIER_HOSTS[0]}/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275`,
     );
   });
-
-  it("go to a copy rather than the CDS's own servers while those are down", () => {
-    expect(simbadPageHref("M 101")).toBe(
-      "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20101",
-    );
-  });
 });

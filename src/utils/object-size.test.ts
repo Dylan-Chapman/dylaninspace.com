@@ -12,6 +12,7 @@ import {
   SHARPLESS_BIBCODE,
   type CatalogSize,
 } from "./object-size";
+import { SIMBAD_HOSTS, VIZIER_HOSTS } from "./archive-hosts";
 
 const pinwheel: CatalogSize = {
   major: 21.88,
@@ -72,9 +73,9 @@ describe("writing light-years", () => {
 });
 
 describe("the size line", () => {
-  it("gives the size across and the distance it was worked out at", () => {
+  it("gives the size and the distance it was worked out at", () => {
     expect(describeSize(rosette, 4600)).toMatchInlineSnapshot(
-      `"About 130 light-years across, 4,600 light-years away"`,
+      `"About 130 light-years at its widest, 4,600 light-years away"`,
     );
   });
 
@@ -89,9 +90,9 @@ describe("the size line", () => {
     expect(describeSize(thin, 1000)).toContain("from end to end");
   });
 
-  it("measures something with only one extent in the catalog across", () => {
+  it("measures something with only one extent in the catalog at its widest", () => {
     expect(describeSize({ ...rosette, major: 320 }, 1000)).toContain(
-      "90 light-years across",
+      "90 light-years at its widest",
     );
   });
 });
@@ -131,13 +132,13 @@ describe("the name the catalog lists the object under", () => {
 describe("the catalog's record of the object", () => {
   it("links to the object's page in SIMBAD", () => {
     expect(recordHref(pinwheel)).toBe(
-      "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20101",
+      `${SIMBAD_HOSTS[0]}/simbad/sim-id?Ident=M%20101`,
     );
   });
 
   it("links to the cloud's row of the Sharpless catalog in VizieR", () => {
     expect(recordHref(rosette)).toBe(
-      "https://vizier.cfa.harvard.edu/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275",
+      `${VIZIER_HOSTS[0]}/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275`,
     );
   });
 });

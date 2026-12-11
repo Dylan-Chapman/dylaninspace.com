@@ -76,14 +76,19 @@ const LONG_AND_THIN = 0.5;
 
 /**
  * How large an object is and how far away, for the line under its
- * photograph's field: "About 130 light-years across, 4,600 light-years
- * away". Something long and thin is measured "from end to end".
+ * photograph's field: "About 130,000 light-years across, 21 million
+ * light-years away". Something long and thin is measured "from end to end",
+ * and an object the catalog gives only its widest extent for, as Sharpless
+ * does, "at its widest", since it may be much narrower the other way.
  */
 export function describeSize(size: CatalogSize, distance: number) {
   const across = roundRoughly(lightYearsAcross(size.major, distance));
-  const longAndThin =
-    size.minor !== undefined && size.minor <= size.major * LONG_AND_THIN;
-  return `About ${formatLightYears(across)} ${longAndThin ? "from end to end" : "across"}, ${formatLightYears(distance)} away`;
+  return `About ${formatLightYears(across)} ${measuredHow(size)}, ${formatLightYears(distance)} away`;
+}
+
+function measuredHow({ major, minor }: CatalogSize) {
+  if (minor === undefined) return "at its widest";
+  return minor <= major * LONG_AND_THIN ? "from end to end" : "across";
 }
 
 /**

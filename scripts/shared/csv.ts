@@ -35,12 +35,21 @@ export function parseCsv(csv: string): CsvRow[] {
  * between the column names and the rows.
  */
 export function parseVizierTsv(tsv: string): CsvRow[] {
-  const [header, , , ...lines] = tsv
+  const lines = tsv
     .split(/\r?\n/)
-    .filter((line) => line.trim() !== "" && !line.startsWith("#"))
+    .filter((line) => !line.startsWith("#"))
     .map((line) => line.split("\t").map((field) => field.trim()));
-  if (!header) return [];
-  return lines.map((line) =>
+  const header = lines.find((line) => line.some((field) => field !== ""));
+  // The units line is blank when no column has units, so the rows are found
+  // after the dashes rather than two lines after the header.
+  const dashes = lines.findIndex(
+    (line) => line.every((field) => /^-*$/.test(field)) && line.some(Boolean),
+  );
+  if (!header || dashes === -1) return [];
+  const rows = lines
+    .slice(dashes + 1)
+    .filter((line) => line.some((field) => field !== ""));
+  return rows.map((line) =>
     Object.fromEntries(
       line.map((value, i) => {
         if (value === "") return [header[i], null];

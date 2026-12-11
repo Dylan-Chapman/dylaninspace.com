@@ -39,8 +39,9 @@ src/components/pieces/     a piece's article (its header and the column its text
                            at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log
                            with where the photograph is in the sky, the note on how large the
-                           photographed object is, the photograph drawn to scale beside the moon, the photograph printed as a negative, and the helper
-                           both the viewer and the 3D view use to measure where a pointer is.
+                           photographed object is, the photograph drawn to scale beside the moon,
+                           the photograph printed as a negative, and the helper both the viewer
+                           and the 3D view use to measure where a pointer is.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
                            constellation lines and names they share, what highlights a name
@@ -74,8 +75,9 @@ src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, writing angles on the sky, how
                            large a photographed object is from its size on the sky and its distance
-                           (object-size.ts), where SIMBAD and VizieR are served (archive-hosts.ts), the moon's phase and the browser script that
-                           keeps today's moon current, fetching reference card text and saving it in
+                           (object-size.ts), where SIMBAD and VizieR are served (archive-hosts.ts),
+                           the moon's phase and the browser script that keeps today's moon current,
+                           fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
                            writing and reading stars.bin, the shape of the star details, and
@@ -261,7 +263,7 @@ The Markdown processor is Sätteri, configured in `astro.config.mjs`:
 An astrophotography image can have a 3D view, which places the photograph at the photographed object's distance among the real stars in front of and behind it.
 What the reader can do in it, and why it behaves as it does, is in [`viewer.md`](viewer.md).
 
-It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, the object's distance in its own `distance` frontmatter, and its `depth` frontmatter, which gives the photograph with its stars removed and whether the object is another galaxy.
+It needs the image's plate solve, which says where the photograph points on the sky and which the observation log also uses, the object's distance, as `distance` under `object` in the frontmatter, and its `depth` frontmatter, which gives the photograph with its stars removed and whether the object is another galaxy.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up their distances, how their brightness varies and their temperatures from Gaia's fit for hot stars, a thousand stars at a time.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies further away.
@@ -289,14 +291,14 @@ The star panel's sentences are worked out in `components/images/depth/star-descr
 
 ## Object sizes
 
-An astrophotography image's "In the sky" section says how large the photographed object is, from the angle a catalog gives it on the sky and the image's `distance`.
-The object is named in the `simbad` frontmatter as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`; SIMBAD reads the name as its search box would, so `NGC 1499` finds `NGC  1499`.
+An astrophotography image's "In the sky" section says how large the photographed object is, from the angle a catalog gives it on the sky and the object's `distance`.
+Everything about the photographed object goes under `object` in the frontmatter, and it's named there in `simbad` as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`; SIMBAD reads the name as its search box would, so `NGC 1499` finds `NGC  1499`.
 `npm run catalog -- <the entry's folder>` asks SIMBAD for the object's size, and the paper it comes from, through the same archive code and saved answers as the star script.
 SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead, trying VizieR's mirrors when its own service is down.
 It saves what it finds in the entry's folder as `catalog.json`, under the name it was asked for, in arcminutes as the catalog lists it, with the paper that measured it, SIMBAD's main name for the object to link to its page, and its number in the Sharpless catalog when it has one.
 The page adds that Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
 The file holds objects by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
-The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the entry's `simbad` name stops the build until the script is run again.
+The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
 ## Fonts
 

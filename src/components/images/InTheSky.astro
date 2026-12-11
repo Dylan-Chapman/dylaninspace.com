@@ -36,6 +36,8 @@ interface Props {
    * distance in light-years, for a line saying how large it is.
    */
   size?: CatalogSize & { distance: number };
+  /** The mark of the note on the size line. */
+  sizeNoteMark: string;
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -46,6 +48,7 @@ const {
   photo,
   position,
   size,
+  sizeNoteMark,
   travelsIn = false,
   class: className,
 } = Astro.props;
@@ -54,7 +57,7 @@ const details = [
   ...(size
     ? [
         {
-          label: "Size",
+          label: "Real size",
           value: describeSize(size, size.distance),
           note: "size-note",
         },
@@ -87,7 +90,7 @@ const enlarged = closeUp(
       {size && (
         <ObjectSizeNote
           slot="size-note"
-          number="*"
+          number={sizeNoteMark}
           size={size}
           width={position.width}
           height={position.height}

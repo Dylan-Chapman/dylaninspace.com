@@ -1,0 +1,17 @@
+---
+/**
+ * The dot between the parts of a line, such as an entry's kind and its date.
+ * Screen readers hear a comma instead, since many read the dot aloud.
+ */
+interface Props {
+  /** Hide the dot on phones, where each part has a line of its own. */
+  "hide-on-phones"?: boolean;
+}
+
+const { "hide-on-phones": hideOnPhones = false } = Astro.props;
+---
+
+<span class:list={[hideOnPhones && "max-sm:hidden"]}>
+  <span class="sr-only">, </span>
+  <span aria-hidden="true"> · </span>
+</span>

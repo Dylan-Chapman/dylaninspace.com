@@ -74,6 +74,15 @@ describe("parseVizierTsv", () => {
     ]);
   });
 
+  it("reads the first row when no column has units, so the units line is blank", () => {
+    expect(
+      parseVizierTsv("Sh2\tForm\n \t \n----\t-\n 220\t3\n 275\t1\n"),
+    ).toEqual([
+      { Sh2: 220, Form: 3 },
+      { Sh2: 275, Form: 1 },
+    ]);
+  });
+
   it("reads an answer with no rows as none", () => {
     expect(
       parseVizierTsv("#Comment\n\nSh2\tDiam\n \tarcmin\n----\t----\n"),

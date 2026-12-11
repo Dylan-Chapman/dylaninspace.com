@@ -105,7 +105,7 @@ export function starDetailGroups(file: string) {
  * stops the build, since the object was renamed after it was fetched.
  */
 export function catalogSizeOf(image: ImageEntry): CatalogSize | undefined {
-  const name = image.data.simbad;
+  const name = image.data.object?.simbad;
   if (!name || !image.filePath) return undefined;
   const file = path.join(path.dirname(image.filePath), "catalog.json");
   if (!fs.existsSync(file)) return undefined;

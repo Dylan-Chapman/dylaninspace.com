@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  describeExtent,
   describeSize,
   sharplessName,
   type CatalogSize,
@@ -34,9 +35,9 @@ import {
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("catalog");
 const name: string =
-  frontmatter.simbad ??
+  frontmatter.object?.simbad ??
   fail(
-    `${file} needs simbad: with the name SIMBAD knows the photographed object by, such as M 101.`,
+    `${file} needs simbad: under object:, with the name SIMBAD knows the photographed object by, such as M 101.`,
   );
 
 const row = await simbadRow(name);
@@ -46,15 +47,12 @@ const sizes: CatalogSizes = { [name]: size };
 const saved = path.join(folder, "catalog.json");
 fs.writeFileSync(saved, JSON.stringify(sizes, null, 2) + "\n");
 
-const extent =
-  size.minor === undefined
-    ? `${size.major}′`
-    : `${size.major}′ × ${size.minor}′`;
+const distance = frontmatter.object?.distance;
 console.log(
-  `Saved the size of ${name} to ${saved}: ${extent}, from ${size.bibcode}.` +
-    (frontmatter.distance
-      ? ` The page will say: ${describeSize(size, frontmatter.distance)}.`
-      : " Give the entry a distance for the page to show it."),
+  `Saved the size of ${name} to ${saved}: ${describeExtent(size)}, from ${size.bibcode}.` +
+    (distance
+      ? ` The page will say: ${describeSize(size, distance)}.`
+      : " Give the object a distance for the page to show it."),
 );
 
 /** SIMBAD's record of the object: its size, if it lists one, and its Sharpless name. */

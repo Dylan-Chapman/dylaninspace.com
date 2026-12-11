@@ -27,7 +27,7 @@ interface Props {
 
 const { image } = Astro.props;
 const depth = image.data.depth!;
-const distance = image.data.distance!;
+const distance = image.data.object!.distance!;
 const photograph = await getImage({ src: image.data.image, format: "webp" });
 const starless = await getImage({ src: depth.starless, format: "webp" });
 const { width, height } = image.data.image;

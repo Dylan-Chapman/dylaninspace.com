@@ -66,17 +66,31 @@ const images = defineCollection({
         image: image(),
         /** What the photograph shows, for someone who can't see it. */
         alt: z.string(),
-        /**
-         * For astrophotography, what the photograph shows: the kind of object
-         * and the catalog names people know it by, such as `type: Spiral
-         * galaxy` and `names: [M101, NGC 5457]`. The page shows them on a
-         * line under the title, adding the object's Sharpless name when
-         * `npm run catalog` finds one.
-         */
+        /** For astrophotography, what the photograph shows. */
         object: z
           .object({
+            /**
+             * The kind of object, such as `Spiral galaxy`, shown on a line
+             * under the title with its names.
+             */
             type: z.string().optional(),
+            /**
+             * The catalog names people know it by, such as `[M101, NGC 5457]`.
+             * The page adds its Sharpless name when `npm run catalog` finds one.
+             */
             names: z.array(z.string()).optional(),
+            /**
+             * The name SIMBAD knows it by, such as `M 101` or `NAME Rosette
+             * Nebula`. With a distance, the page says how large it is, from
+             * the size on the sky that `npm run catalog -- <the entry's
+             * folder>` fetches from a catalog.
+             */
+            simbad: z.string().optional(),
+            /**
+             * How far away it is, in light-years. The 3D view needs it, and
+             * so does its size.
+             */
+            distance: z.number().positive().optional(),
           })
           .optional(),
         /**
@@ -139,20 +153,8 @@ const images = defineCollection({
           })
           .optional(),
         /**
-         * For astrophotography, the name SIMBAD knows the photographed object
-         * by, such as `M 101` or `NAME Rosette Nebula`. With a distance, the
-         * page says how large the object is, from the size on the sky that
-         * `npm run catalog -- <the entry's folder>` fetches from a catalog.
-         */
-        simbad: z.string().optional(),
-        /**
-         * For astrophotography, how far away the photographed object is, in
-         * light-years. The 3D view needs it, and so does the object's size.
-         */
-        distance: z.number().positive().optional(),
-        /**
          * For astrophotography, what the 3D view needs, along with the plate
-         * solve and the distance, to place the photograph and the stars in
+         * solve and the object's distance, to place the photograph and the stars in
          * front of and behind it. After filling them in, run `npm run stars --
          * <the entry's folder>` to fetch the stars.
          */
@@ -181,9 +183,9 @@ const images = defineCollection({
         message: "An image with depth needs a plate-solve too.",
         path: ["plate-solve"],
       })
-      .refine((data) => !data.depth || data.distance, {
-        message: "An image with depth needs a distance too.",
-        path: ["distance"],
+      .refine((data) => !data.depth || data.object?.distance, {
+        message: "An image with depth needs the object's distance too.",
+        path: ["object", "distance"],
       }),
 });
 

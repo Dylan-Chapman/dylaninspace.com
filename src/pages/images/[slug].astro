@@ -41,12 +41,12 @@ const {
   log,
   exposures,
   taken,
-  distance,
   depth,
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
 const catalogSize = catalogSizeOf(entry);
+const distance = object?.distance;
 const names = withSharplessName(object?.names ?? [], catalogSize);
 ---
 

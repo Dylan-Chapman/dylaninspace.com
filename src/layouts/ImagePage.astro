@@ -5,15 +5,14 @@
  * the photograph that opens the viewer straight into its 3D view. Under the
  * photograph is a sheet of paper as wide as the page, with the heading
  * centered at its top like a title page, with what the photograph shows
- * under the title, and the text in a centered column
- * under it. The column stays centered on wide screens too, so its notes open
- * under the line that refers to them rather than in a margin. An
- * astrophotography image adds, under the text, where the photograph is in
- * the sky when it has a plate solve, with how large the photographed object
- * is when a catalog gives its size, then its observation log. An image
- * with no text and no log still gets a sheet holding only its heading, like
- * the label under a print. The page ends with links to the newer and older
- * image.
+ * under the title, and the text in a centered column under it. The column
+ * stays centered on wide screens too, so its notes open under the line that
+ * refers to them rather than in a margin. An astrophotography image adds,
+ * under the text, where the photograph is in the sky when it has a plate
+ * solve, with how large the photographed object is when a catalog gives its
+ * size, then its observation log. An image with no text and no log still
+ * gets a sheet holding only its heading, like the label under a print. The
+ * page ends with links to the newer and older image.
  */
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -112,6 +111,10 @@ const sky = plateSolve && {
     config.latitude,
   ),
 };
+// The text's own notes are numbered, so the page's notes are marked with
+// symbols, in order down the page.
+const sizeNoteMark = "*";
+const logNoteMark = sky && size ? "†" : "*";
 const logDetails = [
   ...(log ?? []),
   ...(sky ? plateSolveDetails(sky.position) : []),
@@ -206,7 +209,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
           centered
           title={title}
           lede={lede}
-          subject={object && { kind: object.type, names: object.names }}
+          subject={object}
           details={{ date, taken }}
         />
         {(hasText || log || sky) && (
@@ -220,6 +223,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
               <InTheSky
                 {...sky}
                 size={size}
+                sizeNoteMark={sizeNoteMark}
                 travelsIn={Boolean(depth?.sky)}
                 class:list={[hasText && "mt-16"]}
               />
@@ -229,7 +233,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
                 details={logDetails}
                 exposures={exposures}
                 nights={taken}
-                noteNumber={sky && size ? "†" : "*"}
+                noteNumber={logNoteMark}
                 class:list={[(hasText || sky) && "mt-16"]}
               />
             )}

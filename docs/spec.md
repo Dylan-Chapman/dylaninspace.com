@@ -59,7 +59,7 @@ An image's heading is centered at the top of the paper under the photograph, lik
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
 An astrophotography image's heading adds a line between the title and the dates, in the text's typeface and size but gray, saying what the photograph shows: the kind of object and the catalog names people know it by, such as "Emission nebula and open cluster · NGC 2237 · Caldwell 49 · Sh2-275".
 The Sharpless name comes from SIMBAD, along with the object's size, and is added when the entry doesn't already give it.
-It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" about where it is.
+It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" mostly about where it is.
 It isn't in small capitals like the dates, since two lines of them under the title would read like a form, and the names read better as words than as codes.
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.
 A small box labeled "Seen from Earth" draws that comparison, so it reads as how large the photograph looks from here rather than how large what it shows is: the photograph as photographed, printed as a negative in ink the way sky surveys printed their plates, beside a full moon the size of the moons in the observation log.
@@ -71,10 +71,13 @@ It comes before the observation log because it shows anyone where the photograph
 Most of what's photographed is too faint to see by eye, so the section mostly gives a sense of place, such as "just beside Tejat, at Gemini's feet"; for the few things the eye can see, the same lines work as directions too.
 The numbers a photographer would use, the middle of the photograph in right ascension and declination and its pixel scale, go in the observation log.
 These are worked out from the plate solve when the site is built, so they're never typed by hand.
-Right after the line on how much sky it spans, another says how large the photographed object really is and how far away, such as "About 130 light-years across, 4,600 light-years away", so the reader can set the size in our sky beside the real one.
+Right after the line on how much sky it spans, another, labeled "Real size", says how large the photographed object really is and how far away, such as "About 130,000 light-years across, 21 million light-years away", so the reader can set the size in our sky beside the real one.
+It's the one line in "In the sky" about what the object is rather than where it is, and it sits there because it turns the line above it from an angle into a size.
+Its label says "Real" so it isn't read as the photograph's size, next to the line on how much sky the photograph spans.
 The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
 It's rounded to one figure, or two when it starts with 1, and says "about", since catalogs disagree: the Pinwheel is 21.9′ across in the measurement SIMBAD lists, about 130,000 light-years, but 170,000 light-years is often quoted from an older, wider measurement.
 Something a catalog measures as long and thin is "from end to end" rather than "across".
+When the catalog gives only the widest extent, as the Sharpless catalog does for the Rosette and the California, the size is "at its widest", since the cloud may be much narrower the other way.
 A note on the line names the catalog and the name it lists the object under, such as M 101 or Sh2-275, since the page itself may call it something else, and that name links to the catalog's record of the object: the object's page in SIMBAD, or its row of the Sharpless catalog in VizieR, rather than the paper that measured it, since a reader can find the size on that page but would have to search a paper's tables for it.
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.

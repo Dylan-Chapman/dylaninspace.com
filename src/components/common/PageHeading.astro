@@ -2,13 +2,13 @@
 /**
  * The heading at the top of every page: a label, the title, a line under it
  * saying more, what an entry shows, an entry's details, and the short accent
- * rule. The details
- * come after the title, so the title is the first thing a reader sees; on
- * phones they go one per line. Art put in the "art" slot sits to the right
- * of the text on screens at least 48rem wide, and below it on narrower ones.
- * Works on sky and on paper.
+ * rule. The details come after the title, so the title is the first thing a
+ * reader sees; on phones they go one per line. Art put in the "art" slot
+ * sits to the right of the text on screens at least 48rem wide, and below it
+ * on narrower ones. Works on sky and on paper.
  */
 import Details from "@/components/common/Details.astro";
+import Separator from "@/components/common/Separator.astro";
 
 interface Props {
   title: string;
@@ -19,11 +19,11 @@ interface Props {
   /** A line under the title saying more about the page. */
   lede?: string;
   /**
-   * What an entry shows, on a line of its own above its details: its kind,
-   * such as "Spiral galaxy", and the names it's known by, such as M101 and
-   * NGC 5457. On phones the kind and the names go on separate lines.
+   * What an entry shows, on a line of its own above its details: the type of
+   * object, such as "Spiral galaxy", and the names it's known by, such as
+   * M101 and NGC 5457. On phones the type and the names go on separate lines.
    */
-  subject?: { kind?: string; names?: string[] };
+  subject?: { type?: string; names?: string[] };
   /**
    * "page" for the home page and section pages; "entry" sets the title smaller,
    * for a piece's or an image's own page.
@@ -73,13 +73,13 @@ const hasArt = Astro.slots.has("art");
     )}
     {subject && (
       <p class="mt-3 font-serif text-xl text-ink-muted">
-        {subject.kind && <span class="max-sm:block">{subject.kind}</span>}
-        {subject.kind && Boolean(subject.names?.length) && (
-          <span class="max-sm:hidden"> · </span>
+        {subject.type && <span class="max-sm:block">{subject.type}</span>}
+        {subject.type && Boolean(subject.names?.length) && (
+          <Separator hide-on-phones />
         )}
         {subject.names?.map((name, i) => (
           <>
-            {i > 0 && " · "}
+            {i > 0 && <Separator />}
             <span class="whitespace-nowrap">{name}</span>
           </>
         ))}

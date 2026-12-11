@@ -9,6 +9,7 @@
  * dots between them go, so a line never ends on a dot.
  */
 import LabelText from "@/components/common/LabelText.astro";
+import Separator from "@/components/common/Separator.astro";
 import { dateRange, formatDate } from "@/utils/format";
 
 interface Props {
@@ -48,7 +49,7 @@ const parts = [
 >
   {parts.map((part, i) => (
     <>
-      {i > 0 && (stack ? <span class="max-sm:hidden"> · </span> : " · ")}
+      {i > 0 && <Separator hide-on-phones={stack} />}
       {"datetime" in part ? (
         <time
           class:list={["whitespace-nowrap", stack && "max-sm:block"]}

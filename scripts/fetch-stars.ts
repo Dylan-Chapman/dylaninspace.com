@@ -53,13 +53,14 @@ const {
   refresh,
 } = entryFromArguments("stars");
 const depth = frontmatter.depth;
-if (!frontmatter["plate-solve"] || !frontmatter.distance || !depth?.starless) {
+const distance = frontmatter.object?.distance;
+if (!frontmatter["plate-solve"] || !distance || !depth?.starless) {
   fail(
-    `${entry} needs a plate-solve, a distance, and depth: with its starless photograph.`,
+    `${entry} needs a plate-solve, a distance under object:, and depth: with its starless photograph.`,
   );
 }
 const solve: PlateSolve = frontmatter["plate-solve"];
-const nebula: number = frontmatter.distance;
+const nebula: number = distance;
 
 // The photograph and the starless one must be the same size, or the stars
 // placed on one won't line up with the other.
