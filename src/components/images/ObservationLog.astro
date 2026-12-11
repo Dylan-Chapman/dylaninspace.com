@@ -35,13 +35,16 @@ const { details, exposures = [], nights = [], class: className } = Astro.props;
 
 const totalExposure = totalSeconds(exposures.flatMap(({ sets }) => sets));
 
-// The moons are grouped by month, each month under its name when the nights
-// span more than one.
 const sorted = nights.toSorted((a, b) => a.getTime() - b.getTime());
-const months = Map.groupBy(sorted, (night) => {
+// The moons run in one row. When the nights span more than one month, the
+// first night of each month gives the month's name under its day.
+const monthOf = (night: Date) => {
   const { month, year } = dateParts(night);
   return `${month} ${year}`;
-});
+};
+const spansMonths = new Set(sorted.map(monthOf)).size > 1;
+const startsMonth = (night: Date, index: number) =>
+  spansMonths && (index === 0 || monthOf(night) !== monthOf(sorted[index - 1]));
 const summary =
   sorted.length > 1
     ? `${sorted.length} nights, ${dateRange(sorted)}`
@@ -118,38 +121,35 @@ const hasSecondColumn = hasFirstColumn && details.length > 0;
             : "The moon on each night"}
         </SectionLabel>
         <p class="label mt-4 text-ink-muted">{summary}</p>
-        {[...months].map(([month, inMonth]) => (
-          <div class="mt-4">
-            {months.size > 1 && (
-              <p class="label mb-2 text-ink-muted" aria-hidden="true">
-                {month}
-              </p>
-            )}
-            <ol class="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-y-3">
-              {inMonth.map((night) => {
-                const phase = moonOn(night);
-                return (
-                  <li class="flex flex-col items-center gap-1.5">
-                    <HatchedMoon
-                      id={`moon-${isoDate(night)}`}
-                      age={phase.age}
-                      width={MOON_PIXELS}
-                      height={MOON_PIXELS}
-                      aria-hidden="true"
-                    />
-                    <span class="label text-ink-muted" aria-hidden="true">
-                      {dateParts(night).day}
-                    </span>
-                    <span class="sr-only">
-                      <time datetime={isoDate(night)}>{formatDate(night)}</time>
-                      : {phase.name.toLowerCase()}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        ))}
+        <ol class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-y-3">
+          {sorted.map((night, index) => {
+            const phase = moonOn(night);
+            return (
+              <li class="flex flex-col items-center gap-1.5">
+                <HatchedMoon
+                  id={`moon-${isoDate(night)}`}
+                  age={phase.age}
+                  width={MOON_PIXELS}
+                  height={MOON_PIXELS}
+                  aria-hidden="true"
+                />
+                <span
+                  class="label flex flex-col items-center text-ink-muted"
+                  aria-hidden="true"
+                >
+                  {dateParts(night).day}
+                  {startsMonth(night, index) && (
+                    <span>{dateParts(night).month}</span>
+                  )}
+                </span>
+                <span class="sr-only">
+                  <time datetime={isoDate(night)}>{formatDate(night)}</time>:{" "}
+                  {phase.name.toLowerCase()}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     )}
 
