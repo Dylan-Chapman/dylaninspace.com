@@ -57,6 +57,8 @@ Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
+An astrophotography image's heading adds a line between the title and the dates, in the same small capitals, saying what the photograph shows: the kind of object and the catalog names people know it by, such as "Emission nebula and open cluster · NGC 2237 · Caldwell 49 · Sh2-275".
+It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" about where it is.
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.
 A small box labeled "Seen from Earth" draws that comparison, so it reads as how large the photograph looks from here rather than how large what it shows is: the photograph as photographed, printed as a negative in ink the way sky surveys printed their plates, beside a full moon the size of the moons in the observation log.
 On wider screens it sits beside these lines, hanging from the section heading's rule, and on phones it goes under them.
@@ -95,7 +97,7 @@ The total exposure is its headline, as a short line such as "20 h 12 min gatheri
 Under it, a sentence compares it with the eye, for anyone who wonders why the photograph shows so much more than they could see: "That's about 700,000 times longer than the tenth of a second over which your eye normally gathers light."
 It's rounded to one figure, since estimates of the eye's time run from a twentieth to a fifth of a second, but it still checks out against the total: 20 hours is 72,000 seconds, or 720,000 tenths of a second.
 A note on the sentence says what the comparison leaves out: it compares only time, while the telescope's opening and the camera's sensor also gather far more light than the eye.
-An image has a subtitle only when there's something to say that the details and the observation log don't already cover, rather than a stock line such as how many nights it took.
+An image has a subtitle only when there's something to say that the line on what it shows, the details and the observation log don't already cover, rather than a stock line such as how many nights it took.
 
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the photographed object through the real stars in front of and behind it, placed at their distances from Gaia.
 It is an addition on top of a page that works without it.

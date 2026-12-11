@@ -4,8 +4,8 @@
  * size for, from Sharpless's catalog on VizieR, and saves it in the entry's
  * folder as sizes.json. The page turns it into light-years with the entry's
  * `distance`. When SIMBAD gives the object a Sharpless name, it also adds
- * that name to the Object line of the entry's observation log, unless the
- * line already has it. Fill in the entry's `simbad` frontmatter first, then
+ * that name to the `names` under the entry's `object`, unless they already
+ * include it. Fill in the entry's `simbad` frontmatter first, then
  * run:
  *
  *   npm run sizes -- src/content/images/the-rosette-nebula
@@ -32,7 +32,7 @@ import {
   type SharplessRow,
   type SimbadSizeRow,
 } from "./sizes/catalog-sizes.ts";
-import { withSharplessName } from "./sizes/object-line.ts";
+import { withSharplessName } from "./sizes/object-names.ts";
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("sizes");
 const name: string =
@@ -103,18 +103,18 @@ async function sharplessSizeOf(
   );
 }
 
-/** Adds the cloud's Sharpless name to the log's Object line, and says what it did. */
+/** Adds the cloud's Sharpless name to the object's names, and says what it did. */
 function addSharplessName(number: number) {
   const mdx = fs.readFileSync(file, "utf8");
   const updated = withSharplessName(mdx, number);
   if (updated === undefined) {
     console.log(
-      `${file} has no Object line in its log, so ${sharplessName(number)} wasn't added to one.`,
+      `${file} has no names under object:, so ${sharplessName(number)} wasn't added. Add it there with the object's other names.`,
     );
   } else if (updated !== mdx) {
     fs.writeFileSync(file, updated);
     console.log(
-      `Added ${sharplessName(number)} to the Object line in ${file}.`,
+      `Added ${sharplessName(number)} to the object's names in ${file}.`,
     );
   }
 }

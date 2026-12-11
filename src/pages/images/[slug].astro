@@ -36,6 +36,7 @@ const {
   description,
   image,
   alt,
+  object,
   log,
   exposures,
   taken,
@@ -55,6 +56,12 @@ const catalogSize = catalogSizeOf(entry);
   taken={taken}
   slug={entry.id}
   image={{ src: image, alt }}
+  object={
+    object && {
+      type: object.type,
+      names: object.names?.split(/\s*·\s*/),
+    }
+  }
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}
   plateSolve={plateSolve}

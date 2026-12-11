@@ -67,6 +67,15 @@ const images = defineCollection({
         /** What the photograph shows, for someone who can't see it. */
         alt: z.string(),
         /**
+         * For astrophotography, what the photograph shows: the kind of object
+         * and the catalog names people know it by, such as `type: Spiral
+         * galaxy` and `names: M101 · NGC 5457`, with a dot between names.
+         * The page shows them on a line under the title.
+         */
+        object: z
+          .object({ type: z.string().optional(), names: z.string().optional() })
+          .optional(),
+        /**
          * The observation log of an astrophotography image, in the order to show
          * it, such as `Telescope: AT115EDT`. The page adds the moon on the
          * nights it was taken.

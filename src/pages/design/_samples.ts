@@ -80,8 +80,6 @@ export const rosetteDepth = {
 export const rosettePlateSolve = rosetteSample["plate-solve"];
 
 export const observationLog = [
-  { label: "Object", value: "NGC 2237 · Caldwell 49" },
-  { label: "Type", value: "Emission nebula and open cluster" },
   { label: "Telescope", value: "AT115EDT" },
   { label: "Camera", value: "ASI1600MM Pro, cooled to −15 °C" },
   {

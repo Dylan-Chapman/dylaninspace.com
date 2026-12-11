@@ -1,13 +1,15 @@
 ---
 /**
  * The heading at the top of every page: a label, the title, a line under it
- * saying more, an entry's details, and the short accent rule. The details
+ * saying more, what an entry shows, an entry's details, and the short accent
+ * rule. The details
  * come after the title, so the title is the first thing a reader sees; on
  * phones they go one per line. Art put in the "art" slot sits to the right
  * of the text on screens at least 48rem wide, and below it on narrower ones.
  * Works on sky and on paper.
  */
 import Details from "@/components/common/Details.astro";
+import LabelText from "@/components/common/LabelText.astro";
 
 interface Props {
   title: string;
@@ -17,6 +19,12 @@ interface Props {
   details?: { kind?: string; date?: Date; taken?: Date[]; length?: string };
   /** A line under the title saying more about the page. */
   lede?: string;
+  /**
+   * What an entry shows, on a line of its own above its details: its kind,
+   * such as "Spiral galaxy", and the names it's known by, such as M101 and
+   * NGC 5457. On phones the kind and the names go on separate lines.
+   */
+  subject?: { kind?: string; names?: string[] };
   /**
    * "page" for the home page and section pages; "entry" sets the title smaller,
    * for a piece's or an image's own page.
@@ -31,6 +39,7 @@ const {
   label,
   details,
   lede,
+  subject,
   size = "page",
   centered = false,
 } = Astro.props;
@@ -63,7 +72,33 @@ const hasArt = Astro.slots.has("art");
         {lede}
       </p>
     )}
-    {details && <Details {...details} stack-on-phones class="mt-4" />}
+    {subject && (
+      <p class="label mt-4 text-ink-muted max-sm:leading-6">
+        {subject.kind && (
+          <span class="max-sm:block">
+            <LabelText text={subject.kind} />
+          </span>
+        )}
+        {subject.kind && subject.names && (
+          <span class="max-sm:hidden"> · </span>
+        )}
+        {subject.names?.map((name, i) => (
+          <>
+            {i > 0 && " · "}
+            <span class="whitespace-nowrap">
+              <LabelText text={name} />
+            </span>
+          </>
+        ))}
+      </p>
+    )}
+    {details && (
+      <Details
+        {...details}
+        stack-on-phones
+        class={subject ? "mt-1.5" : "mt-4"}
+      />
+    )}
     <div class:list={["accent-rule mt-6", centered && "mx-auto"]}></div>
   </div>
   {hasArt && <slot name="art" />}

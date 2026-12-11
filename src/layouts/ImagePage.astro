@@ -4,7 +4,8 @@
  * in a viewer to look at closely. An image with star data adds a bar under
  * the photograph that opens the viewer straight into its 3D view. Under the
  * photograph is a sheet of paper as wide as the page, with the heading
- * centered at its top like a title page and the text in a centered column
+ * centered at its top like a title page, with what the photograph shows
+ * under the title, and the text in a centered column
  * under it. The column stays centered on wide screens too, so its notes open
  * under the line that refers to them rather than in a margin. An
  * astrophotography image adds, under the text, where the photograph is in
@@ -41,6 +42,11 @@ interface Props {
   /** The entry's slug, which decides how its paper's deckled edges fall. */
   slug: string;
   image: { src: ImageMetadata; alt: string };
+  /**
+   * What the photograph shows, for astrophotography: the kind of object and
+   * its catalog names, such as "Spiral galaxy" and M101 and NGC 5457.
+   */
+  object?: { type?: string; names?: string[] };
   /** The observation log, for astrophotography. */
   log?: { label: string; value: string }[];
   /** The frames taken through each filter, listed in the log. */
@@ -81,6 +87,7 @@ const {
   taken,
   slug,
   image,
+  object,
   log,
   exposures,
   description,
@@ -199,6 +206,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
           centered
           title={title}
           lede={lede}
+          subject={object && { kind: object.type, names: object.names }}
           details={{ date, taken }}
         />
         {(hasText || log || sky) && (
