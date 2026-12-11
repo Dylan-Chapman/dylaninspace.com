@@ -5,8 +5,7 @@ import {
   formatLightYears,
   isLargerThanThePhotograph,
   lightYearsAcross,
-  paperHref,
-  paperYear,
+  recordHref,
   roundRoughly,
   SHARPLESS_BIBCODE,
   type CatalogSize,
@@ -16,11 +15,13 @@ const pinwheel: CatalogSize = {
   major: 21.88,
   minor: 20.89,
   catalog: "simbad",
+  object: "M 101",
   bibcode: "2003A&A...412...45P",
 };
 const rosette: CatalogSize = {
   major: 100,
   catalog: "sharpless",
+  number: 275,
   bibcode: SHARPLESS_BIBCODE,
 };
 
@@ -95,9 +96,10 @@ describe("the size line", () => {
 
 describe("the size on the sky", () => {
   it.each([
-    [{ major: 21.88, minor: 20.89 }, "22′ by 21′"],
-    [{ major: 100 }, "1.7°"],
-    [{ major: 320 }, "5.3°"],
+    [{ major: 21.88, minor: 20.89 }, "21.88′ by 20.89′"],
+    [{ major: 3.4 }, "3.4′"],
+    [{ major: 100 }, "100′ (about 1.7°)"],
+    [{ major: 320 }, "320′ (about 5.3°)"],
   ])("writes %o as %s", (extent, written) => {
     expect(describeExtent({ ...rosette, ...extent })).toBe(written);
   });
@@ -113,14 +115,16 @@ describe("comparing the size with the photograph", () => {
   });
 });
 
-describe("the paper a size comes from", () => {
-  it("links to the paper in the Astrophysics Data System", () => {
-    expect(paperHref(pinwheel)).toBe(
-      "https://ui.adsabs.harvard.edu/abs/2003A%26A...412...45P/abstract",
+describe("the catalog's record of the object", () => {
+  it("links to the object's page in SIMBAD", () => {
+    expect(recordHref(pinwheel)).toBe(
+      "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M%20101",
     );
   });
 
-  it("was published in the year its bibcode starts with", () => {
-    expect(paperYear(rosette)).toBe("1959");
+  it("links to the cloud's row of the Sharpless catalog in VizieR", () => {
+    expect(recordHref(rosette)).toBe(
+      "https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275",
+    );
   });
 });

@@ -5,21 +5,29 @@ import { countInWords } from "./number-words.ts";
 
 /**
  * An object's size on the sky as a catalog gives it, which `npm run sizes`
- * saves in an image's folder.
+ * saves in an image's folder, with what the page needs to link to the
+ * catalog's record of the object, where the size is listed.
  */
-export interface CatalogSize {
+export type CatalogSize = {
   /** Its longest extent on the sky, in arcminutes. */
   major: number;
   /** Its extent across that, in arcminutes, when the catalog gives one. */
   minor?: number;
-  /**
-   * Where the size comes from: SIMBAD, or, for a cloud of glowing hydrogen
-   * SIMBAD lists no size for, the Sharpless catalog's widest extent.
-   */
-  catalog: "simbad" | "sharpless";
   /** The paper that measured it, as its bibcode in the NASA Astrophysics Data System. */
   bibcode: string;
-}
+} & (
+  | {
+      catalog: "simbad";
+      /** SIMBAD's main name for the object, such as "M 101". */
+      object: string;
+    }
+  | {
+      /** For a cloud of glowing hydrogen SIMBAD lists no size for, its widest extent. */
+      catalog: "sharpless";
+      /** The cloud's number in the catalog, such as 275 for Sh2-275. */
+      number: number;
+    }
+);
 
 /** The sizes saved for an image, each under the name SIMBAD knows its object by. */
 export type CatalogSizes = Record<string, CatalogSize>;
@@ -73,12 +81,16 @@ export function describeSize(size: CatalogSize, distance: number) {
   return `About ${formatLightYears(across)} ${longAndThin ? "from end to end" : "across"}, ${formatLightYears(distance)} away`;
 }
 
-/** The size a catalog gives on the sky, as the note on the size line says it: "22′ by 21′", "1.7°". */
+/**
+ * The size on the sky in arcminutes, as the catalog lists it, so a reader
+ * can find the same numbers there: "21.88′ by 20.89′". A degree or more also
+ * gets its size in degrees: "100′ (about 1.7°)".
+ */
 export function describeExtent({ major, minor }: CatalogSize) {
-  const angle = angleWriter(major / 60);
-  return minor === undefined
-    ? angle(major / 60)
-    : `${angle(major / 60)} by ${angle(minor / 60)}`;
+  const extent = minor === undefined ? `${major}′` : `${major}′ by ${minor}′`;
+  return major >= 60
+    ? `${extent} (about ${angleWriter(major / 60)(major / 60)})`
+    : extent;
 }
 
 /**
@@ -92,9 +104,11 @@ export const isLargerThanThePhotograph = (
   height: number,
 ) => size.major / 60 > Math.max(width, height);
 
-/** The address of the paper a size comes from, in the NASA Astrophysics Data System. */
-export const paperHref = (size: CatalogSize) =>
-  `https://ui.adsabs.harvard.edu/abs/${encodeURIComponent(size.bibcode)}/abstract`;
-
-/** The year the paper a size comes from was published, which its bibcode starts with. */
-export const paperYear = (size: CatalogSize) => size.bibcode.slice(0, 4);
+/**
+ * The address of the catalog's record of the object, which lists its size:
+ * its page in SIMBAD, or its row of the Sharpless catalog in VizieR.
+ */
+export const recordHref = (size: CatalogSize) =>
+  size.catalog === "simbad"
+    ? `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(size.object)}`
+    : `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=${size.number}`;

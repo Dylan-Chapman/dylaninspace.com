@@ -41,6 +41,7 @@ describe("reading SIMBAD's size", () => {
       major: 21.88,
       minor: 20.89,
       catalog: "simbad",
+      object: "M 101",
       bibcode: "2003A&A...412...45P",
     });
   });
@@ -75,6 +76,7 @@ describe("finding the Sharpless catalog's size instead", () => {
     expect(sharplessSize({ Sh2: 275, Diam: 100 })).toEqual({
       major: 100,
       catalog: "sharpless",
+      number: 275,
       bibcode: "1959ApJS....4..257S",
     });
   });

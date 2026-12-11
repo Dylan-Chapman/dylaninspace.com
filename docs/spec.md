@@ -58,11 +58,6 @@ An image has one photograph at the top of its page; its text can go on to show h
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.
-Right after how much sky it spans, a line says how large the photographed object really is and how far away, such as "About 130 light-years across, 4,600 light-years away", so the reader can set the size in our sky beside the real one.
-The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
-It's rounded to one figure, or two when it starts with 1, and says "about", since catalogs disagree: the Pinwheel is 21.9′ across in the measurement SIMBAD lists, about 130,000 light-years, but 170,000 light-years is often quoted from an older, wider measurement.
-Something a catalog measures as long and thin is "from end to end" rather than "across".
-A note on the line names the catalog, links to the paper that measured the size, says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 A small box labeled "Seen from Earth" draws that comparison, so it reads as how large the photograph looks from here rather than how large what it shows is: the photograph as photographed, printed as a negative in ink the way sky surveys printed their plates, beside a full moon the size of the moons in the observation log.
 On wider screens it sits beside these lines, hanging from the section heading's rule, and on phones it goes under them.
 It also says how to find it from a star near it, measured in fists held at arm's length, the way people find things in the sky: start from a pattern they know, then from one of its stars, such as "About half a fist at arm's length below Aljanah, at one end of the Northern Cross's arms".
@@ -72,7 +67,14 @@ It comes before the observation log because it shows anyone where the photograph
 Most of what's photographed is too faint to see by eye, so the section mostly gives a sense of place, such as "just beside Tejat, at Gemini's feet"; for the few things the eye can see, the same lines work as directions too.
 The numbers a photographer would use, the middle of the photograph in right ascension and declination and its pixel scale, go in the observation log.
 These are worked out from the plate solve when the site is built, so they're never typed by hand.
-Under them, a finder chart closes in on the photograph in two numbered panels.
+Right after the line on how much sky it spans, another says how large the photographed object really is and how far away, such as "About 130 light-years across, 4,600 light-years away", so the reader can set the size in our sky beside the real one.
+The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
+It's rounded to one figure, or two when it starts with 1, and says "about", since catalogs disagree: the Pinwheel is 21.9′ across in the measurement SIMBAD lists, about 130,000 light-years, but 170,000 light-years is often quoted from an older, wider measurement.
+Something a catalog measures as long and thin is "from end to end" rather than "across".
+A note on the line names the catalog and links to its record of the object: the object's page in SIMBAD, or its row of the Sharpless catalog in VizieR, rather than the paper that measured it, since a reader can find the size on that page but would have to search a paper's tables for it.
+The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
+The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
+Under the section's lines, a finder chart closes in on the photograph in two numbered panels.
 The photograph's frame is in the accent color wherever it appears, and nothing else is.
 The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills drawn in diagonal hatching, with the compass points on the ground: the bright stars by name, the patterns people know and the ones near popular photographs, and the photograph's frame, drawn to scale but never smaller than a speck, in the middle of a small square outlined like the second panel's border and numbered 2, as an atlas marks an enlarged inset.
 It names a pattern when most of it is in view, and always names the one "Finding it" starts from, so the reader knows what to look for.

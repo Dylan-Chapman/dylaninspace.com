@@ -291,7 +291,7 @@ An astrophotography image's "In the sky" section says how large the photographed
 The object is named in the `simbad` frontmatter as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`; SIMBAD reads the name as its search box would, so `NGC 1499` finds `NGC  1499`.
 `npm run sizes -- <the entry's folder>` asks SIMBAD for the object's size, and the paper it comes from, through the same archive code and saved answers as the star script.
 SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead, trying VizieR's mirrors when its own service is down.
-It saves the size in the entry's folder as `sizes.json`, under the name it was asked for, with which catalog it came from and the paper's bibcode, so the page can link to it.
+It saves the size in the entry's folder as `sizes.json`, under the name it was asked for, in arcminutes as the catalog lists it, with the paper that measured it and what the page needs to link to the catalog's record of the object: SIMBAD's main name for it, or its number in the Sharpless catalog.
 The file holds sizes by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
 The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `sizes.json` without the entry's `simbad` name stops the build until the script is run again.
 

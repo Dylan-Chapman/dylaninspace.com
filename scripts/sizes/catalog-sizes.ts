@@ -48,6 +48,7 @@ export function simbadSize(row: SimbadSizeRow): CatalogSize | undefined {
     major: row.galdim_majaxis,
     ...(row.galdim_minaxis !== null && { minor: row.galdim_minaxis }),
     catalog: "simbad",
+    object: row.main_id,
     bibcode: row.galdim_bibcode,
   };
 }
@@ -55,5 +56,10 @@ export function simbadSize(row: SimbadSizeRow): CatalogSize | undefined {
 /** The size the Sharpless catalog gives, if it gives one. */
 export function sharplessSize(row: SharplessRow): CatalogSize | undefined {
   if (row.Diam === null) return undefined;
-  return { major: row.Diam, catalog: "sharpless", bibcode: SHARPLESS_BIBCODE };
+  return {
+    major: row.Diam,
+    catalog: "sharpless",
+    number: row.Sh2,
+    bibcode: SHARPLESS_BIBCODE,
+  };
 }

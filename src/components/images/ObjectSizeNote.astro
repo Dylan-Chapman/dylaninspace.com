@@ -1,15 +1,15 @@
 ---
 /**
  * The note on an object's size line: which catalog the size on the sky comes
- * from, linked to the paper that measured it, whether it's more than the
- * photograph spans, and why other catalogs give other sizes.
+ * from, linked to its record of the object so a reader can find the same
+ * numbers there, whether it's more than the photograph spans, and why other
+ * catalogs give other sizes.
  */
 import Note from "@/components/common/Note.astro";
 import {
   describeExtent,
   isLargerThanThePhotograph,
-  paperHref,
-  paperYear,
+  recordHref,
   type CatalogSize,
 } from "@/utils/object-size";
 
@@ -23,8 +23,7 @@ interface Props {
 
 const { number, size, width, height } = Astro.props;
 const extent = describeExtent(size);
-const href = paperHref(size);
-const year = paperYear(size);
+const href = recordHref(size);
 ---
 
 {/* Kept as written, since the formatter would put spaces inside the links. */}
@@ -37,19 +36,19 @@ const year = paperYear(size);
         target="_blank"
         rel="noopener noreferrer"
         class="whitespace-nowrap"
-      >{year} catalog&nbsp;<span aria-hidden="true">↗</span></a> of clouds of
-      glowing hydrogen gives it as {extent} on the sky at its widest, taking in
+      >1959 catalog&nbsp;<span aria-hidden="true">↗</span></a> of clouds of
+      glowing hydrogen lists it as {extent} on the sky at its widest, taking in
       all of its glow.
     </>
   ) : (
     <>
-      SIMBAD, a database of astronomical objects, gives it as {extent} on the
-      sky, as measured in <a
+      <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         class="whitespace-nowrap"
-      >a {year} study&nbsp;<span aria-hidden="true">↗</span></a>.
+      >SIMBAD&nbsp;<span aria-hidden="true">↗</span></a>, a database of
+      astronomical objects, lists it as {extent} on the sky.
     </>
   )}{" "}
   {isLargerThanThePhotograph(size, width, height) &&
