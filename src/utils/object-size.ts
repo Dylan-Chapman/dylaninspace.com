@@ -1,6 +1,7 @@
 /** How large a photographed object is, from the angle a catalog gives it on the sky and its distance. */
 // Relative paths with the extension, so Node can run them in npm run sizes.
 import { angleWriter } from "./angles.ts";
+import { simbadPageHref, vizierPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 
 /**
@@ -110,5 +111,5 @@ export const isLargerThanThePhotograph = (
  */
 export const recordHref = (size: CatalogSize) =>
   size.catalog === "simbad"
-    ? `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(size.object)}`
-    : `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=${size.number}`;
+    ? simbadPageHref(size.object)
+    : vizierPageHref(`-source=VII/20/catalog&Sh2=${size.number}`);

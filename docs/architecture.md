@@ -74,7 +74,7 @@ src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, writing angles on the sky, how
                            large a photographed object is from its size on the sky and its distance
-                           (object-size.ts), the moon's phase and the browser script that
+                           (object-size.ts), where SIMBAD and VizieR are served (archive-hosts.ts), the moon's phase and the browser script that
                            keeps today's moon current, fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
                            stars: where a plate solve puts a point of the sky on the photograph, and
@@ -264,7 +264,8 @@ It needs the image's plate solve, which says where the photograph points on the 
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up their distances, how their brightness varies and their temperatures from Gaia's fit for hot stars, a thousand stars at a time.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies further away.
-It then asks SIMBAD which of those stars it lists, and what other names it lists them by, trying a mirror of SIMBAD when SIMBAD's own service is down.
+It then asks SIMBAD which of those stars it lists, and what other names it lists them by.
+The CDS in Strasbourg runs SIMBAD and VizieR, and Harvard and IDIA in South Africa keep copies of both; `utils/archive-hosts.ts` lists them in the order the scripts try them, and links on the page go to the first, so reordering that list moves fetching and links together when one goes down.
 The answers are kept in `node_modules/.cache/archives/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how the photograph shows a star of magnitude 13, from the light that stars near that magnitude add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them.

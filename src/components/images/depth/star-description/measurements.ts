@@ -1,4 +1,5 @@
 /** The rows of the star panel's details, and the links to look the star up. */
+import { simbadPageHref, vizierPageHref } from "@/utils/archive-hosts";
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { fitsPoorly } from "./distance";
@@ -99,9 +100,7 @@ function temperatureInWords(details: StarDetails) {
  */
 export function lookUp({ gaia, simbad }: StarDetails) {
   return {
-    gaia: `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
-    simbad:
-      simbad &&
-      `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(`Gaia DR3 ${gaia}`)}`,
+    gaia: vizierPageHref(`-source=I/355/gaiadr3&Source=${gaia}`),
+    simbad: simbad && simbadPageHref(`Gaia DR3 ${gaia}`),
   };
 }

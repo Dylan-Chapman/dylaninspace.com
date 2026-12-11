@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { SIMBAD_HOSTS, VIZIER_HOSTS } from "../../src/utils/archive-hosts.ts";
 import { parseCsv, parseVizierTsv, type CsvRow } from "./csv.ts";
 import { fail } from "./fail.ts";
 
@@ -16,24 +17,14 @@ export const GAIA: Archive = {
   addresses: ["https://gea.esac.esa.int/tap-server/tap"],
 };
 
-// SIMBAD's own service, then mirrors of it for when that's down.
 export const SIMBAD: Archive = {
   name: "SIMBAD",
-  addresses: [
-    "https://simbad.cds.unistra.fr/simbad/sim-tap",
-    "https://simbad.idia.ac.za/simbad/sim-tap",
-    "https://simbad.cfa.harvard.edu/simbad/sim-tap",
-  ],
+  addresses: SIMBAD_HOSTS.map((host) => `${host}/simbad/sim-tap`),
 };
 
-// VizieR's own service, then mirrors of it for when that's down.
 export const VIZIER: Archive = {
   name: "VizieR",
-  addresses: [
-    "https://vizier.cds.unistra.fr/viz-bin/asu-tsv",
-    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
-    "https://vizier.idia.ac.za/viz-bin/asu-tsv",
-  ],
+  addresses: VIZIER_HOSTS.map((host) => `${host}/viz-bin/asu-tsv`),
 };
 
 const CACHE = path.join("node_modules", ".cache", "archives");

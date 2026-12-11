@@ -10,11 +10,11 @@ describe("the details", () => {
   it("links to SIMBAD only for a star SIMBAD lists", () => {
     const gaia = "3131777319158582272";
     expect(lookUp({ gaia })).toEqual({
-      gaia: `https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
+      gaia: `https://vizier.cfa.harvard.edu/viz-bin/VizieR-5?-source=I/355/gaiadr3&Source=${gaia}`,
       simbad: undefined,
     });
     expect(lookUp({ gaia, simbad: "HD 46150" }).simbad).toBe(
-      `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Gaia%20DR3%20${gaia}`,
+      `https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Gaia%20DR3%20${gaia}`,
     );
   });
 });

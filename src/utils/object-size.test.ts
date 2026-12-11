@@ -118,13 +118,13 @@ describe("comparing the size with the photograph", () => {
 describe("the catalog's record of the object", () => {
   it("links to the object's page in SIMBAD", () => {
     expect(recordHref(pinwheel)).toBe(
-      "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M%20101",
+      "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=M%20101",
     );
   });
 
   it("links to the cloud's row of the Sharpless catalog in VizieR", () => {
     expect(recordHref(rosette)).toBe(
-      "https://vizier.cds.unistra.fr/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275",
+      "https://vizier.cfa.harvard.edu/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275",
     );
   });
 });
