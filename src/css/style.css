@@ -134,6 +134,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Tailwind gives buttons the arrow cursor, as browsers do, so a button
+     wouldn't look clickable the way a link does. */
+  button:not(:disabled),
+  input[type="range"] {
+    cursor: pointer;
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--color-clay-400) 45%, transparent);
   }
