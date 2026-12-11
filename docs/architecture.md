@@ -34,9 +34,9 @@ src/components/entries/    lists of entries: the list of pieces with their tags 
                            entry to the newer and older one
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures and reference cards for
-                           Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
-                           without importing them, and the one that serves images written in Markdown
-                           at several widths
+                           Wikipedia and Stanford Encyclopedia of Philosophy articles.
+                           mdx-components.ts lists the ones an entry can use without importing them,
+                           and the one that serves images written in Markdown at several widths
 src/components/images/     the image card, an image's row in the list of images, the observation log
                            with where the photograph is in the sky, the note on how large the
                            photographed object is, the photograph drawn to scale beside the moon,
@@ -66,11 +66,11 @@ src/components/images/     the image card, an image's row in the list of images,
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, and the
                            line a list shows when it's empty
-src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
-                           is drawn from a seed or a date and imports only from utils. The horizon, its
-                           reeds and the deckled edges are drawn in a module beside their component
-                           (horizon.ts, reeds.ts, paper-edges.ts), so they can be tested. glyph-explorer/
-                           holds the glyph explorer's script and its list of forms
+src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds,
+                           the moon. Each is drawn from a seed or a date and imports only from utils.
+                           The horizon, its reeds and the deckled edges are drawn in a module beside
+                           their component (horizon.ts, reeds.ts, paper-edges.ts), so they can be tested.
+                           glyph-explorer/ holds the glyph explorer's script and its list of forms
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, writing angles on the sky, how
@@ -88,9 +88,10 @@ src/utils/                 plain functions with no Astro imports: the seeded ran
                            horizon.ts where a point is from the ground, horizon-view.ts draws the
                            finder chart's view facing the photograph, trip-sky.ts the same view
                            with more sky around it for the trip in from the ground, finder-chart.ts its
-                           close-up and close-up-names.ts the close-up's names, landmarks.ts lists the stars and patterns people know,
-                           chart.ts holds what the panels share, constellations.ts finds the constellation at a point from the
-                           IAU's borders in constellation-boundaries.ts, and precession.ts moves
+                           close-up and close-up-names.ts the close-up's names, landmarks.ts lists the
+                           stars and patterns people know, chart.ts holds what the panels share,
+                           constellations.ts finds the constellation at a point from the IAU's
+                           borders in constellation-boundaries.ts, and precession.ts moves
                            positions to the coordinates of 1875 that the borders use. Its JSON
                            files hold the bright stars and the constellations' figures,
                            fetched by scripts/fetch-sky-charts.ts and credited in
@@ -102,11 +103,11 @@ src/plugins/               Sätteri plugins for Markdown and MDX: turning footno
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
                            the site's own utilities (label, page-width, accent-rule)
 src/assets/                images processed by astro:assets. Placeholders by other people go in
-                           src/assets/placeholders/ with a CREDITS.md listing each file's source and license.
-                           textures/ holds the textures of the sky and paper, used from style.css: the
-                           sky's haze, drawn as SVG and saved as an image, a scanned paper grain credited
-                           in its own CREDITS.md, and the grain images made from it by
-                           scripts/make-grain.mjs
+                           src/assets/placeholders/ with a CREDITS.md listing each file's source and
+                           license. textures/ holds the textures of the sky and paper, used from
+                           style.css: the sky's haze, drawn as SVG and saved as an image, a scanned
+                           paper grain credited in its own CREDITS.md, and the grain images made from
+                           it by scripts/make-grain.mjs
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
                            images for the sky and paper (npm run grain), fetch-stars.ts fetches an
                            image's stars from the Gaia catalog and SIMBAD (npm run stars),
@@ -138,13 +139,15 @@ samples/                   sample entries that use every page and feature, inclu
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
                            links, glyphs, tags and reading times, where an image's stars are, and
-                           the size of its photographed object on the sky. Drafts
-                           are shown by the dev server only
-design/                    reference material that is not built: the concept images and the Markdown style guide
+                           the size of its photographed object on the sky. Drafts are shown by the
+                           dev server only
+design/                    reference material that is not built: the concept images and the Markdown
+                           style guide
 public/                    files served as they are
-vitest.config.ts           runs the tests through the site's own Vite config, so they import as the site does
-knip.json                  the entry points Knip follows to find unused files, exports and packages: the pages,
-                           the scripts and the sample entries
+vitest.config.ts           runs the tests through the site's own Vite config, so they import as the
+                           site does
+knip.json                  the entry points Knip follows to find unused files, exports and packages:
+                           the pages, the scripts and the sample entries
 ```
 
 ## Tests
