@@ -4,7 +4,7 @@ import ImagePage from "@/layouts/ImagePage.astro";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import {
-  catalogSizeOf,
+  catalogOf,
   hasTripSky,
   imageHref,
   images,
@@ -45,9 +45,11 @@ const {
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
-const catalogSize = catalogSizeOf(entry);
+const { size: catalogSize, others } = catalogOf(entry);
 const distance = object?.distance;
 const names = withSharplessName(object?.names ?? [], catalogSize);
+// What the other objects are compared with, in running text.
+const mainName = depth?.name ?? title.replace(/^The /, "the ");
 ---
 
 <ImagePage
@@ -65,6 +67,11 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
   exposures={exposures}
   plateSolve={plateSolve}
   size={catalogSize && distance ? { ...catalogSize, distance } : undefined}
+  others={
+    others.length
+      ? { objects: others, main: { name: mainName, distance } }
+      : undefined
+  }
   depth={
     depth && distance && starFileOf(entry)
       ? {

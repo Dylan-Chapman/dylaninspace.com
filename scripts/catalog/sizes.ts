@@ -1,14 +1,21 @@
-/** The queries for an object's size on the sky, and reading the size from their answers. */
+/** The queries for an object's size and place on the sky, and reading them from their answers. */
 import {
   SHARPLESS_BIBCODE,
   type CatalogSize,
 } from "../../src/utils/object-size.ts";
 
-/** A row of the SIMBAD query's answer: the object, its size if SIMBAD lists one, and its Sharpless name if it has one. */
+/**
+ * A row of the SIMBAD query's answer: the object, where it is, its size and
+ * the angle of its longest extent if SIMBAD lists them, and its Sharpless
+ * name if it has one.
+ */
 export type SimbadSizeRow = {
   main_id: string;
+  ra: number;
+  dec: number;
   galdim_majaxis: number | null;
   galdim_minaxis: number | null;
+  galdim_angle: number | null;
   galdim_bibcode: string | null;
   sharpless: string | null;
 };
@@ -21,8 +28,8 @@ export type SharplessRow = { Sh2: number; Diam: number | null };
 // writes Sharpless names with two spaces, as "SH  2-275".
 export function simbadSizeQuery(name: string): string {
   return `
-SELECT b.main_id, b.galdim_majaxis, b.galdim_minaxis, b.galdim_bibcode,
-  s.id AS sharpless
+SELECT b.main_id, b.ra, b.dec, b.galdim_majaxis, b.galdim_minaxis,
+  b.galdim_angle, b.galdim_bibcode, s.id AS sharpless
 FROM ident AS i
 JOIN basic AS b ON b.oid = i.oidref
 LEFT JOIN ident AS s ON s.oidref = b.oid AND s.id LIKE 'SH  2-%'
@@ -38,6 +45,13 @@ export function sharplessNumber(name: string): number | undefined {
 /** The query for a cloud's widest extent in Sharpless's catalog on VizieR. */
 export const sharplessQuery = (number: number) =>
   `-source=VII/20/catalog&Sh2=${number}&-out=Sh2,Diam`;
+
+/** Where SIMBAD puts the object, and the angle of its longest extent if it lists one. */
+export const placeOnTheSky = (row: SimbadSizeRow) => ({
+  ra: row.ra,
+  dec: row.dec,
+  ...(row.galdim_angle !== null && { angle: row.galdim_angle }),
+});
 
 /** The size SIMBAD lists, if it lists one. */
 export function simbadSize(row: SimbadSizeRow): CatalogSize | undefined {

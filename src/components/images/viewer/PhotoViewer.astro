@@ -4,6 +4,7 @@
  * without JavaScript opens the full-size file. The page's photograph goes in the slot.
  */
 import type { PlateSolve } from "@/utils/stars";
+import type { ObjectInView } from "@/utils/other-objects";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
 import StarPanel from "../depth/StarPanel.astro";
@@ -22,8 +23,8 @@ interface Props {
    * photograph at full size, where to fetch the stars and any star details,
    * how far away the photographed object is in light-years, whether it's
    * another galaxy, the plate solve, and where to fetch the sky its trip in
-   * from the ground starts from, if it has one. Without it the viewer has no
-   * 3D view.
+   * from the ground starts from, if it has one, and the other objects the
+   * reader can choose. Without it the viewer has no 3D view.
    */
   depth?: {
     starless: string;
@@ -34,6 +35,7 @@ interface Props {
     name?: string;
     galaxy?: boolean;
     plateSolve: PlateSolve;
+    others: ObjectInView[];
   };
   class?: string;
 }

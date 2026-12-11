@@ -90,6 +90,17 @@ Tapping the faded details below the summary also shows them.
 Keyboard and screen reader users reach the details by moving into them, which makes the panel taller.
 It stays as tall as it was when the reader chooses another star, and goes back to the summary alone when the reader closes it or drags, pinches or scrolls the view.
 
+## Choosing another object
+
+The other objects the entry lists in the photograph, such as the galaxies around the Pinwheel, can be chosen the same way as stars, by pointing, clicking or tapping, or with N.
+A chosen object's ring is an ellipse at the size and angle SIMBAD lists for it, so it grows with the photograph as the reader travels toward it, and is never narrower than 8 pixels, so a small one can still be pointed at.
+Its tag gives its name, and it has no dashed line, since it lies on the photograph rather than at a distance of its own in the 3D view.
+Where a star's light and an object overlap, the pointer chooses the star, since the object is larger and easier to choose elsewhere.
+N goes through the objects on the stage in the entry's order before the stars, since there are only a few of them.
+
+The panel gives the object's kind and name, and how far away it is compared with the photographed object, such as "About four times as far away as the Pinwheel Galaxy: 87 million light-years. It only looks close to it from here."
+Its details leave out the section on how well a star's distance is known and what Gaia measured, and give what SIMBAD lists: the object's size on the sky, its real size and its distance, as the middle of how many measurements, with a link to the object there.
+
 ## What the panel says
 
 The panel's sentences are worked out from the star's measurements, so stars with the same measurements are always described the same way.
@@ -177,5 +188,6 @@ While the viewer is open the address ends in `#photograph`, so the back button c
 The 3D view's address ends in `#3d` instead.
 Once the reader leaves Earth, the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and declination of the middle of the view).
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
-So a copied address or a link in an entry's text opens the 3D view at that place, with that star chosen.
+A chosen object adds the name the entry lists it under instead, such as `&object=NGC%205474`.
+So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

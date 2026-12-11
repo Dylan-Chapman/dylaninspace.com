@@ -2,31 +2,41 @@
 /**
  * A list of details, each a label beside its value, such as the lines of an
  * observation log. A line can end with a note, passed in a slot named by the
- * line's `note`.
+ * line's `note`, and a value with links or several lines can be passed in a
+ * slot named by its `slot` instead.
  */
+type Item = { label: string; note?: string } & (
+  { value: string } | { slot: string }
+);
+
 interface Props {
-  items: { label: string; value: string; note?: string }[];
+  items: Item[];
   class?: string;
 }
 
 const { items, class: className } = Astro.props;
-const notes = new Map(
+const slots = new Map(
   await Promise.all(
     items
-      .flatMap(({ note }) => (note ? [note] : []))
-      .map(async (note) => [note, await Astro.slots.render(note)] as const),
+      .flatMap((item) => [item.note, "slot" in item ? item.slot : undefined])
+      .filter((slot) => slot !== undefined)
+      .map(async (slot) => [slot, await Astro.slots.render(slot)] as const),
   ),
 );
 ---
 
 <dl class:list={["grid grid-cols-[auto_1fr] gap-x-6 gap-y-3", className]}>
-  {items.map(({ label, value, note }) => (
+  {items.map((item) => (
     <>
-      <dt class="label text-ink-muted">{label}</dt>
+      <dt class="label text-ink-muted">{item.label}</dt>
       {/* flow-root keeps an open note, which floats, inside its line. */}
       <dd class="flow-root font-serif text-lg leading-tight">
-        {value}
-        {note && <Fragment set:html={notes.get(note)} />}
+        {"slot" in item ? (
+          <Fragment set:html={slots.get(item.slot)} />
+        ) : (
+          item.value
+        )}
+        {item.note && <Fragment set:html={slots.get(item.note)} />}
       </dd>
     </>
   ))}

@@ -3,6 +3,8 @@
     "major": 320,
     "catalog": "sharpless",
     "sharpless": 220,
-    "bibcode": "1959ApJS....4..257S"
+    "bibcode": "1959ApJS....4..257S",
+    "ra": 60.824999999999996,
+    "dec": 36.42166666666667
   }
 }

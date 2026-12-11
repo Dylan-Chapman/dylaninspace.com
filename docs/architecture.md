@@ -303,7 +303,11 @@ Everything about the photographed object goes under `object` in the frontmatter,
 SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead, trying VizieR's mirrors when its own service is down.
 It saves what it finds in the entry's folder as `catalog.json`, under the name it was asked for, in arcminutes as the catalog lists it, with the paper that measured it, SIMBAD's main name for the object to link to its page, and its number in the Sharpless catalog when it has one.
 The page adds that Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
-The file holds objects by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
+The entry can also list other objects in the photograph under `others` in `object`, each with its `simbad` name and its kind as the page should write it.
+For each of them the script saves the same size, where SIMBAD puts it on the sky and the angle of its longest extent, and its distance: the middle of the distances SIMBAD lists measurements of, and how many there are.
+It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
+It then asks SIMBAD what else in the photograph's frame has a Messier, NGC, IC, UGC or Sharpless name and is at least an arcminute across, and prints those the entry leaves out, largest first, as suggestions.
+`utils/other-objects.ts` turns them into the "Also in view" line and into what the 3D view needs to outline and describe each object, when the page is built.
 The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
 ## Fonts

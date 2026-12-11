@@ -81,6 +81,14 @@ When the catalog gives only the widest extent, as the Sharpless catalog does for
 A note on the line names the catalog and the name it lists the object under, such as M 101 or Sh2-275, since the page itself may call it something else, and that name links to the catalog's record of the object: the object's page in SIMBAD, or its row of the Sharpless catalog in VizieR, rather than the paper that measured it, since a reader can find the size on that page but would have to search a paper's tables for it.
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
+After "Real size", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
+Each name links to the object's page in SIMBAD, followed by its kind, how far away it is compared with the photographed object and where it is on the photograph, such as "NGC 5474, a dwarf spiral galaxy about as far away as the Pinwheel Galaxy, in the top-left corner" and "NGC 5485, an elliptical galaxy about four times as far away, in the top-right corner".
+The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only the first time, so the line doesn't repeat it.
+An object at least 1.75 times as far away, or that much nearer, is "about twice" or "about N times" as far; one within a quarter of the photographed object's distance is "about as far away".
+When the entry doesn't give the photographed object's distance, each object gives its own instead.
+The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
+`npm run catalog` fetches where each one is and how large, and how far away it is, as the middle of the distances SIMBAD lists measurements of, so no distance is typed by hand.
+It also prints the larger objects SIMBAD lists in the photograph that the entry leaves out, as suggestions to add.
 Under the section's lines, a finder chart closes in on the photograph in two numbered panels.
 The photograph's frame is in the accent color wherever it appears, and nothing else is.
 The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills drawn in diagonal hatching, with the compass points on the ground: the bright stars by name, the patterns people know and the ones near popular photographs, and the photograph's frame, drawn to scale but never smaller than a speck, in the middle of a small square outlined like the second panel's border and numbered 2, as an atlas marks an enlarged inset.

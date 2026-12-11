@@ -24,9 +24,14 @@ export const MEASUREMENTS = {
     ["simbad", "Known as"],
     ["spectralType", "Spectral type"],
     ["papers", "Studied in"],
+    // The rows for another object in the photograph, rather than a star.
+    ["onSky", "On the sky"],
+    ["realSize", "Real size"],
+    ["distance", "Distance"],
   ],
 } as const;
-type Measurement = (typeof MEASUREMENTS)[keyof typeof MEASUREMENTS][number][0];
+export type Measurement =
+  (typeof MEASUREMENTS)[keyof typeof MEASUREMENTS][number][0];
 
 /**
  * What Gaia measured and SIMBAD lists about a star, written out, leaving out

@@ -1,4 +1,5 @@
 /** Opens the 3D view on the stage and connects its parts. */
+import type { ObjectInView } from "@/utils/other-objects";
 import {
   readStars,
   pixelToSky,
@@ -9,6 +10,8 @@ import { offersTrip } from "../offers-trip";
 import { pointOn } from "../point-on";
 import { distanceScale } from "./distance-scale";
 import { fadedToward } from "./fade";
+import { choicesOf } from "./choices";
+import { objectFinder } from "./find-object";
 import { starFinder } from "./find-star";
 import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
@@ -48,6 +51,8 @@ export interface Scene {
    * climbs high enough for one.
    */
   sky?: string;
+  /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
+  others?: ObjectInView[];
 }
 
 /** The parts of the viewer the 3D view fills. Each part's script finds what it needs inside it. */
@@ -60,9 +65,9 @@ export interface Controls {
   scale: HTMLElement;
   /** The line saying how far from Earth the reader is. */
   distance: HTMLElement;
-  /** The marks over the stage for a chosen star. */
+  /** The marks over the stage for a chosen star or object. */
   marks: HTMLElement;
-  /** The panel that describes a chosen star. */
+  /** The panel that describes a chosen star or object. */
   about: HTMLElement;
   /** Where a chosen star probably is, along the scale. */
   range: HTMLElement;
@@ -83,12 +88,14 @@ interface Place {
 /**
  * What the reader is looking at: where they are, or nothing at Earth, and
  * the star they've chosen, if any, by its right ascension and declination in
- * degrees. On the trip in from the ground, before Earth, `sky` says how far
+ * degrees, or the object they've chosen, by the name the entry lists it
+ * under. On the trip in from the ground, before Earth, `sky` says how far
  * through it they are, from 0 on the ground to 1 at Earth.
  */
 export interface View {
   place?: Place;
   star?: { ra: number; dec: number };
+  object?: string;
   sky?: number;
 }
 
@@ -100,7 +107,7 @@ const REST_MS = 300;
  * Opens the 3D view on the stage, once the photographs and stars have
  * loaded, and returns how to change the view and how to close it again. It
  * opens at Earth, or at `opening` if there is one. Whenever the reader stops
- * moving or chooses a star, `onRest` is called with what they're looking at.
+ * moving or chooses a star or an object, `onRest` is called with what they're looking at.
  */
 export async function openDepthView(
   scene: Scene,
@@ -171,7 +178,8 @@ export async function openDepthView(
   const stop = new AbortController();
   const signal = stop.signal;
   const detailsOf = starDetailsFrom(scene.details);
-  // The chosen star's place in the list of stars, or -1.
+  const others = scene.others ?? [];
+  // The chosen star or object, as `choices` numbers them, or -1.
   let chosen = -1;
 
   const motion = createMotion(
@@ -204,11 +212,21 @@ export async function openDepthView(
     screenPixel: () => window.devicePixelRatio,
     shown: motion.shown,
   });
+  const objects = objectFinder({
+    objects: others,
+    projection,
+    canvas,
+    shown: motion.shown,
+  });
+  const choices = choicesOf(finder, stars.count, objects);
   const marks = starMarks(controls.marks, {
     stars,
     projection,
     canvas,
     noticeableReach: finder.noticeableReach,
+    objects,
+    objectNames: others.map((object) => object.name),
+    choices,
   });
   const panel = starPanel(controls.about, {
     photographed: {
@@ -224,9 +242,11 @@ export async function openDepthView(
     motion,
     travel,
     projection,
-    finder,
+    finder: choices,
     choose,
-    prefetch: detailsOf,
+    prefetch: (choice) => {
+      if (choices.isStar(choice)) detailsOf(choice);
+    },
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     signal,
@@ -237,7 +257,7 @@ export async function openDepthView(
     projection,
     chosen: () => chosen,
     choose,
-    nextStar: (step) => finder.next(chosen, step),
+    next: (step) => choices.next(chosen, step),
     signal,
   });
 
@@ -262,7 +282,7 @@ export async function openDepthView(
       tanHalf: projection.halfHeightOfView(),
       pixelsPerPixel: projection.canvasPixelsPerPhotoPixel(),
       edges: projection.photographOnStage(aim, along),
-      chosen,
+      chosen: choices.isStar(chosen) ? chosen : -1,
       screen: onTrip?.photoOnStage,
     });
     viewer?.toggleAttribute("data-on-trip", onTrip !== undefined);
@@ -299,21 +319,27 @@ export async function openDepthView(
     )(travel.tripAt(along));
   }
 
-  // Chooses a star, or with -1 deselects it. The panel waits for the star's
-  // details, so its text doesn't change while the reader is reading it.
-  function choose(star: number) {
-    // A star is chosen at Earth, past the trip in from the ground.
-    if (star >= 0 && motion.wanted.along < 0) {
+  // Chooses a star or an object, or with -1 deselects it. The panel waits
+  // for a star's details, so its text doesn't change while the reader is
+  // reading it.
+  function choose(choice: number) {
+    // A star or object is chosen at Earth, past the trip in from the ground.
+    if (choice >= 0 && motion.wanted.along < 0) {
       motion.go(0, motion.wanted.x, motion.wanted.y);
     }
-    chosen = star;
-    motion.keepOnStage(star < 0 ? undefined : placeOf(star));
-    marks.choose(star);
-    if (star < 0) {
-      scale.showRange(undefined);
-      panel.close();
+    chosen = choice;
+    motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
+    marks.choose(choice);
+    const object = choices.objectOf(choice);
+    if (choice < 0 || object >= 0) scale.showRange(undefined);
+    if (choice < 0) return panel.close();
+    if (object >= 0) {
+      panel.showObject(others[object]);
+      keepInView();
+      motion.redraw();
       return;
     }
+    const star = choice;
     panel.wait();
     const [likely, nearest, farthest] = [
       stars.distance[star],
@@ -335,10 +361,21 @@ export async function openDepthView(
     motion.redraw();
   }
 
-  const placeOf = (star: number) =>
-    projection.place(stars.x[star], stars.y[star], stars.distance[star]);
+  // Where a star or object is in the view's space. Objects lie on the photograph.
+  function placeOf(choice: number) {
+    const object = choices.objectOf(choice);
+    if (object >= 0) {
+      const { x, y } = others[object].outline;
+      return projection.place(x, y, nebula);
+    }
+    return projection.place(
+      stars.x[choice],
+      stars.y[choice],
+      stars.distance[choice],
+    );
+  }
 
-  // Moves the view as little as brings the chosen star onto the stage.
+  // Moves the view as little as brings the chosen star or object onto the stage.
   function keepInView() {
     if (chosen < 0) return;
     const { wanted } = motion;
@@ -363,17 +400,20 @@ export async function openDepthView(
       const [ra, dec] = pixelToSky(solve, wanted.x, wanted.y);
       view.place = { lightYears, ra, dec };
     }
-    if (chosen >= 0) {
+    const object = choices.objectOf(chosen);
+    if (object >= 0) view.object = others[object].simbad;
+    else if (chosen >= 0) {
       const [ra, dec] = pixelToSky(solve, stars.x[chosen], stars.y[chosen]);
       view.star = { ra, dec };
     }
     return view;
   }
 
-  function goTo({ place, star, sky }: View, jump = false) {
-    // The star is chosen first, so a place past the photograph's edges that
-    // keeps it on the stage is allowed.
-    choose(star ? finder.on(star) : -1);
+  function goTo({ place, star, object, sky }: View, jump = false) {
+    // The star or object is chosen first, so a place past the photograph's
+    // edges that keeps it on the stage is allowed.
+    if (object) choose(choices.ofObject(objects.named(object)));
+    else choose(star ? finder.on(star) : -1);
     if (place) {
       const lightYears = Math.min(
         travel.closest,
@@ -410,7 +450,7 @@ export async function openDepthView(
   if (opening) goTo(opening, true);
 
   return {
-    /** Glides to a view's place, or to Earth if it has none, and chooses its star. */
+    /** Glides to a view's place, or to Earth if it has none, and chooses its star or object. */
     goTo(view: View) {
       goTo(view);
     },

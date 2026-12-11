@@ -34,8 +34,21 @@ export type CatalogSize = {
     }
 );
 
-/** What an image's catalog.json holds: each object's size and names, under the name SIMBAD knows it by. */
-export type CatalogSizes = Record<string, CatalogSize>;
+/**
+ * What `npm run catalog` saves about each object: its size, where SIMBAD
+ * puts it on the sky, in degrees, the angle of its longest extent east of
+ * north when SIMBAD lists one, and the middle of the distances SIMBAD lists
+ * for it, in light-years, with how many there are.
+ */
+export type CatalogObject = CatalogSize & {
+  ra: number;
+  dec: number;
+  angle?: number;
+  distance?: { lightYears: number; measurements: number };
+};
+
+/** What an image's catalog.json holds: each object it lists, under the name SIMBAD knows it by. */
+export type Catalog = Record<string, CatalogObject>;
 
 /** Sharpless's 1959 catalog of clouds of glowing hydrogen. */
 export const SHARPLESS_BIBCODE = "1959ApJS....4..257S";
@@ -82,8 +95,13 @@ const LONG_AND_THIN = 0.5;
  * does, "at its widest", since it may be much narrower the other way.
  */
 export function describeSize(size: CatalogSize, distance: number) {
+  return `${describeRealSize(size, distance)}, ${formatLightYears(distance)} away`;
+}
+
+/** How large an object is, without how far away: "About 130,000 light-years across". */
+export function describeRealSize(size: CatalogSize, distance: number) {
   const across = roundRoughly(lightYearsAcross(size.major, distance));
-  return `About ${formatLightYears(across)} ${measuredHow(size)}, ${formatLightYears(distance)} away`;
+  return `About ${formatLightYears(across)} ${measuredHow(size)}`;
 }
 
 function measuredHow({ major, minor }: CatalogSize) {
@@ -97,7 +115,12 @@ function measuredHow({ major, minor }: CatalogSize) {
  * gets its size in degrees: "100′ (about 1.7°)".
  */
 export function describeExtent({ major, minor }: CatalogSize) {
-  const extent = minor === undefined ? `${major}′` : `${major}′ by ${minor}′`;
+  // Some sizes come from SIMBAD with more figures than anyone measured.
+  const arcminutes = (size: number) => `${Number(size.toFixed(2))}′`;
+  const extent =
+    minor === undefined
+      ? arcminutes(major)
+      : `${arcminutes(major)} by ${arcminutes(minor)}`;
   return major >= 60
     ? `${extent} (about ${angleWriter(major / 60)(major / 60)})`
     : extent;

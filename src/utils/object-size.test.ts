@@ -103,6 +103,7 @@ describe("the size on the sky", () => {
     [{ major: 3.4 }, "3.4′"],
     [{ major: 100 }, "100′ (about 1.7°)"],
     [{ major: 320 }, "320′ (about 5.3°)"],
+    [{ major: 3.44165, minor: 3.22758 }, "3.44′ by 3.23′"],
   ])("writes %o as %s", (extent, written) => {
     expect(describeExtent({ ...rosette, ...extent })).toBe(written);
   });

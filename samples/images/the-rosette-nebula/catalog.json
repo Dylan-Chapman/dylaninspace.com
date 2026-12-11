@@ -3,6 +3,12 @@
     "major": 100,
     "catalog": "sharpless",
     "sharpless": 275,
-    "bibcode": "1959ApJS....4..257S"
+    "bibcode": "1959ApJS....4..257S",
+    "ra": 98.11149999999999,
+    "dec": 4.7936388888888875,
+    "distance": {
+      "lightYears": 5088,
+      "measurements": 1
+    }
   }
 }

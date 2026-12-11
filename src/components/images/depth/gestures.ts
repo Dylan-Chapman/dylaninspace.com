@@ -1,6 +1,5 @@
 /** What the reader does on the stage with a mouse, a trackpad or fingers. */
 import { pointOn } from "../point-on";
-import type { StarFinder } from "./find-star";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";
@@ -44,10 +43,11 @@ export function stageGestures(
     motion: Motion;
     travel: Travel;
     projection: Projection;
-    finder: StarFinder;
-    choose: (star: number) => void;
-    /** Starts fetching a star's details, before it's chosen. */
-    prefetch: (star: number) => void;
+    /** Finds what a click chooses: a star, another object, or -1 for nothing. */
+    finder: { at: (point: number[], reach: number) => number };
+    choose: (choice: number) => void;
+    /** Starts fetching what's needed to describe a choice, before it's made. */
+    prefetch: (choice: number) => void;
     /** Called when the reader scrolls, drags or pinches the view. */
     onTravel: () => void;
     /** The key of the name, star or lines of the trip's sky at a point on the stage. */
@@ -62,8 +62,8 @@ export function stageGestures(
     pointOn(canvas, event);
   const pointers = new Map<number, { x: number; y: number }>();
 
-  // The star a click would choose, or -1. Over one, the cursor becomes a
-  // crosshair, which shows where a click lands without covering the star.
+  // What a click would choose, or -1. Over a star or an object, the cursor
+  // becomes a crosshair, which shows where a click lands without covering it.
   let hovered = -1;
   // On the trip in from the ground, the name, star or lines under the mouse
   // and the ones tapped or clicked last, as keys. As on the paper chart,
@@ -77,17 +77,17 @@ export function stageGestures(
   function lookUnder() {
     looking = 0;
     const still = pointedAt && pointers.size === 0 ? pointedAt : undefined;
-    const star =
+    const choice =
       still && pastTrip() ? finder.at(fromMiddle(still), CLICK_REACH) : -1;
     const pair = still && !pastTrip() ? tripPairAt(still) : undefined;
-    if (star === hovered && pair === tripHovered) return;
-    if (star >= 0 && star !== hovered) prefetch(star);
-    hovered = star;
+    if (choice === hovered && pair === tripHovered) return;
+    if (choice >= 0 && choice !== hovered) prefetch(choice);
+    hovered = choice;
     tripHovered = pair;
-    stage.style.cursor = star >= 0 ? "crosshair" : "";
+    stage.style.cursor = choice >= 0 ? "crosshair" : "";
     motion.redraw();
   }
-  // Looks for the star under the mouse at most once a frame.
+  // Looks for what's under the mouse at most once a frame.
   const lookAgain = () => {
     if (!looking) looking = requestAnimationFrame(lookUnder);
   };
@@ -252,7 +252,7 @@ export function stageGestures(
     get highlighted() {
       return tripHovered ?? tripTapped;
     },
-    /** Looks again for the star under the mouse, since the view moved under it. */
+    /** Looks again for what's under the mouse, since the view moved under it. */
     afterFrame() {
       if (pointedAt) lookAgain();
     },

@@ -4,6 +4,82 @@
     "minor": 20.89,
     "catalog": "simbad",
     "object": "M 101",
-    "bibcode": "2003A&A...412...45P"
+    "bibcode": "2003A&A...412...45P",
+    "ra": 210.80242916666668,
+    "dec": 54.34875,
+    "distance": {
+      "lightYears": 22667870,
+      "measurements": 12
+    }
+  },
+  "NGC 5474": {
+    "major": 3.44165,
+    "minor": 3.22758,
+    "catalog": "simbad",
+    "object": "NGC  5474",
+    "bibcode": "2023ApJS..269....3M",
+    "ra": 211.25669999999997,
+    "dec": 53.66220833333333,
+    "angle": 60,
+    "distance": {
+      "lightYears": 22357695,
+      "measurements": 9
+    }
+  },
+  "NGC 5477": {
+    "major": 1.18455,
+    "minor": 0.808337,
+    "catalog": "simbad",
+    "object": "NGC  5477",
+    "bibcode": "2023ApJS..269....3M",
+    "ra": 211.388802,
+    "dec": 54.461179,
+    "angle": 87,
+    "distance": {
+      "lightYears": 22048173,
+      "measurements": 7
+    }
+  },
+  "NGC 5485": {
+    "major": 2.94742,
+    "minor": 2.20319,
+    "catalog": "simbad",
+    "object": "NGC  5485",
+    "bibcode": "2023ApJS..269....3M",
+    "ra": 211.79733117079996,
+    "dec": 55.00169006111,
+    "angle": 171,
+    "distance": {
+      "lightYears": 86985912,
+      "measurements": 9
+    }
+  },
+  "NGC 5473": {
+    "major": 2.30782,
+    "minor": 2.09412,
+    "catalog": "simbad",
+    "object": "NGC  5473",
+    "bibcode": "2023ApJS..269....3M",
+    "ra": 211.18011516863,
+    "dec": 54.89263880538,
+    "angle": 137,
+    "distance": {
+      "lightYears": 108789467,
+      "measurements": 2
+    }
+  },
+  "NGC 5422": {
+    "major": 3.98888,
+    "minor": 0.927813,
+    "catalog": "simbad",
+    "object": "NGC  5422",
+    "bibcode": "2023ApJS..269....3M",
+    "ra": 210.17507938082,
+    "dec": 55.164406397689994,
+    "angle": 152,
+    "distance": {
+      "lightYears": 100456171,
+      "measurements": 3
+    }
   }
 }

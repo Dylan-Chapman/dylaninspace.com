@@ -1,29 +1,44 @@
 /**
- * Fetches what catalogs say about an astrophotography image's photographed
- * object and saves it in the entry's folder as catalog.json: its size on the
- * sky from SIMBAD, or, for a cloud of glowing hydrogen SIMBAD lists no size
- * for, from Sharpless's catalog on VizieR, and its Sharpless name when it has
- * one. The page turns the size into light-years with the entry's `distance`,
- * and adds the Sharpless name to the names under its title. Fill in the
+ * Fetches what catalogs say about the objects in an astrophotography image
+ * and saves it in the entry's folder as catalog.json: the photographed
+ * object's, and those of the other objects listed under `others`. For each,
+ * that's its size on the sky from SIMBAD, or, for a cloud of glowing
+ * hydrogen SIMBAD lists no size for, from Sharpless's catalog on VizieR, its
+ * Sharpless name when it has one, where it is on the sky, and the middle of
+ * the distances SIMBAD lists for it. The page turns the size into light-years
+ * with the entry's `distance`, adds the Sharpless name to the names under its
+ * title, and says where the other objects are on the photograph. Fill in the
  * entry's `simbad` frontmatter first, then run:
  *
  *   npm run catalog -- src/content/images/the-rosette-nebula
+ *
+ * The file is written again from the entry's list each time, so an object
+ * taken off the list leaves it too. With a plate solve, the script also lists
+ * the other objects in the photograph the entry could add.
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import {
   describeExtent,
   describeSize,
   sharplessName,
+  type Catalog,
+  type CatalogObject,
   type CatalogSize,
-  type CatalogSizes,
 } from "../src/utils/object-size.ts";
-import { askArchive, askVizier, SIMBAD } from "./shared/archive.ts";
-import { entryFromArguments } from "./shared/entry.ts";
-import { fail } from "./shared/fail.ts";
+import { placeOnPhotograph } from "../src/utils/other-objects.ts";
+import type { PlateSolve } from "../src/utils/stars.ts";
 import {
+  middleDistance,
+  distancesQuery,
+  type DistanceRow,
+} from "./catalog/distances.ts";
+import { fieldQuery, suggestions, type FieldRow } from "./catalog/field.ts";
+import {
+  placeOnTheSky,
   sharplessNumber,
   sharplessQuery,
   sharplessSize,
@@ -32,30 +47,71 @@ import {
   type SharplessRow,
   type SimbadSizeRow,
 } from "./catalog/sizes.ts";
+import { askArchive, askVizier, SIMBAD } from "./shared/archive.ts";
+import { entryFromArguments } from "./shared/entry.ts";
+import { fail } from "./shared/fail.ts";
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("catalog");
-const name: string =
+const main: string =
   frontmatter.object?.simbad ??
   fail(
     `${file} needs simbad: under object:, with the name SIMBAD knows the photographed object by, such as M 101.`,
   );
+const others: string[] = (frontmatter.object?.others ?? []).map(
+  (other: { simbad?: string }) =>
+    other.simbad ??
+    fail(
+      `Each of the others under object: in ${file} needs simbad:, with the name SIMBAD knows it by, such as NGC 5474.`,
+    ),
+);
+const listed = [main, ...others];
+const repeated = listed.find((name, i) => listed.indexOf(name) !== i);
+if (repeated) fail(`${file} lists ${repeated} more than once.`);
 
-const row = await simbadRow(name);
-const sharpless = row.sharpless ? sharplessNumber(row.sharpless) : undefined;
-const size = simbadSize(row) ?? (await sharplessSizeOf(name, row, sharpless));
-const sizes: CatalogSizes = { [name]: size };
+const catalog: Catalog = {};
+const mainIds: string[] = [];
+for (const name of listed) {
+  const row = await simbadRow(name);
+  mainIds.push(row.main_id);
+  catalog[name] = await catalogObject(name, row);
+}
 const saved = path.join(folder, "catalog.json");
-fs.writeFileSync(saved, JSON.stringify(sizes, null, 2) + "\n");
+fs.writeFileSync(saved, JSON.stringify(catalog, null, 2) + "\n");
 
 const distance = frontmatter.object?.distance;
 console.log(
-  `Saved the size of ${name} to ${saved}: ${describeExtent(size)}, from ${size.bibcode}.` +
+  `Saved the size of ${main} to ${saved}: ${describeExtent(catalog[main])}, from ${catalog[main].bibcode}.` +
     (distance
-      ? ` The page will say: ${describeSize(size, distance)}.`
+      ? ` The page will say: ${describeSize(catalog[main], distance)}.`
       : " Give the object a distance for the page to show it."),
 );
+for (const name of others) {
+  const object = catalog[name];
+  console.log(
+    `Saved ${name}: ${describeExtent(object)}` +
+      (object.distance
+        ? `, ${object.distance.lightYears.toLocaleString("en-US")} light-years away by the middle of ${object.distance.measurements} distances in SIMBAD.`
+        : ", with no distance in SIMBAD."),
+  );
+}
+await suggestOthers();
 
-/** SIMBAD's record of the object: its size, if it lists one, and its Sharpless name. */
+/** Everything catalog.json holds about one object. */
+async function catalogObject(
+  name: string,
+  row: SimbadSizeRow,
+): Promise<CatalogObject> {
+  const sharpless = row.sharpless ? sharplessNumber(row.sharpless) : undefined;
+  const size = simbadSize(row) ?? (await sharplessSizeOf(name, row, sharpless));
+  const distance = middleDistance(
+    await askArchive<DistanceRow>(SIMBAD, distancesQuery(row.main_id), {
+      refresh,
+    }),
+  );
+  return { ...size, ...placeOnTheSky(row), ...(distance && { distance }) };
+}
+
+/** SIMBAD's record of an object: where it is, its size, if it lists one, and its Sharpless name. */
 async function simbadRow(name: string): Promise<SimbadSizeRow> {
   const rows = await askArchive<SimbadSizeRow>(SIMBAD, simbadSizeQuery(name), {
     refresh,
@@ -95,4 +151,28 @@ async function sharplessSizeOf(
     (cloud && sharplessSize(cloud)) ??
     fail(`The Sharpless catalog gives no size for ${sharplessName(number)}.`)
   );
+}
+
+/** Lists the objects SIMBAD has in the photograph that the entry doesn't list yet. */
+async function suggestOthers() {
+  const solve: PlateSolve | undefined = frontmatter["plate-solve"];
+  if (!solve || !frontmatter.image) return;
+  const { width, height } = await sharp(
+    path.join(folder, frontmatter.image),
+  ).metadata();
+  const rows = await askArchive<FieldRow>(
+    SIMBAD,
+    fieldQuery(solve, width, height),
+    { refresh },
+  );
+  const found = suggestions(rows, solve, width, height, mainIds);
+  if (!found.length) return;
+  console.log(
+    "\nSIMBAD also lists these in the photograph, which you could add under others:",
+  );
+  for (const { name, size, x, y } of found) {
+    console.log(
+      `  ${name}, ${size.toFixed(1)}′, ${placeOnPhotograph(x, y, width, height)}`,
+    );
+  }
 }

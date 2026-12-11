@@ -2,7 +2,8 @@
 /**
  * Where a photograph is in the sky, worked out from its plate solve. Lines
  * say how to find it from a star near it and how much sky it spans, and,
- * when a catalog gives one, how large the photographed object is, beside
+ * when a catalog gives one, how large the photographed object is, then
+ * where the other objects the entry lists are on the photograph, beside
  * a drawing of it next to the moon. Under them, a finder chart closes in on
  * it in two panels, both the same way up: the sky facing it on the evenings
  * it's highest from the site's latitude, and a small area of that sky
@@ -16,6 +17,7 @@ import ScrapLink from "@/components/common/ScrapLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import FieldBesideTheMoon from "@/components/images/FieldBesideTheMoon.astro";
 import ObjectSizeNote from "@/components/images/ObjectSizeNote.astro";
+import OthersInView from "@/components/images/OthersInView.astro";
 import CloseUp from "@/components/images/finder-chart/CloseUp.astro";
 import HorizonView from "@/components/images/finder-chart/HorizonView.astro";
 import config from "@/config.mjs";
@@ -23,6 +25,7 @@ import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
 import { describeSize, type CatalogSize } from "@/utils/object-size";
+import type { MainObject, OtherObject } from "@/utils/other-objects";
 import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
@@ -38,6 +41,11 @@ interface Props {
   size?: CatalogSize & { distance: number };
   /** The mark of the note on the size line. */
   sizeNoteMark?: string;
+  /**
+   * The other objects in the photograph worth pointing out, and the
+   * photographed object they're compared with.
+   */
+  others?: { objects: OtherObject[]; main: MainObject };
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -49,6 +57,7 @@ const {
   position,
   size,
   sizeNoteMark = "*",
+  others,
   travelsIn = false,
   class: className,
 } = Astro.props;
@@ -62,6 +71,9 @@ const details = [
           note: "size-note",
         },
       ]
+    : []),
+  ...(others?.objects.length
+    ? [{ label: "Also in view", slot: "others-in-view" }]
     : []),
 ];
 const center = [position.center.ra, position.center.dec] as const;
@@ -94,6 +106,15 @@ const enlarged = closeUp(
           size={size}
           width={position.width}
           height={position.height}
+        />
+      )}
+      {others && (
+        <OthersInView
+          slot="others-in-view"
+          {...others}
+          solve={solve}
+          width={photo.width}
+          height={photo.height}
         />
       )}
     </DetailList>

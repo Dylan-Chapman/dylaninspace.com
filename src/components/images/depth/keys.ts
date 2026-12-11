@@ -1,4 +1,4 @@
-/** The 3D view's keys; Escape deselects a chosen star before it closes the viewer. */
+/** The 3D view's keys; Escape deselects a chosen star or object before it closes the viewer. */
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";
@@ -18,15 +18,16 @@ export function viewKeys(
     projection,
     chosen,
     choose,
-    nextStar,
+    next,
     signal,
   }: {
     motion: Motion;
     travel: Travel;
     projection: Projection;
     chosen: () => number;
-    choose: (star: number) => void;
-    nextStar: (step: 1 | -1) => number;
+    choose: (choice: number) => void;
+    /** The star or object after the chosen one, or before it with -1. */
+    next: (step: 1 | -1) => number;
     signal: AbortSignal;
   },
 ) {
@@ -91,7 +92,7 @@ export function viewKeys(
         !event.metaKey &&
         !event.altKey
       ) {
-        choose(nextStar(event.shiftKey ? -1 : 1));
+        choose(next(event.shiftKey ? -1 : 1));
       } else return;
       event.preventDefault();
     },

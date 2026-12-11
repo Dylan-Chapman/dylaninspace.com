@@ -1,4 +1,5 @@
-/** The panel that describes a chosen star, beside the stage or under it. */
+/** The panel that describes a chosen star or object, beside the stage or under it. */
+import type { ObjectInView } from "@/utils/other-objects";
 import { TAP } from "./gestures";
 import type { ChosenStar } from "./star-description/chosen-star";
 import type { Photographed } from "./star-description/distance";
@@ -6,6 +7,7 @@ import {
   lookUp,
   measurementsOf,
   MEASUREMENTS,
+  type Measurement,
 } from "./star-description/measurements";
 import { nameOf } from "./star-description/simbad";
 import { describeStar } from "./star-description/summary";
@@ -58,32 +60,61 @@ export function starPanel(
     fit();
   };
 
+  function heading(kind: string | undefined, name: string, text: string) {
+    part(about, "kind").hidden = !kind;
+    part(about, "kind").textContent = kind ?? "";
+    part(about, "name").textContent = name;
+    part(about, "text").textContent = text;
+  }
+
+  // Shows the sections with a link to look the star or object up, each with
+  // the rows it has values for.
+  function fillSources(
+    links: { gaia?: string; simbad?: string },
+    values: Partial<Record<Measurement, string>>,
+  ) {
+    for (const source of ["gaia", "simbad"] as const) {
+      const section = about.querySelector<HTMLElement>(
+        `[data-star-source="${source}"]`,
+      )!;
+      section.hidden = !links[source];
+      part<HTMLAnchorElement>(section, "look-up").href = links[source] ?? "";
+      for (const [name] of MEASUREMENTS[source]) {
+        const row = section.querySelector<HTMLElement>(
+          `[data-star-measurement="${name}"]`,
+        )!;
+        row.hidden = values[name] === undefined;
+        part(row, "value").textContent = values[name] ?? "";
+      }
+    }
+  }
+
   function describe(star: ChosenStar) {
     const { kind, where, notable, certainty } = describeStar(
       star,
       photographed,
     );
-    part(about, "kind").hidden = !kind;
-    part(about, "kind").textContent = kind ?? "";
-    part(about, "name").textContent = nameOf(star.details) ?? "This star";
-    part(about, "text").textContent = notable ? `${where} ${notable}` : where;
+    heading(
+      kind,
+      nameOf(star.details) ?? "This star",
+      notable ? `${where} ${notable}` : where,
+    );
+    part(about, "deselect").ariaLabel = "Deselect the star";
+    part(about, "distance").hidden = false;
     part(about, "certainty").textContent = certainty;
-    const measurements = measurementsOf(star);
-    const links = star.details && lookUp(star.details);
-    for (const source of ["gaia", "simbad"] as const) {
-      const section = about.querySelector<HTMLElement>(
-        `[data-star-source="${source}"]`,
-      )!;
-      section.hidden = !links?.[source];
-      part<HTMLAnchorElement>(section, "look-up").href = links?.[source] ?? "";
-      for (const [name] of MEASUREMENTS[source]) {
-        const row = section.querySelector<HTMLElement>(
-          `[data-star-measurement="${name}"]`,
-        )!;
-        row.hidden = measurements[name] === undefined;
-        part(row, "value").textContent = measurements[name] ?? "";
-      }
-    }
+    fillSources(
+      (star.details && lookUp(star.details)) ?? {},
+      measurementsOf(star),
+    );
+  }
+
+  // An object's distance comes from SIMBAD, so the section about the stars'
+  // distances is left out.
+  function describeObject(object: ObjectInView) {
+    heading(object.kind, object.name, object.text);
+    part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
+    part(about, "distance").hidden = true;
+    fillSources({ simbad: object.href }, object.details);
   }
 
   let drag:
@@ -162,6 +193,12 @@ export function starPanel(
   part(about, "deselect").addEventListener("click", onClose, { signal });
   addEventListener("resize", fit, { signal });
 
+  const open = () => {
+    about.removeAttribute("data-loading");
+    fit();
+    about.setAttribute("data-open", "");
+  };
+
   return {
     showDetails,
 
@@ -177,9 +214,13 @@ export function starPanel(
     /** Describes a star and opens the panel. */
     show(star: ChosenStar) {
       describe(star);
-      about.removeAttribute("data-loading");
-      fit();
-      about.setAttribute("data-open", "");
+      open();
+    },
+
+    /** Describes another object in the photograph and opens the panel. */
+    showObject(object: ObjectInView) {
+      describeObject(object);
+      open();
     },
 
     /** Closes the panel, so the next star starts at its summary. */

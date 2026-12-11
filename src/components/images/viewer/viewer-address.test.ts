@@ -57,8 +57,20 @@ describe("writing a 3D view as an address", () => {
     );
   });
 
+  it("names a chosen object as the entry lists it", () => {
+    expect(depthAddressOf({ place, object: "NGC 5474" })).toBe(
+      "#3d?ly=3270&ra=98.0123&dec=4.9061&object=NGC%205474",
+    );
+  });
+
   it("reads back as the same view", () => {
-    const views: View[] = [{}, { place }, { star }, { place, star }];
+    const views: View[] = [
+      {},
+      { place },
+      { star },
+      { place, star },
+      { place, object: "NGC 5474" },
+    ];
     for (const view of views) {
       expect(viewIn(depthAddressOf(view))).toEqual(view);
     }
@@ -100,6 +112,12 @@ describe("reading a 3D view from an address", () => {
     expect(viewIn("#3d?star=98.11234,")).toEqual({});
     expect(viewIn("#3d?star=,4.71556")).toEqual({});
     expect(viewIn("#3d?ly=&ra=&dec=&star=98.11234,4.71556")).toEqual({ star });
+    expect(viewIn("#3d?object=")).toEqual({});
+  });
+
+  it("reads an object's name with its space written either way", () => {
+    expect(viewIn("#3d?object=NGC%205474")).toEqual({ object: "NGC 5474" });
+    expect(viewIn("#3d?object=NGC+5474")).toEqual({ object: "NGC 5474" });
   });
 });
 

@@ -29,6 +29,11 @@ import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
 import type { CatalogSize } from "@/utils/object-size";
+import {
+  objectInView,
+  type MainObject,
+  type OtherObject,
+} from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
@@ -58,6 +63,12 @@ interface Props {
    * distance in light-years. "In the sky" says how large it is.
    */
   size?: CatalogSize & { distance: number };
+  /**
+   * The other objects in the photograph worth pointing out, and the
+   * photographed object they're compared with. "In the sky" says where each
+   * is, and the 3D view lets the reader choose them.
+   */
+  others?: { objects: OtherObject[]; main: MainObject };
   /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
@@ -92,6 +103,7 @@ const {
   description,
   plateSolve,
   size,
+  others,
   depth: depthOnly,
   newer,
   older,
@@ -100,7 +112,14 @@ const {
 const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
 
-const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
+const depth = depthOnly &&
+  plateSolve && {
+    ...depthOnly,
+    plateSolve,
+    others: (others?.objects ?? []).map((object) =>
+      objectInView(object, others!.main, plateSolve),
+    ),
+  };
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,
@@ -224,6 +243,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
                 {...sky}
                 size={size}
                 sizeNoteMark={sizeNoteMark}
+                others={others}
                 travelsIn={Boolean(depth?.sky)}
                 class:list={[hasText && "mt-16"]}
               />

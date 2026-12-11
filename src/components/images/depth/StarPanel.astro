@@ -1,7 +1,7 @@
 ---
 /**
- * The panel that describes a star chosen in the 3D view, beside the stage or
- * under it. Its content keeps its size while it slides open, so the text
+ * The panel that describes a star or another object chosen in the 3D view,
+ * beside the stage or under it. Its content keeps its size while it slides open, so the text
  * doesn't reflow.
  */
 import ChevronsDown from "@lucide/astro/icons/chevrons-down";
@@ -76,7 +76,7 @@ const sources = [
         data-star-details
         class="flex flex-col divide-y divide-rule border-t border-rule"
       >
-        <section class="px-4 py-4">
+        <section data-star-distance class="px-4 py-4">
           <p class="label text-ink">Distance</p>
           <p data-star-certainty class="mt-2 text-ink-muted"></p>
           <p class="caption mt-3">

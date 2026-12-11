@@ -1,5 +1,11 @@
-/** Places the marks for a chosen star, and the ring around the star a click would choose. */
+/**
+ * Places the marks for a chosen star or object, and the ring around the one
+ * a click would choose.
+ */
 import type { Stars } from "@/utils/stars";
+import type { Choices } from "./choices";
+import type { ObjectFinder } from "./find-object";
+import { outlinePath, radiusToward } from "./outline";
 import { roughly, uncertaintyOf } from "./star-description/distance";
 import {
   NEAREST_MARK,
@@ -34,11 +40,18 @@ export function starMarks(
     projection,
     canvas,
     noticeableReach,
+    objects,
+    objectNames,
+    choices,
   }: {
     stars: Stars;
     projection: Projection;
     canvas: HTMLCanvasElement;
     noticeableReach: (star: number, eye: number[]) => number;
+    objects: ObjectFinder;
+    /** What the tag calls each object. */
+    objectNames: string[];
+    choices: Choices;
   },
 ) {
   const part = (name: string) =>
@@ -77,20 +90,86 @@ export function starMarks(
   const ringAround = (star: number, eye: number[]) =>
     Math.max(RING, noticeableReach(star, eye) + RING_GAP);
 
+  // An object's outline on the stage, in pixels from its top-left corner.
+  const outlineOn = (object: number, aim: number[], along: number) => {
+    const outline = objects.outlineOf(object, aim, along);
+    return {
+      ...outline,
+      x: outline.x + canvas.clientWidth / 2,
+      y: outline.y + canvas.clientHeight / 2,
+    };
+  };
+
+  const hideDashes = () => {
+    for (const path of [dashes, dashEdges, dashesBehind, dashEdgesBehind])
+      path.setAttribute("d", "");
+    clearAround(dashesClear, { x: 0, y: 0 }, 0);
+    clearAround(dashEdgesClear, { x: 0, y: 0 }, 0);
+  };
+
+  // Draws the ring with a short line out from it to the tag, which goes up
+  // and to the right of the ring if it can, but stays on the stage and keeps
+  // clear of a line running out `toward` a direction. `ringOut` is how far
+  // the ring is from `at` toward a direction, in radians clockwise from the
+  // x axis.
+  function ringAndTag(
+    ring: string,
+    at: Point,
+    ringOut: (direction: number) => number,
+    toward = [0, 0],
+  ) {
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const [right, up] = [
+      [1, -1],
+      [-1, -1],
+      [1, 1],
+      [-1, 1],
+    ]
+      .map(([right, up]) => {
+        const out = ringOut(Math.atan2(up, right)) + LEADER;
+        const x = at.x + right * (out + tag.offsetWidth);
+        const y = at.y + up * (out + tag.offsetHeight);
+        const fits = x > 0 && x < w && y > 0 && y < h;
+        const alongLine = Math.abs(
+          (right * toward[0] + up * toward[1]) * Math.SQRT1_2,
+        );
+        return { side: [right, up], worse: (fits ? 0 : 2) + alongLine };
+      })
+      .reduce((best, next) =>
+        next.worse < best.worse - 0.1 ? next : best,
+      ).side;
+    const corner = (out: number) => [
+      at.x + right * out * Math.SQRT1_2,
+      at.y + up * out * Math.SQRT1_2,
+    ];
+    const fromRing = ringOut(Math.atan2(up, right));
+    const [fromX, fromY] = corner(fromRing);
+    const [toX, toY] = corner(fromRing + LEADER);
+    const ringPath = ring + `M${fromX} ${fromY}L${toX} ${toY}`;
+    rings.forEach((r) => r.setAttribute("d", ringPath));
+    tag.hidden = false;
+    tag.style.transform = `translate(${right > 0 ? toX : toX - tag.offsetWidth}px, ${up < 0 ? toY - tag.offsetHeight : toY}px)`;
+  }
+
   return {
-    /** Shows the marks for a star, or with -1 hides them. */
-    choose(star: number) {
-      marks.toggleAttribute("data-chosen", star >= 0);
-      if (star < 0) return;
+    /** Shows the marks for a star or an object, or with -1 hides them. */
+    choose(choice: number) {
+      marks.toggleAttribute("data-chosen", choice >= 0);
+      if (choice < 0) return;
+      const object = choices.objectOf(choice);
+      if (object >= 0) {
+        tag.textContent = objectNames[object];
+        return;
+      }
       const [likely, nearest, farthest] = [
-        stars.distance[star],
-        stars.nearest[star],
-        stars.farthest[star],
+        stars.distance[choice],
+        stars.nearest[choice],
+        stars.farthest[choice],
       ];
       tag.textContent = `${roughly(likely, uncertaintyOf({ nearest, farthest }))} ly`;
     },
 
-    /** Moves the marks to where the stars are on the stage. */
+    /** Moves the marks to where the stars and objects are on the stage. */
     show(
       { eye, aim, along }: { eye: number[]; aim: number[]; along: number },
       chosen: number,
@@ -98,7 +177,10 @@ export function starMarks(
     ) {
       const [w, h] = [canvas.clientWidth, canvas.clientHeight];
       let hoverPath = "";
-      if (hovered >= 0 && hovered !== chosen) {
+      const hoveredObject = choices.objectOf(hovered);
+      if (hoveredObject >= 0 && hovered !== chosen) {
+        hoverPath = outlinePath(outlineOn(hoveredObject, aim, along));
+      } else if (hovered >= 0 && hovered !== chosen) {
         const { x, y, ahead } = onLine(
           hovered,
           stars.distance[hovered],
@@ -111,6 +193,15 @@ export function starMarks(
       }
       hoverRings.forEach((ring) => ring.setAttribute("d", hoverPath));
       if (chosen < 0) return;
+      const chosenObject = choices.objectOf(chosen);
+      if (chosenObject >= 0) {
+        hideDashes();
+        const outline = outlineOn(chosenObject, aim, along);
+        ringAndTag(outlinePath(outline), outline, (direction) =>
+          radiusToward(outline, direction),
+        );
+        return;
+      }
 
       const star = onLine(chosen, stars.distance[chosen], eye, aim, along);
       const seen = star.ahead >= NEAREST_MARK;
@@ -191,40 +282,12 @@ export function starMarks(
         rings.forEach((r) => r.setAttribute("d", ""));
         return;
       }
-      // The tag goes up and to the right of the ring if it can, but stays on
-      // the stage and keeps clear of the dashed line.
       const far = onLine(chosen, farthest, eye, aim, along);
       const length = Math.hypot(far.x - star.x, far.y - star.y) || Infinity;
-      const toward = [(far.x - star.x) / length, (far.y - star.y) / length];
-      const out = ring + LEADER;
-      const [right, up] = [
-        [1, -1],
-        [-1, -1],
-        [1, 1],
-        [-1, 1],
-      ]
-        .map(([right, up]) => {
-          const x = star.x + right * (out + tag.offsetWidth);
-          const y = star.y + up * (out + tag.offsetHeight);
-          const fits = x > 0 && x < w && y > 0 && y < h;
-          const alongLine = Math.abs(
-            (right * toward[0] + up * toward[1]) * Math.SQRT1_2,
-          );
-          return { side: [right, up], worse: (fits ? 0 : 2) + alongLine };
-        })
-        .reduce((best, next) =>
-          next.worse < best.worse - 0.1 ? next : best,
-        ).side;
-      const corner = (out: number) => [
-        star.x + right * out * Math.SQRT1_2,
-        star.y + up * out * Math.SQRT1_2,
-      ];
-      const [fromX, fromY] = corner(ring);
-      const [toX, toY] = corner(ring + LEADER);
-      const ringPath =
-        circle(star.x, star.y, ring) + `M${fromX} ${fromY}L${toX} ${toY}`;
-      rings.forEach((r) => r.setAttribute("d", ringPath));
-      tag.style.transform = `translate(${right > 0 ? toX : toX - tag.offsetWidth}px, ${up < 0 ? toY - tag.offsetHeight : toY}px)`;
+      ringAndTag(circle(star.x, star.y, ring), star, () => ring, [
+        (far.x - star.x) / length,
+        (far.y - star.y) / length,
+      ]);
     },
   };
 }

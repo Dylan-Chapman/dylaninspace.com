@@ -91,6 +91,17 @@ const images = defineCollection({
              * so does its size.
              */
             distance: z.number().positive().optional(),
+            /**
+             * Other objects in the photograph worth pointing out, each by the
+             * name SIMBAD knows it by and its kind, written as the heading's
+             * `type` would be, such as `simbad: NGC 5474` and `type: Dwarf
+             * spiral galaxy`. "In the sky" says where each is on the
+             * photograph and how far away, and the 3D view lets the reader
+             * choose it. `npm run catalog` fetches them, and suggests more.
+             */
+            others: z
+              .array(z.object({ simbad: z.string(), type: z.string() }))
+              .optional(),
           })
           .optional(),
         /**

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  placeOnTheSky,
   sharplessNumber,
   sharplessQuery,
   sharplessSize,
@@ -10,15 +11,21 @@ import {
 
 const pinwheel: SimbadSizeRow = {
   main_id: "M 101",
+  ra: 210.80242,
+  dec: 54.34875,
   galdim_majaxis: 21.88,
   galdim_minaxis: 20.89,
+  galdim_angle: null,
   galdim_bibcode: "2003A&A...412...45P",
   sharpless: null,
 };
 const rosette: SimbadSizeRow = {
   main_id: "NAME Rosette Nebula",
+  ra: 97.979,
+  dec: 4.94,
   galdim_majaxis: null,
   galdim_minaxis: null,
+  galdim_angle: null,
   galdim_bibcode: null,
   sharpless: "SH  2-275",
 };
@@ -61,6 +68,19 @@ describe("reading SIMBAD's size", () => {
 
   it("finds no size when SIMBAD lists none, as for the Rosette", () => {
     expect(simbadSize(rosette)).toBeUndefined();
+  });
+});
+
+describe("reading where SIMBAD puts the object", () => {
+  it("takes its right ascension and declination", () => {
+    expect(placeOnTheSky(pinwheel)).toEqual({ ra: 210.80242, dec: 54.34875 });
+  });
+
+  it("adds the angle of its longest extent when SIMBAD lists one", () => {
+    expect(placeOnTheSky({ ...pinwheel, galdim_angle: 60 })).toHaveProperty(
+      "angle",
+      60,
+    );
   });
 });
 

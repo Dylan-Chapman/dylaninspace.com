@@ -1,0 +1,43 @@
+---
+/**
+ * The other objects in a photograph, one to a line, each named with a link
+ * to its page in SIMBAD, then what it is, how far away it is compared with
+ * the photographed object, and where it is on the photograph.
+ */
+import {
+  aboutInView,
+  readableName,
+  type MainObject,
+  type OtherObject,
+} from "@/utils/other-objects";
+import { simbadPageHref } from "@/utils/archive-hosts";
+import type { PlateSolve } from "@/utils/stars";
+
+interface Props {
+  objects: OtherObject[];
+  main: MainObject;
+  solve: PlateSolve;
+  /** The photograph's size in pixels. */
+  width: number;
+  height: number;
+}
+
+const { objects, main, solve, width, height } = Astro.props;
+const about = aboutInView(objects, main, solve, width, height);
+---
+
+<ul class="flex flex-col gap-1.5">
+  {objects.map((object, i) => (
+    <li>
+      <a
+        href={simbadPageHref(object.simbad)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="whitespace-nowrap text-accent underline decoration-1 underline-offset-4"
+      >
+        {readableName(object.simbad)}
+      </a>
+      , {about[i]}
+    </li>
+  ))}
+</ul>

@@ -11,7 +11,8 @@ import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
-import type { CatalogSize, CatalogSizes } from "@/utils/object-size";
+import type { Catalog, CatalogObject } from "@/utils/object-size";
+import type { OtherObject } from "@/utils/other-objects";
 
 export type Piece = CollectionEntry<"writing">;
 export type ImageEntry = CollectionEntry<"images">;
@@ -100,23 +101,33 @@ export function starDetailGroups(file: string) {
 }
 
 /**
- * The size on the sky of an image's photographed object, if `npm run catalog`
- * has fetched it into the image's folder. A size saved under another name
- * stops the build, since the object was renamed after it was fetched.
+ * What `npm run catalog` has fetched into an image's folder about its
+ * photographed object, and about the other objects its entry lists. An
+ * object missing from the file stops the build, since it was renamed or
+ * added after the file was fetched.
  */
-export function catalogSizeOf(image: ImageEntry): CatalogSize | undefined {
-  const name = image.data.object?.simbad;
-  if (!name || !image.filePath) return undefined;
+export function catalogOf(image: ImageEntry): {
+  size?: CatalogObject;
+  others: OtherObject[];
+} {
+  const { simbad, others = [] } = image.data.object ?? {};
+  if (!simbad || !image.filePath) return { others: [] };
   const file = path.join(path.dirname(image.filePath), "catalog.json");
-  if (!fs.existsSync(file)) return undefined;
-  const sizes: CatalogSizes = JSON.parse(fs.readFileSync(file, "utf8"));
-  const size = sizes[name];
-  if (!size) {
-    throw new Error(
-      `${file} has no size for ${name}. Run npm run catalog again for this image.`,
-    );
-  }
-  return size;
+  if (!fs.existsSync(file)) return { others: [] };
+  const catalog: Catalog = JSON.parse(fs.readFileSync(file, "utf8"));
+  const saved = (name: string) => {
+    const object = catalog[name];
+    if (!object) {
+      throw new Error(
+        `${file} has nothing about ${name}. Run npm run catalog again for this image.`,
+      );
+    }
+    return object;
+  };
+  return {
+    size: saved(simbad),
+    others: others.map((other) => ({ ...other, catalog: saved(other.simbad) })),
+  };
 }
 
 /**
