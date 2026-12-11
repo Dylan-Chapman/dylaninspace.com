@@ -71,7 +71,7 @@ const images = defineCollection({
          * and the catalog names people know it by, such as `type: Spiral
          * galaxy` and `names: [M101, NGC 5457]`. The page shows them on a
          * line under the title, adding the object's Sharpless name when
-         * `npm run sizes` finds one.
+         * `npm run catalog` finds one.
          */
         object: z
           .object({
@@ -142,7 +142,7 @@ const images = defineCollection({
          * For astrophotography, the name SIMBAD knows the photographed object
          * by, such as `M 101` or `NAME Rosette Nebula`. With a distance, the
          * page says how large the object is, from the size on the sky that
-         * `npm run sizes -- <the entry's folder>` fetches from a catalog.
+         * `npm run catalog -- <the entry's folder>` fetches from a catalog.
          */
         simbad: z.string().optional(),
         /**

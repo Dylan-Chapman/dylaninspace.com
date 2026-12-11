@@ -100,20 +100,20 @@ export function starDetailGroups(file: string) {
 }
 
 /**
- * The size on the sky of an image's photographed object, if `npm run sizes`
+ * The size on the sky of an image's photographed object, if `npm run catalog`
  * has fetched it into the image's folder. A size saved under another name
  * stops the build, since the object was renamed after it was fetched.
  */
 export function catalogSizeOf(image: ImageEntry): CatalogSize | undefined {
   const name = image.data.simbad;
   if (!name || !image.filePath) return undefined;
-  const file = path.join(path.dirname(image.filePath), "sizes.json");
+  const file = path.join(path.dirname(image.filePath), "catalog.json");
   if (!fs.existsSync(file)) return undefined;
   const sizes: CatalogSizes = JSON.parse(fs.readFileSync(file, "utf8"));
   const size = sizes[name];
   if (!size) {
     throw new Error(
-      `${file} has no size for ${name}. Run npm run sizes again for this image.`,
+      `${file} has no size for ${name}. Run npm run catalog again for this image.`,
     );
   }
   return size;

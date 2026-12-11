@@ -6,7 +6,7 @@ import {
   simbadSize,
   simbadSizeQuery,
   type SimbadSizeRow,
-} from "./catalog-sizes.ts";
+} from "./sizes.ts";
 
 const pinwheel: SimbadSizeRow = {
   main_id: "M 101",

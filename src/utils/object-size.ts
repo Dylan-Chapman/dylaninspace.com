@@ -1,11 +1,11 @@
 /** How large a photographed object is, from the angle a catalog gives it on the sky and its distance. */
-// Relative paths with the extension, so Node can run them in npm run sizes.
+// Relative paths with the extension, so Node can run them in npm run catalog.
 import { angleWriter } from "./angles.ts";
 import { simbadPageHref, vizierPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 
 /**
- * An object's size on the sky as a catalog gives it, which `npm run sizes`
+ * An object's size on the sky as a catalog gives it, which `npm run catalog`
  * saves in an image's folder, with what the page needs to link to the
  * catalog's record of the object, where the size is listed.
  */
@@ -34,7 +34,7 @@ export type CatalogSize = {
     }
 );
 
-/** The sizes saved for an image, each under the name SIMBAD knows its object by. */
+/** What an image's catalog.json holds: each object's size and names, under the name SIMBAD knows it by. */
 export type CatalogSizes = Record<string, CatalogSize>;
 
 /** Sharpless's 1959 catalog of clouds of glowing hydrogen. */

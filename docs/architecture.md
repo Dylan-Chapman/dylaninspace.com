@@ -108,8 +108,9 @@ src/assets/                images processed by astro:assets. Placeholders by oth
 scripts/                   tools that aren't part of the site: make-grain.mjs makes the haze and grain
                            images for the sky and paper (npm run grain), fetch-stars.ts fetches an
                            image's stars from the Gaia catalog and SIMBAD (npm run stars),
-                           fetch-sizes.ts fetches the size on the sky of an image's photographed
-                           object from SIMBAD or the Sharpless catalog (npm run sizes),
+                           fetch-catalog.ts fetches what catalogs say about an image's
+                           photographed object, its size on the sky and its Sharpless name,
+                           from SIMBAD or the Sharpless catalog (npm run catalog),
                            fetch-sky-charts.ts fetches the bright stars and the constellations'
                            figures for the finder chart (npm run sky-charts), and
                            check-samples.mjs checks that the sample draft stays out of the built
@@ -119,14 +120,14 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            fetch-stars.ts's parts: working out the patch of sky, the queries,
                            cleaning up SIMBAD's names and choosing the best of a star's other
                            names, turning the rows into stars, checking the plate solve, and the
-                           contents of the files it saves. sizes/ holds fetch-sizes.ts's queries
-                           and reading the size from their answers
+                           contents of the files it saves. catalog/ holds fetch-catalog.ts's
+                           queries and reading the size from their answers
 src/config.mjs             the site's title, URL, place and coordinates (also as numbers, for the
                            moon and the sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs,
-                           any star data (stars.bin and star-details.json) and the size of its
-                           photographed object on the sky (sizes.json), and
+                           any star data (stars.bin and star-details.json) and what catalogs say
+                           about its photographed object (catalog.json), and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
@@ -290,12 +291,12 @@ The star panel's sentences are worked out in `components/images/depth/star-descr
 
 An astrophotography image's "In the sky" section says how large the photographed object is, from the angle a catalog gives it on the sky and the image's `distance`.
 The object is named in the `simbad` frontmatter as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`; SIMBAD reads the name as its search box would, so `NGC 1499` finds `NGC  1499`.
-`npm run sizes -- <the entry's folder>` asks SIMBAD for the object's size, and the paper it comes from, through the same archive code and saved answers as the star script.
+`npm run catalog -- <the entry's folder>` asks SIMBAD for the object's size, and the paper it comes from, through the same archive code and saved answers as the star script.
 SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead, trying VizieR's mirrors when its own service is down.
-It saves the size in the entry's folder as `sizes.json`, under the name it was asked for, in arcminutes as the catalog lists it, with the paper that measured it, SIMBAD's main name for the object to link to its page, and its number in the Sharpless catalog when it has one.
+It saves what it finds in the entry's folder as `catalog.json`, under the name it was asked for, in arcminutes as the catalog lists it, with the paper that measured it, SIMBAD's main name for the object to link to its page, and its number in the Sharpless catalog when it has one.
 The page adds that Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
-The file holds sizes by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
-The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `sizes.json` without the entry's `simbad` name stops the build until the script is run again.
+The file holds objects by name so that other objects in the frame, such as the small galaxies beside the Pinwheel, can be saved the same way later.
+The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the entry's `simbad` name stops the build until the script is run again.
 
 ## Fonts
 

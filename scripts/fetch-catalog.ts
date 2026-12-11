@@ -1,13 +1,13 @@
 /**
- * Fetches the size on the sky of an astrophotography image's photographed
- * object from SIMBAD, or, for a cloud of glowing hydrogen SIMBAD lists no
- * size for, from Sharpless's catalog on VizieR, and saves it in the entry's
- * folder as sizes.json. The page turns it into light-years with the entry's
- * `distance`, and adds the object's Sharpless name, when SIMBAD gives it
- * one, to the names under its title. Fill in the entry's `simbad`
- * frontmatter first, then run:
+ * Fetches what catalogs say about an astrophotography image's photographed
+ * object and saves it in the entry's folder as catalog.json: its size on the
+ * sky from SIMBAD, or, for a cloud of glowing hydrogen SIMBAD lists no size
+ * for, from Sharpless's catalog on VizieR, and its Sharpless name when it has
+ * one. The page turns the size into light-years with the entry's `distance`,
+ * and adds the Sharpless name to the names under its title. Fill in the
+ * entry's `simbad` frontmatter first, then run:
  *
- *   npm run sizes -- src/content/images/the-rosette-nebula
+ *   npm run catalog -- src/content/images/the-rosette-nebula
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
@@ -30,9 +30,9 @@ import {
   simbadSizeQuery,
   type SharplessRow,
   type SimbadSizeRow,
-} from "./sizes/catalog-sizes.ts";
+} from "./catalog/sizes.ts";
 
-const { folder, file, frontmatter, refresh } = entryFromArguments("sizes");
+const { folder, file, frontmatter, refresh } = entryFromArguments("catalog");
 const name: string =
   frontmatter.simbad ??
   fail(
@@ -43,7 +43,7 @@ const row = await simbadRow(name);
 const sharpless = row.sharpless ? sharplessNumber(row.sharpless) : undefined;
 const size = simbadSize(row) ?? (await sharplessSizeOf(name, row, sharpless));
 const sizes: CatalogSizes = { [name]: size };
-const saved = path.join(folder, "sizes.json");
+const saved = path.join(folder, "catalog.json");
 fs.writeFileSync(saved, JSON.stringify(sizes, null, 2) + "\n");
 
 const extent =
