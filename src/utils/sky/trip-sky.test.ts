@@ -80,6 +80,29 @@ describe("tripSkyFor", () => {
     );
   });
 
+  it("leaves out the close-up's names of stars on the photograph, which go under it as it grows", () => {
+    const california = tripSkyFor(
+      {
+        CRPIX1: 1000.4543,
+        CRPIX2: 752.15071,
+        CRVAL1: 59.906549230218275,
+        CRVAL2: 36.494861141337076,
+        CD1_1: 0.001064544915,
+        CD1_2: 0.0004656347252,
+        CD2_1: -0.0004656080301,
+        CD2_2: 0.001064487931,
+      },
+      2000,
+      1500,
+      35,
+    )!;
+    const closeUpNames = california.names
+      .filter(({ closeUp }) => closeUp)
+      .map(({ text }) => text);
+    expect(closeUpNames).toContain("Atik");
+    expect(closeUpNames).not.toContain("Menkib");
+  });
+
   it("doesn't name a star twice when the close-up names it too", () => {
     const texts = sky.names.map(({ text }) => text);
     expect(new Set(texts).size).toBe(texts.length);

@@ -144,7 +144,7 @@ It finishes turning before the photograph fills much of the stage, so the reader
 When that star is so close to the photograph that it would stay on the stage almost to the end, the trip turns anyway, since by then the reader has found the photograph.
 Midway, the trip passes through the close-up's area, so it shows what the close-up shows by the time the stage takes that area in.
 Fainter stars come in steadily from the start, so the trip has every star the close-up shows when it gets there, rather than an empty stretch between the two panels.
-The close-up's star names that the first panel doesn't have fade in as the trip reaches its area, each on the same side of its star as on the close-up, and as large as the close-up writes them when it fills the stage's shorter side, so they're readable on a phone.
+The close-up's star names that the first panel doesn't have fade in as the trip reaches its area, except names of stars on the photograph, which would go under it as soon as it grows, each on the same side of its star as on the close-up, and as large as the close-up writes them when it fills the stage's shorter side, so they're readable on a phone.
 A name with no place on the first panel can slide under the photograph as the photograph grows, so it fades out as the frame reaches it rather than showing cut off.
 Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.

@@ -33,6 +33,7 @@ import {
   patternsBeside,
 } from "@/utils/sky/horizon-view";
 import { namedStars, patterns } from "@/utils/sky/landmarks";
+import { isInside } from "@/utils/sky/outline";
 import { skyPosition } from "@/utils/sky/sky-position";
 import { pixelToSky, type PlateSolve } from "@/utils/stars";
 
@@ -85,7 +86,8 @@ export interface TripSky {
    * drawn clear of the star, to show once the trip has made room for it.
    * The close-up's star names that the panel doesn't have are added the
    * same way and marked `closeUp`, to show as the trip reaches the
-   * close-up's area, each with how far it sits from its star there,
+   * close-up's area, all but those of stars on the photograph, which go
+   * under it as it grows, each with how far it sits from its star there,
    * `offset`, in multiples of its size.
    */
   names: (Label & {
@@ -214,6 +216,19 @@ function tripSky(
         ]
       : [];
 
+  const photo = matrixLaying(
+    (x, y) => ground.placeAnywhere(pixelToSky(solve, x, y))!,
+    width,
+    height,
+  );
+  const [a, b, c, d, e, f] = photo;
+  const photoCorners = [
+    [0, 0],
+    [width, 0],
+    [width, height],
+    [0, height],
+  ].map(([x, y]): Point => [a * x + c * y + e, b * x + d * y + f]);
+
   const panelNames = [...names, ...lateName];
   const closeUpNames = closeUp.names.flatMap((label) => {
     if (!label.pair || panelNames.some(({ pair }) => pair === label.pair))
@@ -228,7 +243,7 @@ function tripSky(
         : undefined;
     const at = star && place(star.point);
     const drawn = closeUp.stars.find(({ pair }) => pair === label.pair);
-    return at && drawn
+    return at && drawn && !isInside(at, photoCorners)
       ? [
           {
             x: rounded(at[0]),
@@ -303,11 +318,7 @@ function tripSky(
       faintest: PANEL_FAINTEST,
     },
     perDegree: Math.hypot(north[0] - middle[0], north[1] - middle[1]),
-    photo: matrixLaying(
-      (x, y) => ground.placeAnywhere(pixelToSky(solve, x, y))!,
-      width,
-      height,
-    ),
+    photo,
   };
 }
 
