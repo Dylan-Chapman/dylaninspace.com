@@ -1,0 +1,45 @@
+---
+/**
+ * An object's name, with a short line from its outline up to it, for the
+ * labels on a photograph and in its 3D view. It's placed at the line's foot.
+ * `data-below` puts the name under the outline instead, and `data-align`
+ * starts or ends the name at the line instead of centering it, so the 3D view
+ * can change them as it moves. `data-hovered` shows it's being pointed at,
+ * and `data-chosen` that the panel describes its object.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  name?: string;
+  below?: boolean;
+  align?: "start" | "middle" | "end";
+  /** Makes the name a button, so a keyboard can choose the object. */
+  button?: boolean;
+}
+
+const {
+  name,
+  below = false,
+  align = "middle",
+  button = false,
+  class: className,
+  ...attributes
+} = Astro.props;
+const Name = button ? "button" : "span";
+---
+
+<div
+  class:list={["group/name absolute top-0 left-0 size-0", className]}
+  data-below={below || undefined}
+  data-align={align}
+  {...attributes}
+>
+  <span class="absolute bottom-0 left-0 h-2 w-px bg-ink/70 group-data-below/name:top-0 group-data-below/name:bottom-auto"></span>
+  <Name
+    data-object-name
+    type={button ? "button" : undefined}
+    class="label absolute bottom-2 left-0 -translate-x-1/2 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink group-data-below/name:top-2 group-data-below/name:bottom-auto group-data-[align=end]/name:right-0 group-data-[align=end]/name:left-auto group-data-[align=end]/name:translate-x-0 group-data-[align=start]/name:translate-x-0 group-data-chosen/name:text-accent group-data-hovered/name:text-accent"
+  >
+    {name}
+  </Name>
+</div>

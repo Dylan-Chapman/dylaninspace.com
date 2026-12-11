@@ -307,7 +307,8 @@ The entry can also list other objects in the photograph under `others` in `objec
 For each of them the script saves the same size, where SIMBAD puts it on the sky and the angle of its longest extent, and its distance: the middle of the distances SIMBAD lists measurements of, and how many there are.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
 It then asks SIMBAD what else in the photograph's frame has a Messier, NGC, IC, UGC or Sharpless name and is at least an arcminute across, and prints those the entry leaves out, largest first, as suggestions.
-`utils/other-objects.ts` turns them into the "Also in view" line and into what the 3D view needs to outline and describe each object, when the page is built.
+`utils/other-objects.ts` turns them into the "Also in view" line and into what the viewer needs to outline and describe each object, when the page is built.
+`ObjectLabels.astro` draws their labels over a photograph, both on the page and in the viewer, and `ObjectName.astro` draws one name, which the 3D view's marks use too; `utils/object-labels.ts` decides where each name goes.
 The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
 ## Fonts

@@ -6,14 +6,16 @@ import { fitToScreen } from "./fit-to-screen";
 import { fullSizeLoader } from "./full-size";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
+import { photoLabels } from "./photo-labels";
 import { photoZoom } from "./photo-zoom";
 import {
-  DEPTH_ADDRESS,
-  PHOTO_ADDRESS,
   depthAddressOf,
   isDepthAddress,
   isViewerAddress,
+  labelsIn,
+  photoAddressOf,
   viewIn,
+  withLabels,
 } from "./viewer-address";
 import {
   addViewerStep,
@@ -45,10 +47,22 @@ function setUp(
       zoomInButton: part("zoom-in"),
       zoomOutButton: part("zoom-out"),
       switchButton: part("zoom-toggle"),
+      labels: dialog.querySelector<HTMLElement>("[data-photo-labels]"),
     },
     { ...photograph, shown },
   );
-  photoGestures(stage, photo, zoom, () => dialog.close());
+  let labeled = false;
+  // Choosing an object on the photograph puts its name in the address, so
+  // copying it shares the photograph with the object chosen.
+  const labels = photoLabels(dialog, zoom, (object) =>
+    replaceAddress(
+      withLabels(photoAddressOf({ object: object?.simbad }), labeled),
+    ),
+  );
+  photoGestures(stage, photo, zoom, {
+    onTap: labels.tap,
+    onTapBeside: () => dialog.close(),
+  });
   const pressKey = photoKeys(stage, zoom);
   const loadFullSize = fullSizeLoader(
     photo,
@@ -68,11 +82,31 @@ function setUp(
     ? depthSwitch(dialog, depthButton, photograph, (view) => {
         // Whenever the reader stops moving or chooses a star, the address
         // says where they are, so copying it shares the same view.
-        if (isDepthAddress(location.hash)) replaceAddress(depthAddressOf(view));
+        if (isDepthAddress(location.hash))
+          replaceAddress(withLabels(depthAddressOf(view), labeled));
       })
     : undefined;
-  const showDepth = (on: boolean, view?: View) =>
-    on ? depth?.show(view) : depth?.hide();
+  // The panel is shared by the two views, so each lets go of it before the
+  // other takes it.
+  function showDepth(on: boolean, view: View = {}) {
+    if (on) {
+      labels.leave();
+      depth?.show(view);
+    } else {
+      depth?.hide();
+      labels.chooseNamed(view.object);
+    }
+  }
+
+  const labelsButton = dialog.querySelector<HTMLButtonElement>(
+    "[data-labels-toggle]",
+  );
+  function showLabels(on: boolean) {
+    labeled = on;
+    labelsButton?.setAttribute("aria-pressed", String(on));
+    labels.show(on);
+    depth?.showLabels(on);
+  }
 
   let whileOpen: AbortController | undefined;
   function open() {
@@ -92,10 +126,17 @@ function setUp(
     zoom.stop();
     whileOpen?.abort();
     depth?.hide();
+    labels.leave();
+    showLabels(false);
     if (isViewerAddress(location.hash, has3d)) leaveViewerStep();
   });
 
-  const openFrom = (opener: HTMLAnchorElement, in3d: boolean, view?: View) =>
+  const openFrom = (
+    opener: HTMLAnchorElement,
+    in3d: boolean,
+    view?: View,
+    labeled = false,
+  ) =>
     opener.addEventListener("click", (event) => {
       if (
         event.button !== 0 ||
@@ -106,10 +147,22 @@ function setUp(
         return;
       event.preventDefault();
       open();
+      showLabels(labeled);
       showDepth(in3d, view);
-      addViewerStep(in3d ? depthAddressOf(view ?? {}) : PHOTO_ADDRESS);
+      addViewerStep(
+        withLabels(
+          in3d ? depthAddressOf(view ?? {}) : photoAddressOf({}),
+          labeled,
+        ),
+      );
     });
   openFrom(link, false);
+  const labelsOpener =
+    document.querySelector<HTMLAnchorElement>("[data-labels-open]");
+  if (labelsOpener) {
+    labelsOpener.hidden = false;
+    openFrom(labelsOpener, false, undefined, true);
+  }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {
     depthOpener.hidden = false;
@@ -140,20 +193,36 @@ function setUp(
     const wanted = isViewerAddress(hash, has3d);
     if (wanted && !dialog.open) open();
     if (!wanted && dialog.open) dialog.close();
-    if (wanted) showDepth(isDepthAddress(hash), viewIn(hash));
+    if (wanted) {
+      showLabels(labelsIn(hash));
+      showDepth(isDepthAddress(hash), viewIn(hash));
+    }
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });
   followAddress();
 
   part("close").addEventListener("click", () => dialog.close());
+  // A chosen object stays chosen in the other view.
   depthButton?.addEventListener("click", () => {
-    depth?.toggle();
-    replaceAddress(depth?.shown ? DEPTH_ADDRESS : PHOTO_ADDRESS);
+    const object = depth?.shown
+      ? viewIn(location.hash).object
+      : labels.chosen?.simbad;
+    showDepth(!depth?.shown, { object });
+    const address = depth?.shown ? depthAddressOf : photoAddressOf;
+    replaceAddress(withLabels(address({ object }), labeled));
+  });
+  labelsButton?.addEventListener("click", () => {
+    showLabels(!labeled);
+    replaceAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
-    // The 3D view has keys of its own.
-    if (!depth?.shown && pressKey(event.key)) event.preventDefault();
+    // The 3D view has keys of its own, and Escape deselects there too.
+    if (depth?.shown) return;
+    if (event.key === "Escape" && labels.chosen) {
+      labels.deselect();
+      event.preventDefault();
+    } else if (pressKey(event.key)) event.preventDefault();
   });
 }
 

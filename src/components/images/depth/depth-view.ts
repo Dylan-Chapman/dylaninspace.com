@@ -454,6 +454,11 @@ export async function openDepthView(
     goTo(view: View) {
       goTo(view);
     },
+    /** Labels the other objects in the photograph, or takes their labels away. */
+    showLabels(on: boolean) {
+      marks.showLabels(on);
+      motion.redraw();
+    },
     /** Stops drawing, removes the view and frees its memory on the GPU. */
     close() {
       choose(-1);

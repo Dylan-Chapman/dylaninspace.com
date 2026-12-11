@@ -5,6 +5,7 @@
  */
 import type { PlateSolve } from "@/utils/stars";
 import type { ObjectInView } from "@/utils/other-objects";
+import ObjectLabels from "../ObjectLabels.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
 import StarPanel from "../depth/StarPanel.astro";
@@ -23,8 +24,8 @@ interface Props {
    * photograph at full size, where to fetch the stars and any star details,
    * how far away the photographed object is in light-years, whether it's
    * another galaxy, the plate solve, and where to fetch the sky its trip in
-   * from the ground starts from, if it has one, and the other objects the
-   * reader can choose. Without it the viewer has no 3D view.
+   * from the ground starts from, if it has one. Without it the viewer has
+   * no 3D view.
    */
   depth?: {
     starless: string;
@@ -35,23 +36,35 @@ interface Props {
     name?: string;
     galaxy?: boolean;
     plateSolve: PlateSolve;
-    others: ObjectInView[];
   };
+  /** The other objects in the photograph, which the viewer can label and the reader can choose. */
+  objects?: ObjectInView[];
   class?: string;
 }
 
-const { full, alt, title, depth, class: className } = Astro.props;
+const { full, alt, title, depth, objects = [], class: className } = Astro.props;
+const labels = objects.length > 0;
 const id = VIEWER_ID;
 ---
 
 <a
   href={full.src}
-  class:list={["block w-fit cursor-zoom-in", className]}
+  class:list={["group/photo relative block w-fit cursor-zoom-in", className]}
   data-photo-viewer-open={id}
   data-width={full.width}
   data-height={full.height}
 >
   <slot />
+  {/* Pointing at the photograph labels its other objects, as a preview of what the viewer can show. */}
+  {labels && (
+    <ObjectLabels
+      objects={objects}
+      width={full.width}
+      height={full.height}
+      data-showing
+      class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover/photo:opacity-100 motion-reduce:transition-none"
+    />
+  )}
   <span class="sr-only">Open the photograph at full size</span>
 </a>
 
@@ -64,6 +77,7 @@ const id = VIEWER_ID;
   id={id}
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
+  data-objects={labels ? JSON.stringify(objects) : undefined}
   aria-label={`${title}, at full size`}
   class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
 >
@@ -117,6 +131,16 @@ const id = VIEWER_ID;
             Actual size
           </button>
         </div>
+        {labels && (
+          <button
+            type="button"
+            data-labels-toggle
+            aria-pressed="false"
+            class="viewer-button ml-3"
+          >
+            Labels
+          </button>
+        )}
         {depth && (
           <button
             type="button"
@@ -133,61 +157,80 @@ const id = VIEWER_ID;
         </button>
       </div>
     </div>
-    <div
-      data-stage
-      data-photo-only
-      class="relative flex-1 cursor-zoom-in touch-none overflow-hidden select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
-    >
-      <img
-        data-photo
-        alt={alt}
-        draggable="false"
-        class="absolute top-0 left-0 max-w-none origin-top-left"
-      />
-      <p
-        data-loading
-        hidden
-        class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+    {/*
+      The panel about a chosen star or object goes beside the stage on a
+      screen held sideways, and under it otherwise, in either view.
+    */}
+    <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
+      <div
+        data-stage
+        data-photo-only
+        class="relative min-h-0 flex-1 cursor-zoom-in touch-none overflow-hidden select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
       >
-        Loading the full-size photograph…
-      </p>
+        <img
+          data-photo
+          alt={alt}
+          draggable="false"
+          class="absolute top-0 left-0 max-w-none origin-top-left"
+        />
+        {labels && (
+          <ObjectLabels
+            objects={objects}
+            width={full.width}
+            height={full.height}
+            choosable
+            data-photo-labels
+            class="pointer-events-none absolute top-0 left-0 origin-top-left"
+            style={`width: ${full.width}px; height: ${full.height}px`}
+          />
+        )}
+        <p
+          data-loading
+          hidden
+          class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+        >
+          Loading the full-size photograph…
+        </p>
+      </div>
+      {depth && (
+        <div
+          data-depth-only
+          hidden
+          data-depth-stage
+          role="img"
+          aria-label={alt}
+          class="relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
+        >
+          <p id={`${id}-depth-keys`} class="sr-only">
+            In the 3D view, press + and − to travel, the arrow keys to move
+            sideways, and N or Shift+N to choose the next or previous star or
+            object.
+          </p>
+          <p
+            data-depth-loading
+            class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
+          >
+            Loading the 3D view…
+          </p>
+          {/*
+            Shown where the toolbar has no room for the hint. It hides while
+            a star's details fill the lower part of the screen, so it
+            doesn't cover what's left of the photograph. A dark halo keeps
+            it readable over the stars and the trip's lines.
+          */}
+          <p
+            data-depth-hint
+            class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted text-shadow-[0_0_2px_var(--color-night-950),0_0_6px_var(--color-night-950),0_0_12px_var(--color-night-950)] lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
+          >
+            <DepthHint />
+          </p>
+          <StarMarks objects={objects} />
+        </div>
+      )}
+      {(depth || labels) && <StarPanel />}
     </div>
     {depth && (
-      <div data-depth-only hidden class="flex min-h-0 flex-1 flex-col">
-        <p id={`${id}-depth-keys`} class="sr-only">
-          In the 3D view, press + and − to travel, the arrow keys to move
-          sideways, and N or Shift+N to choose the next or previous star.
-        </p>
-        {/* The panel about a chosen star goes beside the stage on a screen held sideways, and under it otherwise. */}
-        <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
-          <div
-            data-depth-stage
-            role="img"
-            aria-label={alt}
-            class="relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
-          >
-            <p
-              data-depth-loading
-              class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
-            >
-              Loading the 3D view…
-            </p>
-            {/*
-              Shown where the toolbar has no room for the hint. It hides while
-              a star's details fill the lower part of the screen, so it
-              doesn't cover what's left of the photograph. A dark halo keeps
-              it readable over the stars and the trip's lines.
-            */}
-            <p
-              data-depth-hint
-              class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted text-shadow-[0_0_2px_var(--color-night-950),0_0_6px_var(--color-night-950),0_0_12px_var(--color-night-950)] lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
-            >
-              <DepthHint />
-            </p>
-            <StarMarks />
-          </div>
-          <StarPanel />
-        </div>
+      <div data-depth-only hidden>
         <DistanceScale />
       </div>
     )}

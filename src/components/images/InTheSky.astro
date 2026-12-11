@@ -108,15 +108,7 @@ const enlarged = closeUp(
           height={position.height}
         />
       )}
-      {others && (
-        <OthersInView
-          slot="others-in-view"
-          {...others}
-          solve={solve}
-          width={photo.width}
-          height={photo.height}
-        />
-      )}
+      {others && <OthersInView slot="others-in-view" {...others} />}
     </DetailList>
     <FieldBesideTheMoon
       photo={photo}

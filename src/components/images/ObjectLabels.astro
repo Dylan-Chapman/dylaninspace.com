@@ -1,0 +1,104 @@
+---
+/**
+ * Labels for the other objects in a photograph: a ring around each at its
+ * catalog size, with a short line up to its name. It covers the photograph
+ * and is laid out in the photograph's pixels, so it can be scaled with it;
+ * the rings' lines and the names stay the same size on the screen, as long
+ * as `--zoom` says how much it's scaled. A label shows while the labels have
+ * `data-showing`, or while its ring and name have `data-chosen`. Pointing
+ * at it is shown by `data-hovered` on both.
+ */
+import type { HTMLAttributes } from "astro/types";
+import type { ObjectInView } from "@/utils/other-objects";
+import { halfHeightOf, namePlacement } from "@/utils/object-labels";
+import ObjectName from "./ObjectName.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  objects: ObjectInView[];
+  /** The photograph's size in pixels. */
+  width: number;
+  height: number;
+  /**
+   * Makes each name a button that chooses its object, for the viewer. On the
+   * page the labels sit inside the link that opens the viewer, so they're
+   * only drawn.
+   */
+  choosable?: boolean;
+}
+
+const {
+  objects,
+  width,
+  height,
+  choosable = false,
+  class: className,
+  ...attributes
+} = Astro.props;
+
+// The space a name and its line need, as a share of the photograph, judged
+// by eye on the page's photograph at its narrowest.
+const room = { across: 0.12 * width, up: 0.08 * height };
+const labels = objects.map(({ name, outline }) => {
+  const { x, y, rx, ry, rotation } = outline;
+  const halfHeight = halfHeightOf(rx, ry, (rotation * Math.PI) / 180);
+  return {
+    name,
+    outline,
+    ...namePlacement({ x, y, halfHeight }, { width }, room),
+  };
+});
+const shownWhenWanted =
+  "invisible opacity-0 transition-[opacity,visibility] duration-200 group-data-showing/labels:visible group-data-showing/labels:opacity-100 data-chosen:visible data-chosen:opacity-100 motion-reduce:transition-none";
+---
+
+<div
+  class:list={["group/labels", className]}
+  aria-hidden={choosable ? undefined : "true"}
+  {...attributes}
+>
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    preserveAspectRatio="none"
+    fill="none"
+    class="absolute inset-0 size-full overflow-visible"
+  >
+    {labels.map(({ outline: { x, y, rx, ry, rotation } }, i) => (
+      <g
+        data-object-ring={i}
+        transform={`rotate(${rotation} ${x} ${y})`}
+        class:list={["group/ring", shownWhenWanted]}
+      >
+        {/* A dark edge under each ring keeps it visible against the bright parts of the photograph. */}
+        <ellipse
+          cx={x}
+          cy={y}
+          rx={rx}
+          ry={ry}
+          vector-effect="non-scaling-stroke"
+          stroke-width="3.5"
+          class="stroke-night-950/50"
+        />
+        <ellipse
+          cx={x}
+          cy={y}
+          rx={rx}
+          ry={ry}
+          vector-effect="non-scaling-stroke"
+          stroke-width="1"
+          class="stroke-ink/70 group-data-chosen/ring:stroke-ink group-data-hovered/ring:stroke-ink"
+        />
+      </g>
+    ))}
+  </svg>
+  {labels.map(({ name, x, y, below, align }, i) => (
+    <ObjectName
+      data-object-label={i}
+      name={name}
+      below={below}
+      align={align}
+      button={choosable}
+      class={shownWhenWanted}
+      style={`left: ${(x / width) * 100}%; top: ${(y / height) * 100}%; scale: calc(1 / var(--zoom, 1))`}
+    />
+  ))}
+</div>

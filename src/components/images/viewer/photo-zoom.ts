@@ -22,6 +22,8 @@ export interface ZoomParts {
   zoomOutButton: HTMLButtonElement;
   /** Switches between the whole photograph and a closer look. */
   switchButton: HTMLButtonElement;
+  /** The labels over the photograph, which move and zoom with it. */
+  labels?: HTMLElement | null;
 }
 
 export interface Photograph {
@@ -32,8 +34,16 @@ export interface Photograph {
 }
 
 export function photoZoom(parts: ZoomParts, photograph: Photograph) {
-  const { stage, photo, level, zoomInButton, zoomOutButton, switchButton } =
-    parts;
+  const {
+    stage,
+    photo,
+    level,
+    zoomInButton,
+    zoomOutButton,
+    switchButton,
+    labels,
+  } = parts;
+  const moved = labels ? [photo, labels] : [photo];
   const { shown } = photograph;
   photo.style.width = `${photograph.width}px`;
   photo.style.height = `${photograph.height}px`;
@@ -57,7 +67,9 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     const { scale, x, y } = placement;
     const now = limits();
     const whole = isWhole(scale, now);
-    photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    for (const element of moved)
+      element.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    labels?.style.setProperty("--zoom", String(scale));
     level.textContent = `${Math.round((scale / now.actual) * 100)}%`;
     zoomOutButton.disabled = whole;
     zoomInButton.disabled = isClosest(scale, now);
@@ -68,12 +80,15 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   // Ease a jump, such as a double-click, instead of snapping to it.
   function glide() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    photo.style.transition = "transform 200ms ease-out";
-    photo.addEventListener(
-      "transitionend",
-      () => (photo.style.transition = ""),
-      { once: true },
-    );
+    for (const element of moved) {
+      element.style.transition =
+        "transform 200ms ease-out, --zoom 200ms ease-out";
+      element.addEventListener(
+        "transitionend",
+        () => (element.style.transition = ""),
+        { once: true },
+      );
+    }
   }
 
   function place(next: Placement, gliding = false) {

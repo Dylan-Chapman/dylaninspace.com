@@ -1,5 +1,16 @@
 ---
-/** The marks over the 3D view's stage for a chosen star, and for the star a click would choose. */
+/**
+ * The marks over the 3D view's stage for a chosen star or object, for the one
+ * a click would choose, and the labels on the other objects in view.
+ */
+import type { ObjectInView } from "@/utils/other-objects";
+import ObjectName from "../ObjectName.astro";
+
+interface Props {
+  objects: ObjectInView[];
+}
+
+const { objects } = Astro.props;
 const chosenOnly =
   "opacity-0 transition-opacity duration-200 group-data-chosen:opacity-100 motion-reduce:transition-none";
 ---
@@ -14,9 +25,11 @@ const chosenOnly =
     {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
     <g class="stroke-night-950/50">
       <path data-star-hover stroke-width="3.5" />
+      <path data-object-rings stroke-width="3.5" />
     </g>
     <g class="stroke-ink/70">
       <path data-star-hover stroke-width="1" />
+      <path data-object-rings stroke-width="1" />
     </g>
     {/* Dashes are hidden inside a circle around the chosen star, so they stop short of its ring. Each dash's dark edge is hidden inside a slightly smaller circle, so it still shows at the dash's end. */}
     <mask id="star-dashes-clear" maskUnits="userSpaceOnUse">
@@ -58,4 +71,7 @@ const chosenOnly =
       chosenOnly,
     ]}
   ></p>
+  {objects.map(({ name }) => (
+    <ObjectName data-object-tag name={name} hidden />
+  ))}
 </div>

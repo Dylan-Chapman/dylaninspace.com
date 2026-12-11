@@ -82,10 +82,15 @@ A note on the line names the catalog and the name it lists the object under, suc
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 After "Real size", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
-Each name links to the object's page in SIMBAD, followed by its kind, how far away it is compared with the photographed object and where it is on the photograph, such as "NGC 5474, a dwarf spiral galaxy about as far away as the Pinwheel Galaxy, in the top-left corner" and "NGC 5485, an elliptical galaxy about four times as far away, in the top-right corner".
-The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only the first time, so the line doesn't repeat it.
+It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and NGC 5473, about four to five times as far away", and each name links to the object's page in SIMBAD.
+The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only in the first group, so the line doesn't repeat it.
 An object at least 1.75 times as far away, or that much nearer, is "about twice" or "about N times" as far; one within a quarter of the photographed object's distance is "about as far away".
-When the entry doesn't give the photographed object's distance, each object gives its own instead.
+When the entry doesn't give the photographed object's distance, each object gives its own instead, and objects SIMBAD lists no distance for come last.
+The line stays short, since where each object is and what kind it is are easier to see on the photograph itself.
+Under it, "Label them on the photograph" opens the viewer with the objects labeled.
+
+Pointing at the page's photograph labels the same objects on it, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line up to its name.
+Touch screens have no pointing, so on a phone the link and the viewer's "Labels" button are the way to the labels.
 The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
 `npm run catalog` fetches where each one is and how large, and how far away it is, as the middle of the distances SIMBAD lists measurements of, so no distance is typed by hand.
 It also prints the larger objects SIMBAD lists in the photograph that the entry leaves out, as suggestions to add.

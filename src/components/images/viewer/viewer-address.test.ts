@@ -4,7 +4,10 @@ import {
   depthAddressOf,
   isDepthAddress,
   isViewerAddress,
+  labelsIn,
+  photoAddressOf,
   viewIn,
+  withLabels,
 } from "./viewer-address";
 
 // Near the Rosette Nebula, with one of its stars chosen.
@@ -140,5 +143,60 @@ describe("the trip in from the ground", () => {
 
   it("goes to a place rather than the trip when an address gives both", () => {
     expect(viewIn("#3d?sky&ly=3270&ra=98.0123&dec=4.9061")).toEqual({ place });
+  });
+});
+
+describe("an object chosen on the photograph", () => {
+  it("is named in the photograph's address", () => {
+    expect(photoAddressOf({})).toBe("#photograph");
+    expect(photoAddressOf({ object: "NGC 5474" })).toBe(
+      "#photograph?object=NGC%205474",
+    );
+  });
+
+  it("reads back from the photograph's address, which opens the viewer", () => {
+    expect(viewIn("#photograph?object=NGC%205474")).toEqual({
+      object: "NGC 5474",
+    });
+    expect(isViewerAddress("#photograph?object=NGC%205474", false)).toBe(true);
+  });
+
+  it("takes nothing else from the photograph's address", () => {
+    expect(viewIn("#photograph?ly=3270&ra=98.0123&dec=4.9061")).toEqual({});
+  });
+});
+
+describe("labeling the objects", () => {
+  it("adds labels to the end of either view's address", () => {
+    expect(withLabels("#photograph", true)).toBe("#photograph?labels");
+    expect(withLabels("#3d?ly=3270&ra=98.0123&dec=4.9061", true)).toBe(
+      "#3d?ly=3270&ra=98.0123&dec=4.9061&labels",
+    );
+    expect(withLabels("#3d", false)).toBe("#3d");
+  });
+
+  it("takes labels off an address that has them, and never adds them twice", () => {
+    expect(withLabels("#photograph?labels", false)).toBe("#photograph");
+    expect(withLabels("#3d?labels&ly=3270", false)).toBe("#3d?ly=3270");
+    expect(withLabels("#3d?sky&labels", true)).toBe("#3d?sky&labels");
+  });
+
+  it("reads labels from either view's address", () => {
+    expect(labelsIn("#photograph?labels")).toBe(true);
+    expect(labelsIn("#photograph?object=NGC%205474&labels")).toBe(true);
+    expect(labelsIn("#3d?labels")).toBe(true);
+    expect(labelsIn("#3d?ly=3270&ra=98.0123&dec=4.9061")).toBe(false);
+    expect(labelsIn("#photograph")).toBe(false);
+  });
+
+  it("leaves the rest of the view as it is", () => {
+    expect(viewIn("#3d?ly=3270&ra=98.0123&dec=4.9061&labels")).toEqual({
+      place,
+    });
+    expect(viewIn("#photograph?labels")).toEqual({});
+  });
+
+  it("reads no labels from an address that isn't the viewer's", () => {
+    expect(labelsIn("#notes?labels")).toBe(false);
   });
 });

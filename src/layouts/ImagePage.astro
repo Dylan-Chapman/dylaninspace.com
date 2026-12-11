@@ -112,14 +112,13 @@ const {
 const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
 
-const depth = depthOnly &&
-  plateSolve && {
-    ...depthOnly,
-    plateSolve,
-    others: (others?.objects ?? []).map((object) =>
-      objectInView(object, others!.main, plateSolve),
-    ),
-  };
+const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
+const objectsInView =
+  others && plateSolve
+    ? others.objects.map((object) =>
+        objectInView(object, others.main, plateSolve),
+      )
+    : [];
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,
@@ -196,6 +195,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             alt={image.alt}
             title={title}
             depth={depth && starless && { ...depth, starless: starless.src }}
+            objects={objectsInView}
           >
             <Image
               src={image.src}

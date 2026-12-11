@@ -27,7 +27,8 @@ export function starPanel(
     onClose,
     signal,
   }: {
-    photographed: Photographed;
+    /** The photographed object, which a star's distance is compared with. Only the 3D view chooses stars. */
+    photographed?: Photographed;
     /** Where a pointer is on the stage, which the bar is dragged across. */
     pointOnStage: (event: PointerEvent) => { x: number; y: number };
     /** Called when the reader closes the panel, which deselects the star. */
@@ -92,7 +93,7 @@ export function starPanel(
   function describe(star: ChosenStar) {
     const { kind, where, notable, certainty } = describeStar(
       star,
-      photographed,
+      photographed!,
     );
     heading(
       kind,

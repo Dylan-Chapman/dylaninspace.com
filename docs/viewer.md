@@ -13,6 +13,20 @@ On a page that was already zoomed in, the viewer is laid out at the size of the 
 An image with star data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
 Browsers without WebGL2 don't offer the 3D view.
 
+## Labeling the objects in the photograph
+
+An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line up to its name.
+The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
+They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
+A name goes above its ring, or below it near the top edge, and starts or ends at its line near a side, so it stays on the photograph.
+Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen.
+
+Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object, and its name turns the accent color, as it does while it's pointed at.
+Its name is a button, so a keyboard reader can choose it too.
+Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
+Only an object whose label shows can be chosen on the photograph, since without labels nothing shows the reader it can be.
+In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
+
 ## What the 3D view shows
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
@@ -190,4 +204,6 @@ Once the reader leaves Earth, the address also says where they are, such as `#3d
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
 A chosen object adds the name the entry lists it under instead, such as `&object=NGC%205474`.
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
+An object chosen on the photograph is named the same way, such as `#photograph?object=NGC%205474`.
+With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

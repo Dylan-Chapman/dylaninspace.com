@@ -2,7 +2,11 @@
 import type { Controls, Scene, View } from "../depth/depth-view";
 import { partsOf } from "./viewer-parts";
 
-type OpenView = { goTo(view: View): void; close(): void };
+type OpenView = {
+  goTo(view: View): void;
+  showLabels(on: boolean): void;
+  close(): void;
+};
 
 export function depthSwitch(
   dialog: HTMLDialogElement,
@@ -24,12 +28,14 @@ export function depthSwitch(
   };
   const scene: Scene = {
     ...JSON.parse(dialog.dataset.depth!),
+    others: JSON.parse(dialog.dataset.objects ?? "[]"),
     photograph: photograph.src,
     width: photograph.width,
     height: photograph.height,
   };
 
   let shown = false;
+  let labeled = false;
   let opened: Promise<OpenView | undefined> | undefined;
   let loads = 0;
 
@@ -55,6 +61,7 @@ export function depthSwitch(
         if (shown) onRest(rested);
       });
       if (isLatest()) loadingLine.hidden = true;
+      open.showLabels(labeled);
       return open;
     } catch (error) {
       console.error(error);
@@ -98,8 +105,11 @@ export function depthSwitch(
     get shown() {
       return shown;
     },
+    showLabels(on: boolean) {
+      labeled = on;
+      opened?.then((open) => open?.showLabels(on));
+    },
     show,
     hide,
-    toggle: () => (shown ? hide() : show()),
   };
 }

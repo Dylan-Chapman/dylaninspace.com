@@ -66,6 +66,17 @@
   }
 }
 
+/*
+ * How much the viewer has zoomed the photograph, which the labels over it
+ * divide their names' size by, so the names stay the same size on the
+ * screen. It's registered as a number so it eases with the photograph.
+ */
+@property --zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer base {
   :root,
   .surface-sky {

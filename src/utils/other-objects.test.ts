@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogObject } from "./object-size";
 import {
-  aboutInView,
   distanceText,
   farComparedWith,
-  kindInText,
+  groupedByDistance,
   objectInView,
   outlineOnPhotograph,
   placeOnPhotograph,
@@ -94,13 +93,6 @@ describe("how far an object is compared with the photographed one", () => {
     );
   });
 
-  it("can leave out the photographed object's name", () => {
-    expect(farComparedWith(87_000_000, pinwheel, true)).toBe(
-      "about four times as far away",
-    );
-    expect(farComparedWith(14_000_000, pinwheel, true)).toBe("nearer");
-  });
-
   it("rounds large numbers of times roughly", () => {
     expect(farComparedWith(1_000_000_000, pinwheel)).toBe(
       "about 50 times as far away as the Pinwheel Galaxy",
@@ -134,59 +126,74 @@ describe("the panel's sentences on how far away an object is", () => {
   });
 });
 
-describe("the kind of object in running text", () => {
-  it("starts lowercase, after a or an", () => {
-    expect(kindInText("Dwarf galaxy")).toBe("a dwarf galaxy");
-    expect(kindInText("Elliptical galaxy")).toBe("an elliptical galaxy");
-  });
-});
-
 it("writes SIMBAD's names as a reader would", () => {
   expect(readableName("NGC  5474")).toBe("NGC 5474");
   expect(readableName("NAME Rosette Nebula")).toBe("Rosette Nebula");
 });
 
-describe("what In the sky says about each object", () => {
-  const other: OtherObject = {
-    simbad: "NGC 5474",
-    type: "Dwarf spiral galaxy",
-    catalog: { ...ngc5474, ra: 211.2, dec: 54.5 },
-  };
-  const about = (objects: OtherObject[], main: MainObject = pinwheel) =>
-    aboutInView(objects, main, northUp, 2000, 1500);
-
-  it("gives its kind, how far it is compared with the photographed object, and where it is", () => {
-    expect(about([other])).toEqual([
-      "a dwarf spiral galaxy about as far away as the Pinwheel Galaxy, in the top-left corner",
-    ]);
-  });
-
-  it("names the photographed object only in the first comparison", () => {
-    const far = {
-      ...other,
-      type: "Elliptical galaxy",
-      catalog: {
-        ...other.catalog,
-        distance: { lightYears: 87_000_000, measurements: 9 },
-      },
+describe("what In the sky says about the objects, grouped by distance", () => {
+  const at = (simbad: string, lightYears?: number): OtherObject => {
+    const { distance: _, ...catalog } = ngc5474;
+    return {
+      simbad,
+      type: "Galaxy",
+      catalog: lightYears
+        ? { ...catalog, distance: { lightYears, measurements: 3 } }
+        : catalog,
     };
-    expect(about([other, far])).toEqual([
-      "a dwarf spiral galaxy about as far away as the Pinwheel Galaxy, in the top-left corner",
-      "an elliptical galaxy about four times as far away, in the top-left corner",
+  };
+  const said = (objects: OtherObject[], main: MainObject = pinwheel) =>
+    groupedByDistance(objects, main).map(
+      ({ objects, text }) =>
+        `${objects.map((object) => object.simbad).join(" + ")}: ${text}`,
+    );
+
+  it("names the companions and the galaxies far behind together, nearest first", () => {
+    expect(
+      said([
+        at("NGC 5474", 22_400_000),
+        at("NGC 5485", 87_000_000),
+        at("NGC 5477", 22_000_000),
+        at("NGC 5473", 109_000_000),
+      ]),
+    ).toEqual([
+      "NGC 5477 + NGC 5474: about as far away as the Pinwheel Galaxy",
+      "NGC 5485 + NGC 5473: about four to five times as far away",
     ]);
   });
 
-  it("gives its own distance when the entry doesn't give the photographed object's", () => {
-    expect(about([other], { name: "the Pinwheel Galaxy" })).toEqual([
-      "a dwarf spiral galaxy 22 million light-years away, in the top-left corner",
+  it("names the photographed object in the first comparison, whichever it is", () => {
+    expect(said([at("NGC 5485", 87_000_000)])).toEqual([
+      "NGC 5485: about four times as far away as the Pinwheel Galaxy",
+    ]);
+    expect(said([at("A", 7_000_000), at("B", 30_000_000)])).toEqual([
+      "A: about three times nearer than the Pinwheel Galaxy",
+      "B: farther away",
     ]);
   });
 
-  it("leaves out the distance when SIMBAD lists none, and names the photographed object at the next comparison", () => {
-    const { distance: _, ...without } = other.catalog;
-    expect(about([{ ...other, catalog: without }, other])).toEqual([
-      "a dwarf spiral galaxy, in the top-left corner",
-      "a dwarf spiral galaxy about as far away as the Pinwheel Galaxy, in the top-left corner",
+  it("says twice rather than two times", () => {
+    expect(said([at("NGC 5485", 44_000_000)])).toEqual([
+      "NGC 5485: about twice as far away as the Pinwheel Galaxy",
+    ]);
+  });
+
+  it("puts the objects SIMBAD lists no distance for last", () => {
+    expect(said([at("A"), at("B"), at("NGC 5474", 22_400_000)])).toEqual([
+      "NGC 5474: about as far away as the Pinwheel Galaxy",
+      "A + B: whose distances SIMBAD doesn't list",
+    ]);
+    expect(said([at("A")])).toEqual(["A: whose distance SIMBAD doesn't list"]);
+  });
+
+  it("gives each object's own distance when the entry doesn't give the photographed object's", () => {
+    expect(
+      said([at("NGC 5485", 87_000_000), at("NGC 5474", 22_400_000)], {
+        name: "the Pinwheel Galaxy",
+      }),
+    ).toEqual([
+      "NGC 5474: 22 million light-years away",
+      "NGC 5485: 87 million light-years away",
     ]);
   });
 });

@@ -1,43 +1,54 @@
 ---
 /**
- * The other objects in a photograph, one to a line, each named with a link
- * to its page in SIMBAD, then what it is, how far away it is compared with
- * the photographed object, and where it is on the photograph.
+ * The other objects in a photograph in one sentence, grouped by how far away
+ * they are compared with the photographed object, each name linking to its
+ * page in SIMBAD. A link after it opens the viewer with the objects labeled,
+ * shown once the viewer's script is running.
  */
+import { simbadPageHref } from "@/utils/archive-hosts";
 import {
-  aboutInView,
+  groupedByDistance,
   readableName,
   type MainObject,
   type OtherObject,
 } from "@/utils/other-objects";
-import { simbadPageHref } from "@/utils/archive-hosts";
-import type { PlateSolve } from "@/utils/stars";
+import { LABELED_PHOTO_ADDRESS } from "./viewer/viewer-address";
 
 interface Props {
   objects: OtherObject[];
   main: MainObject;
-  solve: PlateSolve;
-  /** The photograph's size in pixels. */
-  width: number;
-  height: number;
 }
 
-const { objects, main, solve, width, height } = Astro.props;
-const about = aboutInView(objects, main, solve, width, height);
+const { objects, main } = Astro.props;
+const groups = groupedByDistance(objects, main);
 ---
 
-<ul class="flex flex-col gap-1.5">
-  {objects.map((object, i) => (
-    <li>
-      <a
-        href={simbadPageHref(object.simbad)}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="whitespace-nowrap text-accent underline decoration-1 underline-offset-4"
-      >
-        {readableName(object.simbad)}
-      </a>
-      , {about[i]}
-    </li>
+<p>
+  {groups.map((group, g) => (
+    <>
+      {g > 0 && "; "}
+      {group.objects.map((object, i) => (
+        <>
+          {i > 0 && (i === group.objects.length - 1 ? " and " : ", ")}
+          <a
+            href={simbadPageHref(object.simbad)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whitespace-nowrap text-accent underline decoration-1 underline-offset-4"
+          >
+            {readableName(object.simbad)}
+          </a>
+        </>
+      ))}
+      , {group.text}
+    </>
   ))}
-</ul>
+</p>
+<a
+  href={LABELED_PHOTO_ADDRESS}
+  data-labels-open
+  hidden
+  class="mt-1.5 inline-block text-accent underline decoration-1 underline-offset-4"
+>
+  Label them on the photograph
+</a>

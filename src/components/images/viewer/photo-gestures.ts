@@ -1,4 +1,4 @@
-/** Scrolling, dragging, pinching and double-tapping the photograph, and clicking beside it. */
+/** Scrolling, dragging, pinching and double-tapping the photograph, and clicking on it or beside it. */
 import { pointOn } from "../point-on";
 import type { Placement, Point } from "./photo-placement";
 import type { PhotoZoom } from "./photo-zoom";
@@ -28,7 +28,14 @@ export function photoGestures(
   stage: HTMLElement,
   photo: HTMLImageElement,
   zoom: PhotoZoom,
-  onTapBeside: () => void,
+  {
+    onTap,
+    onTapBeside,
+  }: {
+    /** Called for a tap or a click, and says whether it did something with it. */
+    onTap: (event: PointerEvent) => boolean;
+    onTapBeside: () => void;
+  },
 ) {
   const pointAt = (event: { clientX: number; clientY: number }) =>
     pointOn(stage, event);
@@ -123,6 +130,7 @@ export function photoGestures(
       lastTap = isDouble ? null : { time: now, at };
       if (isDouble) return zoom.switchZoom(at);
     }
+    if (onTap(event)) return;
     const box = photo.getBoundingClientRect();
     const onPhoto =
       event.clientX >= box.left &&

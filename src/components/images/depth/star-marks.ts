@@ -1,7 +1,8 @@
 /**
- * Places the marks for a chosen star or object, and the ring around the one
- * a click would choose.
+ * Places the marks for a chosen star or object, the ring around the one a
+ * click would choose, and the labels on the other objects.
  */
+import { halfHeightOf, namePlacement } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
@@ -65,6 +66,14 @@ export function starMarks(
   const rings = marks.querySelectorAll("[data-star-ring]");
   const hoverRings = marks.querySelectorAll("[data-star-hover]");
   const tag = part("tag");
+  const labelRings = marks.querySelectorAll("[data-object-rings]");
+  const labels = [
+    ...marks.querySelectorAll<HTMLElement>("[data-object-tag]"),
+  ].map((label) => ({
+    label,
+    name: label.querySelector<HTMLElement>("[data-object-name]")!,
+  }));
+  let labeled = false;
   const { nebula } = projection;
 
   // Where a point on the line from Earth through a star is on the stage, in
@@ -151,7 +160,44 @@ export function starMarks(
     tag.style.transform = `translate(${right > 0 ? toX : toX - tag.offsetWidth}px, ${up < 0 ? toY - tag.offsetHeight : toY}px)`;
   }
 
+  // Labels every object whose middle is on the stage, except a chosen one,
+  // which has its own tag. On the trip in from the ground, the photograph is
+  // drawn small in the sky, so the objects aren't labeled.
+  function drawLabels(aim: number[], along: number, chosenObject: number) {
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    let path = "";
+    labels.forEach(({ label, name }, object) => {
+      const outline = outlineOn(object, aim, along);
+      const shown =
+        labeled &&
+        along >= 0 &&
+        object !== chosenObject &&
+        outline.x >= 0 &&
+        outline.x <= w &&
+        outline.y >= 0 &&
+        outline.y <= h;
+      label.hidden = !shown;
+      if (!shown) return;
+      path += outlinePath(outline);
+      const halfHeight = halfHeightOf(outline.rx, outline.ry, outline.rotation);
+      const place = namePlacement(
+        { ...outline, halfHeight },
+        { width: w },
+        { across: name.offsetWidth, up: name.offsetHeight + LEADER },
+      );
+      label.style.transform = `translate(${place.x}px, ${place.y}px)`;
+      label.toggleAttribute("data-below", place.below);
+      label.dataset.align = place.align;
+    });
+    labelRings.forEach((ring) => ring.setAttribute("d", path));
+  }
+
   return {
+    /** Labels the other objects, or takes their labels away. */
+    showLabels(on: boolean) {
+      labeled = on;
+    },
+
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
@@ -192,8 +238,9 @@ export function starMarks(
           hoverPath = circle(x, y, ringAround(hovered, eye));
       }
       hoverRings.forEach((ring) => ring.setAttribute("d", hoverPath));
-      if (chosen < 0) return;
       const chosenObject = choices.objectOf(chosen);
+      drawLabels(aim, along, chosenObject);
+      if (chosen < 0) return;
       if (chosenObject >= 0) {
         hideDashes();
         const outline = outlineOn(chosenObject, aim, along);

@@ -61,35 +61,6 @@ const ABOUT_AS_FAR = 1.25;
 // Distances further apart than this ratio are given as a number of times.
 const TIMES = 1.75;
 
-/**
- * How far an object is compared with the photographed one, starting
- * lowercase: "about as far away as the Pinwheel Galaxy", "about four times
- * as far away as the Pinwheel Galaxy". `withoutName` leaves out the
- * photographed object's name, for a list that has already given it.
- */
-export function farComparedWith(
-  distance: number,
-  main: Required<MainObject>,
-  withoutName = false,
-) {
-  const ratio = distance / main.distance;
-  const times = (ratio: number) => {
-    const count = roundRoughly(Math.round(ratio));
-    return count === 2 ? "twice" : `${countInWords(count)} times`;
-  };
-  const as = withoutName ? "" : ` as ${main.name}`;
-  const than = withoutName ? "" : ` than ${main.name}`;
-  if (ratio <= ABOUT_AS_FAR && ratio >= 1 / ABOUT_AS_FAR)
-    return `about as far away${as}`;
-  if (ratio > 1)
-    return ratio < TIMES
-      ? `farther away${than}`
-      : `about ${times(ratio)} as far away${as}`;
-  return 1 / ratio < TIMES
-    ? `nearer${than}`
-    : `about ${times(1 / ratio)} nearer${than}`;
-}
-
 /** Whether an object is so much farther or nearer than the photographed one that it only looks close to it. */
 const onlyLooksClose = (distance: number, main: Required<MainObject>) => {
   const ratio = distance / main.distance;
@@ -100,41 +71,114 @@ const onlyLooksClose = (distance: number, main: Required<MainObject>) => {
 const twoFigures = (lightYears: number) =>
   formatLightYears(Number(lightYears.toPrecision(2)));
 
-/** The kind of object in running text, with "a" or "an": "a dwarf galaxy". */
-export function kindInText(type: string) {
-  const kind = type.charAt(0).toLowerCase() + type.slice(1);
-  return `${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}`;
-}
-
 const knownDistance = (main: MainObject): main is Required<MainObject> =>
   main.distance !== undefined;
 
+/** How many times as far, in words, for a range of whole numbers: "twice", "four to five times". */
+function timesInWords(fewest: number, most: number) {
+  if (fewest === most)
+    return fewest === 2 ? "twice" : `${countInWords(fewest)} times`;
+  return `${countInWords(fewest)} to ${countInWords(most)} times`;
+}
+
 /**
- * What "In the sky" says about each object after its name: "a dwarf galaxy
- * about as far away as the Pinwheel Galaxy, near the top". Only the first
- * comparison names the photographed object. The photograph is `width` by
- * `height` pixels.
+ * Which group an object goes in by its distance compared with the
+ * photographed one, and how many times as far or as near it is.
  */
-export function aboutInView(
+function distanceGroup(distance: number, main: Required<MainObject>) {
+  const ratio = distance / main.distance;
+  const times = (ratio: number) => roundRoughly(Math.round(ratio));
+  if (ratio <= ABOUT_AS_FAR && ratio >= 1 / ABOUT_AS_FAR)
+    return { group: "as far", times: 1 };
+  if (ratio >= TIMES) return { group: "times as far", times: times(ratio) };
+  if (ratio <= 1 / TIMES)
+    return { group: "times nearer", times: times(1 / ratio) };
+  return { group: ratio > 1 ? "farther" : "nearer", times: 1 };
+}
+
+/**
+ * How far an object, or a group of them, is compared with the photographed
+ * one, starting lowercase: "about as far away as the Pinwheel Galaxy",
+ * "about four to five times as far away". Without `name`, it leaves out the
+ * photographed object's name, for a line that has already given it.
+ */
+function comparison(
+  group: string,
+  fewest: number,
+  most: number,
+  name?: string,
+) {
+  const times = timesInWords(fewest, most);
+  const as = name ? ` as ${name}` : "";
+  const than = name ? ` than ${name}` : "";
+  return {
+    "as far": `about as far away${as}`,
+    farther: `farther away${than}`,
+    nearer: `nearer${than}`,
+    "times as far": `about ${times} as far away${as}`,
+    "times nearer": `about ${times} nearer${than}`,
+  }[group]!;
+}
+
+/** How far an object is compared with the photographed one: "about four times as far away as the Pinwheel Galaxy". */
+export function farComparedWith(distance: number, main: Required<MainObject>) {
+  const { group, times } = distanceGroup(distance, main);
+  return comparison(group, times, times, main.name);
+}
+
+/** A group of objects that "In the sky" names together, and what it says after their names. */
+export interface ObjectGroup {
+  objects: OtherObject[];
+  text: string;
+}
+
+/**
+ * The other objects grouped by how far away they are compared with the
+ * photographed one, nearest first, so that "In the sky" can say in one
+ * line which are near it and which only look near it: "NGC 5474 and NGC
+ * 5477, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5473 and
+ * NGC 5422, about four to five times as far away". Only the first
+ * comparison names the photographed object. When the entry doesn't give
+ * its distance, each object gives its own.
+ */
+export function groupedByDistance(
   objects: OtherObject[],
   main: MainObject,
-  solve: PlateSolve,
-  width: number,
-  height: number,
-) {
-  let named = false;
-  return objects.map(({ type, catalog }) => {
-    const [x, y] = skyToPixel(solve, catalog.ra, catalog.dec);
-    const distance = catalog.distance?.lightYears;
-    let far = "";
-    if (distance !== undefined && knownDistance(main)) {
-      far = ` ${farComparedWith(distance, main, named)}`;
-      named = true;
-    } else if (distance !== undefined) {
-      far = ` ${twoFigures(distance)} away`;
+): ObjectGroup[] {
+  const distanceOf = (object: OtherObject) =>
+    object.catalog.distance?.lightYears;
+  const unknown = objects.filter((object) => distanceOf(object) === undefined);
+  const known = objects
+    .filter((object) => distanceOf(object) !== undefined)
+    .toSorted((a, b) => distanceOf(a)! - distanceOf(b)!);
+  const groups: ObjectGroup[] = [];
+  if (!knownDistance(main)) {
+    for (const object of known)
+      groups.push({
+        objects: [object],
+        text: `${twoFigures(distanceOf(object)!)} away`,
+      });
+  } else {
+    const groupOf = (object: OtherObject) =>
+      distanceGroup(distanceOf(object)!, main);
+    for (const [group, members] of Map.groupBy(
+      known,
+      (object) => groupOf(object).group,
+    )) {
+      const counts = members.map((object) => groupOf(object).times);
+      const name = groups.length ? undefined : main.name;
+      groups.push({
+        objects: members,
+        text: comparison(group, Math.min(...counts), Math.max(...counts), name),
+      });
     }
-    return `${kindInText(type)}${far}, ${placeOnPhotograph(x, y, width, height)}`;
-  });
+  }
+  if (unknown.length)
+    groups.push({
+      objects: unknown,
+      text: `${unknown.length === 1 ? "whose distance" : "whose distances"} SIMBAD doesn't list`,
+    });
+  return groups;
 }
 
 /**
