@@ -27,15 +27,33 @@ const close = (actual: number[], expected: number[], digits = 3) =>
 
 describe("tripView", () => {
   it("starts with the first panel across the stage, its bottom edge at the stage's bottom", () => {
-    const start = tripView(rosette, wide)(0);
-    close(start.onStage(0, 100), [-512, 384]);
-    close(start.onStage(200, 100), [512, 384]);
+    const start = tripView(rosette, { width: 1280, height: 800 })(0);
+    close(start.onStage(0, 100), [-640, 400]);
+    close(start.onStage(200, 100), [640, 400]);
     expect(start.turn).toBe(0);
   });
 
-  it("shows more ground on a stage too tall for the sky above", () => {
+  it("starts on a phone with the first panel 70% of the stage's height, cut off at its sides around the photograph", () => {
     const start = tripView(rosette, phone)(0);
-    close(start.onStage(100, rosette.top), [0, -422]);
+    close(start.onStage(100, 100), [0, 422]);
+    close(start.onStage(100, 0), [0, 422 - 0.7 * 844]);
+    expect(start.onStage(0, 100)[0]).toBeLessThan(-195);
+    expect(start.onStage(200, 100)[0]).toBeGreaterThan(195);
+  });
+
+  it("keeps the first panel across a phone when the photograph is near its edge", () => {
+    const [a, b, c, d, e, f] = rosette.photo;
+    const nearLeft: TripSetting = {
+      ...rosette,
+      photo: [a, b, c, d, e - 90, f],
+    };
+    const start = tripView(nearLeft, phone)(0);
+    close(start.onStage(0, 100), [-195, 422]);
+  });
+
+  it("shows more ground on a stage too tall for the sky above", () => {
+    const start = tripView({ ...rosette, top: -10 }, phone)(0);
+    close(start.onStage(100, -10), [0, -422]);
     expect(start.onStage(100, 100)[1]).toBeLessThan(422);
   });
 

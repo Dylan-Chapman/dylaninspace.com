@@ -28,6 +28,10 @@ const LEAN_FROM = 0.8;
 const LEANS_FULLY = 2;
 const LEANS_AT_MOST = 0.6;
 const RECENTERS_BY = 6;
+// The first panel starts at least this share of the stage's height, so on a
+// phone it's cut off at its sides rather than squeezed into a strip across
+// the bottom. Chosen by eye on the samples on a phone.
+const LEAST_START_HEIGHT = 0.7;
 // The photograph's middle slides to the middle of the stage over this much
 // of the trip.
 const CENTERED_BY = 0.5;
@@ -103,16 +107,18 @@ export function tripView(setting: TripSetting, stage: Stage) {
     b * (width / 2) + photo[3] * (height / 2) + f,
   ];
 
-  // At the start the first panel fills the stage's width or its height, with
-  // its bottom edge at the stage's bottom; a stage too tall for the sky above
-  // shows more ground below instead.
-  const startScale = Math.min(
-    stage.width / panel.width,
-    stage.height / panel.height,
+  // At the start the first panel's bottom edge is at the stage's bottom, and
+  // a stage too tall for the sky above shows more ground below instead. When
+  // the panel is cut off at its sides, it's centered on the photograph as far
+  // as its edges allow.
+  const startScale = Math.max(
+    Math.min(stage.width / panel.width, stage.height / panel.height),
+    (LEAST_START_HEIGHT * stage.height) / panel.height,
   );
   const halfTall = stage.height / 2 / startScale;
+  const halfWide = Math.min(stage.width / 2 / startScale, panel.width / 2);
   const startMiddle = [
-    panel.width / 2,
+    Math.min(Math.max(target[0], halfWide), panel.width - halfWide),
     Math.max(panel.height - halfTall, top + halfTall),
   ];
   const endScale = fromEarth / size;

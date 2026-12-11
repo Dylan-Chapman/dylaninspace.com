@@ -147,7 +147,9 @@ Fainter stars come in steadily from the start, so the trip has every star the cl
 The close-up's star names that the first panel doesn't have fade in as the trip reaches its area, except names of stars on the photograph, which would go under it as soon as it grows, each on the same side of its star as on the close-up, and as large as the close-up writes them when it fills the stage's shorter side, so they're readable on a phone.
 A name with no place on the first panel can slide under the photograph as the photograph grows, so it fades out as the frame reaches it rather than showing cut off.
 Stars over the photograph fade as it grows, since the photograph shows its own.
-On a phone or a screen held upright, the sky above the first panel runs out before the stage is filled, so the trip shows more ground below the hills instead of empty space above the sky.
+On a phone or a screen held upright, the first panel starts at least 70% of the stage's height, cut off at its sides around the photograph, rather than as a strip across the bottom of the stage with tiny names.
+The trip gives up showing the whole panel there, since a chart that small can't be read anyway.
+If the sky above the first panel still runs out before the stage is filled, the trip shows more ground below the hills instead of empty space above the sky.
 While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
 Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
