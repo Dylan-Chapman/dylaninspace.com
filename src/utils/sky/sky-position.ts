@@ -134,7 +134,9 @@ const fractions = [
 
 /**
  * How much sky a photograph spans, across by down, then how its longer side
- * compares with the full moon: "1.6° × 1.2°, about three full moons across".
+ * compares with the full moon in our sky: "1.6° × 1.2°, about as wide in our
+ * sky as three full moons". It says "in our sky" so that it reads as how
+ * large the photograph looks, not how large what it shows is.
  * Fields under a degree are given in arcminutes.
  */
 export function describeField(width: number, height: number) {
@@ -149,14 +151,14 @@ export function describeField(width: number, height: number) {
   let comparison: string;
   if (moons >= 1.5) {
     const count = Math.round(moons);
-    comparison = `about ${counts[count] ?? count} full moons across`;
+    comparison = `about as wide in our sky as ${counts[count] ?? count} full moons`;
   } else if (moons >= 0.75) {
-    comparison = "about as wide as the full moon";
+    comparison = "about as wide in our sky as the full moon";
   } else {
     const fraction = fractions[Math.round(1 / moons)];
     comparison = fraction
-      ? `about ${fraction} as wide as the full moon`
-      : "less than a tenth as wide as the full moon";
+      ? `about ${fraction} as wide in our sky as the full moon`
+      : "less than a tenth as wide in our sky as the full moon";
   }
   return `${angle(width)} × ${angle(height)}, ${comparison}`;
 }

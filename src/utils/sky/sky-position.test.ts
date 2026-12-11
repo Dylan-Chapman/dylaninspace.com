@@ -79,19 +79,21 @@ describe("describeField", () => {
 
   it("compares the longer side with the full moon", () => {
     expect(describeField(1.56, 1.18)).toBe(
-      "1.6° × 1.2°, about three full moons across",
+      "1.6° × 1.2°, about as wide in our sky as three full moons",
     );
-    expect(describeField(1.18, 1.56)).toMatch(/three full moons across$/);
-    expect(describeField(24.3, 16.2)).toMatch(/about 47 full moons across$/);
-    expect(describeField(0.6, 0.4)).toMatch(/about as wide as the full moon$/);
+    expect(describeField(1.18, 1.56)).toMatch(/as three full moons$/);
+    expect(describeField(24.3, 16.2)).toMatch(/as 47 full moons$/);
+    expect(describeField(0.6, 0.4)).toMatch(
+      /about as wide in our sky as the full moon$/,
+    );
     expect(describeField(0.25, 0.17)).toMatch(
-      /about half as wide as the full moon$/,
+      /about half as wide in our sky as the full moon$/,
     );
     expect(describeField(0.17, 0.11)).toMatch(
-      /about a third as wide as the full moon$/,
+      /about a third as wide in our sky as the full moon$/,
     );
     expect(describeField(0.02, 0.01)).toMatch(
-      /less than a tenth as wide as the full moon$/,
+      /less than a tenth as wide in our sky as the full moon$/,
     );
   });
 });
@@ -130,7 +132,7 @@ describe("skyPositionDetails", () => {
         },
         {
           "label": "Field",
-          "value": "1.6° × 1.2°, about three full moons across",
+          "value": "1.6° × 1.2°, about as wide in our sky as three full moons",
         },
       ]
     `);

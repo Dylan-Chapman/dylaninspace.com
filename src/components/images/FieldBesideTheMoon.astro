@@ -2,7 +2,8 @@
 /**
  * The photograph, as photographed and printed as a negative, beside the full
  * moon at the same scale, to show how much sky it spans, in a small box
- * labeled "To scale" like a map's key. The moon is the size of each night's
+ * labeled "In our sky", so it reads as how large the photograph looks from
+ * Earth rather than how large what it shows is. The moon is the size of each night's
  * moon in the observation log, unless the photograph is too wide for the
  * space the box is given, when both shrink together.
  */
@@ -37,7 +38,7 @@ const pixels = Math.round((across * MOON_PIXELS) / MOON_WIDTH);
   ]}
   aria-hidden="true"
 >
-  <span class="label text-ink-muted">To scale</span>
+  <span class="label text-ink-muted">In our sky</span>
   <svg
     viewBox={`0 0 ${across} ${down}`}
     width={pixels}
