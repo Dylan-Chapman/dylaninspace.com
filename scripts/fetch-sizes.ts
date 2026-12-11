@@ -3,7 +3,10 @@
  * object from SIMBAD, or, for a cloud of glowing hydrogen SIMBAD lists no
  * size for, from Sharpless's catalog on VizieR, and saves it in the entry's
  * folder as sizes.json. The page turns it into light-years with the entry's
- * `distance`. Fill in the entry's `simbad` frontmatter first, then run:
+ * `distance`. When SIMBAD gives the object a Sharpless name, it also adds
+ * that name to the Object line of the entry's observation log, unless the
+ * line already has it. Fill in the entry's `simbad` frontmatter first, then
+ * run:
  *
  *   npm run sizes -- src/content/images/the-rosette-nebula
  *
@@ -13,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   describeSize,
+  sharplessName,
   type CatalogSize,
   type CatalogSizes,
 } from "../src/utils/object-size.ts";
@@ -28,6 +32,7 @@ import {
   type SharplessRow,
   type SimbadSizeRow,
 } from "./sizes/catalog-sizes.ts";
+import { withSharplessName } from "./sizes/object-line.ts";
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("sizes");
 const name: string =
@@ -36,7 +41,9 @@ const name: string =
     `${file} needs simbad: with the name SIMBAD knows the photographed object by, such as M 101.`,
   );
 
-const size = await sizeOf(name);
+const row = await simbadRow(name);
+const sharpless = row.sharpless ? sharplessNumber(row.sharpless) : undefined;
+const size = simbadSize(row) ?? (await sharplessSizeOf(name, row, sharpless));
 const sizes: CatalogSizes = { [name]: size };
 const saved = path.join(folder, "sizes.json");
 fs.writeFileSync(saved, JSON.stringify(sizes, null, 2) + "\n");
@@ -52,8 +59,10 @@ console.log(
       : " Give the entry a distance for the page to show it."),
 );
 
-/** The object's size from SIMBAD, or else from the Sharpless catalog. */
-async function sizeOf(name: string): Promise<CatalogSize> {
+if (sharpless !== undefined) addSharplessName(sharpless);
+
+/** SIMBAD's record of the object: its size, if it lists one, and its Sharpless name. */
+async function simbadRow(name: string): Promise<SimbadSizeRow> {
   const rows = await askArchive<SimbadSizeRow>(SIMBAD, simbadSizeQuery(name), {
     refresh,
   });
@@ -68,23 +77,44 @@ async function sizeOf(name: string): Promise<CatalogSize> {
       `SIMBAD knows more than one object as ${name}: ${[...new Set(rows.map((other) => other.main_id))].join(", ")}. Give one of those names instead.`,
     );
   }
-  const fromSimbad = simbadSize(row);
-  if (fromSimbad) return fromSimbad;
+  return row;
+}
 
-  const number = row.sharpless && sharplessNumber(row.sharpless);
-  if (!number) {
+/** The cloud's size from the Sharpless catalog, for an object SIMBAD lists no size for. */
+async function sharplessSizeOf(
+  name: string,
+  row: SimbadSizeRow,
+  number: number | undefined,
+): Promise<CatalogSize> {
+  if (number === undefined) {
     fail(
       `SIMBAD lists no size for ${name} (${row.main_id}), and it isn't in the Sharpless catalog either.`,
     );
   }
   console.log(
-    `SIMBAD lists no size for ${name}, so asking the Sharpless catalog for Sh2-${number}.`,
+    `SIMBAD lists no size for ${name}, so asking the Sharpless catalog for ${sharplessName(number)}.`,
   );
   const [cloud] = await askVizier<SharplessRow>(sharplessQuery(number), {
     refresh,
   });
   return (
     (cloud && sharplessSize(cloud)) ??
-    fail(`The Sharpless catalog gives no size for Sh2-${number}.`)
+    fail(`The Sharpless catalog gives no size for ${sharplessName(number)}.`)
   );
+}
+
+/** Adds the cloud's Sharpless name to the log's Object line, and says what it did. */
+function addSharplessName(number: number) {
+  const mdx = fs.readFileSync(file, "utf8");
+  const updated = withSharplessName(mdx, number);
+  if (updated === undefined) {
+    console.log(
+      `${file} has no Object line in its log, so ${sharplessName(number)} wasn't added to one.`,
+    );
+  } else if (updated !== mdx) {
+    fs.writeFileSync(file, updated);
+    console.log(
+      `Added ${sharplessName(number)} to the Object line in ${file}.`,
+    );
+  }
 }
