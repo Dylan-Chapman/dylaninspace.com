@@ -1,6 +1,7 @@
 /** Moves the reader, easing toward where they want to be and drawing only while something moves. */
 import { earthPause } from "./earth-pause";
 import { easedToward } from "./ease";
+import { glideStep } from "./glide";
 import type { Projection, Spot } from "./projection";
 import type { Travel } from "./travel";
 
@@ -10,6 +11,11 @@ const EASE_MS = 400;
 const FOLLOW_MS = 30;
 // About how long a flicked view takes to slow to a stop, as a flicked page does.
 const COAST_MS = 300;
+// A glide covers the way at a steady pace, in pinches per millisecond, so the
+// trip in from the ground takes about a second, but goes faster where it
+// would otherwise take longer than this many milliseconds. Both chosen by eye.
+const GLIDE_PACE = 0.006;
+const LONGEST_GLIDE_MS = 2000;
 
 /**
  * How fast the view keeps moving on its own after a flick, in pinches,
@@ -48,6 +54,7 @@ export function createMotion(
   const wanted = { ...start };
   const shown = { ...start };
   let coast: Coast | undefined;
+  let glide: { to: number; pace: number; moving: number } | undefined;
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,12 +67,14 @@ export function createMotion(
     const elapsed = last ? Math.min(now - last, 100) : 16;
     last = now;
     if (coast) coastFor(coast, elapsed);
+    if (glide) glideFor(glide, elapsed);
     const settle = (key: keyof Spot, ms: number, near: number) => {
       shown[key] = reducedMotion.matches
         ? wanted[key]
         : easedToward(shown[key], wanted[key], elapsed, ms, near);
     };
-    const following = motion.held || coast !== undefined;
+    // A glide eases in and out by itself, so the view follows it closely.
+    const following = motion.held || coast !== undefined || glide !== undefined;
     const travelMs = following ? FOLLOW_MS : EASE_MS;
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
@@ -78,7 +87,7 @@ export function createMotion(
       (key) => wanted[key] === shown[key],
     );
     // Coasting may already have asked for the next frame.
-    if (still && !changing) last = 0;
+    if (still && !changing && !glide) last = 0;
     else if (!frame) frame = requestAnimationFrame(step);
   }
 
@@ -102,6 +111,32 @@ export function createMotion(
       (Math.hypot(speed.x, speed.y) * COAST_MS) /
       projection.photoPixelsPerPixel(wanted.along);
     if (pinchesLeft < 0.005 && pixelsLeft < 1) coast = undefined;
+  }
+
+  // On the way in from the ground, Earth is a stop, where the pause holds the
+  // reader before the glide goes on.
+  function glideFor(
+    current: { to: number; pace: number; moving: number },
+    elapsed: number,
+  ) {
+    const { to, pace } = current;
+    const stop = wanted.along < 0 && to > 0 ? 0 : to;
+    const from = pinchesAt(wanted.along);
+    current.moving += elapsed;
+    const step = glideStep(
+      pinchesAt(stop) - from,
+      pace,
+      current.moving,
+      elapsed,
+    );
+    const before = wanted.along;
+    moveTo(
+      from + step === pinchesAt(stop) ? stop : alongAfterPinches(from + step),
+      wanted.x,
+      wanted.y,
+    );
+    if (wanted.along === to) glide = undefined;
+    else if (wanted.along === before) current.moving = 0;
   }
 
   function redraw() {
@@ -129,6 +164,10 @@ export function createMotion(
     get coasting() {
       return coast !== undefined;
     },
+    /** Where the reader is headed along the way, at the end of a glide. */
+    get headingTo() {
+      return glide?.to ?? wanted.along;
+    },
     redraw,
     moveTo,
     /**
@@ -143,12 +182,13 @@ export function createMotion(
     /**
      * Moves the reader to a point along the way, with the middle of the view
      * at a point of the photograph, as near it as the photograph's edges
-     * allow. Moving the view any other way than coasting stops it coasting.
+     * allow. Moving the view any other way stops it coasting or gliding.
      * Travel in from the ground pauses at Earth, unless `withoutPause` says
-     * the reader chose where to go.
+     * the reader came from a link to a view past it.
      */
     go(along: number, x: number, y: number, withoutPause = false) {
       coast = undefined;
+      glide = undefined;
       moveTo(along, x, y, withoutPause);
     },
     /**
@@ -158,10 +198,7 @@ export function createMotion(
      */
     travelTo(
       along: number,
-      {
-        anchor,
-        withoutPause = false,
-      }: { anchor?: { x: number; y: number }; withoutPause?: boolean } = {},
+      { anchor }: { anchor?: { x: number; y: number } } = {},
     ) {
       const [dx, dy] = anchor ? projection.fromMiddle(anchor) : [0, 0];
       const before = projection.photoPixelsPerPixel(wanted.along);
@@ -172,12 +209,30 @@ export function createMotion(
         along,
         wanted.x + dx * (before - after),
         wanted.y + dy * (before - after),
-        withoutPause,
       );
+    },
+    /**
+     * Travels to a point along the way at a steady pace, as if the reader
+     * scrolled there, pausing at Earth on the way in from the ground.
+     */
+    glideTo(along: number) {
+      if (reducedMotion.matches) return motion.travelTo(along);
+      coast = undefined;
+      const to = Math.min(1, Math.max(wayStart, along));
+      const pinches = Math.abs(pinchesAt(to) - pinchesAt(wanted.along));
+      glide = {
+        to,
+        pace: Math.max(GLIDE_PACE, pinches / LONGEST_GLIDE_MS),
+        moving: glide?.moving ?? 0,
+      };
+      onMove();
+      redraw();
     },
     /** Keeps the view moving at a speed, slowing to a stop. */
     coast(speed: Coast) {
-      if (!reducedMotion.matches) coast = speed;
+      if (reducedMotion.matches) return;
+      glide = undefined;
+      coast = speed;
     },
     stopCoasting() {
       coast = undefined;

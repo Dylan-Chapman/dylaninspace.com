@@ -18,6 +18,12 @@ describe("earthPause", () => {
     expect(pause.limit(0.2, 0.4, 900)).toBe(0.4);
   });
 
+  it("holds travel that comes to rest exactly at Earth", () => {
+    const pause = earthPause(1);
+    expect(pause.limit(-0.1, 0, 0)).toBe(0);
+    expect(pause.limit(0, 0.2, 100)).toBe(0);
+  });
+
   it("holds until the view shows Earth, however long that takes", () => {
     const pause = earthPause(1);
     pause.limit(-0.1, 0.2, 0);

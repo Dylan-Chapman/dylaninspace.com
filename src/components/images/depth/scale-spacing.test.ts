@@ -74,3 +74,33 @@ describe("the scale toward a galaxy", () => {
     }
   });
 });
+
+describe("the scale with the trip in from the ground", () => {
+  const nebula = 4600;
+  const travel = travelFor(nebula, 28_000, true);
+  const scale = scaleSpacing(nebula, travel);
+
+  it("gives the trip the start of the scale, before the distances", () => {
+    expect(scale.onScale(travel.start)).toBe(0);
+    expect(scale.tripEnd).toBeCloseTo(0.15, 9);
+    expect(scale.onScale(0)).toBeCloseTo(0.15, 9);
+    expect(scale.at(0)).toBeCloseTo(0.15, 9);
+    expect(scale.at(scale.furthest)).toBeCloseTo(1, 9);
+  });
+
+  it("moves evenly through the trip", () => {
+    expect(scale.onScale(travel.alongInTrip(0.5))).toBeCloseTo(0.075, 9);
+  });
+
+  it("turns a place on the scale into a point along the way, and back", () => {
+    for (const along of [travel.start, travel.alongInTrip(0.3), 0, 0.2, 0.6]) {
+      expect(scale.alongOn(scale.onScale(along))).toBeCloseTo(along, 6);
+    }
+  });
+
+  it("leaves a scale without a trip starting at Earth", () => {
+    const without = scaleSpacing(nebula, travelFor(nebula, 28_000));
+    expect(without.tripEnd).toBe(0);
+    expect(without.onScale(0)).toBe(0);
+  });
+});

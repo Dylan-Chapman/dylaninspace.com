@@ -180,7 +180,7 @@ export async function openDepthView(
       travel,
       projection,
       onMove() {
-        scale.goingTo(motion.wanted.along);
+        scale.goingTo(motion.headingTo);
         report();
       },
       onFrame(elapsed) {
@@ -192,7 +192,7 @@ export async function openDepthView(
   );
   const scale = distanceScale(controls, nebula, travel, {
     galaxy: scene.galaxy ?? false,
-    onSlide: (along) => motion.travelTo(along, { withoutPause: true }),
+    onSlide: (along) => motion.glideTo(along),
     signal,
   });
   const finder = starFinder({

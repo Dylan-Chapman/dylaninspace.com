@@ -18,7 +18,7 @@ export function earthPause(tripLength: number) {
   return {
     /** How far along travel from `from` toward `to` may go at `now`. */
     limit(from: number, to: number, now: number) {
-      if (from < 0 && to > 0) {
+      if (from < 0 && to >= 0) {
         holding = true;
         arrivedAt = undefined;
       }

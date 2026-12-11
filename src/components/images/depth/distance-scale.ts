@@ -1,4 +1,4 @@
-/** The scale of distance from Earth under the stage, its slider, and a chosen star's range. */
+/** The scale under the stage, its slider, and a chosen star's range. */
 import { scaleSpacing } from "./scale-spacing";
 import { roughly, LIGHT_YEARS } from "./star-description/distance";
 import { NEAR_EARTH, type Travel } from "./travel";
@@ -54,10 +54,14 @@ export function distanceScale(
     signal: AbortSignal;
   },
 ) {
-  const { alongAt, lightYearsFromEarth, starsPassed } = travel;
+  const { starsPassed } = travel;
   const layout = scaleSpacing(nebula, travel);
-  const { at, lightYearsAt, furthest, photograph, reach, starsEnd } = layout;
+  const { at, onScale, alongOn, furthest, photograph, reach, starsEnd } =
+    layout;
+  const { tripEnd } = layout;
   const gap = scale.querySelector<HTMLElement>("[data-scale-break]")!;
+  const tripPart = scale.querySelector<HTMLElement>("[data-scale-trip]")!;
+  const telescope = scale.querySelector<HTMLElement>("[data-scale-telescope]")!;
   const starsLabel = scale.querySelector<HTMLElement>("[data-scale-stars]")!;
   const spaceLabel = scale.querySelector<HTMLElement>("[data-scale-space]")!;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
@@ -67,31 +71,39 @@ export function distanceScale(
   const labeled = galaxy && layout.breaks;
   scale.closest("label")?.toggleAttribute("data-labeled", labeled);
 
-  // Where the reader wants to be, in light-years, and the chosen star's range.
-  let wanted = 0;
+  // Where on the scale the reader wants to be, and the chosen star's range.
+  let wanted = at(0);
   let star: Range | undefined;
   let onGround = false;
 
   scale.style.setProperty("--reach", String(reach));
   scale.style.setProperty("--photograph", String(photograph));
+  scale.style.setProperty("--trip-end", String(tripEnd));
+  tripPart.hidden = tripEnd === 0;
+  telescope.hidden = tripEnd === 0;
+  slider.style.setProperty("--trip-value", String(tripEnd / reach));
 
   function placeThumb() {
-    slider.value = String(at(wanted) / reach);
+    slider.value = String(wanted / reach);
+    slider.style.setProperty("--value", slider.value);
     placeBreak();
   }
 
-  // The break hides under the thumb. Each part of the scale is labeled under
+  // The break and the telescope hide under the thumb. Each part of the scale is labeled under
   // its middle. Both labels hide while a chosen star's range is drawn under
   // the scale, and on the trip in from the ground, which is before any of it.
   function placeBreak() {
     const width = gap.parentElement!.clientWidth;
-    const covered = Math.abs(at(wanted) - starsEnd) * width < THUMB_COVERS;
+    const covers = (position: number) =>
+      Math.abs(wanted - position) * width < THUMB_COVERS;
+    const covered = covers(starsEnd);
+    telescope.style.opacity = covers(tripEnd) ? "0" : "1";
     gap.hidden = !layout.breaks;
     gap.style.left = `${starsEnd * 100}%`;
     gap.style.opacity = covered ? "0" : "1";
     starsLabel.hidden = !labeled || star !== undefined || onGround;
     spaceLabel.hidden = starsLabel.hidden;
-    starsLabel.style.left = `${starsEnd * 50}%`;
+    starsLabel.style.left = `${(tripEnd + starsEnd) * 50}%`;
     spaceLabel.style.left = `${(starsEnd + 1) * 50}%`;
   }
 
@@ -116,10 +128,11 @@ export function distanceScale(
     likelyRing.style.left = `${at(likely) * 100}%`;
   }
 
-  // Unlike scrolling, the slider moves in even steps of light-years.
+  // Unlike scrolling, the slider moves evenly through the trip, then in even
+  // steps of light-years.
   slider.addEventListener(
     "input",
-    () => onSlide(alongAt(lightYearsAt(Number(slider.value) * reach))),
+    () => onSlide(alongOn(Number(slider.value) * reach)),
     { signal },
   );
   placeThumb();
@@ -127,7 +140,7 @@ export function distanceScale(
   return {
     /** Moves the slider to a point along the way. */
     goingTo(along: number) {
-      wanted = lightYearsFromEarth(along);
+      wanted = onScale(along);
       placeThumb();
     },
 

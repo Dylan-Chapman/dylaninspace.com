@@ -2,7 +2,9 @@
 /**
  * The scale of distance from Earth under the 3D view's stage: the slider over
  * the part the reader can travel, a dotted line past it, and a chosen star's
- * range under it. On the way to a galaxy, the part of the scale through the
+ * range under it. With the trip in from the ground, the scale starts with a
+ * wedge, for the view narrowing at Earth down to the telescope's, before the
+ * distances. On the way to a galaxy, the part of the scale through the
  * Milky Way's stars and the space past them are labeled, and a break marks
  * where the stars end.
  * Their lengths depend on the object's distance, so the 3D view sets them
@@ -10,6 +12,7 @@
  */
 import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
+import Telescope from "@lucide/astro/icons/telescope";
 ---
 
 {/* A little more room below for the labels, when there are any. */}
@@ -26,6 +29,27 @@ import Photograph from "@lucide/astro/icons/image";
     />
     {/* Inset by half the slider's thumb, so the scale lines up with the thumb. */}
     <span data-depth-scale class="relative min-w-0 flex-1">
+      {/* Behind the slider, whose line starts at the wedge's point. */}
+      <span
+        data-scale-trip
+        hidden
+        class="pointer-events-none absolute inset-x-2 inset-y-0"
+      >
+        <svg
+          viewBox="0 0 100 10"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          class="absolute top-1/2 left-0 h-4 w-[calc(var(--trip-end)*100%)] -translate-y-1/2 text-ink-muted"
+        >
+          <path
+            d="M0 0 L100 5 L0 10"
+            fill="currentColor"
+            fill-opacity="0.15"
+            stroke="currentColor"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+      </span>
       <input
         data-depth-slider
         type="range"
@@ -34,9 +58,21 @@ import Photograph from "@lucide/astro/icons/image";
         step="0.001"
         value="0"
         aria-label="Distance from Earth"
-        class="relative block w-[calc(1rem+(100%-1rem)*var(--reach,1))] accent-accent"
+        class="distance-slider relative block w-[calc(1rem+(100%-1rem)*var(--reach,1))]"
       />
       <span class="pointer-events-none absolute inset-x-2 inset-y-0">
+        <span
+          data-scale-telescope
+          hidden
+          class="absolute top-1/2 left-[calc(var(--trip-end)*100%)] -translate-1/2 transition-opacity duration-150"
+        >
+          <Telescope
+            size={14}
+            stroke-width={1.5}
+            nonScalingStroke
+            class="box-content bg-night-950 px-1 text-ink"
+          />
+        </span>
         <span class="absolute top-1/2 right-0 left-[calc(var(--reach)*100%+0.75rem)] border-t border-dotted border-ink-muted mask-r-from-80%"></span>
         <span
           data-scale-break
@@ -80,3 +116,59 @@ import Photograph from "@lucide/astro/icons/image";
     </span>
   </span>
 </label>
+
+<style>
+  /*
+   * A thin line, like the dotted line past it, filled in as far as the reader
+   * has come, and left out over the trip's wedge. The line runs the slider's
+   * full width while the thumb's middle stops half a thumb from each end, so
+   * a point on it is half a thumb in.
+   */
+  .distance-slider {
+    --thumb: 1rem;
+    --line-at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--value, 0));
+    --trip-at: calc(
+      var(--thumb) / 2 + (100% - var(--thumb)) * var(--trip-value, 0)
+    );
+    appearance: none;
+    height: var(--thumb);
+    background: transparent;
+  }
+  .distance-slider::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      transparent var(--trip-at),
+      var(--accent) var(--trip-at) var(--line-at),
+      var(--ink-muted) var(--line-at)
+    );
+  }
+  .distance-slider::-moz-range-track {
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      transparent var(--trip-at),
+      var(--accent) var(--trip-at) var(--line-at),
+      var(--ink-muted) var(--line-at)
+    );
+  }
+  .distance-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc(1px - var(--thumb) / 2);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .distance-slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .distance-slider:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+</style>

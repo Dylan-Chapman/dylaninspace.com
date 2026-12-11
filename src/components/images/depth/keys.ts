@@ -82,9 +82,9 @@ export function viewKeys(
           wanted.y + down * step,
         );
       } else if (event.key === "Home" || event.key === "0") {
-        motion.travelTo(0, { withoutPause: true });
+        motion.glideTo(travel.start);
       } else if (event.key === "End") {
-        motion.travelTo(1, { withoutPause: true });
+        motion.glideTo(1);
       } else if (
         event.key.toLowerCase() === "n" &&
         !event.ctrlKey &&

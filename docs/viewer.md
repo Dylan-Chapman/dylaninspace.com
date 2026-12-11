@@ -36,6 +36,8 @@ A chosen star is drawn wherever it is, even when keeping it on the stage takes t
 ## Traveling
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
+Clicking the slider, or pressing Home or End, glides there at a steady pace, as if the reader scrolled there quickly, rather than cutting to it, so a long jump still shows the way it covers.
+A glide takes about a second for the trip in from the ground and never more than about two seconds in all, plus the pause at Earth.
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them (see below).
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and the same distance back each time they come together by as much, so the whole way takes a dozen or two pinches in either direction.
 Near the photograph, where that distance would make the photograph grow suddenly, each pinch travels less, so the photograph grows by the same modest amount each time.
@@ -124,8 +126,10 @@ For an image whose "In the sky" section has a first panel, the 3D view can start
 A scrap of night paper beside that panel's caption, "Travel there in 3D", opens the viewer there.
 The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching or the keys, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
-The slider covers only distance from Earth, so it stays at Earth through the trip.
-Traveling in stops at Earth for half a second, so the photograph exactly as it was taken registers before the stars start passing; travel that the reader aims somewhere, with the slider, Home or End, or a link, goes straight through.
+The whole trip happens at Earth: the view only narrows, from the open sky down to what the telescope saw.
+So the slider gives the trip its own stretch at the start, drawn as a wedge narrowing to a telescope, rather than a stretch of distance, and the distances start at the telescope.
+The slider moves evenly through the trip, and Home goes back to the ground.
+Traveling in stops at Earth for half a second, so the photograph exactly as it was taken registers before the stars start passing; only a link to a view past Earth goes straight there.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
 
