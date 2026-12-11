@@ -115,9 +115,12 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            photographed object, its size on the sky and its Sharpless name,
                            from SIMBAD or the Sharpless catalog (npm run catalog),
                            fetch-sky-charts.ts fetches the bright stars and the constellations'
-                           figures for the finder chart (npm run sky-charts), and
-                           check-samples.mjs checks that the sample draft stays out of the built
-                           samples. shared/ holds what they share: asking the archives and saving
+                           figures for the finder chart (npm run sky-charts),
+                           astro-beside-dev.ts runs the builds' Astro steps in a copy of the
+                           project while the dev server is running, so they don't replace the
+                           entries it shows in .astro/ (astro/ works out where the copy's build
+                           goes), and check-samples.mjs checks that the sample draft stays out of
+                           the built samples. shared/ holds what they share: asking the archives and saving
                            their answers, reading CSV and VizieR's tables, reading the entry a
                            script is run on, and stopping with a message. stars/ holds
                            fetch-stars.ts's parts: working out the patch of sky, the queries,

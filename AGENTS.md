@@ -17,6 +17,7 @@ The tests cover the site's pure code, the parts that need no browser.
 When you add or change pure code, add a test beside it as `<name>.test.ts` that states its rules as examples.
 Then run `npm run build:samples`, which builds the sample entries in `samples/`, so a change to a piece's or an image's page is checked even before the site has entries of its own.
 Add a sample when a new feature needs one.
+While a dev server is running, both builds run Astro in a copy of the project in `node_modules/.cache/astro-beside-dev/`, so they don't replace the entries the dev server shows; an error from `astro check` then names a file in that copy, which matches the one in the project.
 
 Knip follows imports from the entry points named in `knip.json` and from the ones its Astro and Vitest plugins find.
 When it reports something unused, remove it rather than ignoring it; ignore it in `knip.json` only when it's used in a way Knip can't see, with the reason beside it.

@@ -4,5 +4,8 @@
     "src/pages/**/*.{astro,ts}",
     "scripts/*.{ts,mjs}",
     "samples/**/*.mdx"
-  ]
+  ],
+  // astro check needs @astrojs/check, and the builds run astro through
+  // scripts/astro-beside-dev.ts, where Knip can't see the command.
+  "ignoreDependencies": ["@astrojs/check"]
 }
