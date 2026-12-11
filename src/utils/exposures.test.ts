@@ -54,19 +54,22 @@ describe("comparing it with the eye", () => {
     [1, "about ten times"],
     [30, "about 300 times"],
     [44, "about 400 times"],
-    [600, "thousands of times"],
-    [3600, "tens of thousands of times"],
-    [72_720, "hundreds of thousands of times"],
-    [100 * 3600, "millions of times"],
+    [600, "about 6,000 times"],
+    [3600, "about 40,000 times"],
+    [72_720, "about 700,000 times"],
+    [96_000, "about a million times"],
+    [117_600, "about a million times"],
+    [180_000, "about two million times"],
+    [100 * 3600, "about four million times"],
   ])("puts %s seconds at %s as long", (seconds, words) => {
     expect(timesAsLongAsTheEye(seconds)).toBe(words);
   });
 });
 
-describe("the sentence under the integration time", () => {
+describe("the sentence under the total exposure", () => {
   it("says how many times as long as the eye it is", () => {
     expect(comparedWithTheEye(72_720)).toMatchInlineSnapshot(
-      `"That’s hundreds of thousands of times as long as your eye gathers light, about a tenth of a second at a time."`,
+      `"That’s about 700,000 times longer than the tenth of a second over which your eye normally gathers light."`,
     );
   });
 

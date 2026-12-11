@@ -46,23 +46,23 @@ export function formatDuration(seconds: number) {
 const EYE_SECONDS = 0.1;
 
 /**
- * How many times as long as the eye gathers light a length of time is, in
- * words loose enough for a rough estimate: "about 300 times", "thousands
- * of times", "hundreds of thousands of times". Undefined under ten times.
+ * How many times as long as the eye gathers light a length of time is,
+ * rounded to one figure, since the eye's time is itself a rough figure:
+ * "about 300 times", "about 700,000 times", "about a million times".
+ * Undefined under ten times.
  */
 export function timesAsLongAsTheEye(seconds: number) {
   const times = seconds / EYE_SECONDS;
-  if (times >= 1e6) return "millions of times";
-  if (times >= 1e5) return "hundreds of thousands of times";
-  if (times >= 1e4) return "tens of thousands of times";
-  if (times >= 1e3) return "thousands of times";
   if (times < 10) return undefined;
   const step = 10 ** Math.floor(Math.log10(times));
-  return `about ${countInWords(Math.round(times / step) * step)} times`;
+  const rounded = Math.round(times / step) * step;
+  if (rounded < 1e6) return `about ${countInWords(rounded)} times`;
+  const millions = rounded / 1e6;
+  return `about ${millions === 1 ? "a" : countInWords(millions)} million times`;
 }
 
 /**
- * How the integration time compares with the eye, said under it for a
+ * How the total exposure compares with the eye, said under it for a
  * reader who wonders why the photograph shows so much more than they could
  * see. Undefined when it's less than ten times as long.
  */
@@ -70,6 +70,6 @@ export function comparedWithTheEye(seconds: number) {
   const times = timesAsLongAsTheEye(seconds);
   return (
     times &&
-    `That’s ${times} as long as your eye gathers light, about a tenth of a second at a time.`
+    `That’s ${times} longer than the tenth of a second over which your eye normally gathers light.`
   );
 }

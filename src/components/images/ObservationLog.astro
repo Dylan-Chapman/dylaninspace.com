@@ -1,8 +1,8 @@
 ---
 /**
- * The observation log of an astrophotography image, on paper: the exposures
- * through each filter with the integration time and how that compares with
- * the eye, and a small calendar of the moon on each night the photograph was
+ * The observation log of an astrophotography image, on paper: the total
+ * exposure and how that compares with the eye, then how long each filter
+ * took, and a small calendar of the moon on each night the photograph was
  * taken, as it was at midnight where it was taken, then the details, such as
  * the equipment, which most readers care about least. On screens at least
  * 48rem wide, the details go in a second column.
@@ -11,6 +11,7 @@ import HatchedMoon from "@/components/art/HatchedMoon.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
 import LabelText from "@/components/common/LabelText.astro";
+import Note from "@/components/common/Note.astro";
 import { dateParts, dateRange, formatDate } from "@/utils/format";
 import {
   comparedWithTheEye,
@@ -32,7 +33,7 @@ interface Props {
 
 const { details, exposures = [], nights = [], class: className } = Astro.props;
 
-const integration = totalSeconds(exposures.flatMap(({ sets }) => sets));
+const totalExposure = totalSeconds(exposures.flatMap(({ sets }) => sets));
 
 // The moons are grouped by month, each month under its name when the nights
 // span more than one.
@@ -50,7 +51,7 @@ const summary =
 // number for how much of it is lit.
 const moonOn = (night: Date) => moonPhase(nightOf(night, config.longitude));
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-const integrationComparedWithTheEye = comparedWithTheEye(integration);
+const totalComparedWithTheEye = comparedWithTheEye(totalExposure);
 const hasFirstColumn = exposures.length > 0 || sorted.length > 0;
 const hasSecondColumn = hasFirstColumn && details.length > 0;
 ---
@@ -64,50 +65,49 @@ const hasSecondColumn = hasFirstColumn && details.length > 0;
   <div>
     <SectionLabel>Observation log</SectionLabel>
     {exposures.length > 0 && (
-      <table class="mt-4 w-full font-serif text-lg leading-tight">
-        <caption class="sr-only">Exposures</caption>
-        <tbody>
-          {exposures.map(({ filter, sets }) => (
-            <tr>
-              <th
-                scope="row"
-                class="label py-1.5 pr-4 text-left align-baseline font-normal text-ink-muted"
-              >
-                <LabelText text={filter} />
-              </th>
-              <td class="py-1.5 pr-4 align-baseline">
-                {sets.map(({ frames, seconds }) => (
-                  <span class="block">
-                    {frames} × {formatDuration(seconds)}
-                  </span>
-                ))}
-              </td>
-              <td class="py-1.5 text-right align-baseline whitespace-nowrap">
-                {formatDuration(totalSeconds(sets))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot class="border-t border-dashed border-rule">
-          <tr>
-            <th
-              scope="row"
-              colspan="2"
-              class="label pt-3 text-left align-baseline font-normal text-ink-muted"
-            >
-              Integration
-            </th>
-            <td class="pt-3 text-right whitespace-nowrap">
-              {formatDuration(integration)}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-    )}
-    {integrationComparedWithTheEye && (
-      <p class="mt-3 font-serif text-lg leading-snug">
-        {integrationComparedWithTheEye}
-      </p>
+      <>
+        <p class="mt-5 font-serif text-2xl leading-tight">
+          {formatDuration(totalExposure)} gathering light
+        </p>
+        {totalComparedWithTheEye && (
+          <p class="mt-2 flow-root font-serif text-lg leading-snug">
+            {totalComparedWithTheEye}
+            <Note number="*">
+              In the dark, your eye adds up light for about a tenth of a second
+              before it sees; researchers call this temporal summation. This
+              compares only time: the telescope’s wider opening and the camera’s
+              sensor also gather far more light than your eye in that time.
+            </Note>
+          </p>
+        )}
+        <table class="mt-6 w-full font-serif text-lg leading-tight">
+          <caption class="label pb-2 text-left text-ink-muted">
+            By filter
+          </caption>
+          <tbody class="border-t border-dashed border-rule">
+            {exposures.map(({ filter, sets }) => (
+              <tr>
+                <th
+                  scope="row"
+                  class="label py-1.5 pr-4 text-left align-baseline font-normal text-ink-muted"
+                >
+                  <LabelText text={filter} />
+                </th>
+                <td class="py-1.5 pr-4 align-baseline">
+                  {sets.map(({ frames, seconds }) => (
+                    <span class="block">
+                      {frames} × {formatDuration(seconds)}
+                    </span>
+                  ))}
+                </td>
+                <td class="py-1.5 text-right align-baseline whitespace-nowrap">
+                  {formatDuration(totalSeconds(sets))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
     )}
 
     {sorted.length > 0 && (

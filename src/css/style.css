@@ -457,67 +457,6 @@
       margin-block: 2.5rem;
     }
 
-    /* Notes. A note's number sits in the text and the note follows it inside
-       the paragraph, hidden until the number is chosen; then it opens under
-       the line, ruled on its left. */
-    & .note-ref,
-    & .note-num {
-      font-family: var(--font-mono);
-      color: var(--accent);
-      font-style: normal;
-      font-weight: normal;
-    }
-    & .note-ref {
-      position: relative;
-      margin-left: 0.1em;
-      font-size: 0.7em;
-      line-height: 0;
-      vertical-align: super;
-      cursor: pointer;
-    }
-    /* The number is small, so it takes taps from a little around it too. */
-    & .note-ref::after {
-      content: "";
-      position: absolute;
-      inset: -0.9em -0.5em;
-    }
-    /* Two notes in a row, such as 2 and 3, shouldn't read as 23. */
-    & .note + .note .note-ref {
-      margin-left: 0.3em;
-    }
-    & .note-ref:has(.note-toggle:checked) {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    & .note-ref:has(.note-toggle:focus-visible) {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    & .note-num {
-      margin-right: 0.5em;
-    }
-    & .note-jump {
-      display: none;
-      text-decoration: none;
-    }
-    & .note-text {
-      display: none;
-      float: left;
-      clear: both;
-      width: 100%;
-      margin: 0.5em 0 0.75em;
-      padding-left: 1rem;
-      border-left: 1px solid var(--rule);
-      color: var(--ink-muted);
-      font-size: 1rem;
-      font-style: normal;
-      font-weight: normal;
-      line-height: 1.5;
-      white-space: normal;
-    }
-    & .note-ref:has(.note-toggle:checked) + .note-text {
-      display: block;
-    }
     /* An open note at the end of a paragraph can reach past it, so whatever
        comes next starts below the note. Notes in the margin float right, so
        this leaves them alone. */
@@ -592,5 +531,73 @@
         }
       }
     }
+  }
+}
+
+/*
+ * Notes, in a piece's text or on any page written in Astro. A note's number
+ * sits in the text and the note follows it inside the paragraph, hidden
+ * until the number is chosen; then it opens under the line, ruled on its
+ * left. A piece's text can move them into the margin instead.
+ */
+@layer components {
+  .note-ref,
+  .note-num {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-style: normal;
+    font-weight: normal;
+  }
+  .note-ref {
+    position: relative;
+    margin-left: 0.1em;
+    font-size: 0.7em;
+    line-height: 0;
+    vertical-align: super;
+    cursor: pointer;
+  }
+  /* The number is small, so it takes taps from a little around it too. */
+  .note-ref::after {
+    content: "";
+    position: absolute;
+    inset: -0.9em -0.5em;
+  }
+  /* Two notes in a row, such as 2 and 3, shouldn't read as 23. */
+  .note + .note .note-ref {
+    margin-left: 0.3em;
+  }
+  .note-ref:has(.note-toggle:checked) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .note-ref:has(.note-toggle:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .note-num {
+    margin-right: 0.5em;
+  }
+  /* Inside .note, so it outweighs the underline .piece-body gives links. */
+  .note .note-jump {
+    display: none;
+    text-decoration: none;
+  }
+  .note-text {
+    display: none;
+    float: left;
+    clear: both;
+    width: 100%;
+    margin: 0.5em 0 0.75em;
+    padding-left: 1rem;
+    border-left: 1px solid var(--rule);
+    color: var(--ink-muted);
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  .note-ref:has(.note-toggle:checked) + .note-text {
+    display: block;
   }
 }

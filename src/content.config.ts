@@ -77,7 +77,7 @@ const images = defineCollection({
          * many times how long, such as `SII: 33x10m` or `R: 44x90s`, or a
          * list of them for frames of several lengths, such as
          * `SII: [18x10m, 38x15m]`. The log lists them with each filter's total
-         * and the integration time.
+         * and the total exposure.
          */
         exposures: z
           .record(

@@ -14,7 +14,7 @@
 import { fileURLToPath } from "node:url";
 
 const NOTE = "Note";
-const IMPORT = `import ${NOTE} from "@/components/pieces/${NOTE}.astro";`;
+const IMPORT = `import ${NOTE} from "@/components/common/${NOTE}.astro";`;
 
 // Detached deep copy, safe to hand back to Sätteri as new content.
 const clone = (node) => {

@@ -33,7 +33,7 @@ src/components/entries/    lists of entries: the list of pieces with their tags 
                            archive with a sheet of paper for each year, and the links at the end of an
                            entry to the newer and older one
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
-                           and what an entry's text can hold: figures, notes, and reference cards for
+                           and what an entry's text can hold: figures and reference cards for
                            Wikipedia and Stanford Encyclopedia of Philosophy articles. mdx-components.ts lists the ones an entry can use
                            without importing them, and the one that serves images written in Markdown
                            at several widths
@@ -63,8 +63,8 @@ src/components/images/     the image card, an image's row in the list of images,
                            changes in brightness and what SIMBAD lists, then the summary and the
                            details that put them together
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
-                           an entry's details line, links with arrows, lists of details, and the line a
-                           list shows when it's empty
+                           an entry's details line, links with arrows, lists of details, notes, and the
+                           line a list shows when it's empty
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds, the moon. Each
                            is drawn from a seed or a date and imports only from utils. The horizon, its
                            reeds and the deckled edges are drawn in a module beside their component
@@ -208,7 +208,8 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
 - **Shared parts over hand-built ones.** Text that someone writes and a label shows, such as a tag or a filter's name, goes through `LabelText`, which keeps Greek letters out of the capitals so "Hα" doesn't read as "HA".
   An entry's kind, date and length go through `Details`, links such as "All writing →" and "← All images" through `ArrowLink`, label-and-value lists through `DetailList`, and every heading over part of a page through `SectionLabel`, which always ends in a rule.
   Paper has its own padding; a padding class on it replaces that, and `p-0` removes it when a link inside should fill the paper.
-- **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links, quotations (shown as callouts), figures and notes are styled by `.piece-body` in `style.css` rather than inside a component.
+- **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links, quotations (shown as callouts) and figures are styled by `.piece-body` in `style.css` rather than inside a component.
+  Notes are styled there too, but outside `.piece-body`, so a page written in Astro, such as the observation log, can use one.
   In a piece, `with-dropcap` gives the first paragraph a drop cap; an image's text, often only a few lines, has none.
 - **Every palette color is always available** as a CSS variable (`@theme static`), so CSS and the specimen can use colors that no class uses yet.
 

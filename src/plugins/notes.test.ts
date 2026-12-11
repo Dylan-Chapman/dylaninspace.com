@@ -50,7 +50,7 @@ describe("notes", () => {
     );
     expect(root.children?.[0]).toMatchObject({
       type: "mdxjsEsm",
-      value: 'import Note from "@/components/pieces/Note.astro";',
+      value: 'import Note from "@/components/common/Note.astro";',
     });
   });
 
