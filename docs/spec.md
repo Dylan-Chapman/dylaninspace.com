@@ -82,12 +82,13 @@ A note on the line names the catalog and the name it lists the object under, suc
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 After "Real size", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
-It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and NGC 5473, about four to five times as far away", and each name links to the object's page in SIMBAD.
+It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and NGC 5473, about four to five times as far away".
 The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only in the first group, so the line doesn't repeat it.
 An object at least 1.75 times as far away, or that much nearer, is "about twice" or "about N times" as far; one within a quarter of the photographed object's distance is "about as far away".
 When the entry doesn't give the photographed object's distance, each object gives its own instead, and objects SIMBAD lists no distance for come last.
-The line stays short, since where each object is and what kind it is are easier to see on the photograph itself.
-Under it, "Label them on the photograph" opens the viewer with the objects labeled.
+The line stays short and the names aren't links, so the row reads as calmly as the others; where each object is, what kind it is and its link to SIMBAD are in the viewer, one step away.
+Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer with the objects labeled.
+It's rose rather than night paper because it's a lesser thing to do than the trip in from the ground, and the page keeps one atmospheric moment.
 
 Pointing at the page's photograph labels the same objects on it, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line up to its name.
 Touch screens have no pointing, so on a phone the link and the viewer's "Labels" button are the way to the labels.

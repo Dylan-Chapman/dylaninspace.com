@@ -1,14 +1,12 @@
 ---
 /**
  * The other objects in a photograph in one sentence, grouped by how far away
- * they are compared with the photographed object, each name linking to its
- * page in SIMBAD. A link after it opens the viewer with the objects labeled,
- * shown once the viewer's script is running.
+ * they are compared with the photographed object. A scrap after it opens the
+ * viewer with the objects labeled, shown once the viewer's script is running.
  */
-import { simbadPageHref } from "@/utils/archive-hosts";
+import ScrapLink from "@/components/common/ScrapLink.astro";
 import {
-  groupedByDistance,
-  readableName,
+  alsoInView,
   type MainObject,
   type OtherObject,
 } from "@/utils/other-objects";
@@ -20,35 +18,11 @@ interface Props {
 }
 
 const { objects, main } = Astro.props;
-const groups = groupedByDistance(objects, main);
 ---
 
-<p>
-  {groups.map((group, g) => (
-    <>
-      {g > 0 && "; "}
-      {group.objects.map((object, i) => (
-        <>
-          {i > 0 && (i === group.objects.length - 1 ? " and " : ", ")}
-          <a
-            href={simbadPageHref(object.simbad)}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="whitespace-nowrap text-accent underline decoration-1 underline-offset-4"
-          >
-            {readableName(object.simbad)}
-          </a>
-        </>
-      ))}
-      , {group.text}
-    </>
-  ))}
-</p>
-<a
-  href={LABELED_PHOTO_ADDRESS}
-  data-labels-open
-  hidden
-  class="mt-1.5 inline-block text-accent underline decoration-1 underline-offset-4"
->
-  Label them on the photograph
-</a>
+<p>{alsoInView(objects, main)}</p>
+<div data-labels-open hidden class="mt-3">
+  <ScrapLink href={LABELED_PHOTO_ADDRESS} tone="rose">
+    Show them on the photograph
+  </ScrapLink>
+</div>

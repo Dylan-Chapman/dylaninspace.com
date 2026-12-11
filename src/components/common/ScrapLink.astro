@@ -1,29 +1,29 @@
 ---
 /**
- * A link written on a small scrap of night paper laid on a page, in the serif
- * with an arrow, so it reads as something to choose rather than a label. The
- * whole scrap can be chosen.
+ * A link written on a small scrap of paper laid on a page, in the serif with
+ * an arrow, so it reads as something to choose rather than a label. The whole
+ * scrap can be chosen. Night paper is for the page's main thing to do, such
+ * as the trip in from the ground; rose paper is for a lesser one.
  */
 import Paper from "@/components/common/Paper.astro";
 
 interface Props {
   href: string;
+  tone?: "night" | "rose";
   class?: string;
 }
 
-const { href, class: className } = Astro.props;
+const { href, tone = "night", class: className } = Astro.props;
 ---
 
-<Paper tone="night" seed={href} class:list={["paper-scrap", className]}>
+<Paper tone={tone} seed={href} class:list={["paper-scrap", className]}>
   <a
     href={href}
-    class="group inline-flex items-baseline gap-2 font-serif whitespace-nowrap text-base italic outline-none after:absolute after:inset-0"
+    class="inline-flex items-baseline gap-2 font-serif whitespace-nowrap text-base italic outline-none after:absolute after:inset-0"
   >
     <slot />
-    <span
-      class="not-italic transition-transform group-hover:translate-x-0.5"
-      aria-hidden="true"
-    >
+    {/* The arrow is part of what's written on the scrap, so it lifts with it rather than moving on its own. */}
+    <span class="not-italic" aria-hidden="true">
       →
     </span>
   </a>

@@ -158,10 +158,10 @@ function setUp(
     });
   openFrom(link, false);
   const labelsOpener =
-    document.querySelector<HTMLAnchorElement>("[data-labels-open]");
+    document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
     labelsOpener.hidden = false;
-    openFrom(labelsOpener, false, undefined, true);
+    openFrom(labelsOpener.querySelector("a")!, false, undefined, true);
   }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {

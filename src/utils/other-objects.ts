@@ -127,21 +127,14 @@ export function farComparedWith(distance: number, main: Required<MainObject>) {
 }
 
 /** A group of objects that "In the sky" names together, and what it says after their names. */
-export interface ObjectGroup {
+interface ObjectGroup {
   objects: OtherObject[];
   text: string;
 }
 
-/**
- * The other objects grouped by how far away they are compared with the
- * photographed one, nearest first, so that "In the sky" can say in one
- * line which are near it and which only look near it: "NGC 5474 and NGC
- * 5477, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5473 and
- * NGC 5422, about four to five times as far away". Only the first
- * comparison names the photographed object. When the entry doesn't give
- * its distance, each object gives its own.
- */
-export function groupedByDistance(
+// Only the first comparison names the photographed object. When the entry
+// doesn't give its distance, each object gives its own.
+function groupedByDistance(
   objects: OtherObject[],
   main: MainObject,
 ): ObjectGroup[] {
@@ -180,6 +173,27 @@ export function groupedByDistance(
     });
   return groups;
 }
+
+/** Names in running text: "A", "A and B", "A, B and C". */
+const listed = (names: string[]) =>
+  names.length < 3
+    ? names.join(" and ")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+
+/**
+ * The other objects grouped by how far away they are compared with the
+ * photographed one, nearest first, so that "In the sky" can say in one
+ * line which are near it and which only look near it: "NGC 5477 and NGC
+ * 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and
+ * NGC 5473, about four to five times as far away".
+ */
+export const alsoInView = (objects: OtherObject[], main: MainObject) =>
+  groupedByDistance(objects, main)
+    .map(
+      ({ objects, text }) =>
+        `${listed(objects.map((object) => readableName(object.simbad)))}, ${text}`,
+    )
+    .join("; ");
 
 /**
  * An outline around an object on the photograph, in its pixels: the middle,
