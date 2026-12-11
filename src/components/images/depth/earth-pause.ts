@@ -1,6 +1,6 @@
 /** Holds travel in from the ground at Earth for a moment, so the view from Earth registers before the stars start passing. */
 
-// A starting point to try by eye.
+// Chosen by eye.
 const PAUSE_MS = 500;
 // Easing covers the last of the way to Earth slowly, so the pause starts
 // once the view is within this share of the trip from Earth, when what is

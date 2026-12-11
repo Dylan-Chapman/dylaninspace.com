@@ -181,6 +181,9 @@ export function stageGestures(
           start.aimX + fromX * (before - after) - (toX - fromX) * moved,
           start.aimY + fromY * (before - after) - (toY - fromY) * moved,
         );
+        // Where the pause holds the view at Earth, or the way ends, the pinch
+        // goes on from there, so the view doesn't jump ahead when it can move.
+        if (wanted.along !== along) begin();
         remember(event.timeStamp);
         return;
       }

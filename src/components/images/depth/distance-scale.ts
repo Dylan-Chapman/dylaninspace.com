@@ -56,9 +56,16 @@ export function distanceScale(
 ) {
   const { starsPassed } = travel;
   const layout = scaleSpacing(nebula, travel);
-  const { at, onScale, alongOn, furthest, photograph, reach, starsEnd } =
-    layout;
-  const { tripEnd } = layout;
+  const {
+    at,
+    onScale,
+    alongOn,
+    furthest,
+    photograph,
+    reach,
+    starsEnd,
+    tripEnd,
+  } = layout;
   const gap = scale.querySelector<HTMLElement>("[data-scale-break]")!;
   const tripPart = scale.querySelector<HTMLElement>("[data-scale-trip]")!;
   const telescope = scale.querySelector<HTMLElement>("[data-scale-telescope]")!;
@@ -89,9 +96,10 @@ export function distanceScale(
     placeBreak();
   }
 
-  // The break and the telescope hide under the thumb. Each part of the scale is labeled under
-  // its middle. Both labels hide while a chosen star's range is drawn under
-  // the scale, and on the trip in from the ground, which is before any of it.
+  // The break and the telescope hide under the thumb. Each part of the scale
+  // is labeled under its middle. Both labels hide while a chosen star's range
+  // is drawn under the scale, and on the trip in from the ground, which is
+  // before any of it.
   function placeBreak() {
     const width = gap.parentElement!.clientWidth;
     const covers = (position: number) =>
