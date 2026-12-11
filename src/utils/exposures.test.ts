@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, parseExposure, totalSeconds } from "./exposures";
+import {
+  describeLightGathered,
+  durationInWords,
+  formatDuration,
+  parseExposure,
+  timesAsLongAsTheEye,
+  totalSeconds,
+} from "./exposures";
 
 describe("reading exposures", () => {
   it.each([
@@ -39,5 +46,53 @@ describe("writing a length of time", () => {
     [33 * 600, "5 h 30 min"],
   ])("writes %i seconds as %s", (seconds, written) => {
     expect(formatDuration(seconds)).toBe(written);
+  });
+});
+
+describe("how long the camera gathered light, in words", () => {
+  it.each([
+    [1, "one second"],
+    [45, "45 seconds"],
+    [600, "ten minutes"],
+    [1230, "about 21 minutes"],
+    [6 * 3600, "six hours"],
+    [72_720, "about 20 hours"],
+  ])("writes %i seconds as %s", (seconds, words) => {
+    expect(durationInWords(seconds)).toBe(words);
+  });
+});
+
+describe("comparing it with the eye", () => {
+  it.each([
+    [0.5, undefined],
+    [1, "about ten times"],
+    [30, "about 300 times"],
+    [44, "about 400 times"],
+    [600, "thousands of times"],
+    [3600, "tens of thousands of times"],
+    [72_720, "hundreds of thousands of times"],
+    [100 * 3600, "millions of times"],
+  ])("puts %s seconds at %s as long", (seconds, words) => {
+    expect(timesAsLongAsTheEye(seconds)).toBe(words);
+  });
+});
+
+describe("the sentence that opens the observation log", () => {
+  it("says how long, over how many nights, and how that compares with the eye", () => {
+    expect(describeLightGathered(72_720, 6)).toMatchInlineSnapshot(
+      `"The camera gathered light for about 20 hours over six nights. Your eye gathers light for about a tenth of a second at a time, so that’s hundreds of thousands of times as long."`,
+    );
+  });
+
+  it("says when it was all one night", () => {
+    expect(describeLightGathered(3600, 1)).toContain("in one night");
+  });
+
+  it("leaves out the nights when they aren't known", () => {
+    expect(describeLightGathered(3600, 0)).not.toContain("night");
+  });
+
+  it("leaves out the eye for an exposure under a second", () => {
+    expect(describeLightGathered(0.5, 1)).not.toContain("eye");
   });
 });

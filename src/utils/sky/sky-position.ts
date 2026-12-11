@@ -3,6 +3,7 @@
  * the lines the observation log shows for it.
  */
 import { MOON_WIDTH } from "@/utils/moon";
+import { countInWords } from "@/utils/number-words";
 import { bestSeen } from "@/utils/sky/best-seen";
 import {
   constellationAt,
@@ -105,19 +106,6 @@ export function formatDeclination(degrees: number) {
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const counts = [
-  "",
-  "",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-];
 const fractions = [
   "",
   "",
@@ -151,7 +139,7 @@ export function describeField(width: number, height: number) {
   let comparison: string;
   if (moons >= 1.5) {
     const count = Math.round(moons);
-    comparison = `about as wide in our sky as ${counts[count] ?? count} full moons`;
+    comparison = `about as wide in our sky as ${countInWords(count)} full moons`;
   } else if (moons >= 0.75) {
     comparison = "about as wide in our sky as the full moon";
   } else {

@@ -1,7 +1,8 @@
 ---
 /**
- * The observation log of an astrophotography image, on paper: the details,
- * in order, then the exposures through each filter with the integration
+ * The observation log of an astrophotography image, on paper: a sentence on
+ * how long the camera gathered light compared with the eye, the details, in
+ * order, then the exposures through each filter with the integration
  * time, and a small calendar of the moon on each night the photograph was
  * taken, as it was at midnight where it was taken. On screens at least 48rem
  * wide, the exposures and the moon go in a second column.
@@ -11,7 +12,12 @@ import SectionLabel from "@/components/common/SectionLabel.astro";
 import DetailList from "@/components/common/DetailList.astro";
 import LabelText from "@/components/common/LabelText.astro";
 import { dateParts, dateRange, formatDate } from "@/utils/format";
-import { formatDuration, totalSeconds, type Exposure } from "@/utils/exposures";
+import {
+  describeLightGathered,
+  formatDuration,
+  totalSeconds,
+  type Exposure,
+} from "@/utils/exposures";
 import { MOON_PIXELS, moonPhase, nightOf } from "@/utils/moon";
 import config from "@/config.mjs";
 
@@ -55,7 +61,17 @@ const hasSecondColumn = exposures.length > 0 || sorted.length > 0;
 >
   <div>
     <SectionLabel>Observation log</SectionLabel>
-    {details.length > 0 && <DetailList items={details} class="mt-5" />}
+    {integration > 0 && (
+      <p class="mt-5 font-serif text-lg">
+        {describeLightGathered(integration, sorted.length)}
+      </p>
+    )}
+    {details.length > 0 && (
+      <DetailList
+        items={details}
+        class:list={[integration > 0 ? "mt-8" : "mt-5"]}
+      />
+    )}
   </div>
 
   {hasSecondColumn && (
