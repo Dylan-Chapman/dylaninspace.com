@@ -16,6 +16,11 @@ export type CatalogSize = {
   minor?: number;
   /** The paper that measured it, as its bibcode in the NASA Astrophysics Data System. */
   bibcode: string;
+  /**
+   * The object's number in the Sharpless catalog, such as 275 for Sh2-275,
+   * when it has one. The page adds that name to the object's other names.
+   */
+  sharpless?: number;
 } & (
   | {
       catalog: "simbad";
@@ -25,8 +30,7 @@ export type CatalogSize = {
   | {
       /** For a cloud of glowing hydrogen SIMBAD lists no size for, its widest extent. */
       catalog: "sharpless";
-      /** The cloud's number in the catalog, such as 275 for Sh2-275. */
-      number: number;
+      sharpless: number;
     }
 );
 
@@ -115,7 +119,7 @@ export const sharplessName = (number: number) => `Sh2-${number}`;
 export const catalogName = (size: CatalogSize) =>
   size.catalog === "simbad"
     ? size.object.replace(/^NAME +/, "").replace(/ +/g, " ")
-    : sharplessName(size.number);
+    : sharplessName(size.sharpless);
 
 /**
  * The address of the catalog's record of the object, which lists its size:
@@ -124,4 +128,19 @@ export const catalogName = (size: CatalogSize) =>
 export const recordHref = (size: CatalogSize) =>
   size.catalog === "simbad"
     ? simbadPageHref(size.object)
-    : vizierPageHref(`-source=VII/20/catalog&Sh2=${size.number}`);
+    : vizierPageHref(`-source=VII/20/catalog&Sh2=${size.sharpless}`);
+
+/** Whether a name is a Sharpless cloud's, in any of the ways people write it. */
+const namesCloud = (name: string, number: number) =>
+  new RegExp(`\\b(Sh\\s*2|Sharpless)\\s*[-–]?\\s*${number}\\b`, "i").test(name);
+
+/**
+ * The names to show for an object: the ones its entry gives, then its
+ * Sharpless name if it has one and they don't already include it.
+ */
+export function withSharplessName(names: string[], size?: CatalogSize) {
+  const number = size?.sharpless;
+  return number === undefined || names.some((name) => namesCloud(name, number))
+    ? names
+    : [...names, sharplessName(number)];
+}

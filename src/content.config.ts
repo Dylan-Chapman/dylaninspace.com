@@ -69,11 +69,15 @@ const images = defineCollection({
         /**
          * For astrophotography, what the photograph shows: the kind of object
          * and the catalog names people know it by, such as `type: Spiral
-         * galaxy` and `names: M101 · NGC 5457`, with a dot between names.
-         * The page shows them on a line under the title.
+         * galaxy` and `names: [M101, NGC 5457]`. The page shows them on a
+         * line under the title, adding the object's Sharpless name when
+         * `npm run sizes` finds one.
          */
         object: z
-          .object({ type: z.string().optional(), names: z.string().optional() })
+          .object({
+            type: z.string().optional(),
+            names: z.array(z.string()).optional(),
+          })
           .optional(),
         /**
          * The observation log of an astrophotography image, in the order to show

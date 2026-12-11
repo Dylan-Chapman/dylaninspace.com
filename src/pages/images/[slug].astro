@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
+import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import {
   catalogSizeOf,
@@ -46,6 +47,7 @@ const {
 } = entry.data;
 const { Content } = await render(entry);
 const catalogSize = catalogSizeOf(entry);
+const names = withSharplessName(object?.names ?? [], catalogSize);
 ---
 
 <ImagePage
@@ -57,10 +59,7 @@ const catalogSize = catalogSizeOf(entry);
   slug={entry.id}
   image={{ src: image, alt }}
   object={
-    object && {
-      type: object.type,
-      names: object.names?.split(/\s*·\s*/),
-    }
+    object?.type || names.length > 0 ? { type: object?.type, names } : undefined
   }
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}

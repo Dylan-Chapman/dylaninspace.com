@@ -7,6 +7,7 @@ import {
   lightYearsAcross,
   catalogName,
   recordHref,
+  withSharplessName,
   roundRoughly,
   SHARPLESS_BIBCODE,
   type CatalogSize,
@@ -22,7 +23,7 @@ const pinwheel: CatalogSize = {
 const rosette: CatalogSize = {
   major: 100,
   catalog: "sharpless",
-  number: 275,
+  sharpless: 275,
   bibcode: SHARPLESS_BIBCODE,
 };
 
@@ -138,5 +139,43 @@ describe("the catalog's record of the object", () => {
     expect(recordHref(rosette)).toBe(
       "https://vizier.cfa.harvard.edu/viz-bin/VizieR-5?-source=VII/20/catalog&Sh2=275",
     );
+  });
+});
+
+describe("the names shown for an object", () => {
+  it("adds its Sharpless name after the names its entry gives", () => {
+    expect(withSharplessName(["NGC 2237", "Caldwell 49"], rosette)).toEqual([
+      "NGC 2237",
+      "Caldwell 49",
+      "Sh2-275",
+    ]);
+  });
+
+  it("adds it for an object whose size comes from SIMBAD, too", () => {
+    expect(
+      withSharplessName(["NGC 7000"], { ...pinwheel, sharpless: 117 }),
+    ).toEqual(["NGC 7000", "Sh2-117"]);
+  });
+
+  it.each(["Sh2-275", "Sh 2-275", "SH2 275", "Sharpless 275"])(
+    "leaves names that already include %s",
+    (name) => {
+      expect(withSharplessName(["NGC 2237", name], rosette)).toEqual([
+        "NGC 2237",
+        name,
+      ]);
+    },
+  );
+
+  it("doesn't take another cloud's number for this one", () => {
+    expect(withSharplessName(["Sh2-2750"], rosette)).toEqual([
+      "Sh2-2750",
+      "Sh2-275",
+    ]);
+  });
+
+  it("adds nothing for an object without a Sharpless name, or without a size", () => {
+    expect(withSharplessName(["M101"], pinwheel)).toEqual(["M101"]);
+    expect(withSharplessName(["M101"], undefined)).toEqual(["M101"]);
   });
 });

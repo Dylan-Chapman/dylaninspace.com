@@ -3,10 +3,9 @@
  * object from SIMBAD, or, for a cloud of glowing hydrogen SIMBAD lists no
  * size for, from Sharpless's catalog on VizieR, and saves it in the entry's
  * folder as sizes.json. The page turns it into light-years with the entry's
- * `distance`. When SIMBAD gives the object a Sharpless name, it also adds
- * that name to the `names` under the entry's `object`, unless they already
- * include it. Fill in the entry's `simbad` frontmatter first, then
- * run:
+ * `distance`, and adds the object's Sharpless name, when SIMBAD gives it
+ * one, to the names under its title. Fill in the entry's `simbad`
+ * frontmatter first, then run:
  *
  *   npm run sizes -- src/content/images/the-rosette-nebula
  *
@@ -32,7 +31,6 @@ import {
   type SharplessRow,
   type SimbadSizeRow,
 } from "./sizes/catalog-sizes.ts";
-import { withSharplessName } from "./sizes/object-names.ts";
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("sizes");
 const name: string =
@@ -58,8 +56,6 @@ console.log(
       ? ` The page will say: ${describeSize(size, frontmatter.distance)}.`
       : " Give the entry a distance for the page to show it."),
 );
-
-if (sharpless !== undefined) addSharplessName(sharpless);
 
 /** SIMBAD's record of the object: its size, if it lists one, and its Sharpless name. */
 async function simbadRow(name: string): Promise<SimbadSizeRow> {
@@ -101,20 +97,4 @@ async function sharplessSizeOf(
     (cloud && sharplessSize(cloud)) ??
     fail(`The Sharpless catalog gives no size for ${sharplessName(number)}.`)
   );
-}
-
-/** Adds the cloud's Sharpless name to the object's names, and says what it did. */
-function addSharplessName(number: number) {
-  const mdx = fs.readFileSync(file, "utf8");
-  const updated = withSharplessName(mdx, number);
-  if (updated === undefined) {
-    console.log(
-      `${file} has no names under object:, so ${sharplessName(number)} wasn't added. Add it there with the object's other names.`,
-    );
-  } else if (updated !== mdx) {
-    fs.writeFileSync(file, updated);
-    console.log(
-      `Added ${sharplessName(number)} to the object's names in ${file}.`,
-    );
-  }
 }

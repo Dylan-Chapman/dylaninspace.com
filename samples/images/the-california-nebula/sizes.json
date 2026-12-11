@@ -2,7 +2,7 @@
   "NGC 1499": {
     "major": 320,
     "catalog": "sharpless",
-    "number": 220,
+    "sharpless": 220,
     "bibcode": "1959ApJS....4..257S"
   }
 }

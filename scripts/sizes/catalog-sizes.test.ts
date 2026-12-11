@@ -52,6 +52,13 @@ describe("reading SIMBAD's size", () => {
     ).not.toHaveProperty("minor");
   });
 
+  it("keeps the object's Sharpless number when it has one", () => {
+    expect(simbadSize({ ...pinwheel, sharpless: "SH  2-117" })).toHaveProperty(
+      "sharpless",
+      117,
+    );
+  });
+
   it("finds no size when SIMBAD lists none, as for the Rosette", () => {
     expect(simbadSize(rosette)).toBeUndefined();
   });
@@ -76,7 +83,7 @@ describe("finding the Sharpless catalog's size instead", () => {
     expect(sharplessSize({ Sh2: 275, Diam: 100 })).toEqual({
       major: 100,
       catalog: "sharpless",
-      number: 275,
+      sharpless: 275,
       bibcode: "1959ApJS....4..257S",
     });
   });

@@ -58,6 +58,7 @@ An image has one photograph at the top of its page; its text can go on to show h
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
 An astrophotography image's heading adds a line between the title and the dates, in the text's typeface and size but gray, saying what the photograph shows: the kind of object and the catalog names people know it by, such as "Emission nebula and open cluster · NGC 2237 · Caldwell 49 · Sh2-275".
+The Sharpless name comes from SIMBAD, along with the object's size, and is added when the entry doesn't already give it.
 It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" about where it is.
 It isn't in small capitals like the dates, since two lines of them under the title would read like a form, and the names read better as words than as codes.
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.
