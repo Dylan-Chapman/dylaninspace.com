@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  describeLightGathered,
-  durationInWords,
+  comparedWithTheEye,
   formatDuration,
   parseExposure,
   timesAsLongAsTheEye,
@@ -49,19 +48,6 @@ describe("writing a length of time", () => {
   });
 });
 
-describe("how long the camera gathered light, in words", () => {
-  it.each([
-    [1, "one second"],
-    [45, "45 seconds"],
-    [600, "ten minutes"],
-    [1230, "about 21 minutes"],
-    [6 * 3600, "six hours"],
-    [72_720, "about 20 hours"],
-  ])("writes %i seconds as %s", (seconds, words) => {
-    expect(durationInWords(seconds)).toBe(words);
-  });
-});
-
 describe("comparing it with the eye", () => {
   it.each([
     [0.5, undefined],
@@ -77,22 +63,14 @@ describe("comparing it with the eye", () => {
   });
 });
 
-describe("the sentence that opens the observation log", () => {
-  it("says how long, over how many nights, and how that compares with the eye", () => {
-    expect(describeLightGathered(72_720, 6)).toMatchInlineSnapshot(
-      `"The camera gathered light for about 20 hours over six nights. Your eye gathers light for about a tenth of a second at a time, so that’s hundreds of thousands of times as long."`,
+describe("the sentence under the integration time", () => {
+  it("says how many times as long as the eye it is", () => {
+    expect(comparedWithTheEye(72_720)).toMatchInlineSnapshot(
+      `"That’s hundreds of thousands of times as long as your eye gathers light, about a tenth of a second at a time."`,
     );
   });
 
-  it("says when it was all one night", () => {
-    expect(describeLightGathered(3600, 1)).toContain("in one night");
-  });
-
-  it("leaves out the nights when they aren't known", () => {
-    expect(describeLightGathered(3600, 0)).not.toContain("night");
-  });
-
-  it("leaves out the eye for an exposure under a second", () => {
-    expect(describeLightGathered(0.5, 1)).not.toContain("eye");
+  it("is left out for an exposure under a second", () => {
+    expect(comparedWithTheEye(0.5)).toBeUndefined();
   });
 });

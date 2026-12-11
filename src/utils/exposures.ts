@@ -46,22 +46,6 @@ export function formatDuration(seconds: number) {
 const EYE_SECONDS = 0.1;
 
 /**
- * A length of time in words, rounded to the largest unit it reaches, with
- * "about" when rounding changed it: "45 seconds", "about 20 minutes",
- * "six hours", "about 20 hours".
- */
-export function durationInWords(seconds: number) {
-  const [count, unit, exact] =
-    seconds < 60
-      ? [Math.round(seconds), "second", Number.isInteger(seconds)]
-      : seconds < 3600
-        ? [Math.round(seconds / 60), "minute", seconds % 60 === 0]
-        : [Math.round(seconds / 3600), "hour", seconds % 3600 === 0];
-  const amount = `${countInWords(count)} ${unit}${count === 1 ? "" : "s"}`;
-  return exact ? amount : `about ${amount}`;
-}
-
-/**
  * How many times as long as the eye gathers light a length of time is, in
  * words loose enough for a rough estimate: "about 300 times", "thousands
  * of times", "hundreds of thousands of times". Undefined under ten times.
@@ -78,20 +62,14 @@ export function timesAsLongAsTheEye(seconds: number) {
 }
 
 /**
- * How long the camera gathered light for a photograph, over how many
- * nights, and how that compares with the eye, for a reader who wonders why
- * the photograph shows so much more than they could see.
+ * How the integration time compares with the eye, said under it for a
+ * reader who wonders why the photograph shows so much more than they could
+ * see. Undefined when it's less than ten times as long.
  */
-export function describeLightGathered(seconds: number, nights: number) {
-  const over =
-    nights === 0
-      ? ""
-      : nights === 1
-        ? " in one night"
-        : ` over ${countInWords(nights)} nights`;
-  const gathered = `The camera gathered light for ${durationInWords(seconds)}${over}.`;
+export function comparedWithTheEye(seconds: number) {
   const times = timesAsLongAsTheEye(seconds);
-  return times
-    ? `${gathered} Your eye gathers light for about a tenth of a second at a time, so that’s ${times} as long.`
-    : gathered;
+  return (
+    times &&
+    `That’s ${times} as long as your eye gathers light, about a tenth of a second at a time.`
+  );
 }
