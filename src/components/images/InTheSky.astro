@@ -37,7 +37,7 @@ interface Props {
    */
   size?: CatalogSize & { distance: number };
   /** The mark of the note on the size line. */
-  sizeNoteMark: string;
+  sizeNoteMark?: string;
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -48,7 +48,7 @@ const {
   photo,
   position,
   size,
-  sizeNoteMark,
+  sizeNoteMark = "*",
   travelsIn = false,
   class: className,
 } = Astro.props;
