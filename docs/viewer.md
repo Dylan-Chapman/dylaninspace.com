@@ -18,10 +18,13 @@ Browsers without WebGL2 don't offer the 3D view.
 An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line up to its name.
 The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
-A name goes above its ring, or below it near the top edge, and starts or ends at its line near a side, so it stays on the photograph.
-Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen.
+A name goes above its ring, centered on its line; where that would take it off the photograph or over another name, it starts or ends at its line instead, and failing that it goes below the ring.
+A name with no room anywhere is left out, and shows only while its ring is pointed at or chosen, so crowded objects don't hide each other's names.
+The chosen object's name is placed first, then the largest objects' names.
+Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names are placed again at each zoom and find more room as the reader zooms in.
 
-Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object, and its name turns the accent color, as it does while it's pointed at.
+Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
+A tap waits for the moment a second tap would take, so a double tap that zooms in doesn't also choose the object under the finger.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
 Only an object whose label shows can be chosen on the photograph, since without labels nothing shows the reader it can be.
@@ -109,6 +112,7 @@ It stays as tall as it was when the reader chooses another star, and goes back t
 The other objects the entry lists in the photograph, such as the galaxies around the Pinwheel, can be chosen the same way as stars, by pointing, clicking or tapping, or with N.
 A chosen object's ring is an ellipse at the size and angle SIMBAD lists for it, so it grows with the photograph as the reader travels toward it, and is never narrower than 8 pixels, so a small one can still be pointed at.
 Its tag gives its name, and it has no dashed line, since it lies on the photograph rather than at a distance of its own in the 3D view.
+A chosen star's or object's tag is drawn the same way as an object's label, in the accent color, and goes above the ring, or below it when the star's dashed line runs upward, before the other objects' names are placed.
 Where a star's light and an object overlap, the pointer chooses the star, since the object is larger and easier to choose elsewhere.
 N goes through the objects on the stage in the entry's order before the stars, since there are only a few of them.
 

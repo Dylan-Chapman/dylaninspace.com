@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { type Box } from "@/utils/boxes";
 import {
   besideStar,
   clipSegment,
@@ -16,7 +17,6 @@ import {
   separation,
   starNames,
   stepToward,
-  type Box,
   type Point,
 } from "@/utils/sky/chart";
 

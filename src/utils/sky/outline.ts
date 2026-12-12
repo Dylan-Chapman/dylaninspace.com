@@ -1,5 +1,6 @@
 /** Where points and boxes in a drawing are against a closed outline, such as a photograph's frame. */
-import type { Box, Point } from "@/utils/sky/chart";
+import { type Box } from "@/utils/boxes";
+import type { Point } from "@/utils/sky/chart";
 
 /** Whether a point is inside a closed outline, already placed in a drawing. */
 export function isInside([x, y]: Point, outline: Point[]) {

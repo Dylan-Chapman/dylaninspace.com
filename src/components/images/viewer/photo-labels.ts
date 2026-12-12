@@ -1,6 +1,8 @@
 /** The labels on the viewer's photograph, and choosing a labeled object to read about it in the panel. */
+import { halfHeightOf } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
 import { isInside } from "../depth/outline";
+import { placeObjectNames } from "../place-object-names";
 import { pointOn } from "../point-on";
 import type { PhotoZoom } from "./photo-zoom";
 import { partsOf } from "./viewer-parts";
@@ -10,6 +12,45 @@ import { partsOf } from "./viewer-parts";
 // screen, as in the 3D view.
 const REACH = 6;
 const NARROWEST = 8;
+
+/**
+ * Places the names of the labels over a photograph `photo` pixels in size,
+ * shown `scale` times that size, so none covers another. Those listed in
+ * `first` get the best places; then the largest objects do.
+ */
+export function placeLabels(
+  labels: HTMLElement,
+  objects: ObjectInView[],
+  photo: { width: number; height: number },
+  scale: number,
+  { only, first = [] }: { only?: number[]; first?: number[] } = {},
+) {
+  const names = labels.querySelectorAll<HTMLElement>("[data-object-label]");
+  const size = ({ rx, ry }: ObjectInView["outline"]) => rx * ry;
+  const order = (only ?? objects.map((_, object) => object)).toSorted(
+    (a, b) =>
+      Number(first.includes(b)) - Number(first.includes(a)) ||
+      size(objects[b].outline) - size(objects[a].outline),
+  );
+  const { width, height } = photo;
+  const places = placeObjectNames(
+    order.map((object) => {
+      const { x, y, rx, ry, rotation } = objects[object].outline;
+      return {
+        label: names[object],
+        x: x * scale,
+        y: y * scale,
+        halfHeight: halfHeightOf(rx, ry, (rotation * Math.PI) / 180) * scale,
+      };
+    }),
+    { width: width * scale, height: height * scale },
+  );
+  places.forEach(({ x, y }, i) => {
+    const { style } = names[order[i]];
+    style.left = `${(x / scale / width) * 100}%`;
+    style.top = `${(y / scale / height) * 100}%`;
+  });
+}
 
 export function photoLabels(
   dialog: HTMLDialogElement,
@@ -69,6 +110,18 @@ export function photoLabels(
         element.toggleAttribute(attribute, on);
   }
 
+  // Only names that show take up room.
+  function place() {
+    if (!labels) return;
+    const first = chosen >= 0 ? [chosen] : [];
+    const photo = { width: labels.offsetWidth, height: labels.offsetHeight };
+    placeLabels(labels, objects, photo, zoom.placement.scale, {
+      only: showing() ? undefined : first,
+      first,
+    });
+  }
+  zoom.whenScaled(place);
+
   function hover(object: number) {
     mark(hovered, "data-hovered", false);
     hovered = object;
@@ -83,8 +136,8 @@ export function photoLabels(
   function panelFor() {
     panelStop ??= new AbortController();
     const signal = panelStop.signal;
-    panel ??= import("../depth/star-panel").then(({ starPanel }) =>
-      starPanel(part("star-about"), {
+    panel ??= import("../panel/chosen-panel").then(({ chosenPanel }) =>
+      chosenPanel(part("star-about"), {
         pointOnStage: (event) => pointOn(stage, event),
         onClose: () => choose(-1),
         signal,
@@ -98,6 +151,7 @@ export function photoLabels(
     mark(chosen, "data-chosen", false);
     chosen = object;
     mark(chosen, "data-chosen", true);
+    place();
     onChoose(objects[object]);
     if (object >= 0)
       panelFor().then(
@@ -141,6 +195,7 @@ export function photoLabels(
 
     show(on: boolean) {
       labels?.toggleAttribute("data-showing", on);
+      place();
     },
 
     /** Deselects without telling anyone, and hands the panel over to the 3D view. */
@@ -156,4 +211,6 @@ export function photoLabels(
   };
 }
 
-type PanelControls = ReturnType<typeof import("../depth/star-panel").starPanel>;
+type PanelControls = ReturnType<
+  typeof import("../panel/chosen-panel").chosenPanel
+>;

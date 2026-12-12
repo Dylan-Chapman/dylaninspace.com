@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { overlaps } from "@/utils/boxes";
 import {
   boxOf,
   circleBox,
@@ -7,7 +8,6 @@ import {
   lengthInside,
   linesCross,
   midpointOfBox,
-  overlaps,
   type Point,
 } from "@/utils/sky/chart";
 import { closeUp } from "@/utils/sky/finder-chart";

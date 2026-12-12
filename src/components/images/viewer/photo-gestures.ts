@@ -60,7 +60,7 @@ export function photoGestures(
   const pointers = new Map<number, Point>();
   let start: (Placement & { center: Point; spread: number }) | null = null;
   let travel = 0;
-  let lastTap: { time: number; at: Point } | null = null;
+  let lastTap: { time: number; at: Point; waiting: number } | null = null;
 
   function beginGesture() {
     const points = [...pointers.values()];
@@ -120,16 +120,31 @@ export function photoGestures(
     start = null;
     if (event.type === "pointercancel" || travel > CLICK_SLOP_PX) return;
 
+    if (event.pointerType === "mouse") return tap(event);
+    // A finger's tap waits to see if it's the first of a double tap, so a
+    // double tap that zooms doesn't also choose the object under it.
     const at = pointAt(event);
-    if (event.pointerType !== "mouse") {
-      const now = performance.now();
-      const isDouble =
-        lastTap &&
-        now - lastTap.time < DOUBLE_TAP_MS &&
-        Math.hypot(at.x - lastTap.at.x, at.y - lastTap.at.y) < DOUBLE_TAP_PX;
-      lastTap = isDouble ? null : { time: now, at };
-      if (isDouble) return zoom.switchZoom(at);
+    const now = performance.now();
+    const isDouble =
+      lastTap &&
+      now - lastTap.time < DOUBLE_TAP_MS &&
+      Math.hypot(at.x - lastTap.at.x, at.y - lastTap.at.y) < DOUBLE_TAP_PX;
+    if (lastTap) clearTimeout(lastTap.waiting);
+    if (isDouble) {
+      lastTap = null;
+      return zoom.switchZoom(at);
     }
+    lastTap = {
+      time: now,
+      at,
+      waiting: window.setTimeout(() => {
+        lastTap = null;
+        tap(event);
+      }, DOUBLE_TAP_MS),
+    };
+  }
+
+  function tap(event: PointerEvent) {
     if (onTap(event)) return;
     const box = photo.getBoundingClientRect();
     const onPhoto =

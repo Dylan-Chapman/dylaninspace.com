@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { overlaps } from "@/utils/boxes";
 import {
   PANEL,
   boundsOf,
   boxOf,
   circleBox,
   linesCross,
-  overlaps,
   type Point,
 } from "@/utils/sky/chart";
 import { CLOSE_UP_NAME_SIZE } from "@/utils/sky/close-up-names";

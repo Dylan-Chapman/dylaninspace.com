@@ -49,6 +49,8 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   photo.style.height = `${photograph.height}px`;
 
   let placement: Placement = { scale: 1, x: 0, y: 0 };
+  let drawnScale = NaN;
+  const scaled: ((scale: number) => void)[] = [];
 
   const stageSize = () => ({
     width: stage.clientWidth,
@@ -70,6 +72,10 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     for (const element of moved)
       element.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     labels?.style.setProperty("--zoom", String(scale));
+    if (scale !== drawnScale) {
+      drawnScale = scale;
+      for (const listener of scaled) listener(scale);
+    }
     level.textContent = `${Math.round((scale / now.actual) * 100)}%`;
     zoomOutButton.disabled = whole;
     zoomInButton.disabled = isClosest(scale, now);
@@ -134,8 +140,14 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     zoomIn,
     zoomOut,
     switchZoom,
+    /** Calls `listener` with the new scale whenever the photograph is zoomed. */
+    whenScaled(listener: (scale: number) => void) {
+      scaled.push(listener);
+    },
     /** Shows the whole photograph, and keeps it fitted to the stage until `stop`. */
     start() {
+      // The viewer was closed, so anything measured at the last scale is out of date.
+      drawnScale = NaN;
       place({ ...placement, scale: limits().fit });
       resizes.observe(stage);
     },

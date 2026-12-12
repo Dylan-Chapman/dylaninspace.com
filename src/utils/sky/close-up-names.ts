@@ -3,6 +3,7 @@
  * from, or a pointer toward it, and the brighter stars that have names,
  * each paired with its star.
  */
+import type { Box } from "@/utils/boxes";
 import {
   PANEL,
   boxOf,
@@ -15,7 +16,6 @@ import {
   round,
   separation,
   starNames,
-  type Box,
   type Circle,
   type Label,
   type Point,

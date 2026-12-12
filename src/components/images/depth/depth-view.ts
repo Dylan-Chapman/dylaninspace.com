@@ -21,11 +21,11 @@ import { createRenderer, fitCanvas, loadTexture, webgl2On } from "./renderer";
 import { starDetailsFrom } from "./star-details";
 import { starVertices } from "./star-light";
 import { starMarks } from "./star-marks";
-import { starPanel } from "./star-panel";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
 import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
+import { chosenPanel } from "../panel/chosen-panel";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -108,12 +108,14 @@ const REST_MS = 300;
  * loaded, and returns how to change the view and how to close it again. It
  * opens at Earth, or at `opening` if there is one. Whenever the reader stops
  * moving or chooses a star or an object, `onRest` is called with what they're looking at.
+ * Aborting `cancel` before it has loaded stops it opening at all.
  */
 export async function openDepthView(
   scene: Scene,
   controls: Controls,
   opening?: View,
   onRest?: (view: View) => void,
+  cancel?: AbortSignal,
 ) {
   const { stage } = controls;
   const viewer = stage.closest("dialog");
@@ -146,6 +148,12 @@ export async function openDepthView(
           .catch(() => undefined)
       : undefined,
   ]);
+  // A view that opened after the reader left would take over the panel the
+  // photograph shares with it.
+  if (cancel?.aborted) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    cancel.throwIfAborted();
+  }
 
   const solve = scene.plateSolve;
   const nebula = scene.distance;
@@ -228,12 +236,12 @@ export async function openDepthView(
     objectNames: others.map((object) => object.name),
     choices,
   });
-  const panel = starPanel(controls.about, {
-    photographed: {
-      distance: nebula,
-      name: scene.name ?? "the photographed object",
-      galaxy: scene.galaxy ?? false,
-    },
+  const photographed = {
+    distance: nebula,
+    name: scene.name ?? "the photographed object",
+    galaxy: scene.galaxy ?? false,
+  };
+  const panel = chosenPanel(controls.about, {
     pointOnStage: (event) => pointOn(canvas, event),
     onClose: () => choose(-1),
     signal,
@@ -348,13 +356,16 @@ export async function openDepthView(
     ];
     detailsOf(star).then((details) => {
       if (chosen !== star) return;
-      panel.show({
-        likely,
-        nearest,
-        farthest,
-        magnitude: stars.magnitude[star] / 1000,
-        details,
-      });
+      panel.show(
+        {
+          likely,
+          nearest,
+          farthest,
+          magnitude: stars.magnitude[star] / 1000,
+          details,
+        },
+        photographed,
+      );
       keepInView();
     });
     scale.showRange({ nearest, likely, farthest });

@@ -6,6 +6,7 @@
 import brightStarData from "@/utils/sky/bright-stars.json";
 import figureData from "@/utils/sky/constellation-lines.json";
 import starNameData from "@/utils/sky/star-names.json";
+import { overlaps, type Box } from "@/utils/boxes";
 import { starRadius } from "@/utils/sky/star-radius";
 
 /** A right ascension and declination in degrees, or a place in a panel. */
@@ -132,14 +133,6 @@ export interface Label {
 export const pairedWith = (labels: Label[], pair: string) =>
   labels.map((label) => ({ ...label, pair }));
 
-/** A box, in the SVG's units. */
-export interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
 // How wide a letter is, as a share of the font size. Garamond's letters
 // average a little under half, measured on the star names; every monospaced
 // letter is 0.6.
@@ -191,9 +184,6 @@ export function boundsOf(points: Point[], padding = 0): Box {
     bottom: Math.max(...ys) + padding,
   };
 }
-
-export const overlaps = (a: Box, b: Box) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** Whether a straight piece of a line crosses a box or touches it. */
 const segmentCrosses = (from: Point, to: Point, box: Box) =>

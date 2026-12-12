@@ -10,7 +10,7 @@
  */
 import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
-import { halfHeightOf, namePlacement } from "@/utils/object-labels";
+import { halfHeightOf, placeNames } from "@/utils/object-labels";
 import ObjectName from "./ObjectName.astro";
 
 interface Props extends HTMLAttributes<"div"> {
@@ -35,18 +35,28 @@ const {
   ...attributes
 } = Astro.props;
 
-// The space a name and its line need, as a share of the photograph, judged
-// by eye on the page's photograph at its narrowest.
-const room = { across: 0.12 * width, up: 0.08 * height };
-const labels = objects.map(({ name, outline }) => {
-  const { x, y, rx, ry, rotation } = outline;
-  const halfHeight = halfHeightOf(rx, ry, (rotation * Math.PI) / 180);
-  return {
-    name,
-    outline,
-    ...namePlacement({ x, y, halfHeight }, { width }, room),
-  };
-});
+// Where the names go before the viewer's script measures them and places
+// them again: the space a name and its line need is a share of the
+// photograph, judged by eye on the page's photograph at its narrowest.
+const outlines = objects.map(({ outline: { x, y, rx, ry, rotation } }) => ({
+  x,
+  y,
+  halfHeight: halfHeightOf(rx, ry, (rotation * Math.PI) / 180),
+  width: 0.12 * width,
+  height: 0.08 * height,
+}));
+const places = placeNames(outlines, { width, height });
+const labels = objects.map(({ name, outline }, i) => ({
+  name,
+  outline,
+  unplaced: !places[i],
+  ...(places[i] ?? {
+    x: outline.x,
+    y: outline.y - outlines[i].halfHeight,
+    below: false,
+    align: "middle" as const,
+  }),
+}));
 const shownWhenWanted =
   "invisible opacity-0 transition-[opacity,visibility] duration-200 group-data-showing/labels:visible group-data-showing/labels:opacity-100 data-chosen:visible data-chosen:opacity-100 motion-reduce:transition-none";
 ---
@@ -68,7 +78,7 @@ const shownWhenWanted =
         transform={`rotate(${rotation} ${x} ${y})`}
         class:list={["group/ring", shownWhenWanted]}
       >
-        {/* A dark edge under each ring keeps it visible against the bright parts of the photograph. */}
+        {/* A dark edge under each ring keeps it visible against the bright parts of the photograph. A chosen ring is drawn as strongly as a chosen star's. */}
         <ellipse
           cx={x}
           cy={y}
@@ -76,7 +86,7 @@ const shownWhenWanted =
           ry={ry}
           vector-effect="non-scaling-stroke"
           stroke-width="3.5"
-          class="stroke-night-950/50"
+          class="stroke-night-950/50 group-data-chosen/ring:stroke-night-950/70 group-data-chosen/ring:stroke-[4.5]"
         />
         <ellipse
           cx={x}
@@ -85,14 +95,15 @@ const shownWhenWanted =
           ry={ry}
           vector-effect="non-scaling-stroke"
           stroke-width="1"
-          class="stroke-ink/70 group-data-chosen/ring:stroke-ink group-data-hovered/ring:stroke-ink"
+          class="stroke-ink/70 group-data-chosen/ring:stroke-ink group-data-chosen/ring:stroke-[1.5] group-data-hovered/ring:stroke-ink"
         />
       </g>
     ))}
   </svg>
-  {labels.map(({ name, x, y, below, align }, i) => (
+  {labels.map(({ name, x, y, below, align, unplaced }, i) => (
     <ObjectName
       data-object-label={i}
+      data-unplaced={unplaced || undefined}
       name={name}
       below={below}
       align={align}

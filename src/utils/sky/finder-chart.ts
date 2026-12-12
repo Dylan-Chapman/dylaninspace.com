@@ -5,6 +5,7 @@
  * when the photograph is highest: north up and east to the left facing
  * south, and the other way round facing north.
  */
+import { overlaps, type Box } from "@/utils/boxes";
 import {
   PANEL,
   boundsOf,
@@ -16,12 +17,10 @@ import {
   matrixLaying,
   otherFigures,
   outlinePath,
-  overlaps,
   pathOf,
   placeStars,
   round,
   stepToward,
-  type Box,
   type Circle,
   type Label,
   type Point,

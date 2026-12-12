@@ -6,7 +6,7 @@ import { fitToScreen } from "./fit-to-screen";
 import { fullSizeLoader } from "./full-size";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
-import { photoLabels } from "./photo-labels";
+import { photoLabels, placeLabels } from "./photo-labels";
 import { photoZoom } from "./photo-zoom";
 import {
   depthAddressOf,
@@ -51,6 +51,22 @@ function setUp(
     },
     { ...photograph, shown },
   );
+  // The labels shown on the page while the photograph is pointed at.
+  const pageLabels = link.querySelector<HTMLElement>("[data-page-labels]");
+  if (pageLabels) {
+    const objects = JSON.parse(dialog.dataset.objects ?? "[]");
+    const resizes = new ResizeObserver(() =>
+      placeLabels(
+        pageLabels,
+        objects,
+        photograph,
+        pageLabels.offsetWidth / photograph.width,
+      ),
+    );
+    resizes.observe(pageLabels);
+    leavingPage.addEventListener("abort", () => resizes.disconnect());
+  }
+
   let labeled = false;
   // Choosing an object on the photograph puts its name in the address, so
   // copying it shares the photograph with the object chosen.

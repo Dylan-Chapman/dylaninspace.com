@@ -64,13 +64,7 @@ const chosenOnly =
       <path data-star-ring class="stroke-ink" stroke-width="1.5" />
     </g>
   </svg>
-  <p
-    data-star-tag
-    class:list={[
-      "label absolute top-0 left-0 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink",
-      chosenOnly,
-    ]}
-  ></p>
+  <ObjectName data-star-tag data-chosen class={chosenOnly} hidden />
   {objects.map(({ name }) => (
     <ObjectName data-object-tag name={name} hidden />
   ))}

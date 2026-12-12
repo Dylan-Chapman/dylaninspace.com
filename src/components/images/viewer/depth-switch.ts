@@ -37,6 +37,7 @@ export function depthSwitch(
   let shown = false;
   let labeled = false;
   let opened: Promise<OpenView | undefined> | undefined;
+  let loading: AbortController | undefined;
   let loads = 0;
 
   const hideAll = (selector: string, hidden: boolean) => {
@@ -52,18 +53,28 @@ export function depthSwitch(
 
   // Switching off and on again starts a new load before the last one ends, so
   // only the latest one hides the loading line or shows its error.
-  async function load(view?: View): Promise<OpenView | undefined> {
+  async function load(
+    view: View | undefined,
+    cancel: AbortSignal,
+  ): Promise<OpenView | undefined> {
     const load = ++loads;
     const isLatest = () => load === loads;
     try {
       const { openDepthView } = await import("../depth/depth-view");
-      const open = await openDepthView(scene, controls, view, (rested) => {
-        if (shown) onRest(rested);
-      });
+      const open = await openDepthView(
+        scene,
+        controls,
+        view,
+        (rested) => {
+          if (shown) onRest(rested);
+        },
+        cancel,
+      );
       if (isLatest()) loadingLine.hidden = true;
       open.showLabels(labeled);
       return open;
     } catch (error) {
+      if (cancel.aborted) return undefined;
       console.error(error);
       if (isLatest()) {
         loadingLine.textContent =
@@ -90,13 +101,15 @@ export function depthSwitch(
     controls.stage.addEventListener("pointerdown", () => (hint.hidden = true), {
       once: true,
     });
-    opened = load(view);
+    loading = new AbortController();
+    opened = load(view, loading.signal);
   }
 
   function hide() {
     if (!shown) return;
     showParts(false);
-    // A view still loading closes as soon as it's ready.
+    // A view still loading stops, and one that has opened closes.
+    loading?.abort();
     opened?.then((open) => open?.close());
     opened = undefined;
   }

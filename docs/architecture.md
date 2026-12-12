@@ -41,7 +41,8 @@ src/components/images/     the image card, an image's row in the list of images,
                            with where the photograph is in the sky, the note on how large the
                            photographed object is, the photograph drawn to scale beside the moon,
                            the photograph printed as a negative, and the helper both the viewer
-                           and the 3D view use to measure where a pointer is.
+                           and the 3D view use to measure where a pointer is and to place objects'
+                           names on the screen.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
                            constellation lines and names they share, what highlights a name
@@ -54,12 +55,14 @@ src/components/images/     the image card, an image's row in the list of images,
                            and switch to the 3D view, which loads only when it's opened.
                            depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
                            which draw the photograph and stars, move the reader, follow the wheel,
-                           pointer and keys, find and mark stars, and show the distance scale and
-                           the star panel, each part's markup in a component beside its script.
+                           pointer and keys, find and mark stars, and show the distance scale,
+                           each part's markup in a component beside its script.
                            trip-view.ts works out how the trip in from the ground zooms and
                            turns, trip-fades.ts what it shows as it closes in, and
                            trip-drawing.ts draws its sky over the stage.
-                           depth/star-description/ writes the star panel's sentences and details,
+                           panel/ holds the panel that describes a chosen star or object, which
+                           both of the viewer's views open.
+                           depth/star-description/ writes the panel's sentences and details about a star,
                            one module for each thing it describes: a star's distance, temperature,
                            changes in brightness and what SIMBAD lists, then the summary and the
                            details that put them together
@@ -293,7 +296,7 @@ A reader needs the details of only the stars they choose, so the site serves the
 
 The 3D view (`components/images/depth/`) draws with WebGL2 and no library.
 It is the one place the site draws in 3D, so its code loads only when a reader opens it.
-The star panel's sentences are worked out in `components/images/depth/star-description/`, one module for each thing they describe.
+The panel's sentences about a star are worked out in `components/images/depth/star-description/`, one module for each thing they describe.
 
 ## Object sizes
 
@@ -308,7 +311,7 @@ For each of them the script saves the same size, where SIMBAD puts it on the sky
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
 It then asks SIMBAD what else in the photograph's frame has a Messier, NGC, IC, UGC or Sharpless name and is at least an arcminute across, and prints those the entry leaves out, largest first, as suggestions.
 `utils/other-objects.ts` turns them into the "Also in view" line and into what the viewer needs to outline and describe each object, when the page is built.
-`ObjectLabels.astro` draws their labels over a photograph, both on the page and in the viewer, and `ObjectName.astro` draws one name, which the 3D view's marks use too; `utils/object-labels.ts` decides where each name goes.
+`ObjectLabels.astro` draws their labels over a photograph, both on the page and in the viewer, and `ObjectName.astro` draws one name, which the 3D view's marks use too; `utils/object-labels.ts` decides where each name goes, so no name covers another.
 The page works out light-years from the size when it's built, in `utils/object-size.ts`, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
 ## Fonts

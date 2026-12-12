@@ -8,7 +8,7 @@ import type { ObjectInView } from "@/utils/other-objects";
 import ObjectLabels from "../ObjectLabels.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
-import StarPanel from "../depth/StarPanel.astro";
+import ChosenPanel from "../panel/ChosenPanel.astro";
 import DepthHint from "./DepthHint.astro";
 import { VIEWER_ID } from "./viewer-address";
 
@@ -62,6 +62,7 @@ const id = VIEWER_ID;
       width={full.width}
       height={full.height}
       data-showing
+      data-page-labels
       class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover/photo:opacity-100 motion-reduce:transition-none"
     />
   )}
@@ -227,7 +228,7 @@ const id = VIEWER_ID;
           <StarMarks objects={objects} />
         </div>
       )}
-      {(depth || labels) && <StarPanel />}
+      {(depth || labels) && <ChosenPanel />}
     </div>
     {depth && (
       <div data-depth-only hidden>

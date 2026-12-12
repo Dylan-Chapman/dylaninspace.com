@@ -5,7 +5,8 @@
  * `data-below` puts the name under the outline instead, and `data-align`
  * starts or ends the name at the line instead of centering it, so the 3D view
  * can change them as it moves. `data-hovered` shows it's being pointed at,
- * and `data-chosen` that the panel describes its object.
+ * and `data-chosen` that the panel describes its object. `data-unplaced`
+ * hides a name that has no room, until it's pointed at or chosen.
  */
 import type { HTMLAttributes } from "astro/types";
 
@@ -34,7 +35,8 @@ const Name = button ? "button" : "span";
   data-align={align}
   {...attributes}
 >
-  <span class="absolute bottom-0 left-0 h-2 w-px bg-ink/70 group-data-below/name:top-0 group-data-below/name:bottom-auto"></span>
+  {/* The line has the same dark edge as the outline, and is as strong as it when chosen. */}
+  <span class="absolute bottom-0 left-0 h-2 w-px -translate-x-1/2 bg-ink/70 ring-[1.25px] ring-night-950/50 group-data-below/name:top-0 group-data-below/name:bottom-auto group-data-chosen/name:w-[1.5px] group-data-chosen/name:bg-ink group-data-chosen/name:ring-night-950/70 group-data-hovered/name:bg-ink"></span>
   <Name
     data-object-name
     type={button ? "button" : undefined}

@@ -3,6 +3,7 @@
  * is highest, facing south or north toward it: the horizon, the brightest
  * stars, the patterns people know, and the photograph's place.
  */
+import { overlaps, type Box } from "@/utils/boxes";
 import {
   ASCENT,
   CUT_OFF,
@@ -20,14 +21,12 @@ import {
   midpointOfBox,
   namePlacer,
   otherFigures,
-  overlaps,
   pairKey,
   pairedWith,
   pathOf,
   placeStars,
   round,
   starAt,
-  type Box,
   type ChartLines,
   type Label,
   type Point,

@@ -1,16 +1,16 @@
-/** The panel that describes a chosen star or object, beside the stage or under it. */
+/** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
-import { TAP } from "./gestures";
-import type { ChosenStar } from "./star-description/chosen-star";
-import type { Photographed } from "./star-description/distance";
+import { TAP } from "../depth/gestures";
+import type { ChosenStar } from "../depth/star-description/chosen-star";
+import type { Photographed } from "../depth/star-description/distance";
 import {
   lookUp,
   measurementsOf,
   MEASUREMENTS,
   type Measurement,
-} from "./star-description/measurements";
-import { nameOf } from "./star-description/simbad";
-import { describeStar } from "./star-description/summary";
+} from "../depth/star-description/measurements";
+import { nameOf } from "../depth/star-description/simbad";
+import { describeStar } from "../depth/star-description/summary";
 
 // At most this much of the window's height, so the stage keeps room to show the star.
 const TALL = 0.5;
@@ -19,16 +19,13 @@ const PEEK = 28;
 // Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
 
-export function starPanel(
+export function chosenPanel(
   about: HTMLElement,
   {
-    photographed,
     pointOnStage,
     onClose,
     signal,
   }: {
-    /** The photographed object, which a star's distance is compared with. Only the 3D view chooses stars. */
-    photographed?: Photographed;
     /** Where a pointer is on the stage, which the bar is dragged across. */
     pointOnStage: (event: PointerEvent) => { x: number; y: number };
     /** Called when the reader closes the panel, which deselects the star. */
@@ -90,10 +87,10 @@ export function starPanel(
     }
   }
 
-  function describe(star: ChosenStar) {
+  function describe(star: ChosenStar, photographed: Photographed) {
     const { kind, where, notable, certainty } = describeStar(
       star,
-      photographed!,
+      photographed,
     );
     heading(
       kind,
@@ -212,9 +209,9 @@ export function starPanel(
       scroll.scrollTop = 0;
     },
 
-    /** Describes a star and opens the panel. */
-    show(star: ChosenStar) {
-      describe(star);
+    /** Describes a star, saying how far it is from the photographed object, and opens the panel. */
+    show(star: ChosenStar, photographed: Photographed) {
+      describe(star, photographed);
       open();
     },
 
