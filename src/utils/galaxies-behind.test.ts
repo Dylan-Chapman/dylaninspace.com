@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   formatYears,
   galaxyBehindInView,
+  keepingHidden,
   lightTravelText,
+  withHidden,
   type GalaxyBehind,
 } from "./galaxies-behind.ts";
 import type { PlateSolve } from "./stars.ts";
@@ -75,5 +77,40 @@ describe("a galaxy behind in the viewer", () => {
     const { outline } = galaxyBehindInView(galaxy, pinwheel, solve);
     expect(outline.x).toBeCloseTo(1000);
     expect(outline.ry).toBe(outline.rx);
+  });
+});
+
+describe("hiding a galaxy behind", () => {
+  const galaxy = (simbad: string, hidden?: boolean): GalaxyBehind => ({
+    simbad,
+    name: simbad,
+    ra: 210,
+    dec: 54,
+    major: 0.3,
+    redshift: 0.07,
+    lightTravelYears: 930_000_000,
+    ...(hidden && { hidden }),
+  });
+
+  it("hides the galaxy called by that name, and only it", () => {
+    const galaxies = withHidden([galaxy("A"), galaxy("B")], "B", true);
+    expect(galaxies?.map((it) => it.hidden)).toEqual([undefined, true]);
+  });
+
+  it("shows a hidden galaxy again by taking the mark away", () => {
+    const [shown] = withHidden([galaxy("A", true)], "A", false)!;
+    expect(shown).not.toHaveProperty("hidden");
+  });
+
+  it("changes nothing when no galaxy is called that", () => {
+    expect(withHidden([galaxy("A")], "C", true)).toBeUndefined();
+  });
+
+  it("keeps hidden the galaxies found again that were hidden before", () => {
+    const found = keepingHidden(
+      [galaxy("A"), galaxy("B")],
+      [galaxy("A", true), galaxy("C", true)],
+    );
+    expect(found.map((it) => it.hidden)).toEqual([true, undefined]);
   });
 });

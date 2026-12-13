@@ -44,10 +44,20 @@ interface Props {
   };
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */
   objects?: ObjectInView[];
+  /** In the dev server, the entry's folder, which lets the panel hide a galaxy behind. */
+  hidingFolder?: string;
   class?: string;
 }
 
-const { full, alt, title, depth, objects = [], class: className } = Astro.props;
+const {
+  full,
+  alt,
+  title,
+  depth,
+  objects = [],
+  hidingFolder,
+  class: className,
+} = Astro.props;
 const labels = objects.length > 0;
 // The page's preview leaves out the galaxies behind, which are named only in the viewer.
 const listed = objects.filter((object) => !object.behind);
@@ -90,6 +100,7 @@ const STAGE_FOOT =
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
   data-objects={labels ? JSON.stringify(objects) : undefined}
+  data-hiding-folder={hidingFolder}
   aria-label={`${title}, at full size`}
   class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
 >

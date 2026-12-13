@@ -31,6 +31,7 @@ import {
   type CatalogObject,
   type CatalogSize,
 } from "../src/utils/object-size.ts";
+import { keepingHidden } from "../src/utils/galaxies-behind.ts";
 import { placeOnPhotograph } from "../src/utils/other-objects.ts";
 import type { PlateSolve } from "../src/utils/stars.ts";
 import {
@@ -250,14 +251,29 @@ async function galaxiesBehindShown({
   return showing;
 }
 
-/** Saves the galaxies behind as behind.json, or removes the file when none show. */
+/**
+ * Saves the galaxies behind as behind.json, or removes the file when none
+ * show. Those hidden in the viewer stay hidden.
+ */
 function saveGalaxiesBehind(galaxies: FoundBehind[]) {
   const file = path.join(folder, "behind.json");
   if (!galaxies.length) {
     fs.rmSync(file, { force: true });
     return;
   }
-  const saved = galaxies.map(({ x: _x, y: _y, ...galaxy }) => galaxy);
+  const before = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf8"))
+    : [];
+  const saved = keepingHidden(galaxies, before).map(
+    ({ x: _x, y: _y, ...galaxy }) => galaxy,
+  );
   fs.writeFileSync(file, JSON.stringify(saved, null, 2) + "\n");
-  console.log(`Saved them to ${file}, for the viewer to mark.`);
+  const hidden = saved.filter((galaxy) => galaxy.hidden).length;
+  console.log(
+    `Saved them to ${file}, for the viewer to mark` +
+      (hidden
+        ? `, with the ${hidden} hidden in the viewer left hidden.`
+        : ".") +
+      " In the dev server, choose one in the viewer to hide it.",
+  );
 }

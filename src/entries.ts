@@ -101,10 +101,18 @@ export function starDetailGroups(file: string) {
   );
 }
 
-/** The galaxies far behind an image's photographed object that `npm run catalog` saved in its folder, if any. */
+/**
+ * The galaxies far behind an image's photographed object that `npm run
+ * catalog` saved in its folder, if any. The dev server keeps those hidden in
+ * the viewer, so they can be shown again.
+ */
 function galaxiesBehindIn(folder: string): GalaxyBehind[] {
   const file = path.join(folder, "behind.json");
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+  if (!fs.existsSync(file)) return [];
+  const galaxies: GalaxyBehind[] = JSON.parse(fs.readFileSync(file, "utf8"));
+  return import.meta.env.DEV
+    ? galaxies
+    : galaxies.filter((galaxy) => !galaxy.hidden);
 }
 
 /**

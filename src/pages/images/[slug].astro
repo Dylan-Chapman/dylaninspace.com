@@ -1,4 +1,5 @@
 ---
+import path from "node:path";
 import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { withSharplessName } from "@/utils/object-size";
@@ -74,7 +75,13 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   }
   behind={
     behind.length
-      ? { galaxies: behind, main: { name: mainName, distance } }
+      ? {
+          galaxies: behind,
+          main: { name: mainName, distance },
+          folder: import.meta.env.DEV
+            ? path.dirname(entry.filePath!)
+            : undefined,
+        }
       : undefined
   }
   depth={

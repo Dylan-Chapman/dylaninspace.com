@@ -73,9 +73,10 @@ interface Props {
   /**
    * The galaxies far behind the photographed object that show in the
    * photograph, which the viewer marks, and the photographed object they're
-   * compared with.
+   * compared with. In the dev server, `folder` is the entry's folder, where
+   * hiding one of them in the viewer is saved.
    */
-  behind?: { galaxies: GalaxyBehind[]; main: MainObject };
+  behind?: { galaxies: GalaxyBehind[]; main: MainObject; folder?: string };
   /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
@@ -208,6 +209,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             title={title}
             depth={depth && starless && { ...depth, starless: starless.src }}
             objects={objectsInView}
+            hidingFolder={behind?.folder}
           >
             <Image
               src={image.src}

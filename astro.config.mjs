@@ -4,6 +4,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import { notes } from "./src/plugins/notes.js";
 import { externalLinks } from "./src/plugins/external-links.js";
+import { hidingGalaxiesBehind } from "./src/plugins/hiding-galaxies-behind.ts";
 import { fileURLToPath } from "node:url";
 
 // https://astro.build/config
@@ -38,7 +39,7 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), hidingGalaxiesBehind()],
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

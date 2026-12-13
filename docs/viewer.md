@@ -57,6 +57,9 @@ A photograph can show dozens, so they get rings but no names, and each is named 
 A ring is drawn at least as wide as a few pixels of the screen, so a galaxy only a few pixels across still gets one.
 Its panel leads with how long its light has been on its way to us, compared with light from the photographed object, since that's what makes a smudge a few pixels across worth a look.
 They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.
+The search can't tell a galaxy that reads as one from a dot like a faint star, or from a signature in the corner, so in the dev server the panel of a galaxy behind has a "Doesn't show" button.
+It marks the galaxy hidden in `behind.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Shows after all" can bring it back.
+Running `npm run catalog` again keeps the galaxies hidden.
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
 ## What the 3D view shows

@@ -71,6 +71,15 @@ const sources = [
           This star
         </p>
         <p data-star-text class="mt-2 text-ink-muted"></p>
+        {/* Only the dev server can save a galaxy behind as hidden. */}
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            data-hiding-toggle
+            hidden
+            class="label mt-3 border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent"
+          />
+        )}
       </div>
       <div
         data-star-details

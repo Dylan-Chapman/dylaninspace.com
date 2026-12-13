@@ -258,6 +258,8 @@ export interface ObjectInView {
    * pointed at or chosen.
    */
   behind?: boolean;
+  /** Marks a galaxy behind that's hidden, which only the dev server shows, so it can be shown again. */
+  hidden?: boolean;
 }
 
 /** An object as the 3D view shows it and its panel describes it. */
