@@ -32,7 +32,7 @@ import {
   type CatalogObject,
   type CatalogSize,
 } from "../src/utils/object-size.ts";
-import { keepingHidden } from "../src/utils/galaxies-behind.ts";
+import { formatYears, keepingHidden } from "../src/utils/galaxies-behind.ts";
 import { placeOnPhotograph } from "../src/utils/other-objects.ts";
 import type { PlateSolve } from "../src/utils/stars.ts";
 import {
@@ -261,7 +261,7 @@ async function galaxiesBehindShown({
   );
   for (const galaxy of showing) {
     console.log(
-      `  ${galaxy.name}, ${galaxy.major.toFixed(2)}′, its light ${(galaxy.lightTravelYears / 1e9).toFixed(2)} billion years on the way, ${placeOnPhotograph(galaxy.x, galaxy.y, width, height)}`,
+      `  ${galaxy.name}, ${galaxy.major.toFixed(2)}′, seen as it was ${formatYears(galaxy.lightTravelYears)} ago, ${placeOnPhotograph(galaxy.x, galaxy.y, width, height)}`,
     );
   }
   return showing;

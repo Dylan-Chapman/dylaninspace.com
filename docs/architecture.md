@@ -40,9 +40,11 @@ src/components/pieces/     a piece's article (its header and the column its text
 src/components/images/     the image card, an image's row in the list of images, the observation log
                            with where the photograph is in the sky, the note on how large the
                            photographed object is, the photograph drawn to scale beside the moon,
-                           the photograph printed as a negative, and the helper both the viewer
-                           and the 3D view use to measure where a pointer is and to place objects'
-                           names on the screen.
+                           the photograph printed as a negative, the "Also in view" line and the
+                           object labels on the photograph, the helpers both the viewer and the 3D
+                           view use to measure where a pointer is and to place objects' names on
+                           the screen, and, in the dev server, the note that says where an
+                           Alt-clicked spot on the photograph is on the sky.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
                            constellation lines and names they share, what highlights a name
@@ -79,7 +81,10 @@ src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: the seeded random numbers, the glyph
                            forms and the image files drawn from them, writing angles on the sky, how
                            large a photographed object is from its size on the sky and its distance
-                           (object-size.ts), where SIMBAD and VizieR are served (archive-hosts.ts),
+                           (object-size.ts), the other objects in a photograph and the galaxies
+                           behind it, as "In the sky" words them and the viewer marks them
+                           (other-objects.ts, galaxies-behind.ts), where their labels' rings and
+                           names go (object-labels.ts), where SIMBAD and VizieR are served (archive-hosts.ts),
                            the moon's phase and the browser script that keeps today's moon current,
                            fetching reference card text and saving it in
                            node_modules/.cache/, the type of a link to another entry, and an image's
@@ -117,7 +122,10 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            image's stars from the Gaia catalog and SIMBAD (npm run stars),
                            fetch-catalog.ts fetches what catalogs say about an image's
                            photographed object, its size on the sky and its Sharpless name,
-                           from SIMBAD or the Sharpless catalog (npm run catalog),
+                           from SIMBAD or the Sharpless catalog, and about the other objects
+                           the entry lists; it suggests more to list, and finds the galaxies far
+                           behind the photographed object that show in the photograph, sized
+                           from SDSS where SIMBAD lists no size (npm run catalog),
                            fetch-sky-charts.ts fetches the bright stars and the constellations'
                            figures for the finder chart (npm run sky-charts),
                            astro-beside-dev.ts runs the builds' Astro steps in a copy of the
@@ -131,13 +139,17 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            cleaning up SIMBAD's names and choosing the best of a star's other
                            names, turning the rows into stars, checking the plate solve, and the
                            contents of the files it saves. catalog/ holds fetch-catalog.ts's
-                           queries and reading the size from their answers
+                           queries and reading the size from their answers, finding the objects
+                           in the photograph and the galaxies behind it, how clearly each shows,
+                           and what a galaxy's redshift says about how long ago we see it and how
+                           large it is
 src/config.mjs             the site's title, URL, place and coordinates (also as numbers, for the
                            moon and the sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs,
-                           any star data (stars.bin and star-details.json) and what catalogs say
-                           about its photographed object (catalog.json), and
+                           any star data (stars.bin and star-details.json), what catalogs say
+                           about its photographed object and the others it lists (catalog.json)
+                           and the galaxies behind them (behind.json), and
                            site/ the about page and the Lately passage. Each entry folder has a
                            _template.mdx to copy; files starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very

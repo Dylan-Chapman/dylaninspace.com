@@ -73,6 +73,14 @@ In the dev server, Alt-clicking the photograph in either view says where that sp
 The 3D view is the better place for it, as it is for hiding a galaxy, since a smudge there isn't lost among the stars.
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
+To label a new image's photograph:
+
+1. Give the entry its plate solve, and the photographed object's `simbad` name and `distance`.
+2. Run `npm run catalog -- <the entry's folder>`.
+   It lists other objects in the photograph the entry could add under `others`; add any worth naming and run it again.
+3. In the dev server, open the viewer with "Labels" on and go through the galaxies behind, hiding any the photograph doesn't really show.
+4. Run the builds, which leave the hidden galaxies and the dev tools out.
+
 ## What the 3D view shows
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
