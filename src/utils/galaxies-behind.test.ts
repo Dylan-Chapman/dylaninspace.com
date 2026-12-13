@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  behindInWords,
+  formatYearRange,
   formatYears,
   galaxyBehindInView,
+  inViewAndBehind,
   keepingHidden,
-  lightTravelText,
+  seenAsItWas,
   withHidden,
   type GalaxyBehind,
 } from "./galaxies-behind.ts";
@@ -20,22 +23,22 @@ describe("a span of years", () => {
   });
 });
 
-describe("how long a galaxy's light has traveled", () => {
-  it("is compared with light from the photographed object", () => {
-    expect(lightTravelText(961_000_000, pinwheel)).toBe(
-      "Its light has been on its way to us for about 960 million years, about 40 times as long as light from the Pinwheel Galaxy.",
+describe("how long ago we see a galaxy as it was", () => {
+  it("is compared with the photographed object", () => {
+    expect(seenAsItWas(961_000_000, pinwheel)).toBe(
+      "We see it as it was roughly 960 million years ago, about 40 times as far into the past as the Pinwheel Galaxy.",
     );
   });
 
   it("says a small number of times in words", () => {
-    expect(lightTravelText(97_000_000, pinwheel)).toBe(
-      "Its light has been on its way to us for about 97 million years, about four times as long as light from the Pinwheel Galaxy.",
+    expect(seenAsItWas(97_000_000, pinwheel)).toBe(
+      "We see it as it was roughly 97 million years ago, about four times as far into the past as the Pinwheel Galaxy.",
     );
   });
 
   it("is given alone when the entry gives no distance", () => {
-    expect(lightTravelText(3_040_000_000, { name: "the Pinwheel" })).toBe(
-      "Its light has been on its way to us for about 3 billion years.",
+    expect(seenAsItWas(3_040_000_000, { name: "the Pinwheel" })).toBe(
+      "We see it as it was roughly 3 billion years ago.",
     );
   });
 });
@@ -112,5 +115,52 @@ describe("hiding a galaxy behind", () => {
       [galaxy("A", true), galaxy("C", true)],
     );
     expect(found.map((it) => it.hidden)).toEqual([true, undefined]);
+  });
+});
+
+describe("the galaxies behind in In the sky", () => {
+  const travelled = (lightTravelYears: number): GalaxyBehind => ({
+    simbad: String(lightTravelYears),
+    name: String(lightTravelYears),
+    ra: 210,
+    dec: 54,
+    major: 0.3,
+    redshift: 0.07,
+    lightTravelYears,
+  });
+
+  it("gives a range of years in one unit once", () => {
+    expect(formatYearRange(82_400_000, 110_000_000)).toBe(
+      "82 to 110 million years",
+    );
+    expect(formatYearRange(83_200_000, 1_190_000_000)).toBe(
+      "83 million to 1.2 billion years",
+    );
+    expect(formatYearRange(960_000_000, 961_000_000)).toBe("960 million years");
+  });
+
+  it("counts the galaxies and gives the range of how long ago we see them as they were", () => {
+    const galaxies = [travelled(83_200_000), travelled(1_190_000_000)];
+    expect(behindInWords(galaxies, pinwheel)).toBe(
+      "Far behind the Pinwheel Galaxy are two galaxies, seen as they were roughly 83 million to 1.2 billion years ago.",
+    );
+  });
+
+  it("calls them more galaxies after the sentence about the other objects", () => {
+    expect(behindInWords([travelled(961_000_000)], pinwheel, true)).toBe(
+      "Far behind the Pinwheel Galaxy is one more galaxy, seen as it was roughly 960 million years ago.",
+    );
+  });
+
+  it("stands alone when the entry lists no other objects, leaving out those hidden", () => {
+    const hidden = { ...travelled(3_040_000_000), hidden: true };
+    const text = inViewAndBehind(
+      [],
+      [travelled(961_000_000), hidden],
+      pinwheel,
+    );
+    expect(text).toBe(
+      "Far behind the Pinwheel Galaxy is a galaxy, seen as it was roughly 960 million years ago.",
+    );
   });
 });

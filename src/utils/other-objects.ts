@@ -126,10 +126,13 @@ export function farComparedWith(distance: number, main: Required<MainObject>) {
   return comparison(group, times, times, main.name);
 }
 
-/** A group of objects that "In the sky" names together, and what it says after their names. */
+/**
+ * A group of objects that "In the sky" names together, and how far away they
+ * lie, or nothing when SIMBAD doesn't list their distances.
+ */
 interface ObjectGroup {
   objects: OtherObject[];
-  text: string;
+  text?: string;
 }
 
 // Only the first comparison names the photographed object. When the entry
@@ -166,11 +169,7 @@ function groupedByDistance(
       });
     }
   }
-  if (unknown.length)
-    groups.push({
-      objects: unknown,
-      text: `${unknown.length === 1 ? "whose distance" : "whose distances"} SIMBAD doesn't list`,
-    });
+  if (unknown.length) groups.push({ objects: unknown });
   return groups;
 }
 
@@ -183,17 +182,21 @@ const listed = (names: string[]) =>
 /**
  * The other objects grouped by how far away they are compared with the
  * photographed one, nearest first, so that "In the sky" can say in one
- * line which are near it and which only look near it: "NGC 5477 and NGC
- * 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and
- * NGC 5473, about four to five times as far away".
+ * sentence which are near it and which only look near it: "NGC 5477 and NGC
+ * 5474 lie about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and
+ * NGC 5473 lie about four to five times as far away."
  */
-export const alsoInView = (objects: OtherObject[], main: MainObject) =>
-  groupedByDistance(objects, main)
-    .map(
-      ({ objects, text }) =>
-        `${listed(objects.map((object) => readableName(object.simbad)))}, ${text}`,
-    )
-    .join("; ");
+export function alsoInView(objects: OtherObject[], main: MainObject) {
+  const clauses = groupedByDistance(objects, main).map(({ objects, text }) => {
+    const names = listed(objects.map((object) => readableName(object.simbad)));
+    const one = objects.length === 1;
+    return text
+      ? `${names} ${one ? "lies" : "lie"} ${text}`
+      : `SIMBAD doesn’t list how far away ${names} ${one ? "is" : "are"}`;
+  });
+  const sentence = clauses.join("; ");
+  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+}
 
 /**
  * An outline around an object on the photograph, in its pixels: the middle,

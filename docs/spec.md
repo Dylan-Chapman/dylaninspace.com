@@ -82,10 +82,13 @@ A note on the line names the catalog and the name it lists the object under, suc
 The note gives the size on the sky in arcminutes as the catalog lists it, such as "21.88′ by 20.89′", so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 After "Real size", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
-It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474, about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and NGC 5473, about four to five times as far away".
+It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474 lie about as far away as the Pinwheel Galaxy; NGC 5485, NGC 5422 and NGC 5473 lie about four to five times as far away."
 The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only in the first group, so the line doesn't repeat it.
 An object at least 1.75 times as far away, or that much nearer, is "about twice" or "about N times" as far; one within a quarter of the photographed object's distance is "about as far away".
 When the entry doesn't give the photographed object's distance, each object gives its own instead, and objects SIMBAD lists no distance for come last.
+A second sentence counts the galaxies far behind the photographed object that show in the photograph, and says how long ago we see them as they were rather than how far away they are, such as "Far behind the Pinwheel Galaxy are 18 more galaxies, seen as they were roughly 83 million to 1.2 billion years ago."
+It gives time rather than distance because, for galaxies that far away, how long their light has traveled and how far away they are now differ, and the time is the part that surprises a reader.
+The years are "roughly" because a galaxy's own motion adds to its redshift, and how fast the universe expands is still uncertain.
 The line stays short and the names aren't links, so the row reads as calmly as the others; where each object is, what kind it is and its link to SIMBAD are in the viewer, one step away.
 Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer with the objects labeled.
 It's rose rather than night paper because it's a lesser thing to do than the trip in from the ground, and the page keeps one atmospheric moment.

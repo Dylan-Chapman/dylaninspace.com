@@ -4,9 +4,11 @@ import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 import { describeExtent, roundRoughly } from "./object-size.ts";
 import {
+  alsoInView,
   outlineOnPhotograph,
   type MainObject,
   type ObjectInView,
+  type OtherObject,
 } from "./other-objects.ts";
 import type { PlateSolve } from "./stars.ts";
 
@@ -70,17 +72,71 @@ export function formatYears(years: number) {
   return `${count.toLocaleString("en-US", { maximumFractionDigits: 1 })} ${unit} years`;
 }
 
+/** A range of years in running text: "82 to 110 million years", "83 million to 1.2 billion years". */
+export function formatYearRange(fewest: number, most: number) {
+  const [from, to] = [formatYears(fewest), formatYears(most)];
+  if (from === to) return to;
+  const unit = (text: string) => text.split(" ")[1];
+  const start = from.replace(
+    unit(from) === unit(to) ? / \S+ years$/ : / years$/,
+    "",
+  );
+  return `${start} to ${to}`;
+}
+
 /**
- * How long a galaxy's light has traveled, compared with the photographed
- * object's when the entry gives its distance: "Its light has been on its way
- * to us for about 960 million years, about 40 times as long as light from
- * the Pinwheel Galaxy."
+ * The galaxies behind in a sentence for "In the sky", saying how long ago we
+ * see them as they were rather than how far away they are: "Far behind the
+ * Pinwheel Galaxy are 18 more galaxies, seen as they were roughly 83 million
+ * to 1.2 billion years ago." The years are rough because a galaxy's own
+ * motion adds to its redshift, and how fast the universe expands is still
+ * uncertain. `more` follows a sentence about the other objects.
  */
-export function lightTravelText(lightTravelYears: number, main: MainObject) {
-  const sentence = `Its light has been on its way to us for about ${formatYears(lightTravelYears)}`;
+export function behindInWords(
+  galaxies: GalaxyBehind[],
+  main: MainObject,
+  more = false,
+) {
+  const years = galaxies.map((galaxy) => galaxy.lightTravelYears);
+  const span = formatYearRange(Math.min(...years), Math.max(...years));
+  const count = countInWords(galaxies.length);
+  const [galaxiesAre, itWas] =
+    galaxies.length === 1
+      ? [more ? "is one more galaxy" : "is a galaxy", "it was"]
+      : [`are ${count}${more ? " more" : ""} galaxies`, "they were"];
+  return `Far behind ${main.name} ${galaxiesAre}, seen as ${itWas} roughly ${span} ago.`;
+}
+
+/**
+ * What "In the sky" says about the other objects: a sentence about how far
+ * away the listed ones are, then one about the galaxies behind, leaving out
+ * those hidden, which the dev server still has.
+ */
+export function inViewAndBehind(
+  objects: OtherObject[],
+  galaxies: GalaxyBehind[],
+  main: MainObject,
+) {
+  const shown = galaxies.filter((galaxy) => !galaxy.hidden);
+  return [
+    objects.length ? alsoInView(objects, main) : "",
+    shown.length ? behindInWords(shown, main, objects.length > 0) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
+ * How long ago we see a galaxy as it was, compared with the photographed
+ * object when the entry gives its distance: "We see it as it was roughly
+ * 960 million years ago, about 40 times as far into the past as the Pinwheel
+ * Galaxy."
+ */
+export function seenAsItWas(lightTravelYears: number, main: MainObject) {
+  const sentence = `We see it as it was roughly ${formatYears(lightTravelYears)} ago`;
   if (main.distance === undefined) return `${sentence}.`;
   const times = roundRoughly(Math.round(lightTravelYears / main.distance));
-  return `${sentence}, about ${countInWords(times)} times as long as light from ${main.name}.`;
+  return `${sentence}, about ${countInWords(times)} times as far into the past as ${main.name}.`;
 }
 
 /** A galaxy far behind the photographed object, as the viewer marks it and its panel describes it. */
@@ -93,7 +149,7 @@ export function galaxyBehindInView(
     simbad: galaxy.simbad,
     name: galaxy.name,
     kind: "Distant galaxy",
-    text: lightTravelText(galaxy.lightTravelYears, main),
+    text: seenAsItWas(galaxy.lightTravelYears, main),
     details: {
       onSky: describeExtent(galaxy),
       redshift: String(Number(galaxy.redshift.toPrecision(2))),

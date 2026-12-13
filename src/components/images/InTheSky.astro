@@ -3,7 +3,8 @@
  * Where a photograph is in the sky, worked out from its plate solve. Lines
  * say how to find it from a star near it and how much sky it spans, and,
  * when a catalog gives one, how large the photographed object is, then
- * where the other objects the entry lists are on the photograph, beside
+ * which other objects the entry lists are on the photograph and how many
+ * galaxies far behind it show in it, beside
  * a drawing of it next to the moon. Under them, a finder chart closes in on
  * it in two panels, both the same way up: the sky facing it on the evenings
  * it's highest from the site's latitude, and a small area of that sky
@@ -25,6 +26,7 @@ import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
 import { describeSize, type CatalogSize } from "@/utils/object-size";
+import type { GalaxyBehind } from "@/utils/galaxies-behind";
 import type { MainObject, OtherObject } from "@/utils/other-objects";
 import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
@@ -46,6 +48,8 @@ interface Props {
    * photographed object they're compared with.
    */
   others?: { objects: OtherObject[]; main: MainObject };
+  /** The galaxies far behind the photographed object that show in the photograph. */
+  behind?: { galaxies: GalaxyBehind[]; main: MainObject };
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -58,6 +62,7 @@ const {
   size,
   sizeNoteMark = "*",
   others,
+  behind,
   travelsIn = false,
   class: className,
 } = Astro.props;
@@ -72,7 +77,7 @@ const details = [
         },
       ]
     : []),
-  ...(others?.objects.length
+  ...(others?.objects.length || behind?.galaxies.length
     ? [{ label: "Also in view", slot: "others-in-view" }]
     : []),
 ];
@@ -108,7 +113,14 @@ const enlarged = closeUp(
           height={position.height}
         />
       )}
-      {others && <OthersInView slot="others-in-view" {...others} />}
+      {(others || behind) && (
+        <OthersInView
+          slot="others-in-view"
+          objects={others?.objects ?? []}
+          behind={behind?.galaxies ?? []}
+          main={(others ?? behind)!.main}
+        />
+      )}
     </DetailList>
     <FieldBesideTheMoon
       photo={photo}
