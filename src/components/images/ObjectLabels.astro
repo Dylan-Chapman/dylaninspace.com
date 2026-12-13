@@ -12,7 +12,12 @@
  */
 import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
-import { halfHeightOf, placeNames } from "@/utils/object-labels";
+import {
+  halfHeightOf,
+  placeNames,
+  RING_GAP,
+  SMALLEST_RING,
+} from "@/utils/object-labels";
 import ObjectName from "./ObjectName.astro";
 
 interface Props extends HTMLAttributes<"div"> {
@@ -70,11 +75,14 @@ const labels = objects.map(({ name, outline, behind, hidden }, i) => ({
 const shownWhenChosen =
   "invisible opacity-0 transition-[opacity,visibility] duration-200 data-chosen:visible data-chosen:opacity-100 motion-reduce:transition-none";
 const shownWhenWanted = `${shownWhenChosen} group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
-// Rings are drawn at least this many pixels of the screen in radius, as in
-// the 3D view, so a galaxy only a few pixels across still gets one.
-const SMALLEST_RING = 4;
+// The ring's radius in the photograph's pixels, sized as ringRadius sizes it
+// in pixels of the screen. On the page the labels are drawn smaller with the
+// photograph rather than scaled, so `--ring-scale` gives its scale there
+// without shrinking the names as `--zoom` would.
+const onScreen = (pixels: number) =>
+  `${pixels}px / var(--ring-scale, var(--zoom, 1))`;
 const ringSize = (radius: number) =>
-  `max(${radius}px, calc(${SMALLEST_RING}px / var(--zoom, 1)))`;
+  `calc(max(${radius}px, ${onScreen(SMALLEST_RING)}) + ${onScreen(RING_GAP)})`;
 ---
 
 <div

@@ -1,6 +1,18 @@
 /** Where objects' names go beside their outlines, wherever the objects are labeled. */
 import { overlaps, type Box } from "./boxes";
 
+// Rings are drawn this many pixels of the screen outside an object's
+// outline, so a chosen ring's dark edge, 4.5 pixels wide, lies in the sky
+// around a small galaxy rather than over it.
+export const RING_GAP = 4;
+// The smallest outline a ring is drawn around, as a radius in pixels of the
+// screen, so a galaxy only a few pixels across still gets a ring.
+export const SMALLEST_RING = 4;
+
+/** The radius a ring is drawn at, in pixels of the screen, around an outline `radius` pixels of the screen across its middle. */
+export const ringRadius = (radius: number) =>
+  Math.max(radius, SMALLEST_RING) + RING_GAP;
+
 /** How far an outline reaches above and below its middle, for half-extents `rx` and `ry` turned by `rotation` radians. */
 export const halfHeightOf = (rx: number, ry: number, rotation: number) =>
   Math.hypot(rx * Math.sin(rotation), ry * Math.cos(rotation));

@@ -1,5 +1,5 @@
 /** The labels on the viewer's photograph, and choosing a labeled object to read about it in the panel. */
-import { halfHeightOf } from "@/utils/object-labels";
+import { halfHeightOf, ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
 import { isInside } from "../depth/outline";
 import { placeObjectNames } from "../place-object-names";
@@ -8,11 +8,9 @@ import { pointOn } from "../point-on";
 import type { PhotoZoom } from "./photo-zoom";
 import { partsOf } from "./viewer-parts";
 
-// How near a pointer has to come to an outline to find it, and how narrow an
-// outline can be and still be found as if it were wider, in pixels of the
+// How near a pointer has to come to a ring to find it, in pixels of the
 // screen, as in the 3D view.
 const REACH = 6;
-const NARROWEST = 8;
 
 /**
  * Places the names of the labels over a photograph `photo` pixels in size,
@@ -41,7 +39,11 @@ export function placeLabels(
         label: names[object],
         x: x * scale,
         y: y * scale,
-        halfHeight: halfHeightOf(rx, ry, (rotation * Math.PI) / 180) * scale,
+        halfHeight: halfHeightOf(
+          ringRadius(rx * scale),
+          ringRadius(ry * scale),
+          (rotation * Math.PI) / 180,
+        ),
       };
     }),
     { width: width * scale, height: height * scale },
@@ -88,7 +90,6 @@ export function photoLabels(
     const { scale, x, y } = zoom.placement;
     const onPhoto = [(point.x - x) / scale, (point.y - y) / scale];
     const reach = REACH / scale;
-    const narrowest = NARROWEST / 2 / scale;
     let found = -1;
     let smallest = Infinity;
     objects.forEach(({ outline }, object) => {
@@ -104,8 +105,8 @@ export function photoLabels(
         client.clientY <= name.bottom;
       const ellipse = {
         ...outline,
-        rx: Math.max(narrowest, outline.rx),
-        ry: Math.max(narrowest, outline.ry),
+        rx: ringRadius(outline.rx * scale) / scale,
+        ry: ringRadius(outline.ry * scale) / scale,
         rotation: (outline.rotation * Math.PI) / 180,
       };
       const area = onName ? 0 : ellipse.rx * ellipse.ry;

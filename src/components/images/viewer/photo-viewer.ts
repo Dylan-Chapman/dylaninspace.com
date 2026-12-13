@@ -60,14 +60,11 @@ function setUp(
     const objects = (
       JSON.parse(dialog.dataset.objects ?? "[]") as ObjectInView[]
     ).filter((object) => !object.behind);
-    const resizes = new ResizeObserver(() =>
-      placeLabels(
-        pageLabels,
-        objects,
-        photograph,
-        pageLabels.offsetWidth / photograph.width,
-      ),
-    );
+    const resizes = new ResizeObserver(() => {
+      const scale = pageLabels.offsetWidth / photograph.width;
+      pageLabels.style.setProperty("--ring-scale", String(scale));
+      placeLabels(pageLabels, objects, photograph, scale);
+    });
     resizes.observe(pageLabels);
     leavingPage.addEventListener("abort", () => resizes.disconnect());
   }

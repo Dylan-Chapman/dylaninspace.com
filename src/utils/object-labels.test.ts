@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { halfHeightOf, placeNames } from "./object-labels";
+import { halfHeightOf, placeNames, ringRadius } from "./object-labels";
 
 const area = { width: 1000, height: 800 };
 const named = (x: number, y: number, more = {}) => ({
@@ -9,6 +9,17 @@ const named = (x: number, y: number, more = {}) => ({
   width: 100,
   height: 30,
   ...more,
+});
+
+describe("a ring around an outline", () => {
+  it("is drawn a few pixels outside it, so its line doesn't cover a small galaxy", () => {
+    expect(ringRadius(10)).toBe(14);
+    expect(ringRadius(300)).toBe(304);
+  });
+
+  it("is never smaller than a small ring, however small the outline", () => {
+    expect(ringRadius(0.5)).toBe(8);
+  });
 });
 
 describe("an outline's reach above and below its middle", () => {

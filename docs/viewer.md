@@ -55,6 +55,8 @@ In the 3D view, the labels follow the objects as the reader travels, except on t
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
 A photograph can show dozens, so they get rings but no names, and each is named only while it's pointed at or chosen; its name takes no room from the others'.
 A ring is drawn at least as wide as a few pixels of the screen, so a galaxy only a few pixels across still gets one.
+In both views, every object's ring is drawn a few pixels of the screen outside its outline, so its line, thicker when chosen, lies in the sky around a small galaxy rather than over it.
+The outline isn't a hard edge anyway, since a galaxy fades into the dark, and a fixed gap leaves large objects' rings looking the same.
 Its panel leads with how long ago we see it as it was, compared with the photographed object, since that's what makes a smudge a few pixels across worth a look.
 The years are rough, since a galaxy's own motion adds to its redshift and how fast the universe expands is still uncertain, so the panel and "In the sky" say "roughly".
 They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.

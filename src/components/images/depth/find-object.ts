@@ -1,12 +1,9 @@
 /** Finds the other objects the entry lists by where they are on the stage, as stars are found. */
+import { ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
 import type { Outline } from "./outline";
 import { isInside } from "./outline";
 import type { Projection, Spot } from "./projection";
-
-// An object drawn narrower than this, in pixels of the screen, is outlined
-// and found as if it were this wide, so it can still be pointed at.
-const NARROWEST = 8;
 
 export type ObjectFinder = ReturnType<typeof objectFinder>;
 
@@ -23,9 +20,9 @@ export function objectFinder({
   shown: Spot;
 }) {
   /**
-   * An object's outline on the stage, in pixels from its middle, seen from a
-   * spot with `aim` in the middle of the view. Objects lie on the
-   * photograph, so they grow and move with it.
+   * An object's ring on the stage, in pixels from its middle, seen from a
+   * spot with `aim` in the middle of the view, which is also where it can be
+   * pointed at. Objects lie on the photograph, so they grow and move with it.
    */
   function outlineOf(object: number, aim: number[], along: number): Outline {
     const { x, y, rx, ry, rotation } = objects[object].outline;
@@ -35,8 +32,8 @@ export function objectFinder({
     return {
       x: (planeX - aim[0]) * scale,
       y: (planeY - aim[1]) * scale,
-      rx: Math.max(NARROWEST / 2, rx * perPhotoPixel),
-      ry: Math.max(NARROWEST / 2, ry * perPhotoPixel),
+      rx: ringRadius(rx * perPhotoPixel),
+      ry: ringRadius(ry * perPhotoPixel),
       rotation: (rotation * Math.PI) / 180,
     };
   }
