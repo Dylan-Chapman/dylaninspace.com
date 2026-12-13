@@ -196,6 +196,9 @@ export async function openDepthView(
       travel,
       projection,
       onMove() {
+        // Stars and objects are chosen past Earth, so heading back onto the
+        // trip in from the ground lets go of the choice.
+        if (chosen >= 0 && motion.wanted.along < 0) choose(-1);
         scale.goingTo(motion.headingTo);
         report();
       },

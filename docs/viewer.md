@@ -194,6 +194,7 @@ While on the ground, the distance scale says which way and when the reader is lo
 Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
 The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
+Traveling back onto the trip deselects a chosen star or object and closes its panel, since the photograph is too small there to show where it is, and the trip's address doesn't keep it.
 Dragging doesn't move the trip, and the hints say what the reader can do there instead: travel, and choose a name.
 On the way to another galaxy, the scale's "Milky Way" and "Intergalactic space" labels wait until Earth, since the trip comes before any of the distance they label.
 
