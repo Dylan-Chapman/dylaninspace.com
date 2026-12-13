@@ -64,7 +64,11 @@ The search can't tell a galaxy that reads as one from a dot like a faint star, o
 The 3D view is the easier place to judge one, since the reader can come closer, and the stars are drawn apart from the photograph, so a star at the spot doesn't pass for the galaxy.
 It marks the galaxy hidden in `behind.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Shows after all" can bring it back.
 Running `npm run catalog` again keeps the galaxies hidden.
-The search keeps only galaxies SIMBAD gives both a size and a redshift, so a smudge it leaves out may still be a galaxy.
+SIMBAD lists no size for many small galaxies, so the search takes their size, shape and angle from the Sloan Digital Sky Survey, scaled to match SIMBAD's sizes for the galaxies both measured.
+Its panel says the size is estimated from SDSS.
+The search leaves out a galaxy whose radius SDSS couldn't measure, since SDSS gives a stand-in radius for it.
+It also leaves out one SDSS's size would make more than 250,000 light-years across, which is SDSS measuring a faint galaxy with the sky around it, or a piece of a nearby one; SDSS's flags don't tell those apart from good measurements.
+A galaxy with no redshift is left out, since nothing says how long ago we see it, so a smudge without a ring may still be a galaxy.
 In the dev server, Alt-clicking the photograph in either view says where that spot is on the sky, with a link to what SIMBAD lists within 30″ of it.
 The 3D view is the better place for it, as it is for hiding a galaxy, since a smudge there isn't lost among the stars.
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.

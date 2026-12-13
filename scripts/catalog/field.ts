@@ -26,11 +26,21 @@ const SMALLEST = 1;
 export const degreesPerPixel = (solve: PlateSolve) =>
   Math.sqrt(Math.abs(solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1));
 
-/** The ADQL condition for objects in a circle around the photograph that takes in its corners. */
-export function inPhotograph(solve: PlateSolve, width: number, height: number) {
+/** A circle around the photograph that takes in its corners, its radius in degrees. */
+export function aroundPhotograph(
+  solve: PlateSolve,
+  width: number,
+  height: number,
+) {
   const [ra, dec] = pixelToSky(solve, width / 2, height / 2);
   const radius =
     (Math.hypot(width, height) / 2) * degreesPerPixel(solve) * 1.05;
+  return { ra, dec, radius };
+}
+
+/** The ADQL condition for objects in a circle around the photograph that takes in its corners. */
+export function inPhotograph(solve: PlateSolve, width: number, height: number) {
+  const { ra, dec, radius } = aroundPhotograph(solve, width, height);
   return `CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ${ra.toFixed(5)}, ${dec.toFixed(5)}, ${radius.toFixed(4)})) = 1`;
 }
 

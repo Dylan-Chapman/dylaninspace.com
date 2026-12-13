@@ -16,7 +16,8 @@
  * taken off the list leaves it too. With a plate solve, the script also lists
  * the other objects in the photograph the entry could add, and saves the
  * galaxies far behind the photographed object that show in it as
- * behind.json, which the viewer marks.
+ * behind.json, which the viewer marks. SIMBAD lists no size for many of
+ * them, so their sizes come from the Sloan Digital Sky Survey on VizieR.
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
@@ -42,8 +43,11 @@ import {
 import {
   behindQuery,
   galaxiesBehind,
+  sdssQuery,
+  sizedFromSdss,
   type BehindRow,
   type FoundBehind,
+  type SdssRow,
 } from "./catalog/behind.ts";
 import {
   degreesPerPixel,
@@ -207,7 +211,10 @@ async function suggestOthers({ solve, width, height }: Photograph) {
   }
 }
 
-/** The galaxies SIMBAD has far behind the photographed object that show in the photograph. */
+/**
+ * The galaxies SIMBAD has far behind the photographed object that show in
+ * the photograph, sized from SDSS where SIMBAD lists no size.
+ */
 async function galaxiesBehindShown({
   file,
   solve,
@@ -222,10 +229,19 @@ async function galaxiesBehindShown({
     behindQuery(solve, width, height),
     { refresh },
   );
-  const found = galaxiesBehind(rows, solve, width, height, {
-    listed: mainIds,
-    distance,
-  });
+  const sdss = rows.some((row) => row.galdim_majaxis === null)
+    ? await askVizier<SdssRow>(sdssQuery(solve, width, height), { refresh })
+    : [];
+  const found = galaxiesBehind(
+    sizedFromSdss(rows, sdss),
+    solve,
+    width,
+    height,
+    {
+      listed: mainIds,
+      distance,
+    },
+  );
   if (!found.length) return [];
   const { data, info } = await sharp(file)
     .greyscale()

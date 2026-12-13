@@ -24,6 +24,8 @@ export interface GalaxyBehind {
   major: number;
   minor?: number;
   angle?: number;
+  /** Set when SIMBAD lists no size, so the size is worked out from what SDSS measured. */
+  sizeFrom?: "SDSS";
   redshift: number;
   /** How long its light has traveled to us, in years. */
   lightTravelYears: number;
@@ -151,7 +153,9 @@ export function galaxyBehindInView(
     kind: "Distant galaxy",
     text: seenAsItWas(galaxy.lightTravelYears, main),
     details: {
-      onSky: describeExtent(galaxy),
+      onSky:
+        describeExtent(galaxy) +
+        (galaxy.sizeFrom ? `, estimated from ${galaxy.sizeFrom}` : ""),
       redshift: String(Number(galaxy.redshift.toPrecision(2))),
     },
     href: simbadPageHref(galaxy.simbad),

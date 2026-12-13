@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PlateSolve } from "../../src/utils/stars.ts";
-import { behindQuery, galaxiesBehind, type BehindRow } from "./behind.ts";
+import {
+  behindQuery,
+  galaxiesBehind,
+  sizedFromSdss,
+  type BehindRow,
+  type SdssRow,
+} from "./behind.ts";
 
 // North up and east to the left, a thousandth of a degree to a pixel, with
 // the reference point in the middle of a photograph 2000 by 1500 pixels.
@@ -35,10 +41,12 @@ const galaxy = (
 const pinwheel = { listed: ["M 101"], distance: 22_000_000 };
 
 describe("asking SIMBAD for galaxies behind", () => {
-  it("asks for galaxies with a size and a redshift, with each of their names", () => {
+  it("asks for galaxies with a redshift, large enough or of unknown size, with each of their names", () => {
     const query = behindQuery(northUp, 2000, 1500);
     expect(query).toContain("b.otype = 'G..'");
-    expect(query).toContain("b.galdim_majaxis >= 0.25");
+    expect(query).toContain(
+      "(b.galdim_majaxis >= 0.25 OR b.galdim_majaxis IS NULL)",
+    );
     expect(query).toContain("b.rvz_redshift >= 0.003");
     expect(query).toContain("JOIN ident AS i ON i.oidref = b.oid");
   });
@@ -106,5 +114,72 @@ describe("the galaxies behind the photographed object", () => {
         ({ name }) => name,
       ),
     ).toEqual(["PGC 1", "PGC 2"]);
+  });
+});
+
+describe("sizing galaxies SIMBAD lists no size for from SDSS", () => {
+  const unsized: BehindRow = {
+    ...galaxy("SDSS J140551.06+541458.2", 0.115),
+    galdim_majaxis: null,
+    galdim_minaxis: null,
+    galdim_angle: null,
+  };
+  const measured = (arcsecondsNorth: number): SdssRow => ({
+    RA_ICRS: 210,
+    DE_ICRS: 54 + arcsecondsNorth / 3600,
+    rPrad: 8.6,
+    e_rPrad: 0.2,
+    rdVell: 0.73,
+    rPA: 229.9,
+  });
+
+  it("gives it a length 2.9 times SDSS's Petrosian radius, with SDSS's shape and angle", () => {
+    const [sized] = sizedFromSdss([unsized], [measured(1)]);
+    expect(sized.galdim_majaxis! * 60).toBeCloseTo(24.9, 1);
+    expect(sized.galdim_minaxis! / sized.galdim_majaxis!).toBeCloseTo(0.73);
+    expect(sized.galdim_angle).toBeCloseTo(49.9);
+  });
+
+  it("leaves out a galaxy SDSS couldn't measure a radius for", () => {
+    expect(
+      sizedFromSdss([unsized], [{ ...measured(0), e_rPrad: -1000 }]),
+    ).toEqual([]);
+  });
+
+  it("says where the size came from", () => {
+    const [found] = galaxiesBehind(
+      sizedFromSdss([unsized], [measured(0)]),
+      northUp,
+      2000,
+      1500,
+      pinwheel,
+    );
+    expect(found.sizeFrom).toBe("SDSS");
+  });
+
+  it("leaves out a galaxy SDSS has nothing at", () => {
+    expect(sizedFromSdss([unsized], [measured(10)])).toEqual([]);
+  });
+
+  it("keeps SIMBAD's size when it lists one", () => {
+    const sized = galaxy("LEDA 2468609", 0.08);
+    expect(sizedFromSdss([sized], [measured(0)])).toEqual([sized]);
+  });
+
+  it("leaves the angle out when SDSS couldn't measure it", () => {
+    const [sized] = sizedFromSdss([unsized], [{ ...measured(0), rPA: -9999 }]);
+    expect(sized.galdim_angle).toBeNull();
+  });
+
+  it("leaves out a galaxy SDSS's size would make far too large for its distance", () => {
+    // At a redshift of 0.115, 1′ is over 400,000 light-years.
+    expect(sizedFromSdss([unsized], [{ ...measured(0), rPrad: 21 }])).toEqual(
+      [],
+    );
+  });
+
+  it("leaves out galaxies still too small to see", () => {
+    const [small] = sizedFromSdss([unsized], [{ ...measured(0), rPrad: 3 }]);
+    expect(galaxiesBehind([small], northUp, 2000, 1500, pinwheel)).toEqual([]);
   });
 });

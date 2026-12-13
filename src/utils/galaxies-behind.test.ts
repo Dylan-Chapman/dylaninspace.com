@@ -76,6 +76,15 @@ describe("a galaxy behind in the viewer", () => {
     expect(details).toEqual({ onSky: "0.41′", redshift: "0.068" });
   });
 
+  it("says when its size is estimated from SDSS", () => {
+    const { details } = galaxyBehindInView(
+      { ...galaxy, sizeFrom: "SDSS" },
+      pinwheel,
+      solve,
+    );
+    expect(details.onSky).toBe("0.41′, estimated from SDSS");
+  });
+
   it("gets a round outline when SIMBAD lists no extent across", () => {
     const { outline } = galaxyBehindInView(galaxy, pinwheel, solve);
     expect(outline.x).toBeCloseTo(1000);
