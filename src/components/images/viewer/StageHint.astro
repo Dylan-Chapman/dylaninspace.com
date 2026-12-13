@@ -1,0 +1,26 @@
+---
+/**
+ * A hint over one of the viewer's stages, listing what the reader can do
+ * there. It fades in and rises a little when it appears, and fades out once
+ * the reader has done everything it lists, or seen it on a few visits.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"p"> {
+  /** Which hint this is, so the viewer can count the visits it has shown on. */
+  name: string;
+}
+
+const { name, class: className, ...attributes } = Astro.props;
+---
+
+<p
+  data-hint={name}
+  class:list={[
+    "label max-w-full bg-night-950/70 px-2 py-1 text-center text-balance text-ink transition-[opacity,translate,display] transition-discrete duration-500 starting:opacity-0 motion-safe:starting:translate-y-1 [&[hidden]]:opacity-0 motion-reduce:transition-none",
+    className,
+  ]}
+  {...attributes}
+>
+  <slot />
+</p>

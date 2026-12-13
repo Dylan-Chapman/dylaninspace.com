@@ -11,13 +11,35 @@ The rest of the site can still be zoomed as usual.
 On a page that was already zoomed in, the viewer is laid out at the size of the whole screen and shrunk to the part of the page on screen, so it looks the same as on a page that isn't zoomed; its scripts measure pointers in the stage's own pixels for this reason.
 
 An image with star data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
+The button has a switch before its name, like the "Labels" button, since both turn something on and off.
 Browsers without WebGL2 don't offer the 3D view.
+
+## Hints and keys
+
+A short hint at the bottom of each view lists what the reader can do there, such as "Scroll to zoom · drag to move", worded for a mouse or for a touch screen.
+It fades in and rises a little once, then holds still, so it's noticed without moving over the photograph the whole time.
+Each action fades out of the hint once the reader has done it, so the hint works as a short tutorial: it shows what's left to try, and never needs closing.
+Pinching and double-tapping count as scrolling, since they zoom the photograph or travel as a scroll does.
+"Drag to move" shows only while a drag can move the view: on the photograph once it's zoomed in past the whole of it, and in the 3D view once the reader has traveled past the stars and the photograph is larger than the stage.
+A drag that moves nothing doesn't count.
+The viewer remembers what the reader has done, so on a later visit the hint lists only what's left, and an action learned in one view counts in the others: traveling on the trip in from the ground leaves it out of the 3D view's hint.
+A hint shows on three visits at most, so an action the reader never needs, such as choosing a star, doesn't stay for good.
+The trip has a hint of its own, since dragging does nothing there and names are what the reader can choose, and the 3D view's hint waits until the reader reaches Earth.
+On the trip, the hint sits above the compass points, so it doesn't cover the direction the reader faces.
+
+On a screen with a mouse or trackpad, a "Controls" button in the bar opens a card that lists what the mouse and the keys do in the view that's showing, in a section for each.
+Once the hints have gone, the card is where a returning reader finds them again, such as scrolling to travel or clicking a name on the trip.
+It leaves out what does nothing where the reader is, such as dragging or the arrow keys on the trip.
+Shift and ? opens it too; the card names Shift, so the reader doesn't have to work out how to type a ?.
+Escape or clicking elsewhere closes the card.
+Phones don't show the button, since they rarely have keys.
 
 ## Labeling the objects in the photograph
 
 An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line up to its name.
 The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
+The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 A name goes above its ring, centered on its line; where that would take it off the photograph or over another name, it starts or ends at its line instead, and failing that it goes below the ring.
 A name with no room anywhere is left out, and shows only while its ring is pointed at or chosen, so crowded objects don't hide each other's names.
 The chosen object's name is placed first, then the largest objects' names.
@@ -195,7 +217,7 @@ Pointing at a name, or at the star or lines it names, highlights them together, 
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
 The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
 Traveling back onto the trip deselects a chosen star or object and closes its panel, since the photograph is too small there to show where it is, and the trip's address doesn't keep it.
-Dragging doesn't move the trip, and the hints say what the reader can do there instead: travel, and choose a name.
+Dragging doesn't move the trip, and its hint says what the reader can do there instead: travel, and choose a name.
 On the way to another galaxy, the scale's "Milky Way" and "Intergalactic space" labels wait until Earth, since the trip comes before any of the distance they label.
 
 The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.

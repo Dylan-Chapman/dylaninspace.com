@@ -1,0 +1,34 @@
+---
+/**
+ * One thing a stage's hint says the reader can do there, worded for a touch
+ * screen or for a mouse. It fades out of the hint once the reader has done it.
+ */
+interface Props {
+  /** What the reader does, so the viewer can tell when it's been done: zoom, move, travel, name or star. */
+  name: string;
+  /** The words on a touch screen. */
+  touch: string;
+  /** The words with a mouse or trackpad, where they differ. */
+  mouse?: string;
+  /** Shows the action only while the view is close enough for a drag to move it. */
+  "while-zoomed"?: boolean;
+}
+
+const { name, touch, mouse = touch, "while-zoomed": whileZoomed } = Astro.props;
+---
+
+<span
+  data-action={name}
+  data-while-zoomed={whileZoomed || undefined}
+  class="transition-[opacity,display] transition-discrete duration-300 [&[hidden]]:opacity-0 motion-reduce:transition-none"
+>
+  <span class="pointer-fine:hidden">{touch}</span>
+  <span class="hidden pointer-fine:inline">{mouse}</span>
+</span>
+
+<style>
+  /* An action fading out keeps the dot before it until it's gone. */
+  [data-action]:not([hidden]) ~ [data-action]::before {
+    content: " · " / "";
+  }
+</style>

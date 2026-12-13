@@ -1,0 +1,165 @@
+---
+/**
+ * A card listing what the mouse and the keys do in whichever of the viewer's
+ * views is showing, opened by the Controls button in the bar or by pressing ?.
+ */
+import Close from "@lucide/astro/icons/x";
+
+interface Props {
+  id: string;
+  /** Whether the viewer has a 3D view, whose controls the card then lists too. */
+  depth?: boolean;
+  /** Whether the photograph has other objects the reader can click. */
+  objects?: boolean;
+}
+
+const { id, depth = false, objects = false } = Astro.props;
+---
+
+<div
+  id={id}
+  popover
+  data-viewer-controls
+  aria-label="Controls"
+  class="inset-auto top-16 right-4 m-0 w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink"
+>
+  <div class="mb-3 flex items-center justify-between">
+    <p class="label text-ink-muted">Mouse</p>
+    <button
+      type="button"
+      popovertarget={id}
+      popovertargetaction="hide"
+      aria-label="Close"
+      class="viewer-button -my-1.5 -mr-2.5"
+    >
+      <Close size={16} stroke-width={1.5} aria-hidden="true" />
+    </button>
+  </div>
+  <div class="sections">
+    <dl class="controls mouse">
+      <div data-photo-only class="contents">
+        <dt>Scroll</dt>
+        <dd>Zoom in and out</dd>
+        <dt>Drag</dt>
+        <dd>Move the photograph</dd>
+        <dt>Double-click</dt>
+        <dd>Zoom in, or back out</dd>
+        {objects && (
+          <>
+            <dt>Click an object</dt>
+            <dd>Show what it is</dd>
+          </>
+        )}
+      </div>
+      {depth && (
+        <div data-depth-only hidden class="contents">
+          <dt>Scroll</dt>
+          <dd>Travel in and out</dd>
+          <div class="contents in-data-on-trip:hidden">
+            <dt>Drag</dt>
+            <dd>Move the view</dd>
+            <dt>Click a star</dt>
+            <dd>Show what it is</dd>
+          </div>
+          <div class="contents not-in-data-on-trip:hidden">
+            <dt>Click a name</dt>
+            <dd>Highlight it</dd>
+          </div>
+        </div>
+      )}
+    </dl>
+    <p class="label col-span-full mt-4 mb-3 border-t border-rule pt-4 text-ink-muted">
+      Keyboard
+    </p>
+    <dl class="controls">
+      <div data-photo-only class="contents">
+        <dt>
+          <kbd>+</kbd> <kbd>−</kbd>
+        </dt>
+        <dd>Zoom in and out</dd>
+        <dt>
+          <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
+        </dt>
+        <dd>Move the photograph</dd>
+        <dt>
+          <kbd>0</kbd>
+        </dt>
+        <dd>Fit it to the screen</dd>
+        <dt>
+          <kbd>1</kbd>
+        </dt>
+        <dd>Show it at actual size</dd>
+      </div>
+      {depth && (
+        <div data-depth-only hidden class="contents">
+          <dt>
+            <kbd>+</kbd> <kbd>−</kbd>
+          </dt>
+          <dd>Travel in and out</dd>
+          <div class="contents in-data-on-trip:hidden">
+            <dt>
+              <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
+            </dt>
+            <dd>Move the view</dd>
+          </div>
+          <dt>
+            <kbd>N</kbd>
+          </dt>
+          <dd>Choose the next star or object</dd>
+          <dt>
+            <kbd>Shift</kbd> <kbd>N</kbd>
+          </dt>
+          <dd>Choose the one before</dd>
+          <dt>
+            <kbd>Home</kbd>
+          </dt>
+          <dd>Go back to the start</dd>
+          <dt>
+            <kbd>End</kbd>
+          </dt>
+          <dd>Travel all the way</dd>
+        </div>
+      )}
+      <dt>
+        <kbd>Esc</kbd>
+      </dt>
+      <dd>Deselect, or close the viewer</dd>
+      <dt>
+        <kbd>Shift</kbd> <kbd>?</kbd>
+      </dt>
+      <dd>Show these controls</dd>
+    </dl>
+  </div>
+</div>
+
+<style>
+  /* Both lists share the columns, so their descriptions line up. */
+  .sections {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+  }
+  .controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    row-gap: 0.5rem;
+  }
+  .controls dt {
+    white-space: nowrap;
+  }
+  .mouse dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    border: 1px solid var(--rule);
+    padding: 0.1em 0.35em;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

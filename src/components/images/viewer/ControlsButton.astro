@@ -1,0 +1,21 @@
+---
+/**
+ * The button in the viewer's bar that opens the card of controls. Only a
+ * screen with a mouse or trackpad shows it, since the card lists what the
+ * mouse and the keys do.
+ */
+interface Props {
+  /** The id of the card of controls. */
+  card: string;
+}
+
+const { card } = Astro.props;
+---
+
+<button
+  type="button"
+  popovertarget={card}
+  class="viewer-button ml-3 hidden pointer-fine:inline-block"
+>
+  Controls
+</button>

@@ -52,7 +52,8 @@ src/components/images/     the image card, an image's row in the list of images,
                            the rest, which read and write the viewer's address, keep the browser's
                            history in step with it, zoom and move the photograph with the pointer
                            and keys, load the full-size file, fit the viewer to a zoomed-in page,
-                           and switch to the 3D view, which loads only when it's opened.
+                           show each view's hint until the reader has done what it lists, and
+                           switch to the 3D view, which loads only when it's opened.
                            depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
                            which draw the photograph and stars, move the reader, follow the wheel,
                            pointer and keys, find and mark stars, and show the distance scale,

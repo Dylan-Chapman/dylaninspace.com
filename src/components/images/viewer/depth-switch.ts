@@ -16,7 +16,6 @@ export function depthSwitch(
 ) {
   const part = partsOf(dialog);
   const loadingLine = part("depth-loading");
-  const hint = part("depth-hint");
   const controls: Controls = {
     stage: part("depth-stage"),
     slider: part<HTMLInputElement>("depth-slider"),
@@ -95,12 +94,6 @@ export function depthSwitch(
     showParts(true);
     loadingLine.textContent = "Loading the 3D view…";
     loadingLine.hidden = false;
-    // Where the toolbar shows no hint, a hint over the stage stays until the
-    // reader first presses on it.
-    hint.hidden = false;
-    controls.stage.addEventListener("pointerdown", () => (hint.hidden = true), {
-      once: true,
-    });
     loading = new AbortController();
     opened = load(view, loading.signal);
   }

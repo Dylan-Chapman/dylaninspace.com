@@ -1,5 +1,6 @@
 /** What the reader does on the stage with a mouse, a trackpad or fingers. */
 import { pointOn } from "../point-on";
+import { TRIP_NAME_TAPPED } from "../viewer/hint-progress";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";
@@ -236,6 +237,8 @@ export function stageGestures(
       choose(finder.at(fromMiddle(stagePoint(event)), reach));
     } else if (tapping && event.type === "pointerup") {
       tripTapped = tripPairAt(stagePoint(event));
+      if (tripTapped)
+        stage.dispatchEvent(new Event(TRIP_NAME_TAPPED, { bubbles: true }));
     }
     if (event.pointerType !== "touch") hover(stagePoint(event));
     motion.redraw();

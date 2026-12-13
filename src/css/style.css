@@ -111,12 +111,6 @@
   .surface-paper {
     background-color: var(--surface);
   }
-  /* On paper, labels are a little heavier, so the small text doesn't look
-     faint against the cream. */
-  .surface-paper .label {
-    font-weight: 500;
-  }
-
   html {
     /* The sky has the same scanned paper grain as the paper, so the two look
        like sheets of one paper stock, dark and cream. The grain is a
@@ -146,9 +140,12 @@
   }
 }
 
-/* Small uppercase mono used for labels, dates and metadata. */
+/* Small uppercase mono used for labels, dates and metadata. It's a little
+   heavier than the body text, so the small letters don't look faint on paper
+   or thin on the sky. */
 @utility label {
   font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-label);
   letter-spacing: var(--text-label--letter-spacing);
   line-height: var(--text-label--line-height);

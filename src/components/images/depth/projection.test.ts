@@ -97,6 +97,10 @@ describe("from Earth", () => {
     ]);
   });
 
+  it("can't be dragged", () => {
+    expect(projection.canMoveSideways(0)).toBe(false);
+  });
+
   it("fits the whole photograph on the stage", () => {
     const shown = projection.photoPixelsPerPixel(0);
     expect(canvas.clientWidth * shown).toBeCloseTo(width, 6);
@@ -192,6 +196,7 @@ describe("moving sideways on the way to a galaxy", () => {
       width / 2,
       height / 2,
     ]);
+    expect(galaxyProjection.canMoveSideways(along)).toBe(false);
   });
 
   it("moves sideways once past the stars, as the photograph grows", () => {
@@ -199,6 +204,7 @@ describe("moving sideways on the way to a galaxy", () => {
     const [x, y] = galaxyProjection.within(along, 0, 0);
     expect(x).toBeLessThan(width / 2);
     expect(y).toBeLessThan(height / 2);
+    expect(galaxyProjection.canMoveSideways(along)).toBe(true);
   });
 
   it("still moves as far as keeping a chosen star on the stage needs", () => {

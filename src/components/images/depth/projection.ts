@@ -257,6 +257,14 @@ export function projectionFor(
     );
   }
 
+  // Whether a drag can move the view at `along`, which it can't while the
+  // whole photograph fits on the stage or the reader is among the stars.
+  function canMoveSideways(along: number) {
+    const [left, top] = within(along, 0, 0);
+    const [right, bottom] = within(along, width, height);
+    return right - left > 0.5 || bottom - top > 0.5;
+  }
+
   // Where the photograph's edges are on the stage, in pixels from its middle,
   // from a spot with `aim` in the middle of the view.
   function photographOnStage(aim: number[], along: number): Edges {
@@ -300,6 +308,7 @@ export function projectionFor(
     canvasPixelsPerPhotoPixel,
     photoPixelsPerPixel,
     within,
+    canMoveSideways,
     easedWithin,
     middlesKeeping,
     nearestMiddleKeeping,

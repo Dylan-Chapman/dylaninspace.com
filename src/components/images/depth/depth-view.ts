@@ -297,6 +297,7 @@ export async function openDepthView(
       screen: onTrip?.photoOnStage,
     });
     viewer?.toggleAttribute("data-on-trip", onTrip !== undefined);
+    stage.toggleAttribute("data-zoomed", projection.canMoveSideways(along));
     if (onTrip && trip) {
       tripDrawn?.draw(onTrip, stageSize(), gestures.highlighted);
       scale.showOnGround(`Facing ${trip.facing} on ${trip.month} evenings`);

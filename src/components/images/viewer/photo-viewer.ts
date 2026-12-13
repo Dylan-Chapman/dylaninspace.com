@@ -8,6 +8,7 @@ import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels, placeLabels } from "./photo-labels";
 import { photoZoom } from "./photo-zoom";
+import { viewerHints } from "./viewer-hints";
 import {
   depthAddressOf,
   isDepthAddress,
@@ -80,6 +81,10 @@ function setUp(
     onTapBeside: () => dialog.close(),
   });
   const pressKey = photoKeys(stage, zoom);
+  viewerHints(dialog, leavingPage);
+  const controlsCard = dialog.querySelector<HTMLElement>(
+    "[data-viewer-controls]",
+  )!;
   const loadFullSize = fullSizeLoader(
     photo,
     part("loading"),
@@ -233,6 +238,11 @@ function setUp(
     replaceAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
+    if (event.key === "?") {
+      controlsCard.togglePopover();
+      event.preventDefault();
+      return;
+    }
     // The 3D view has keys of its own, and Escape deselects there too.
     if (depth?.shown) return;
     if (event.key === "Escape" && labels.chosen) {

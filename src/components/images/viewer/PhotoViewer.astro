@@ -9,7 +9,12 @@ import ObjectLabels from "../ObjectLabels.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
+import ControlsButton from "./ControlsButton.astro";
 import DepthHint from "./DepthHint.astro";
+import HintAction from "./HintAction.astro";
+import StageHint from "./StageHint.astro";
+import SwitchMark from "./SwitchMark.astro";
+import ViewerControls from "./ViewerControls.astro";
 import { VIEWER_ID } from "./viewer-address";
 
 interface Props {
@@ -45,6 +50,10 @@ interface Props {
 const { full, alt, title, depth, objects = [], class: className } = Astro.props;
 const labels = objects.length > 0;
 const id = VIEWER_ID;
+const controls = `${id}-controls`;
+// Where a stage's hint and loading line go, across the bottom of the stage.
+const STAGE_FOOT =
+  "pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4";
 ---
 
 <a
@@ -89,15 +98,7 @@ const id = VIEWER_ID;
       double-tapping zoom there.
     */}
     <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3 text-ink-muted">
-      <p class="min-w-0 truncate text-ink max-lg:flex-1">{title}</p>
-      <p data-photo-only class="hidden shrink-0 lg:block">
-        Scroll or pinch to zoom · drag to move
-      </p>
-      {depth && (
-        <p data-depth-only hidden class="hidden shrink-0 lg:block">
-          <DepthHint />
-        </p>
-      )}
+      <p class="min-w-0 flex-1 truncate text-ink">{title}</p>
       <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">
         <div
           data-photo-only
@@ -132,13 +133,15 @@ const id = VIEWER_ID;
             Actual size
           </button>
         </div>
+        <ControlsButton card={controls} />
         {labels && (
           <button
             type="button"
             data-labels-toggle
             aria-pressed="false"
-            class="viewer-button ml-3"
+            class="viewer-button group ml-3 inline-flex items-center gap-2"
           >
+            <SwitchMark />
             Labels
           </button>
         )}
@@ -148,8 +151,9 @@ const id = VIEWER_ID;
             data-depth-toggle
             aria-pressed="false"
             aria-describedby={`${id}-depth-keys`}
-            class="viewer-button ml-3"
+            class="viewer-button group ml-3 inline-flex items-center gap-2"
           >
+            <SwitchMark />
             3D
           </button>
         )}
@@ -185,13 +189,19 @@ const id = VIEWER_ID;
             style={`width: ${full.width}px; height: ${full.height}px`}
           />
         )}
-        <p
-          data-loading
-          hidden
-          class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
-        >
-          Loading the full-size photograph…
-        </p>
+        <div class={STAGE_FOOT}>
+          <p data-loading hidden class="label text-ink-muted">
+            Loading the full-size photograph…
+          </p>
+          <StageHint name="photograph">
+            <HintAction
+              name="zoom"
+              touch="Pinch or double-tap to zoom"
+              mouse="Scroll to zoom"
+            />
+            <HintAction name="move" touch="Drag to move" while-zoomed />
+          </StageHint>
+        </div>
       </div>
       {depth && (
         <div
@@ -207,24 +217,22 @@ const id = VIEWER_ID;
             sideways, and N or Shift+N to choose the next or previous star or
             object.
           </p>
-          <p
-            data-depth-loading
-            class="label pointer-events-none absolute inset-x-0 bottom-4 text-center text-ink-muted"
-          >
-            Loading the 3D view…
-          </p>
           {/*
-            Shown where the toolbar has no room for the hint. It hides while
-            a star's details fill the lower part of the screen, so it
-            doesn't cover what's left of the photograph. A dark halo keeps
-            it readable over the stars and the trip's lines.
+            On the trip, the hint goes above the compass points along the
+            bottom. The hints hide while a star's details fill the lower part
+            of the screen, so they don't cover what's left of the photograph.
           */}
-          <p
-            data-depth-hint
-            class="label pointer-events-none absolute inset-x-0 top-3 px-4 text-center text-ink-muted text-shadow-[0_0_2px_var(--color-night-950),0_0_6px_var(--color-night-950),0_0_12px_var(--color-night-950)] lg:hidden under-stage:[dialog:has([data-star-about][data-more])_&]:hidden"
+          <div
+            class:list={[
+              STAGE_FOOT,
+              "in-data-on-trip:bottom-12 under-stage:[dialog:has([data-star-about][data-more])_&]:hidden",
+            ]}
           >
+            <p data-depth-loading class="label text-ink-muted">
+              Loading the 3D view…
+            </p>
             <DepthHint />
-          </p>
+          </div>
           <StarMarks objects={objects} />
         </div>
       )}
@@ -236,6 +244,7 @@ const id = VIEWER_ID;
       </div>
     )}
   </div>
+  <ViewerControls id={controls} depth={Boolean(depth)} objects={labels} />
 </dialog>
 
 <style>
