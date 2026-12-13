@@ -43,6 +43,7 @@ export function starMarks(
     noticeableReach,
     objects,
     objectNames,
+    isHidden,
     choices,
   }: {
     stars: Stars;
@@ -52,6 +53,8 @@ export function starMarks(
     objects: ObjectFinder;
     /** What the tag calls each object. */
     objectNames: string[];
+    /** Whether an object is a galaxy behind that's hidden, which only the dev server shows. */
+    isHidden: (object: number) => boolean;
     choices: Choices;
   },
 ) {
@@ -68,6 +71,7 @@ export function starMarks(
   const tag = part("tag");
   const tagText = tag.querySelector<HTMLElement>("[data-object-name]")!;
   const labelRings = marks.querySelectorAll("[data-object-rings]");
+  const hiddenRings = marks.querySelectorAll("[data-hidden-rings]");
   const labels = [...marks.querySelectorAll<HTMLElement>("[data-object-tag]")];
   let labeled = false;
   const { nebula } = projection;
@@ -139,6 +143,7 @@ export function starMarks(
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     tag.hidden = !chosenMark;
     let path = "";
+    let hiddenPath = "";
     const others: (ShownName & { size: number })[] = [];
     labels.forEach((label, object) => {
       const outline = outlineOn(object, aim, along);
@@ -155,7 +160,8 @@ export function starMarks(
       label.hidden = !shown || !named;
       label.toggleAttribute("data-hovered", object === hoveredObject);
       if (!shown) return;
-      path += outlinePath(outline);
+      if (isHidden(object)) hiddenPath += outlinePath(outline);
+      else path += outlinePath(outline);
       if (!named) return;
       others.push({
         label,
@@ -166,6 +172,7 @@ export function starMarks(
       });
     });
     labelRings.forEach((ring) => ring.setAttribute("d", path));
+    hiddenRings.forEach((ring) => ring.setAttribute("d", hiddenPath));
     const shown: ShownName[] = [
       ...(chosenMark ? [{ label: tag, ...chosenMark }] : []),
       ...others.toSorted((a, b) => b.size - a.size),

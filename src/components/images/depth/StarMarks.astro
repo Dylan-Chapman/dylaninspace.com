@@ -26,10 +26,13 @@ const chosenOnly =
     <g class="stroke-night-950/50">
       <path data-star-hover stroke-width="3.5" />
       <path data-object-rings stroke-width="3.5" />
+      <path data-hidden-rings stroke-width="3.5" />
     </g>
     <g class="stroke-ink/70">
       <path data-star-hover stroke-width="1" />
       <path data-object-rings stroke-width="1" />
+      {/* A galaxy behind hidden in the dev server gets a dashed ring, as on the photograph. */}
+      <path data-hidden-rings stroke-width="1" stroke-dasharray="2 3" />
     </g>
     {/* Dashes are hidden inside a circle around the chosen star, so they stop short of its ring. Each dash's dark edge is hidden inside a slightly smaller circle, so it still shows at the dash's end. */}
     <mask id="star-dashes-clear" maskUnits="userSpaceOnUse">

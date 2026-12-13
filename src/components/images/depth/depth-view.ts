@@ -26,6 +26,7 @@ import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
+import { hidingGalaxies } from "../panel/hiding-galaxies";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -230,6 +231,8 @@ export async function openDepthView(
     shown: motion.shown,
   });
   const choices = choicesOf(finder, stars.count, objects);
+  const hiding = hidingGalaxies(controls.about.closest("dialog")!);
+  hiding.listen(() => motion.redraw(), signal);
   const marks = starMarks(controls.marks, {
     stars,
     projection,
@@ -237,6 +240,7 @@ export async function openDepthView(
     noticeableReach: finder.noticeableReach,
     objects,
     objectNames: others.map((object) => object.name),
+    isHidden: (object) => hiding.isHidden(others[object].simbad),
     choices,
   });
   const photographed = {
@@ -249,6 +253,7 @@ export async function openDepthView(
     onClose: () => choose(-1),
     signal,
   });
+
   const gestures = stageGestures(stage, canvas, {
     motion,
     travel,
@@ -344,6 +349,7 @@ export async function openDepthView(
     marks.choose(choice);
     const object = choices.objectOf(choice);
     if (choice < 0 || object >= 0) scale.showRange(undefined);
+    hiding.offer(others[object]);
     if (choice < 0) return panel.close();
     if (object >= 0) {
       panel.showObject(others[object]);

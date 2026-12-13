@@ -3,8 +3,8 @@ import { halfHeightOf } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
 import { isInside } from "../depth/outline";
 import { placeObjectNames } from "../place-object-names";
+import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { pointOn } from "../point-on";
-import { hidingGalaxies } from "./hiding-galaxies";
 import type { PhotoZoom } from "./photo-zoom";
 import { partsOf } from "./viewer-parts";
 
@@ -70,8 +70,11 @@ export function photoLabels(
   const marksOf = (object: number) => [rings[object], names[object]];
   let chosen = -1;
   let hovered = -1;
-  const hiding = hidingGalaxies(dialog, (object, hidden) =>
-    rings[object].toggleAttribute("data-hidden", hidden),
+  const hiding = hidingGalaxies(dialog);
+  hiding.listen((simbad, hidden) =>
+    rings[
+      objects.findIndex((object) => object.simbad === simbad)
+    ]?.toggleAttribute("data-hidden", hidden),
   );
   let panel: Promise<PanelControls> | undefined;
 
@@ -169,7 +172,7 @@ export function photoLabels(
     chosen = object;
     mark(chosen, "data-chosen", true);
     place();
-    hiding.show(object, objects[object]);
+    hiding.offer(objects[object]);
     onChoose(objects[object]);
     if (object >= 0)
       panelFor().then(
@@ -221,7 +224,7 @@ export function photoLabels(
       mark(chosen, "data-chosen", false);
       chosen = -1;
       hover(-1);
-      hiding.show(-1, undefined);
+      hiding.offer(undefined);
       panel?.then((it) => it.close());
       panelStop?.abort();
       panelStop = undefined;
