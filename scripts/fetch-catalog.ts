@@ -14,7 +14,8 @@
  *
  * The file is written again from the entry's list each time, so an object
  * taken off the list leaves it too. With a plate solve, the script also lists
- * the other objects in the photograph the entry could add.
+ * the other objects in the photograph the entry could add, and the galaxies
+ * far behind the photographed object that show in it.
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
@@ -36,7 +37,18 @@ import {
   distancesQuery,
   type DistanceRow,
 } from "./catalog/distances.ts";
-import { fieldQuery, suggestions, type FieldRow } from "./catalog/field.ts";
+import {
+  behindQuery,
+  galaxiesBehind,
+  type BehindRow,
+} from "./catalog/behind.ts";
+import {
+  degreesPerPixel,
+  fieldQuery,
+  suggestions,
+  type FieldRow,
+} from "./catalog/field.ts";
+import { SHOWS, standsOut } from "./catalog/stands-out.ts";
 import {
   placeOnTheSky,
   sharplessNumber,
@@ -94,7 +106,11 @@ for (const name of others) {
         : ", with no distance in SIMBAD."),
   );
 }
-await suggestOthers();
+const photograph = await photographOf();
+if (photograph) {
+  await suggestOthers(photograph);
+  await listGalaxiesBehind(photograph);
+}
 
 /** Everything catalog.json holds about one object. */
 async function catalogObject(
@@ -153,13 +169,24 @@ async function sharplessSizeOf(
   );
 }
 
-/** Lists the objects SIMBAD has in the photograph that the entry doesn't list yet. */
-async function suggestOthers() {
+interface Photograph {
+  file: string;
+  solve: PlateSolve;
+  width: number;
+  height: number;
+}
+
+/** The entry's photograph and its plate solve, if it has both. */
+async function photographOf(): Promise<Photograph | undefined> {
   const solve: PlateSolve | undefined = frontmatter["plate-solve"];
-  if (!solve || !frontmatter.image) return;
-  const { width, height } = await sharp(
-    path.join(folder, frontmatter.image),
-  ).metadata();
+  if (!solve || !frontmatter.image) return undefined;
+  const file = path.join(folder, frontmatter.image);
+  const { width, height } = await sharp(file).metadata();
+  return { file, solve, width, height };
+}
+
+/** Lists the objects SIMBAD has in the photograph that the entry doesn't list yet. */
+async function suggestOthers({ solve, width, height }: Photograph) {
   const rows = await askArchive<FieldRow>(
     SIMBAD,
     fieldQuery(solve, width, height),
@@ -173,6 +200,44 @@ async function suggestOthers() {
   for (const { name, size, x, y } of found) {
     console.log(
       `  ${name}, ${size.toFixed(1)}′, ${placeOnPhotograph(x, y, width, height)}`,
+    );
+  }
+}
+
+/** Lists the galaxies SIMBAD has far behind the photographed object that show in the photograph. */
+async function listGalaxiesBehind({ file, solve, width, height }: Photograph) {
+  const distance =
+    frontmatter.object?.distance ?? catalog[main].distance?.lightYears;
+  if (!distance) return;
+  const rows = await askArchive<BehindRow>(
+    SIMBAD,
+    behindQuery(solve, width, height),
+    { refresh },
+  );
+  const found = galaxiesBehind(rows, solve, width, height, {
+    listed: mainIds,
+    distance,
+  });
+  if (!found.length) return;
+  const { data, info } = await sharp(file)
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const gray = { data, width: info.width, height: info.height };
+  const arcsecondsPerPixel = degreesPerPixel(solve) * 3600;
+  // The middle half of the galaxy's extent, where most of its light is.
+  const radiusOf = (size: number) =>
+    Math.max(1.5, (size * 60) / arcsecondsPerPixel / 4);
+  const showing = found.filter(
+    (galaxy) =>
+      standsOut(gray, galaxy.x, galaxy.y, radiusOf(galaxy.size)) >= SHOWS,
+  );
+  console.log(
+    `\nSIMBAD lists ${found.length} galaxies far behind ${main} in the photograph, and ${showing.length} of them show in it:`,
+  );
+  for (const galaxy of showing) {
+    console.log(
+      `  ${galaxy.name}, ${galaxy.size.toFixed(2)}′, its light ${(galaxy.lightTravelYears / 1e9).toFixed(2)} billion years on the way, ${placeOnPhotograph(galaxy.x, galaxy.y, width, height)}`,
     );
   }
 }

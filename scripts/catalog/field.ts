@@ -22,16 +22,23 @@ const CATALOGS = ["M ", "NGC ", "IC ", "UGC ", "SH  2-"];
 // most photographs show them as hardly more than a star.
 const SMALLEST = 1;
 
+/** How large a pixel of the photograph is on the sky, in degrees. */
+export const degreesPerPixel = (solve: PlateSolve) =>
+  Math.sqrt(Math.abs(solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1));
+
+/** The ADQL condition for objects in a circle around the photograph that takes in its corners. */
+export function inPhotograph(solve: PlateSolve, width: number, height: number) {
+  const [ra, dec] = pixelToSky(solve, width / 2, height / 2);
+  const radius =
+    (Math.hypot(width, height) / 2) * degreesPerPixel(solve) * 1.05;
+  return `CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ${ra.toFixed(5)}, ${dec.toFixed(5)}, ${radius.toFixed(4)})) = 1`;
+}
+
 /**
  * The query for objects with a name from one of `CATALOGS` and a size of at
- * least `SMALLEST`, in a circle around the photograph that takes in its corners.
+ * least `SMALLEST`, in the photograph.
  */
 export function fieldQuery(solve: PlateSolve, width: number, height: number) {
-  const [ra, dec] = pixelToSky(solve, width / 2, height / 2);
-  const degreesPerPixel = Math.sqrt(
-    Math.abs(solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1),
-  );
-  const radius = (Math.hypot(width, height) / 2) * degreesPerPixel * 1.05;
   const named = CATALOGS.map((catalog) => `i.id LIKE '${catalog}%'`).join(
     " OR ",
   );
@@ -39,9 +46,39 @@ export function fieldQuery(solve: PlateSolve, width: number, height: number) {
 SELECT b.main_id, b.ra, b.dec, b.galdim_majaxis, i.id
 FROM basic AS b
 JOIN ident AS i ON i.oidref = b.oid
-WHERE CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ${ra.toFixed(5)}, ${dec.toFixed(5)}, ${radius.toFixed(4)})) = 1
+WHERE ${inPhotograph(solve, width, height)}
   AND b.galdim_majaxis >= ${SMALLEST}
   AND (${named})`.trim();
+}
+
+/** Whether a point `x`, `y` in pixels is on a photograph `width` by `height` pixels. */
+export const isOnPhotograph = (
+  { x, y }: { x: number; y: number },
+  width: number,
+  height: number,
+) => x >= 0 && x <= width && y >= 0 && y <= height;
+
+/**
+ * One row for each object in `rows`, which hold one of its names each: the
+ * row with its name in the best of `catalogs`, or with its main name when it
+ * has none of them.
+ */
+export function bestNamed<Row extends { main_id: string; id: string }>(
+  rows: Row[],
+  catalogs: string[],
+) {
+  const rank = (id: string) => {
+    const index = catalogs.findIndex((catalog) => id.startsWith(catalog));
+    return index < 0 ? catalogs.length : index;
+  };
+  const best = new Map<string, Row>();
+  for (const row of rows) {
+    const known = best.get(row.main_id);
+    if (!known || rank(row.id) < rank(known.id)) best.set(row.main_id, row);
+  }
+  return [...best.values()].map((row) =>
+    rank(row.id) < catalogs.length ? row : { ...row, id: row.main_id },
+  );
 }
 
 /**
@@ -56,19 +93,12 @@ export function suggestions(
   height: number,
   listed: string[],
 ) {
-  const rank = (id: string) =>
-    CATALOGS.findIndex((catalog) => id.startsWith(catalog));
-  const best = new Map<string, FieldRow>();
-  for (const row of rows) {
-    const known = best.get(row.main_id);
-    if (!known || rank(row.id) < rank(known.id)) best.set(row.main_id, row);
-  }
-  return [...best.values()]
+  return bestNamed(rows, CATALOGS)
     .filter(({ main_id }) => !listed.includes(main_id))
     .map((row) => {
       const [x, y] = skyToPixel(solve, row.ra, row.dec);
       return { name: readableName(row.id), size: row.galdim_majaxis, x, y };
     })
-    .filter(({ x, y }) => x >= 0 && x <= width && y >= 0 && y <= height)
+    .filter((object) => isOnPhotograph(object, width, height))
     .sort((a, b) => b.size - a.size);
 }
