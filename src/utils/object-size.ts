@@ -114,7 +114,10 @@ function measuredHow({ major, minor }: CatalogSize) {
  * can find the same numbers there: "21.88′ by 20.89′". A degree or more also
  * gets its size in degrees: "100′ (about 1.7°)".
  */
-export function describeExtent({ major, minor }: CatalogSize) {
+export function describeExtent({
+  major,
+  minor,
+}: Pick<CatalogSize, "major" | "minor">) {
   // Some sizes come from SIMBAD with more figures than anyone measured.
   const arcminutes = (size: number) => `${Number(size.toFixed(2))}′`;
   const extent =

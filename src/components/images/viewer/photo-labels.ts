@@ -72,6 +72,9 @@ export function photoLabels(
   let panel: Promise<PanelControls> | undefined;
 
   const showing = () => labels?.hasAttribute("data-showing") ?? false;
+  // A galaxy behind is named only while it's pointed at or chosen.
+  const named = (object: number) =>
+    !objects[object].behind || object === chosen || object === hovered;
 
   /** The object labeled at a point on the stage, or -1. Only a label that shows can be found. */
   function at(point: { x: number; y: number }, client: PointerEvent) {
@@ -87,6 +90,7 @@ export function photoLabels(
         .querySelector("[data-object-name]")!
         .getBoundingClientRect();
       const onName =
+        named(object) &&
         client.clientX >= name.left &&
         client.clientX <= name.right &&
         client.clientY >= name.top &&
@@ -110,23 +114,32 @@ export function photoLabels(
         element.toggleAttribute(attribute, on);
   }
 
-  // Only names that show take up room.
+  // Only names that show take up room. A galaxy behind is the smallest of
+  // them, so naming one as it's pointed at doesn't move the others.
   function place() {
     if (!labels) return;
     const first = chosen >= 0 ? [chosen] : [];
+    const shown = objects.flatMap((_, object) =>
+      (showing() || object === chosen) && named(object) ? [object] : [],
+    );
     const photo = { width: labels.offsetWidth, height: labels.offsetHeight };
     placeLabels(labels, objects, photo, zoom.placement.scale, {
-      only: showing() ? undefined : first,
+      only: shown,
       first,
     });
   }
   zoom.whenScaled(place);
 
   function hover(object: number) {
+    if (object === hovered) return;
+    const renaming = [hovered, object].some(
+      (it) => it >= 0 && objects[it].behind,
+    );
     mark(hovered, "data-hovered", false);
     hovered = object;
     mark(hovered, "data-hovered", true);
     stage.style.cursor = object >= 0 ? "pointer" : "";
+    if (renaming) place();
   }
 
   // The panel is shared with the 3D view, which sets up its own while it's

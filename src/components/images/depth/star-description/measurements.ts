@@ -28,6 +28,7 @@ export const MEASUREMENTS = {
     ["onSky", "On the sky"],
     ["realSize", "Real size"],
     ["distance", "Distance"],
+    ["redshift", "Redshift"],
   ],
 } as const;
 export type Measurement =

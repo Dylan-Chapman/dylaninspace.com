@@ -1,4 +1,5 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
+import type { ObjectInView } from "@/utils/other-objects";
 import type { View } from "../depth/depth-view";
 import { offersTrip } from "../offers-trip";
 import { depthSwitch } from "./depth-switch";
@@ -52,10 +53,13 @@ function setUp(
     },
     { ...photograph, shown },
   );
-  // The labels shown on the page while the photograph is pointed at.
+  // The labels shown on the page while the photograph is pointed at, which
+  // leave out the galaxies behind.
   const pageLabels = link.querySelector<HTMLElement>("[data-page-labels]");
   if (pageLabels) {
-    const objects = JSON.parse(dialog.dataset.objects ?? "[]");
+    const objects = (
+      JSON.parse(dialog.dataset.objects ?? "[]") as ObjectInView[]
+    ).filter((object) => !object.behind);
     const resizes = new ResizeObserver(() =>
       placeLabels(
         pageLabels,

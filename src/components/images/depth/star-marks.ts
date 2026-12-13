@@ -127,7 +127,8 @@ export function starMarks(
   // Names the chosen star or object first, so its tag gets the best place,
   // then the other objects whose middle is on the stage, largest first. On
   // the trip in from the ground, the photograph is drawn small in the sky, so
-  // the objects aren't labeled.
+  // the objects aren't labeled. A galaxy behind gets its ring, but its name
+  // only while it's pointed at.
   function drawNames(
     aim: number[],
     along: number,
@@ -149,10 +150,13 @@ export function starMarks(
         outline.x <= w &&
         outline.y >= 0 &&
         outline.y <= h;
-      label.hidden = !shown;
+      const named =
+        object === hoveredObject || !label.hasAttribute("data-behind");
+      label.hidden = !shown || !named;
       label.toggleAttribute("data-hovered", object === hoveredObject);
       if (!shown) return;
       path += outlinePath(outline);
+      if (!named) return;
       others.push({
         label,
         x: outline.x,

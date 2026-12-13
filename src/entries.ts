@@ -12,6 +12,7 @@ import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 import type { Catalog, CatalogObject } from "@/utils/object-size";
+import type { GalaxyBehind } from "@/utils/galaxies-behind";
 import type { OtherObject } from "@/utils/other-objects";
 
 export type Piece = CollectionEntry<"writing">;
@@ -100,20 +101,30 @@ export function starDetailGroups(file: string) {
   );
 }
 
+/** The galaxies far behind an image's photographed object that `npm run catalog` saved in its folder, if any. */
+function galaxiesBehindIn(folder: string): GalaxyBehind[] {
+  const file = path.join(folder, "behind.json");
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+}
+
 /**
  * What `npm run catalog` has fetched into an image's folder about its
- * photographed object, and about the other objects its entry lists. An
- * object missing from the file stops the build, since it was renamed or
- * added after the file was fetched.
+ * photographed object, about the other objects its entry lists, and about
+ * the galaxies far behind it that show in the photograph. An object missing
+ * from the file stops the build, since it was renamed or added after the
+ * file was fetched.
  */
 export function catalogOf(image: ImageEntry): {
   size?: CatalogObject;
   others: OtherObject[];
+  behind: GalaxyBehind[];
 } {
   const { simbad, others = [] } = image.data.object ?? {};
-  if (!simbad || !image.filePath) return { others: [] };
-  const file = path.join(path.dirname(image.filePath), "catalog.json");
-  if (!fs.existsSync(file)) return { others: [] };
+  const none = { others: [], behind: [] };
+  if (!simbad || !image.filePath) return none;
+  const folder = path.dirname(image.filePath);
+  const file = path.join(folder, "catalog.json");
+  if (!fs.existsSync(file)) return none;
   const catalog: Catalog = JSON.parse(fs.readFileSync(file, "utf8"));
   const saved = (name: string) => {
     const object = catalog[name];
@@ -127,6 +138,7 @@ export function catalogOf(image: ImageEntry): {
   return {
     size: saved(simbad),
     others: others.map((other) => ({ ...other, catalog: saved(other.simbad) })),
+    behind: galaxiesBehindIn(folder),
   };
 }
 

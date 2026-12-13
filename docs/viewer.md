@@ -52,6 +52,13 @@ Clicking elsewhere on the photograph, Escape or the panel's close button deselec
 Only an object whose label shows can be chosen on the photograph, since without labels nothing shows the reader it can be.
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
+The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
+A photograph can show dozens, so they get rings but no names, and each is named only while it's pointed at or chosen; its name takes no room from the others'.
+A ring is drawn at least as wide as a few pixels of the screen, so a galaxy only a few pixels across still gets one.
+Its panel leads with how long its light has been on its way to us, compared with light from the photographed object, since that's what makes a smudge a few pixels across worth a look.
+They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.
+They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
+
 ## What the 3D view shows
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.

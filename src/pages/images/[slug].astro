@@ -45,7 +45,7 @@ const {
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
-const { size: catalogSize, others } = catalogOf(entry);
+const { size: catalogSize, others, behind } = catalogOf(entry);
 const distance = object?.distance;
 const names = withSharplessName(object?.names ?? [], catalogSize);
 // What the other objects are compared with, in running text.
@@ -70,6 +70,11 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   others={
     others.length
       ? { objects: others, main: { name: mainName, distance } }
+      : undefined
+  }
+  behind={
+    behind.length
+      ? { galaxies: behind, main: { name: mainName, distance } }
       : undefined
   }
   depth={

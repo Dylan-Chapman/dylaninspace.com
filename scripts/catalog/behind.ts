@@ -1,4 +1,5 @@
 /** Finding the galaxies far behind the photographed object, which its photograph may show too. */
+import type { GalaxyBehind } from "../../src/utils/galaxies-behind.ts";
 import { readableName } from "../../src/utils/other-objects.ts";
 import { skyToPixel, type PlateSolve } from "../../src/utils/stars.ts";
 import { bestNamed, inPhotograph, isOnPhotograph } from "./field.ts";
@@ -41,16 +42,7 @@ WHERE ${inPhotograph(solve, width, height)}
   AND b.rvz_redshift >= ${LEAST_REDSHIFT}`.trim();
 
 /** A galaxy behind the photographed object, with where it is on the photograph in pixels. */
-export interface GalaxyBehind {
-  name: string;
-  x: number;
-  y: number;
-  /** Its longest extent on the sky, in arcminutes. */
-  size: number;
-  redshift: number;
-  /** How long its light has traveled to us, in years. */
-  lightTravelYears: number;
-}
+export type FoundBehind = GalaxyBehind & { x: number; y: number };
 
 /**
  * The galaxies on the photograph that are at least twice as far away as the
@@ -64,18 +56,23 @@ export function galaxiesBehind(
   width: number,
   height: number,
   { listed, distance }: { listed: string[]; distance: number },
-): GalaxyBehind[] {
+): FoundBehind[] {
   return bestNamed(rows, CATALOGS)
     .filter(({ main_id }) => !listed.includes(main_id))
     .map((row) => {
       const [x, y] = skyToPixel(solve, row.ra, row.dec);
       return {
+        simbad: row.main_id,
         name: nameOf(row.id),
-        x,
-        y,
-        size: row.galdim_majaxis,
+        ra: row.ra,
+        dec: row.dec,
+        major: row.galdim_majaxis,
+        ...(row.galdim_minaxis !== null && { minor: row.galdim_minaxis }),
+        ...(row.galdim_angle !== null && { angle: row.galdim_angle }),
         redshift: row.rvz_redshift,
         lightTravelYears: lightTravelYears(row.rvz_redshift),
+        x,
+        y,
       };
     })
     .filter(

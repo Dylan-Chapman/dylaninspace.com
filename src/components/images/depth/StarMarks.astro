@@ -65,7 +65,12 @@ const chosenOnly =
     </g>
   </svg>
   <ObjectName data-star-tag data-chosen class={chosenOnly} hidden />
-  {objects.map(({ name }) => (
-    <ObjectName data-object-tag name={name} hidden />
+  {objects.map(({ name, behind }) => (
+    <ObjectName
+      data-object-tag
+      data-behind={behind || undefined}
+      name={name}
+      hidden
+    />
   ))}
 </div>

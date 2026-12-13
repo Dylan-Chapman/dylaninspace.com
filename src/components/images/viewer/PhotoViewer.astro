@@ -49,6 +49,8 @@ interface Props {
 
 const { full, alt, title, depth, objects = [], class: className } = Astro.props;
 const labels = objects.length > 0;
+// The page's preview leaves out the galaxies behind, which are named only in the viewer.
+const listed = objects.filter((object) => !object.behind);
 const id = VIEWER_ID;
 const controls = `${id}-controls`;
 // Where a stage's hint and loading line go, across the bottom of the stage.
@@ -65,9 +67,9 @@ const STAGE_FOOT =
 >
   <slot />
   {/* Pointing at the photograph labels its other objects, as a preview of what the viewer can show. */}
-  {labels && (
+  {listed.length > 0 && (
     <ObjectLabels
-      objects={objects}
+      objects={listed}
       width={full.width}
       height={full.height}
       data-showing

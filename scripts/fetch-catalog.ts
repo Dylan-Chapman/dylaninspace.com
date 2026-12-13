@@ -14,8 +14,9 @@
  *
  * The file is written again from the entry's list each time, so an object
  * taken off the list leaves it too. With a plate solve, the script also lists
- * the other objects in the photograph the entry could add, and the galaxies
- * far behind the photographed object that show in it.
+ * the other objects in the photograph the entry could add, and saves the
+ * galaxies far behind the photographed object that show in it as
+ * behind.json, which the viewer marks.
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
@@ -41,6 +42,7 @@ import {
   behindQuery,
   galaxiesBehind,
   type BehindRow,
+  type FoundBehind,
 } from "./catalog/behind.ts";
 import {
   degreesPerPixel,
@@ -109,7 +111,7 @@ for (const name of others) {
 const photograph = await photographOf();
 if (photograph) {
   await suggestOthers(photograph);
-  await listGalaxiesBehind(photograph);
+  saveGalaxiesBehind(await galaxiesBehindShown(photograph));
 }
 
 /** Everything catalog.json holds about one object. */
@@ -204,11 +206,16 @@ async function suggestOthers({ solve, width, height }: Photograph) {
   }
 }
 
-/** Lists the galaxies SIMBAD has far behind the photographed object that show in the photograph. */
-async function listGalaxiesBehind({ file, solve, width, height }: Photograph) {
+/** The galaxies SIMBAD has far behind the photographed object that show in the photograph. */
+async function galaxiesBehindShown({
+  file,
+  solve,
+  width,
+  height,
+}: Photograph): Promise<FoundBehind[]> {
   const distance =
     frontmatter.object?.distance ?? catalog[main].distance?.lightYears;
-  if (!distance) return;
+  if (!distance) return [];
   const rows = await askArchive<BehindRow>(
     SIMBAD,
     behindQuery(solve, width, height),
@@ -218,7 +225,7 @@ async function listGalaxiesBehind({ file, solve, width, height }: Photograph) {
     listed: mainIds,
     distance,
   });
-  if (!found.length) return;
+  if (!found.length) return [];
   const { data, info } = await sharp(file)
     .greyscale()
     .raw()
@@ -230,14 +237,27 @@ async function listGalaxiesBehind({ file, solve, width, height }: Photograph) {
     Math.max(1.5, (size * 60) / arcsecondsPerPixel / 4);
   const showing = found.filter(
     (galaxy) =>
-      standsOut(gray, galaxy.x, galaxy.y, radiusOf(galaxy.size)) >= SHOWS,
+      standsOut(gray, galaxy.x, galaxy.y, radiusOf(galaxy.major)) >= SHOWS,
   );
   console.log(
     `\nSIMBAD lists ${found.length} galaxies far behind ${main} in the photograph, and ${showing.length} of them show in it:`,
   );
   for (const galaxy of showing) {
     console.log(
-      `  ${galaxy.name}, ${galaxy.size.toFixed(2)}′, its light ${(galaxy.lightTravelYears / 1e9).toFixed(2)} billion years on the way, ${placeOnPhotograph(galaxy.x, galaxy.y, width, height)}`,
+      `  ${galaxy.name}, ${galaxy.major.toFixed(2)}′, its light ${(galaxy.lightTravelYears / 1e9).toFixed(2)} billion years on the way, ${placeOnPhotograph(galaxy.x, galaxy.y, width, height)}`,
     );
   }
+  return showing;
+}
+
+/** Saves the galaxies behind as behind.json, or removes the file when none show. */
+function saveGalaxiesBehind(galaxies: FoundBehind[]) {
+  const file = path.join(folder, "behind.json");
+  if (!galaxies.length) {
+    fs.rmSync(file, { force: true });
+    return;
+  }
+  const saved = galaxies.map(({ x: _x, y: _y, ...galaxy }) => galaxy);
+  fs.writeFileSync(file, JSON.stringify(saved, null, 2) + "\n");
+  console.log(`Saved them to ${file}, for the viewer to mark.`);
 }

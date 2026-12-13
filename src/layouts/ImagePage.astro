@@ -28,6 +28,7 @@ import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
+import { galaxyBehindInView, type GalaxyBehind } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
 import {
   objectInView,
@@ -70,6 +71,12 @@ interface Props {
    */
   others?: { objects: OtherObject[]; main: MainObject };
   /**
+   * The galaxies far behind the photographed object that show in the
+   * photograph, which the viewer marks, and the photographed object they're
+   * compared with.
+   */
+  behind?: { galaxies: GalaxyBehind[]; main: MainObject };
+  /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
    * details, how far away the photographed object is in light-years, and
@@ -104,6 +111,7 @@ const {
   plateSolve,
   size,
   others,
+  behind,
   depth: depthOnly,
   newer,
   older,
@@ -113,12 +121,16 @@ const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
 
 const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
-const objectsInView =
-  others && plateSolve
-    ? others.objects.map((object) =>
+const objectsInView = plateSolve
+  ? [
+      ...(others?.objects.map((object) =>
         objectInView(object, others.main, plateSolve),
-      )
-    : [];
+      ) ?? []),
+      ...(behind?.galaxies.map((galaxy) =>
+        galaxyBehindInView(galaxy, behind.main, plateSolve),
+      ) ?? []),
+    ]
+  : [];
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,

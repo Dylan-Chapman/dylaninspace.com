@@ -203,7 +203,13 @@ export const alsoInView = (objects: OtherObject[], main: MainObject) =>
  * longest extent.
  */
 export function outlineOnPhotograph(
-  { ra, dec, angle, major, minor }: CatalogObject,
+  {
+    ra,
+    dec,
+    angle,
+    major,
+    minor,
+  }: Pick<CatalogObject, "ra" | "dec" | "angle" | "major" | "minor">,
   solve: PlateSolve,
 ) {
   const [x, y] = skyToPixel(solve, ra, dec);
@@ -237,10 +243,21 @@ export interface ObjectInView {
   /** The panel's sentences about how far away it is. */
   text: string;
   /** The rows under SIMBAD in the panel's details. */
-  details: { onSky: string; realSize?: string; distance?: string };
+  details: {
+    onSky: string;
+    realSize?: string;
+    distance?: string;
+    redshift?: string;
+  };
   /** Its page in SIMBAD. */
   href: string;
   outline: ReturnType<typeof outlineOnPhotograph>;
+  /**
+   * Marks a galaxy far behind the photographed object, which the entry
+   * doesn't list. There can be dozens, so each is named only while it's
+   * pointed at or chosen.
+   */
+  behind?: boolean;
 }
 
 /** An object as the 3D view shows it and its panel describes it. */
