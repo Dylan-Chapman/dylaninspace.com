@@ -27,6 +27,7 @@ import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
 import { hidingGalaxies } from "../panel/hiding-galaxies";
+import { skyLookup } from "../sky-lookup";
 
 export interface Scene {
   /** The photograph, the starless one at the same size, and the stars. */
@@ -265,6 +266,12 @@ export async function openDepthView(
     },
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
+    lookUp: skyLookup(
+      stage,
+      (point) =>
+        projection.onPhotograph(motion.shown, projection.fromMiddle(point)),
+      signal,
+    ).tap,
     signal,
   });
   viewKeys(viewer, controls.slider, canvas, {

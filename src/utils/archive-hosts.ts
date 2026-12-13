@@ -20,6 +20,12 @@ export const VIZIER_HOSTS = [
 export const simbadPageHref = (name: string) =>
   `${SIMBAD_HOSTS[0]}/simbad/sim-id?Ident=${encodeURIComponent(name)}`;
 
+/** The address of SIMBAD's list of everything within `arcseconds` of a point on the sky, given in degrees. */
+export const simbadAroundHref = (ra: number, dec: number, arcseconds: number) =>
+  `${SIMBAD_HOSTS[0]}/simbad/sim-coo?Coord=${encodeURIComponent(
+    `${ra.toFixed(5)} ${dec >= 0 ? "+" : ""}${dec.toFixed(5)}`,
+  )}&Radius=${arcseconds}&Radius.unit=arcsec`;
+
 /**
  * The address of VizieR's page for rows of a catalog, with the query written
  * as VizieR's address takes it, such as `-source=VII/20/catalog&Sh2=275`.

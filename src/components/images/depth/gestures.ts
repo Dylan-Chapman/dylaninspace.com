@@ -39,6 +39,7 @@ export function stageGestures(
     prefetch,
     onTravel,
     tripPairAt,
+    lookUp,
     signal,
   }: {
     motion: Motion;
@@ -53,6 +54,8 @@ export function stageGestures(
     onTravel: () => void;
     /** The key of the name, star or lines of the trip's sky at a point on the stage. */
     tripPairAt: (point: { x: number; y: number }) => string | undefined;
+    /** Looks up what's at an Alt-clicked spot in the dev server, and says whether it did. */
+    lookUp?: (event: PointerEvent) => boolean;
     signal: AbortSignal;
   },
 ) {
@@ -233,6 +236,7 @@ export function stageGestures(
     }
     if (!tapping && event.type === "pointerup") fling(event.timeStamp);
     if (tapping && event.type === "pointerup" && pastTrip()) {
+      if (lookUp?.(event)) return;
       const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
       choose(finder.at(fromMiddle(stagePoint(event)), reach));
     } else if (tapping && event.type === "pointerup") {

@@ -293,6 +293,16 @@ export function projectionFor(
     return faded * faded * (3 - 2 * faded);
   }
 
+  /**
+   * Which of the photograph's pixels shows at a point of the stage, in pixels
+   * from its middle, seen from `spot`.
+   */
+  function onPhotograph(spot: Spot, [right, down]: number[]) {
+    const [x, y] = within(spot.along, spot.x, spot.y);
+    const scale = photoPixelsPerPixel(spot.along);
+    return [x + right * scale, y + down * scale];
+  }
+
   const fromMiddle = (point: { x: number; y: number }) => [
     point.x - canvas.clientWidth / 2,
     point.y - canvas.clientHeight / 2,
@@ -308,6 +318,7 @@ export function projectionFor(
     canvasPixelsPerPhotoPixel,
     photoPixelsPerPixel,
     within,
+    onPhotograph,
     canMoveSideways,
     easedWithin,
     middlesKeeping,

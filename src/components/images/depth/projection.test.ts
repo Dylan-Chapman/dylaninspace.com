@@ -49,10 +49,10 @@ function seenOnPhotograph(
   spot: { along: number; x: number; y: number },
 ) {
   const { eye, aim } = projection.camera(spot);
-  const [x, y] = projection.within(spot.along, spot.x, spot.y);
-  const [right, down] = projection.onStage(point, eye, aim, spot.along);
-  const scale = projection.photoPixelsPerPixel(spot.along);
-  return [x + right * scale, y + down * scale];
+  return projection.onPhotograph(
+    spot,
+    projection.onStage(point, eye, aim, spot.along),
+  );
 }
 
 const fromEarth = { along: 0, x: width / 2, y: height / 2 };

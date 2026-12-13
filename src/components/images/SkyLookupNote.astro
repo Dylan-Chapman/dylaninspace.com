@@ -1,0 +1,22 @@
+---
+/**
+ * The note an Alt-click on the photograph shows in the dev server: where the
+ * spot is on the sky, and a link to what SIMBAD lists around it.
+ */
+---
+
+<div
+  data-sky-lookup
+  hidden
+  class="absolute z-10 border border-rule bg-night-950/90 px-2.5 py-1.5 text-sm whitespace-nowrap text-ink"
+>
+  <p data-sky-lookup-position class="tabular-nums"></p>
+  <a
+    data-sky-lookup-link
+    target="_blank"
+    rel="noopener"
+    class="label text-accent hover:underline"
+  >
+    What SIMBAD lists here ↗
+  </a>
+</div>

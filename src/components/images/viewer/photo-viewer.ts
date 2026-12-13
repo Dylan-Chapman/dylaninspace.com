@@ -5,6 +5,7 @@ import { offersTrip } from "../offers-trip";
 import { depthSwitch } from "./depth-switch";
 import { fitToScreen } from "./fit-to-screen";
 import { fullSizeLoader } from "./full-size";
+import { skyLookup } from "../sky-lookup";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels, placeLabels } from "./photo-labels";
@@ -77,8 +78,16 @@ function setUp(
       withLabels(photoAddressOf({ object: object?.simbad }), labeled),
     ),
   );
+  const lookup = skyLookup(
+    stage,
+    (point) => {
+      const { scale, x, y } = zoom.placement;
+      return [(point.x - x) / scale, (point.y - y) / scale];
+    },
+    leavingPage,
+  );
   photoGestures(stage, photo, zoom, {
-    onTap: labels.tap,
+    onTap: (event) => lookup.tap(event) || labels.tap(event),
     onTapBeside: () => dialog.close(),
   });
   const pressKey = photoKeys(stage, zoom);

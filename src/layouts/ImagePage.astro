@@ -210,6 +210,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             depth={depth && starless && { ...depth, starless: starless.src }}
             objects={objectsInView}
             hidingFolder={behind?.folder}
+            lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
           >
             <Image
               src={image.src}

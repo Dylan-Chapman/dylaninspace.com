@@ -6,6 +6,7 @@
 import type { PlateSolve } from "@/utils/stars";
 import type { ObjectInView } from "@/utils/other-objects";
 import ObjectLabels from "../ObjectLabels.astro";
+import SkyLookupNote from "../SkyLookupNote.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
@@ -46,6 +47,8 @@ interface Props {
   objects?: ObjectInView[];
   /** In the dev server, the entry's folder, which lets the panel hide a galaxy behind. */
   hidingFolder?: string;
+  /** In the dev server, the photograph's plate solve, for looking up what SIMBAD lists at a spot Alt-clicked on it in either view. */
+  lookupSolve?: PlateSolve;
   class?: string;
 }
 
@@ -56,6 +59,7 @@ const {
   depth,
   objects = [],
   hidingFolder,
+  lookupSolve,
   class: className,
 } = Astro.props;
 const labels = objects.length > 0;
@@ -101,6 +105,7 @@ const STAGE_FOOT =
   data-depth={depth && JSON.stringify(depth)}
   data-objects={labels ? JSON.stringify(objects) : undefined}
   data-hiding-folder={hidingFolder}
+  data-lookup-solve={lookupSolve && JSON.stringify(lookupSolve)}
   aria-label={`${title}, at full size`}
   class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
 >
@@ -202,6 +207,7 @@ const STAGE_FOOT =
             style={`width: ${full.width}px; height: ${full.height}px`}
           />
         )}
+        {lookupSolve && <SkyLookupNote />}
         <div class={STAGE_FOOT}>
           <p data-loading hidden class="label text-ink-muted">
             Loading the full-size photograph…
@@ -247,6 +253,7 @@ const STAGE_FOOT =
             <DepthHint />
           </div>
           <StarMarks objects={objects} />
+          {lookupSolve && <SkyLookupNote />}
         </div>
       )}
       {(depth || labels) && <ChosenPanel />}
