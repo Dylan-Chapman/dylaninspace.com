@@ -27,6 +27,9 @@ export const VIZIER: Archive = {
   addresses: VIZIER_HOSTS.map((host) => `${host}/viz-bin/asu-tsv`),
 };
 
+/** Text written into an ADQL query, in quotes, with a quote inside it doubled as ADQL reads it. */
+export const adqlText = (text: string) => `'${text.replaceAll("'", "''")}'`;
+
 const CACHE = path.join("node_modules", ".cache", "archives");
 
 // More rows than this means the query went wrong, such as a sky region read

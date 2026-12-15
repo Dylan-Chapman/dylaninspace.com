@@ -12,7 +12,7 @@ import {
 } from "@/utils/sky/constellations";
 import { howToFind } from "@/utils/sky/finding";
 import type { Landmark } from "@/utils/sky/landmarks";
-import { pixelToSky, type PlateSolve } from "@/utils/stars";
+import { degreesPerPixel, pixelToSky, type PlateSolve } from "@/utils/stars";
 
 export interface SkyPosition {
   /** The photograph's middle, by right ascension and declination in degrees. */
@@ -73,7 +73,7 @@ export function skyPosition(
     center: { ra, dec },
     width: width * Math.hypot(CD1_1, CD2_1),
     height: height * Math.hypot(CD1_2, CD2_2),
-    pixelScale: Math.sqrt(Math.abs(CD1_1 * CD2_2 - CD1_2 * CD2_1)) * 3600,
+    pixelScale: degreesPerPixel(solve) * 3600,
     constellations,
     seen: bestSeen(ra, dec, latitude),
     finding: howToFind([ra, dec], latitude),

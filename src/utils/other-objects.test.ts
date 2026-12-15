@@ -7,7 +7,6 @@ import {
   objectInView,
   outlineOnPhotograph,
   placeOnPhotograph,
-  readableName,
   type MainObject,
   type OtherObject,
 } from "./other-objects";
@@ -124,11 +123,6 @@ describe("the panel's sentences on how far away an object is", () => {
       "SIMBAD lists no distance for it.",
     );
   });
-});
-
-it("writes SIMBAD's names as a reader would", () => {
-  expect(readableName("NGC  5474")).toBe("NGC 5474");
-  expect(readableName("NAME Rosette Nebula")).toBe("Rosette Nebula");
 });
 
 describe("what In the sky says about the objects, grouped by distance", () => {

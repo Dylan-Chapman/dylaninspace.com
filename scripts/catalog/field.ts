@@ -1,6 +1,7 @@
 /** Finding the objects in a photograph that its entry could list, to suggest them. */
-import { readableName } from "../../src/utils/other-objects.ts";
+import { readableName } from "../../src/utils/object-size.ts";
 import {
+  degreesPerPixel,
   pixelToSky,
   skyToPixel,
   type PlateSolve,
@@ -21,10 +22,6 @@ const CATALOGS = ["M ", "NGC ", "IC ", "UGC ", "SH  2-"];
 // Objects smaller than this on the sky, in arcminutes, are left out, since
 // most photographs show them as hardly more than a star.
 const SMALLEST = 1;
-
-/** How large a pixel of the photograph is on the sky, in degrees. */
-export const degreesPerPixel = (solve: PlateSolve) =>
-  Math.sqrt(Math.abs(solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1));
 
 /** A circle around the photograph that takes in its corners, its radius in degrees. */
 export function aroundPhotograph(

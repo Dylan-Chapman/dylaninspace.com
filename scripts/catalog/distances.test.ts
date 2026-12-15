@@ -17,7 +17,7 @@ describe("the distance the page uses", () => {
         { dist: 6, unit: "Mpc" },
         { dist: 30, unit: "Mpc" },
       ]),
-    ).toEqual({ lightYears: 22_830_948, measurements: 3 });
+    ).toEqual({ lightYears: 22_830_946, measurements: 3 });
   });
 
   it("is halfway between the middle two of an even number", () => {
@@ -26,7 +26,7 @@ describe("the distance the page uses", () => {
         { dist: 6, unit: "Mpc" },
         { dist: 8, unit: "Mpc" },
       ]),
-    ).toEqual({ lightYears: 22_830_948, measurements: 2 });
+    ).toEqual({ lightYears: 22_830_946, measurements: 2 });
   });
 
   it("reads distances in kiloparsecs and parsecs too, and units padded with spaces", () => {
@@ -35,7 +35,7 @@ describe("the distance the page uses", () => {
         { dist: 7000, unit: "kpc" },
         { dist: 7_000_000, unit: "pc " },
       ]),
-    ).toEqual({ lightYears: 22_830_948, measurements: 2 });
+    ).toEqual({ lightYears: 22_830_946, measurements: 2 });
   });
 
   it("leaves out a distance with no value or an unknown unit", () => {
@@ -45,7 +45,7 @@ describe("the distance the page uses", () => {
         { dist: 7, unit: "ly" },
         { dist: 7, unit: "Mpc" },
       ]),
-    ).toEqual({ lightYears: 22_830_948, measurements: 1 });
+    ).toEqual({ lightYears: 22_830_946, measurements: 1 });
   });
 
   it("has none when SIMBAD lists none", () => {

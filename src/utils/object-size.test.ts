@@ -6,6 +6,7 @@ import {
   isLargerThanThePhotograph,
   lightYearsAcross,
   catalogName,
+  readableName,
   recordHref,
   withSharplessName,
   roundRoughly,
@@ -117,6 +118,11 @@ describe("comparing the size with the photograph", () => {
   it("finds a galaxy that fits inside the photograph", () => {
     expect(isLargerThanThePhotograph(pinwheel, 1.56, 1.17)).toBe(false);
   });
+});
+
+it("writes SIMBAD's names as a reader would", () => {
+  expect(readableName("NGC  5474")).toBe("NGC 5474");
+  expect(readableName("NAME Rosette Nebula")).toBe("Rosette Nebula");
 });
 
 describe("the name the catalog lists the object under", () => {

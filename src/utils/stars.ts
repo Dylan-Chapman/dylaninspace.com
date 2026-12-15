@@ -54,6 +54,10 @@ export function skyToPixel(
   ];
 }
 
+/** How large a pixel of the photograph is on the sky, in degrees across a square of the same area. */
+export const degreesPerPixel = ({ CD1_1, CD1_2, CD2_1, CD2_2 }: PlateSolve) =>
+  Math.sqrt(Math.abs(CD1_1 * CD2_2 - CD1_2 * CD2_1));
+
 /** The right ascension and declination, in degrees, at a pixel. */
 export function pixelToSky(
   solve: PlateSolve,

@@ -34,7 +34,7 @@ import {
 } from "../src/utils/object-size.ts";
 import { formatYears, keepingHidden } from "../src/utils/galaxies-behind.ts";
 import { placeOnPhotograph } from "../src/utils/other-objects.ts";
-import type { PlateSolve } from "../src/utils/stars.ts";
+import { degreesPerPixel, type PlateSolve } from "../src/utils/stars.ts";
 import {
   middleDistance,
   distancesQuery,
@@ -49,12 +49,7 @@ import {
   type FoundBehind,
   type SdssRow,
 } from "./catalog/behind.ts";
-import {
-  degreesPerPixel,
-  fieldQuery,
-  suggestions,
-  type FieldRow,
-} from "./catalog/field.ts";
+import { fieldQuery, suggestions, type FieldRow } from "./catalog/field.ts";
 import { SHOWS, standsOut } from "./catalog/stands-out.ts";
 import {
   placeOnTheSky,

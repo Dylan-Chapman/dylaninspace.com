@@ -1,6 +1,6 @@
 /** Finding the galaxies far behind the photographed object, which its photograph may show too. */
 import type { GalaxyBehind } from "../../src/utils/galaxies-behind.ts";
-import { readableName } from "../../src/utils/other-objects.ts";
+import { readableName } from "../../src/utils/object-size.ts";
 import { skyToPixel, type PlateSolve } from "../../src/utils/stars.ts";
 import {
   aroundPhotograph,

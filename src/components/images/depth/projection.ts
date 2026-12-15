@@ -1,5 +1,5 @@
 /** Where things are in the 3D view, and where they appear on the stage. */
-import type { PlateSolve } from "@/utils/stars";
+import { degreesPerPixel, type PlateSolve } from "@/utils/stars";
 import type { Travel } from "./travel";
 
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
@@ -86,9 +86,7 @@ export function projectionFor(
 ) {
   const { plateSolve: solve, width, height, distance: nebula } = photographed;
   // How much sky one pixel of the photograph spans, in radians.
-  const pixel =
-    Math.sqrt(Math.abs(solve.CD1_1 * solve.CD2_2 - solve.CD1_2 * solve.CD2_1)) *
-    RADIANS_PER_DEGREE;
+  const pixel = degreesPerPixel(solve) * RADIANS_PER_DEGREE;
 
   // Where a pixel of the photograph lies at a distance.
   const place = (x: number, y: number, distance: number) => {

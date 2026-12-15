@@ -3,6 +3,7 @@ import {
   SHARPLESS_BIBCODE,
   type CatalogSize,
 } from "../../src/utils/object-size.ts";
+import { adqlText } from "../shared/archive.ts";
 
 /**
  * A row of the SIMBAD query's answer: the object, where it is, its size and
@@ -33,7 +34,7 @@ SELECT b.main_id, b.ra, b.dec, b.galdim_majaxis, b.galdim_minaxis,
 FROM ident AS i
 JOIN basic AS b ON b.oid = i.oidref
 LEFT JOIN ident AS s ON s.oidref = b.oid AND s.id LIKE 'SH  2-%'
-WHERE i.id = '${name.replaceAll("'", "''")}'`.trim();
+WHERE i.id = ${adqlText(name)}`.trim();
 }
 
 /** The number in a Sharpless name as SIMBAD writes it, such as 275 for "SH  2-275". */

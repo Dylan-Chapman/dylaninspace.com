@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  degreesPerPixel,
   NO_COLOR,
   pixelToSky,
   readStars,
@@ -72,6 +73,18 @@ const rosette: PlateSolve = {
 };
 
 describe("the plate solve", () => {
+  it("measures a pixel on the sky however the photograph is turned", () => {
+    const turnedBy = (angle: number) => ({
+      ...rosette,
+      CD1_1: -scale * Math.cos(angle),
+      CD1_2: scale * Math.sin(angle),
+      CD2_1: -scale * Math.sin(angle),
+      CD2_2: -scale * Math.cos(angle),
+    });
+    expect(degreesPerPixel(turnedBy(0))).toBeCloseTo(scale, 12);
+    expect(degreesPerPixel(turnedBy(turn))).toBeCloseTo(scale, 12);
+  });
+
   it("puts the reference point at the reference pixel", () => {
     const [x, y] = skyToPixel(rosette, rosette.CRVAL1, rosette.CRVAL2);
     expect(x).toBeCloseTo(rosette.CRPIX1, 9);

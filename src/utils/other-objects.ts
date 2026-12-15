@@ -6,6 +6,7 @@ import {
   describeExtent,
   describeRealSize,
   formatLightYears,
+  readableName,
   roundRoughly,
   type CatalogObject,
 } from "./object-size.ts";
@@ -27,10 +28,6 @@ export interface MainObject {
   /** How far away it is, in light-years, if the entry gives it. */
   distance?: number;
 }
-
-/** A name as SIMBAD writes it, as a reader would: "NGC  5474" as "NGC 5474". */
-export const readableName = (name: string) =>
-  name.replace(/^NAME +/, "").replace(/ +/g, " ");
 
 // Thirds of the photograph, from the top-left corner.
 const PLACES = [
@@ -173,6 +170,10 @@ function groupedByDistance(
   return groups;
 }
 
+/** Text that starts a sentence, with its first letter as a capital. */
+const capitalized = (text: string) =>
+  `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
 /** Names in running text: "A", "A and B", "A, B and C". */
 const listed = (names: string[]) =>
   names.length < 3
@@ -195,7 +196,7 @@ export function alsoInView(objects: OtherObject[], main: MainObject) {
       : `SIMBAD doesn’t list how far away ${names} ${one ? "is" : "are"}`;
   });
   const sentence = clauses.join("; ");
-  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+  return `${capitalized(sentence)}.`;
 }
 
 /**
@@ -300,7 +301,7 @@ export function distanceText(distance: number | undefined, main: MainObject) {
   if (distance === undefined) return "SIMBAD lists no distance for it.";
   if (!knownDistance(main)) return `About ${twoFigures(distance)} away.`;
   const compared = farComparedWith(distance, main);
-  const sentence = `${compared.charAt(0).toUpperCase()}${compared.slice(1)}: ${twoFigures(distance)}.`;
+  const sentence = `${capitalized(compared)}: ${twoFigures(distance)}.`;
   return onlyLooksClose(distance, main)
     ? `${sentence} It only looks close to it from here.`
     : sentence;

@@ -144,12 +144,16 @@ export const isLargerThanThePhotograph = (
 export const sharplessName = (number: number) => `Sh2-${number}`;
 
 /**
- * The name the catalog lists the object under, which its record of the
- * object shows: "M 101", "Sh2-275". SIMBAD marks a proper name with "NAME".
+ * A name as SIMBAD writes it, as a reader would: "NGC  5474" as "NGC 5474".
+ * SIMBAD marks a proper name with "NAME".
  */
+export const readableName = (name: string) =>
+  name.replace(/^NAME +/, "").replace(/ +/g, " ");
+
+/** The name the catalog lists the object under, which its record of the object shows: "M 101", "Sh2-275". */
 export const catalogName = (size: CatalogSize) =>
   size.catalog === "simbad"
-    ? size.object.replace(/^NAME +/, "").replace(/ +/g, " ")
+    ? readableName(size.object)
     : sharplessName(size.sharpless);
 
 /**

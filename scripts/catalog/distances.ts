@@ -1,4 +1,6 @@
 /** The query for the distances SIMBAD lists for an object, and the one the page uses from them. */
+import { adqlText } from "../shared/archive.ts";
+import { LIGHT_YEARS_PER_PARSEC } from "../shared/units.ts";
 
 /** A row of the query's answer: one measured distance, in the unit it was published in. */
 export type DistanceRow = { dist: number | null; unit: string | null };
@@ -9,9 +11,8 @@ export const distancesQuery = (mainName: string) =>
 SELECT d.dist, d.unit
 FROM mesDistance AS d
 JOIN basic AS b ON b.oid = d.oidref
-WHERE b.main_id = '${mainName.replaceAll("'", "''")}'`.trim();
+WHERE b.main_id = ${adqlText(mainName)}`.trim();
 
-const LIGHT_YEARS_PER_PARSEC = 3.261564;
 const PARSECS = { pc: 1, kpc: 1e3, Mpc: 1e6 } as Record<string, number>;
 
 /**

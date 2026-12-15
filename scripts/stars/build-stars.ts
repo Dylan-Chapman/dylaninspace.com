@@ -5,11 +5,10 @@ import {
   type StarDetails,
 } from "../../src/utils/stars.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
+import { LIGHT_YEARS_PER_PARSEC } from "../shared/units.ts";
 import type { AliasRow, GaiaRow, SimbadRow } from "./queries.ts";
 import { bestAlias, iauName, simbadName } from "./simbad-names.ts";
 import { isInside, type SkyPatch } from "./sky-patch.ts";
-
-const LIGHT_YEARS_PER_PARSEC = 3.261563777;
 
 /** A star to save, with its distances in light-years. */
 export interface FetchedStar {
