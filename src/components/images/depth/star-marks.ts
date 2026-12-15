@@ -66,9 +66,9 @@ export function starMarks(
   const dashEdgesBehind = part("dash-edges-behind");
   const dashesClear = part("dashes-clear");
   const dashEdgesClear = part("dash-edges-clear");
-  const rings = marks.querySelectorAll("[data-star-ring]");
-  const hoverRings = marks.querySelectorAll("[data-star-hover]");
-  const tag = part("tag");
+  const rings = marks.querySelectorAll("[data-chosen-ring]");
+  const hoverRings = marks.querySelectorAll("[data-hover-ring]");
+  const tag = marks.querySelector<HTMLElement>("[data-chosen-tag]")!;
   const tagText = tag.querySelector<HTMLElement>("[data-object-name]")!;
   const labelRings = marks.querySelectorAll("[data-object-rings]");
   const hiddenRings = marks.querySelectorAll("[data-hidden-rings]");

@@ -47,6 +47,7 @@ Zooming in on the photograph enlarges the rings with it, but the lines and names
 
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
 A tap waits for the moment a second tap would take, so a double tap that zooms in doesn't also choose the object under the finger.
+A click still chooses an object a few pixels outside its ring, and a tap further out, since a fingertip covers more than a mouse pointer; both reach as far as they do in the 3D view.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
 Only an object whose label shows can be chosen on the photograph, since without labels nothing shows the reader it can be.

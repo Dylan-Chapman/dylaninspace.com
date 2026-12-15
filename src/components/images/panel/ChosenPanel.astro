@@ -31,7 +31,7 @@ const sources = [
 ---
 
 <div
-  data-star-about
+  data-chosen-panel
   class="group/about invisible grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
 >
   <div class="relative min-h-0 min-w-0 overflow-hidden border-rule under-stage:border-t beside-stage:border-l">
@@ -40,7 +40,7 @@ const sources = [
       so the bar is hidden from them.
     */}
     <div
-      data-star-handle
+      data-panel-handle
       aria-hidden="true"
       class="flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing beside-stage:hidden"
     >
@@ -51,26 +51,26 @@ const sources = [
       tell there's more.
     */}
     <div
-      data-star-peek
+      data-panel-peek
       aria-hidden="true"
       class="absolute inset-x-0 bottom-0 z-10 flex h-8 cursor-pointer touch-none items-end justify-center bg-linear-to-t from-night-950 text-ink-muted transition-opacity duration-300 group-data-more/about:pointer-events-none group-data-more/about:opacity-0 motion-reduce:transition-none beside-stage:hidden"
     >
       <ChevronsDown size={16} stroke-width={1.5} />
     </div>
     <div
-      data-star-scroll
+      data-panel-scroll
       class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
     >
       <div
-        data-star-summary
+        data-panel-summary
         aria-live="polite"
         class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:pt-2 under-stage:group-data-more/about:touch-auto"
       >
-        <p data-star-kind class="label pr-8 text-ink-muted"></p>
-        <p data-star-name class="mt-1 pr-8 text-2xl leading-tight text-ink">
+        <p data-panel-kind class="label pr-8 text-ink-muted"></p>
+        <p data-panel-name class="mt-1 pr-8 text-2xl leading-tight text-ink">
           This star
         </p>
-        <p data-star-text class="mt-2 text-ink-muted"></p>
+        <p data-panel-text class="mt-2 text-ink-muted"></p>
         {/* Only the dev server can save a galaxy behind as hidden. */}
         {import.meta.env.DEV && (
           <button
@@ -82,12 +82,12 @@ const sources = [
         )}
       </div>
       <div
-        data-star-details
+        data-panel-details
         class="flex flex-col divide-y divide-rule border-t border-rule"
       >
-        <section data-star-distance class="px-4 py-4">
+        <section data-panel-distance class="px-4 py-4">
           <p class="label text-ink">Distance</p>
-          <p data-star-certainty class="mt-2 text-ink-muted"></p>
+          <p data-panel-certainty class="mt-2 text-ink-muted"></p>
           <p class="caption mt-3">
             Distances by{" "}
             <a
@@ -103,11 +103,11 @@ const sources = [
         </section>
         {sources.map(
           ({ source, name, catalog, credit, license, licenseLink }) => (
-            <section data-star-source={source} class="px-4 py-4">
+            <section data-panel-source={source} class="px-4 py-4">
               <div class="flex items-center justify-between gap-4">
                 <p class="label text-ink">{name}</p>
                 <a
-                  data-star-look-up
+                  data-panel-look-up
                   target="_blank"
                   rel="noopener noreferrer"
                   class="label border border-rule px-2.5 py-1 text-ink no-underline transition-colors hover:border-accent hover:text-accent"
@@ -119,11 +119,11 @@ const sources = [
               <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 {MEASUREMENTS[source].map(([name, label]) => (
                   <div
-                    data-star-measurement={name}
+                    data-panel-measurement={name}
                     class="col-span-2 grid grid-cols-subgrid items-baseline"
                   >
                     <dt class="label text-ink-muted">{label}</dt>
-                    <dd data-star-value class="text-ink" />
+                    <dd data-panel-value class="text-ink" />
                   </div>
                 ))}
               </dl>
@@ -146,7 +146,7 @@ const sources = [
     {/* Outside the scrolling part, so it stays in the corner. */}
     <button
       type="button"
-      data-star-deselect
+      data-panel-deselect
       aria-label="Deselect the star"
       class="viewer-button absolute top-2 right-2 bg-night-950"
     >

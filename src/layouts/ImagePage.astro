@@ -28,13 +28,9 @@ import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
-import { galaxyBehindInView, type GalaxyBehind } from "@/utils/galaxies-behind";
+import { galaxyBehindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
-import {
-  objectInView,
-  type MainObject,
-  type OtherObject,
-} from "@/utils/other-objects";
+import { objectInView } from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
@@ -65,18 +61,14 @@ interface Props {
    */
   size?: CatalogSize & { distance: number };
   /**
-   * The other objects in the photograph worth pointing out, and the
-   * photographed object they're compared with. "In the sky" says where each
-   * is, and the 3D view lets the reader choose them.
+   * The other objects in the photograph worth pointing out, the galaxies far
+   * behind the photographed object that show in it, and the photographed
+   * object they're compared with. "In the sky" says where they are, and the
+   * viewer and its 3D view mark them and let the reader choose them.
    */
-  others?: { objects: OtherObject[]; main: MainObject };
-  /**
-   * The galaxies far behind the photographed object that show in the
-   * photograph, which the viewer marks, and the photographed object they're
-   * compared with. In the dev server, `folder` is the entry's folder, where
-   * hiding one of them in the viewer is saved.
-   */
-  behind?: { galaxies: GalaxyBehind[]; main: MainObject; folder?: string };
+  inView?: ComponentProps<typeof InTheSky>["inView"];
+  /** In the dev server, the entry's folder, where hiding a galaxy behind in the viewer is saved. */
+  hidingFolder?: string;
   /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
@@ -111,8 +103,8 @@ const {
   description,
   plateSolve,
   size,
-  others,
-  behind,
+  inView,
+  hidingFolder,
   depth: depthOnly,
   newer,
   older,
@@ -122,16 +114,17 @@ const text = (await Astro.slots.render("default")).trim();
 const hasText = text !== "";
 
 const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
-const objectsInView = plateSolve
-  ? [
-      ...(others?.objects.map((object) =>
-        objectInView(object, others.main, plateSolve),
-      ) ?? []),
-      ...(behind?.galaxies.map((galaxy) =>
-        galaxyBehindInView(galaxy, behind.main, plateSolve),
-      ) ?? []),
-    ]
-  : [];
+const objectsInView =
+  plateSolve && inView
+    ? [
+        ...inView.objects.map((object) =>
+          objectInView(object, inView.main, plateSolve),
+        ),
+        ...inView.behind.map((galaxy) =>
+          galaxyBehindInView(galaxy, inView.main, plateSolve),
+        ),
+      ]
+    : [];
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,
@@ -209,7 +202,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             title={title}
             depth={depth && starless && { ...depth, starless: starless.src }}
             objects={objectsInView}
-            hidingFolder={behind?.folder}
+            hidingFolder={hidingFolder}
             lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
           >
             <Image
@@ -258,8 +251,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
                 {...sky}
                 size={size}
                 sizeNoteMark={sizeNoteMark}
-                others={others}
-                behind={behind}
+                inView={inView}
                 travelsIn={Boolean(depth?.sky)}
                 class:list={[hasText && "mt-16"]}
               />

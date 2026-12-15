@@ -1,4 +1,6 @@
-/** An outline around an object on the stage, as an ellipse: pointing inside it, and drawing it. */
+/** An outline around an object on the stage, as an ellipse: the ring drawn around it, pointing inside it, and drawing it. */
+import { ringRadius } from "@/utils/object-labels";
+import type { ObjectInView } from "@/utils/other-objects";
 
 /**
  * An ellipse on the stage: its middle, its half-extents along and across its
@@ -24,6 +26,44 @@ function alongAxes({ x, y, rotation }: Outline, point: number[]) {
 export function isInside(outline: Outline, point: number[], reach = 0) {
   const [u, v] = alongAxes(outline, point);
   return (u / (outline.rx + reach)) ** 2 + (v / (outline.ry + reach)) ** 2 <= 1;
+}
+
+/**
+ * The ring drawn around an object, with its middle at `x` and `y` on the
+ * stage, where the photograph is shown `scale` times its own size.
+ */
+export function ringAround(
+  { rx, ry, rotation }: ObjectInView["outline"],
+  { x, y }: { x: number; y: number },
+  scale: number,
+): Outline {
+  return {
+    x,
+    y,
+    rx: ringRadius(rx * scale),
+    ry: ringRadius(ry * scale),
+    rotation: (rotation * Math.PI) / 180,
+  };
+}
+
+/**
+ * Which outline holds a point, or comes within `reach` pixels of it, or -1.
+ * Where outlines overlap, the smallest is found, as it would be hard to point
+ * at otherwise. An outline left out as undefined can't be found.
+ */
+export function smallestAt(
+  outlines: (Outline | undefined)[],
+  point: number[],
+  reach: number,
+) {
+  let found = -1;
+  let smallest = Infinity;
+  outlines.forEach((outline, i) => {
+    if (!outline || !isInside(outline, point, reach)) return;
+    const area = outline.rx * outline.ry;
+    if (area < smallest) [found, smallest] = [i, area];
+  });
+  return found;
 }
 
 /** How far the outline's edge is from its middle toward a direction on the stage, in radians clockwise from the x axis. */

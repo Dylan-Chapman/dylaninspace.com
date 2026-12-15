@@ -22,7 +22,7 @@ export function depthSwitch(
     scale: part("depth-scale"),
     distance: part("depth-distance"),
     marks: part("star-marks"),
-    about: part("star-about"),
+    about: part("chosen-panel"),
     range: part("star-range"),
   };
   const scene: Scene = {

@@ -1,13 +1,11 @@
 /** What the reader does on the stage with a mouse, a trackpad or fingers. */
 import { pointOn } from "../point-on";
+import { DRAG_PX, reachOf } from "../pointer-reach";
 import { TRIP_NAME_TAPPED } from "../viewer/hint-progress";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";
 
-// A pointer that moves less than this many pixels between pressing and
-// letting go is a click or a tap, not a drag.
-export const TAP = 6;
 // How far one pixel of scrolling travels, in the steps of `wholeWay`. Chosen
 // by eye so that stars pass one by one: one turn of a mouse wheel brings the
 // photograph about 6% closer.
@@ -18,10 +16,6 @@ const ZOOM_PER_PIXEL = 0.00065;
 const TRACKPAD_PINCH = 5;
 // For browsers that scroll by lines.
 const PIXELS_PER_LINE = 16;
-// How far from the edge of a star's noticeable light, in pixels, a click or a
-// finger can be and still choose it.
-const CLICK_REACH = 4;
-const TOUCH_REACH = 22;
 // A flick's speed is measured over the last SPEED_MS of the movement, and
 // fingers held still for STILL_MS before lifting leave the view still.
 const SPEED_MS = 100;
@@ -82,7 +76,7 @@ export function stageGestures(
     looking = 0;
     const still = pointedAt && pointers.size === 0 ? pointedAt : undefined;
     const choice =
-      still && pastTrip() ? finder.at(fromMiddle(still), CLICK_REACH) : -1;
+      still && pastTrip() ? finder.at(fromMiddle(still), reachOf("mouse")) : -1;
     const pair = still && !pastTrip() ? tripPairAt(still) : undefined;
     if (choice === hovered && pair === tripHovered) return;
     if (choice >= 0 && choice !== hovered) prefetch(choice);
@@ -167,7 +161,8 @@ export function stageGestures(
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, stagePoint(event));
       const now = middleOf();
-      if (Math.hypot(now.x - start.x, now.y - start.y) >= TAP) tapping = false;
+      if (Math.hypot(now.x - start.x, now.y - start.y) >= DRAG_PX)
+        tapping = false;
       if (!tapping) onTravel();
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
@@ -237,7 +232,7 @@ export function stageGestures(
     if (!tapping && event.type === "pointerup") fling(event.timeStamp);
     if (tapping && event.type === "pointerup" && pastTrip()) {
       if (lookUp?.(event)) return;
-      const reach = event.pointerType === "mouse" ? CLICK_REACH : TOUCH_REACH;
+      const reach = reachOf(event.pointerType);
       choose(finder.at(fromMiddle(stagePoint(event)), reach));
     } else if (tapping && event.type === "pointerup") {
       tripTapped = tripPairAt(stagePoint(event));

@@ -7,10 +7,9 @@ import {
   withDone,
   withVisit,
 } from "./hint-progress";
+import { DRAG_PX } from "../pointer-reach";
 
 const STORED = "viewer-hints";
-// How far a pressed finger or mouse moves before it's a drag rather than a tap.
-const DRAG_PX = 10;
 
 // Pinching and double-tapping count as scrolling: each zooms the photograph
 // or travels in the 3D view.
@@ -115,7 +114,7 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
   listen("pointermove", (event) => {
     const start = pressed.get(event.pointerId);
     if (!start || pressed.size !== 1) return;
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > DRAG_PX)
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DRAG_PX)
       did("drag", event.target);
   });
   const lift = (event: PointerEvent) => pressed.delete(event.pointerId);
@@ -126,7 +125,7 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
     did("name", event.target),
   );
   // Choosing a star opens the panel about it.
-  const about = dialog.querySelector("[data-star-about]");
+  const about = dialog.querySelector("[data-chosen-panel]");
   const depthStage = dialog.querySelector("[data-depth-stage]");
   if (about && depthStage) {
     const opened = new MutationObserver(() => {

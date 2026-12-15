@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isInside, outlinePath, radiusToward, type Outline } from "./outline";
+import {
+  isInside,
+  outlinePath,
+  radiusToward,
+  ringAround,
+  smallestAt,
+  type Outline,
+} from "./outline";
 
 // Twice as long as it is wide, lying along the x axis.
 const lying: Outline = { x: 100, y: 50, rx: 20, ry: 10, rotation: 0 };
@@ -39,4 +46,47 @@ describe("how far the edge is toward a direction", () => {
 
 it("draws the outline as two half-ellipses from one end of its longest extent", () => {
   expect(outlinePath(lying)).toBe("M80 50a20 10 0 1 0 40 0a20 10 0 1 0 -40 0");
+});
+
+describe("the ring around an object", () => {
+  const object = { x: 300, y: 200, rx: 10, ry: 5, rotation: 90 };
+
+  it("is drawn a few pixels outside the outline as shown, at the middle it's given", () => {
+    expect(ringAround(object, { x: 7, y: 8 }, 2)).toEqual({
+      x: 7,
+      y: 8,
+      rx: 24,
+      ry: 14,
+      rotation: Math.PI / 2,
+    });
+  });
+
+  it("still goes around an outline too small to see", () => {
+    const tiny = ringAround(object, { x: 0, y: 0 }, 0.01);
+    expect(tiny.rx).toBe(tiny.ry);
+    expect(tiny.rx).toBeGreaterThan(4);
+  });
+});
+
+describe("finding the outline at a point", () => {
+  const small: Outline = { ...lying, rx: 4, ry: 2 };
+
+  it("finds the smallest of the outlines that hold the point", () => {
+    expect(smallestAt([lying, small], [100, 50], 0)).toBe(1);
+    expect(smallestAt([small, lying], [100, 50], 0)).toBe(0);
+  });
+
+  it("finds a larger outline where the smaller one doesn't reach", () => {
+    expect(smallestAt([lying, small], [115, 50], 0)).toBe(0);
+  });
+
+  it("finds an outline within reach of the point, and none beyond it", () => {
+    expect(smallestAt([lying], [123, 50], 4)).toBe(0);
+    expect(smallestAt([lying], [123, 50], 2)).toBe(-1);
+  });
+
+  it("skips outlines left out", () => {
+    expect(smallestAt([lying, undefined], [100, 50], 0)).toBe(0);
+    expect(smallestAt([undefined, lying], [100, 50], 0)).toBe(1);
+  });
 });

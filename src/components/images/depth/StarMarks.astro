@@ -22,17 +22,15 @@ const chosenOnly =
     stroke-linecap="round"
     aria-hidden="true"
   >
-    {/* A dark edge under each mark keeps it visible against the bright parts of the photograph. */}
-    <g class="stroke-night-950/50">
-      <path data-star-hover stroke-width="3.5" />
-      <path data-object-rings stroke-width="3.5" />
-      <path data-hidden-rings stroke-width="3.5" />
+    <g class="mark-edge">
+      <path data-hover-ring />
+      <path data-object-rings />
+      <path data-hidden-rings />
     </g>
-    <g class="stroke-ink/70">
-      <path data-star-hover stroke-width="1" />
-      <path data-object-rings stroke-width="1" />
-      {/* A galaxy behind hidden in the dev server gets a dashed ring, as on the photograph. */}
-      <path data-hidden-rings stroke-width="1" stroke-dasharray="2 3" />
+    <g class="mark-line">
+      <path data-hover-ring />
+      <path data-object-rings />
+      <path data-hidden-rings class="mark-line-hidden" />
     </g>
     {/* Dashes are hidden inside a circle around the chosen star, so they stop short of its ring. Each dash's dark edge is hidden inside a slightly smaller circle, so it still shows at the dash's end. */}
     <mask id="star-dashes-clear" maskUnits="userSpaceOnUse">
@@ -62,12 +60,12 @@ const chosenOnly =
         class="fill-night-950/70"
         mask="url(#star-dash-edges-clear)"
       />
-      <path data-star-ring class="stroke-night-950/70" stroke-width="4.5" />
+      <path data-chosen-ring class="mark-edge-chosen" />
       <path data-star-dashes class="fill-ink" mask="url(#star-dashes-clear)" />
-      <path data-star-ring class="stroke-ink" stroke-width="1.5" />
+      <path data-chosen-ring class="mark-line-chosen" />
     </g>
   </svg>
-  <ObjectName data-star-tag data-chosen class={chosenOnly} hidden />
+  <ObjectName data-chosen-tag data-chosen class={chosenOnly} hidden />
   {objects.map(({ name, behind }) => (
     <ObjectName
       data-object-tag

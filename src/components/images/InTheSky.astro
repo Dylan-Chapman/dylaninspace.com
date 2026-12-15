@@ -13,6 +13,7 @@
  * trip, which takes the second panel's place.
  */
 import type { ImageMetadata } from "astro";
+import type { ComponentProps } from "astro/types";
 import DetailList from "@/components/common/DetailList.astro";
 import ScrapLink from "@/components/common/ScrapLink.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
@@ -26,8 +27,6 @@ import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
 import { describeSize, type CatalogSize } from "@/utils/object-size";
-import type { GalaxyBehind } from "@/utils/galaxies-behind";
-import type { MainObject, OtherObject } from "@/utils/other-objects";
 import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
@@ -44,12 +43,11 @@ interface Props {
   /** The mark of the note on the size line. */
   sizeNoteMark?: string;
   /**
-   * The other objects in the photograph worth pointing out, and the
-   * photographed object they're compared with.
+   * The other objects in the photograph worth pointing out, the galaxies far
+   * behind the photographed object that show in it, and the photographed
+   * object they're compared with.
    */
-  others?: { objects: OtherObject[]; main: MainObject };
-  /** The galaxies far behind the photographed object that show in the photograph. */
-  behind?: { galaxies: GalaxyBehind[]; main: MainObject };
+  inView?: ComponentProps<typeof OthersInView>;
   /** Starts the 3D view on the first panel's sky, in place of the second panel. */
   travelsIn?: boolean;
   class?: string;
@@ -61,8 +59,7 @@ const {
   position,
   size,
   sizeNoteMark = "*",
-  others,
-  behind,
+  inView,
   travelsIn = false,
   class: className,
 } = Astro.props;
@@ -77,7 +74,7 @@ const details = [
         },
       ]
     : []),
-  ...(others?.objects.length || behind?.galaxies.length
+  ...(inView?.objects.length || inView?.behind.length
     ? [{ label: "Also in view", slot: "others-in-view" }]
     : []),
 ];
@@ -113,14 +110,7 @@ const enlarged = closeUp(
           height={position.height}
         />
       )}
-      {(others || behind) && (
-        <OthersInView
-          slot="others-in-view"
-          objects={others?.objects ?? []}
-          behind={behind?.galaxies ?? []}
-          main={(others ?? behind)!.main}
-        />
-      )}
+      {inView && <OthersInView slot="others-in-view" {...inView} />}
     </DetailList>
     <FieldBesideTheMoon
       photo={photo}

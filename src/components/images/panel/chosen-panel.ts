@@ -1,6 +1,6 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
-import { TAP } from "../depth/gestures";
+import { DRAG_PX } from "../pointer-reach";
 import type { ChosenStar } from "../depth/star-description/chosen-star";
 import type { Photographed } from "../depth/star-description/distance";
 import {
@@ -36,7 +36,7 @@ export function chosenPanel(
   const part = <T extends Element = HTMLElement>(
     within: Element,
     name: string,
-  ) => within.querySelector<T>(`[data-star-${name}]`)!;
+  ) => within.querySelector<T>(`[data-panel-${name}]`)!;
   const scroll = part(about, "scroll");
   const summary = part(about, "summary");
   const handle = part(about, "handle");
@@ -73,13 +73,13 @@ export function chosenPanel(
   ) {
     for (const source of ["gaia", "simbad"] as const) {
       const section = about.querySelector<HTMLElement>(
-        `[data-star-source="${source}"]`,
+        `[data-panel-source="${source}"]`,
       )!;
       section.hidden = !links[source];
       part<HTMLAnchorElement>(section, "look-up").href = links[source] ?? "";
       for (const [name] of MEASUREMENTS[source]) {
         const row = section.querySelector<HTMLElement>(
-          `[data-star-measurement="${name}"]`,
+          `[data-panel-measurement="${name}"]`,
         )!;
         row.hidden = values[name] === undefined;
         part(row, "value").textContent = values[name] ?? "";
@@ -148,7 +148,7 @@ export function chosenPanel(
   const moveDrag = (event: PointerEvent) => {
     if (drag?.pointer !== event.pointerId) return;
     const { y } = pointOnStage(event);
-    if (Math.abs(y - drag.startY) >= TAP) drag.moved = true;
+    if (Math.abs(y - drag.startY) >= DRAG_PX) drag.moved = true;
     if (y !== drag.lastY) drag.rising = y < drag.lastY;
     drag.lastY = y;
     const height = drag.from + drag.startY - y;

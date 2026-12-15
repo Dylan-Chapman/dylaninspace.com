@@ -68,20 +68,14 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   exposures={exposures}
   plateSolve={plateSolve}
   size={catalogSize && distance ? { ...catalogSize, distance } : undefined}
-  others={
-    others.length
-      ? { objects: others, main: { name: mainName, distance } }
+  inView={
+    others.length || behind.length
+      ? { objects: others, behind, main: { name: mainName, distance } }
       : undefined
   }
-  behind={
-    behind.length
-      ? {
-          galaxies: behind,
-          main: { name: mainName, distance },
-          folder: import.meta.env.DEV
-            ? path.dirname(entry.filePath!)
-            : undefined,
-        }
+  hidingFolder={
+    import.meta.env.DEV && behind.length
+      ? path.dirname(entry.filePath!)
       : undefined
   }
   depth={

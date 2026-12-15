@@ -1,13 +1,12 @@
 /** Scrolling, dragging, pinching and double-tapping the photograph, and clicking on it or beside it. */
 import { pointOn } from "../point-on";
+import { DRAG_PX } from "../pointer-reach";
 import type { Placement, Point } from "./photo-placement";
 import type { PhotoZoom } from "./photo-zoom";
 
 // Taps closer together than this in time and distance count as a double tap.
 const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_PX = 30;
-// A press that moves further than this is a drag, not a click.
-const CLICK_SLOP_PX = 6;
 // How much a pixel of scrolling zooms. A pinch on a trackpad arrives as
 // scrolling with the Control key held, in much smaller steps.
 const WHEEL_ZOOM = 0.002;
@@ -118,7 +117,7 @@ export function photoGestures(
       return;
     }
     start = null;
-    if (event.type === "pointercancel" || travel > CLICK_SLOP_PX) return;
+    if (event.type === "pointercancel" || travel >= DRAG_PX) return;
 
     if (event.pointerType === "mouse") return tap(event);
     // A finger's tap waits to see if it's the first of a double tap, so a

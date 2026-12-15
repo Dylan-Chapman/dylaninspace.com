@@ -1,8 +1,6 @@
 /** Finds the other objects the entry lists by where they are on the stage, as stars are found. */
-import { ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
-import type { Outline } from "./outline";
-import { isInside } from "./outline";
+import { ringAround, smallestAt, type Outline } from "./outline";
 import type { Projection, Spot } from "./projection";
 
 export type ObjectFinder = ReturnType<typeof objectFinder>;
@@ -25,20 +23,17 @@ export function objectFinder({
    * pointed at. Objects lie on the photograph, so they grow and move with it.
    */
   function outlineOf(object: number, aim: number[], along: number): Outline {
-    const { x, y, rx, ry, rotation } = objects[object].outline;
+    const outline = objects[object].outline;
     const perPhotoPixel = 1 / projection.photoPixelsPerPixel(along);
-    const [planeX, planeY] = projection.onPlane(x, y);
+    const [planeX, planeY] = projection.onPlane(outline.x, outline.y);
     const scale = perPhotoPixel / (projection.pixel * projection.nebula);
-    return {
-      x: (planeX - aim[0]) * scale,
-      y: (planeY - aim[1]) * scale,
-      rx: ringRadius(rx * perPhotoPixel),
-      ry: ringRadius(ry * perPhotoPixel),
-      rotation: (rotation * Math.PI) / 180,
-    };
+    return ringAround(
+      outline,
+      { x: (planeX - aim[0]) * scale, y: (planeY - aim[1]) * scale },
+      perPhotoPixel,
+    );
   }
 
-  const area = ({ rx, ry }: Outline) => rx * ry;
   const shownOutline = (object: number) =>
     outlineOf(object, projection.camera(shown).aim, shown.along);
 
@@ -52,14 +47,11 @@ export function objectFinder({
      * overlap, the smallest is found, as it would be hard to point at otherwise.
      */
     at(point: number[], reach: number) {
-      let found = -1;
-      let smallest = Infinity;
-      for (let object = 0; object < objects.length; object++) {
-        const outline = shownOutline(object);
-        if (isInside(outline, point, reach) && area(outline) < smallest)
-          [found, smallest] = [object, area(outline)];
-      }
-      return found;
+      return smallestAt(
+        objects.map((_, object) => shownOutline(object)),
+        point,
+        reach,
+      );
     },
 
     /** Whether an object's middle is on the stage. */

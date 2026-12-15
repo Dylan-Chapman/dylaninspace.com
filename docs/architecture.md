@@ -42,9 +42,10 @@ src/components/images/     the image card, an image's row in the list of images,
                            photographed object is, the photograph drawn to scale beside the moon,
                            the photograph printed as a negative, the "Also in view" line and the
                            object labels on the photograph, the helpers both the viewer and the 3D
-                           view use to measure where a pointer is and to place objects' names on
-                           the screen, and, in the dev server, the note that says where an
-                           Alt-clicked spot on the photograph is on the sky.
+                           view use to measure where a pointer is, how far it can move and still
+                           click, and how near it must come to choose something, and to place
+                           objects' names on the screen, and, in the dev server, the note that
+                           says where an Alt-clicked spot on the photograph is on the sky.
                            finder-chart/ holds the finder chart's two panels (the sky facing the
                            photograph and its close-up), the figure each sits in, the stars,
                            constellation lines and names they share, what highlights a name

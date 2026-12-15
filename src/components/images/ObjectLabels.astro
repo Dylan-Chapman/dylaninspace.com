@@ -103,22 +103,19 @@ const ringSize = (radius: number) =>
         transform={`rotate(${rotation} ${x} ${y})`}
         class:list={["group/ring", shownWhenWanted]}
       >
-        {/* A dark edge under each ring keeps it visible against the bright parts of the photograph. A chosen ring is drawn as strongly as a chosen star's. */}
         <ellipse
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
           vector-effect="non-scaling-stroke"
-          stroke-width="3.5"
-          class="stroke-night-950/50 group-data-chosen/ring:stroke-night-950/70 group-data-chosen/ring:stroke-[4.5]"
+          class="mark-edge group-data-chosen/ring:mark-edge-chosen"
         />
         <ellipse
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
           vector-effect="non-scaling-stroke"
-          stroke-width="1"
-          class="group-data-hidden/ring:[stroke-dasharray:2_3] stroke-ink/70 group-data-chosen/ring:stroke-ink group-data-chosen/ring:stroke-[1.5] group-data-hovered/ring:stroke-ink"
+          class="mark-line group-data-hidden/ring:mark-line-hidden group-data-chosen/ring:mark-line-chosen group-data-hovered/ring:stroke-ink"
         />
       </g>
     ))}

@@ -1,16 +1,13 @@
 /** The labels on the viewer's photograph, and choosing a labeled object to read about it in the panel. */
 import { halfHeightOf, ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
-import { isInside } from "../depth/outline";
+import { ringAround, smallestAt } from "../depth/outline";
 import { placeObjectNames } from "../place-object-names";
 import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { pointOn } from "../point-on";
+import { reachOf } from "../pointer-reach";
 import type { PhotoZoom } from "./photo-zoom";
 import { partsOf } from "./viewer-parts";
-
-// How near a pointer has to come to a ring to find it, in pixels of the
-// screen, as in the 3D view.
-const REACH = 6;
 
 /**
  * Places the names of the labels over a photograph `photo` pixels in size,
@@ -58,7 +55,7 @@ export function placeLabels(
 export function photoLabels(
   dialog: HTMLDialogElement,
   zoom: PhotoZoom,
-  /** Called when the reader chooses an object, or with -1 deselects it. */
+  /** Called when the reader chooses an object, or with undefined when they deselect it. */
   onChoose: (object: ObjectInView | undefined) => void,
 ) {
   const part = partsOf(dialog);
@@ -85,35 +82,37 @@ export function photoLabels(
   const named = (object: number) =>
     !objects[object].behind || object === chosen || object === hovered;
 
-  /** The object labeled at a point on the stage, or -1. Only a label that shows can be found. */
-  function at(point: { x: number; y: number }, client: PointerEvent) {
-    const { scale, x, y } = zoom.placement;
-    const onPhoto = [(point.x - x) / scale, (point.y - y) / scale];
-    const reach = REACH / scale;
-    let found = -1;
-    let smallest = Infinity;
-    objects.forEach(({ outline }, object) => {
-      if (!showing() && object !== chosen) return;
-      const name = names[object]
+  /**
+   * The object labeled at a point on the stage, or -1: the first whose name
+   * is under the pointer, or else the one whose ring is. Only a label that
+   * shows can be found.
+   */
+  function at(point: { x: number; y: number }, event: PointerEvent) {
+    const findable = (object: number) => showing() || object === chosen;
+    const onName = names.findIndex((label, object) => {
+      if (!findable(object) || !named(object)) return false;
+      const name = label
         .querySelector("[data-object-name]")!
         .getBoundingClientRect();
-      const onName =
-        named(object) &&
-        client.clientX >= name.left &&
-        client.clientX <= name.right &&
-        client.clientY >= name.top &&
-        client.clientY <= name.bottom;
-      const ellipse = {
-        ...outline,
-        rx: ringRadius(outline.rx * scale) / scale,
-        ry: ringRadius(outline.ry * scale) / scale,
-        rotation: (outline.rotation * Math.PI) / 180,
-      };
-      const area = onName ? 0 : ellipse.rx * ellipse.ry;
-      if ((onName || isInside(ellipse, onPhoto, reach)) && area < smallest)
-        [found, smallest] = [object, area];
+      return (
+        event.clientX >= name.left &&
+        event.clientX <= name.right &&
+        event.clientY >= name.top &&
+        event.clientY <= name.bottom
+      );
     });
-    return found;
+    if (onName >= 0) return onName;
+    const { scale, x, y } = zoom.placement;
+    const outlines = objects.map(({ outline }, object) =>
+      findable(object)
+        ? ringAround(
+            outline,
+            { x: x + outline.x * scale, y: y + outline.y * scale },
+            scale,
+          )
+        : undefined,
+    );
+    return smallestAt(outlines, [point.x, point.y], reachOf(event.pointerType));
   }
 
   function mark(object: number, attribute: string, on: boolean) {
@@ -158,7 +157,7 @@ export function photoLabels(
     panelStop ??= new AbortController();
     const signal = panelStop.signal;
     panel ??= import("../panel/chosen-panel").then(({ chosenPanel }) =>
-      chosenPanel(part("star-about"), {
+      chosenPanel(part("chosen-panel"), {
         pointOnStage: (event) => pointOn(stage, event),
         onClose: () => choose(-1),
         signal,

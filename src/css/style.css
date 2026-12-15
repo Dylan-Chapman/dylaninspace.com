@@ -184,6 +184,26 @@
   background-color: var(--accent);
 }
 
+/* The lines that ring an object or mark a star over a photograph, alike in
+   the viewer and the 3D view. A dark edge under each line keeps it visible
+   against the bright parts of the photograph, and a chosen one is drawn more
+   strongly. A galaxy behind that's hidden in the dev server gets a dashed line. */
+@utility mark-edge {
+  @apply stroke-night-950/50 stroke-[3.5];
+}
+@utility mark-line {
+  @apply stroke-ink/70 stroke-1;
+}
+@utility mark-edge-chosen {
+  @apply stroke-night-950/70 stroke-[4.5];
+}
+@utility mark-line-chosen {
+  @apply stroke-ink stroke-[1.5];
+}
+@utility mark-line-hidden {
+  stroke-dasharray: 2 3;
+}
+
 @utility dropcap {
   &::first-letter {
     float: left;
