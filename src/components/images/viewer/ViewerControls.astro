@@ -4,6 +4,7 @@
  * views is showing, opened by the Controls button in the bar or by pressing ?.
  */
 import Close from "@lucide/astro/icons/x";
+import { choosable, viewerGestures } from "./viewer-gestures";
 
 interface Props {
   id: string;
@@ -14,6 +15,12 @@ interface Props {
 }
 
 const { id, depth = false, objects = false } = Astro.props;
+const gestures = viewerGestures(objects);
+// Hides a 3D gesture where it does nothing, on the trip in from the ground or past it.
+const SHOWN_ONLY = {
+  "on-trip": "not-in-data-on-trip:hidden",
+  "past-trip": "in-data-on-trip:hidden",
+};
 ---
 
 <div
@@ -38,33 +45,21 @@ const { id, depth = false, objects = false } = Astro.props;
   <div class="sections">
     <dl class="controls mouse">
       <div data-photo-only class="contents">
-        <dt>Scroll</dt>
-        <dd>Zoom in and out</dd>
-        <dt>Drag</dt>
-        <dd>Move the photograph</dd>
-        <dt>Double-click</dt>
-        <dd>Zoom in, or back out</dd>
-        {objects && (
+        {gestures.photograph.map(({ mouse, does }) => (
           <>
-            <dt>Click an object</dt>
-            <dd>Show what it is</dd>
+            <dt>{mouse}</dt>
+            <dd>{does}</dd>
           </>
-        )}
+        ))}
       </div>
       {depth && (
         <div data-depth-only hidden class="contents">
-          <dt>Scroll</dt>
-          <dd>Travel in and out</dd>
-          <div class="contents in-data-on-trip:hidden">
-            <dt>Drag</dt>
-            <dd>Move the view</dd>
-            <dt>Click a star or object</dt>
-            <dd>Show what it is</dd>
-          </div>
-          <div class="contents not-in-data-on-trip:hidden">
-            <dt>Click a name</dt>
-            <dd>Highlight it</dd>
-          </div>
+          {gestures.depth.map(({ mouse, does, only }) => (
+            <div class:list={["contents", only && SHOWN_ONLY[only]]}>
+              <dt>{mouse}</dt>
+              <dd>{does}</dd>
+            </div>
+          ))}
         </div>
       )}
     </dl>
@@ -105,7 +100,7 @@ const { id, depth = false, objects = false } = Astro.props;
           <dt>
             <kbd>N</kbd>
           </dt>
-          <dd>Choose the next star or object</dd>
+          <dd>Choose the next {choosable(objects)}</dd>
           <dt>
             <kbd>Shift</kbd> <kbd>N</kbd>
           </dt>

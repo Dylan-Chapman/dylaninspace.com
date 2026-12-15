@@ -8,13 +8,13 @@ interface Props {
   name: string;
   /** The words on a touch screen. */
   touch: string;
-  /** The words with a mouse or trackpad, where they differ. */
-  mouse?: string;
+  /** The words with a mouse or trackpad. */
+  mouse: string;
   /** Shows the action only while the view is close enough for a drag to move it. */
   "while-zoomed"?: boolean;
 }
 
-const { name, touch, mouse = touch, "while-zoomed": whileZoomed } = Astro.props;
+const { name, touch, mouse, "while-zoomed": whileZoomed } = Astro.props;
 ---
 
 <span

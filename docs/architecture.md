@@ -57,6 +57,8 @@ src/components/images/     the image card, an image's row in the list of images,
                            and keys, load the full-size file, fit the viewer to a zoomed-in page,
                            show each view's hint until the reader has done what it lists, and
                            switch to the 3D view, which loads only when it's opened.
+                           viewer-gestures.ts lists each view's gestures once, so its hint and
+                           the Controls card word them alike.
                            depth/ holds the 3D view: depth-view.ts opens it and connects the rest,
                            which draw the photograph and stars, move the reader, follow the wheel,
                            pointer and keys, find and mark stars, and show the distance scale,

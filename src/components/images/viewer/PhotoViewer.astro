@@ -12,11 +12,11 @@ import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import ControlsButton from "./ControlsButton.astro";
 import DepthHint from "./DepthHint.astro";
-import HintAction from "./HintAction.astro";
 import StageHint from "./StageHint.astro";
 import SwitchMark from "./SwitchMark.astro";
 import ViewerControls from "./ViewerControls.astro";
 import { VIEWER_ID } from "./viewer-address";
+import { choosable, hintActions, viewerGestures } from "./viewer-gestures";
 
 interface Props {
   /** The full-size file, and its size in pixels. */
@@ -212,14 +212,10 @@ const STAGE_FOOT =
           <p data-loading hidden class="label text-ink-muted">
             Loading the full-size photograph…
           </p>
-          <StageHint name="photograph">
-            <HintAction
-              name="zoom"
-              touch="Pinch or double-tap to zoom"
-              mouse="Scroll to zoom"
-            />
-            <HintAction name="move" touch="Drag to move" while-zoomed />
-          </StageHint>
+          <StageHint
+            name="photograph"
+            actions={hintActions(viewerGestures(labels).photograph)}
+          />
         </div>
       </div>
       {depth && (
@@ -233,8 +229,8 @@ const STAGE_FOOT =
         >
           <p id={`${id}-depth-keys`} class="sr-only">
             In the 3D view, press + and − to travel, the arrow keys to move
-            sideways, and N or Shift+N to choose the next or previous star or
-            object.
+            sideways, and N or Shift+N to choose the next or previous{" "}
+            {choosable(labels)}.
           </p>
           {/*
             On the trip, the hint goes above the compass points along the
@@ -250,7 +246,7 @@ const STAGE_FOOT =
             <p data-depth-loading class="label text-ink-muted">
               Loading the 3D view…
             </p>
-            <DepthHint />
+            <DepthHint objects={labels} />
           </div>
           <StarMarks objects={objects} />
           {lookupSolve && <SkyLookupNote />}

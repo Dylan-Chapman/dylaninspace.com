@@ -5,20 +5,25 @@
  * a hint of its own, and the view's own hint waits until the reader reaches
  * Earth.
  */
-import HintAction from "./HintAction.astro";
 import StageHint from "./StageHint.astro";
+import { hintActions, viewerGestures } from "./viewer-gestures";
+
+interface Props {
+  /** Whether the photograph has other objects the reader can choose. */
+  objects?: boolean;
+}
+
+const { objects = false } = Astro.props;
+const { depth } = viewerGestures(objects);
 ---
 
-<StageHint name="trip" class="not-in-data-on-trip:hidden">
-  <HintAction name="travel" touch="Pinch to travel" mouse="Scroll to travel" />
-  <HintAction name="name" touch="Tap a name" mouse="Click a name" />
-</StageHint>
-<StageHint name="3d" class="in-data-on-trip:hidden">
-  <HintAction name="travel" touch="Pinch to travel" mouse="Scroll to travel" />
-  <HintAction name="move" touch="Drag to move" while-zoomed />
-  <HintAction
-    name="star"
-    touch="Tap a star or object"
-    mouse="Click a star or object"
-  />
-</StageHint>
+<StageHint
+  name="trip"
+  actions={hintActions(depth, "on-trip")}
+  class="not-in-data-on-trip:hidden"
+/>
+<StageHint
+  name="3d"
+  actions={hintActions(depth, "past-trip")}
+  class="in-data-on-trip:hidden"
+/>

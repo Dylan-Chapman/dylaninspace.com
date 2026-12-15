@@ -5,13 +5,16 @@
  * the reader has done everything it lists, or seen it on a few visits.
  */
 import type { HTMLAttributes } from "astro/types";
+import HintAction from "./HintAction.astro";
+import type { HintActionWords } from "./viewer-gestures";
 
 interface Props extends HTMLAttributes<"p"> {
   /** Which hint this is, so the viewer can count the visits it has shown on. */
   name: string;
+  actions: HintActionWords[];
 }
 
-const { name, class: className, ...attributes } = Astro.props;
+const { name, actions, class: className, ...attributes } = Astro.props;
 ---
 
 <p
@@ -22,5 +25,12 @@ const { name, class: className, ...attributes } = Astro.props;
   ]}
   {...attributes}
 >
-  <slot />
+  {actions.map(({ name, mouse, touch, whileZoomed }) => (
+    <HintAction
+      name={name}
+      mouse={mouse}
+      touch={touch}
+      while-zoomed={whileZoomed}
+    />
+  ))}
 </p>
