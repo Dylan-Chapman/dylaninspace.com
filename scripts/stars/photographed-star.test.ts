@@ -49,97 +49,103 @@ const grid = Array.from({ length: 30 }, (_, i) => ({
   magnitude: 13,
 }));
 
-describe("how the photograph shows a star of magnitude 13", () => {
-  it("measures a star's brightest pixel and how far its light spreads", () => {
-    const measured = measurePhotographedStar(
-      photographOf(grid, 0.8, 1.5),
-      starless,
-      grid,
-    );
-    expect(measured?.magnitude).toBe(13);
-    expect(measured?.photographed.peak).toBeCloseTo(0.8, 1);
-    // A round blur's light, summed, fills 2π times its width squared.
-    expect(measured?.photographed.spread).toBeCloseTo(
-      2 * Math.PI * 1.5 ** 2,
-      0,
-    );
-  });
+// Each test measures whole photographs, which takes about a second alone but
+// over five seconds while the full test run fills every core.
+describe(
+  "how the photograph shows a star of magnitude 13",
+  { timeout: 20_000 },
+  () => {
+    it("measures a star's brightest pixel and how far its light spreads", () => {
+      const measured = measurePhotographedStar(
+        photographOf(grid, 0.8, 1.5),
+        starless,
+        grid,
+      );
+      expect(measured?.magnitude).toBe(13);
+      expect(measured?.photographed.peak).toBeCloseTo(0.8, 1);
+      // A round blur's light, summed, fills 2π times its width squared.
+      expect(measured?.photographed.spread).toBeCloseTo(
+        2 * Math.PI * 1.5 ** 2,
+        0,
+      );
+    });
 
-  it("measures fainter stars when those of magnitude 13 have white middles, scaling their light up", () => {
-    const fainter = grid.map((star) => ({
-      x: star.x + 30,
-      y: star.y + 27,
-      magnitude: 14,
-    }));
-    const stars = [...grid, ...fainter];
-    const measured = measurePhotographedStar(
-      photographOf(stars, 6, 1.5),
-      starless,
-      stars,
-    );
-    expect(measured?.magnitude).toBe(14);
-    expect(measured?.photographed.peak).toBeCloseTo(6, 0);
-    expect(measured?.clipped).toBe(false);
-  });
+    it("measures fainter stars when those of magnitude 13 have white middles, scaling their light up", () => {
+      const fainter = grid.map((star) => ({
+        x: star.x + 30,
+        y: star.y + 27,
+        magnitude: 14,
+      }));
+      const stars = [...grid, ...fainter];
+      const measured = measurePhotographedStar(
+        photographOf(stars, 6, 1.5),
+        starless,
+        stars,
+      );
+      expect(measured?.magnitude).toBe(14);
+      expect(measured?.photographed.peak).toBeCloseTo(6, 0);
+      expect(measured?.clipped).toBe(false);
+    });
 
-  it("keeps the stars of magnitude 13, saying they're clipped, when too few fainter stars can be measured", () => {
-    const fainter = grid.slice(0, 10).map((star) => ({
-      x: star.x + 30,
-      y: star.y + 27,
-      magnitude: 14,
-    }));
-    const stars = [...grid, ...fainter];
-    const measured = measurePhotographedStar(
-      photographOf(stars, 6, 1.5),
-      starless,
-      stars,
-    );
-    expect(measured?.magnitude).toBe(13);
-    expect(measured?.clipped).toBe(true);
-  });
+    it("keeps the stars of magnitude 13, saying they're clipped, when too few fainter stars can be measured", () => {
+      const fainter = grid.slice(0, 10).map((star) => ({
+        x: star.x + 30,
+        y: star.y + 27,
+        magnitude: 14,
+      }));
+      const stars = [...grid, ...fainter];
+      const measured = measurePhotographedStar(
+        photographOf(stars, 6, 1.5),
+        starless,
+        stars,
+      );
+      expect(measured?.magnitude).toBe(13);
+      expect(measured?.clipped).toBe(true);
+    });
 
-  it("doesn't count a star's middle as white where the starless photograph is already white", () => {
-    const measured = measurePhotographedStar(
-      photographOf(grid, 0.8, 1.5, 252),
-      starlessOf(252),
-      grid,
-    );
-    expect(measured?.magnitude).toBe(13);
-    expect(measured?.clipped).toBe(false);
-  });
+    it("doesn't count a star's middle as white where the starless photograph is already white", () => {
+      const measured = measurePhotographedStar(
+        photographOf(grid, 0.8, 1.5, 252),
+        starlessOf(252),
+        grid,
+      );
+      expect(measured?.magnitude).toBe(13);
+      expect(measured?.clipped).toBe(false);
+    });
 
-  it("measures more spread on a photograph with wider stars", () => {
-    const sharp = measurePhotographedStar(
-      photographOf(grid, 0.8, 1),
-      starless,
-      grid,
-    );
-    const soft = measurePhotographedStar(
-      photographOf(grid, 0.8, 2),
-      starless,
-      grid,
-    );
-    expect(soft!.photographed.spread).toBeGreaterThan(
-      sharp!.photographed.spread,
-    );
-  });
+    it("measures more spread on a photograph with wider stars", () => {
+      const sharp = measurePhotographedStar(
+        photographOf(grid, 0.8, 1),
+        starless,
+        grid,
+      );
+      const soft = measurePhotographedStar(
+        photographOf(grid, 0.8, 2),
+        starless,
+        grid,
+      );
+      expect(soft!.photographed.spread).toBeGreaterThan(
+        sharp!.photographed.spread,
+      );
+    });
 
-  it("leaves out a star with a bright neighbor, whose light would be counted with its own", () => {
-    const neighbors = grid.map((star) => ({
-      x: star.x + 6,
-      y: star.y,
-      magnitude: 12,
-    }));
-    const photograph = photographOf([...grid, ...neighbors], 0.8, 1.5);
-    expect(
-      measurePhotographedStar(photograph, starless, [...neighbors, ...grid]),
-    ).toBeUndefined();
-  });
+    it("leaves out a star with a bright neighbor, whose light would be counted with its own", () => {
+      const neighbors = grid.map((star) => ({
+        x: star.x + 6,
+        y: star.y,
+        magnitude: 12,
+      }));
+      const photograph = photographOf([...grid, ...neighbors], 0.8, 1.5);
+      expect(
+        measurePhotographedStar(photograph, starless, [...neighbors, ...grid]),
+      ).toBeUndefined();
+    });
 
-  it("measures nothing when too few stars are near magnitude 13", () => {
-    const few = grid.slice(0, 10);
-    expect(
-      measurePhotographedStar(photographOf(few, 0.8, 1.5), starless, few),
-    ).toBeUndefined();
-  });
-});
+    it("measures nothing when too few stars are near magnitude 13", () => {
+      const few = grid.slice(0, 10);
+      expect(
+        measurePhotographedStar(photographOf(few, 0.8, 1.5), starless, few),
+      ).toBeUndefined();
+    });
+  },
+);
