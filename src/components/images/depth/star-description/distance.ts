@@ -66,28 +66,31 @@ export const parallaxMeasured = (details: StarDetails) =>
 
 export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
 
-/** How far away a star is, from Earth and from the photographed object. */
-export function whereIs(star: ChosenStar, object: Photographed) {
+/** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
+function besideObject(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
-  const uncertainty = uncertaintyOf(star);
+  // Another galaxy's distance is known to far less than the star's, so how
+  // far in front of it the star is would be false precision.
+  if (object.galaxy)
+    return `in our own galaxy, the Milky Way, not in ${object.name}`;
+  // A distance saved as the furthest one can be may be any distance further.
+  if (likely >= FURTHEST) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
   // object's distance is known, taken as to two significant figures.
   const objectStep = 10 ** Math.floor(Math.log10(object.distance)) / 10;
   const apart = Math.abs(object.distance - likely);
-  // Another galaxy's distance is known to far less than the star's, so how
-  // far in front of it the star is would be false precision.
-  // A distance saved as the furthest one can be is too uncertain to say how
-  // far behind the object it is.
-  const where = object.galaxy
-    ? `in our own galaxy, the Milky Way, not in ${object.name}`
-    : likely >= FURTHEST
-      ? `far behind ${object.name}`
-      : (nearest <= object.distance && object.distance <= farthest) ||
-          apart < objectStep / 2
-        ? `perhaps as far away as ${object.name} itself`
-        : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+  const inRange = nearest <= object.distance && object.distance <= farthest;
+  if (inRange || apart < objectStep / 2)
+    return `perhaps as far away as ${object.name} itself`;
+  const side = likely < object.distance ? "in front of" : "behind";
+  return `${roughly(apart, uncertaintyOf(star), objectStep)} ${LIGHT_YEARS} ${side} ${object.name}`;
+}
+
+/** How far away a star is, from Earth and from the photographed object. */
+export function whereIs(star: ChosenStar, object: Photographed) {
+  const { likely } = star;
   const about = likely >= FURTHEST ? "" : "about ";
-  return `It’s ${about}${starDistanceInWords(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
+  return `It’s ${about}${starDistanceInWords(likely, uncertaintyOf(star))} ${LIGHT_YEARS} from Earth, ${besideObject(star, object)}.`;
 }
 
 /** How well a star's distance is known, and the range its dashed line shows. */
