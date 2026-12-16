@@ -17,9 +17,10 @@ const { href, tone = "night", class: className } = Astro.props;
 ---
 
 <Paper tone={tone} seed={href} class:list={["paper-scrap", className]}>
+  {/* On a narrow page the text wraps rather than pushing the page wider than the screen, with the arrow beside its last line. */}
   <a
     href={href}
-    class="inline-flex items-baseline gap-2 font-serif whitespace-nowrap text-base italic outline-none after:absolute after:inset-0"
+    class="inline-flex items-baseline-last gap-2 font-serif text-base italic outline-none after:absolute after:inset-0"
   >
     <slot />
     {/* The arrow is part of what's written on the scrap, so it lifts with it rather than moving on its own. */}

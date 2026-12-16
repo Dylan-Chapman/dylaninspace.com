@@ -1,29 +1,29 @@
 ---
 /**
- * A small card that opens over the viewer's top right corner from a button in
- * its bar, with a heading and a close button. Escape or clicking elsewhere
- * closes it.
+ * A small card that opens under the right end of the viewer's bar from a
+ * button in it, with a heading and a close button. Escape or clicking
+ * elsewhere closes it.
  */
 import Close from "@lucide/astro/icons/x";
 
 interface Props {
   id: string;
-  /** The card's name, for a screen reader. */
-  label: string;
+  /** The card's name, for a screen reader, if it's not the heading. */
+  label?: string;
   /** The label at the top of the card, beside the close button. */
   heading: string;
   /** Marks the card for the viewer's script to find. */
   [data: `data-${string}`]: boolean;
 }
 
-const { id, label, heading, ...rest } = Astro.props;
+const { id, heading, label = heading, ...rest } = Astro.props;
 ---
 
 <div
   id={id}
   popover
   aria-label={label}
-  class="inset-auto top-16 right-4 m-0 w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink"
+  class="viewer-card inset-auto right-4 m-0 w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink"
   {...rest}
 >
   <div class="mb-3 flex items-center justify-between">
@@ -40,3 +40,15 @@ const { id, label, heading, ...rest } = Astro.props;
   </div>
   <slot />
 </div>
+
+<style>
+  /* The bar wraps onto more rows on a narrow screen, so the card opens under wherever it ends. */
+  .viewer-card {
+    top: 4rem;
+  }
+  @supports (top: anchor(bottom)) {
+    .viewer-card {
+      top: calc(anchor(--viewer-bar bottom) + 0.5rem);
+    }
+  }
+</style>
