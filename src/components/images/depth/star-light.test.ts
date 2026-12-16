@@ -4,7 +4,9 @@ import { NO_COLOR, readStars, type Stars } from "@/utils/stars";
 import {
   FLOATS_PER_STAR,
   reachOf,
+  reachOnPhotograph,
   ROSETTE_STAR,
+  starRingRadius,
   starVertices,
 } from "./star-light";
 
@@ -113,6 +115,42 @@ describe("how far a star's light reaches", () => {
     const ordinary = reachOf(vertices, 0, halfway, 2, 1, noticeable);
     const dense = reachOf(vertices, 0, halfway, 4, 2, noticeable);
     expect(dense).toBeCloseTo(ordinary, 6);
+  });
+});
+
+describe("how far a star's light reaches on the photograph", () => {
+  const stars = starsOf(
+    { magnitude: 8.2, color: 0.6 },
+    { magnitude: 20.4, color: 1.1 },
+  );
+
+  it("reaches as far as it does in the 3D view at Earth", () => {
+    const vertices = starVertices(stars, ahead);
+    expect(reachOnPhotograph(stars, 0, pixelsPerPixel, noticeable)).toBeCloseTo(
+      reachOf(vertices, 0, atEarth, pixelsPerPixel, screenPixel, noticeable),
+      6,
+    );
+  });
+
+  it("reaches further with the photograph zoomed in", () => {
+    expect(reachOnPhotograph(stars, 0, 2, noticeable)).toBeGreaterThan(
+      reachOnPhotograph(stars, 0, 0.5, noticeable),
+    );
+  });
+
+  it("is nothing for a star too faint to notice", () => {
+    expect(reachOnPhotograph(stars, 1, pixelsPerPixel, noticeable)).toBe(0);
+  });
+});
+
+describe("the ring around a star", () => {
+  it("goes a little outside its light", () => {
+    expect(starRingRadius(20)).toBeGreaterThan(20);
+  });
+
+  it("is never too small to see, even around a star too faint to notice", () => {
+    expect(starRingRadius(0)).toBeGreaterThan(0);
+    expect(starRingRadius(0)).toBe(starRingRadius(1));
   });
 });
 

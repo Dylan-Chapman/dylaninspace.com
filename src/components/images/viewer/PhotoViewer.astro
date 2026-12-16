@@ -12,6 +12,7 @@ import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import AboutDepthView from "./AboutDepthView.astro";
 import ControlsButton from "./ControlsButton.astro";
+import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "./StageHint.astro";
 import SwitchMark from "./SwitchMark.astro";
@@ -210,16 +211,26 @@ const STAGE_FOOT =
           draggable="false"
           class="absolute top-0 left-0 max-w-none origin-top-left"
         />
-        {labels && (
-          <ObjectLabels
-            objects={objects}
-            width={full.width}
-            height={full.height}
-            choosable
-            data-photo-labels
+        {(labels || depth) && (
+          <div
+            data-photo-marks
             class="pointer-events-none absolute top-0 left-0 origin-top-left"
             style={`width: ${full.width}px; height: ${full.height}px`}
-          />
+          >
+            {labels && (
+              <ObjectLabels
+                objects={objects}
+                width={full.width}
+                height={full.height}
+                choosable
+                data-photo-labels
+                class="absolute inset-0"
+              />
+            )}
+            {depth && (
+              <PhotoStarMarks width={full.width} height={full.height} />
+            )}
+          </div>
         )}
         {lookupSolve && <SkyLookupNote />}
         <div class={STAGE_FOOT}>

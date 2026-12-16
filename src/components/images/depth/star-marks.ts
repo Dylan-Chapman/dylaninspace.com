@@ -8,6 +8,7 @@ import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
 import { placeObjectNames, type ShownName } from "../place-object-names";
 import { outlinePath } from "./outline";
+import { starRingRadius } from "./star-light";
 import {
   starDistanceInWords,
   uncertaintyOf,
@@ -18,11 +19,6 @@ import {
   type Projection,
 } from "./projection";
 
-// The ring goes around a star's noticeable light, the part a click chooses
-// it by, rather than its faint edge, which can't be seen against the nebula.
-// Sizes are in pixels of the screen.
-const RING = 6;
-const RING_GAP = 3;
 // DASH_SHARE is how much of each dash's share of the line it covers, the rest
 // being the gap. Widths are in pixels at the star's distance.
 const DASHES = 16;
@@ -77,6 +73,9 @@ export function starMarks(
   const hiddenRings = marks.querySelectorAll("[data-hidden-rings]");
   const labels = [...marks.querySelectorAll<HTMLElement>("[data-object-tag]")];
   let labeled = false;
+  // The objects and stars a link from the text shows together.
+  let groupObjects: number[] = [];
+  let groupStars: number[] = [];
   const { nebula } = projection;
 
   // Where a point on the line from Earth through a star is on the stage, in
@@ -100,7 +99,7 @@ export function starMarks(
   }
 
   const ringAround = (star: number, eye: number[]) =>
-    Math.max(RING, noticeableReach(star, eye) + RING_GAP);
+    starRingRadius(noticeableReach(star, eye));
 
   // An object's outline on the stage, in pixels from its top-left corner.
   const outlineOn = (object: number, aim: number[], along: number) => {
@@ -142,6 +141,7 @@ export function starMarks(
     chosenMark: Omit<ShownName, "label"> | undefined,
     chosenObject: number,
     hoveredObject: number,
+    starRings: string,
   ) {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     tag.hidden = !chosenMark;
@@ -151,7 +151,7 @@ export function starMarks(
     labels.forEach((label, object) => {
       const outline = outlineOn(object, aim, along);
       const shown =
-        labeled &&
+        (labeled || groupObjects.includes(object)) &&
         along >= 0 &&
         object !== chosenObject &&
         outline.x >= 0 &&
@@ -174,7 +174,7 @@ export function starMarks(
         size: outline.rx * outline.ry,
       });
     });
-    labelRings.forEach((ring) => ring.setAttribute("d", path));
+    labelRings.forEach((ring) => ring.setAttribute("d", path + starRings));
     hiddenRings.forEach((ring) => ring.setAttribute("d", hiddenPath));
     const shown: ShownName[] = [
       ...(chosenMark ? [{ label: tag, ...chosenMark }] : []),
@@ -282,6 +282,12 @@ export function starMarks(
       labeled = on;
     },
 
+    /** Rings the objects and stars a link from the text shows together. */
+    showGroup(objects: number[], stars: number[]) {
+      groupObjects = objects;
+      groupStars = stars;
+    },
+
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
@@ -328,7 +334,21 @@ export function starMarks(
           : chosenObject >= 0
             ? markObject(chosenObject, aim, along)
             : markStar(chosen, eye, aim, along);
-      drawNames(aim, along, chosenMark, chosenObject, hoveredObject);
+      // On the trip in from the ground, the photograph is too small for rings.
+      let starRings = "";
+      for (const star of along >= 0 ? groupStars : []) {
+        if (star === chosen) continue;
+        const { x, y, ahead } = onLine(
+          star,
+          stars.distance[star],
+          eye,
+          aim,
+          along,
+        );
+        if (ahead >= NEAREST_MARK)
+          starRings += circle(x, y, ringAround(star, eye));
+      }
+      drawNames(aim, along, chosenMark, chosenObject, hoveredObject, starRings);
     },
   };
 }

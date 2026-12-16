@@ -48,6 +48,12 @@ Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
 Only an object whose label shows can be chosen by clicking or tapping the photograph, since without labels nothing shows the reader it can be.
 A link in the image's text can choose one while the labels are off, and then its ring and name are the only ones that show.
+A link can also show several objects, the galaxies behind or some stars together, with none chosen, for a sentence about more than one of them.
+Only their rings and names show, and clicking one chooses it and keeps the others showing, so the reader can go through them one by one; deselecting leaves them all showing.
+Turning the labels on takes in the group, since it labels everything, and turning them off again leaves the photograph without marks.
+What a link shows stays when the reader switches to the 3D view or back.
+N chooses the next object whose label shows on the screen, or a star the link shows, in the entry's order and then the galaxies behind and the stars; Shift+N chooses the one before.
+After the last one, N deselects, so the reader can see them all again before going round once more.
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
@@ -139,6 +145,10 @@ Beside the stage, the star's details are always shown below the summary.
 Under the stage, the panel first shows the summary alone, with the top of the details fading out below it; dragging or tapping the bar at its top, or tapping the faded details, shows them too, and dragging the bar down closes the panel.
 Keyboard and screen reader users reach the details by moving into them, which opens the panel to its full height.
 It keeps its height when the reader chooses another star, and goes back to the summary alone when the reader drags, pinches or scrolls the view, so the sky comes back without closing the panel.
+
+Stars can't be chosen by clicking the photograph, since thousands of them would compete with the objects for the pointer, but a link in the image's text can choose one there or show a few, and a star chosen in the 3D view stays chosen when the reader switches to the photograph.
+Its ring is the size it is in the 3D view at Earth, and it's named as SIMBAD names it, or by its distance when SIMBAD has no name for it, as its tag is in the 3D view.
+The photograph fetches the stars and their details only when a star is asked for, since most readers never choose one there.
 
 ## Choosing another object
 
@@ -234,6 +244,8 @@ Once the reader leaves Earth, the address also says where they are, such as `#3d
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
 A chosen object adds the name the entry lists it under instead, such as `&object=NGC%205474`.
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
-An object chosen on the photograph is named the same way, such as `#photograph?object=NGC%205474`.
+A star or an object chosen on the photograph is given the same way, such as `#photograph?object=NGC%205474`.
+What a link shows together adds `show` once for each of them: an object by its name, a star by its right ascension and declination, or `behind` for the galaxies behind, such as `#photograph?show=NGC%205474&show=NGC%205477`.
+Turning the labels on drops them from the address, since the labels show everything.
 With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

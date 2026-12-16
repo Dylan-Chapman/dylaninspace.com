@@ -5,7 +5,8 @@
  * and is laid out in the photograph's pixels, so it can be scaled with it;
  * the rings' lines and the names stay the same size on the screen, as long
  * as `--zoom` says how much it's scaled. A label shows while the labels have
- * `data-showing`, or while its ring and name have `data-chosen`. Pointing
+ * `data-showing`, or while its ring and name have `data-chosen`, or
+ * `data-grouped` for a group a link from the text shows. Pointing
  * at it is shown by `data-hovered` on both. A galaxy far behind the
  * photographed object is named only while it's pointed at or chosen; one
  * hidden in the dev server gets a dashed ring.
@@ -74,7 +75,7 @@ const labels = objects.map(({ name, outline, behind, hidden }, i) => ({
 }));
 const shownWhenChosen =
   "invisible opacity-0 transition-[opacity,visibility] duration-200 data-chosen:visible data-chosen:opacity-100 motion-reduce:transition-none";
-const shownWhenWanted = `${shownWhenChosen} group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
+const shownWhenWanted = `${shownWhenChosen} data-grouped:visible data-grouped:opacity-100 group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
 // The ring's radius in the photograph's pixels, sized as ringRadius sizes it
 // in pixels of the screen. On the page the labels are drawn smaller with the
 // photograph rather than scaled, so `--ring-scale` gives its scale there

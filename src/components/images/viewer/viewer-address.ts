@@ -1,8 +1,10 @@
 /** Reads and writes the part of the viewer's address after the #. */
 // For example, #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556,
 // #3d?ly=1200000&ra=210.8023&dec=54.3489&object=NGC%205474, or, with the
-// objects labeled, #photograph?object=NGC%205474&labels.
+// objects labeled, #photograph?object=NGC%205474&labels. A group a link
+// shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
 import type { View } from "../depth/depth-view";
+import type { Group, SkyPoint } from "../group";
 
 /** The viewer's id, which its address names. */
 export const VIEWER_ID = "photograph";
@@ -22,18 +24,46 @@ export const isViewerAddress = (hash: string, has3d: boolean) =>
 const valuesIn = (hash: string) =>
   new URLSearchParams(hash.slice(hash.indexOf("?") + 1 || hash.length));
 
-/** The photograph's address, with the object chosen on it, if any. */
-export const photoAddressOf = ({ object }: View) =>
-  object
-    ? `${PHOTO_ADDRESS}?object=${encodeURIComponent(object)}`
-    : PHOTO_ADDRESS;
+const addressOf = (view: string, parts: string[]) =>
+  parts.length ? `${view}?${parts.join("&")}` : view;
 
-/** An address of the viewer's, with the objects labeled or not. */
+// A star is given more precisely than the middle of the view, so it still
+// names one star among others close to it on the sky.
+const starValue = ({ ra, dec }: SkyPoint) =>
+  `${ra.toFixed(5)},${dec.toFixed(5)}`;
+
+/** The parts of an address that show a group and name what's chosen. */
+function shownParts({ group, star, object }: View) {
+  const shown = [
+    ...(group?.behind ? ["behind"] : []),
+    ...(group?.objects ?? []).map(encodeURIComponent),
+    ...(group?.stars ?? []).map(starValue),
+  ];
+  return [
+    ...shown.map((value) => `show=${value}`),
+    ...(star ? [`star=${starValue(star)}`] : []),
+    ...(object ? [`object=${encodeURIComponent(object)}`] : []),
+  ];
+}
+
+/** The photograph's address, with its group and the star or object chosen on it, if any. */
+export const photoAddressOf = (view: View) =>
+  addressOf(PHOTO_ADDRESS, shownParts(view));
+
+/**
+ * An address of the viewer's, with the objects labeled or not. The labels
+ * take in everything a group would show, so labeling drops the group.
+ */
 export function withLabels(address: string, labels: boolean) {
   const [view, values = ""] = address.split("?");
-  const kept = values.split("&").filter((value) => value && value !== "labels");
+  const kept = values
+    .split("&")
+    .filter(
+      (value) =>
+        value && value !== "labels" && !(labels && value.startsWith("show=")),
+    );
   if (labels) kept.push("labels");
-  return kept.length > 0 ? `${view}?${kept.join("&")}` : view;
+  return addressOf(view, kept);
 }
 
 export const LABELED_PHOTO_ADDRESS = withLabels(PHOTO_ADDRESS, true);
@@ -43,7 +73,8 @@ export const labelsIn = (hash: string) =>
   (isPhotoAddress(hash) || isDepthAddress(hash)) &&
   valuesIn(hash).has("labels");
 
-export function depthAddressOf({ place, star, object, sky }: View) {
+export function depthAddressOf(view: View) {
+  const { place, sky } = view;
   const parts: string[] = [];
   // On the ground, at the trip's start, it's just `sky`, so a link can open it.
   if (sky !== undefined) parts.push(sky > 0 ? `sky=${sky}` : "sky");
@@ -52,37 +83,53 @@ export function depthAddressOf({ place, star, object, sky }: View) {
       `ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`,
     );
   }
-  // A star is given more precisely than the middle of the view, so it still
-  // names one star among others close to it on the sky.
-  if (star) parts.push(`star=${star.ra.toFixed(5)},${star.dec.toFixed(5)}`);
-  if (object) parts.push(`object=${encodeURIComponent(object)}`);
-  return parts.length ? `${DEPTH_ADDRESS}?${parts.join("&")}` : DEPTH_ADDRESS;
+  return addressOf(DEPTH_ADDRESS, [...parts, ...shownParts(view)]);
 }
 
 // A value left empty counts as missing, where Number would read it as 0.
 const numberIn = (text: string | null) =>
   text?.trim() ? Number(text) : Number.NaN;
 
+/** A star's right ascension and declination, as "ra,dec", or nothing if it isn't one. */
+function starIn(text: string | null): SkyPoint | undefined {
+  const values = (text ?? "").split(",").map(numberIn);
+  return values.length === 2 && values.every(Number.isFinite)
+    ? { ra: values[0], dec: values[1] }
+    : undefined;
+}
+
+function groupIn(values: URLSearchParams): Group | undefined {
+  const group: Group = {};
+  for (const value of values.getAll("show").map((it) => it.trim())) {
+    const star = starIn(value);
+    if (value === "behind") group.behind = true;
+    else if (star) (group.stars ??= []).push(star);
+    else if (value) (group.objects ??= []).push(value);
+  }
+  return Object.keys(group).length ? group : undefined;
+}
+
 /**
  * What a viewer's address asks to see. The photograph's address gives only
- * a chosen object. In a 3D address, a place counts only if it's given in
- * full; without one, it's Earth.
+ * what's shown and chosen. In a 3D address, a place counts only if it's
+ * given in full; without one, it's Earth.
  */
 export function viewIn(hash: string): View {
+  if (!isPhotoAddress(hash) && !isDepthAddress(hash)) return {};
   const values = valuesIn(hash);
-  const object = values.get("object")?.trim();
-  if (isPhotoAddress(hash)) return object ? { object } : {};
-  if (!isDepthAddress(hash)) return {};
   const view: View = {};
+  const group = groupIn(values);
+  if (group) view.group = group;
+  const star = starIn(values.get("star"));
+  if (star) view.star = star;
+  const object = values.get("object")?.trim();
+  if (object) view.object = object;
+  if (isPhotoAddress(hash)) return view;
   const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
     numberIn(values.get(name)),
   );
   if ([lightYears, ra, dec].every(Number.isFinite))
     view.place = { lightYears, ra, dec };
-  const star = (values.get("star") ?? "").split(",").map(numberIn);
-  if (star.length === 2 && star.every(Number.isFinite))
-    view.star = { ra: star[0], dec: star[1] };
-  if (object) view.object = object;
   const sky = values.get("sky");
   if (sky !== null && !view.place) {
     const through = sky.trim() ? Number(sky) : 0;

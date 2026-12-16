@@ -1,29 +1,118 @@
-/** Where a link in an image's text opens the viewer: with one of the photograph's objects chosen, or with all of them labeled. */
+/** Where a link in an image's text opens the viewer: with what its sentence mentions shown or chosen, or with every object labeled. */
+import {
+  pixelToSky,
+  type PlateSolve,
+  type StarDetails,
+  type Stars,
+} from "@/utils/stars";
+import { withGreekLetters } from "./depth/star-description/simbad";
+import type { Group, SkyPoint } from "./group";
 import { LABELED_PHOTO_ADDRESS, photoAddressOf } from "./viewer/viewer-address";
 
+/** What an image's photograph can show, for checking the links in its text. */
+export interface InPhotograph {
+  /** The SIMBAD names of the objects the entry lists. */
+  objects: string[];
+  /** The SIMBAD names of the galaxies behind that the photograph labels. */
+  behind: string[];
+  /** Where a star is on the sky, by any name it's known by, for an image with star data. */
+  starNamed?: (name: string) => SkyPoint | undefined;
+}
+
+export interface PhotographLinkProps {
+  /** Objects' names in SIMBAD, separated by commas. */
+  object?: string;
+  /** Stars' names, separated by commas. */
+  star?: string;
+  /** Shows the galaxies behind. */
+  behind?: boolean;
+}
+
+const listIn = (names = "") =>
+  names
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+
 /**
- * The viewer's address for a link in an image's text: with `object` chosen
- * and the others unlabeled, or without one, with every object labeled.
- * `labeled` lists the SIMBAD names of the objects the photograph labels, and
- * is missing outside an image's text. A name the photograph doesn't label
- * stops the build, since the link would open the viewer with nothing chosen.
+ * The viewer's address for a link in an image's text. One object or star is
+ * chosen, with its panel open. Several, or the galaxies behind, are shown
+ * together with none chosen. With none at all, every object is labeled.
+ * `photograph` is missing outside an image's text. A name the photograph
+ * can't show stops the build, since the link would open the viewer without it.
  */
 export function photographLinkAddress(
-  object: string | undefined,
-  labeled: string[] | undefined,
+  { object, star, behind = false }: PhotographLinkProps,
+  photograph: InPhotograph | undefined,
 ) {
-  if (!labeled) {
+  if (!photograph) {
     throw new Error(
       "<PhotographLink> works only in an image's text, since it opens that image's photograph.",
     );
   }
-  if (object === undefined) return LABELED_PHOTO_ADDRESS;
-  if (!labeled.includes(object)) {
-    const known = labeled.length ? labeled.join(", ") : "none";
+  const objects = listIn(object);
+  const starNames = listIn(star);
+  if (!behind && objects.length + starNames.length === 0)
+    return LABELED_PHOTO_ADDRESS;
+
+  const labeled = [...photograph.objects, ...photograph.behind];
+  for (const name of objects) {
+    if (!labeled.includes(name)) {
+      const known = labeled.length ? labeled.join(", ") : "none";
+      throw new Error(
+        `<PhotographLink object="${name}"> names an object the photograph doesn't label. ` +
+          `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy that isn't hidden. Labeled: ${known}.`,
+      );
+    }
+  }
+  if (behind && photograph.behind.length === 0) {
     throw new Error(
-      `<PhotographLink object="${object}"> names an object the photograph doesn't label. ` +
-        `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy that isn't hidden. Labeled: ${known}.`,
+      "<PhotographLink behind> shows the galaxies behind, but the photograph labels none. Run npm run catalog for this image, or leave out behind.",
     );
   }
-  return photoAddressOf({ object });
+  const stars = starNames.map((name) => {
+    const point = photograph.starNamed?.(name);
+    if (!point) {
+      throw new Error(
+        photograph.starNamed
+          ? `<PhotographLink star="${name}"> names a star the image's star data doesn't list. Use its main name in SIMBAD, or the name its panel calls it by.`
+          : `<PhotographLink star="${name}"> needs the image's star data, which npm run stars fetches.`,
+      );
+    }
+    return point;
+  });
+
+  if (!behind && objects.length + stars.length === 1)
+    return photoAddressOf({ object: objects[0], star: stars[0] });
+  const group: Group = {};
+  if (behind) group.behind = true;
+  if (objects.length) group.objects = objects;
+  if (stars.length) group.stars = stars;
+  return photoAddressOf({ group });
+}
+
+/**
+ * Finds a star in an image's star data by its main name in SIMBAD, as in
+ * "HD 46150" or "ksi Per", by that name with its Greek letter, as in
+ * "ξ Per", or by the name its panel calls it by, as in "Menkib".
+ */
+export function starFinderByName(
+  stars: Pick<Stars, "count" | "x" | "y">,
+  details: StarDetails[],
+  solve: PlateSolve,
+) {
+  const byName = new Map<string, number>();
+  details.forEach(({ simbad, alias }, star) => {
+    for (const name of [simbad, alias]) {
+      if (!name) continue;
+      for (const spelling of [name, withGreekLetters(name)])
+        if (!byName.has(spelling)) byName.set(spelling, star);
+    }
+  });
+  return (name: string): SkyPoint | undefined => {
+    const star = byName.get(name);
+    if (star === undefined || star >= stars.count) return undefined;
+    const [ra, dec] = pixelToSky(solve, stars.x[star], stars.y[star]);
+    return { ra, dec };
+  };
 }

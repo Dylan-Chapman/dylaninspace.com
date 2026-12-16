@@ -27,6 +27,7 @@ import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
+import { groupHas, type Group, type SkyPoint } from "../group";
 import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { skyLookup } from "../sky-lookup";
 
@@ -93,13 +94,15 @@ interface Place {
  * the star they've chosen, if any, by its right ascension and declination in
  * degrees, or the object they've chosen, by the name the entry lists it
  * under. On the trip in from the ground, before Earth, `sky` says how far
- * through it they are, from 0 on the ground to 1 at Earth.
+ * through it they are, from 0 on the ground to 1 at Earth. `group` is what a
+ * link in the image's text shows together.
  */
 export interface View {
   place?: Place;
-  star?: { ra: number; dec: number };
+  star?: SkyPoint;
   object?: string;
   sky?: number;
+  group?: Group;
 }
 
 // How long the reader has to stop moving, in milliseconds, before the view
@@ -192,6 +195,8 @@ export async function openDepthView(
   const others = scene.others ?? [];
   // The chosen star or object, as `choices` numbers them, or -1.
   let chosen = -1;
+  // What a link from the text shows together.
+  let group: Group | undefined;
 
   const motion = createMotion(
     { along: 0, x: scene.width / 2, y: scene.height / 2 },
@@ -432,6 +437,7 @@ export async function openDepthView(
       const [ra, dec] = pixelToSky(solve, wanted.x, wanted.y);
       view.place = { lightYears, ra, dec };
     }
+    if (group) view.group = group;
     const object = choices.objectOf(chosen);
     if (object >= 0) view.object = others[object].simbad;
     else if (chosen >= 0) {
@@ -441,7 +447,17 @@ export async function openDepthView(
     return view;
   }
 
-  function goTo({ place, star, object, sky }: View, jump = false) {
+  function showGroup(shown: Group | undefined) {
+    group = shown;
+    marks.showGroup(
+      others.flatMap((object, i) => (groupHas(group, object) ? [i] : [])),
+      (group?.stars ?? []).map(finder.on).filter((star) => star >= 0),
+    );
+    motion.redraw();
+  }
+
+  function goTo({ place, star, object, sky, group }: View, jump = false) {
+    showGroup(group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
     if (object) choose(choices.ofObject(objects.named(object)));
@@ -486,9 +502,10 @@ export async function openDepthView(
     goTo(view: View) {
       goTo(view);
     },
-    /** Labels the other objects in the photograph, or takes their labels away. */
+    /** Labels the other objects in the photograph, which takes in what a group would show, or takes their labels away. */
     showLabels(on: boolean) {
       marks.showLabels(on);
+      if (on && group) showGroup(undefined);
       motion.redraw();
     },
     /** Stops drawing, removes the view and frees its memory on the GPU. */

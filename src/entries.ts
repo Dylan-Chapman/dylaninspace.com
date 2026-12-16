@@ -79,21 +79,27 @@ export const starDetailsHref = (image: ImageEntry) =>
   `${imageHref(image)}/stars`;
 
 /**
- * An image's star details, split into the groups the site serves them in.
- * They must list the same stars as the stars beside them, in the same order,
- * or the 3D view would describe the wrong star, so a mismatch stops the build.
+ * An image's star details, with the stars beside them. They must list the
+ * same stars in the same order, or the viewer would describe the wrong star,
+ * so a mismatch stops the build.
  */
-export function starDetailGroups(file: string) {
-  const all: StarDetails[] = JSON.parse(fs.readFileSync(file, "utf8"));
+export function starsWithDetails(file: string) {
+  const details: StarDetails[] = JSON.parse(fs.readFileSync(file, "utf8"));
   const stars = readStars(
     new Uint8Array(fs.readFileSync(path.join(path.dirname(file), "stars.bin")))
       .buffer,
   );
-  if (all.length !== stars.count) {
+  if (details.length !== stars.count) {
     throw new Error(
-      `${file} has ${all.length} stars, but the stars.bin beside it has ${stars.count}. Run npm run stars again for this image.`,
+      `${file} has ${details.length} stars, but the stars.bin beside it has ${stars.count}. Run npm run stars again for this image.`,
     );
   }
+  return { stars, details };
+}
+
+/** An image's star details, split into the groups the site serves them in. */
+export function starDetailGroups(file: string) {
+  const all = starsWithDetails(file).details;
   return Array.from(
     { length: Math.ceil(all.length / STARS_PER_GROUP) },
     (_, group) =>

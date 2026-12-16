@@ -5,6 +5,8 @@ import ImagePage from "@/layouts/ImagePage.astro";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
+import { starFinderByName } from "@/components/images/photograph-link";
+import type { SkyPoint } from "@/components/images/group";
 import {
   catalogOf,
   hasTripSky,
@@ -15,6 +17,7 @@ import {
   starDetailsHref,
   starFileOf,
   starsHref,
+  starsWithDetails,
   tripSkyHref,
   type ImageEntry,
 } from "@/entries";
@@ -49,13 +52,26 @@ const {
 const { Content } = await render(entry);
 const { size: catalogSize, others, behind } = catalogOf(entry);
 const distance = object?.distance;
-// Set before the text is drawn, so each <PhotographLink> in it can check the
-// object it names. The dev server still draws the galaxies behind that are
-// hidden, but the built site doesn't, so a link to one fails here too.
-Astro.locals.labeledInPhotograph = [
-  ...others,
-  ...behind.filter((galaxy) => !galaxy.hidden),
-].map(({ simbad }) => simbad);
+// Set before the text is drawn, so each <PhotographLink> in it can check
+// what it names. The dev server still draws the galaxies behind that are
+// hidden, but the built site doesn't, so a link to one fails here too. The
+// stars are read only when a link names one.
+const detailsFile = distance && starDetailsFileOf(entry);
+let starNamed: ((name: string) => SkyPoint | undefined) | undefined;
+Astro.locals.inPhotograph = {
+  objects: others.map(({ simbad }) => simbad),
+  behind: behind.filter((galaxy) => !galaxy.hidden).map(({ simbad }) => simbad),
+  starNamed:
+    detailsFile && plateSolve
+      ? (name) => {
+          if (!starNamed) {
+            const { stars, details } = starsWithDetails(detailsFile);
+            starNamed = starFinderByName(stars, details, plateSolve);
+          }
+          return starNamed(name);
+        }
+      : undefined,
+};
 const names = withSharplessName(object?.names ?? [], catalogSize);
 // What the other objects are compared with, in running text.
 const mainName = depth?.name ?? title.replace(/^The /, "the ");

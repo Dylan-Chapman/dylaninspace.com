@@ -1,22 +1,19 @@
 ---
 /**
- * A link in an image's text that opens the viewer with `object` chosen, its
- * ring and name the only marks on the photograph, or without one, with every
- * object labeled, so the text can point the reader at what it describes.
- * Without the viewer's script it reads as plain text, since it has nowhere to
- * go.
+ * A link in an image's text that opens the viewer on what its sentence
+ * mentions: one object or star chosen, its ring and name the only marks on
+ * the photograph, or several, or the galaxies behind, shown together with
+ * none chosen. Without any, it labels every object. Without the viewer's
+ * script it reads as plain text, since it has nowhere to go.
  */
-import { photographLinkAddress } from "./photograph-link";
+import {
+  photographLinkAddress,
+  type PhotographLinkProps,
+} from "./photograph-link";
 
-interface Props {
-  /** The object's name in SIMBAD, such as `NGC 5474`. */
-  object?: string;
-}
+type Props = PhotographLinkProps;
 
-const address = photographLinkAddress(
-  Astro.props.object,
-  Astro.locals.labeledInPhotograph,
-);
+const address = photographLinkAddress(Astro.props, Astro.locals.inPhotograph);
 ---
 
 {/* The viewer's script gives it its href. */}

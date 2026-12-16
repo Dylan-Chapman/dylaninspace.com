@@ -1,0 +1,46 @@
+---
+/**
+ * The rings and names of the stars shown on the viewer's photograph: the
+ * one chosen, and those a link from the text shows together. The script
+ * adds a copy of the template for each star. Like the object labels, it's
+ * laid out in the photograph's pixels and scaled with it, so `--zoom` keeps
+ * the lines and names the same size on the screen.
+ */
+import ObjectName from "../ObjectName.astro";
+
+interface Props {
+  width: number;
+  height: number;
+}
+
+const { width, height } = Astro.props;
+---
+
+<div data-photo-stars class="absolute inset-0">
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    preserveAspectRatio="none"
+    fill="none"
+    class="absolute inset-0 size-full overflow-visible"
+    data-star-rings
+  ></svg>
+  <template data-star-mark>
+    <svg>
+      <g class="group/ring">
+        <circle
+          vector-effect="non-scaling-stroke"
+          class="mark-edge group-data-chosen/ring:mark-edge-chosen"
+        ></circle>
+        <circle
+          vector-effect="non-scaling-stroke"
+          class="mark-line group-data-chosen/ring:mark-line-chosen group-data-hovered/ring:stroke-ink"
+        ></circle>
+      </g>
+    </svg>
+    <ObjectName
+      data-star-label
+      button
+      style="scale: calc(1 / var(--zoom, 1))"
+    />
+  </template>
+</div>

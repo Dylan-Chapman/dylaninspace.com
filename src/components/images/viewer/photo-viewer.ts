@@ -51,7 +51,7 @@ function setUp(
       zoomInButton: part("zoom-in"),
       zoomOutButton: part("zoom-out"),
       switchButton: part("zoom-toggle"),
-      labels: dialog.querySelector<HTMLElement>("[data-photo-labels]"),
+      marks: dialog.querySelector<HTMLElement>("[data-photo-marks]"),
     },
     { ...photograph, shown },
   );
@@ -72,16 +72,14 @@ function setUp(
   }
 
   let labeled = false;
-  // Choosing an object on the photograph puts its name in the address, so
-  // copying it shares the photograph with the object chosen. A link from the
+  // Choosing an object or a star on the photograph puts it in the address,
+  // so copying it shares the photograph with it chosen. A link from the
   // text chooses its object before the viewer adds its step to the history,
   // so the page's own address is left alone; otherwise closing the viewer
   // would go back to the page before.
-  const labels = photoLabels(dialog, zoom, (object) => {
+  const labels = photoLabels(dialog, zoom, () => {
     if (isPhotoAddress(location.hash))
-      replaceAddress(
-        withLabels(photoAddressOf({ object: object?.simbad }), labeled),
-      );
+      replaceAddress(withLabels(photoAddressOf(labels.view()), labeled));
   });
   const lookup = skyLookup(
     stage,
@@ -130,7 +128,7 @@ function setUp(
       depth?.show(view);
     } else {
       depth?.hide();
-      labels.chooseNamed(view.object);
+      labels.showView(view);
     }
   }
 
@@ -245,14 +243,15 @@ function setUp(
   followAddress();
 
   part("close").addEventListener("click", () => dialog.close());
-  // A chosen object stays chosen in the other view.
+  // A chosen star or object, and a group a link showed, stay in the other view.
   depthButton?.addEventListener("click", () => {
-    const object = depth?.shown
-      ? viewIn(location.hash).object
-      : labels.chosen?.simbad;
-    showDepth(!depth?.shown, { object });
+    const { group, star, object } = depth?.shown
+      ? viewIn(location.hash)
+      : labels.view();
+    const kept = { group, star, object };
+    showDepth(!depth?.shown, kept);
     const address = depth?.shown ? depthAddressOf : photoAddressOf;
-    replaceAddress(withLabels(address({ object }), labeled));
+    replaceAddress(withLabels(address(kept), labeled));
   });
   labelsButton?.addEventListener("click", () => {
     showLabels(!labeled);
@@ -268,6 +267,14 @@ function setUp(
     if (depth?.shown) return;
     if (event.key === "Escape" && labels.chosen) {
       labels.deselect();
+      event.preventDefault();
+    } else if (
+      event.key.toLowerCase() === "n" &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      labels.next(event.shiftKey ? -1 : 1);
       event.preventDefault();
     } else if (pressKey(event.key)) event.preventDefault();
   });

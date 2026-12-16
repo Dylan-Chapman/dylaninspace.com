@@ -46,27 +46,56 @@ export function starVertices(
   stars: Stars,
   place: (x: number, y: number, distance: number) => number[],
 ) {
-  const { peak, spread } = stars.photographed;
-  const brighter = peak / ROSETTE_STAR.peak;
-  const width = Math.sqrt(spread / ROSETTE_STAR.spread);
   const vertices = new Float32Array(stars.count * FLOATS_PER_STAR);
   for (let i = 0; i < stars.count; i++) {
-    const [r, g, b] = tint(stars.color[i]);
-    const magnitude = stars.magnitude[i] / 1000;
     vertices.set(
       [
         ...place(stars.x[i], stars.y[i], stars.distance[i]),
-        brighter * 10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE)),
-        width,
-        r,
-        g,
-        b,
+        ...lightAtEarth(stars, i),
+        ...tint(stars.color[i]),
       ],
       i * FLOATS_PER_STAR,
     );
   }
   return vertices;
 }
+
+/** How bright a star's middle is from Earth, and how wide its light is drawn compared with the Rosette's stars. */
+function lightAtEarth(stars: Stars, star: number) {
+  const { peak, spread } = stars.photographed;
+  const magnitude = stars.magnitude[star] / 1000;
+  return [
+    (peak / ROSETTE_STAR.peak) *
+      10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE)),
+    Math.sqrt(spread / ROSETTE_STAR.spread),
+  ];
+}
+
+/**
+ * How far a star's light reaches on the photograph as it was taken, out to
+ * where it's fainter than `faintest`, in pixels of the screen, with the
+ * photograph shown `scale` times its size.
+ */
+export function reachOnPhotograph(
+  stars: Stars,
+  star: number,
+  scale: number,
+  faintest: number,
+) {
+  const vertex = new Float32Array(FLOATS_PER_STAR);
+  vertex.set([0, 0, 1, ...lightAtEarth(stars, star)]);
+  return reachOf(vertex, 0, [0, 0, 0], scale, 1, faintest);
+}
+
+// A ring goes around a star's noticeable light, the part a click chooses it
+// by, rather than its faint edge, which can't be seen against the nebula.
+// Sizes are in pixels of the screen.
+const RING = 6;
+const RING_GAP = 3;
+
+/** The radius of the ring around a star whose noticeable light reaches `reach` pixels of the screen. */
+export const starRingRadius = (reach: number) =>
+  Math.max(RING, reach + RING_GAP);
 
 /**
  * How far a star's light reaches on the stage, in pixels, out to where it's

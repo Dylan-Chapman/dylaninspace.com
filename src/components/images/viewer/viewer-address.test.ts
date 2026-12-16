@@ -161,7 +161,7 @@ describe("an object chosen on the photograph", () => {
     expect(isViewerAddress("#photograph?object=NGC%205474", false)).toBe(true);
   });
 
-  it("takes nothing else from the photograph's address", () => {
+  it("takes no place from the photograph's address", () => {
     expect(viewIn("#photograph?ly=3270&ra=98.0123&dec=4.9061")).toEqual({});
   });
 });
@@ -198,5 +198,81 @@ describe("labeling the objects", () => {
 
   it("reads no labels from an address that isn't the viewer's", () => {
     expect(labelsIn("#notes?labels")).toBe(false);
+  });
+});
+
+describe("a star chosen on the photograph", () => {
+  it("is given by its right ascension and declination", () => {
+    expect(photoAddressOf({ star })).toBe("#photograph?star=98.11234,4.71556");
+    expect(viewIn("#photograph?star=98.11234,4.71556")).toEqual({ star });
+  });
+});
+
+describe("a group that a link shows", () => {
+  const companions = { objects: ["NGC 5474", "NGC 5477"] };
+
+  it("repeats show for each object in it", () => {
+    expect(photoAddressOf({ group: companions })).toBe(
+      "#photograph?show=NGC%205474&show=NGC%205477",
+    );
+  });
+
+  it("names the galaxies behind as one", () => {
+    expect(photoAddressOf({ group: { behind: true } })).toBe(
+      "#photograph?show=behind",
+    );
+  });
+
+  it("gives its stars as they're chosen", () => {
+    const stars = [star, { ra: 98.04071, dec: 4.86222 }];
+    expect(photoAddressOf({ group: { stars } })).toBe(
+      "#photograph?show=98.11234,4.71556&show=98.04071,4.86222",
+    );
+  });
+
+  it("keeps what's chosen apart from the group", () => {
+    const address = photoAddressOf({ group: companions, object: "NGC 5474" });
+    expect(address).toBe(
+      "#photograph?show=NGC%205474&show=NGC%205477&object=NGC%205474",
+    );
+    expect(viewIn(address)).toEqual({ group: companions, object: "NGC 5474" });
+  });
+
+  it("stays in the 3D view's address", () => {
+    const address = depthAddressOf({ place, group: { behind: true } });
+    expect(address).toBe("#3d?ly=3270&ra=98.0123&dec=4.9061&show=behind");
+    expect(viewIn(address)).toEqual({ place, group: { behind: true } });
+  });
+
+  it("reads back as the same group", () => {
+    const groups = [
+      companions,
+      { behind: true },
+      { stars: [star] },
+      { behind: true, objects: ["NGC 5474"], stars: [star] },
+    ];
+    for (const group of groups) {
+      expect(viewIn(photoAddressOf({ group }))).toEqual({ group });
+      expect(viewIn(depthAddressOf({ group }))).toEqual({ group });
+    }
+  });
+
+  it("ignores show left empty", () => {
+    expect(viewIn("#photograph?show=&show= ")).toEqual({});
+  });
+
+  it("goes when the objects are labeled, since the labels show all of it", () => {
+    expect(
+      withLabels("#photograph?show=NGC%205474&show=NGC%205477", true),
+    ).toBe("#photograph?labels");
+    expect(withLabels("#3d?show=behind&object=NGC%205474", true)).toBe(
+      "#3d?object=NGC%205474&labels",
+    );
+  });
+
+  it("stays while the labels are off", () => {
+    expect(withLabels("#photograph?show=behind", false)).toBe(
+      "#photograph?show=behind",
+    );
   });
 });

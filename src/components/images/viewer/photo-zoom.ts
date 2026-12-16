@@ -22,8 +22,8 @@ export interface ZoomParts {
   zoomOutButton: HTMLButtonElement;
   /** Switches between the whole photograph and a closer look. */
   switchButton: HTMLButtonElement;
-  /** The labels over the photograph, which move and zoom with it. */
-  labels?: HTMLElement | null;
+  /** The labels and other marks over the photograph, which move and zoom with it. */
+  marks?: HTMLElement | null;
 }
 
 export interface Photograph {
@@ -41,9 +41,9 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     zoomInButton,
     zoomOutButton,
     switchButton,
-    labels,
+    marks,
   } = parts;
-  const moved = labels ? [photo, labels] : [photo];
+  const moved = marks ? [photo, marks] : [photo];
   const { shown } = photograph;
   photo.style.width = `${photograph.width}px`;
   photo.style.height = `${photograph.height}px`;
@@ -71,7 +71,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     const whole = isWhole(scale, now);
     for (const element of moved)
       element.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-    labels?.style.setProperty("--zoom", String(scale));
+    marks?.style.setProperty("--zoom", String(scale));
     if (scale !== drawnScale) {
       drawnScale = scale;
       for (const listener of scaled) listener(scale);

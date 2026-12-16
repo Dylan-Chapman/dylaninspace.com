@@ -66,6 +66,18 @@ const SHOWN_ONLY = {
           <kbd>1</kbd>
         </dt>
         <dd>Show it at actual size</dd>
+        {objects && (
+          <>
+            <dt>
+              <kbd>N</kbd>
+            </dt>
+            <dd>Choose the next labeled object</dd>
+            <dt>
+              <kbd>Shift</kbd> <kbd>N</kbd>
+            </dt>
+            <dd>Choose the one before</dd>
+          </>
+        )}
       </div>
       {depth && (
         <div data-depth-only hidden class="contents">
