@@ -119,12 +119,14 @@ A test that shows a bug the code still has is marked with `it.fails` and a one-l
 Code may import only from its own folder and the folders listed after it:
 
 ```text
-pages  →  layouts  →  site  →  home, entries, pieces, images  →  common  →  art  →  utils
+pages  →  layouts  →  site, general  →  home, entries, pieces, images  →  common  →  art  →  utils
 ```
 
-Each name after `layouts` is a folder in `components/`.
+Each name between `layouts` and `utils` is a folder in `components/`.
+Folders listed together don't import from each other.
 `src/entries.ts` is used by pages only.
 `utils` imports nothing else from the site and nothing from Astro.
+The lint checks all of these rules, so a new folder or a change to the order goes in `oxlint.config.ts` as well as here.
 Files that a browser script imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and write their cache with Node, and glyph images are drawn with sharp, so they run only at build time.
 Art components import only from `utils`, so they can be used on any surface and on any page.
 

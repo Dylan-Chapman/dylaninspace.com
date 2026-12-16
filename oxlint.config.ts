@@ -1,0 +1,86 @@
+// The lint rules, including which folders' code may import from which.
+import { defineConfig, type OxlintOverride } from "oxlint";
+
+/**
+ * The folders in the order code may import them: code may import only from
+ * its own folder and the folders listed after it. Folders listed together
+ * may not import from each other. Each name but the first two and the last
+ * is a folder in `components/`.
+ */
+const IMPORT_ORDER = [
+  ["pages"],
+  ["layouts"],
+  ["site", "general"],
+  ["home", "entries", "pieces", "images"],
+  ["common"],
+  ["art"],
+  ["utils"],
+];
+
+const TOP_LEVEL = ["pages", "layouts", "utils"];
+
+const pathOf = (folder: string) =>
+  TOP_LEVEL.includes(folder) ? `src/${folder}` : `src/components/${folder}`;
+
+const listed = (folders: string[]) =>
+  new Intl.ListFormat("en", { type: "conjunction" }).format(folders);
+
+/**
+ * Rules that stop code in each folder of a level from importing the
+ * folders before it or beside it, whether the import starts with `@/` or
+ * `../`. A relative import is judged by the folder name after its `../`s,
+ * so a folder inside one of these must not share a name with another.
+ * Only pages may import `src/entries.ts`; its pattern matches `entries`
+ * with nothing after it, so imports from `components/entries` still pass.
+ */
+function importRulesFor(level: number): OxlintOverride[] {
+  const later = IMPORT_ORDER.slice(level + 1).flat();
+  return IMPORT_ORDER[level].flatMap((folder) => {
+    const others = IMPORT_ORDER.slice(0, level + 1)
+      .flat()
+      .filter((other) => other !== folder);
+    const message = `Code in ${folder} may import only from its own folder${
+      later.length > 0 ? ` and ${listed(later)}` : ""
+    }.`;
+    const patterns = [
+      others.length > 0 && {
+        regex: String.raw`^(@/|(\.\./)+)(components/)?(${others.join("|")})/`,
+        message,
+      },
+      folder !== "pages" && {
+        regex: String.raw`^(@/|(\.\./)+)entries$`,
+        message,
+      },
+      folder === "utils" && {
+        regex: String.raw`^astro([:/]|$)`,
+        message:
+          "Code in utils runs in tests and build scripts without Astro, so it may not import Astro.",
+      },
+    ].filter((pattern) => pattern !== false);
+    return patterns.length > 0
+      ? [
+          {
+            files: [`${pathOf(folder)}/**`],
+            rules: { "no-restricted-imports": ["error", { patterns }] },
+          },
+        ]
+      : [];
+  });
+}
+
+export default defineConfig({
+  rules: {
+    // Destructuring a property out to drop it, as in `const { position, ...rest } = node`, is intended.
+    "no-unused-vars": ["warn", { ignoreRestSiblings: true }],
+    // `new Array(n).fill(0)` is the clearest way to make a zero-filled array of a known length.
+    "unicorn/no-new-array": "off",
+  },
+  overrides: [
+    ...IMPORT_ORDER.flatMap((_, level) => importRulesFor(level)),
+    {
+      // Astro generates this file and expects its triple-slash references.
+      files: ["src/env.d.ts"],
+      rules: { "typescript/triple-slash-reference": "off" },
+    },
+  ],
+});
