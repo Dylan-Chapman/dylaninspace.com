@@ -326,6 +326,14 @@ describe("horizonView's pairs", () => {
     );
   });
 
+  it("pairs a group's name with the members it draws, only the brightest for the Pleiades", () => {
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    expect(pairOf(california, "Pleiades")).toBe("star-pleiades");
+    expect(
+      california.stars.filter(({ pair }) => pair === "star-pleiades"),
+    ).toHaveLength(1);
+  });
+
   it("pairs only lines that are named", () => {
     const names = pairsOf([...rosette.names, ...rosette.starNames]);
     pairsOf([rosette.figure, ...rosette.patterns]).forEach((pair) =>

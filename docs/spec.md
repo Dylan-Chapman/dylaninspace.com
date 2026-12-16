@@ -129,6 +129,8 @@ The second is that area enlarged, adding every star the eye can see from a dark 
 It stretches to take in the star or pattern "Finding it" starts from when that isn't too far, and otherwise names it at the panel's edge with an arrow pointing toward it.
 Both panels are the same way up as the sky looks on those evenings: north up and east to the left facing south, and the other way round facing north.
 Stars are drawn in ink like the rest of the paper, small enough that the brightest don't outweigh the photograph, with names in italic like a printed star atlas.
+Pointing at a name, or at the star or lines it names, highlights them together, and tapping either does the same on a phone.
+A name for a group of stars highlights every star of the group that the panel draws, so "Pleiades" lights up the six stars most people can see there, not only the brightest one its name sits beside.
 
 For an image with a 3D view, a small scrap of night paper by the first panel's caption, "Travel there in 3D", opens the 3D view on that same sky at night and travels in to the photograph, ending at the view from Earth.
 It's there because a still chart shows where the photograph is, but closing in from the whole sky to the photograph shows how small it is and how it sits among the stars the reader knows.

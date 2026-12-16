@@ -299,14 +299,17 @@ export function horizonView(
     ? pairedWith(nameAlways(landmarkPattern), linesKey(landmarkPattern))
     : [];
 
-  const starNames = namedStars.flatMap(({ name, label = name, point }) => {
-    const placed = place(point);
-    return placed && inView(placed) && risesHighEnough(point, latitude)
-      ? names.beside(placed, label, STAR_NAME_SIZE, {
-          pair: pairKey("star", label),
-        })
-      : [];
-  });
+  const starNames = namedStars.flatMap(
+    ({ name, label = name, point, members = [] }) => {
+      const placed = place(point);
+      return placed && inView(placed) && risesHighEnough(point, latitude)
+        ? names.beside(placed, label, STAR_NAME_SIZE, {
+            pair: pairKey("star", label),
+            members: members.map(place),
+          })
+        : [];
+    },
+  );
 
   const constellationName = constellationNames[constellation];
   // A landmark's pattern that is the photograph's constellation, such as

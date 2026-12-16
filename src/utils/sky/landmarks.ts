@@ -18,6 +18,11 @@ export interface Landmark {
   magnitude: number;
   /** The name of the pattern it's in, as the chart prints it. */
   pattern?: string;
+  /**
+   * The stars it's made of, when it's a group of stars such as the
+   * Pleiades, so a chart can highlight them all with its name.
+   */
+  members?: Point[];
 }
 
 function named(name: string): Landmark {
@@ -33,7 +38,7 @@ const star = (name: string) => named(name).point;
  * The brightest stars, Polaris and the Pleiades, by the names people know
  * them by. The Pleiades are at their brightest star, the only one the
  * horizon view shows, and together they're about as bright as a star of
- * magnitude 1.6.
+ * magnitude 1.6. Their members are the six stars most people can see.
  */
 export const namedStars: Landmark[] = [
   ...[
@@ -60,6 +65,15 @@ export const namedStars: Landmark[] = [
     label: "Pleiades",
     point: [56.871, 24.105],
     magnitude: 1.6,
+    members: [
+      star("Alcyone"),
+      star("Atlas"),
+      star("Electra"),
+      star("Maia"),
+      // Merope and Taygeta, which have no names in star-names.json.
+      [56.582, 23.948],
+      [56.302, 24.467],
+    ],
   },
 ];
 

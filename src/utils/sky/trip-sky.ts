@@ -189,6 +189,10 @@ function tripSky(
   ];
   const landmarkOf = (label: Label) =>
     landmarkKeys.includes(label.pair) ? { landmark: true as const } : {};
+  const namedStarWith = (pair?: string) =>
+    namedStars.find(
+      ({ name, label = name }) => pairKey("star", label) === pair,
+    );
 
   const names = [
     ...view.names.map((label) => ({
@@ -197,10 +201,7 @@ function tripSky(
       ...landmarkOf(label),
     })),
     ...view.starNames.map((label) => {
-      const star = namedStars.find(
-        ({ name, label: shortName = name }) =>
-          pairKey("star", shortName) === label.pair,
-      );
+      const star = namedStarWith(label.pair);
       const at = star && ground.place(star.point);
       return {
         ...label,
@@ -284,13 +285,17 @@ function tripSky(
       ? [[rounded(placed[0]), rounded(placed[1]), magnitude] as const]
       : [];
   }) as TripSky["stars"];
-  // Each star's name shares its key with the star it was placed beside.
+  // Each star's name shares its key with the star it was placed beside, and
+  // a group's name with each of its members.
   const circles = stars.map(([x, y]) => ({ x, y, r: 0 }));
   const allNames: TripSky["names"] = [...panelNames, ...closeUpNames];
   for (const name of allNames) {
     const own =
       name.kind === "star" && starAt(circles, name.of ?? [name.x, name.y]);
-    if (own && name.pair) stars[circles.indexOf(own)][3] = name.pair;
+    if (!own || !name.pair) continue;
+    const members = (namedStarWith(name.pair)?.members ?? []).map(place);
+    for (const star of [own, ...members.map((at) => at && starAt(circles, at))])
+      if (star) stars[circles.indexOf(star)][3] = name.pair;
   }
 
   // Lines are paired with a name only when the first panel names them.

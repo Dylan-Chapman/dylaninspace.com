@@ -234,6 +234,21 @@ describe("closeUp's landmark", () => {
     expect(names).not.toContain("Atlas");
   });
 
+  it("pairs a group's name with each of its members, so they're highlighted together", () => {
+    const panel = closeUp(
+      northUp(60.2, 36.4, 0.0006),
+      4000,
+      3000,
+      "Per",
+      35,
+      landmark("the Pleiades"),
+    );
+    expect(panel.names[0].pair).toBe("star-pleiades");
+    expect(
+      panel.stars.filter(({ pair }) => pair === "star-pleiades"),
+    ).toHaveLength(6);
+  });
+
   it("names a star on the photograph, letting its name cross the frame", () => {
     // The California Nebula's own plate solve, with Menkib just inside the
     // frame's edge.

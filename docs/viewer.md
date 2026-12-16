@@ -229,6 +229,7 @@ On a phone or a screen held upright, the first panel starts filling most of the 
 While on the ground, the distance scale says where, which way and when the reader is looking, such as "From Oklahoma, facing south on February evenings", rather than a distance.
 On phones it leaves out "From Oklahoma", so the label fits on one line; the first panel's caption already names the place.
 Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
+As on paper, the Pleiades' name highlights all six of the stars most people can see in the cluster.
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
 The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.
 Traveling back onto the trip deselects a chosen star or object and closes its panel, since the photograph is too small there to show where it is, and the trip's address doesn't keep it.

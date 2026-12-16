@@ -85,7 +85,8 @@ type PanelLandmark = Landmark & { reached: boolean; way?: Point };
  * pointing toward it from the photograph, at `middle`. Then the names of
  * the brighter stars, leaving out the landmark's own stars, such as Alcyone
  * and Atlas in the Pleiades. Each name beside a star shares a key with
- * that star, and the stars are returned with the keys they share.
+ * that star, and a group's name with each of its members, and the stars
+ * are returned with the keys they share.
  */
 export function closeUpNames({
   stars,
@@ -128,7 +129,11 @@ export function closeUpNames({
     isClear: outsideFrame,
     cost: costOfCovering({ stars, bold: figure, faint: others }),
   });
-  const nameStar = (point: Point, name: string, acrossFrame = false) => {
+  const nameStar = (
+    point: Point,
+    name: string,
+    { acrossFrame = false, members = [] as Point[] } = {},
+  ) => {
     const placed = place(point);
     if (!placed || !inPanel(placed) || !risesHighEnough(point, latitude))
       return [];
@@ -139,6 +144,7 @@ export function closeUpNames({
           ? mostlyOutsideFrame
           : outsideFrame,
       pair: pairKey("star", name),
+      members: members.map(place),
     });
   };
   // "Finding it" starts from the landmark, so its name goes in even if it
@@ -147,6 +153,7 @@ export function closeUpNames({
     point,
     name,
     label,
+    members,
     reached,
     way,
   }: PanelLandmark) => {
@@ -155,8 +162,10 @@ export function closeUpNames({
       return way
         ? names.place(pointerTo(middle, way, text), CLOSE_UP_NAME_SIZE)
         : [];
-    const beside = nameStar(point, text);
-    return beside.length > 0 ? beside : nameStar(point, text, true);
+    const beside = nameStar(point, text, { members });
+    return beside.length > 0
+      ? beside
+      : nameStar(point, text, { acrossFrame: true, members });
   };
 
   return {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { separation } from "@/utils/sky/chart";
 import { landmarks, patterns } from "@/utils/sky/landmarks";
 
 const names = landmarks.map(({ name }) => name);
@@ -32,6 +33,17 @@ describe("landmarks", () => {
     for (const { places = {} } of patterns)
       for (const [star, place] of Object.entries(places))
         expect(names).toContain(`${star}, ${place}`);
+  });
+
+  it("gives a group of stars its members, starting from the star it's at", () => {
+    const pleiades = landmarks.find(({ label }) => label === "Pleiades")!;
+    expect(pleiades.members).toHaveLength(6);
+    expect(pleiades.members![0]).toEqual(pleiades.point);
+    for (const member of pleiades.members!)
+      expect(separation(member, pleiades.point)).toBeLessThan(1);
+    expect(landmarks.find(({ name }) => name === "Vega")?.members).toBe(
+      undefined,
+    );
   });
 
   it("lists each star once, in the first pattern it's in", () => {

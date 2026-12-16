@@ -15,6 +15,7 @@ import {
   pairKey,
   pathOf,
   separation,
+  starAt,
   starNames,
   stepToward,
   type Point,
@@ -492,5 +493,49 @@ describe("namePlacer", () => {
     const names = namePlacer([100, 100], [], []);
     const [name] = names.beside([60, 49], "Vega", 4, { pair: "star-vega" });
     expect(name.pair).toBeUndefined();
+  });
+
+  it("pairs a group's name with each of its members that's drawn", () => {
+    const alcyone = { x: 60, y: 49, r: 2 };
+    const atlas = { x: 62, y: 49, r: 1 };
+    const sirius = { x: 20, y: 49, r: 3 };
+    const names = namePlacer([100, 100], [alcyone, atlas, sirius], []);
+    names.beside([60, 49], "Pleiades", 4, {
+      pair: "star-pleiades",
+      members: [[60, 49], [62, 49], undefined, [70, 70]],
+    });
+    expect(names.pairedStars()).toEqual([
+      { ...alcyone, pair: "star-pleiades" },
+      { ...atlas, pair: "star-pleiades" },
+      sirius,
+    ]);
+  });
+
+  it("pairs no member when the group's name has no room", () => {
+    const alcyone = { x: 60, y: 49, r: 2 };
+    const atlas = { x: 62, y: 49, r: 1 };
+    const names = namePlacer([100, 100], [alcyone, atlas], [], {
+      isClear: () => false,
+    });
+    names.beside([60, 49], "Pleiades", 4, {
+      pair: "star-pleiades",
+      members: [[62, 49]],
+    });
+    expect(names.pairedStars()).toEqual([alcyone, atlas]);
+  });
+});
+
+describe("starAt", () => {
+  it("finds the star drawn at a place, within half a unit", () => {
+    const vega = { x: 60, y: 49, r: 2 };
+    expect(starAt([vega], [60.3, 49.2])).toBe(vega);
+    expect(starAt([vega], [61, 49])).toBeUndefined();
+  });
+
+  it("finds the nearest star, though a brighter one before it is also within reach", () => {
+    // Alcyone and Merope, as close as the trip's wide view draws them.
+    const alcyone = { x: 60, y: 49, r: 0 };
+    const merope = { x: 60.4, y: 49, r: 0 };
+    expect(starAt([alcyone, merope], [60.4, 49])).toBe(merope);
   });
 });

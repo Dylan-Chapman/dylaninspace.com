@@ -548,13 +548,14 @@ export function namePlacer(
   /**
    * Places a name beside the star drawn at `at`, which it can cover, or
    * beside `at` itself when no star is drawn there. A name given a `pair`
-   * shares it with that star, and with nothing when there's no star.
+   * shares it with that star and the stars drawn at `members`, and with
+   * nothing when there's no star at `at`.
    */
   const beside = (
     at: Point,
     text: string,
     size: number,
-    { isClear: isClearHere = isClear, pair }: BesideOptions = {},
+    { isClear: isClearHere = isClear, pair, members = [] }: BesideOptions = {},
   ) => {
     const own = starAt(stars, at);
     const [x, y] = at;
@@ -566,7 +567,9 @@ export function namePlacer(
       own,
     );
     if (!pair || !own) return labels;
-    if (labels.length > 0) named.set(own, pair);
+    if (labels.length > 0)
+      for (const star of [own, ...members.map((at) => at && starAt(stars, at))])
+        if (star) named.set(star, pair);
     return pairedWith(labels, pair);
   };
   const place = (
@@ -597,6 +600,12 @@ interface BesideOptions {
   isClear?: (box: Box) => boolean;
   /** The key the name shares with its star. */
   pair?: string;
+  /**
+   * Where the other stars are that the name names too, such as the rest of
+   * a cluster, so they share its key. One the drawing leaves out has no
+   * place.
+   */
+  members?: (Point | undefined)[];
 }
 
 /**
@@ -618,6 +627,16 @@ export function besideStar({ x, y, r }: Circle, text: string): Label[] {
   ];
 }
 
-/** The star drawn at a place, if there's one. */
-export const starAt = (stars: Circle[], [x, y]: Point) =>
-  stars.find((star) => Math.hypot(star.x - x, star.y - y) < 0.5);
+/**
+ * The star drawn at a place, if there's one: the nearest within half a unit,
+ * since on a wide view the stars of a cluster can be closer than that.
+ */
+export function starAt(stars: Circle[], [x, y]: Point) {
+  let nearest: Circle | undefined;
+  let least = 0.5;
+  for (const star of stars) {
+    const away = Math.hypot(star.x - x, star.y - y);
+    if (away < least) [nearest, least] = [star, away];
+  }
+  return nearest;
+}

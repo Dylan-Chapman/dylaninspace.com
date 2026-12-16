@@ -6,6 +6,23 @@ import { pixelToSky } from "@/utils/stars";
 
 const sky = tripSkyFor(rosette, 4585, 3475, 35)!;
 
+/** The sample California Nebula's trip, found from the Pleiades. */
+const california = tripSkyFor(
+  {
+    CRPIX1: 1000.4543,
+    CRPIX2: 752.15071,
+    CRVAL1: 59.906549230218275,
+    CRVAL2: 36.494861141337076,
+    CD1_1: 0.001064544915,
+    CD1_2: 0.0004656347252,
+    CD2_1: -0.0004656080301,
+    CD2_2: 0.001064487931,
+  },
+  2000,
+  1500,
+  35,
+)!;
+
 /** Where the trip's sky puts a pixel of the Rosette's photograph. */
 const placed = (x: number, y: number) => {
   const [a, b, c, d, e, f] = sky.photo;
@@ -98,21 +115,6 @@ describe("tripSkyFor", () => {
   });
 
   it("leaves out the close-up's names of stars on the photograph, which go under it as it grows", () => {
-    const california = tripSkyFor(
-      {
-        CRPIX1: 1000.4543,
-        CRPIX2: 752.15071,
-        CRVAL1: 59.906549230218275,
-        CRVAL2: 36.494861141337076,
-        CD1_1: 0.001064544915,
-        CD1_2: 0.0004656347252,
-        CD2_1: -0.0004656080301,
-        CD2_2: 0.001064487931,
-      },
-      2000,
-      1500,
-      35,
-    )!;
     const closeUpNames = california.names
       .filter(({ closeUp }) => closeUp)
       .map(({ text }) => text);
@@ -146,6 +148,13 @@ describe("tripSkyFor", () => {
     expect(sky.stars.find(([sx, sy]) => sx === x && sy === y)?.[3]).toBe(
       "star-betelgeuse",
     );
+  });
+
+  it("pairs a group's name with each of its members", () => {
+    expect(california.names.map(({ pair }) => pair)).toContain("star-pleiades");
+    expect(
+      california.stars.filter(([, , , pair]) => pair === "star-pleiades"),
+    ).toHaveLength(6);
   });
 
   it("leaves unpaired the lines the first panel doesn't name", () => {
