@@ -146,8 +146,8 @@ scripts/                   tools that aren't part of the site: make-grain.mjs ma
                            in the photograph and the galaxies behind it, how clearly each shows,
                            and what a galaxy's redshift says about how long ago we see it and how
                            large it is
-src/config.mjs             the site's title, URL, place and coordinates (also as numbers, for the
-                           moon and the sky), and the site's glyph
+src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
+                           sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs,
                            any star data (stars.bin and star-details.json), what catalogs say

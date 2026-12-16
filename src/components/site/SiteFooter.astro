@@ -40,7 +40,8 @@ const steps = Array.from({ length: 8 }, (_, i) => (i / 8) * SYNODIC_MONTH);
     </p>
     <div class="label mt-10 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 text-ink-muted">
       <p>
-        {config.place} · {config.coordinates}
+        {config.place}, Earth · {config.latitude}° N ·{" "}
+        {Math.abs(config.longitude)}° W
       </p>
       <a href="/archive" class="hover:text-accent">
         Archive

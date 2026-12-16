@@ -1,4 +1,5 @@
 /** Opens the 3D view on the stage and connects its parts. */
+import config from "@/config.mjs";
 import type { ObjectInView } from "@/utils/other-objects";
 import {
   readStars,
@@ -312,7 +313,10 @@ export async function openDepthView(
     stage.toggleAttribute("data-zoomed", projection.canMoveSideways(along));
     if (onTrip && trip) {
       tripDrawn?.draw(onTrip, stageSize(), gestures.highlighted);
-      scale.showOnGround(`Facing ${trip.facing} on ${trip.month} evenings`);
+      scale.showOnGround(
+        config.place,
+        `facing ${trip.facing} on ${trip.month} evenings`,
+      );
     } else {
       tripDrawn?.clear();
       scale.showDistance(fromEarth);

@@ -152,10 +152,20 @@ export function distanceScale(
       placeThumb();
     },
 
-    /** Says where the reader is on the trip in from the ground, such as "Facing south on February evenings". */
-    showOnGround(text: string) {
-      label.textContent = text;
-      slider.setAttribute("aria-valuetext", text);
+    /**
+     * Says where the reader is on the trip in from the ground, such as "From
+     * Oklahoma, facing south on February evenings". Narrow screens leave out
+     * the place, so the line fits on a phone.
+     */
+    showOnGround(place: string, looking: string) {
+      const text = `From ${place}, ${looking}`;
+      if (slider.getAttribute("aria-valuetext") !== text) {
+        const wide = document.createElement("span");
+        wide.className = "max-sm:hidden";
+        wide.textContent = `From ${place}, `;
+        label.replaceChildren(wide, looking);
+        slider.setAttribute("aria-valuetext", text);
+      }
       if (!onGround) {
         onGround = true;
         placeBreak();

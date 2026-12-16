@@ -242,7 +242,8 @@ Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the first panel starts at least 70% of the stage's height, cut off at its sides around the photograph, rather than as a strip across the bottom of the stage with tiny names.
 The trip gives up showing the whole panel there, since a chart that small can't be read anyway.
 If the sky above the first panel still runs out before the stage is filled, the trip shows more ground below the hills instead of empty space above the sky.
-While on the ground, the distance scale says which way and when the reader is looking, such as "Facing south on February evenings", rather than a distance.
+While on the ground, the distance scale says where, which way and when the reader is looking, such as "From Oklahoma, facing south on February evenings", rather than a distance.
+On phones it leaves out "From Oklahoma", so the label fits on one line; the first panel's caption already names the place.
 Pointing at a name, or at the star or lines it names, highlights them together, as on the finder chart on paper, for as long as the sky is drawn; a tap or click keeps them highlighted until the reader taps or clicks somewhere else.
 The trip draws its lines, stars and names, and their highlights, from the same widths and colors as the paper chart, so a change to one changes both.
 The 3D view's own stars can't be pointed at or chosen on the trip; choosing one with the keys takes the reader to Earth first.

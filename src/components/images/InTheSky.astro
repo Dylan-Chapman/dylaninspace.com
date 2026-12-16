@@ -1,10 +1,11 @@
 ---
 /**
- * Where a photograph is in the sky, worked out from its plate solve.
- * Beside a drawing of the photograph next to the moon, lines say how to find
- * it from a star near it, how much sky it spans, how large the photographed
- * object is when a catalog gives its size, which other objects the entry
- * lists are on it, and how many galaxies far behind show in it. Under them,
+ * Where a photograph is in the sky as seen from the site, worked out from
+ * its plate solve. A line says where the site is. Beside a drawing of the
+ * photograph next to the moon, lines say how to find it from a star near
+ * it, how much sky it spans, how large the photographed object is when a
+ * catalog gives its size, which other objects the entry lists are on it,
+ * and how many galaxies far behind show in it. Under them,
  * a finder chart closes in on it in two panels, both the same way up: the
  * sky facing it on the evenings it's highest from the site's latitude, and a
  * small area of that sky enlarged, with the photograph in it. Where the 3D
@@ -99,18 +100,23 @@ const enlarged = closeUp(
     a third of the width, and is raised so its top edge lies on the heading's
     rule: up by half the heading's line, then half the rule's own thickness. */}
   <div class="flex flex-col gap-6 md:flex-row md:justify-between">
-    <DetailList items={details} class="mt-5">
-      {size && (
-        <ObjectSizeNote
-          slot="size-note"
-          number={sizeNoteMark}
-          size={size}
-          width={position.width}
-          height={position.height}
-        />
-      )}
-      {inView && <OthersInView slot="others-in-view" {...inView} />}
-    </DetailList>
+    <div>
+      <p class="mt-5 font-serif text-lg leading-tight text-ink-muted">
+        As seen from my backyard in {config.place}, {config.latitude}° north
+      </p>
+      <DetailList items={details} class="mt-5">
+        {size && (
+          <ObjectSizeNote
+            slot="size-note"
+            number={sizeNoteMark}
+            size={size}
+            width={position.width}
+            height={position.height}
+          />
+        )}
+        {inView && <OthersInView slot="others-in-view" {...inView} />}
+      </DetailList>
+    </div>
     <FieldBesideTheMoon
       photo={photo}
       width={position.width}

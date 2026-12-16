@@ -64,7 +64,8 @@ const { area, frameInView } = closeUp;
 const view = horizonView(center, constellation, config.latitude, closeUp);
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
-const described = `The sky facing ${view.facing}${when}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place`;
+const sky = highest ? `The ${highest.month} evening sky` : "The sky";
+const described = `${sky} looking ${view.facing} from ${config.place}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place`;
 
 // A plain paper label behind each compass point, cut cleanly out of the
 // hatching.
@@ -79,7 +80,7 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
   class={className}
   label={`${described}${square}.`}
   labelWithTrip={travelsIn ? `${described}.` : undefined}
-  caption={`Facing ${view.facing}${when}`}
+  caption={`Facing ${view.facing} from ${config.place}${when}`}
 >
   <slot name="action" slot="action" />
   <ConstellationLines
