@@ -74,7 +74,7 @@ To label a new image's photograph:
 ## What the 3D view shows
 
 In the 3D view, an "About" button in the bar opens a short card that says what the view shows: the stars at their distances from Gaia, and the photograph laid flat at one distance.
-Flying toward the photograph makes it look like a model of the object in depth, so the card says plainly that it isn't one, that some stars are missing, and that a star's distance is less certain the farther away it is.
+Flying toward the photograph makes it look like a model of the object in depth, so the card says plainly that it isn't one, that what's behind each removed star is a guess by the software that removed it, that some stars are missing, and that a star's distance is less certain the farther away it is.
 It's a button on every screen, rather than a line in the Controls card, since phones don't show that card.
 
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
