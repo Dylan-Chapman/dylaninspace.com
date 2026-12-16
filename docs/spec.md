@@ -107,14 +107,15 @@ Where they are, how large and how far away is fetched from SIMBAD, so no distanc
 
 An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer with one object chosen and its panel open, such as `<PhotographLink object="NGC 5474">NGC 5474</PhotographLink>`.
 The labels stay off, so the chosen object's ring and name are the only marks on the photograph, and the reader sees just what the sentence mentions; the "Labels" button shows the rest.
-A link can name several objects, separated by commas, such as `<PhotographLink object="NGC 5474, NGC 5477">two of them</PhotographLink>`, for a sentence about more than one.
+A link can name several objects, separated by commas, such as `<PhotographLink object="NGC 5474, NGC 5477">NGC 5474 and NGC 5477</PhotographLink>`, for a sentence about more than one.
 It opens the viewer showing them together with none chosen, so the reader sees them side by side and can click one to read about it.
 `<PhotographLink behind>` shows the galaxies far behind the photographed object in the same way, as rings without names.
 A link can point at stars too, by the name SIMBAD gives them, such as `<PhotographLink star="HD 46150, HD 46223">two very massive O-type stars</PhotographLink>`, for an image whose photograph has its stars' details for the 3D view.
 Without `object`, `star` or `behind`, the link opens the viewer with every object labeled instead, for text about all of them at once.
 The reader can look, close the viewer and keep reading where they were.
-Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most, so the text doesn't turn into a tour.
+Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most and once for each thing, so the text doesn't turn into a tour.
 The link's words say what it shows, as any link's do.
+A sentence can't start with the link, since MDX makes a line that starts with a component a paragraph of its own.
 The build stops if `object` names something the photograph doesn't label, if `star` names a star its details don't list, or if `behind` is used where no galaxy behind is labeled, since the link would open the viewer with nothing to show.
 Without JavaScript there's no viewer to open, so the words read as plain text.
 

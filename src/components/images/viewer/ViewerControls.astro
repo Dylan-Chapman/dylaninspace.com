@@ -16,6 +16,11 @@ interface Props {
 
 const { id, depth = false, objects = false } = Astro.props;
 const gestures = viewerGestures(objects);
+// On the photograph, N goes through the objects that are labeled or that a
+// link shows, and the stars a link shows, which need the 3D view's stars.
+const ringed = [objects && "object", depth && "star"]
+  .filter(Boolean)
+  .join(" or ");
 // Hides a 3D gesture where it does nothing, on the trip in from the ground or past it.
 const SHOWN_ONLY = {
   "on-trip": "not-in-data-on-trip:hidden",
@@ -66,12 +71,12 @@ const SHOWN_ONLY = {
           <kbd>1</kbd>
         </dt>
         <dd>Show it at actual size</dd>
-        {objects && (
+        {(objects || depth) && (
           <>
             <dt>
               <kbd>N</kbd>
             </dt>
-            <dd>Choose the next labeled object</dd>
+            <dd>Choose the next {ringed} with a ring</dd>
             <dt>
               <kbd>Shift</kbd> <kbd>N</kbd>
             </dt>

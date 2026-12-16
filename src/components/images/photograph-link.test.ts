@@ -98,7 +98,6 @@ describe("finding a star by name", () => {
     CD2_2: 0.001,
   };
   const stars = {
-    count: 3,
     x: new Float32Array([100, 150, 60]),
     y: new Float32Array([100, 80, 40]),
   };
@@ -107,7 +106,19 @@ describe("finding a star by name", () => {
     { gaia: "2", simbad: "ksi Per", alias: "Menkib" },
     { gaia: "3" },
   ];
-  const starNamed = starFinderByName(stars, details, solve);
+  const starNamed = starFinderByName(() => ({ stars, details }), solve);
+
+  it("reads the star data only once a name is looked up, and only once", () => {
+    let reads = 0;
+    const named = starFinderByName(() => {
+      reads++;
+      return { stars, details };
+    }, solve);
+    expect(reads).toBe(0);
+    named("HD 46150");
+    named("Menkib");
+    expect(reads).toBe(1);
+  });
 
   it("finds a star by its main name in SIMBAD, where the photograph has it", () => {
     const point = starNamed("HD 46150")!;

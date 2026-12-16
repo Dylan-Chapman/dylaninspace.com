@@ -50,10 +50,11 @@ Only an object whose label shows can be chosen by clicking or tapping the photog
 A link in the image's text can choose one while the labels are off, and then its ring and name are the only ones that show.
 A link can also show several objects, the galaxies behind or some stars together, with none chosen, for a sentence about more than one of them.
 Only their rings and names show, and clicking one chooses it and keeps the others showing, so the reader can go through them one by one; deselecting leaves them all showing.
-Turning the labels on takes in the group, since it labels everything, and turning them off again leaves the photograph without marks.
-What a link shows stays when the reader switches to the 3D view or back.
-N chooses the next object whose label shows on the screen, or a star the link shows, in the entry's order and then the galaxies behind and the stars; Shift+N chooses the one before.
+Turning the labels on labels every object over what the link shows, and turning them off again brings back just what the link shows, since the labels cover only objects and a link can show stars too.
+What a link shows stays when the reader switches to the 3D view or back, and in the 3D view its stars are named as they are on the photograph, so they don't look like any other star.
+In either view, while a link's group shows and the labels are off, N chooses the next of the group on the screen: its objects in the entry's order, then the galaxies behind, then its stars; Shift+N chooses the one before.
 After the last one, N deselects, so the reader can see them all again before going round once more.
+Otherwise, on the photograph N goes through the labeled objects, then any stars a link shows, and the 3D view goes through everything it lets the reader choose, as described under choosing another object.
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
@@ -246,6 +247,6 @@ A chosen object adds the name the entry lists it under instead, such as `&object
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
 A star or an object chosen on the photograph is given the same way, such as `#photograph?object=NGC%205474`.
 What a link shows together adds `show` once for each of them: an object by its name, a star by its right ascension and declination, or `behind` for the galaxies behind, such as `#photograph?show=NGC%205474&show=NGC%205477`.
-Turning the labels on drops them from the address, since the labels show everything.
+They stay in the address while the labels are on, so turning the labels off brings them back after a reload too.
 With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

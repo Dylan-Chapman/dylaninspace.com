@@ -27,7 +27,8 @@ import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
-import { groupHas, type Group, type SkyPoint } from "../group";
+import { groupHas, stepThrough, type Group, type SkyPoint } from "../group";
+import { nameOf } from "./star-description/simbad";
 import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { skyLookup } from "../sky-lookup";
 
@@ -195,8 +196,12 @@ export async function openDepthView(
   const others = scene.others ?? [];
   // The chosen star or object, as `choices` numbers them, or -1.
   let chosen = -1;
-  // What a link from the text shows together.
+  // What a link from the text shows together, the objects and the stars in
+  // it, and whether every object is labeled over it.
   let group: Group | undefined;
+  let groupObjects: number[] = [];
+  let groupStars: number[] = [];
+  let labeled = false;
 
   const motion = createMotion(
     { along: 0, x: scene.width / 2, y: scene.height / 2 },
@@ -286,7 +291,17 @@ export async function openDepthView(
     projection,
     chosen: () => chosen,
     choose,
-    next: (step) => choices.next(chosen, step),
+    next: (step) =>
+      group && !labeled
+        ? stepThrough(
+            [
+              ...groupObjects.filter(objects.onStage).map(choices.ofObject),
+              ...groupStars.filter(finder.onStage),
+            ],
+            chosen,
+            step,
+          )
+        : choices.next(chosen, step),
     signal,
   });
 
@@ -449,10 +464,20 @@ export async function openDepthView(
 
   function showGroup(shown: Group | undefined) {
     group = shown;
-    marks.showGroup(
-      others.flatMap((object, i) => (groupHas(group, object) ? [i] : [])),
-      (group?.stars ?? []).map(finder.on).filter((star) => star >= 0),
+    groupObjects = others.flatMap((object, i) =>
+      groupHas(group, object) ? [i] : [],
     );
+    groupStars = (group?.stars ?? [])
+      .map(finder.on)
+      .filter((star) => star >= 0);
+    marks.showGroup(groupObjects, groupStars);
+    for (const star of groupStars)
+      detailsOf(star).then((details) => {
+        const name = nameOf(details);
+        if (!name || group !== shown) return;
+        marks.nameStar(star, name);
+        motion.redraw();
+      });
     motion.redraw();
   }
 
@@ -502,10 +527,10 @@ export async function openDepthView(
     goTo(view: View) {
       goTo(view);
     },
-    /** Labels the other objects in the photograph, which takes in what a group would show, or takes their labels away. */
+    /** Labels the other objects in the photograph, over what a link shows, or takes their labels away. */
     showLabels(on: boolean) {
+      labeled = on;
       marks.showLabels(on);
-      if (on && group) showGroup(undefined);
       motion.redraw();
     },
     /** Stops drawing, removes the view and frees its memory on the GPU. */

@@ -261,18 +261,12 @@ describe("a group that a link shows", () => {
     expect(viewIn("#photograph?show=&show= ")).toEqual({});
   });
 
-  it("goes when the objects are labeled, since the labels show all of it", () => {
+  it("stays when the objects are labeled, so it comes back when the labels go", () => {
     expect(
       withLabels("#photograph?show=NGC%205474&show=NGC%205477", true),
-    ).toBe("#photograph?labels");
-    expect(withLabels("#3d?show=behind&object=NGC%205474", true)).toBe(
-      "#3d?object=NGC%205474&labels",
-    );
-  });
-
-  it("stays while the labels are off", () => {
-    expect(withLabels("#photograph?show=behind", false)).toBe(
-      "#photograph?show=behind",
+    ).toBe("#photograph?show=NGC%205474&show=NGC%205477&labels");
+    expect(withLabels("#3d?show=behind&object=NGC%205474&labels", false)).toBe(
+      "#3d?show=behind&object=NGC%205474",
     );
   });
 });

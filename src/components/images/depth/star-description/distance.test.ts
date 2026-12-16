@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceCertainty, roughly, whereIs } from "./distance";
+import { distanceCertainty, distanceTag, roughly, whereIs } from "./distance";
 import {
   distanceKnown,
   placed,
@@ -234,5 +234,13 @@ describe("roughly", () => {
   it("rounds more finely when asked", () => {
     expect(roughly(87, 0, 1)).toBe("87");
     expect(roughly(2873, 0, 1)).toBe("2,873");
+  });
+});
+
+describe("a star's tag", () => {
+  it("gives its distance as coarsely as Gaia knows it", () => {
+    expect(distanceTag({ likely: 4512, nearest: 4400, farthest: 4700 })).toBe(
+      "4,500 ly",
+    );
   });
 });

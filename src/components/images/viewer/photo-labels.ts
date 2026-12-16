@@ -1,77 +1,17 @@
-/** The labels on the viewer's photograph, and choosing a labeled object or a shown star to read about it in the panel. */
-import { halfHeightOf, ringRadius } from "@/utils/object-labels";
+/** Choosing a labeled object, or a star or object a link shows, on the viewer's photograph, to read about it in the panel. */
 import type { ObjectInView } from "@/utils/other-objects";
 import type { View } from "../depth/depth-view";
 import { ringAround, smallestAt } from "../depth/outline";
-import { groupHas, type Group, type SkyPoint } from "../group";
-import { placeObjectNames, type ShownName } from "../place-object-names";
+import { stepThrough, type SkyPoint } from "../group";
 import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { pointOn } from "../point-on";
 import { reachOf } from "../pointer-reach";
+import { photoGroup } from "./photo-group";
+import { outlineName, placeNamesOnPhoto, type PlacedName } from "./photo-names";
+import { photoPanel } from "./photo-panel";
 import { photoStars } from "./photo-stars";
 import type { PhotoZoom } from "./photo-zoom";
 import { partsOf } from "./viewer-parts";
-
-/** A name on the photograph, by where its ring is: its middle in pixels of the photograph, and how far it reaches above and below that in pixels of the screen. */
-type PlacedName = ShownName & { size: number };
-
-const outlineName = (
-  label: HTMLElement,
-  { x, y, rx, ry, rotation }: ObjectInView["outline"],
-  scale: number,
-): PlacedName => ({
-  label,
-  x,
-  y,
-  halfHeight: halfHeightOf(
-    ringRadius(rx * scale),
-    ringRadius(ry * scale),
-    (rotation * Math.PI) / 180,
-  ),
-  size: rx * ry,
-});
-
-/**
- * Places names over a photograph `photo` pixels in size, shown `scale`
- * times that size, so none covers another. The `first` ones get the best
- * places, and then the largest objects do.
- */
-function placeNamesOnPhoto(
-  first: PlacedName[],
-  rest: PlacedName[],
-  photo: { width: number; height: number },
-  scale: number,
-) {
-  const shown = [...first, ...rest.toSorted((a, b) => b.size - a.size)];
-  const { width, height } = photo;
-  const places = placeObjectNames(
-    shown.map((name) => ({ ...name, x: name.x * scale, y: name.y * scale })),
-    { width: width * scale, height: height * scale },
-  );
-  places.forEach(({ x, y }, i) => {
-    const { style } = shown[i].label;
-    style.left = `${(x / scale / width) * 100}%`;
-    style.top = `${(y / scale / height) * 100}%`;
-  });
-}
-
-/** Places the names of the labels over a photograph `photo` pixels in size, shown `scale` times that size, so none covers another. */
-export function placeLabels(
-  labels: HTMLElement,
-  objects: ObjectInView[],
-  photo: { width: number; height: number },
-  scale: number,
-) {
-  const names = labels.querySelectorAll<HTMLElement>("[data-object-label]");
-  placeNamesOnPhoto(
-    [],
-    objects.map(({ outline }, object) =>
-      outlineName(names[object], outline, scale),
-    ),
-    photo,
-    scale,
-  );
-}
 
 export function photoLabels(
   dialog: HTMLDialogElement,
@@ -93,6 +33,15 @@ export function photoLabels(
     onName: (star) => choose(ofStar(star)),
     onRenamed: () => place(),
   });
+  const group = photoGroup(objects, {
+    marksOf,
+    stars,
+    onStarsFound: () => {
+      markStars();
+      place();
+    },
+  });
+  const panel = photoPanel(dialog, () => choose(-1));
 
   // A choice is an object, by its place in the list of objects, or after
   // them a star, numbered on from the number of objects; -1 is nothing.
@@ -103,13 +52,10 @@ export function photoLabels(
     choice >= 0 && choice < objects.length ? choice : -1;
   let chosen = -1;
   let hovered = -1;
-  // What a link from the text shows together, the objects and stars in it,
-  // and a star the address chose that's still loading.
-  let group: Group | undefined;
-  let groupObjects: number[] = [];
-  let groupStars: number[] = [];
+  // A star the address chose that's still being found, and a count of the
+  // stars asked for, so one found after another was chosen is dropped.
   let loadingStar: SkyPoint | undefined;
-  let showingView = 0;
+  let starsAskedFor = 0;
 
   const hiding = hidingGalaxies(dialog);
   hiding.listen((simbad, hidden) =>
@@ -117,16 +63,14 @@ export function photoLabels(
       objects.findIndex((object) => object.simbad === simbad)
     ]?.toggleAttribute("data-hidden", hidden),
   );
-  let panel: Promise<PanelControls> | undefined;
-
   const showing = () => labels?.hasAttribute("data-showing") ?? false;
   const objectShown = (object: number) =>
-    showing() || groupObjects.includes(object) || object === chosen;
+    showing() || group.objects.includes(object) || object === chosen;
   const shownStars = () => {
     const star = starOf(chosen);
-    return star < 0 || groupStars.includes(star)
-      ? groupStars
-      : [...groupStars, star];
+    return star < 0 || group.stars.includes(star)
+      ? group.stars
+      : [...group.stars, star];
   };
   // A galaxy behind is named only while it's pointed at or chosen.
   const named = (object: number) =>
@@ -240,24 +184,11 @@ export function photoLabels(
     if (renaming) place();
   }
 
-  // The panel is shared with the 3D view, which sets up its own while it's
-  // shown, so this one is set up only when something is chosen here, and
-  // taken down when the 3D view opens.
-  let panelStop: AbortController | undefined;
-  function panelFor() {
-    panelStop ??= new AbortController();
-    const signal = panelStop.signal;
-    panel ??= import("../panel/chosen-panel").then(({ chosenPanel }) =>
-      chosenPanel(part("chosen-panel"), {
-        pointOnStage: (event) => pointOn(stage, event),
-        onClose: () => choose(-1),
-        signal,
-      }),
-    );
-    return panel;
-  }
-
   function choose(choice: number) {
+    if (choice >= 0) {
+      loadingStar = undefined;
+      starsAskedFor++;
+    }
     if (choice === chosen) return;
     mark(chosen, "data-chosen", false);
     chosen = choice;
@@ -267,40 +198,10 @@ export function photoLabels(
     const object = objectOf(choice);
     hiding.offer(objects[object]);
     onChoose();
-    if (choice < 0) {
-      panel?.then((it) => it.close());
-      return;
-    }
-    if (object >= 0) {
-      panelFor().then(
-        (it) => chosen === choice && it.showObject(objects[object]),
-      );
-      return;
-    }
-    // The panel waits for the star's details, so its text doesn't change
-    // while the reader is reading it.
-    const ready = panelFor();
-    ready.then((it) => chosen === choice && it.wait());
-    Promise.all([ready, stars!.describe(starOf(choice))]).then(
-      ([it, { star, photographed }]) => {
-        if (chosen === choice) it.show(star, photographed);
-      },
-    );
-  }
-
-  function showGroup(shown: Group | undefined) {
-    group = shown;
-    groupObjects = objects.flatMap((object, i) =>
-      groupHas(group, object) ? [i] : [],
-    );
-    rings.forEach((ring, object) =>
-      marksOf(object).forEach((element) =>
-        element.toggleAttribute("data-grouped", groupObjects.includes(object)),
-      ),
-    );
-    groupStars = [];
-    markStars();
-    place();
+    const stillChosen = () => chosen === choice;
+    if (choice < 0) panel.close();
+    else if (object >= 0) panel.showObject(objects[object], stillChosen);
+    else panel.showStar(stars!.describe(starOf(choice)), stillChosen);
   }
 
   // Whether a choice's ring is on the stage, so N can skip one that isn't.
@@ -340,7 +241,7 @@ export function photoLabels(
     /** What the photograph shows: the group, and the object or star chosen. */
     view(): View {
       const view: View = {};
-      if (group) view.group = group;
+      if (group.group) view.group = group.group;
       const object = objectOf(chosen);
       const star = starOf(chosen);
       if (object >= 0) view.object = objects[object].simbad;
@@ -362,66 +263,53 @@ export function photoLabels(
      * deselects. Stars are found once the image's stars have loaded.
      */
     async showView(view: View) {
-      const showingThis = ++showingView;
-      const wantedStar = view.object ? undefined : view.star;
-      loadingStar = stars && wantedStar;
-      showGroup(view.group);
-      choose(objects.findIndex((object) => object.simbad === view.object));
-      const points = view.group?.stars ?? [];
-      if (!stars || (points.length === 0 && !wantedStar)) return;
-      const found = await stars.find(points);
-      const [star] = await stars.find(wantedStar ? [wantedStar] : []);
-      if (showingThis !== showingView) return;
-      loadingStar = undefined;
-      groupStars = found.filter((it) => it >= 0);
+      const wanted = stars && !view.object ? view.star : undefined;
+      group.show(view.group);
       markStars();
       place();
+      loadingStar = wanted;
+      const asked = ++starsAskedFor;
+      choose(objects.findIndex((object) => object.simbad === view.object));
+      if (!wanted) return;
+      const [star] = await stars!.find([wanted]);
+      if (asked !== starsAskedFor) return;
+      loadingStar = undefined;
       if (star >= 0) choose(ofStar(star));
     },
 
     /**
-     * Chooses the next of what shows on the stage, in the entry's order and
-     * then the stars, or with `step` -1 the one before. Past the last one
-     * it deselects, so the next step starts again.
+     * Chooses the next of what's marked on the stage, or with `step` -1 the
+     * one before: while a link's group shows and the labels are off, the
+     * group, and otherwise every labeled object, then the group's stars.
      */
     next(step: 1 | -1) {
-      const order = [
-        ...objects.flatMap((_, object) =>
-          showing() || groupObjects.includes(object) ? [object] : [],
-        ),
-        ...groupStars.map(ofStar),
-      ].filter(onStage);
-      const from = order.indexOf(chosen);
-      const start = from >= 0 ? from + step : step > 0 ? 0 : order.length - 1;
-      choose(order[start] ?? -1);
+      const marked = showing()
+        ? objects.map((_, object) => object)
+        : group.objects;
+      const order = [...marked, ...group.stars.map(ofStar)].filter(onStage);
+      choose(stepThrough(order, chosen, step));
     },
 
     deselect: () => choose(-1),
 
-    /** Labels every object, which takes in what a group would show, or takes the labels away. */
+    /** Labels every object, over what a link shows, or takes the labels away. */
     show(on: boolean) {
       labels?.toggleAttribute("data-showing", on);
-      if (on && group) showGroup(undefined);
-      else place();
+      place();
     },
 
     /** Deselects and lets go of the group without telling anyone, and hands the panel over to the 3D view. */
     leave() {
-      showingView++;
       loadingStar = undefined;
+      starsAskedFor++;
       mark(chosen, "data-chosen", false);
       chosen = -1;
       hover(-1);
-      showGroup(undefined);
+      group.show(undefined);
+      markStars();
+      place();
       hiding.offer(undefined);
-      panel?.then((it) => it.close());
-      panelStop?.abort();
-      panelStop = undefined;
-      panel = undefined;
+      panel.handOver();
     },
   };
 }
-
-type PanelControls = ReturnType<
-  typeof import("../panel/chosen-panel").chosenPanel
->;

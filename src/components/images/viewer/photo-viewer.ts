@@ -8,7 +8,8 @@ import { fullSizeLoader } from "./full-size";
 import { skyLookup } from "../sky-lookup";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
-import { photoLabels, placeLabels } from "./photo-labels";
+import { photoLabels } from "./photo-labels";
+import { placeLabels } from "./photo-names";
 import { photoZoom } from "./photo-zoom";
 import { viewerHints } from "./viewer-hints";
 import {

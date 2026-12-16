@@ -1,7 +1,8 @@
 ---
 /**
  * The marks over the 3D view's stage for a chosen star or object, for the one
- * a click would choose, and the labels on the other objects in view.
+ * a click would choose, and the labels on the other objects in view and on
+ * the stars a link shows.
  */
 import type { ObjectInView } from "@/utils/other-objects";
 import ObjectName from "../ObjectName.astro";
@@ -74,4 +75,7 @@ const chosenOnly =
       hidden
     />
   ))}
+  <template data-group-star-tag>
+    <ObjectName hidden />
+  </template>
 </div>

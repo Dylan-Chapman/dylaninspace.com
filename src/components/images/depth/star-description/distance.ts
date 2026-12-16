@@ -40,7 +40,7 @@ export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
  * 1,000,000" when it was saved as the furthest a distance can be, since it
  * may then be any distance further.
  */
-export const starDistanceInWords = (
+const starDistanceInWords = (
   lightYears: number,
   uncertainty = 0,
   finest = 10,
@@ -50,13 +50,24 @@ export const starDistanceInWords = (
     : roughly(lightYears, uncertainty, finest);
 
 /** How far a star's distance could be off either way: half its range, in light-years. */
-export const uncertaintyOf = ({
+const uncertaintyOf = ({
   nearest,
   farthest,
 }: {
   nearest: number;
   farthest: number;
 }) => (farthest - nearest) / 2;
+
+/** A star's tag on the stage, which gives its likely distance, as "4,500 ly". */
+export const distanceTag = ({
+  likely,
+  nearest,
+  farthest,
+}: {
+  likely: number;
+  nearest: number;
+  farthest: number;
+}) => `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
 
 const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
   parallax !== undefined && parallaxError ? parallax / parallaxError : 0;

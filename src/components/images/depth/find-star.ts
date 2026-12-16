@@ -60,6 +60,23 @@ export function starFinder({
       NOTICEABLE,
     );
 
+  /** Whether a star is noticeable on the photograph where it shows on the stage. */
+  function shownOnStage(star: number) {
+    const { eye, aim } = camera(shown);
+    const at = vertices.subarray(
+      star * FLOATS_PER_STAR,
+      star * FLOATS_PER_STAR + 3,
+    );
+    if (at[2] - eye[2] < NEAREST_MARK) return false;
+    const [x, y] = onStage(at, eye, aim, shown.along);
+    return (
+      Math.abs(x) < canvas.clientWidth / 2 &&
+      Math.abs(y) < canvas.clientHeight / 2 &&
+      onPhotograph([x, y], photographOnStage(aim, shown.along)) &&
+      noticeableReach(star, eye) > 0
+    );
+  }
+
   return {
     noticeableReach,
 
@@ -100,30 +117,13 @@ export function starFinder({
      * faintest. Past the last one it's -1, so the next step starts again.
      */
     next(from: number, step: 1 | -1) {
-      const { eye, aim } = camera(shown);
-      const photograph = photographOnStage(aim, shown.along);
-      const [halfWidth, halfHeight] = [
-        canvas.clientWidth / 2,
-        canvas.clientHeight / 2,
-      ];
       const first = from >= 0 ? from + step : step > 0 ? 0 : stars.count - 1;
-      for (let star = first; star >= 0 && star < stars.count; star += step) {
-        const at = vertices.subarray(
-          star * FLOATS_PER_STAR,
-          star * FLOATS_PER_STAR + 3,
-        );
-        if (at[2] - eye[2] < NEAREST_MARK) continue;
-        const [x, y] = onStage(at, eye, aim, shown.along);
-        if (
-          Math.abs(x) < halfWidth &&
-          Math.abs(y) < halfHeight &&
-          onPhotograph([x, y], photograph) &&
-          noticeableReach(star, eye)
-        )
-          return star;
-      }
+      for (let star = first; star >= 0 && star < stars.count; star += step)
+        if (shownOnStage(star)) return star;
       return -1;
     },
+
+    onStage: shownOnStage,
 
     /** The star at a point of the sky, or -1 if none is within a pixel of the photograph of it. */
     on: (point: SkyPoint) => starOnSky(stars, solve, point),

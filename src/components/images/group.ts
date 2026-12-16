@@ -23,3 +23,14 @@ export const groupHas = (
   Boolean(
     group && ((group.behind && behind) || group.objects?.includes(simbad)),
   );
+
+/**
+ * What N chooses after `from` among `order`, or with `step` -1 the one
+ * before. From nothing chosen, or something outside the order, it starts at
+ * one end; past the other end it's -1, nothing, so the next step starts again.
+ */
+export function stepThrough(order: number[], from: number, step: 1 | -1) {
+  const at = order.indexOf(from);
+  const next = at >= 0 ? at + step : step > 0 ? 0 : order.length - 1;
+  return order[next] ?? -1;
+}

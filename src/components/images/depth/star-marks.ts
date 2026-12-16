@@ -1,6 +1,7 @@
 /**
  * Places the marks for a chosen star or object, the ring around the one a
- * click would choose, and the labels on the other objects.
+ * click would choose, and the labels on the other objects and on the stars
+ * a link shows.
  */
 import { halfHeightOf } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
@@ -9,10 +10,7 @@ import type { ObjectFinder } from "./find-object";
 import { placeObjectNames, type ShownName } from "../place-object-names";
 import { outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
-import {
-  starDistanceInWords,
-  uncertaintyOf,
-} from "./star-description/distance";
+import { distanceTag } from "./star-description/distance";
 import {
   NEAREST_MARK,
   shareAheadOfReader,
@@ -72,10 +70,14 @@ export function starMarks(
   const labelRings = marks.querySelectorAll("[data-object-rings]");
   const hiddenRings = marks.querySelectorAll("[data-hidden-rings]");
   const labels = [...marks.querySelectorAll<HTMLElement>("[data-object-tag]")];
+  const starTag = marks.querySelector<HTMLTemplateElement>(
+    "[data-group-star-tag]",
+  )!;
   let labeled = false;
-  // The objects and stars a link from the text shows together.
+  // The objects and stars a link from the text shows together, the stars
+  // with their tags.
   let groupObjects: number[] = [];
-  let groupStars: number[] = [];
+  let groupStars = new Map<number, HTMLElement>();
   const { nebula } = projection;
 
   // Where a point on the line from Earth through a star is on the stage, in
@@ -130,18 +132,53 @@ export function starMarks(
     };
   }
 
+  // Rings and tags the stars a link shows, other than the chosen one.
+  function groupStarMarks(
+    chosen: number,
+    eye: number[],
+    aim: number[],
+    along: number,
+  ) {
+    let path = "";
+    const names: ShownName[] = [];
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    for (const [star, label] of groupStars) {
+      const { x, y, ahead } = onLine(
+        star,
+        stars.distance[star],
+        eye,
+        aim,
+        along,
+      );
+      const shown =
+        along >= 0 &&
+        star !== chosen &&
+        ahead >= NEAREST_MARK &&
+        x >= 0 &&
+        x <= w &&
+        y >= 0 &&
+        y <= h;
+      label.hidden = !shown;
+      if (!shown) continue;
+      const ring = ringAround(star, eye);
+      path += circle(x, y, ring);
+      names.push({ label, x, y, halfHeight: ring });
+    }
+    return { path, names };
+  }
+
   // Names the chosen star or object first, so its tag gets the best place,
-  // then the other objects whose middle is on the stage, largest first. On
-  // the trip in from the ground, the photograph is drawn small in the sky, so
-  // the objects aren't labeled. A galaxy behind gets its ring, but its name
-  // only while it's pointed at.
+  // then the other objects whose middle is on the stage, largest first, then
+  // the stars a link shows. On the trip in from the ground, the photograph is
+  // drawn small in the sky, so nothing else is labeled. A galaxy behind gets
+  // its ring, but its name only while it's pointed at.
   function drawNames(
     aim: number[],
     along: number,
     chosenMark: Omit<ShownName, "label"> | undefined,
     chosenObject: number,
     hoveredObject: number,
-    starRings: string,
+    starMarks: { path: string; names: ShownName[] },
   ) {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     tag.hidden = !chosenMark;
@@ -174,11 +211,12 @@ export function starMarks(
         size: outline.rx * outline.ry,
       });
     });
-    labelRings.forEach((ring) => ring.setAttribute("d", path + starRings));
+    labelRings.forEach((ring) => ring.setAttribute("d", path + starMarks.path));
     hiddenRings.forEach((ring) => ring.setAttribute("d", hiddenPath));
     const shown: ShownName[] = [
       ...(chosenMark ? [{ label: tag, ...chosenMark }] : []),
       ...others.toSorted((a, b) => b.size - a.size),
+      ...starMarks.names,
     ];
     placeObjectNames(shown, { width: w, height: h }).forEach(({ x, y }, i) => {
       shown[i].label.style.transform = `translate(${x}px, ${y}px)`;
@@ -282,10 +320,32 @@ export function starMarks(
       labeled = on;
     },
 
-    /** Rings the objects and stars a link from the text shows together. */
-    showGroup(objects: number[], stars: number[]) {
+    /**
+     * Rings and labels the objects and stars a link from the text shows
+     * together. A star is tagged with its distance until `nameStar` names it.
+     */
+    showGroup(objects: number[], shown: number[]) {
       groupObjects = objects;
-      groupStars = stars;
+      for (const label of groupStars.values()) label.remove();
+      groupStars = new Map(
+        shown.map((star) => {
+          const copy = starTag.content.firstElementChild!.cloneNode(true);
+          const label = copy as HTMLElement;
+          label.querySelector("[data-object-name]")!.textContent = distanceTag({
+            likely: stars.distance[star],
+            nearest: stars.nearest[star],
+            farthest: stars.farthest[star],
+          });
+          starTag.before(label);
+          return [star, label];
+        }),
+      );
+    },
+
+    /** Tags a star the group shows with its name. */
+    nameStar(star: number, name: string) {
+      const label = groupStars.get(star)?.querySelector("[data-object-name]");
+      if (label) label.textContent = name;
     },
 
     /** Shows the marks for a star or an object, or with -1 hides them. */
@@ -297,12 +357,11 @@ export function starMarks(
         tagText.textContent = objectNames[object];
         return;
       }
-      const [likely, nearest, farthest] = [
-        stars.distance[choice],
-        stars.nearest[choice],
-        stars.farthest[choice],
-      ];
-      tagText.textContent = `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
+      tagText.textContent = distanceTag({
+        likely: stars.distance[choice],
+        nearest: stars.nearest[choice],
+        farthest: stars.farthest[choice],
+      });
     },
 
     /** Moves the marks to where the stars and objects are on the stage. */
@@ -334,21 +393,14 @@ export function starMarks(
           : chosenObject >= 0
             ? markObject(chosenObject, aim, along)
             : markStar(chosen, eye, aim, along);
-      // On the trip in from the ground, the photograph is too small for rings.
-      let starRings = "";
-      for (const star of along >= 0 ? groupStars : []) {
-        if (star === chosen) continue;
-        const { x, y, ahead } = onLine(
-          star,
-          stars.distance[star],
-          eye,
-          aim,
-          along,
-        );
-        if (ahead >= NEAREST_MARK)
-          starRings += circle(x, y, ringAround(star, eye));
-      }
-      drawNames(aim, along, chosenMark, chosenObject, hoveredObject, starRings);
+      drawNames(
+        aim,
+        along,
+        chosenMark,
+        chosenObject,
+        hoveredObject,
+        groupStarMarks(chosen, eye, aim, along),
+      );
     },
   };
 }

@@ -2,10 +2,7 @@
 import { pixelToSky, readStars, type Stars } from "@/utils/stars";
 import type { Scene } from "../depth/depth-view";
 import { NOTICEABLE, starOnSky } from "../depth/find-star";
-import {
-  starDistanceInWords,
-  uncertaintyOf,
-} from "../depth/star-description/distance";
+import { distanceTag } from "../depth/star-description/distance";
 import { nameOf } from "../depth/star-description/simbad";
 import { starDetailsFrom } from "../depth/star-details";
 import { reachOnPhotograph, starRingRadius } from "../depth/star-light";
@@ -91,8 +88,11 @@ export function photoStars(
     sizeRing(star, mark);
     // A star with no name, which only the 3D view can choose, is tagged
     // with its distance there, so it's tagged the same way here.
-    const { distance, nearest, farthest } = stars!;
-    name.textContent = `${starDistanceInWords(distance[star], uncertaintyOf({ nearest: nearest[star], farthest: farthest[star] }))} ly`;
+    name.textContent = distanceTag({
+      likely: stars!.distance[star],
+      nearest: stars!.nearest[star],
+      farthest: stars!.farthest[star],
+    });
     detailsOf(star).then((details) => {
       const named = nameOf(details);
       if (!named) return;

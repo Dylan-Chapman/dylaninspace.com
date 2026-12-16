@@ -50,18 +50,10 @@ function shownParts({ group, star, object }: View) {
 export const photoAddressOf = (view: View) =>
   addressOf(PHOTO_ADDRESS, shownParts(view));
 
-/**
- * An address of the viewer's, with the objects labeled or not. The labels
- * take in everything a group would show, so labeling drops the group.
- */
+/** An address of the viewer's, with the objects labeled or not. */
 export function withLabels(address: string, labels: boolean) {
   const [view, values = ""] = address.split("?");
-  const kept = values
-    .split("&")
-    .filter(
-      (value) =>
-        value && value !== "labels" && !(labels && value.startsWith("show=")),
-    );
+  const kept = values.split("&").filter((value) => value && value !== "labels");
   if (labels) kept.push("labels");
   return addressOf(view, kept);
 }

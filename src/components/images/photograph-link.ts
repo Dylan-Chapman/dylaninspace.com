@@ -94,25 +94,36 @@ export function photographLinkAddress(
 /**
  * Finds a star in an image's star data by its main name in SIMBAD, as in
  * "HD 46150" or "ksi Per", by that name with its Greek letter, as in
- * "ξ Per", or by the name its panel calls it by, as in "Menkib".
+ * "ξ Per", or by the name its panel calls it by, as in "Menkib". The star
+ * data is read with `read` only when a name is first looked up, since most
+ * images' text names no star.
  */
 export function starFinderByName(
-  stars: Pick<Stars, "count" | "x" | "y">,
-  details: StarDetails[],
+  read: () => { stars: Pick<Stars, "x" | "y">; details: StarDetails[] },
   solve: PlateSolve,
 ) {
-  const byName = new Map<string, number>();
-  details.forEach(({ simbad, alias }, star) => {
-    for (const name of [simbad, alias]) {
-      if (!name) continue;
-      for (const spelling of [name, withGreekLetters(name)])
-        if (!byName.has(spelling)) byName.set(spelling, star);
-    }
-  });
+  let found: { stars: Pick<Stars, "x" | "y">; byName: Map<string, number> };
+  function readNames() {
+    const { stars, details } = read();
+    const byName = new Map<string, number>();
+    details.forEach(({ simbad, alias }, star) => {
+      for (const name of [simbad, alias]) {
+        if (!name) continue;
+        for (const spelling of [name, withGreekLetters(name)])
+          if (!byName.has(spelling)) byName.set(spelling, star);
+      }
+    });
+    return { stars, byName };
+  }
   return (name: string): SkyPoint | undefined => {
-    const star = byName.get(name);
-    if (star === undefined || star >= stars.count) return undefined;
-    const [ra, dec] = pixelToSky(solve, stars.x[star], stars.y[star]);
+    found ??= readNames();
+    const star = found.byName.get(name);
+    if (star === undefined) return undefined;
+    const [ra, dec] = pixelToSky(
+      solve,
+      found.stars.x[star],
+      found.stars.y[star],
+    );
     return { ra, dec };
   };
 }
