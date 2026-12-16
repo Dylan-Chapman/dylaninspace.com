@@ -73,10 +73,10 @@ function setUp(
 
   let labeled = false;
   // Choosing an object on the photograph puts its name in the address, so
-  // copying it shares the photograph with the object chosen. A link that opens
-  // the viewer with an object chosen chooses it before the viewer's step is in
-  // the history; changing the page's own address then would leave closing
-  // nothing to go back over but the page before.
+  // copying it shares the photograph with the object chosen. A link from the
+  // text chooses its object before the viewer adds its step to the history,
+  // so the page's own address is left alone; otherwise closing the viewer
+  // would go back to the page before.
   const labels = photoLabels(dialog, zoom, (object) => {
     if (isPhotoAddress(location.hash))
       replaceAddress(
