@@ -1,5 +1,4 @@
 /** What an image page says about the other objects in its photograph, and where they are on it. */
-// Relative paths with the extension, so Node can run them in npm run catalog.
 import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 import {
@@ -242,7 +241,6 @@ export interface ObjectInView {
   simbad: string;
   /** What the panel calls it, such as "NGC 5474". */
   name: string;
-  /** The kind of object, as the entry gives it. */
   kind: string;
   /** The panel's sentences about how far away it is. */
   text: string;

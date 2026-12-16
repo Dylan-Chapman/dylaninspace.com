@@ -1,5 +1,4 @@
 /** How large a photographed object is, from the angle a catalog gives it on the sky and its distance. */
-// Relative paths with the extension, so Node can run them in npm run catalog.
 import { angleWriter } from "./angles.ts";
 import { simbadPageHref, vizierPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";

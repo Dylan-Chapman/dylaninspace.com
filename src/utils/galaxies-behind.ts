@@ -1,5 +1,4 @@
 /** The galaxies far behind the photographed object that show in its photograph, as the viewer marks them and its panel describes them. */
-// Relative paths with the extension, so Node can run them in npm run catalog.
 import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 import { describeExtent, roundRoughly } from "./object-size.ts";
@@ -27,7 +26,6 @@ export interface GalaxyBehind {
   /** Set when SIMBAD lists no size, so the size is worked out from what SDSS measured. */
   sizeFrom?: "SDSS";
   redshift: number;
-  /** How long its light has traveled to us, in years. */
   lightTravelYears: number;
   /**
    * Marks a galaxy that the photograph doesn't show clearly after all, as

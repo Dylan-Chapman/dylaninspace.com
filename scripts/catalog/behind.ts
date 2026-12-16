@@ -141,8 +141,7 @@ export type FoundBehind = GalaxyBehind & { x: number; y: number };
  * The galaxies on the photograph that are at least twice as far away as the
  * photographed object, `distance` light-years away, and large enough to see,
  * leaving out those the entry lists by their main names in `listed`, nearest
- * first. Each is called
- * by its name in the best of `CATALOGS`.
+ * first. Each is called by its name in the best of `CATALOGS`.
  */
 export function galaxiesBehind(
   rows: SizedRow[],
