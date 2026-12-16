@@ -4,8 +4,7 @@ import { defineConfig, type OxlintOverride } from "oxlint";
 /**
  * The folders in the order code may import them: code may import only from
  * its own folder and the folders listed after it. Folders listed together
- * may not import from each other. Each name but the first two and the last
- * is a folder in `components/`.
+ * may not import from each other.
  */
 const IMPORT_ORDER = [
   ["pages"],
@@ -31,7 +30,8 @@ const listed = (folders: string[]) =>
  * `../`. A relative import is judged by the folder name after its `../`s,
  * so a folder inside one of these must not share a name with another.
  * Only pages may import `src/entries.ts`; its pattern matches `entries`
- * with nothing after it, so imports from `components/entries` still pass.
+ * with nothing or `.ts` after it, so imports from `components/entries`
+ * still pass.
  */
 function importRulesFor(level: number): OxlintOverride[] {
   const later = IMPORT_ORDER.slice(level + 1).flat();
@@ -48,7 +48,7 @@ function importRulesFor(level: number): OxlintOverride[] {
         message,
       },
       folder !== "pages" && {
-        regex: String.raw`^(@/|(\.\./)+)entries$`,
+        regex: String.raw`^(@/|(\.\./)+)entries(\.ts)?$`,
         message,
       },
       folder === "utils" && {

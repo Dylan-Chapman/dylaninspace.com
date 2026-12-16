@@ -126,7 +126,8 @@ Each name between `layouts` and `utils` is a folder in `components/`.
 Folders listed together don't import from each other.
 `src/entries.ts` is used by pages only.
 `utils` imports nothing else from the site and nothing from Astro.
-The lint checks all of these rules, so a new folder or a change to the order goes in `oxlint.config.ts` as well as here.
+The lint checks the order, that only pages import `src/entries.ts`, and that `utils` imports no component and nothing from Astro, so a new folder or a change to the order goes in `oxlint.config.ts` as well as here.
+It doesn't check imports of the other files in `src`, such as `config.mjs`.
 Files that a browser script imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and write their cache with Node, and glyph images are drawn with sharp, so they run only at build time.
 Art components import only from `utils`, so they can be used on any surface and on any page.
 
