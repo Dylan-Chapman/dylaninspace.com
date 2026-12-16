@@ -12,6 +12,7 @@ import {
   pairKey,
   PANEL,
   starAt,
+  starsAt,
   starNames,
   type Label,
   type Matrix,
@@ -294,8 +295,8 @@ function tripSky(
       name.kind === "star" && starAt(circles, name.of ?? [name.x, name.y]);
     if (!own || !name.pair) continue;
     const members = (namedStarWith(name.pair)?.members ?? []).map(place);
-    for (const star of [own, ...members.map((at) => at && starAt(circles, at))])
-      if (star) stars[circles.indexOf(star)][3] = name.pair;
+    for (const star of [own, ...starsAt(circles, members)])
+      stars[circles.indexOf(star)][3] = name.pair;
   }
 
   // Lines are paired with a name only when the first panel names them.

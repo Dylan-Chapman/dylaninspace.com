@@ -19,7 +19,7 @@ export interface Landmark {
   /** The name of the pattern it's in, as the chart prints it. */
   pattern?: string;
   /**
-   * The stars it's made of, when it's a group of stars such as the
+   * Every star it's made of, when it's a group of stars such as the
    * Pleiades, so a chart can highlight them all with its name.
    */
   members?: Point[];

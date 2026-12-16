@@ -568,8 +568,8 @@ export function namePlacer(
     );
     if (!pair || !own) return labels;
     if (labels.length > 0)
-      for (const star of [own, ...members.map((at) => at && starAt(stars, at))])
-        if (star) named.set(star, pair);
+      for (const star of [own, ...starsAt(stars, members)])
+        named.set(star, pair);
     return pairedWith(labels, pair);
   };
   const place = (
@@ -601,9 +601,8 @@ interface BesideOptions {
   /** The key the name shares with its star. */
   pair?: string;
   /**
-   * Where the other stars are that the name names too, such as the rest of
-   * a cluster, so they share its key. One the drawing leaves out has no
-   * place.
+   * Where every star of a group is, such as a cluster, so they all share
+   * the name's key. A star the drawing leaves out is undefined.
    */
   members?: (Point | undefined)[];
 }
@@ -640,3 +639,10 @@ export function starAt(stars: Circle[], [x, y]: Point) {
   }
   return nearest;
 }
+
+/** The stars drawn at places, skipping a place with none or no place. */
+export const starsAt = (stars: Circle[], places: (Point | undefined)[]) =>
+  places.flatMap((at) => {
+    const star = at && starAt(stars, at);
+    return star ? [star] : [];
+  });

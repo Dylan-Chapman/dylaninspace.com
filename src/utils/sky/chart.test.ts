@@ -17,6 +17,7 @@ import {
   separation,
   starAt,
   starNames,
+  starsAt,
   stepToward,
   type Point,
 } from "@/utils/sky/chart";
@@ -537,5 +538,15 @@ describe("starAt", () => {
     const alcyone = { x: 60, y: 49, r: 0 };
     const merope = { x: 60.4, y: 49, r: 0 };
     expect(starAt([alcyone, merope], [60.4, 49])).toBe(merope);
+  });
+});
+
+describe("starsAt", () => {
+  it("finds the star at each place, skipping places with no star and places off the drawing", () => {
+    const alcyone = { x: 60, y: 49, r: 2 };
+    const atlas = { x: 62, y: 49, r: 1 };
+    expect(
+      starsAt([alcyone, atlas], [[62, 49], undefined, [70, 70], [60, 49]]),
+    ).toEqual([atlas, alcyone]);
   });
 });
