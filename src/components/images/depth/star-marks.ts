@@ -345,6 +345,7 @@ export function starMarks(
 
     /** Tags a star with its name, where it's chosen or a link shows it. */
     nameStar(star: number, name: string) {
+      // Choices number the stars first, so a star's number is also its choice's.
       if (star === tagged) tagText.textContent = name;
       const label = groupStars.get(star)?.querySelector("[data-object-name]");
       if (label) label.textContent = name;

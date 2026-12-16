@@ -92,13 +92,6 @@ export function photographLinkAddress(
 }
 
 /**
- * Whether an image's text, as written in MDX, links to a star, which the
- * photograph then rings and N can choose there.
- */
-export const linksToStars = (text = "") =>
-  /<PhotographLink\b[^>]*\sstar\s*=/.test(text);
-
-/**
  * Finds a star in an image's star data by its main name in SIMBAD, as in
  * "HD 46150" or "ksi Per", by that name with its Greek letter, as in
  * "ξ Per", or by the name its panel calls it by, as in "Menkib". The star

@@ -75,9 +75,8 @@ interface Props {
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
    * details, how far away the photographed object is in light-years, and
-   * whether it's another galaxy, where to fetch the sky its trip in from
-   * the ground starts from, if it has one, and whether the image's text links
-   * to stars.
+   * whether it's another galaxy, and where to fetch the sky its trip in from
+   * the ground starts from, if it has one.
    */
   depth?: {
     starless: ImageMetadata;
@@ -87,7 +86,6 @@ interface Props {
     distance: number;
     name?: string;
     galaxy?: boolean;
-    linksToStars?: boolean;
   };
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;

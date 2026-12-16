@@ -5,10 +5,7 @@ import ImagePage from "@/layouts/ImagePage.astro";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
-import {
-  linksToStars,
-  starFinderByName,
-} from "@/components/images/photograph-link";
+import { starFinderByName } from "@/components/images/photograph-link";
 import {
   catalogOf,
   hasTripSky,
@@ -107,7 +104,6 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
           distance,
           name: depth.name,
           galaxy: depth.galaxy,
-          linksToStars: linksToStars(entry.body),
         }
       : undefined
   }

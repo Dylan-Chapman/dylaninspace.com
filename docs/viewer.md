@@ -55,7 +55,7 @@ What a link shows stays when the reader switches to the 3D view or back, and in 
 In either view, while a link's group shows and the labels are off, N chooses the next of the group on the screen: its objects in the entry's order, then the galaxies behind, then its stars; Shift+N chooses the one before.
 After the last one, N deselects, so the reader can see them all again before going round once more.
 Otherwise, on the photograph N goes through the labeled objects, then any stars a link shows, and the 3D view goes through everything it lets the reader choose, as described under choosing another object.
-The Controls card lists N for the photograph only when the photograph has something for it to choose: "Choose the next marked star or object", leaving out stars when the text links to none, and objects when the entry lists none.
+The Controls card lists N for the photograph as "Choose the next marked one", whenever the photograph can mark objects or stars.
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
