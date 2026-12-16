@@ -14,6 +14,7 @@ import { viewerHints } from "./viewer-hints";
 import {
   depthAddressOf,
   isDepthAddress,
+  isPhotoAddress,
   isViewerAddress,
   labelsIn,
   photoAddressOf,
@@ -72,12 +73,16 @@ function setUp(
 
   let labeled = false;
   // Choosing an object on the photograph puts its name in the address, so
-  // copying it shares the photograph with the object chosen.
-  const labels = photoLabels(dialog, zoom, (object) =>
-    replaceAddress(
-      withLabels(photoAddressOf({ object: object?.simbad }), labeled),
-    ),
-  );
+  // copying it shares the photograph with the object chosen. A link that opens
+  // the viewer with an object chosen chooses it before the viewer's step is in
+  // the history; changing the page's own address then would leave closing
+  // nothing to go back over but the page before.
+  const labels = photoLabels(dialog, zoom, (object) => {
+    if (isPhotoAddress(location.hash))
+      replaceAddress(
+        withLabels(photoAddressOf({ object: object?.simbad }), labeled),
+      );
+  });
   const lookup = skyLookup(
     stage,
     (point) => {

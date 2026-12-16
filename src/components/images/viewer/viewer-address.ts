@@ -12,7 +12,7 @@ const DEPTH_ADDRESS = "#3d";
 export const isDepthAddress = (hash: string) =>
   hash === DEPTH_ADDRESS || hash.startsWith(`${DEPTH_ADDRESS}?`);
 
-const isPhotoAddress = (hash: string) =>
+export const isPhotoAddress = (hash: string) =>
   hash === PHOTO_ADDRESS || hash.startsWith(`${PHOTO_ADDRESS}?`);
 
 /** Whether `hash` opens the viewer. Without a 3D view, a 3D address is like any other. */
