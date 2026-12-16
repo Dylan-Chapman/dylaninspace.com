@@ -105,14 +105,14 @@ export interface Stars {
   /** Where each star falls on the photograph, in pixels, counted as in the plate solve. */
   x: Float32Array;
   y: Float32Array;
-  /** The most likely distance, in light-years. */
-  distance: Uint16Array;
+  /** The most likely distance, in whole light-years. */
+  distance: Float32Array;
   /**
    * The range the distance probably lies in: there's a 68% chance it's
-   * between these, in light-years.
+   * between these, in whole light-years.
    */
-  nearest: Uint16Array;
-  farthest: Uint16Array;
+  nearest: Float32Array;
+  farthest: Float32Array;
   /** Brightness as Gaia's G magnitude, in thousandths: 12345 is 12.345. */
   magnitude: Uint16Array;
   /**
@@ -124,31 +124,41 @@ export interface Stars {
 
 export const NO_COLOR = -32768;
 
-/**
- * Distances are saved as whole light-years in 16 bits, so anything further
- * than 65,535 light-years is saved as that.
- */
-export const FURTHEST = 65535;
+/** Anything further than this many light-years is saved as this far. */
+export const FURTHEST = 1_000_000;
+
+// Distances are saved in 16 bits on a log scale, so a saved distance is within
+// about 0.01% of the real one: to the light-year up to a few thousand
+// light-years, and within 5 light-years at 50,000.
+const DISTANCE_STEPS = 65535 / Math.log1p(FURTHEST);
+
+/** A distance in light-years as it's saved in stars.bin. */
+const savedDistance = (lightYears: number) =>
+  Math.round(Math.log1p(Math.min(lightYears, FURTHEST)) * DISTANCE_STEPS);
+
+/** A distance saved in stars.bin, in whole light-years. */
+const readDistance = (saved: number) =>
+  Math.round(Math.expm1(saved / DISTANCE_STEPS));
 
 /**
  * Bumped whenever the file's layout changes, so an old file is refused
  * rather than misread.
  */
-const VERSION = 2;
+const VERSION = 3;
 
 /*
  * stars.bin is little-endian: the version and the number of stars as two
  * 32-bit integers, the photographed star's peak and spread as two 32-bit
- * floats, then each array of Stars in the order listed there. The
- * 32-bit arrays come first so that every array starts on a multiple of its
- * own size, which typed arrays need.
+ * floats, then each array of Stars in the order listed there, distances
+ * as savedDistance gives them. The 32-bit arrays come first so that every
+ * array starts on a multiple of its own size, which typed arrays need.
  */
 const columns = [
   ["x", Float32Array],
   ["y", Float32Array],
-  ["distance", Uint16Array],
-  ["nearest", Uint16Array],
-  ["farthest", Uint16Array],
+  ["distance", Uint16Array, "distance"],
+  ["nearest", Uint16Array, "distance"],
+  ["farthest", Uint16Array, "distance"],
   ["magnitude", Uint16Array],
   ["color", Int16Array],
 ] as const;
@@ -169,13 +179,15 @@ export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   header.setFloat32(8, stars.photographed.peak, true);
   header.setFloat32(12, stars.photographed.spread, true);
   let offset = HEADER;
-  for (const [name, Type] of columns) {
-    const column = stars[name];
-    if (column.length !== stars.count) {
+  for (const [name, Type, kind] of columns) {
+    if (stars[name].length !== stars.count) {
       throw new Error(
-        `stars.${name} has ${column.length} values, not ${stars.count}`,
+        `stars.${name} has ${stars[name].length} values, not ${stars.count}`,
       );
     }
+    const column = kind
+      ? Uint16Array.from(stars[name], savedDistance)
+      : stars[name];
     bytes.set(
       new Uint8Array(column.buffer, column.byteOffset, column.byteLength),
       offset,
@@ -208,8 +220,11 @@ export function readStars(buffer: ArrayBuffer): Stars {
     [Name in Listed]: Stars[Name];
   };
   let offset = HEADER;
-  for (const [name, Type] of columns) {
-    Object.assign(stars, { [name]: new Type(buffer, offset, count) });
+  for (const [name, Type, kind] of columns) {
+    const saved = new Type(buffer, offset, count);
+    Object.assign(stars, {
+      [name]: kind ? Float32Array.from(saved, readDistance) : saved,
+    });
     offset += Type.BYTES_PER_ELEMENT * count;
   }
   return stars;

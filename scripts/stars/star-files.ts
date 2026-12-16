@@ -1,15 +1,10 @@
 /** The contents of stars.bin and star-details.json for the fetched stars. */
 import {
-  FURTHEST,
   NO_COLOR,
   writeStars,
   type PhotographedStar,
 } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
-
-export function savedLightYears(lightYears: number): number {
-  return Math.min(FURTHEST, Math.round(lightYears));
-}
 
 export function starsBin(
   stars: FetchedStar[],
@@ -20,9 +15,9 @@ export function starsBin(
     photographed,
     x: Float32Array.from(stars, (star) => star.x),
     y: Float32Array.from(stars, (star) => star.y),
-    distance: Uint16Array.from(stars, (star) => savedLightYears(star.distance)),
-    nearest: Uint16Array.from(stars, (star) => savedLightYears(star.nearest)),
-    farthest: Uint16Array.from(stars, (star) => savedLightYears(star.farthest)),
+    distance: Float32Array.from(stars, (star) => star.distance),
+    nearest: Float32Array.from(stars, (star) => star.nearest),
+    farthest: Float32Array.from(stars, (star) => star.farthest),
     magnitude: Uint16Array.from(stars, (star) =>
       Math.round(star.magnitude * 1000),
     ),

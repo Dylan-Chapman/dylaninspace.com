@@ -20,7 +20,7 @@ describe("the scale toward a nebula", () => {
   });
 
   it("runs only as far as the furthest star when the photograph is nearly as far", () => {
-    expect(scaleSpacing(60_000, travelFor(60_000, 28_000)).furthest).toBe(
+    expect(scaleSpacing(900_000, travelFor(900_000, 28_000)).furthest).toBe(
       FURTHEST,
     );
   });

@@ -40,11 +40,7 @@ import {
   type StarRow,
 } from "./stars/queries.ts";
 import { skyPatch } from "./stars/sky-patch.ts";
-import {
-  savedLightYears,
-  starDetailsJson,
-  starsBin,
-} from "./stars/star-files.ts";
+import { starDetailsJson, starsBin } from "./stars/star-files.ts";
 
 const {
   folder,
@@ -159,9 +155,7 @@ if (clipped) {
   );
 }
 
-const tooFar = stars.filter(
-  (star) => savedLightYears(star.farthest) === FURTHEST,
-).length;
+const tooFar = stars.filter((star) => star.farthest >= FURTHEST).length;
 if (tooFar) {
   console.warn(
     `${tooFar} stars may be further than ${FURTHEST.toLocaleString("en-US")} light-years, ` +

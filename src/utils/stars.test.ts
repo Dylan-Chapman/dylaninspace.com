@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   degreesPerPixel,
+  FURTHEST,
   NO_COLOR,
   pixelToSky,
   readStars,
@@ -16,9 +17,9 @@ const stars: Stars = {
   photographed: { peak: 1.25, spread: 36.5 },
   x: Float32Array.from([1480.25, 212.5, 2999.75]),
   y: Float32Array.from([1020.5, 1873.125, 0.5]),
-  distance: Uint16Array.from([5180, 1520, 9310]),
-  nearest: Uint16Array.from([4870, 1480, 6800]),
-  farthest: Uint16Array.from([5530, 1565, 12_400]),
+  distance: Float32Array.from([5180, 1520, 4600]),
+  nearest: Float32Array.from([4870, 1480, 3900]),
+  farthest: Float32Array.from([5530, 1565, 4700]),
   magnitude: Uint16Array.from([6789, 11_432, 18_950]),
   color: Int16Array.from([120, 1430, NO_COLOR]),
 };
@@ -35,13 +36,41 @@ describe("stars.bin", () => {
       photographed: { peak: 1.25, spread: 36.5 },
       x: new Float32Array(),
       y: new Float32Array(),
-      distance: new Uint16Array(),
-      nearest: new Uint16Array(),
-      farthest: new Uint16Array(),
+      distance: new Float32Array(),
+      nearest: new Float32Array(),
+      farthest: new Float32Array(),
       magnitude: new Uint16Array(),
       color: new Int16Array(),
     };
     expect(readStars(writeStars(none).buffer)).toEqual(none);
+  });
+
+  it("saves distances to the light-year up to a few thousand light-years, and within about 0.01% beyond", () => {
+    const distances = [4, 1520, 4600, 9310, 61_000, 420_000];
+    const read = readStars(
+      writeStars({
+        ...stars,
+        count: distances.length,
+        x: new Float32Array(distances.length),
+        y: new Float32Array(distances.length),
+        distance: Float32Array.from(distances),
+        nearest: Float32Array.from(distances),
+        farthest: Float32Array.from(distances),
+        magnitude: new Uint16Array(distances.length),
+        color: new Int16Array(distances.length),
+      }).buffer,
+    );
+    expect(Array.from(read.distance.slice(0, 3))).toEqual([4, 1520, 4600]);
+    read.distance.forEach((saved, i) =>
+      expect(Math.abs(saved - distances[i]) / distances[i]).toBeLessThan(
+        1.1e-4,
+      ),
+    );
+  });
+
+  it("saves a distance further than a million light-years as a million", () => {
+    const far = { ...stars, farthest: Float32Array.from([5530, 1565, 3e6]) };
+    expect(readStars(writeStars(far).buffer).farthest[2]).toBe(FURTHEST);
   });
 
   it("refuses a file written in another version of the layout", () => {
@@ -52,7 +81,7 @@ describe("stars.bin", () => {
 
   it("refuses to write a star that's missing from one of the lists", () => {
     expect(() =>
-      writeStars({ ...stars, distance: Uint16Array.from([5180, 1520]) }),
+      writeStars({ ...stars, distance: Float32Array.from([5180, 1520]) }),
     ).toThrow(/distance/);
   });
 });

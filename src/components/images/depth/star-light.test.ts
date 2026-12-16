@@ -20,9 +20,9 @@ function starsOf(...measured: { magnitude: number; color: number }[]): Stars {
     photographed: rosette,
     x: new Float32Array(count),
     y: new Float32Array(count),
-    distance: new Uint16Array(count).fill(1000),
-    nearest: new Uint16Array(count).fill(900),
-    farthest: new Uint16Array(count).fill(1100),
+    distance: new Float32Array(count).fill(1000),
+    nearest: new Float32Array(count).fill(900),
+    farthest: new Float32Array(count).fill(1100),
     magnitude: Uint16Array.from(measured, (s) =>
       Math.round(s.magnitude * 1000),
     ),

@@ -58,9 +58,9 @@ const stars: Stars = {
   photographed: ROSETTE_STAR,
   x: Float32Array.from(measured, (s) => s.x),
   y: Float32Array.from(measured, (s) => s.y),
-  distance: Uint16Array.from(measured, (s) => s.distance),
-  nearest: Uint16Array.from(measured, (s) => s.distance - 100),
-  farthest: Uint16Array.from(measured, (s) => s.distance + 100),
+  distance: Float32Array.from(measured, (s) => s.distance),
+  nearest: Float32Array.from(measured, (s) => s.distance - 100),
+  farthest: Float32Array.from(measured, (s) => s.distance + 100),
   magnitude: Uint16Array.from(measured, (s) => s.magnitude * 1000),
   color: Int16Array.from(measured, () => 800),
 };

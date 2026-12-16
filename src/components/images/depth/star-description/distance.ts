@@ -1,5 +1,5 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
-import type { StarDetails } from "@/utils/stars";
+import { FURTHEST, type StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
 /** The photographed object, which the star is placed in front of or behind. */
@@ -35,6 +35,20 @@ export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
   return (Math.round(lightYears / step) * step).toLocaleString("en-US");
 }
 
+/**
+ * A star's distance written out as `roughly` writes it, or as "more than
+ * 1,000,000" when it was saved as the furthest a distance can be, since it
+ * may then be any distance further.
+ */
+export const starDistanceInWords = (
+  lightYears: number,
+  uncertainty = 0,
+  finest = 10,
+) =>
+  lightYears >= FURTHEST
+    ? `more than ${roughly(FURTHEST)}`
+    : roughly(lightYears, uncertainty, finest);
+
 /** How far a star's distance could be off either way: half its range, in light-years. */
 export const uncertaintyOf = ({
   nearest,
@@ -68,7 +82,8 @@ export function whereIs(star: ChosenStar, object: Photographed) {
         apart < objectStep / 2
       ? `perhaps as far away as ${object.name} itself`
       : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
-  return `It’s about ${roughly(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
+  const about = likely >= FURTHEST ? "" : "about ";
+  return `It’s ${about}${starDistanceInWords(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }
 
 /** How well a star's distance is known, and the range its dashed line shows. */
@@ -78,8 +93,8 @@ export function distanceCertainty(star: ChosenStar) {
   // A short dashed line is written to the light-year, so that its two ends
   // aren't the same number.
   const finest = farthest - nearest < 20 ? 1 : 10;
-  const from = roughly(nearest, uncertainty, finest);
-  const to = `${roughly(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
+  const from = starDistanceInWords(nearest, uncertainty, finest);
+  const to = `${starDistanceInWords(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
   // An estimate is said first, since then the dashed line isn't a
   // measurement at all, and a poor fit next, since then even a narrow range
   // can't be trusted.

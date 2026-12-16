@@ -8,7 +8,10 @@ import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
 import { placeObjectNames, type ShownName } from "../place-object-names";
 import { outlinePath } from "./outline";
-import { roughly, uncertaintyOf } from "./star-description/distance";
+import {
+  starDistanceInWords,
+  uncertaintyOf,
+} from "./star-description/distance";
 import {
   NEAREST_MARK,
   shareAheadOfReader,
@@ -293,7 +296,7 @@ export function starMarks(
         stars.nearest[choice],
         stars.farthest[choice],
       ];
-      tagText.textContent = `${roughly(likely, uncertaintyOf({ nearest, farthest }))} ly`;
+      tagText.textContent = `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
     },
 
     /** Moves the marks to where the stars and objects are on the stage. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FURTHEST, NO_COLOR, readStars } from "../../src/utils/stars.ts";
+import { NO_COLOR, readStars } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
-import { savedLightYears, starDetailsJson, starsBin } from "./star-files.ts";
+import { starDetailsJson, starsBin } from "./star-files.ts";
 
 const stars: FetchedStar[] = [
   {
@@ -21,7 +21,7 @@ const stars: FetchedStar[] = [
     color: null,
     distance: 61_000,
     nearest: 40_000,
-    farthest: 98_000,
+    farthest: 1_400_000,
     details: { gaia: "3131243811207678976", temperature: 4120 },
   },
 ];
@@ -29,18 +29,13 @@ const stars: FetchedStar[] = [
 const photographed = { peak: 1.25, spread: 36.5 };
 
 describe("stars.bin", () => {
-  it("saves distances as whole light-years, and brightness and color in thousandths", () => {
+  it("saves distances in light-years, and brightness and color in thousandths", () => {
     const saved = readStars(starsBin(stars, photographed).buffer);
-    expect(Array.from(saved.distance)).toEqual([5180, 61_000]);
-    expect(Array.from(saved.nearest)).toEqual([4871, 40_000]);
+    expect(Array.from(saved.distance)).toEqual([5180, 61_002]);
+    expect(Array.from(saved.nearest)).toEqual([4871, 39_999]);
+    expect(Array.from(saved.farthest)).toEqual([5530, 1_000_000]);
     expect(Array.from(saved.magnitude)).toEqual([6789, 18_950]);
     expect(Array.from(saved.color)).toEqual([120, NO_COLOR]);
-  });
-
-  it("saves a distance further than 65,535 light-years as that", () => {
-    expect(savedLightYears(98_000)).toBe(FURTHEST);
-    const saved = readStars(starsBin(stars, photographed).buffer);
-    expect(saved.farthest[1]).toBe(65_535);
   });
 
   it("saves how the photograph shows a star of magnitude 13", () => {
