@@ -82,6 +82,22 @@ describe("where a star is", () => {
     );
   });
 
+  it("says a star saved as a million light-years away is far behind a nebula, not how far", () => {
+    const rosette = {
+      distance: 5200,
+      name: "the Rosette Nebula",
+      galaxy: false,
+    };
+    const unknown = star(undefined, {
+      likely: 1_000_000,
+      nearest: 48_000,
+      farthest: 1_000_000,
+    });
+    expect(whereIs(unknown, rosette)).toBe(
+      "It’s more than 1,000,000 light-⁠years from Earth, far behind the Rosette Nebula.",
+    );
+  });
+
   it("says how far in front of a far-off cluster of our own galaxy a star is", () => {
     const cluster = { distance: 300_000, name: "NGC 2419", galaxy: false };
     const near = { likely: 23_000, nearest: 20_000, farthest: 26_000 };

@@ -76,12 +76,16 @@ export function whereIs(star: ChosenStar, object: Photographed) {
   const apart = Math.abs(object.distance - likely);
   // Another galaxy's distance is known to far less than the star's, so how
   // far in front of it the star is would be false precision.
+  // A distance saved as the furthest one can be is too uncertain to say how
+  // far behind the object it is.
   const where = object.galaxy
     ? `in our own galaxy, the Milky Way, not in ${object.name}`
-    : (nearest <= object.distance && object.distance <= farthest) ||
-        apart < objectStep / 2
-      ? `perhaps as far away as ${object.name} itself`
-      : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
+    : likely >= FURTHEST
+      ? `far behind ${object.name}`
+      : (nearest <= object.distance && object.distance <= farthest) ||
+          apart < objectStep / 2
+        ? `perhaps as far away as ${object.name} itself`
+        : `${roughly(apart, uncertainty, objectStep)} ${LIGHT_YEARS} ${likely < object.distance ? "in front of" : "behind"} ${object.name}`;
   const about = likely >= FURTHEST ? "" : "about ";
   return `It’s ${about}${starDistanceInWords(likely, uncertainty)} ${LIGHT_YEARS} from Earth, ${where}.`;
 }

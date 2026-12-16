@@ -129,7 +129,7 @@ export const FURTHEST = 1_000_000;
 
 // Distances are saved in 16 bits on a log scale, so a saved distance is within
 // about 0.01% of the real one: to the light-year up to a few thousand
-// light-years, and within 5 light-years at 50,000.
+// light-years, and within about 6 light-years at 50,000.
 const DISTANCE_STEPS = 65535 / Math.log1p(FURTHEST);
 
 /** A distance in light-years as it's saved in stars.bin. */
