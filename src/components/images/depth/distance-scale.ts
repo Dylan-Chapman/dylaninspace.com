@@ -158,18 +158,14 @@ export function distanceScale(
      * the place, so the line fits on a phone.
      */
     showOnGround(place: string, looking: string) {
-      const text = `From ${place}, ${looking}`;
-      if (slider.getAttribute("aria-valuetext") !== text) {
-        const wide = document.createElement("span");
-        wide.className = "max-sm:hidden";
-        wide.textContent = `From ${place}, `;
-        label.replaceChildren(wide, looking);
-        slider.setAttribute("aria-valuetext", text);
-      }
-      if (!onGround) {
-        onGround = true;
-        placeBreak();
-      }
+      if (onGround) return;
+      onGround = true;
+      const wide = document.createElement("span");
+      wide.className = "max-sm:hidden";
+      wide.textContent = `From ${place}, `;
+      label.replaceChildren(wide, looking);
+      slider.setAttribute("aria-valuetext", `From ${place}, ${looking}`);
+      placeBreak();
     },
 
     /** Says how far from Earth the reader is. */

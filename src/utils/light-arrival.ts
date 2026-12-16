@@ -1,4 +1,4 @@
-/** When a photograph's light left, and the nights it was gathered in the backyard. */
+/** When a photograph's light left, and the nights it was gathered. */
 import { countInWords } from "@/utils/number-words";
 import { formatLightYears } from "@/utils/object-size";
 
@@ -22,16 +22,16 @@ function monthsOf(first: Date, last: Date) {
   return `between ${year === to.split(" ")[1] ? month : from} and ${to}`;
 }
 
-/** "gathered over six nights in my backyard in January 2023", or "gathered in my backyard on the night of January 8, 2023". */
+/** "gathered over six nights in January 2023", or "gathered on the night of January 8, 2023". */
 export function whenGathered(nights: Date[]) {
   const sorted = [...nights].sort((a, b) => a.getTime() - b.getTime());
   if (sorted.length === 1)
-    return `gathered in my backyard on the night of ${fullDate.format(sorted[0])}`;
-  return `gathered over ${countInWords(sorted.length)} nights in my backyard ${monthsOf(sorted[0], sorted.at(-1)!)}`;
+    return `gathered on the night of ${fullDate.format(sorted[0])}`;
+  return `gathered over ${countInWords(sorted.length)} nights ${monthsOf(sorted[0], sorted.at(-1)!)}`;
 }
 
-/** "Left 4,600 years ago, gathered over six nights in my backyard in January 2023". */
+/** "Left about 4,600 years ago, gathered over six nights in January 2023". */
 export function lightArrival(distance: number, nights: Date[]) {
   const years = formatLightYears(distance).replace("light-year", "year");
-  return `Left ${years} ago, ${whenGathered(nights)}`;
+  return `Left about ${years} ago, ${whenGathered(nights)}`;
 }
