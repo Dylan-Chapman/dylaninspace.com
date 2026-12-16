@@ -60,6 +60,8 @@ interface Props {
    * distance in light-years. "In the sky" says how large it is.
    */
   size?: CatalogSize & { distance: number };
+  /** How far away the photographed object is in light-years. "In the sky" says when its light left. */
+  distance?: number;
   /**
    * The other objects in the photograph worth pointing out, the galaxies far
    * behind the photographed object that show in it, and the photographed
@@ -103,6 +105,7 @@ const {
   description,
   plateSolve,
   size,
+  distance,
   inView,
   hidingFolder,
   depth: depthOnly,
@@ -250,6 +253,11 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
               <InTheSky
                 {...sky}
                 size={size}
+                light={
+                  distance && taken?.length
+                    ? { distance, nights: taken }
+                    : undefined
+                }
                 sizeNoteMark={sizeNoteMark}
                 inView={inView}
                 travelsIn={Boolean(depth?.sky)}

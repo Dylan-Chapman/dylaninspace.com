@@ -68,6 +68,7 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   exposures={exposures}
   plateSolve={plateSolve}
   size={catalogSize && distance ? { ...catalogSize, distance } : undefined}
+  distance={distance}
   inView={
     others.length || behind.length
       ? { objects: others, behind, main: { name: mainName, distance } }

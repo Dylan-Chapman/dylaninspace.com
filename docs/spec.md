@@ -76,6 +76,9 @@ These are worked out from the plate solve when the site is built, so they're nev
 Right after the line on how much sky it spans, another, labeled "Real size", says how large the photographed object really is and how far away, such as "About 130,000 light-years across, 21 million light-years away", so the reader can set the size in our sky beside the real one.
 It's the one line in "In the sky" about what the object is rather than where it is, and it sits there because it turns the line above it from an angle into a size.
 Its label says "Real" so it isn't read as the photograph's size, next to the line on how much sky the photograph spans.
+Under it, a line labeled "Its light" says when the light in the photograph left and when it was gathered, such as "Left 4,600 years ago, gathered over six nights in my backyard in January 2023", from the object's distance and the nights it was taken.
+It's there to set the nights of photographing beside the time the light took to arrive, so the page moves from the backyard out to the object.
+It stays plain, without lyrical wording, since the same words appear on every astrophotography image.
 The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
 It's rounded to one figure, or two when it starts with 1, and says "about", since catalogs disagree: the Pinwheel is 21.9′ across in the measurement SIMBAD lists, about 130,000 light-years, but 170,000 light-years is often quoted from an older, wider measurement.
 Something a catalog measures as long and thin is "from end to end" rather than "across".
