@@ -1,16 +1,17 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
 import type { ObjectInView } from "@/utils/other-objects";
+import type { PhotoFile } from "@/utils/photo-files";
 import type { View } from "../depth/depth-view";
 import { offersTrip } from "../offers-trip";
 import { depthSwitch } from "./depth-switch";
 import { fitToScreen } from "./fit-to-screen";
-import { fullSizeLoader } from "./full-size";
 import { skyLookup } from "../sky-lookup";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels } from "./photo-labels";
 import { placeLabels } from "./photo-names";
 import { photoZoom } from "./photo-zoom";
+import { sharperPhoto } from "./sharper-photo";
 import { viewerHints } from "./viewer-hints";
 import {
   depthAddressOf,
@@ -39,9 +40,9 @@ function setUp(
   const photo = part<HTMLImageElement>("photo");
   const shown = link.querySelector("img");
   const photograph = {
-    src: link.href,
     width: Number(link.dataset.width),
     height: Number(link.dataset.height),
+    files: JSON.parse(link.dataset.files!) as PhotoFile[],
   };
 
   const zoom = photoZoom(
@@ -99,11 +100,15 @@ function setUp(
   const controlsCard = dialog.querySelector<HTMLElement>(
     "[data-viewer-controls]",
   )!;
-  const loadFullSize = fullSizeLoader(
+  const loadSharper = sharperPhoto(
     photo,
     part("loading"),
     shown,
-    photograph.src,
+    photograph.files,
+  );
+  const longest = Math.max(photograph.width, photograph.height);
+  zoom.whenScaled((scale) =>
+    loadSharper(scale * longest * window.devicePixelRatio),
   );
 
   // The 3D view is drawn with WebGL2. A browser without it gets no 3D button,
@@ -145,7 +150,6 @@ function setUp(
 
   let whileOpen: AbortController | undefined;
   function open() {
-    loadFullSize();
     document.documentElement.style.overflow = "hidden";
     dialog.showModal();
     whileOpen = new AbortController();

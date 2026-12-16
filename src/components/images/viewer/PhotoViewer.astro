@@ -5,6 +5,7 @@
  */
 import type { PlateSolve } from "@/utils/stars";
 import type { ObjectInView } from "@/utils/other-objects";
+import type { PhotoFile } from "@/utils/photo-files";
 import ObjectLabels from "../ObjectLabels.astro";
 import SkyLookupNote from "../SkyLookupNote.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
@@ -23,20 +24,22 @@ import { choosable, hintActions, viewerGestures } from "./viewer-gestures";
 interface Props {
   /** The full-size file, and its size in pixels. */
   full: { src: string; width: number; height: number };
+  /** The photograph's smaller copies, smallest first, then its full-size file. */
+  files: PhotoFile[];
   /** What the photograph shows, for someone who can't see it. */
   alt: string;
   /** The image's title, shown at the top of the viewer. */
   title: string;
   /**
    * What the 3D view needs, for an image with star data: the starless
-   * photograph at full size, where to fetch the stars and any star details,
+   * photograph's files, as for the photograph, where to fetch the stars and any star details,
    * how far away the photographed object is in light-years, whether it's
    * another galaxy, the plate solve, and where to fetch the sky its trip in
    * from the ground starts from, if it has one. Without it the viewer has
    * no 3D view.
    */
   depth?: {
-    starless: string;
+    starless: PhotoFile[];
     stars: string;
     details?: string;
     sky?: string;
@@ -56,6 +59,7 @@ interface Props {
 
 const {
   full,
+  files,
   alt,
   title,
   depth,
@@ -81,6 +85,7 @@ const STAGE_FOOT =
   data-photo-viewer-open={id}
   data-width={full.width}
   data-height={full.height}
+  data-files={JSON.stringify(files)}
 >
   <slot />
   {/* Pointing at the photograph labels its other objects, as a preview of what the viewer can show. */}
@@ -235,7 +240,7 @@ const STAGE_FOOT =
         {lookupSolve && <SkyLookupNote />}
         <div class={STAGE_FOOT}>
           <p data-loading hidden class="label text-ink-muted">
-            Loading the full-size photograph…
+            Loading a sharper photograph…
           </p>
           <StageHint
             name="photograph"

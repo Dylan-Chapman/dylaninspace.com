@@ -1,6 +1,7 @@
 /** Opens the 3D view on the stage and connects its parts. */
 import config from "@/config.mjs";
 import type { ObjectInView } from "@/utils/other-objects";
+import { fileFor, type PhotoFile } from "@/utils/photo-files";
 import {
   readStars,
   pixelToSky,
@@ -33,9 +34,12 @@ import { hidingGalaxies } from "../panel/hiding-galaxies";
 import { skyLookup } from "../sky-lookup";
 
 export interface Scene {
-  /** The photograph, the starless one at the same size, and the stars. */
-  photograph: string;
-  starless: string;
+  /**
+   * The photograph's files and the starless one's, each going from its
+   * smallest copy to its full size, and the stars.
+   */
+  photograph: PhotoFile[];
+  starless: PhotoFile[];
   stars: string;
   /**
    * The folder of star details, if the image has them; without them, a star
@@ -131,12 +135,14 @@ export async function openDepthView(
   const gl = webgl2On(canvas);
 
   // The photograph with its stars shows only near Earth, no larger than the
-  // screen; the reader comes much closer to the starless one, so it's full size.
+  // screen; the reader comes much closer to the starless one, so it's as
+  // large as the GPU can hold.
   const screenSize =
     Math.max(screen.width, screen.height) * window.devicePixelRatio;
+  const largestTexture: number = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   const [photograph, starless, stars, sky] = await Promise.all([
-    loadTexture(gl, scene.photograph, screenSize),
-    loadTexture(gl, scene.starless),
+    loadTexture(gl, fileFor(scene.photograph, screenSize).src, screenSize),
+    loadTexture(gl, fileFor(scene.starless, largestTexture).src),
     fetch(scene.stars)
       .then((response) => {
         if (!response.ok) throw new Error(`No stars at ${scene.stars}`);

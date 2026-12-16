@@ -1,4 +1,5 @@
 /** Switches the viewer between the photograph and its 3D view. */
+import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Scene, View } from "../depth/depth-view";
 import { partsOf } from "./viewer-parts";
 
@@ -11,7 +12,7 @@ type OpenView = {
 export function depthSwitch(
   dialog: HTMLDialogElement,
   toggle: HTMLButtonElement,
-  photograph: { src: string; width: number; height: number },
+  photograph: { files: PhotoFile[]; width: number; height: number },
   onRest: (view: View) => void,
 ) {
   const part = partsOf(dialog);
@@ -28,7 +29,7 @@ export function depthSwitch(
   const scene: Scene = {
     ...JSON.parse(dialog.dataset.depth!),
     others: JSON.parse(dialog.dataset.objects ?? "[]"),
-    photograph: photograph.src,
+    photograph: photograph.files,
     width: photograph.width,
     height: photograph.height,
   };

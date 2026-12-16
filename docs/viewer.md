@@ -6,6 +6,10 @@ Where the code lives is in [`architecture.md`](architecture.md), and the words i
 ## Opening the viewer
 
 The photograph opens in the viewer, the one place the site needs JavaScript to work as intended; without it, the photograph links to its full-size file.
+The viewer first shows the photograph the page already loaded, then loads a copy only as large as the zoom needs, and a larger one each time the reader zooms in past what the one showing can resolve.
+A full-size photograph can be tens of millions of pixels, so most readers, who never zoom that far, never download it.
+The build makes copies 2048, 4096 and 8192 pixels on their longer side, leaving out any that would be nearly as large as the photograph itself.
+The 3D view picks from the same copies: the photograph with its stars only as large as the screen, and the starless one as large as the reader's GPU can hold.
 Pinching inside the viewer never zooms the page, so the viewer's controls can't end up off screen.
 The rest of the site can still be zoomed as usual.
 On a page that was already zoomed in, the viewer looks the same as on a page that isn't zoomed; its scripts measure pointers in the stage's own pixels for this reason.

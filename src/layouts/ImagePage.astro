@@ -32,6 +32,7 @@ import { galaxyBehindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
 import { objectInView } from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
+import { smallerCopies, type PhotoFile } from "@/utils/photo-files";
 
 interface Props {
   title: string;
@@ -157,14 +158,28 @@ const share = {
   height: Number(shared.attributes.height),
 };
 
-// The photograph at its full size, for the viewer. It loads only when the
-// viewer is opened.
-const full = await getImage({ src: image.src, format: "webp", quality: 90 });
-// The starless photograph at the same size, for the 3D view. It loads
-// only when the 3D view is opened.
-const starless =
-  depth &&
-  (await getImage({ src: depth.starless, format: "webp", quality: 90 }));
+// A photograph's smaller copies, then its full-size file, for the viewer and
+// the 3D view. Each loads only when a view needs that much detail.
+async function photoFiles(src: ImageMetadata): Promise<PhotoFile[]> {
+  const longest = Math.max(src.width, src.height);
+  const side = src.width >= src.height ? "width" : "height";
+  return Promise.all(
+    [...smallerCopies(longest), undefined].map(async (size) => ({
+      src: (
+        await getImage({
+          src,
+          ...(size && { [side]: size }),
+          format: "webp",
+          quality: 90,
+        })
+      ).src,
+      longest: size ?? longest,
+    })),
+  );
+}
+const photographFiles = await photoFiles(image.src);
+const full = photographFiles.at(-1)!;
+const starlessFiles = depth && (await photoFiles(depth.starless));
 
 // The photograph is as large as fits on the first screen: as wide as the
 // page, or as tall as the screen leaves room for under the site's header,
@@ -203,7 +218,10 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             }}
             alt={image.alt}
             title={title}
-            depth={depth && starless && { ...depth, starless: starless.src }}
+            files={photographFiles}
+            depth={
+              depth && starlessFiles && { ...depth, starless: starlessFiles }
+            }
             objects={objectsInView}
             hidingFolder={hidingFolder}
             lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
