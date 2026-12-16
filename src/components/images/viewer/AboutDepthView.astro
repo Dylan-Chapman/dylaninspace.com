@@ -16,18 +16,19 @@ const { id } = Astro.props;
 <ViewerCard id={id} label="About this view" heading="About this view">
   <div class="space-y-3 text-sm/relaxed">
     <p>
-      Each star is placed at its distance from Earth, as measured by the Gaia
-      spacecraft.
+      Each star is placed at its estimated distance from Earth, based on
+      measurements by the Gaia spacecraft.
     </p>
     <p>
       The stars were removed from the photograph by software that guesses what’s
-      behind each one. The photograph is then laid flat at the distance of what
-      it shows, so it doesn’t show how deep the object itself is.
+      behind each one. The photograph itself is laid flat at the object’s
+      distance, so you won’t see the object’s own depth.
     </p>
     <p>
-      Gaia couldn’t place every star, so some are missing, and the farther away
-      a star is, the less certain its distance. Choose a star to see the range
-      of distances it could be at, on the scale under the view.
+      Some stars are missing because we don’t know how far away they are. In
+      general, the farther away a star is, the less certain we are of its
+      distance. Choose a star to see how well we know its distance. A dashed
+      line shows the likely range, both through the star and beneath the scale.
     </p>
   </div>
 </ViewerCard>
