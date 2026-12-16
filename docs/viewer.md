@@ -76,6 +76,7 @@ To label a new image's photograph:
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
 At Earth it shows the photograph with its own stars, and as the reader leaves, it fades to the starless photograph with the stars drawn over it.
 The fade is finished before the photograph's stars and the drawn ones have moved a pixel apart, which is within a few light-years of Earth.
+It takes the same short time however quickly the reader leaves, so it's seen rather than snapping, and it ends before a turn of the wheel stops gliding.
 The photograph's stars move outward as the photograph grows, while the drawn stars move as their own distance says, so a fade that ended later would leave each star showing twice, a few pixels apart, wherever the reader stopped.
 The pace is set by whichever is nearer, the photograph or most of the stars, so a galaxy far beyond every star fades as quickly.
 How brightly and widely a star is drawn was matched by eye to the stars on the Rosette's photograph.
@@ -92,6 +93,7 @@ A chosen star is drawn wherever it is, even when keeping it on the stage takes t
 
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
 Clicking the slider, pressing Home or End, or dragging the thumb glides there at a steady pace, as if the reader scrolled there quickly, rather than cutting to it, so a long jump still shows the way it covers.
+A glide goes more slowly on the trip in from the ground, where the view turns and narrows at once.
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them.
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and less near the photograph, so the photograph grows by the same modest amount each time rather than suddenly.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
@@ -127,6 +129,7 @@ At Earth the view never moves, so the photograph always looks as it was taken.
 
 Beside the stage, the star's details are always shown below the summary.
 Under the stage, the panel first shows the summary alone, with the top of the details fading out below it; dragging or tapping the bar at its top, or tapping the faded details, shows them too, and dragging the bar down closes the panel.
+Keyboard and screen reader users reach the details by moving into them, which opens the panel to its full height.
 It keeps its height when the reader chooses another star, and goes back to the summary alone when the reader drags, pinches or scrolls the view, so the sky comes back without closing the panel.
 
 ## Choosing another object
@@ -200,6 +203,7 @@ It finishes turning before the photograph fills much of the stage, so the reader
 When that star is so close to the photograph that it would stay on the stage almost to the end, the trip turns anyway, since by then the reader has found the photograph.
 Midway, the trip passes through the close-up's area, so it shows what the close-up shows by the time the stage takes that area in.
 Fainter stars come in steadily from the start, and the close-up's star names fade in as the trip reaches its area, so there's no empty stretch between the two panels.
+Names of stars on the photograph are left out, since the photograph would cover them as soon as it grows, and a name with no room on the first panel fades out as the photograph's frame reaches it rather than showing cut off.
 Stars over the photograph fade as it grows, since the photograph shows its own.
 On a phone or a screen held upright, the first panel starts filling most of the stage's height, cut off at its sides around the photograph, rather than as a strip across the bottom of the stage with tiny names, since a chart that small can't be read anyway.
 While on the ground, the distance scale says where, which way and when the reader is looking, such as "From Oklahoma, facing south on February evenings", rather than a distance.

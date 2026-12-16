@@ -42,15 +42,15 @@ The concept images in `design/concepts/` were made with an image generator while
 
 ## 3. Sections and pages
 
-| Page     | Surface                                                              | What it shows                                                                                                                                                                     |
-| -------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | A dusk sky ending in low hills, with cards of paper overlapping them | A short introduction, the most recent pieces, a recent image, and a short "Lately" passage                                                                                        |
-| Writing  | Sky, with the list on paper                                          | Every piece, newest first                                                                                                                                                         |
-| A piece  | A sheet of paper on the sky                                          | Title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece                                                        |
-| Images   | Sky                                                                  | Every image, newest first, shown large, with when it was taken                                                                                                                    |
-| An image | Sky, with the heading, text and log on paper                         | The photograph, which opens in the viewer; then on paper its heading, its text, "In the sky" and the observation log for astrophotography, and links to the newer and older image |
-| Archive  | Sky, with a sheet of paper for each year                             | Every entry under the year it was published, with its date, whether it is writing or an image, a line of text and its glyph                                                       |
-| About    | A sheet of paper on the sky                                          | Who Dylan is                                                                                                                                                                      |
+- **Home:** a short introduction, the most recent pieces, a recent image and a short "Lately" passage.
+  It's on a dusk sky ending in low hills, with cards of paper overlapping them.
+- **Writing:** every piece, newest first, in a list on paper over the sky.
+- **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece.
+  It's written on a sheet of paper on the sky.
+- **Images:** every image, newest first, shown large on the sky, with when it was taken.
+- **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, and links to the newer and older image.
+- **Archive:** every entry under the year it was published, on a sheet of paper for each year, with its date, whether it is writing or an image, a line of text and its glyph.
+- **About:** who Dylan is, on a sheet of paper on the sky.
 
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
@@ -89,7 +89,7 @@ A note on the line names the catalog and the name it lists the object under, sin
 The note gives the size on the sky as the catalog lists it, so the numbers match what the reader finds there.
 The note also says when the size is more than the photograph spans, and explains that a galaxy or a nebula fades gradually into the dark, so its size depends on how faint an edge it's measured to.
 
-After "Real size", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
+After "Its light", a line labeled "Also in view" names the other galaxies and nebulae the entry lists in the photograph, such as the small galaxies around the Pinwheel.
 It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474 lie about as far away as the Pinwheel Galaxy; NGC 5485 lies about four times as far away."
 The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only in the first group, so the line doesn't repeat it.
 A second sentence counts the galaxies far behind the photographed object that show in the photograph, and says how long ago we see them as they were rather than how far away they are, such as "Far behind the Pinwheel Galaxy are 18 more galaxies, seen as they were roughly 83 million to 1.2 billion years ago."
