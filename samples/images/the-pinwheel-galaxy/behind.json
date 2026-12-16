@@ -120,7 +120,8 @@
     "angle": 36.69999999999999,
     "sizeFrom": "SDSS",
     "redshift": 0.012969680318568155,
-    "lightTravelYears": 185556977.36374864
+    "lightTravelYears": 185556977.36374864,
+    "hidden": true
   },
   {
     "simbad": "SDSS J140458.79+534406.8",
@@ -132,7 +133,8 @@
     "angle": 90.60000000000002,
     "sizeFrom": "SDSS",
     "redshift": 0.01492,
-    "lightTravelYears": 213157420.8504912
+    "lightTravelYears": 213157420.8504912,
+    "hidden": true
   },
   {
     "simbad": "SDSS J140356.58+542726.7",
@@ -236,7 +238,8 @@
     "angle": 109.5,
     "sizeFrom": "SDSS",
     "redshift": 0.0697,
-    "lightTravelYears": 957361142.2729073
+    "lightTravelYears": 957361142.2729073,
+    "hidden": true
   },
   {
     "simbad": "SDSS J140103.40+545542.3",
@@ -248,7 +251,8 @@
     "angle": 41.400000000000006,
     "sizeFrom": "SDSS",
     "redshift": 0.07013,
-    "lightTravelYears": 962973625.6653775
+    "lightTravelYears": 962973625.6653775,
+    "hidden": true
   },
   {
     "simbad": "LEDA 2459353",
@@ -282,7 +286,8 @@
     "minor": 0.154638,
     "angle": 168,
     "redshift": 0.07723,
-    "lightTravelYears": 1055147241.221175
+    "lightTravelYears": 1055147241.221175,
+    "hidden": true
   },
   {
     "simbad": "LEDA 2468609",
@@ -352,7 +357,8 @@
     "angle": 50.099999999999994,
     "sizeFrom": "SDSS",
     "redshift": 0.08285,
-    "lightTravelYears": 1127446857.362388
+    "lightTravelYears": 1127446857.362388,
+    "hidden": true
   },
   {
     "simbad": "LEDA 3558378",
@@ -458,7 +464,8 @@
     "angle": 154.7,
     "sizeFrom": "SDSS",
     "redshift": 0.10951,
-    "lightTravelYears": 1462647887.4785209
+    "lightTravelYears": 1462647887.4785209,
+    "hidden": true
   },
   {
     "simbad": "LEDA 2449818",
@@ -506,7 +513,8 @@
     "angle": 119.30000000000001,
     "sizeFrom": "SDSS",
     "redshift": 0.13795,
-    "lightTravelYears": 1806558242.2056592
+    "lightTravelYears": 1806558242.2056592,
+    "hidden": true
   },
   {
     "simbad": "SDSS J140158.85+545518.0",
@@ -566,7 +574,8 @@
     "angle": 50.5,
     "sizeFrom": "SDSS",
     "redshift": 0.22491,
-    "lightTravelYears": 2777252183.7337832
+    "lightTravelYears": 2777252183.7337832,
+    "hidden": true
   },
   {
     "simbad": "SDSS J140440.29+550014.1",
@@ -578,7 +587,8 @@
     "angle": 8.699999999999989,
     "sizeFrom": "SDSS",
     "redshift": 0.24398,
-    "lightTravelYears": 2975001980.210971
+    "lightTravelYears": 2975001980.210971,
+    "hidden": true
   },
   {
     "simbad": "NVSS J140656+550401",
@@ -602,6 +612,7 @@
     "angle": 20.5,
     "sizeFrom": "SDSS",
     "redshift": 0.32749,
-    "lightTravelYears": 3783232009.8082385
+    "lightTravelYears": 3783232009.8082385,
+    "hidden": true
   }
 ]
