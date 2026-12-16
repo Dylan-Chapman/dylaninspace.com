@@ -71,6 +71,9 @@ To label a new image's photograph:
 3. In the dev server, open the viewer with "Labels" on and go through the galaxies behind, hiding any the photograph doesn't really show.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
+A link in the image's text can open the viewer with the labels on and one of the objects chosen, as [`spec.md`](spec.md) describes.
+It opens the viewer as the page's other links to it do, so the back button or closing the viewer returns the reader to the text.
+
 ## What the 3D view shows
 
 In the 3D view, an "About" button in the bar opens a short card that says what the view shows: the stars at their distances from Gaia, and the photograph laid flat at one distance.

@@ -105,6 +105,14 @@ Touch screens have no pointing, so on a phone the link and the viewer's "Labels"
 The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
 Where they are, how large and how far away is fetched from SIMBAD, so no distance is typed by hand.
 
+An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer with the objects labeled, and with `object` given, with that object chosen and its panel open, such as `<PhotographLink object="NGC 5474">NGC 5474</PhotographLink>`.
+The reader can look, close the viewer and keep reading where they were.
+Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most, so the text doesn't turn into a tour.
+The link's words say what it shows, as any link's do.
+The build stops if `object` names something the photograph doesn't label, since the link would open the viewer with nothing chosen.
+Without JavaScript there's no viewer to open, so the words read as plain text.
+Stars can't be chosen on the photograph yet, so a link can't point at a star.
+
 ### The finder chart
 
 Under the section's lines, a finder chart closes in on the photograph in two numbered panels.

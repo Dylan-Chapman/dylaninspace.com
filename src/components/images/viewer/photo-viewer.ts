@@ -182,7 +182,7 @@ function setUp(
       showDepth(in3d, view);
       addViewerStep(
         withLabels(
-          in3d ? depthAddressOf(view ?? {}) : photoAddressOf({}),
+          in3d ? depthAddressOf(view ?? {}) : photoAddressOf(view ?? {}),
           labeled,
         ),
       );
@@ -193,6 +193,12 @@ function setUp(
   if (labelsOpener) {
     labelsOpener.hidden = false;
     openFrom(labelsOpener.querySelector("a")!, false, undefined, true);
+  }
+  for (const textLink of document.querySelectorAll<HTMLAnchorElement>(
+    "a[data-photograph-link]",
+  )) {
+    textLink.href = textLink.dataset.photographLink!;
+    openFrom(textLink, false, viewIn(textLink.hash), true);
   }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {

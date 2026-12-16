@@ -4,6 +4,7 @@ import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
+import PhotographLink from "@/components/images/PhotographLink.astro";
 import {
   catalogOf,
   hasTripSky,
@@ -48,6 +49,11 @@ const {
 const { Content } = await render(entry);
 const { size: catalogSize, others, behind } = catalogOf(entry);
 const distance = object?.distance;
+// Set before the text is drawn, so each <PhotographLink> in it can check the
+// object it names.
+Astro.locals.labeledInPhotograph = [...others, ...behind].map(
+  ({ simbad }) => simbad,
+);
 const names = withSharplessName(object?.names ?? [], catalogSize);
 // What the other objects are compared with, in running text.
 const mainName = depth?.name ?? title.replace(/^The /, "the ");
@@ -95,5 +101,5 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   newer={newer}
   older={older}
 >
-  <Content components={mdxComponents} />
+  <Content components={{ ...mdxComponents, PhotographLink }} />
 </ImagePage>

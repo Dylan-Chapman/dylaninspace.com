@@ -462,7 +462,7 @@
     & > :is(ul, ol) > li::marker {
       color: var(--ink-muted);
     }
-    & a {
+    & a[href] {
       color: var(--accent);
       text-decoration: underline;
       text-decoration-thickness: 1px;

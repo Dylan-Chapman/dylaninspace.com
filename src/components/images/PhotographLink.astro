@@ -1,0 +1,24 @@
+---
+/**
+ * A link in an image's text that opens the viewer with the objects labeled,
+ * and with `object` chosen if it's given, so the text can point the reader at
+ * what it describes. Without the viewer's script it reads as plain text, since
+ * it has nowhere to go.
+ */
+import { photographLinkAddress } from "./photograph-link";
+
+interface Props {
+  /** The object's name in SIMBAD, such as `NGC 5474`. */
+  object?: string;
+}
+
+const address = photographLinkAddress(
+  Astro.props.object,
+  Astro.locals.labeledInPhotograph,
+);
+---
+
+{/* The viewer's script gives it its href. */}
+<a data-photograph-link={address}>
+  <slot />
+</a>
