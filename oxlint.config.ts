@@ -24,6 +24,27 @@ const pathOf = (folder: string) =>
 const listed = (folders: string[]) =>
   new Intl.ListFormat("en", { type: "conjunction" }).format(folders);
 
+// Code in utils runs in tests and build scripts without Astro, so it imports
+// nothing else from the site and nothing from Astro. It reaches the rest of
+// utils with `./` or `@/utils/`, so an import starting with `../` could only
+// lead out of the folder.
+const UTILS_PATTERNS = [
+  {
+    group: ["@/**", "!@/utils/**"],
+    message: "Code in utils may import only from utils.",
+  },
+  {
+    group: ["../**"],
+    message:
+      "Code in utils imports other parts of utils with `@/utils/`, not `../`.",
+  },
+  {
+    regex: String.raw`^astro([:/]|$)`,
+    message:
+      "Code in utils runs in tests and build scripts without Astro, so it may not import Astro.",
+  },
+];
+
 /**
  * Rules that stop code in each folder of a level from importing the
  * folders before it or beside it, whether the import starts with `@/` or
@@ -36,6 +57,15 @@ const listed = (folders: string[]) =>
 function importRulesFor(level: number): OxlintOverride[] {
   const later = IMPORT_ORDER.slice(level + 1).flat();
   return IMPORT_ORDER[level].flatMap((folder) => {
+    if (folder === "utils")
+      return [
+        {
+          files: ["src/utils/**"],
+          rules: {
+            "no-restricted-imports": ["error", { patterns: UTILS_PATTERNS }],
+          },
+        },
+      ];
     const others = IMPORT_ORDER.slice(0, level + 1)
       .flat()
       .filter((other) => other !== folder);
@@ -50,11 +80,6 @@ function importRulesFor(level: number): OxlintOverride[] {
       folder !== "pages" && {
         regex: String.raw`^(@/|(\.\./)+)entries(\.ts)?$`,
         message,
-      },
-      folder === "utils" && {
-        regex: String.raw`^astro([:/]|$)`,
-        message:
-          "Code in utils runs in tests and build scripts without Astro, so it may not import Astro.",
       },
     ].filter((pattern) => pattern !== false);
     return patterns.length > 0
