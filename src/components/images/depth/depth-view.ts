@@ -407,7 +407,10 @@ export async function openDepthView(
         },
         photographed,
       );
+      const name = nameOf(details);
+      if (name) marks.nameStar(star, name);
       keepInView();
+      motion.redraw();
     });
     scale.showRange({ nearest, likely, farthest });
     motion.redraw();

@@ -115,7 +115,7 @@ Without `object`, `star` or `behind`, the link opens the viewer with every objec
 The reader can look, close the viewer and keep reading where they were.
 Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most and once for each thing, so the text doesn't turn into a tour.
 The link's words say what it shows, as any link's do.
-A sentence can't start with the link, since MDX makes a line that starts with a component a paragraph of its own.
+A sentence can't start with the link, since Prettier puts a blank line before a line that starts with a component and so splits the paragraph in two.
 The build stops if `object` names something the photograph doesn't label, if `star` names a star its details don't list, or if `behind` is used where no galaxy behind is labeled, since the link would open the viewer with nothing to show.
 Without JavaScript there's no viewer to open, so the words read as plain text.
 

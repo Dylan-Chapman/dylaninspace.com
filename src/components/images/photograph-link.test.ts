@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PlateSolve } from "@/utils/stars";
-import { photographLinkAddress, starFinderByName } from "./photograph-link";
+import {
+  linksToStars,
+  photographLinkAddress,
+  starFinderByName,
+} from "./photograph-link";
 
 // Like the Pinwheel's, whose text names two companions, with one galaxy
 // behind, and two stars like the Rosette's.
@@ -82,6 +86,29 @@ describe("what stops the build", () => {
 
   it("a link outside an image's text", () => {
     expect(() => photographLinkAddress({}, undefined)).toThrow();
+  });
+});
+
+describe("whether an image's text links to a star", () => {
+  it("does when a link names one or several stars", () => {
+    expect(
+      linksToStars('Its light comes from <PhotographLink star="HD 46150">'),
+    ).toBe(true);
+    expect(
+      linksToStars(
+        'the brightest, <PhotographLink\n  star="HD 46150, HD 46223"\n>two</PhotographLink>',
+      ),
+    ).toBe(true);
+  });
+
+  it("doesn't when its links name only objects or the galaxies behind", () => {
+    expect(
+      linksToStars(
+        '<PhotographLink object="NGC 5474">one</PhotographLink> and <PhotographLink behind>more</PhotographLink>',
+      ),
+    ).toBe(false);
+    expect(linksToStars("A star chosen in the 3D view.")).toBe(false);
+    expect(linksToStars(undefined)).toBe(false);
   });
 });
 

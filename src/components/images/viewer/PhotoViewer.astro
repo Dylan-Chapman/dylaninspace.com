@@ -31,9 +31,10 @@ interface Props {
    * What the 3D view needs, for an image with star data: the starless
    * photograph at full size, where to fetch the stars and any star details,
    * how far away the photographed object is in light-years, whether it's
-   * another galaxy, the plate solve, and where to fetch the sky its trip in
-   * from the ground starts from, if it has one. Without it the viewer has
-   * no 3D view.
+   * another galaxy, the plate solve, where to fetch the sky its trip in
+   * from the ground starts from, if it has one, and whether the image's text
+   * links to stars, which the photograph then rings. Without it the viewer
+   * has no 3D view.
    */
   depth?: {
     starless: string;
@@ -44,6 +45,7 @@ interface Props {
     name?: string;
     galaxy?: boolean;
     plateSolve: PlateSolve;
+    linksToStars?: boolean;
   };
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */
   objects?: ObjectInView[];
@@ -285,7 +287,12 @@ const STAGE_FOOT =
       </div>
     )}
   </div>
-  <ViewerControls id={controls} depth={Boolean(depth)} objects={labels} />
+  <ViewerControls
+    id={controls}
+    depth={Boolean(depth)}
+    objects={labels}
+    linked-stars={Boolean(depth?.linksToStars)}
+  />
   {depth && <AboutDepthView id={about} />}
 </dialog>
 

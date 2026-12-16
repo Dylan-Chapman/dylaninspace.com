@@ -67,6 +67,7 @@ export function starMarks(
   const hoverRings = marks.querySelectorAll("[data-hover-ring]");
   const tag = marks.querySelector<HTMLElement>("[data-chosen-tag]")!;
   const tagText = tag.querySelector<HTMLElement>("[data-object-name]")!;
+  let tagged = -1;
   const labelRings = marks.querySelectorAll("[data-object-rings]");
   const hiddenRings = marks.querySelectorAll("[data-hidden-rings]");
   const labels = [...marks.querySelectorAll<HTMLElement>("[data-object-tag]")];
@@ -322,7 +323,7 @@ export function starMarks(
 
     /**
      * Rings and labels the objects and stars a link from the text shows
-     * together. A star is tagged with its distance until `nameStar` names it.
+     * together. A star is tagged with its distance until it's named.
      */
     showGroup(objects: number[], shown: number[]) {
       groupObjects = objects;
@@ -342,8 +343,9 @@ export function starMarks(
       );
     },
 
-    /** Tags a star the group shows with its name. */
+    /** Tags a star with its name, where it's chosen or a link shows it. */
     nameStar(star: number, name: string) {
+      if (star === tagged) tagText.textContent = name;
       const label = groupStars.get(star)?.querySelector("[data-object-name]");
       if (label) label.textContent = name;
     },
@@ -351,6 +353,7 @@ export function starMarks(
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
+      tagged = choice;
       if (choice < 0) return;
       const object = choices.objectOf(choice);
       if (object >= 0) {
