@@ -16,34 +16,13 @@ const IMPORT_ORDER = [
   ["utils"],
 ];
 
-const TOP_LEVEL = ["pages", "layouts", "utils"];
+const TOP_LEVEL = ["pages", "layouts"];
 
 const pathOf = (folder: string) =>
   TOP_LEVEL.includes(folder) ? `src/${folder}` : `src/components/${folder}`;
 
 const listed = (folders: string[]) =>
   new Intl.ListFormat("en", { type: "conjunction" }).format(folders);
-
-// Code in utils runs in tests and build scripts without Astro, so it imports
-// nothing else from the site and nothing from Astro. It reaches the rest of
-// utils with `./` or `@/utils/`, so an import starting with `../` could only
-// lead out of the folder.
-const UTILS_PATTERNS = [
-  {
-    group: ["@/**", "!@/utils/**"],
-    message: "Code in utils may import only from utils.",
-  },
-  {
-    group: ["../**"],
-    message:
-      "Code in utils imports other parts of utils with `@/utils/`, not `../`.",
-  },
-  {
-    regex: String.raw`^astro([:/]|$)`,
-    message:
-      "Code in utils runs in tests and build scripts without Astro, so it may not import Astro.",
-  },
-];
 
 /**
  * Rules that stop code in each folder of a level from importing the
@@ -57,15 +36,6 @@ const UTILS_PATTERNS = [
 function importRulesFor(level: number): OxlintOverride[] {
   const later = IMPORT_ORDER.slice(level + 1).flat();
   return IMPORT_ORDER[level].flatMap((folder) => {
-    if (folder === "utils")
-      return [
-        {
-          files: ["src/utils/**"],
-          rules: {
-            "no-restricted-imports": ["error", { patterns: UTILS_PATTERNS }],
-          },
-        },
-      ];
     const others = IMPORT_ORDER.slice(0, level + 1)
       .flat()
       .filter((other) => other !== folder);
@@ -101,7 +71,34 @@ export default defineConfig({
     "unicorn/no-new-array": "off",
   },
   overrides: [
-    ...IMPORT_ORDER.flatMap((_, level) => importRulesFor(level)),
+    // Every folder but utils, which comes last and has its own rule below.
+    ...IMPORT_ORDER.slice(0, -1).flatMap((_, level) => importRulesFor(level)),
+    {
+      // Code in utils runs in tests and build scripts without Astro, so it
+      // imports nothing else from the site and nothing from Astro. It reaches
+      // the rest of utils with `./` or `@/utils/`, so an import starting with
+      // `../` could only lead out of the folder.
+      files: ["src/utils/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["@/**", "!@/utils/**", "../**"],
+                message:
+                  "Code in utils may import only from utils, using `./` or `@/utils/`.",
+              },
+              {
+                regex: String.raw`^astro([:/]|$)`,
+                message:
+                  "Code in utils runs in tests and build scripts without Astro, so it may not import Astro.",
+              },
+            ],
+          },
+        ],
+      },
+    },
     {
       // Astro generates this file and expects its triple-slash references.
       files: ["src/env.d.ts"],
