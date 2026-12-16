@@ -640,7 +640,10 @@ export function starAt(stars: Circle[], [x, y]: Point) {
   return nearest;
 }
 
-/** The stars drawn at places, skipping a place with none or no place. */
+/**
+ * The stars drawn at the given places, skipping places with no star or no
+ * position.
+ */
 export const starsAt = (stars: Circle[], places: (Point | undefined)[]) =>
   places.flatMap((at) => {
     const star = at && starAt(stars, at);
