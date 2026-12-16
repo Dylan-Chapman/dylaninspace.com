@@ -32,7 +32,11 @@ import { galaxyBehindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
 import { objectInView } from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
-import { smallerCopies, type PhotoFile } from "@/utils/photo-files";
+import {
+  SMALLEST_COPY,
+  smallerCopies,
+  type PhotoFile,
+} from "@/utils/photo-files";
 
 interface Props {
   title: string;
@@ -178,7 +182,6 @@ async function photoFiles(src: ImageMetadata): Promise<PhotoFile[]> {
   );
 }
 const photographFiles = await photoFiles(image.src);
-const full = photographFiles.at(-1)!;
 const starlessFiles = depth && (await photoFiles(depth.starless));
 
 // The photograph is as large as fits on the first screen: as wide as the
@@ -211,11 +214,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
       <div class="max-md:-mx-6" style={`--photo-height: ${heightIn("dvh")}`}>
         <div class="mx-auto w-fit ring-1 ring-rule">
           <PhotoViewer
-            full={{
-              src: full.src,
-              width: image.src.width,
-              height: image.src.height,
-            }}
+            size={{ width: image.src.width, height: image.src.height }}
             alt={image.alt}
             title={title}
             files={photographFiles}
@@ -229,7 +228,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             <Image
               src={image.src}
               alt={image.alt}
-              widths={[800, 1400, 2000]}
+              widths={[800, 1400, SMALLEST_COPY]}
               sizes={sizes}
               loading="eager"
               fetchpriority="high"

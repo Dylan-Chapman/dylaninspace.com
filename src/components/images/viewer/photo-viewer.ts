@@ -100,16 +100,18 @@ function setUp(
   const controlsCard = dialog.querySelector<HTMLElement>(
     "[data-viewer-controls]",
   )!;
-  const loadSharper = sharperPhoto(
-    photo,
-    part("loading"),
-    shown,
-    photograph.files,
-  );
+  const loadSharper = sharperPhoto(photo, part("loading"), shown, photograph);
   const longest = Math.max(photograph.width, photograph.height);
-  zoom.whenScaled((scale) =>
-    loadSharper(scale * longest * window.devicePixelRatio),
-  );
+  let needed = 0;
+  const loadIfShown = () => {
+    if (!depth?.shown) loadSharper(needed);
+  };
+  zoom.whenScaled((scale) => {
+    needed = scale * longest * window.devicePixelRatio;
+    // Opening the viewer fits the photograph before choosing which view to
+    // show, so wait until then; the 3D view has files of its own.
+    queueMicrotask(loadIfShown);
+  });
 
   // The 3D view is drawn with WebGL2. A browser without it gets no 3D button,
   // no "View in 3D" link, and treats a 3D view's address as any other.
@@ -135,6 +137,7 @@ function setUp(
     } else {
       depth?.hide();
       labels.showView(view);
+      loadIfShown();
     }
   }
 

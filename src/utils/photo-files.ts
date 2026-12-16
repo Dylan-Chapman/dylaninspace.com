@@ -6,7 +6,12 @@ export interface PhotoFile {
   longest: number;
 }
 
-const COPY_SIZES = [2048, 4096, 8192];
+/**
+ * The longer side of the smallest copy. The page's own photograph is at most
+ * this wide, so the viewer never loads a copy barely sharper than it.
+ */
+export const SMALLEST_COPY = 2048;
+const COPY_SIZES = [SMALLEST_COPY, 4096, 8192];
 
 // A copy less than this much smaller than the full-size file would save too
 // little to be worth an extra download on the way to it.
