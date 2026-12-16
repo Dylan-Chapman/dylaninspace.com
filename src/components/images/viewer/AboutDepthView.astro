@@ -1,0 +1,32 @@
+---
+/**
+ * A card that says what the 3D view shows and what it can't, so the
+ * photograph laid flat among the stars isn't mistaken for a model of the
+ * object in depth.
+ */
+import ViewerCard from "./ViewerCard.astro";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<ViewerCard id={id} label="About this view" heading="About this view">
+  <div class="space-y-3 text-sm/relaxed">
+    <p>
+      Each star is placed at its distance from Earth, as measured by the Gaia
+      spacecraft.
+    </p>
+    <p>
+      The photograph, with its stars removed, is laid flat at the distance of
+      what it shows. It doesn’t show how deep the object itself is.
+    </p>
+    <p>
+      Gaia couldn’t place every star, so some are missing, and the farther away
+      a star is, the less certain its distance. Choose a star to see the range
+      of distances it could be at, on the scale under the view.
+    </p>
+  </div>
+</ViewerCard>

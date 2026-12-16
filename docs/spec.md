@@ -47,7 +47,8 @@ The concept images in `design/concepts/` were made with an image generator while
 - **Writing:** every piece, newest first, in a list on paper over the sky.
 - **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece.
   It's written on a sheet of paper on the sky.
-- **Images:** every image, newest first, shown large on the sky, with when it was taken.
+- **Images:** every image, newest first by when it was shared, shown large on the sky, with when it was taken.
+  The line at the top says the order is when each was shared, since a photograph taken long ago and shared now would otherwise look out of place.
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, and links to the newer and older image.
 - **Archive:** every entry under the year it was published, on a sheet of paper for each year, with its date, whether it is writing or an image, a line of text and its glyph.
 - **About:** who Dylan is, on a sheet of paper on the sky.

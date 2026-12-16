@@ -10,6 +10,7 @@ import SkyLookupNote from "../SkyLookupNote.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
+import AboutDepthView from "./AboutDepthView.astro";
 import ControlsButton from "./ControlsButton.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "./StageHint.astro";
@@ -67,6 +68,7 @@ const labels = objects.length > 0;
 const listed = objects.filter((object) => !object.behind);
 const id = VIEWER_ID;
 const controls = `${id}-controls`;
+const about = `${id}-about`;
 // Where a stage's hint and loading line go, across the bottom of the stage.
 const STAGE_FOOT =
   "pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4";
@@ -151,6 +153,17 @@ const STAGE_FOOT =
             Actual size
           </button>
         </div>
+        {depth && (
+          <button
+            type="button"
+            popovertarget={about}
+            data-depth-only
+            hidden
+            class="viewer-button ml-3"
+          >
+            About
+          </button>
+        )}
         <ControlsButton card={controls} />
         {labels && (
           <button
@@ -261,6 +274,7 @@ const STAGE_FOOT =
     )}
   </div>
   <ViewerControls id={controls} depth={Boolean(depth)} objects={labels} />
+  {depth && <AboutDepthView id={about} />}
 </dialog>
 
 <style>

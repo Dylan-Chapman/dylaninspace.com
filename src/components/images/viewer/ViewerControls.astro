@@ -3,7 +3,7 @@
  * A card listing what the mouse and the keys do in whichever of the viewer's
  * views is showing, opened by the Controls button in the bar or by pressing ?.
  */
-import Close from "@lucide/astro/icons/x";
+import ViewerCard from "./ViewerCard.astro";
 import { choosable, viewerGestures } from "./viewer-gestures";
 
 interface Props {
@@ -23,25 +23,7 @@ const SHOWN_ONLY = {
 };
 ---
 
-<div
-  id={id}
-  popover
-  data-viewer-controls
-  aria-label="Controls"
-  class="inset-auto top-16 right-4 m-0 w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink"
->
-  <div class="mb-3 flex items-center justify-between">
-    <p class="label text-ink-muted">Mouse</p>
-    <button
-      type="button"
-      popovertarget={id}
-      popovertargetaction="hide"
-      aria-label="Close"
-      class="viewer-button -my-1.5 -mr-2.5"
-    >
-      <Close size={16} stroke-width={1.5} aria-hidden="true" />
-    </button>
-  </div>
+<ViewerCard id={id} label="Controls" heading="Mouse" data-viewer-controls>
   <div class="sections">
     <dl class="controls mouse">
       <div data-photo-only class="contents">
@@ -125,7 +107,7 @@ const SHOWN_ONLY = {
       <dd>Show these controls</dd>
     </dl>
   </div>
-</div>
+</ViewerCard>
 
 <style>
   /* Both lists share the columns, so their descriptions line up. */
