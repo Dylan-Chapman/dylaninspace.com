@@ -46,7 +46,8 @@ Clicking or tapping a labeled object on the photograph, or its name, opens the s
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little further than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
-Only an object whose label shows can be chosen on the photograph, since without labels nothing shows the reader it can be.
+Only an object whose label shows can be chosen by clicking or tapping the photograph, since without labels nothing shows the reader it can be.
+A link in the image's text can choose one while the labels are off, and then its ring and name are the only ones that show.
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
@@ -71,7 +72,7 @@ To label a new image's photograph:
 3. In the dev server, open the viewer with "Labels" on and go through the galaxies behind, hiding any the photograph doesn't really show.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
-A link in the image's text can open the viewer with the labels on and one of the objects chosen, as [`spec.md`](spec.md) describes.
+A link in the image's text can open the viewer with one of the objects chosen, or with all of them labeled, as [`spec.md`](spec.md) describes.
 It opens the viewer as the page's other links to it do, so the back button or closing the viewer returns the reader to the text.
 
 ## What the 3D view shows

@@ -105,7 +105,9 @@ Touch screens have no pointing, so on a phone the link and the viewer's "Labels"
 The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
 Where they are, how large and how far away is fetched from SIMBAD, so no distance is typed by hand.
 
-An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer with the objects labeled, and with `object` given, with that object chosen and its panel open, such as `<PhotographLink object="NGC 5474">NGC 5474</PhotographLink>`.
+An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer with one object chosen and its panel open, such as `<PhotographLink object="NGC 5474">NGC 5474</PhotographLink>`.
+The labels stay off, so the chosen object's ring and name are the only marks on the photograph, and the reader sees just what the sentence mentions; the "Labels" button shows the rest.
+Without `object`, the link opens the viewer with every object labeled instead, for text about all of them at once, such as the small smudges around a galaxy that are galaxies themselves.
 The reader can look, close the viewer and keep reading where they were.
 Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most, so the text doesn't turn into a tour.
 The link's words say what it shows, as any link's do.

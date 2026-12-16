@@ -4,21 +4,21 @@ import { photographLinkAddress } from "./photograph-link";
 const labeled = ["NGC 5474", "NGC 5477", "LEDA 2480744"];
 
 describe("photographLinkAddress", () => {
-  it("opens the photograph with the objects labeled when no object is named", () => {
+  it("labels every object when none is named", () => {
     expect(photographLinkAddress(undefined, labeled)).toBe(
       "#photograph?labels",
     );
   });
 
-  it("chooses a named object as well", () => {
+  it("chooses the object without labeling the others", () => {
     expect(photographLinkAddress("NGC 5474", labeled)).toBe(
-      "#photograph?object=NGC%205474&labels",
+      "#photograph?object=NGC%205474",
     );
   });
 
   it("chooses a galaxy behind by its name in SIMBAD", () => {
     expect(photographLinkAddress("LEDA 2480744", labeled)).toBe(
-      "#photograph?object=LEDA%202480744&labels",
+      "#photograph?object=LEDA%202480744",
     );
   });
 

@@ -203,7 +203,7 @@ function setUp(
     "a[data-photograph-link]",
   )) {
     textLink.href = textLink.dataset.photographLink!;
-    openFrom(textLink, false, viewIn(textLink.hash), true);
+    openFrom(textLink, false, viewIn(textLink.hash), labelsIn(textLink.hash));
   }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {
