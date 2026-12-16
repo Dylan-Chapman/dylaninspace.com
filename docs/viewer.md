@@ -76,9 +76,9 @@ To label a new image's photograph:
 The 3D view places the starless photograph, flat, at the object's distance, and each star along the line through its pixel, at its own distance, so the view from Earth shows every star where the photograph has it.
 At Earth it shows the photograph with its own stars, and as the reader leaves, it fades to the starless photograph with the stars drawn over it.
 The fade is finished before the photograph's stars and the drawn ones have moved a pixel apart, which is within a few light-years of Earth.
-It takes the same short time however quickly the reader leaves, so it's seen rather than snapping, and it ends before a turn of the wheel stops gliding.
 The photograph's stars move outward as the photograph grows, while the drawn stars move as their own distance says, so a fade that ended later would leave each star showing twice, a few pixels apart, wherever the reader stopped.
 The pace is set by whichever is nearer, the photograph or most of the stars, so a galaxy far beyond every star fades as quickly.
+The fade takes the same short time however quickly the reader leaves, so it's seen rather than snapping, and it ends before a turn of the wheel stops gliding.
 How brightly and widely a star is drawn was matched by eye to the stars on the Rosette's photograph.
 Other photographs show the same star differently: the California Nebula's, taken through narrowband filters with a coarser pixel scale, shows a star far fainter and packed into fewer pixels.
 So each photograph's stars are measured against its starless version, and its stars are drawn brighter or fainter, and wider or narrower, by how they compare with the Rosette's.

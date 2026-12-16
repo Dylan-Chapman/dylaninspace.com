@@ -8,7 +8,8 @@
 - Optional boolean props default to false and are named for what turning them on does, so adding the bare attribute changes the behavior (`hide-glyph`, `full-bleed`).
 - Markdown and MDX, docs and entries alike, put each sentence on its own line and never wrap a sentence, so changing a word changes only its own line.
   In a list, a sentence after the first goes on its own line, indented under the item.
-- Docs use lists rather than tables for anything written in sentences, since Prettier pads every row of a table to its longest cell, so changing one cell rewrites the whole table.
+- Docs use lists rather than tables for anything written in sentences.
+  Prettier pads every row of a table to its longest cell, so changing one cell rewrites the whole table.
   A table is fine for short, record-like rows, such as a credits file.
 
 ### Running checks
