@@ -28,7 +28,11 @@ import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
 import { lightArrival } from "@/utils/light-arrival";
-import { describeSize, type CatalogSize } from "@/utils/object-size";
+import {
+  describeRealSize,
+  describeSize,
+  type CatalogSize,
+} from "@/utils/object-size";
 import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
@@ -78,7 +82,10 @@ const details = [
     ? [
         {
           label: "Real size",
-          value: describeSize(size, size.distance),
+          // "Its light" gives the distance as how long ago the light left.
+          value: light
+            ? describeRealSize(size, size.distance)
+            : describeSize(size, size.distance),
           note: "size-note",
         },
       ]

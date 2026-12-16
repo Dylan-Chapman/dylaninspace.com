@@ -73,10 +73,11 @@ It comes before the observation log because it shows anyone where the photograph
 Most of what's photographed is too faint to see by eye, so the section mostly gives a sense of place, such as "just beside Tejat, at Gemini's feet"; for the few things the eye can see, the same lines work as directions too.
 The numbers a photographer would use, the middle of the photograph in right ascension and declination and its pixel scale, go in the observation log.
 These are worked out from the plate solve when the site is built, so they're never typed by hand.
-Right after the line on how much sky it spans, another, labeled "Real size", says how large the photographed object really is and how far away, such as "About 130,000 light-years across, 21 million light-years away", so the reader can set the size in our sky beside the real one.
+Right after the line on how much sky it spans, another, labeled "Real size", says how large the photographed object really is, such as "About 130,000 light-years across", so the reader can set the size in our sky beside the real one.
 It's the one line in "In the sky" about what the object is rather than where it is, and it sits there because it turns the line above it from an angle into a size.
 Its label says "Real" so it isn't read as the photograph's size, next to the line on how much sky the photograph spans.
 Under it, a line labeled "Its light" says when the light in the photograph left and when it was gathered, such as "Left about 4,600 years ago, gathered over six nights in January 2023", from the object's distance and the nights it was taken.
+It gives the distance as how long ago the light left, so "Real size" leaves the distance out rather than saying the same number twice; an image with no nights listed says the distance in "Real size" instead.
 It's there to set the nights of photographing beside the time the light took to arrive, so the page moves from the backyard out to the object.
 It stays plain, without lyrical wording, since the same words appear on every astrophotography image.
 The size comes from a catalog's size on the sky and the image's distance, never from the photograph, since a galaxy's frame is mostly empty space and a nebula can run past the frame.
