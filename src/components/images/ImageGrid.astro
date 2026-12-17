@@ -1,0 +1,22 @@
+---
+/**
+ * The older images, in rows that fill the page's width with ImageTiles.
+ * The stretchy last item keeps a short last row from being blown up to the
+ * full width.
+ */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<ol
+  class:list={[
+    "flex flex-wrap gap-x-6 gap-y-12 after:grow-[999] after:content-['']",
+    className,
+  ]}
+>
+  <slot />
+</ol>

@@ -1,31 +1,42 @@
 ---
 import IndexPage from "@/layouts/IndexPage.astro";
 import EmptyState from "@/components/common/EmptyState.astro";
+import ImageGrid from "@/components/images/ImageGrid.astro";
 import ImageRow from "@/components/images/ImageRow.astro";
+import ImageTile from "@/components/images/ImageTile.astro";
 import { imageHref, images, tagsOf } from "@/entries";
 
-const entries = await images();
+const [newest, ...older] = await images();
 ---
 
 <IndexPage
   title="Images"
   lede="Photographs, mostly of the night sky, in the order I’ve shared them, newest first."
 >
-  {entries.length > 0 ? (
-    <ol class="space-y-16">
-      {entries.map((image, i) => (
-        <ImageRow
+  {newest ? (
+    <ImageRow
+      title={newest.data.title}
+      href={imageHref(newest)}
+      date={newest.data.date}
+      taken={newest.data.taken}
+      kind={tagsOf(newest)}
+      image={{ src: newest.data.image, alt: newest.data.alt }}
+    />
+  ) : (
+    <EmptyState>No photographs here yet.</EmptyState>
+  )}
+  {older.length > 0 && (
+    <ImageGrid class="mt-20">
+      {older.map((image) => (
+        <ImageTile
           title={image.data.title}
           href={imageHref(image)}
           date={image.data.date}
           taken={image.data.taken}
           kind={tagsOf(image)}
           image={{ src: image.data.image, alt: image.data.alt }}
-          eager={i === 0}
         />
       ))}
-    </ol>
-  ) : (
-    <EmptyState>No photographs here yet.</EmptyState>
+    </ImageGrid>
   )}
 </IndexPage>
