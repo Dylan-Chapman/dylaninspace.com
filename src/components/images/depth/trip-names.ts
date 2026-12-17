@@ -67,10 +67,9 @@ export function drawNames(moment: TripMoment): Target[] {
   ];
   const serif = (pixels: number, weight = 400) =>
     `italic ${weight} ${pixels}px ${styles.serif}`;
-  // The photograph's name goes beside the frame as it's drawn now, rather
-  // than where the panel put it, since the frame starts out enlarged. It
-  // moves around the frame as the sky turns, so it keeps its place among the
-  // stars.
+  // The photograph's name starts where the panel put it, and moves out as
+  // the frame grows so it stays clear of it. It moves around the frame as the
+  // sky turns, so it keeps its place among the stars.
   const frame = drawnFrame(moment.photograph);
   const besideFrame = (away: Point, text: string, size: number): Point => {
     context.font = serif(size, BOLD_NAME_WEIGHT);

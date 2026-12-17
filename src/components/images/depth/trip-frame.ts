@@ -24,7 +24,7 @@ export function drawnFrame(photograph: Point[]): Point[] {
 
 /**
  * Where the middle of the photograph's baseline goes when its name, `width`
- * by `size`, has its middle `away` from the frame's middle, or further out
+ * by `size`, has its middle `away` from the frame's middle, or farther out
  * in the same direction when that's too close to the frame. As `away` and
  * the frame turn, the name moves smoothly around the frame, just clear of
  * its outline.
