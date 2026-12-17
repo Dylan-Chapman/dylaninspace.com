@@ -45,9 +45,9 @@ const { day, month } = dateParts(date);
       datetime={date.toISOString().slice(0, 10)}
       class="label border-r border-rule pr-4 text-ink-muted"
     >
-      {day}
-      <br />
       {month}
+      <br />
+      {day}
     </time>
     <span>
       <span class="block font-serif text-2xl leading-tight group-hover:text-accent">

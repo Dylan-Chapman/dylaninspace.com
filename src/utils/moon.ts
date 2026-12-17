@@ -27,7 +27,7 @@ const NAMES = [
  * within about a percent.
  */
 export function moonPhase(date: Date) {
-  // Centuries since noon on 1 January 2000.
+  // Centuries since noon on January 1, 2000.
   const t = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / DAY / 36_525;
   // How far the moon is ahead of the sun on average, and where the sun and
   // the moon are in their own uneven orbits, in degrees.
