@@ -30,7 +30,7 @@ type Measured = Pick<
  * in front of another galaxy, from whether it looks spread out. Crowded and
  * glowing parts of our own galaxy throw off the color of real stars too, so
  * that check is left to photographs of other galaxies, where a spread-out
- * source is most likely a piece of the galaxy or a galaxy further away.
+ * source is most likely a piece of the galaxy or a galaxy farther away.
  */
 export function isLikelyStar(
   row: Measured,
