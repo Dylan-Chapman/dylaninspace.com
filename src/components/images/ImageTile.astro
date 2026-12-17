@@ -18,12 +18,10 @@ interface Props {
 const { title, href, date, image } = Astro.props;
 
 // Each tile grows in proportion to its photograph's width over its height, so
-// every photograph in a row ends up the same height and none is cropped. On
-// phones, each takes the full width.
+// every photograph in a row ends up the same height and none is cropped.
 const aspectRatio = image.src.width / image.src.height;
-// How wide the tile is shown, for choosing which image width to load: about
-// 17rem per unit of aspect ratio at the page's full width, and a third of the
-// screen for a 4:3 photograph on a tablet. Measured on the samples page.
+// Roughly how wide the tile is shown, for choosing which image width to load.
+// Measured at a few window widths.
 const wideRem = Math.min(aspectRatio * 17, 67).toFixed(1);
 const tabletVw = Math.min(aspectRatio * 25, 100).toFixed(0);
 ---
