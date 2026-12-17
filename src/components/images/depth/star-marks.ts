@@ -14,7 +14,7 @@ import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
 import { placeObjectNames, type ShownName } from "../place-object-names";
 import { lineNearStar } from "./line-near-star";
-import { movedApart, namesRest } from "./names-rest";
+import { moved, namesRest } from "./names-rest";
 import { outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
 import { distanceTag } from "./star-description/distance";
@@ -45,9 +45,9 @@ const NAME_REACH = 160;
 // in a quarter of a second, so names keeping clear of it while the view moves
 // would jump from place to place.
 const NAMES_REST_MS = 250;
-// How far a ring or the stretch of line names keep clear of has to move
-// between frames, in pixels, for the view to count as moving, so the last
-// slow pixels of a glide count as still.
+// How far a ring, or the part of the star's line that names keep clear of,
+// has to move between frames, in pixels, for the view to count as moving, so
+// the last slow pixels of a glide count as still.
 const MOVING_PX = 0.5;
 
 type Point = { x: number; y: number };
@@ -297,7 +297,7 @@ export function starMarks(
       spots.set(i, { x: (left + right) / 2, y: (top + bottom) / 2 }),
     );
     const hold = holdNamesFor(
-      movedApart(lastSpots, spots, MOVING_PX),
+      moved(lastSpots, spots, MOVING_PX),
       performance.now(),
     );
     lastSpots = spots;
@@ -446,7 +446,12 @@ export function starMarks(
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
-      if (choice !== tagged) lastPlaces.delete(tag);
+      // The tag and the line now mark something else, so their moving there
+      // doesn't count as the view moving.
+      if (choice !== tagged) {
+        lastPlaces.delete(tag);
+        lastSpots.clear();
+      }
       tagged = choice;
       if (choice < 0) return;
       const object = choices.objectOf(choice);

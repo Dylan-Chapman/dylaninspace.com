@@ -7,7 +7,7 @@ type Point = { x: number; y: number };
  * between them. Something in only one of them doesn't count, so a name that
  * appears as it's pointed at doesn't count as the view moving.
  */
-export function movedApart<K>(
+export function moved<K>(
   before: Map<K, Point>,
   after: Map<K, Point>,
   px: number,

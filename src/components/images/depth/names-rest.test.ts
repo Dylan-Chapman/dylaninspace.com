@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { movedApart, namesRest } from "./names-rest";
+import { moved, namesRest } from "./names-rest";
 
 describe("whether the view moved between frames", () => {
   const before = new Map([
@@ -12,7 +12,7 @@ describe("whether the view moved between frames", () => {
       ["a", { x: 100, y: 100 }],
       ["b", { x: 200, y: 200.5 }],
     ]);
-    expect(movedApart(before, after, 0.5)).toBe(true);
+    expect(moved(before, after, 0.5)).toBe(true);
   });
 
   it("didn't when everything moved less than that", () => {
@@ -20,7 +20,7 @@ describe("whether the view moved between frames", () => {
       ["a", { x: 100.2, y: 100.2 }],
       ["b", { x: 199.8, y: 200 }],
     ]);
-    expect(movedApart(before, after, 0.5)).toBe(false);
+    expect(moved(before, after, 0.5)).toBe(false);
   });
 
   it("didn't just because something appeared or went", () => {
@@ -28,7 +28,7 @@ describe("whether the view moved between frames", () => {
       ["a", { x: 100, y: 100 }],
       ["c", { x: 500, y: 500 }],
     ]);
-    expect(movedApart(before, after, 0.5)).toBe(false);
+    expect(moved(before, after, 0.5)).toBe(false);
   });
 });
 
