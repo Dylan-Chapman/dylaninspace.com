@@ -73,10 +73,10 @@ A photograph can show dozens, so they get rings but no names, and each is named 
 Every ring is drawn a little outside its object's outline, so its line lies in the sky around a small galaxy rather than over it, and even a galaxy a few pixels across gets one.
 Its panel leads with how long ago we see it as it was, compared with the photographed object, since that's what makes a smudge a few pixels across worth a look.
 They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.
-The search can't tell a galaxy that reads as one from a dot like a faint star, or from a signature in the corner, so in the dev server the panel of a galaxy behind has a "Hide" button, in either view.
+The search can't tell a galaxy that reads as one from a dot like a faint star, or from a signature in the corner, so in the dev server the panel of a galaxy behind has a "Hide object" button, in either view.
 It's for a galaxy that doesn't show, or one that's better left out for any other reason.
 The 3D view is the easier place to judge one, since the reader can come closer, and the stars are drawn apart from the photograph, so a star at the spot doesn't pass for the galaxy.
-It lists the galaxy under `hidden` in the entry's `labels.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Show" can bring it back.
+It lists the galaxy under `hidden` in the entry's `labels.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Show object" can bring it back.
 `npm run catalog` never writes `labels.json`, so running it again keeps the galaxies hidden.
 SIMBAD lists no size for many small galaxies, so the search takes their size, shape and angle from the Sloan Digital Sky Survey, scaled to match SIMBAD's sizes for the galaxies both measured, and the panel says the size is estimated from SDSS.
 The search leaves out a galaxy whose size SDSS couldn't measure or measured implausibly large, and one with no redshift, since nothing says how long ago we see it, so a smudge without a ring may still be a galaxy.
