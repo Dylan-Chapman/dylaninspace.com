@@ -5,10 +5,9 @@ import {
   formatYears,
   galaxyBehindInView,
   inViewAndBehind,
-  keepingHidden,
+  markingHidden,
   seenAsItWas,
   shownBehind,
-  withHidden,
   type GalaxyBehind,
 } from "./galaxies-behind.ts";
 import type { PlateSolve } from "./stars.ts";
@@ -105,31 +104,25 @@ describe("hiding a galaxy behind", () => {
     ...(hidden && { hidden }),
   });
 
-  it("hides the galaxy called by that name, and only it", () => {
-    const galaxies = withHidden([galaxy("A"), galaxy("B")], "B", true);
-    expect(galaxies?.map((it) => it.hidden)).toEqual([undefined, true]);
+  it("marks hidden the galaxies labels.json lists as hidden, and only them", () => {
+    const galaxies = markingHidden(
+      [galaxy("A"), galaxy("B"), galaxy("C")],
+      ["B", "D"],
+    );
+    expect(galaxies.map((it) => it.hidden)).toEqual([
+      undefined,
+      true,
+      undefined,
+    ]);
   });
 
-  it("shows a hidden galaxy again by taking the mark away", () => {
-    const [shown] = withHidden([galaxy("A", true)], "A", false)!;
-    expect(shown).not.toHaveProperty("hidden");
+  it("marks none hidden when labels.json lists none", () => {
+    expect(markingHidden([galaxy("A")])).toEqual([galaxy("A")]);
   });
 
   it("leaves the hidden galaxies out of those the site shows", () => {
     const galaxies = [galaxy("A"), galaxy("B", true), galaxy("C")];
     expect(shownBehind(galaxies).map((it) => it.simbad)).toEqual(["A", "C"]);
-  });
-
-  it("changes nothing when no galaxy is called that", () => {
-    expect(withHidden([galaxy("A")], "C", true)).toBeUndefined();
-  });
-
-  it("keeps hidden the galaxies found again that were hidden before", () => {
-    const found = keepingHidden(
-      [galaxy("A"), galaxy("B")],
-      [galaxy("A", true), galaxy("C", true)],
-    );
-    expect(found.map((it) => it.hidden)).toEqual([true, undefined]);
   });
 });
 

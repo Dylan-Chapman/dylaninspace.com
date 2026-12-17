@@ -44,6 +44,9 @@ The objects are harder to spot than stars, and less obviously something to click
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.
+A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`, for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star; then it goes below when there's room.
+In the dev server, the panel of an object or star chosen on the photograph has a "Name below" switch that adds it to that list, or "Name above" to take it off.
+The 3D view always tries above first, since the stars there move against the photograph as the reader travels, so what a name would cover keeps changing.
 Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names find more room as the reader zooms in.
 
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
@@ -70,8 +73,9 @@ Its panel leads with how long ago we see it as it was, compared with the photogr
 They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.
 The search can't tell a galaxy that reads as one from a dot like a faint star, or from a signature in the corner, so in the dev server the panel of a galaxy behind has a "Doesn't show" button, in either view.
 The 3D view is the easier place to judge one, since the reader can come closer, and the stars are drawn apart from the photograph, so a star at the spot doesn't pass for the galaxy.
-It marks the galaxy hidden in `behind.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Shows after all" can bring it back.
-Running `npm run catalog` again keeps the galaxies hidden.
+It lists the galaxy under `hidden` in the entry's `labels.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Shows after all" can bring it back.
+`npm run catalog` never writes `labels.json`, so running it again keeps the galaxies hidden.
+The panel's dev switches share a row marked "Dev", so they're easy to tell apart from what readers see.
 SIMBAD lists no size for many small galaxies, so the search takes their size, shape and angle from the Sloan Digital Sky Survey, scaled to match SIMBAD's sizes for the galaxies both measured, and the panel says the size is estimated from SDSS.
 The search leaves out a galaxy whose size SDSS couldn't measure or measured implausibly large, and one with no redshift, since nothing says how long ago we see it, so a smudge without a ring may still be a galaxy.
 In the dev server, Alt-clicking the photograph in either view says where that spot is on the sky, with a link to what SIMBAD lists near it.
@@ -83,6 +87,7 @@ To label a new image's photograph:
 2. Run `npm run catalog -- <the entry's folder>`.
    It lists other objects in the photograph the entry could add under `others`; add any worth naming and run it again.
 3. In the dev server, open the viewer with "Labels" on and go through the galaxies behind, hiding any the photograph doesn't really show.
+   Move any name that covers something worth seeing below its ring.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
 A link in the image's text can open the viewer with one of the objects chosen, or with all of them labeled, as [`spec.md`](spec.md) describes.

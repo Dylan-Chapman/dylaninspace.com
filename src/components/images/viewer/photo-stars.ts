@@ -16,6 +16,8 @@ type StarScene = Pick<
 interface StarMark {
   ring: SVGGElement;
   label: HTMLElement;
+  /** The star's main name in SIMBAD, once its details arrive, if it has one. */
+  simbad?: string;
 }
 
 /** Sets up the stars on the photograph, for an image with star data, or returns nothing. */
@@ -84,7 +86,7 @@ export function photoStars(
     name.addEventListener("click", (event) => {
       if (event.detail === 0) onName(star);
     });
-    const mark = { ring, label };
+    const mark: StarMark = { ring, label };
     sizeRing(star, mark);
     // A star with no name, which only the 3D view can choose, is tagged
     // with its distance there, so it's tagged the same way here.
@@ -94,6 +96,7 @@ export function photoStars(
       farthest: stars!.farthest[star],
     });
     detailsOf(star).then((details) => {
+      mark.simbad = details?.simbad;
       const named = nameOf(details);
       if (!named) return;
       name.textContent = named;
@@ -142,10 +145,12 @@ export function photoStars(
       }
     },
 
-    /** A shown star's name, and where its ring is: its middle in pixels of the photograph, and its radius in pixels of the screen. */
+    /** A shown star's name and its main name in SIMBAD, and where its ring is: its middle in pixels of the photograph, and its radius in pixels of the screen. */
     placeOf(star: number) {
+      const mark = marks.get(star);
       return {
-        label: marks.get(star)?.label,
+        label: mark?.label,
+        simbad: mark?.simbad,
         x: stars!.x[star],
         y: stars!.y[star],
         radius: radiusOf(star),

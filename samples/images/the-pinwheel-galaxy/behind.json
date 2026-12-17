@@ -120,8 +120,7 @@
     "angle": 36.69999999999999,
     "sizeFrom": "SDSS",
     "redshift": 0.012969680318568155,
-    "lightTravelYears": 185556977.36374864,
-    "hidden": true
+    "lightTravelYears": 185556977.36374864
   },
   {
     "simbad": "SDSS J140458.79+534406.8",
@@ -133,8 +132,7 @@
     "angle": 90.60000000000002,
     "sizeFrom": "SDSS",
     "redshift": 0.01492,
-    "lightTravelYears": 213157420.8504912,
-    "hidden": true
+    "lightTravelYears": 213157420.8504912
   },
   {
     "simbad": "SDSS J140356.58+542726.7",
@@ -157,8 +155,7 @@
     "minor": 0.2,
     "angle": 119,
     "redshift": 0.06677,
-    "lightTravelYears": 919025751.728531,
-    "hidden": true
+    "lightTravelYears": 919025751.728531
   },
   {
     "simbad": "2MASX J14072227+5430235",
@@ -169,8 +166,7 @@
     "minor": 0.237734,
     "angle": 68,
     "redshift": 0.0675,
-    "lightTravelYears": 928591952.0182375,
-    "hidden": true
+    "lightTravelYears": 928591952.0182375
   },
   {
     "simbad": "LEDA 2492263",
@@ -214,8 +210,7 @@
     "minor": 0.2,
     "angle": 85,
     "redshift": 0.06839,
-    "lightTravelYears": 940241321.4035327,
-    "hidden": true
+    "lightTravelYears": 940241321.4035327
   },
   {
     "simbad": "LEDA 2491663",
@@ -238,8 +233,7 @@
     "angle": 109.5,
     "sizeFrom": "SDSS",
     "redshift": 0.0697,
-    "lightTravelYears": 957361142.2729073,
-    "hidden": true
+    "lightTravelYears": 957361142.2729073
   },
   {
     "simbad": "SDSS J140103.40+545542.3",
@@ -251,8 +245,7 @@
     "angle": 41.400000000000006,
     "sizeFrom": "SDSS",
     "redshift": 0.07013,
-    "lightTravelYears": 962973625.6653775,
-    "hidden": true
+    "lightTravelYears": 962973625.6653775
   },
   {
     "simbad": "LEDA 2459353",
@@ -263,8 +256,7 @@
     "minor": 0.28791,
     "angle": 125,
     "redshift": 0.07481,
-    "lightTravelYears": 1023835423.5544736,
-    "hidden": true
+    "lightTravelYears": 1023835423.5544736
   },
   {
     "simbad": "LEDA 3558364",
@@ -286,8 +278,7 @@
     "minor": 0.154638,
     "angle": 168,
     "redshift": 0.07723,
-    "lightTravelYears": 1055147241.221175,
-    "hidden": true
+    "lightTravelYears": 1055147241.221175
   },
   {
     "simbad": "LEDA 2468609",
@@ -309,8 +300,7 @@
     "minor": 0.22,
     "angle": 25,
     "redshift": 0.08038,
-    "lightTravelYears": 1095742493.8898494,
-    "hidden": true
+    "lightTravelYears": 1095742493.8898494
   },
   {
     "simbad": "LEDA 4004168",
@@ -321,8 +311,7 @@
     "minor": 0.131674,
     "angle": 68,
     "redshift": 0.08159,
-    "lightTravelYears": 1111287746.121407,
-    "hidden": true
+    "lightTravelYears": 1111287746.121407
   },
   {
     "simbad": "LEDA 2469762",
@@ -344,8 +333,7 @@
     "minor": 0.13304,
     "angle": 9,
     "redshift": 0.08214,
-    "lightTravelYears": 1118344899.6567075,
-    "hidden": true
+    "lightTravelYears": 1118344899.6567075
   },
   {
     "simbad": "SDSS J140441.92+542422.7",
@@ -357,8 +345,7 @@
     "angle": 50.099999999999994,
     "sizeFrom": "SDSS",
     "redshift": 0.08285,
-    "lightTravelYears": 1127446857.362388,
-    "hidden": true
+    "lightTravelYears": 1127446857.362388
   },
   {
     "simbad": "LEDA 3558378",
@@ -369,8 +356,7 @@
     "minor": 0.224367,
     "angle": 101,
     "redshift": 0.08325,
-    "lightTravelYears": 1132570661.963878,
-    "hidden": true
+    "lightTravelYears": 1132570661.963878
   },
   {
     "simbad": "FIRST J140529.4+550539",
@@ -403,8 +389,7 @@
     "major": 0.25,
     "minor": 0.24,
     "redshift": 0.10076,
-    "lightTravelYears": 1354028796.9987388,
-    "hidden": true
+    "lightTravelYears": 1354028796.9987388
   },
   {
     "simbad": "LEDA 2456753",
@@ -415,8 +400,7 @@
     "minor": 0.17,
     "angle": 18,
     "redshift": 0.10426,
-    "lightTravelYears": 1397638149.1569514,
-    "hidden": true
+    "lightTravelYears": 1397638149.1569514
   },
   {
     "simbad": "LEDA 4004217",
@@ -427,8 +411,7 @@
     "minor": 0.13393,
     "angle": 9,
     "redshift": 0.1061,
-    "lightTravelYears": 1420477566.6573312,
-    "hidden": true
+    "lightTravelYears": 1420477566.6573312
   },
   {
     "simbad": "LEDA 2485011",
@@ -439,8 +422,7 @@
     "minor": 0.193665,
     "angle": 36,
     "redshift": 0.10925,
-    "lightTravelYears": 1459439720.6564991,
-    "hidden": true
+    "lightTravelYears": 1459439720.6564991
   },
   {
     "simbad": "LEDA 3558024",
@@ -451,8 +433,7 @@
     "minor": 0.113301,
     "angle": 134,
     "redshift": 0.10933,
-    "lightTravelYears": 1460426974.6655676,
-    "hidden": true
+    "lightTravelYears": 1460426974.6655676
   },
   {
     "simbad": "SDSS J140014.52+550039.0",
@@ -464,8 +445,7 @@
     "angle": 154.7,
     "sizeFrom": "SDSS",
     "redshift": 0.10951,
-    "lightTravelYears": 1462647887.4785209,
-    "hidden": true
+    "lightTravelYears": 1462647887.4785209
   },
   {
     "simbad": "LEDA 2449818",
@@ -476,8 +456,7 @@
     "minor": 0.22,
     "angle": 165,
     "redshift": 0.1102,
-    "lightTravelYears": 1471156146.9703462,
-    "hidden": true
+    "lightTravelYears": 1471156146.9703462
   },
   {
     "simbad": "2MASX J13590245+5351399",
@@ -488,8 +467,7 @@
     "minor": 0.15,
     "angle": 49,
     "redshift": 0.11063,
-    "lightTravelYears": 1476454195.1785693,
-    "hidden": true
+    "lightTravelYears": 1476454195.1785693
   },
   {
     "simbad": "SDSS J140551.06+541458.2",
@@ -513,8 +491,7 @@
     "angle": 119.30000000000001,
     "sizeFrom": "SDSS",
     "redshift": 0.13795,
-    "lightTravelYears": 1806558242.2056592,
-    "hidden": true
+    "lightTravelYears": 1806558242.2056592
   },
   {
     "simbad": "SDSS J140158.85+545518.0",
@@ -525,8 +502,7 @@
     "minor": 0.26649168,
     "angle": 0,
     "redshift": 0.1432,
-    "lightTravelYears": 1868552861.6956196,
-    "hidden": true
+    "lightTravelYears": 1868552861.6956196
   },
   {
     "simbad": "LEDA 3557832",
@@ -537,8 +513,7 @@
     "minor": 0.124679,
     "angle": 97,
     "redshift": 0.16083,
-    "lightTravelYears": 2073433478.5881698,
-    "hidden": true
+    "lightTravelYears": 2073433478.5881698
   },
   {
     "simbad": "2MASX J14023792+5501256",
@@ -549,8 +524,7 @@
     "minor": 0.19,
     "angle": 41,
     "redshift": 0.16268,
-    "lightTravelYears": 2094641529.2548206,
-    "hidden": true
+    "lightTravelYears": 2094641529.2548206
   },
   {
     "simbad": "LEDA 2487904",
@@ -561,8 +535,7 @@
     "minor": 0.16,
     "angle": 121,
     "redshift": 0.19142,
-    "lightTravelYears": 2417199428.413963,
-    "hidden": true
+    "lightTravelYears": 2417199428.413963
   },
   {
     "simbad": "SDSS J140711.61+542516.3",
@@ -574,8 +547,7 @@
     "angle": 50.5,
     "sizeFrom": "SDSS",
     "redshift": 0.22491,
-    "lightTravelYears": 2777252183.7337832,
-    "hidden": true
+    "lightTravelYears": 2777252183.7337832
   },
   {
     "simbad": "SDSS J140440.29+550014.1",
@@ -587,8 +559,7 @@
     "angle": 8.699999999999989,
     "sizeFrom": "SDSS",
     "redshift": 0.24398,
-    "lightTravelYears": 2975001980.210971,
-    "hidden": true
+    "lightTravelYears": 2975001980.210971
   },
   {
     "simbad": "NVSS J140656+550401",
@@ -599,8 +570,7 @@
     "minor": 0.19,
     "angle": 82,
     "redshift": 0.25053,
-    "lightTravelYears": 3041744690.467847,
-    "hidden": true
+    "lightTravelYears": 3041744690.467847
   },
   {
     "simbad": "SDSS J140623.73+545013.1",
@@ -612,7 +582,6 @@
     "angle": 20.5,
     "sizeFrom": "SDSS",
     "redshift": 0.32749,
-    "lightTravelYears": 3783232009.8082385,
-    "hidden": true
+    "lightTravelYears": 3783232009.8082385
   }
 ]

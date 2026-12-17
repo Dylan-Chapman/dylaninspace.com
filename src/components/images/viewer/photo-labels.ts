@@ -3,7 +3,7 @@ import type { ObjectInView } from "@/utils/other-objects";
 import type { View } from "../depth/depth-view";
 import { ringAround, smallestAt } from "../depth/outline";
 import { stepThrough, type SkyPoint } from "../group";
-import { hidingGalaxies } from "../panel/hiding-galaxies";
+import { labelChoices } from "../panel/label-choices";
 import { pointOn } from "../point-on";
 import { reachOf } from "../pointer-reach";
 import { photoGroup } from "./photo-group";
@@ -57,12 +57,13 @@ export function photoLabels(
   let loadingStar: SkyPoint | undefined;
   let starsAskedFor = 0;
 
-  const hiding = hidingGalaxies(dialog);
-  hiding.listen((simbad, hidden) =>
+  const labeling = labelChoices(dialog);
+  labeling.listen((choice, simbad, on) => {
+    if (choice === "namesBelow") return place();
     rings[
       objects.findIndex((object) => object.simbad === simbad)
-    ]?.toggleAttribute("data-hidden", hidden),
-  );
+    ]?.toggleAttribute("data-hidden", on);
+  });
   const showing = () => labels?.hasAttribute("data-showing") ?? false;
   const objectShown = (object: number) =>
     showing() || group.objects.includes(object) || object === chosen;
@@ -148,12 +149,22 @@ export function photoLabels(
     const { scale } = zoom.placement;
     const photo = { width: marks.offsetWidth, height: marks.offsetHeight };
     const starNames = (stars ? shownStars() : []).flatMap((star) => {
-      const { label, x, y, radius } = stars!.placeOf(star);
-      return label ? [{ label, x, y, halfHeight: radius, size: 0 }] : [];
+      const { label, simbad, x, y, radius } = stars!.placeOf(star);
+      const belowFirst = labeling.isNameBelow(simbad);
+      return label
+        ? [{ label, x, y, halfHeight: radius, size: 0, belowFirst }]
+        : [];
     });
-    const objectNames = objects.flatMap(({ outline }, object) =>
+    const objectNames = objects.flatMap(({ outline, simbad }, object) =>
       objectShown(object) && named(object)
-        ? [outlineName(names[object], outline, scale)]
+        ? [
+            outlineName(
+              names[object],
+              outline,
+              scale,
+              labeling.isNameBelow(simbad),
+            ),
+          ]
         : [],
     );
     const all = [...objectNames, ...starNames];
@@ -196,12 +207,19 @@ export function photoLabels(
     markStars();
     place();
     const object = objectOf(choice);
-    hiding.offer(objects[object]);
+    labeling.offer(objects[object], { onPhotograph: true });
     onChoose();
     const stillChosen = () => chosen === choice;
     if (choice < 0) panel.close();
     else if (object >= 0) panel.showObject(objects[object], stillChosen);
-    else panel.showStar(stars!.describe(starOf(choice)), stillChosen);
+    else {
+      const star = stars!.describe(starOf(choice));
+      panel.showStar(star, stillChosen);
+      star.then(({ star: { details } }) => {
+        if (stillChosen())
+          labeling.offer({ simbad: details?.simbad }, { onPhotograph: true });
+      });
+    }
   }
 
   // Whether a choice's ring is on the stage, so N can skip one that isn't.
@@ -308,7 +326,7 @@ export function photoLabels(
       group.show(undefined);
       markStars();
       place();
-      hiding.offer(undefined);
+      labeling.offer(undefined);
       panel.handOver();
     },
   };

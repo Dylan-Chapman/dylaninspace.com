@@ -27,10 +27,7 @@ export interface GalaxyBehind {
   sizeFrom?: "SDSS";
   redshift: number;
   lightTravelYears: number;
-  /**
-   * Marks a galaxy that the photograph doesn't show clearly after all, as
-   * judged in the viewer in the dev server. The site leaves it out.
-   */
+  /** Set for a galaxy that labels.json lists as hidden. The site leaves it out, and the dev server draws it with a dashed ring. */
   hidden?: boolean;
 }
 
@@ -38,35 +35,14 @@ export interface GalaxyBehind {
 export const shownBehind = <Galaxy extends GalaxyBehind>(galaxies: Galaxy[]) =>
   galaxies.filter((galaxy) => !galaxy.hidden);
 
-/** Where the dev server takes a galaxy behind being hidden or shown again. */
-export const HIDING_ROUTE = "/_dev/galaxies-behind/hidden";
-
-/** The galaxies with one of them, called by its main name in SIMBAD, hidden or shown again, or nothing when none is called that. */
-export function withHidden(
-  galaxies: GalaxyBehind[],
-  simbad: string,
-  hidden: boolean,
-): GalaxyBehind[] | undefined {
-  if (!galaxies.some((galaxy) => galaxy.simbad === simbad)) return undefined;
-  return galaxies.map((galaxy) => {
-    if (galaxy.simbad !== simbad) return galaxy;
-    const { hidden: _, ...shown } = galaxy;
-    return hidden ? { ...shown, hidden } : shown;
-  });
-}
-
-/** Newly found galaxies, keeping hidden those that were hidden before, so finding them again keeps the choices made in the viewer. */
-export function keepingHidden<Galaxy extends GalaxyBehind>(
-  found: Galaxy[],
-  before: GalaxyBehind[],
-): Galaxy[] {
-  const hidden = new Set(
-    before.filter((galaxy) => galaxy.hidden).map((galaxy) => galaxy.simbad),
+/** The galaxies with those called by the `hidden` names in SIMBAD marked hidden. */
+export const markingHidden = <Galaxy extends GalaxyBehind>(
+  galaxies: Galaxy[],
+  hidden: string[] = [],
+) =>
+  galaxies.map((galaxy) =>
+    hidden.includes(galaxy.simbad) ? { ...galaxy, hidden: true } : galaxy,
   );
-  return found.map((galaxy) =>
-    hidden.has(galaxy.simbad) ? { ...galaxy, hidden: true } : galaxy,
-  );
-}
 
 /** A span of years to two figures, in running text: "960 million years", "3 billion years". */
 export function formatYears(years: number) {

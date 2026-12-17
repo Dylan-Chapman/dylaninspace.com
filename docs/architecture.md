@@ -60,7 +60,8 @@ src/utils/                 plain functions with no Astro imports: seeded random 
                            test-helpers.ts holds what tests in several folders share; only tests
                            import it
 src/plugins/               Sätteri plugins for Markdown and MDX: turning footnotes into notes, and opening
-                           links to other sites in a new tab
+                           links to other sites in a new tab. saving-label-choices.ts is a Vite plugin
+                           that saves what's chosen about an image's labels in the dev server's viewer
 src/css/style.css          Tailwind, the theme tokens, the sky and paper surfaces, how paper is drawn, and
                            the site's own utilities (label, page-width, accent-rule)
 src/assets/                images processed by astro:assets. Placeholders by other people go in
@@ -79,8 +80,9 @@ scripts/                   tools that aren't part of the site: make-grain.mjs (n
 src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
                            sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
-                           per piece, images/ a folder per image holding its index.mdx, photographs
-                           and what the scripts fetched for it, and site/ the about page and the
+                           per piece, images/ a folder per image holding its index.mdx, photographs,
+                           what the scripts fetched for it and labels.json, what's chosen about its
+                           labels in the dev server's viewer, and site/ the about page and the
                            Lately passage. Each entry folder has a _template.mdx to copy; files
                            starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very

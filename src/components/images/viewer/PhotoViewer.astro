@@ -50,8 +50,10 @@ interface Props {
   };
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */
   objects?: ObjectInView[];
-  /** In the dev server, the entry's folder, which lets the panel hide a galaxy behind. */
-  hidingFolder?: string;
+  /** The objects and stars, by their main names in SIMBAD, whose names go below their rings on the photograph when there's room. */
+  namesBelow?: string[];
+  /** In the dev server, the entry's folder, which lets the panel save what's chosen about the labels. */
+  choicesFolder?: string;
   /** In the dev server, the photograph's plate solve, for looking up what SIMBAD lists at a spot Alt-clicked on it in either view. */
   lookupSolve?: PlateSolve;
   class?: string;
@@ -64,7 +66,8 @@ const {
   title,
   depth,
   objects = [],
-  hidingFolder,
+  namesBelow = [],
+  choicesFolder,
   lookupSolve,
   class: className,
 } = Astro.props;
@@ -112,7 +115,8 @@ const STAGE_FOOT =
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
   data-objects={labels ? JSON.stringify(objects) : undefined}
-  data-hiding-folder={hidingFolder}
+  data-names-below={namesBelow.length ? JSON.stringify(namesBelow) : undefined}
+  data-choices-folder={choicesFolder}
   data-lookup-solve={lookupSolve && JSON.stringify(lookupSolve)}
   aria-label={`${title}, at full size`}
   class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"

@@ -74,8 +74,10 @@ interface Props {
    * viewer and its 3D view mark them and let the reader choose them.
    */
   inView?: ComponentProps<typeof InTheSky>["inView"];
-  /** In the dev server, the entry's folder, where hiding a galaxy behind in the viewer is saved. */
-  hidingFolder?: string;
+  /** The objects and stars, by their main names in SIMBAD, whose names go below their rings on the photograph when there's room. */
+  namesBelow?: string[];
+  /** In the dev server, the entry's folder, where what's chosen in the viewer about the labels is saved. */
+  choicesFolder?: string;
   /**
    * For an image with star data and a plate solve, what else its 3D view
    * needs: the starless photograph, where to fetch the stars and any star
@@ -112,7 +114,8 @@ const {
   size,
   distance,
   inView,
-  hidingFolder,
+  namesBelow,
+  choicesFolder,
   depth: depthOnly,
   newer,
   older,
@@ -221,7 +224,8 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
               depth && starlessFiles && { ...depth, starless: starlessFiles }
             }
             objects={objectsInView}
-            hidingFolder={hidingFolder}
+            namesBelow={namesBelow}
+            choicesFolder={choicesFolder}
             lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
           >
             <Image

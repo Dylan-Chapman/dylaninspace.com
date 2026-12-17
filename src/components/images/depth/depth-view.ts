@@ -30,7 +30,7 @@ import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
 import { groupHas, stepThrough, type Group, type SkyPoint } from "../group";
 import { nameOf } from "./star-description/simbad";
-import { hidingGalaxies } from "../panel/hiding-galaxies";
+import { labelChoices } from "../panel/label-choices";
 import { skyLookup } from "../sky-lookup";
 
 export interface Scene {
@@ -249,8 +249,8 @@ export async function openDepthView(
     shown: motion.shown,
   });
   const choices = choicesOf(finder, stars.count, objects);
-  const hiding = hidingGalaxies(controls.about.closest("dialog")!);
-  hiding.listen(() => motion.redraw(), signal);
+  const labeling = labelChoices(controls.about.closest("dialog")!);
+  labeling.listen((choice) => choice === "hidden" && motion.redraw(), signal);
   const marks = starMarks(controls.marks, {
     stars,
     projection,
@@ -258,7 +258,7 @@ export async function openDepthView(
     noticeableReach: finder.noticeableReach,
     objects,
     objectNames: others.map((object) => object.name),
-    isHidden: (object) => hiding.isHidden(others[object].simbad),
+    isHidden: (object) => labeling.isHidden(others[object].simbad),
     choices,
   });
   const photographed = {
@@ -386,7 +386,7 @@ export async function openDepthView(
     marks.choose(choice);
     const object = choices.objectOf(choice);
     if (choice < 0 || object >= 0) scale.showRange(undefined);
-    hiding.offer(others[object]);
+    labeling.offer(others[object]);
     if (choice < 0) return panel.close();
     if (object >= 0) {
       panel.showObject(others[object]);

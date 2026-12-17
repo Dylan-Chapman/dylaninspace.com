@@ -10,6 +10,7 @@ export const outlineName = (
   label: HTMLElement,
   { x, y, rx, ry, rotation }: ObjectInView["outline"],
   scale: number,
+  belowFirst = false,
 ): PlacedName => ({
   label,
   x,
@@ -20,6 +21,7 @@ export const outlineName = (
     (rotation * Math.PI) / 180,
   ),
   size: rx * ry,
+  belowFirst,
 });
 
 /**
@@ -46,18 +48,23 @@ export function placeNamesOnPhoto(
   });
 }
 
-/** Places the names of the labels over a photograph `photo` pixels in size, shown `scale` times that size, so none covers another. */
+/**
+ * Places the names of the labels over a photograph `photo` pixels in size,
+ * shown `scale` times that size, so none covers another, trying below first
+ * for the objects `isNameBelow` picks.
+ */
 export function placeLabels(
   labels: HTMLElement,
   objects: ObjectInView[],
   photo: { width: number; height: number },
   scale: number,
+  isNameBelow: (simbad: string) => boolean,
 ) {
   const names = labels.querySelectorAll<HTMLElement>("[data-object-label]");
   placeNamesOnPhoto(
     [],
-    objects.map(({ outline }, object) =>
-      outlineName(names[object], outline, scale),
+    objects.map(({ outline, simbad }, object) =>
+      outlineName(names[object], outline, scale, isNameBelow(simbad)),
     ),
     photo,
     scale,

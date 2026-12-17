@@ -9,6 +9,7 @@ import { skyLookup } from "../sky-lookup";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels } from "./photo-labels";
+import { labelChoices } from "../panel/label-choices";
 import { placeLabels } from "./photo-names";
 import { photoZoom } from "./photo-zoom";
 import { sharperPhoto } from "./sharper-photo";
@@ -64,12 +65,18 @@ function setUp(
     const objects = (
       JSON.parse(dialog.dataset.objects ?? "[]") as ObjectInView[]
     ).filter((object) => !object.behind);
-    const resizes = new ResizeObserver(() => {
+    const labeling = labelChoices(dialog);
+    const placePageLabels = () => {
       const scale = pageLabels.offsetWidth / photograph.width;
       pageLabels.style.setProperty("--ring-scale", String(scale));
-      placeLabels(pageLabels, objects, photograph, scale);
-    });
+      placeLabels(pageLabels, objects, photograph, scale, labeling.isNameBelow);
+    };
+    const resizes = new ResizeObserver(placePageLabels);
     resizes.observe(pageLabels);
+    labeling.listen(
+      (choice) => choice === "namesBelow" && placePageLabels(),
+      leavingPage,
+    );
     leavingPage.addEventListener("abort", () => resizes.disconnect());
   }
 

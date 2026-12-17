@@ -12,6 +12,9 @@ package-lock.json
 # written by npm run catalog
 **/catalog.json
 
+# written by the dev server as labels are chosen in the viewer
+**/labels.json
+
 # written by npm run sky-charts
 src/utils/sky/*.json
 

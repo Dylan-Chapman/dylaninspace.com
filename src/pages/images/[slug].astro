@@ -11,6 +11,7 @@ import {
   catalogOf,
   hasTripSky,
   imageHref,
+  labelChoicesOf,
   images,
   neighborsOf,
   starDetailsFileOf,
@@ -90,10 +91,9 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
       ? { objects: others, behind, main: { name: mainName, distance } }
       : undefined
   }
-  hidingFolder={
-    import.meta.env.DEV && behind.length
-      ? path.dirname(entry.filePath!)
-      : undefined
+  namesBelow={labelChoicesOf(entry).namesBelow}
+  choicesFolder={
+    import.meta.env.DEV ? path.dirname(entry.filePath!) : undefined
   }
   depth={
     depth && distance && starFileOf(entry)

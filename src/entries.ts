@@ -12,7 +12,12 @@ import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 import type { Catalog, CatalogObject } from "@/utils/object-size";
-import { shownBehind, type GalaxyBehind } from "@/utils/galaxies-behind";
+import {
+  markingHidden,
+  shownBehind,
+  type GalaxyBehind,
+} from "@/utils/galaxies-behind";
+import { LABEL_CHOICES_FILE, type LabelChoices } from "@/utils/label-choices";
 import type { OtherObject } from "@/utils/other-objects";
 
 export type Piece = CollectionEntry<"writing">;
@@ -107,15 +112,25 @@ export function starDetailGroups(file: string) {
   );
 }
 
+/** What's been chosen in the dev server's viewer about how an image's objects are labeled. */
+export function labelChoicesOf(image: ImageEntry): LabelChoices {
+  if (!image.filePath) return {};
+  const file = path.join(path.dirname(image.filePath), LABEL_CHOICES_FILE);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+}
+
 /**
  * The galaxies far behind an image's photographed object that `npm run
  * catalog` saved in its folder, if any. The dev server keeps those hidden in
  * the viewer, so they can be shown again.
  */
-function galaxiesBehindIn(folder: string): GalaxyBehind[] {
+function galaxiesBehindIn(folder: string, hidden?: string[]): GalaxyBehind[] {
   const file = path.join(folder, "behind.json");
   if (!fs.existsSync(file)) return [];
-  const galaxies: GalaxyBehind[] = JSON.parse(fs.readFileSync(file, "utf8"));
+  const galaxies = markingHidden<GalaxyBehind>(
+    JSON.parse(fs.readFileSync(file, "utf8")),
+    hidden,
+  );
   return import.meta.env.DEV ? galaxies : shownBehind(galaxies);
 }
 
@@ -150,7 +165,7 @@ export function catalogOf(image: ImageEntry): {
   return {
     size: saved(simbad),
     others: others.map((other) => ({ ...other, catalog: saved(other.simbad) })),
-    behind: galaxiesBehindIn(folder),
+    behind: galaxiesBehindIn(folder, labelChoicesOf(image).hidden),
   };
 }
 
