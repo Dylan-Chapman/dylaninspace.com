@@ -8,7 +8,11 @@ import { halfHeightOf } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
-import { placeObjectNames, type ShownName } from "../place-object-names";
+import {
+  forgetPlace,
+  placeObjectNames,
+  type ShownName,
+} from "../place-object-names";
 import { lineNearStar } from "./line-near-star";
 import { outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
@@ -34,6 +38,14 @@ const DASH_CLEARANCE = 7;
 // the chosen star's own name reaches beside its ring, with its short line
 // and a long name.
 const NAME_REACH = 160;
+// How long the view has to stay still before names move to their best
+// places. As the reader moves past a star's line, the line can swing right
+// around its ring in a quarter of a second, so names keeping clear of it
+// while the view moves would jump from place to place.
+const NAMES_REST_MS = 250;
+// How far a name's ring has to move between frames, in pixels, for the view
+// to count as moving, so the last slow pixels of a glide count as still.
+const MOVING_PX = 0.5;
 
 type Point = { x: number; y: number };
 
@@ -97,6 +109,8 @@ export function starMarks(
   let groupObjects: number[] = [];
   let groupStars = new Map<number, HTMLElement>();
   const { nebula } = projection;
+  let lastSpots = new Map<HTMLElement, Point>();
+  let namesRest = 0;
 
   // Where a point on the line from Earth through a star is on the stage, in
   // pixels from its top-left corner, and how far ahead of the reader it is.
@@ -250,13 +264,27 @@ export function starMarks(
       ...others.toSorted((a, b) => b.size - a.size),
       ...starMarks.names,
     ];
-    placeObjectNames(
-      shown,
-      { width: w, height: h },
-      chosenMark?.keepClear,
-    ).forEach(({ x, y }, i) => {
-      shown[i].label.style.transform = `translate(${x}px, ${y}px)`;
+    const placeAll = (moving: boolean) =>
+      placeObjectNames(
+        shown,
+        { width: w, height: h },
+        {
+          keepClear: moving ? [] : chosenMark?.keepClear,
+          keepPlaces: moving,
+        },
+      ).forEach(({ x, y }, i) => {
+        shown[i].label.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    // While the view moves, names hold their places, over the chosen star's
+    // line if need be, and move once it has stayed still for a moment.
+    const moving = shown.some(({ label, x, y }) => {
+      const last = lastSpots.get(label);
+      return last && Math.hypot(x - last.x, y - last.y) >= MOVING_PX;
     });
+    lastSpots = new Map(shown.map(({ label, x, y }) => [label, { x, y }]));
+    clearTimeout(namesRest);
+    placeAll(moving);
+    if (moving) namesRest = window.setTimeout(placeAll, NAMES_REST_MS, false);
   }
 
   // The chosen star's ring, and the dashes along the line it could be on,
@@ -398,6 +426,7 @@ export function starMarks(
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
+      if (choice !== tagged) forgetPlace(tag);
       tagged = choice;
       if (choice < 0) return;
       const object = choices.objectOf(choice);

@@ -29,6 +29,8 @@ export interface NameToPlace {
   height: number;
   /** Tries below the outline before above it, such as to keep clear of a line running up from it. */
   belowFirst?: boolean;
+  /** Where the name went last time, which it keeps while that's still clear. */
+  was?: Pick<NamePlace, "below" | "align">;
 }
 
 /** Where a name's line meets the outline, and which way the name goes from there. */
@@ -47,7 +49,8 @@ const ALIGNS: Align[] = ["middle", "start", "end"];
  * best places. Each goes above its outline if it can, centered on its line,
  * or else starting or ending at the line; failing that, the same below. It
  * takes the first of those that stays inside `area` and covers neither a
- * name placed before it nor anything in `keepClear`. A name with no such
+ * name placed before it nor anything in `keepClear`, though a name that
+ * says where it was tries there before anywhere else. A name with no such
  * place is left out, as undefined.
  */
 export function placeNames(
@@ -56,31 +59,30 @@ export function placeNames(
   keepClear: Box[] = [],
 ): (NamePlace | undefined)[] {
   const taken = [...keepClear];
-  return names.map(({ x, y, halfHeight, width, height, belowFirst }) => {
-    for (const below of belowFirst ? [true, false] : [false, true])
-      for (const align of ALIGNS) {
-        const foot = below ? y + halfHeight : y - halfHeight;
-        const left =
-          align === "middle"
-            ? x - width / 2
-            : align === "start"
-              ? x
-              : x - width;
-        const box = {
-          left,
-          right: left + width,
-          top: below ? foot : foot - height,
-          bottom: below ? foot + height : foot,
-        };
-        const inside =
-          box.left >= 0 &&
-          box.right <= area.width &&
-          box.top >= 0 &&
-          box.bottom <= area.height;
-        if (!inside || taken.some((other) => overlaps(box, other))) continue;
-        taken.push(box);
-        return { x, y: foot, below, align };
-      }
+  return names.map(({ x, y, halfHeight, width, height, belowFirst, was }) => {
+    const sides = belowFirst ? [true, false] : [false, true];
+    const places = sides.flatMap((below) =>
+      ALIGNS.map((align) => ({ below, align })),
+    );
+    for (const { below, align } of was ? [was, ...places] : places) {
+      const foot = below ? y + halfHeight : y - halfHeight;
+      const left =
+        align === "middle" ? x - width / 2 : align === "start" ? x : x - width;
+      const box = {
+        left,
+        right: left + width,
+        top: below ? foot : foot - height,
+        bottom: below ? foot + height : foot,
+      };
+      const inside =
+        box.left >= 0 &&
+        box.right <= area.width &&
+        box.top >= 0 &&
+        box.bottom <= area.height;
+      if (!inside || taken.some((other) => overlaps(box, other))) continue;
+      taken.push(box);
+      return { x, y: foot, below, align };
+    }
     return undefined;
   });
 }

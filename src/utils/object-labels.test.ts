@@ -81,4 +81,19 @@ describe("where objects' names go", () => {
     const line = { left: 380, right: 620, top: 340, bottom: 380 };
     expect(placeNames([named(500, 400)], area, [line])[0]?.below).toBe(true);
   });
+
+  it("keeps the place it had last time while that's still clear, even when a better one is", () => {
+    const was = { below: false, align: "end" } as const;
+    expect(placeNames([named(500, 400, { was })], area)).toEqual([
+      { x: 500, y: 380, below: false, align: "end" },
+    ]);
+  });
+
+  it("leaves the place it had last time once something is in the way", () => {
+    const was = { below: false, align: "end" } as const;
+    const line = { left: 410, right: 440, top: 340, bottom: 380 };
+    expect(placeNames([named(500, 400, { was })], area, [line])).toEqual([
+      { x: 500, y: 380, below: false, align: "middle" },
+    ]);
+  });
 });
