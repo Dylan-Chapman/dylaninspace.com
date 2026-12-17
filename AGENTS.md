@@ -5,6 +5,7 @@
 - Read `docs/viewer.md` before changing the viewer or the 3D view: it says what the reader can do in them, and why they behave as they do.
 - Never manually edit lockfiles such as `package-lock.json`; those are package-manager-owned files.
 - Everything uses American spelling (`color`, `center`, `organize`, `gray`), code and prose alike.
+  Use 'farther' for distance and 'further' for degree or 'more'.
 - Optional boolean props default to false and are named for what turning them on does, so adding the bare attribute changes the behavior (`hide-glyph`, `full-bleed`).
 - Markdown and MDX, docs and entries alike, put each sentence on its own line and never wrap a sentence, so changing a word changes only its own line.
   In a list, a sentence after the first goes on its own line, indented under the item.

@@ -51,10 +51,10 @@ export function placeOnPhotograph(
   return PLACES[third(y / height)][third(x / width)];
 }
 
-// Distances closer than this ratio count as about the same, since SIMBAD's
-// distances to galaxies disagree with one another by about as much.
+// Distances that differ by less than this ratio count as about the same, since
+// SIMBAD's distances to galaxies disagree with one another by about as much.
 const ABOUT_AS_FAR = 1.25;
-// Distances farther apart than this ratio are given as a number of times.
+// Distances that differ by more than this ratio are given as a number of times.
 const TIMES = 1.75;
 
 /** Whether an object is so much farther or nearer than the photographed one that it only looks close to it. */
