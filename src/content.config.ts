@@ -26,7 +26,10 @@ const entry = {
   title: z.string(),
   /** A line under the title saying more. */
   subtitle: z.string().optional(),
-  /** When it was published. */
+  /**
+   * When it was published, or for an image, when its photograph was first
+   * shared anywhere.
+   */
   date: z.coerce.date(),
   /** One sentence about the entry, shown in lists and in links shared elsewhere. */
   description: z.string().optional(),

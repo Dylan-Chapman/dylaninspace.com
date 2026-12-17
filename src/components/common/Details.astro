@@ -3,7 +3,7 @@
  * An entry's kind, date and length in a label, such as
  * "Essay · Dec 2, 2026 · 9 min read". Leaves out whichever isn't given. For an
  * image, when its photograph was taken comes before the date, and the date is
- * then called the date it was published, so the two can't be confused.
+ * then called the date it was shared, so the two can't be confused.
  * Each date stays on one line, so a narrow screen never breaks one in the
  * middle; a range of dates can break only after its dash.
  * With "stack-on-phones", each part gets a line of its own on phones and the
@@ -38,7 +38,7 @@ const parts = [
   kind && { text: kind },
   taken.length > 0 && { text: `Taken ${dateRange(taken)}`, range: true },
   date && {
-    text: taken.length > 0 ? `Published ${published}` : published,
+    text: taken.length > 0 ? `Shared ${published}` : published,
     datetime: date.toISOString().slice(0, 10),
   },
   length && { text: length },

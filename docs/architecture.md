@@ -29,7 +29,8 @@ src/components/entries/    lists of entries: the list of pieces with their tags 
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures and reference cards.
                            mdx-components.ts lists the ones an entry can use without importing them
-src/components/images/     an image's page: the image card and its row in the list, "In the sky" and
+src/components/images/     an image's page: the image card, the list of images (the newest image, then
+                           the grid of the older ones and its tiles), "In the sky" and
                            the observation log, object labels, and what the viewer and the 3D view
                            share for pointing at and choosing things.
                            finder-chart/ holds the finder chart's two panels and what they share.

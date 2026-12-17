@@ -2,7 +2,7 @@
 import IndexPage from "@/layouts/IndexPage.astro";
 import EmptyState from "@/components/common/EmptyState.astro";
 import ImageGrid from "@/components/images/ImageGrid.astro";
-import ImageRow from "@/components/images/ImageRow.astro";
+import NewestImage from "@/components/images/NewestImage.astro";
 import ImageTile from "@/components/images/ImageTile.astro";
 import { imageHref, images } from "@/entries";
 
@@ -14,7 +14,7 @@ const [newest, ...older] = await images();
   lede="Photographs, mostly of the night sky, newest first."
 >
   {newest ? (
-    <ImageRow
+    <NewestImage
       title={newest.data.title}
       href={imageHref(newest)}
       date={newest.data.date}

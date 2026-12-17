@@ -1,7 +1,7 @@
 ---
 /**
  * One older image in the grid of images: the photograph uncropped, with its
- * title and the date it was published under it. Place it inside an ImageGrid.
+ * title and the date it was shared under it. Place it inside an ImageGrid.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -10,7 +10,7 @@ import Details from "@/components/common/Details.astro";
 interface Props {
   title: string;
   href: string;
-  /** When the image was published. */
+  /** When the photograph was first shared, here or elsewhere. */
   date: Date;
   image: { src: ImageMetadata; alt: string };
 }
@@ -21,6 +21,11 @@ const { title, href, date, image } = Astro.props;
 // every photograph in a row ends up the same height and none is cropped. On
 // phones, each takes the full width.
 const aspectRatio = image.src.width / image.src.height;
+// How wide the tile is shown, for choosing which image width to load: about
+// 17rem per unit of aspect ratio at the page's full width, and a third of the
+// screen for a 4:3 photograph on a tablet. Measured on the samples page.
+const wideRem = Math.min(aspectRatio * 17, 67).toFixed(1);
+const tabletVw = Math.min(aspectRatio * 25, 100).toFixed(0);
 ---
 
 <li
@@ -32,7 +37,7 @@ const aspectRatio = image.src.width / image.src.height;
       src={image.src}
       alt={image.alt}
       widths={[480, 800, 1200]}
-      sizes="(min-width: 72rem) 34rem, (min-width: 40rem) 50vw, 100vw"
+      sizes={`(min-width: 72rem) ${wideRem}rem, (min-width: 40rem) ${tabletVw}vw, 100vw`}
       loading="lazy"
       class="w-full ring-1 ring-rule"
     />
