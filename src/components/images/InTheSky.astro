@@ -98,7 +98,9 @@ const details = [
         },
       ]
     : []),
-  ...(inView?.objects.length || inView?.behind.length
+  // The dev server still passes the galaxies behind that are hidden, for the
+  // viewer, but they get no row.
+  ...(inView?.objects.length || inView?.behind.some((galaxy) => !galaxy.hidden)
     ? [{ label: "Also in view", slot: "others-in-view" }]
     : []),
 ];
