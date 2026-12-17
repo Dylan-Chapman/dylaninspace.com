@@ -6,16 +6,22 @@
  */
 import { fillClass } from "@/components/images/finder-chart/chart-colors";
 import type { Label } from "@/utils/sky/chart";
-import { NAME_OUTLINE, type ChartColor } from "@/utils/sky/chart-style";
+import {
+  NAME_OUTLINE,
+  BOLD_NAME_WEIGHT,
+  type ChartColor,
+} from "@/utils/sky/chart-style";
 
 interface Props {
   labels: Label[];
   /** The font size, in the SVG's units. */
   size: number;
   color: ChartColor;
+  /** Sets the names in semibold. */
+  bold?: boolean;
 }
 
-const { labels, size, color } = Astro.props;
+const { labels, size, color, bold = false } = Astro.props;
 ---
 
 <g
@@ -23,6 +29,7 @@ const { labels, size, color } = Astro.props;
   stroke-width={NAME_OUTLINE}
   paint-order="stroke"
   font-size={size}
+  font-weight={bold ? BOLD_NAME_WEIGHT : undefined}
 >
   {labels.map(({ x, y, text, anchor, pair }) => (
     <text

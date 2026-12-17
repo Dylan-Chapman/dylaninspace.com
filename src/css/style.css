@@ -34,6 +34,8 @@
   --color-clay-400: #d98b6f;
   --color-clay-500: #c0705a;
   --color-clay-600: #a2563f;
+  /* Dark enough for small text on paper-100, at 4.8:1. */
+  --color-clay-700: #8f4c37;
   --color-rose-200: #ecc7b6;
   --color-rose-300: #e2ad98;
   --color-sage-300: #b7c0a4;
@@ -100,7 +102,7 @@
       var(--color-ink-500) 35%
     );
     --rule: color-mix(in oklab, var(--color-ink-900) 24%, transparent);
-    --accent: var(--color-clay-600);
+    --accent: var(--color-clay-700);
   }
 
   /* The sky has no fill of its own: the page behind it is already sky. */

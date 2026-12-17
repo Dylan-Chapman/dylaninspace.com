@@ -4,6 +4,7 @@ import {
   COMPASS_COLOR,
   HIGHLIGHT,
   NAME_OUTLINE,
+  BOLD_NAME_WEIGHT,
   STARS,
   nameColor,
 } from "@/utils/sky/chart-style";
@@ -137,7 +138,14 @@ export function drawNames(moment: TripMoment): Target[] {
       name.text,
       at,
       name.anchor === "middle" ? "center" : name.anchor,
-      serif(size, lit ? HIGHLIGHT.weight : undefined),
+      serif(
+        size,
+        lit
+          ? HIGHLIGHT.weight
+          : name.kind === "photograph"
+            ? BOLD_NAME_WEIGHT
+            : undefined,
+      ),
       styles.chart[lit ? HIGHLIGHT.color : nameColor(name.kind)],
       alpha,
       scale,

@@ -46,6 +46,12 @@ export const FRAME = {
   fill: 0.35,
 } as const;
 
+/**
+ * The weight of a bold name. The photograph's name is bold, since it's
+ * smaller than a pattern's name and is the one the reader is looking for.
+ */
+export const BOLD_NAME_WEIGHT = 600;
+
 /** The compass points along the first panel's horizon. */
 export const COMPASS_COLOR: ChartColor = "ink";
 
