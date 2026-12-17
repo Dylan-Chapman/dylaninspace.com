@@ -125,16 +125,16 @@ export interface Stars {
 export const NO_COLOR = -32768;
 
 /** Anything farther than this many light-years is saved as this far. */
-export const FURTHEST = 1_000_000;
+export const FARTHEST_SAVED = 1_000_000;
 
 // Distances are saved in 16 bits on a log scale, so a saved distance is within
 // about 0.01% of the real one: to the light-year up to a few thousand
 // light-years, and within about 6 light-years at 50,000.
-const DISTANCE_STEPS = 65535 / Math.log1p(FURTHEST);
+const DISTANCE_STEPS = 65535 / Math.log1p(FARTHEST_SAVED);
 
 /** A distance in light-years as it's saved in stars.bin. */
 const savedDistance = (lightYears: number) =>
-  Math.round(Math.log1p(Math.min(lightYears, FURTHEST)) * DISTANCE_STEPS);
+  Math.round(Math.log1p(Math.min(lightYears, FARTHEST_SAVED)) * DISTANCE_STEPS);
 
 /** A distance saved in stars.bin, in whole light-years. */
 const readDistance = (saved: number) =>

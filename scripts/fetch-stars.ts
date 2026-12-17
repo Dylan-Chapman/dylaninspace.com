@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { FURTHEST, type PlateSolve } from "../src/utils/stars.ts";
+import { FARTHEST_SAVED, type PlateSolve } from "../src/utils/stars.ts";
 import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { entryFromArguments } from "./shared/entry.ts";
@@ -155,10 +155,10 @@ if (clipped) {
   );
 }
 
-const tooFar = stars.filter((star) => star.farthest >= FURTHEST).length;
+const tooFar = stars.filter((star) => star.farthest >= FARTHEST_SAVED).length;
 if (tooFar) {
   console.warn(
-    `${tooFar} stars may be further than ${FURTHEST.toLocaleString("en-US")} light-years, ` +
+    `${tooFar} stars may be farther than ${FARTHEST_SAVED.toLocaleString("en-US")} light-years, ` +
       "and are saved as at most that far.",
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   degreesPerPixel,
-  FURTHEST,
+  FARTHEST_SAVED,
   NO_COLOR,
   pixelToSky,
   readStars,
@@ -70,7 +70,7 @@ describe("stars.bin", () => {
 
   it("saves a distance farther than a million light-years as a million", () => {
     const far = { ...stars, farthest: Float32Array.from([5530, 1565, 3e6]) };
-    expect(readStars(writeStars(far).buffer).farthest[2]).toBe(FURTHEST);
+    expect(readStars(writeStars(far).buffer).farthest[2]).toBe(FARTHEST_SAVED);
   });
 
   it("refuses a file written in another version of the layout", () => {

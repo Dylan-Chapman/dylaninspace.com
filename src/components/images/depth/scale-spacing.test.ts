@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FURTHEST } from "@/utils/stars";
+import { FARTHEST_SAVED } from "@/utils/stars";
 import { scaleSpacing } from "./scale-spacing";
 import { travelFor } from "./travel";
 
@@ -12,7 +12,7 @@ describe("the scale toward a nebula", () => {
     expect(scale.at(0)).toBe(0);
     expect(scale.at(1150)).toBeCloseTo(0.2, 9);
     expect(scale.photograph).toBeCloseTo(0.8, 9);
-    expect(scale.at(scale.furthest)).toBeCloseTo(1, 9);
+    expect(scale.at(scale.lightYearsAtEnd)).toBeCloseTo(1, 9);
   });
 
   it("stops the slider short of the photograph", () => {
@@ -20,9 +20,9 @@ describe("the scale toward a nebula", () => {
   });
 
   it("runs only as far as the farthest star when the photograph is nearly as far", () => {
-    expect(scaleSpacing(900_000, travelFor(900_000, 28_000)).furthest).toBe(
-      FURTHEST,
-    );
+    expect(
+      scaleSpacing(900_000, travelFor(900_000, 28_000)).lightYearsAtEnd,
+    ).toBe(FARTHEST_SAVED);
   });
 
   it("never breaks", () => {
@@ -46,7 +46,7 @@ describe("the scale toward a galaxy", () => {
   const scale = scaleSpacing(galaxy, travelFor(galaxy, starsEnd));
 
   it("ends at the galaxy, since no star is as far", () => {
-    expect(scale.furthest).toBe(galaxy);
+    expect(scale.lightYearsAtEnd).toBe(galaxy);
     expect(scale.photograph).toBeCloseTo(1, 9);
   });
 
@@ -85,7 +85,7 @@ describe("the scale with the trip in from the ground", () => {
     expect(scale.tripEnd).toBeCloseTo(0.15, 9);
     expect(scale.onScale(0)).toBeCloseTo(0.15, 9);
     expect(scale.at(0)).toBeCloseTo(0.15, 9);
-    expect(scale.at(scale.furthest)).toBeCloseTo(1, 9);
+    expect(scale.at(scale.lightYearsAtEnd)).toBeCloseTo(1, 9);
   });
 
   it("moves evenly through the trip", () => {

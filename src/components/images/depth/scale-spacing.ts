@@ -1,5 +1,5 @@
 /** Where the reader falls along the scale under the stage, from 0 at its start to 1 at its far end. */
-import { FURTHEST } from "@/utils/stars";
+import { FARTHEST_SAVED } from "@/utils/stars";
 import type { Travel } from "./travel";
 
 // How far along the scale the photograph is, so the scale runs a little past
@@ -24,7 +24,7 @@ export interface ScaleLayout {
   /** Where the trip's narrowing view ends at the photograph's, or 0 without a trip. */
   tripEnd: number;
   /** The distance at the scale's far end, in light-years. */
-  furthest: number;
+  lightYearsAtEnd: number;
   /** Where the photograph and as close as the reader can come are. */
   photograph: number;
   reach: number;
@@ -55,9 +55,9 @@ export function scaleSpacing(
   const { closest, starsPassed, start } = travel;
   const tripEnd = start < 0 ? TRIP_ON_SCALE : 0;
   const pastTrip = (share: number) => tripEnd + (1 - tripEnd) * share;
-  const furthest = Math.max(
+  const lightYearsAtEnd = Math.max(
     nebula,
-    Math.min(nebula / PHOTOGRAPH_ON_SCALE, FURTHEST),
+    Math.min(nebula / PHOTOGRAPH_ON_SCALE, FARTHEST_SAVED),
   );
   const stars = starsPassed ? STARS_ON_SCALE : 0;
   const at = (lightYears: number) =>
@@ -66,14 +66,14 @@ export function scaleSpacing(
         ? (stars * lightYears) / starsPassed
         : stars +
             ((1 - stars) * (lightYears - starsPassed)) /
-              (furthest - starsPassed),
+              (lightYearsAtEnd - starsPassed),
     );
   const lightYearsAt = (position: number) => {
     const share = (position - tripEnd) / (1 - tripEnd);
     return share < stars
       ? (share / stars) * starsPassed
       : starsPassed +
-          ((share - stars) / (1 - stars)) * (furthest - starsPassed);
+          ((share - stars) / (1 - stars)) * (lightYearsAtEnd - starsPassed);
   };
   return {
     at,
@@ -87,7 +87,7 @@ export function scaleSpacing(
         ? travel.alongInTrip(position / tripEnd)
         : travel.alongAt(lightYearsAt(position)),
     tripEnd,
-    furthest,
+    lightYearsAtEnd,
     photograph: at(nebula),
     reach: at(closest),
     starsEnd: pastTrip(stars),

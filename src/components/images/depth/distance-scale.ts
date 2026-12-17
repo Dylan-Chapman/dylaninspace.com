@@ -60,7 +60,7 @@ export function distanceScale(
     at,
     onScale,
     alongOn,
-    furthest,
+    lightYearsAtEnd,
     photograph,
     reach,
     starsEnd,
@@ -119,7 +119,7 @@ export function distanceScale(
     range.hidden = !star;
     if (!star) return;
     const { nearest, likely, farthest } = star;
-    const pastEnd = farthest > furthest;
+    const pastEnd = farthest > lightYearsAtEnd;
     const end = Math.min(at(farthest), 1);
     const start = pastEnd
       ? Math.min(at(nearest), end - SHORTEST_RANGE)
@@ -132,7 +132,7 @@ export function distanceScale(
     if (pastEnd)
       stops.push(`${faint} ${Math.max(behind, 0.6) * 100}%`, "transparent");
     band.style.maskImage = `linear-gradient(to right, ${stops.join(", ")})`;
-    likelyRing.hidden = likely > furthest;
+    likelyRing.hidden = likely > lightYearsAtEnd;
     likelyRing.style.left = `${at(likely) * 100}%`;
   }
 

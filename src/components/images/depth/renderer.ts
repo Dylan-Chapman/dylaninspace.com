@@ -1,6 +1,6 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
 import type { Matrix } from "@/utils/sky/chart";
-import { FURTHEST } from "@/utils/stars";
+import { FARTHEST_SAVED } from "@/utils/stars";
 import type { Edges } from "./projection";
 import {
   FLOATS_PER_STAR,
@@ -311,7 +311,7 @@ function perspective(
   const near = 0.1;
   // Far enough for every star and for the photograph, however far it is:
   // `center` is on it.
-  const far = Math.max(FURTHEST, 2 * center[2]);
+  const far = Math.max(FARTHEST_SAVED, 2 * center[2]);
   const f = 1 / tanHalf;
   const ahead = center[2] - eye[2];
   const shiftX = ((f / aspect) * (center[0] - eye[0])) / ahead;

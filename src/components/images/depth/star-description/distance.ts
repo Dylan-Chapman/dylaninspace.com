@@ -1,5 +1,5 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
-import { FURTHEST, type StarDetails } from "@/utils/stars";
+import { FARTHEST_SAVED, type StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
 /** The photographed object, which the star is placed in front of or behind. */
@@ -45,8 +45,8 @@ const starDistanceInWords = (
   uncertainty = 0,
   finest = 10,
 ) =>
-  lightYears >= FURTHEST
-    ? `more than ${roughly(FURTHEST)}`
+  lightYears >= FARTHEST_SAVED
+    ? `more than ${roughly(FARTHEST_SAVED)}`
     : roughly(lightYears, uncertainty, finest);
 
 /** How far a star's distance could be off either way: half its range, in light-years. */
@@ -85,7 +85,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
   if (object.galaxy)
     return `in our own galaxy, the Milky Way, not in ${object.name}`;
   // A distance saved as the farthest one can be may be any distance farther.
-  if (likely >= FURTHEST) return `far behind ${object.name}`;
+  if (likely >= FARTHEST_SAVED) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
   // object's distance is known, taken as to two significant figures.
   const objectStep = 10 ** Math.floor(Math.log10(object.distance)) / 10;
@@ -100,7 +100,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
 /** How far away a star is, from Earth and from the photographed object. */
 export function whereIs(star: ChosenStar, object: Photographed) {
   const { likely } = star;
-  const about = likely >= FURTHEST ? "" : "about ";
+  const about = likely >= FARTHEST_SAVED ? "" : "about ";
   return `It’s ${about}${starDistanceInWords(likely, uncertaintyOf(star))} ${LIGHT_YEARS} from Earth, ${besideObject(star, object)}.`;
 }
 
