@@ -2,14 +2,17 @@
 /**
  * Labels for the other objects in a photograph: a ring around each at its
  * catalog size, with a short line up to its name. It covers the photograph
- * and is laid out in the photograph's pixels, so it can be scaled with it;
- * the rings' lines and the names stay the same size on the screen, as long
- * as `--zoom` says how much it's scaled, or `--ring-scale` on the page. A label shows while the labels have
- * `data-showing`, or while its ring and name have `data-chosen`, or
- * `data-grouped` for a group a link from the text shows. Pointing
- * at it is shown by `data-hovered` on both. A galaxy far behind the
- * photographed object is named only while it's pointed at or chosen; one
- * hidden in the dev server gets a dashed ring.
+ * and is laid out in the photograph's pixels, so it can be scaled with it.
+ * The rings' lines and the names stay the same size on the screen. In the
+ * viewer, `--zoom` says how much the labels are scaled. On the page, the
+ * photograph is drawn smaller rather than scaled, so the names keep their
+ * size, and `--ring-scale` says how much smaller it's drawn, so the rings
+ * and their lines can make up for it.
+ * A label shows while the labels have `data-showing`, or while its ring
+ * and name have `data-chosen`, or `data-grouped` for a group a link from
+ * the text shows. Pointing at it is shown by `data-hovered` on both. A
+ * galaxy far behind the photographed object is named only while it's
+ * pointed at or chosen; one hidden in the dev server gets a dashed ring.
  */
 import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
