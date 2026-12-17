@@ -74,7 +74,8 @@ scripts/                   tools that aren't part of the site: make-grain.mjs (n
                            running, and check-samples.mjs, which checks that the sample draft stays
                            out of the built samples. shared/ holds what they share, such as asking
                            the archives and saving their answers; stars/ and catalog/ hold the
-                           parts of the two fetching scripts
+                           parts of the two fetching scripts, and grain/ the part of make-grain.mjs
+                           that makes the sky's haze repeat without a line
 src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
                            sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file

@@ -29,6 +29,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { seamlessTile } from "./grain/seamless-tile.ts";
 
 // How strong the grain is. 1 matches an overlay blend of the fiber texture;
 // lower is fainter and higher is rougher.
@@ -123,111 +124,38 @@ for (const [name, buffer] of [
   console.log(`${name}: ${Math.round(image.length / 1024)} KB`);
 }
 
-// The library that draws sky.svg here ignores the noise filters' request to
-// repeat cleanly, so a tile drawn at its own size shows a line where it
-// meets the next one. Instead the haze is drawn larger than the tile, and
-// the extra strip on the right and at the bottom is faded back over the
-// opposite edge, so each edge continues into the next tile. The haze's
-// shapes are large and soft, so the fade can't be seen.
+// sharp draws sky.svg with librsvg, which doesn't make the noise repeat
+// exactly, so a tile drawn at its own size shows a faint line where it meets
+// the next one. Instead the haze is drawn larger than the tile and faded over
+// its own edges. The haze's clouds are much larger than the fade, so it can't
+// be seen. The mottle's blotches are smaller, so in the middle of the fade
+// two sets of them overlap and each is fainter, but the mottle is too faint
+// for that to show.
 const HAZE_FADE = 160;
 
-/** Fades the strip past the tile's right edge in over its left edge. */
-function fadeAcross(image, width, height, tile) {
-  const result = new Float32Array(tile * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < tile; x++) {
-      const t = Math.min(1, x / HAZE_FADE);
-      for (let c = 0; c < 4; c++) {
-        const own = image[(y * width + x) * 4 + c];
-        const past = t < 1 ? image[(y * width + x + tile) * 4 + c] : 0;
-        result[(y * tile + x) * 4 + c] = past * (1 - t) + own * t;
-      }
-    }
-  }
-  return result;
-}
-
-/** Swaps an image's rows and columns, so a fade across can also run down. */
-function transpose(image, width, height) {
-  const result = new Float32Array(image.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const from = (y * width + x) * 4;
-      result.set(image.subarray(from, from + 4), (x * height + y) * 4);
-    }
-  }
-  return result;
-}
-
-/** Fades the strip past the tile's bottom edge in over its top edge. */
-function fadeDown(image, width, height, tile) {
-  const turned = fadeAcross(
-    transpose(image, width, height),
-    height,
-    width,
-    tile,
-  );
-  return transpose(turned, tile, width);
-}
-
 const skySvg = readFileSync(new URL("sky.svg", textures), "utf8");
-const tile = Number(skySvg.match(/width="(\d+)"/)?.[1]);
+const svgTag = skySvg.match(/<svg[^>]*>/)[0];
+// Enlarging the drawing's width and height shows more of the noise only while
+// sky.svg has no viewBox; with one, the noise would be stretched instead.
+if (svgTag.includes("viewBox")) {
+  throw new Error("sky.svg must not have a viewBox");
+}
+const tile = Number(svgTag.match(/\swidth="(\d+)"/)[1]);
 const drawn = tile + HAZE_FADE;
 const largeHaze = await sharp(
   Buffer.from(
     skySvg.replace(
-      /width="\d+" height="\d+"/,
-      `width="${drawn}" height="${drawn}"`,
+      svgTag,
+      svgTag
+        .replace(/\swidth="\d+"/, ` width="${drawn}"`)
+        .replace(/\sheight="\d+"/, ` height="${drawn}"`),
     ),
   ),
 )
   .ensureAlpha()
   .raw()
   .toBuffer();
-
-// Each color is weighted by its opacity while fading, so a nearly clear pixel
-// doesn't tint the one it fades into.
-const premultiplied = new Float32Array(largeHaze.length);
-for (let i = 0; i < largeHaze.length; i += 4) {
-  const alpha = largeHaze[i + 3];
-  for (let c = 0; c < 3; c++) premultiplied[i + c] = largeHaze[i + c] * alpha;
-  premultiplied[i + 3] = alpha;
-}
-const faded = fadeDown(
-  fadeAcross(premultiplied, drawn, drawn, tile),
-  tile,
-  drawn,
-  tile,
-);
-
-// Fading mixes the drawing's pixels into many new ones, which makes the file
-// much larger. The haze is faint enough that giving each faded pixel the
-// nearest color the drawing used at the same opacity doesn't change how it
-// looks.
-const colorsAtOpacity = new Map();
-for (let i = 0; i < largeHaze.length; i += 4) {
-  const alpha = largeHaze[i + 3];
-  if (!colorsAtOpacity.has(alpha)) colorsAtOpacity.set(alpha, new Map());
-  const rgb = largeHaze.subarray(i, i + 3);
-  colorsAtOpacity.get(alpha).set(rgb.join(), [...rgb]);
-}
-const allColors = [...colorsAtOpacity.values()].flatMap((colors) => [
-  ...colors.values(),
-]);
-const distance = (a, b) => a.reduce((sum, x, c) => sum + (x - b[c]) ** 2, 0);
-const nearestDrawnColor = (color, alpha) =>
-  [...(colorsAtOpacity.get(alpha)?.values() ?? allColors)].reduce(
-    (best, candidate) =>
-      distance(candidate, color) < distance(best, color) ? candidate : best,
-  );
-
-const hazeImage = Buffer.alloc(faded.length);
-for (let i = 0; i < faded.length; i += 4) {
-  const alpha = Math.round(faded[i + 3]);
-  if (alpha === 0) continue;
-  const color = [0, 1, 2].map((c) => faded[i + c] / faded[i + 3]);
-  hazeImage.set([...nearestDrawnColor(color, alpha), alpha], i);
-}
+const hazeImage = seamlessTile(largeHaze, drawn, tile);
 
 const haze = await sharp(hazeImage, {
   raw: { width: tile, height: tile, channels: 4 },
