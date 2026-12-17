@@ -36,7 +36,7 @@ export interface NameToPlace {
   line: number;
   /** Tries below the outline before above it, such as to keep clear of a line running up from it. */
   belowFirst?: boolean;
-  /** Where the name went last time, which it keeps while that's still clear. */
+  /** Where the name is now, which it keeps while that's still clear, moving only to a better place with room to spare. */
   was?: NameSide;
 }
 
@@ -54,15 +54,21 @@ export type NameSide = Pick<NamePlace, "side" | "align">;
 
 const ALIGNS: Align[] = ["middle", "start", "end"];
 
+// How much more room than it needs a name must have at a better place before
+// it moves there, in pixels of the screen, so a name at the edge of its room
+// doesn't flip back and forth from frame to frame.
+const ROOM_TO_MOVE = 4;
+
 /**
  * Places names one at a time, in the order given, so the first ones get the
  * best places. Each goes above its outline if it can, centered on its line,
  * or else starting or ending at the line; failing that, the same below, and
  * then to the right or the left. It takes the first of those where the name
  * and its line stay inside `area` and cover no name placed before it, and
- * where the name covers nothing in `keepClear`, though a name that says
- * where it was tries there before anywhere else. A name with no such place
- * is left out, as undefined.
+ * where the name covers nothing in `keepClear`. A name that says where it
+ * was keeps that place while it's clear, and moves only to a better place
+ * with a little room to spare. A name with no such place is left out, as
+ * undefined.
  */
 export function placeNames(
   names: NameToPlace[],
@@ -71,39 +77,47 @@ export function placeNames(
 ): (NamePlace | undefined)[] {
   const taken: Box[] = [];
   return names.map((name) => {
-    const vertical: Side[] = name.belowFirst
-      ? ["below", "above"]
-      : ["above", "below"];
-    const places = [
-      ...vertical.flatMap((side) => ALIGNS.map((align) => ({ side, align }))),
-      { side: "right", align: "middle" } as const,
-      { side: "left", align: "middle" } as const,
-    ];
-    for (const place of name.was ? [name.was, ...places] : places) {
-      const { foot, box } = spot(name, place);
-      // The name's short line reaches back to its foot.
-      const space = {
-        left: Math.min(box.left, foot.x),
-        right: Math.max(box.right, foot.x),
-        top: Math.min(box.top, foot.y),
-        bottom: Math.max(box.bottom, foot.y),
-      };
+    const isClear = (place: NameSide, room: number) => {
+      const { box, space } = spot(name, place, room);
       const inside =
         space.left >= 0 &&
         space.right <= area.width &&
         space.top >= 0 &&
         space.bottom <= area.height;
-      if (
-        !inside ||
-        taken.some((other) => overlaps(space, other)) ||
-        keepClear.some((mark) => overlaps(box, mark))
-      )
-        continue;
-      taken.push(space);
-      return foot;
-    }
-    return undefined;
+      return (
+        inside &&
+        !taken.some((other) => overlaps(space, other)) &&
+        !keepClear.some((mark) => overlaps(box, mark))
+      );
+    };
+    const places = placesInOrder(name.belowFirst);
+    const { was } = name;
+    const current = was
+      ? places.findIndex(
+          ({ side, align }) => side === was.side && align === was.align,
+        )
+      : -1;
+    const stays = current >= 0 && isClear(places[current], 0);
+    const place = stays
+      ? (places
+          .slice(0, current)
+          .find((better) => isClear(better, ROOM_TO_MOVE)) ?? places[current])
+      : places.find((place) => isClear(place, 0));
+    if (!place) return undefined;
+    const { foot, space } = spot(name, place, 0);
+    taken.push(space);
+    return foot;
   });
+}
+
+// Where a name may go, best first.
+function placesInOrder(belowFirst = false): NameSide[] {
+  const vertical: Side[] = belowFirst ? ["below", "above"] : ["above", "below"];
+  return [
+    ...vertical.flatMap((side) => ALIGNS.map((align) => ({ side, align }))),
+    { side: "right", align: "middle" },
+    { side: "left", align: "middle" },
+  ];
 }
 
 /** A name at `place` beside an outline, with where its line meets the outline. */
@@ -123,22 +137,38 @@ export function nameAt(
   return { ...foot, side, align };
 }
 
-// Where a name's line meets its outline at a place, and the box the name
-// takes up there, past the end of its line.
-function spot(name: NameToPlace, place: NameSide) {
-  const { width, height, line } = name;
+// Where a name's line meets its outline at a place, the box the name takes
+// up there, past the end of its line, and the space the name and its line
+// take up together, each grown by `room` pixels on every side.
+function spot(name: NameToPlace, place: NameSide, room: number) {
   const foot = nameAt(name, place);
+  const box = grow(nameBox(name, foot), room);
+  const space = {
+    left: Math.min(box.left, foot.x - room),
+    right: Math.max(box.right, foot.x + room),
+    top: Math.min(box.top, foot.y - room),
+    bottom: Math.max(box.bottom, foot.y + room),
+  };
+  return { foot, box, space };
+}
+
+const grow = (box: Box, by: number): Box => ({
+  left: box.left - by,
+  right: box.right + by,
+  top: box.top - by,
+  bottom: box.bottom + by,
+});
+
+// The box a name takes up beside its outline, past the end of its line.
+function nameBox({ width, height, line }: NameToPlace, foot: NamePlace): Box {
   const { side, align } = foot;
   if (side === "left" || side === "right") {
     const left = side === "right" ? foot.x + line : foot.x - line - width;
     return {
-      foot,
-      box: {
-        left,
-        right: left + width,
-        top: foot.y - height / 2,
-        bottom: foot.y + height / 2,
-      },
+      left,
+      right: left + width,
+      top: foot.y - height / 2,
+      bottom: foot.y + height / 2,
     };
   }
   const top = side === "below" ? foot.y + line : foot.y - line - height;
@@ -148,8 +178,5 @@ function spot(name: NameToPlace, place: NameSide) {
       : align === "start"
         ? foot.x
         : foot.x - width;
-  return {
-    foot,
-    box: { left, right: left + width, top, bottom: top + height },
-  };
+  return { left, right: left + width, top, bottom: top + height };
 }

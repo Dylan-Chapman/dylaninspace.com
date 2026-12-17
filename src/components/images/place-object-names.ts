@@ -15,13 +15,15 @@ export interface ShownName {
   halfWidth: number;
   halfHeight: number;
   belowFirst?: boolean;
-  /**
-   * Where the name went last time, which it keeps while the view moves, as
-   * long as that's still clear, and when it has no room, so it moves off the
-   * screen with its outline rather than jump above it.
-   */
-  was?: NameSide;
 }
+
+// Where each name is now, which it keeps while that's clear, and also when it
+// has no room, so it moves off the screen with its outline rather than jump
+// above it.
+const places = new WeakMap<HTMLElement, NameSide>();
+
+/** Forgets where a name was, so it goes to its best place next time, such as when it names something else. */
+export const forgetPlace = (label: HTMLElement) => places.delete(label);
 
 // A name is measured again only when its text changes, such as the chosen
 // star's tag, rather than on every frame of the 3D view.
@@ -56,21 +58,25 @@ export function placeObjectNames(
   area: { width: number; height: number },
   keepClear: Box[] = [],
 ) {
-  const places = placeNames(
+  const placed = placeNames(
     shown.map(({ label, ...outline }) => ({
       ...outline,
       ...sizeOf(label),
       line: LEADER,
+      was: places.get(label),
     })),
     area,
     keepClear,
   );
   return shown.map((name, i) => {
+    const { label } = name;
     const place =
-      places[i] ?? nameAt(name, name.was ?? { side: "above", align: "middle" });
-    name.label.toggleAttribute("data-unplaced", !places[i]);
-    name.label.dataset.side = place.side;
-    name.label.dataset.align = place.align;
+      placed[i] ??
+      nameAt(name, places.get(label) ?? { side: "above", align: "middle" });
+    if (placed[i]) places.set(label, { side: place.side, align: place.align });
+    label.toggleAttribute("data-unplaced", !placed[i]);
+    label.dataset.side = place.side;
+    label.dataset.align = place.align;
     return place;
   });
 }

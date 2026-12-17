@@ -53,6 +53,8 @@ Names are placed so that none covers another or runs off the photograph, the cho
 A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`; then it goes below when there's room.
 That list is for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star.
 When there's room neither above nor below, a name goes to the right of its ring, or else the left, with its short line turned sideways.
+Once placed, a name stays where it is while there's room, and moves to a better place only once it has a few pixels to spare there, so it doesn't flip back and forth as the reader zooms or moves.
+A name that runs out of room everywhere keeps its side, so the chosen one slides off the stage with its ring rather than jumping around it.
 In the dev server, the panel of a chosen object or star has a "Move name below" button that adds it to that list, or "Move name above" to take it off, in either view.
 The panel's dev buttons share a row marked "Dev", so they're easy to tell apart from what readers see.
 The 3D view follows the same list, so switching to it at Earth, where it looks like the photograph, doesn't move the name back over what it would cover.
@@ -154,11 +156,10 @@ A star the reader chooses is found by working out where each star is on the scre
 A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much farther.
 Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
 A dashed line runs through the star over the range of distances it probably lies in, and the same range is drawn faintly under the scale.
-Once the view stops, no name covers the line where it runs near the ring, though a name's short line may cross it, since the dashes are hidden right around the ring.
+No name covers the line where it runs near the ring, though a name's short line may cross it, since the dashes are hidden right around the ring.
 The star's tag moves aside, to the other side of its ring, or beside it, and any other name in the way moves too, or is left out when there's no room.
 When the line runs straight up and down through the star, beside the ring is the only place clear of it.
-While the view moves, names hold their places, over the line if need be, and move a quarter of a second after it stops.
-Moving past a star's line can swing it right around the ring in a quarter of a second, so a tag that kept clear of it the whole time would jump from place to place.
+As the reader moves past the star, the line can swing right around the ring, and the tag stays where it is until the line reaches it, then moves to the best place clear of it.
 Seen from Earth the line shrinks to a point, so there the tag goes where the star's name does on the photograph.
 
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.

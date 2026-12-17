@@ -97,22 +97,47 @@ describe("where objects' names go", () => {
     expect(placeNames([named(500, 400)], area, [line])[0]?.side).toBe("below");
   });
 
-  it("keeps the place it had last time while that's still clear, even when a better one is", () => {
-    const was = { side: "above", align: "end" } as const;
-    expect(placeNames([named(500, 400, { was })], area)).toEqual([
-      { x: 500, y: 380, side: "above", align: "end" },
+  it("keeps where it is while that's clear and a better place has only just come clear", () => {
+    // Centered above, the name would start 2 pixels inside the area.
+    const was = { side: "above", align: "start" } as const;
+    expect(placeNames([named(52, 400)], area)[0]?.align).toBe("middle");
+    expect(placeNames([named(52, 400, { was })], area)[0]?.align).toBe("start");
+  });
+
+  it("moves to a better place once it has a few pixels to spare there", () => {
+    const was = { side: "above", align: "start" } as const;
+    expect(placeNames([named(60, 400, { was })], area)).toEqual([
+      { x: 60, y: 380, side: "above", align: "middle" },
     ]);
+  });
+
+  it("goes back above an outline moving down from the top only once there's room to spare", () => {
+    // Above, the name reaches 50 pixels up from the outline's middle.
+    const was = { side: "below", align: "middle" } as const;
+    const side = (y: number) =>
+      placeNames([named(500, y, { was })], area)[0]?.side;
+    expect(side(52)).toBe("below");
+    expect(side(56)).toBe("above");
   });
 
   it("follows its outline to wherever it is now when it keeps the place it had", () => {
     // A name's last place also says where it was on the screen then.
-    const was = { x: 300, y: 200, side: "above", align: "middle" } as const;
-    expect(placeNames([named(500, 400, { was })], area)).toEqual([
-      { x: 500, y: 380, side: "above", align: "middle" },
+    const was = { x: 300, y: 200, side: "below", align: "middle" } as const;
+    expect(placeNames([named(500, 52, { was })], area)).toEqual([
+      { x: 500, y: 72, side: "below", align: "middle" },
     ]);
   });
 
-  it("leaves the place it had last time once something is in the way", () => {
+  it("doesn't move into a better place that would only just clear a mark it mustn't cover", () => {
+    const was = { side: "above", align: "end" } as const;
+    // Centered above, the name would end 2 pixels short of the mark.
+    const mark = { left: 552, right: 600, top: 340, bottom: 380 };
+    expect(placeNames([named(500, 400, { was })], area, [mark])[0]?.align).toBe(
+      "end",
+    );
+  });
+
+  it("leaves the place it had once something is in the way, for the best place that's clear", () => {
     const was = { side: "above", align: "end" } as const;
     const line = { left: 410, right: 440, top: 340, bottom: 380 };
     expect(placeNames([named(500, 400, { was })], area, [line])).toEqual([
