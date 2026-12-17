@@ -31,7 +31,7 @@ export function labelChoices(dialog: HTMLDialogElement) {
 }
 
 const BUTTON_TEXT: Record<LabelChoice, [off: string, on: string]> = {
-  hidden: ["Doesn’t show", "Shows after all"],
+  hidden: ["Hide", "Show"],
   namesBelow: ["Move name below", "Move name above"],
 };
 
