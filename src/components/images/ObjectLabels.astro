@@ -84,6 +84,11 @@ const onScreen = (pixels: number) =>
   `${pixels}px / var(--ring-scale, var(--zoom, 1))`;
 const ringSize = (radius: number) =>
   `calc(max(${radius}px, ${onScreen(SMALLEST_RING)}) + ${onScreen(RING_GAP)})`;
+// On the page the rings' lines keep their width on the screen as a
+// non-scaling stroke. The viewer scales them with a CSS transform, which
+// Chrome leaves out of a non-scaling stroke, so there the lines' widths are
+// divided by `--zoom` instead.
+const lineScaling = choosable ? undefined : "non-scaling-stroke";
 ---
 
 <div
@@ -108,14 +113,14 @@ const ringSize = (radius: number) =>
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
-          vector-effect="non-scaling-stroke"
+          vector-effect={lineScaling}
           class="mark-edge group-data-chosen/ring:mark-edge-chosen"
         />
         <ellipse
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
-          vector-effect="non-scaling-stroke"
+          vector-effect={lineScaling}
           class="mark-line group-data-hidden/ring:mark-line-hidden group-data-chosen/ring:mark-line-chosen group-data-hovered/ring:stroke-ink"
         />
       </g>

@@ -30,14 +30,14 @@ const DASH_EDGE = 1.75;
 // How far outside the ring the dashes start, chosen by eye to leave a little
 // of the photograph between the ring's dark edge and the dashes'.
 const DASH_CLEARANCE = 7;
-// How far past the dashes' start the chosen star's name can reach, so the
-// stretch of line it could cover is kept clear: its short line and a long
-// name beside it.
+// How far past the dashes' start the line is kept clear of names: as far as
+// the chosen star's own name reaches beside its ring, with its short line
+// and a long name.
 const NAME_REACH = 160;
 
 type Point = { x: number; y: number };
 
-/** Where the chosen star's or object's name goes beside it, and the marks it keeps clear of. */
+/** Where the chosen star's or object's name goes beside it, and the marks that no name covers. */
 interface ChosenMark {
   name: Omit<ShownName, "label">;
   keepClear?: Box[];

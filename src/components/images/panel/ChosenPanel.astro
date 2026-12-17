@@ -6,6 +6,7 @@
  */
 import ChevronsDown from "@lucide/astro/icons/chevrons-down";
 import Close from "@lucide/astro/icons/x";
+import { LABEL_CHOICES } from "@/utils/label-choices";
 import { MEASUREMENTS } from "../depth/star-description/measurements";
 
 // Gaia's and SIMBAD's licenses ask for credit and a link to the license
@@ -75,7 +76,7 @@ const sources = [
         {import.meta.env.DEV && (
           <div data-label-choices hidden class="mt-3 flex items-center gap-2">
             <span class="label text-ink-muted">Dev</span>
-            {["hidden", "namesBelow"].map((choice) => (
+            {LABEL_CHOICES.map((choice) => (
               <button
                 type="button"
                 data-label-choice={choice}

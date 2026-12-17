@@ -190,9 +190,9 @@
    the viewer and the 3D view. A dark edge under each line keeps it visible
    against the bright parts of the photograph, and a chosen one is drawn more
    strongly. A galaxy behind that's hidden in the dev server gets a dashed line.
-   The viewer scales its marks with a CSS transform, which browsers leave out
-   when they keep a non-scaling stroke the same width, so the widths are
-   divided by the viewer's `--zoom` to keep them the same on the screen. */
+   The viewer draws its marks in the photograph's pixels and scales them with
+   the photograph, so their widths are divided by its `--zoom` to stay the same
+   on the screen. */
 @utility mark-edge {
   @apply stroke-night-950/50;
   stroke-width: calc(3.5px / var(--zoom, 1));

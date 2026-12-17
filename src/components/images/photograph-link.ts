@@ -61,7 +61,7 @@ export function photographLinkAddress(
       const known = labeled.length ? labeled.join(", ") : "none";
       throw new Error(
         `<PhotographLink object="${name}"> names an object the photograph doesn't label. ` +
-          `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy that isn't hidden. Labeled: ${known}.`,
+          `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy that labels.json doesn't hide. Labeled: ${known}.`,
       );
     }
   }

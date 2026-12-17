@@ -8,7 +8,9 @@ export interface LabelChoices {
   namesBelow?: string[];
 }
 
-export type LabelChoice = keyof LabelChoices;
+export const LABEL_CHOICES = ["hidden", "namesBelow"] as const;
+
+export type LabelChoice = (typeof LABEL_CHOICES)[number];
 
 export const LABEL_CHOICES_FILE = "labels.json";
 

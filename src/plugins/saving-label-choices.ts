@@ -3,14 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 import {
+  LABEL_CHOICES,
   LABEL_CHOICES_FILE,
   LABEL_CHOICES_ROUTE,
   withChoice,
-  type LabelChoice,
   type LabelChoices,
 } from "../utils/label-choices.ts";
-
-const CHOICES: LabelChoice[] = ["hidden", "namesBelow"];
 
 export function savingLabelChoices(): Plugin {
   return {
@@ -33,7 +31,7 @@ export function savingLabelChoices(): Plugin {
         const { folder, choice, simbad, on } = asked;
         if (
           typeof folder !== "string" ||
-          !CHOICES.includes(choice) ||
+          !LABEL_CHOICES.includes(choice) ||
           typeof simbad !== "string"
         ) {
           response.statusCode = 400;

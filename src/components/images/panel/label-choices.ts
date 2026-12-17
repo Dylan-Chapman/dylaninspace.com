@@ -1,9 +1,13 @@
 /**
  * What's chosen about the viewer's labels: which galaxies behind are hidden
  * and which names go below their rings. In the dev server, the panel's
- * switches change them and save them to the entry's labels.json.
+ * buttons change them and save them to the entry's labels.json.
  */
-import { LABEL_CHOICES_ROUTE, type LabelChoice } from "@/utils/label-choices";
+import {
+  LABEL_CHOICES,
+  LABEL_CHOICES_ROUTE,
+  type LabelChoice,
+} from "@/utils/label-choices";
 import type { ObjectInView } from "@/utils/other-objects";
 
 type Listener = (choice: LabelChoice, simbad: string, on: boolean) => void;
@@ -26,9 +30,9 @@ export function labelChoices(dialog: HTMLDialogElement) {
   return choices;
 }
 
-const SWITCH_TEXT: Record<LabelChoice, [off: string, on: string]> = {
+const BUTTON_TEXT: Record<LabelChoice, [off: string, on: string]> = {
   hidden: ["Doesn’t show", "Shows after all"],
-  namesBelow: ["Name below", "Name above"],
+  namesBelow: ["Move name below", "Move name above"],
 };
 
 function makeChoices(dialog: HTMLDialogElement) {
@@ -47,19 +51,19 @@ function makeChoices(dialog: HTMLDialogElement) {
     namesBelow: undefined,
   };
 
-  const switchFor = (choice: LabelChoice) =>
+  const buttonFor = (choice: LabelChoice) =>
     row?.querySelector<HTMLButtonElement>(`[data-label-choice="${choice}"]`);
 
-  function showSwitches() {
+  function showButtons() {
     if (!row) return;
-    for (const choice of Object.keys(offered) as LabelChoice[]) {
-      const button = switchFor(choice)!;
+    for (const choice of LABEL_CHOICES) {
+      const button = buttonFor(choice)!;
       const simbad = offered[choice];
       button.hidden = !simbad;
       if (simbad)
-        button.textContent = SWITCH_TEXT[choice][+chosen[choice].has(simbad)];
+        button.textContent = BUTTON_TEXT[choice][+chosen[choice].has(simbad)];
     }
-    row.hidden = !offered.hidden && !offered.namesBelow;
+    row.hidden = LABEL_CHOICES.every((choice) => !offered[choice]);
   }
 
   async function toggle(choice: LabelChoice) {
@@ -74,23 +78,23 @@ function makeChoices(dialog: HTMLDialogElement) {
     if (on) chosen[choice].add(simbad);
     else chosen[choice].delete(simbad);
     for (const listener of listeners) listener(choice, simbad, on);
-    showSwitches();
+    showButtons();
   }
 
-  for (const choice of Object.keys(offered) as LabelChoice[])
-    switchFor(choice)?.addEventListener("click", () => toggle(choice));
+  for (const choice of LABEL_CHOICES)
+    buttonFor(choice)?.addEventListener("click", () => toggle(choice));
 
   return {
     isHidden: (simbad: string) => chosen.hidden.has(simbad),
     isNameBelow: (simbad?: string) =>
       simbad !== undefined && chosen.namesBelow.has(simbad),
 
-    /** Offers the switches for what's chosen, or takes them away: hiding only for a galaxy behind, and the side its name goes on for anything SIMBAD names. */
+    /** Offers the buttons for what's chosen, or takes them away: hiding only for a galaxy behind, and the side its name goes on for anything SIMBAD names. */
     offer(what: Offered | undefined) {
       if (!folder) return;
       offered.hidden = what?.behind ? what.simbad : undefined;
       offered.namesBelow = what?.simbad;
-      showSwitches();
+      showButtons();
     },
 
     /** Calls `listener` each time a choice is made or taken back, until `signal` aborts. */

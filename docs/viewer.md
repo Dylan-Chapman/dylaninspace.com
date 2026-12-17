@@ -44,8 +44,10 @@ The objects are harder to spot than stars, and less obviously something to click
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.
-A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`, for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star; then it goes below when there's room.
-In the dev server, the panel of a chosen object or star has a "Name below" switch that adds it to that list, or "Name above" to take it off, in either view.
+A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`; then it goes below when there's room.
+That list is for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star.
+In the dev server, the panel of a chosen object or star has a "Move name below" button that adds it to that list, or "Move name above" to take it off, in either view.
+The panel's dev buttons share a row marked "Dev", so they're easy to tell apart from what readers see.
 The 3D view follows the same list, so switching to it at Earth, where it looks like the photograph, doesn't move the name back over what it would cover.
 Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names find more room as the reader zooms in.
 
@@ -75,7 +77,6 @@ The search can't tell a galaxy that reads as one from a dot like a faint star, o
 The 3D view is the easier place to judge one, since the reader can come closer, and the stars are drawn apart from the photograph, so a star at the spot doesn't pass for the galaxy.
 It lists the galaxy under `hidden` in the entry's `labels.json`, and the built site leaves it out; the dev server still draws it, with a dashed ring, so "Shows after all" can bring it back.
 `npm run catalog` never writes `labels.json`, so running it again keeps the galaxies hidden.
-The panel's dev switches share a row marked "Dev", so they're easy to tell apart from what readers see.
 SIMBAD lists no size for many small galaxies, so the search takes their size, shape and angle from the Sloan Digital Sky Survey, scaled to match SIMBAD's sizes for the galaxies both measured, and the panel says the size is estimated from SDSS.
 The search leaves out a galaxy whose size SDSS couldn't measure or measured implausibly large, and one with no redshift, since nothing says how long ago we see it, so a smudge without a ring may still be a galaxy.
 In the dev server, Alt-clicking the photograph in either view says where that spot is on the sky, with a link to what SIMBAD lists near it.
@@ -145,7 +146,7 @@ A star the reader chooses is found by working out where each star is on the scre
 A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much farther.
 Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
 A dashed line runs through the star over the range of distances it probably lies in, and the same range is drawn faintly under the scale.
-The star's tag goes above or below its ring as any name does, moving aside or to the other side rather than cover the line where it runs near the ring.
+No name covers the line where it runs near the ring: the star's tag goes above or below its ring as any name does, moving aside or to the other side rather than cover it, and another name that would cover it moves too, or is left out when there's no room.
 Seen from Earth the line shrinks to a point, so there the tag goes where the star's name does on the photograph.
 
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
