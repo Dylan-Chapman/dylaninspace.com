@@ -50,12 +50,14 @@ export const FRAME = {
 export const COMPASS_COLOR: ChartColor = "ink";
 
 /**
- * A pattern's name and the photograph's are in ink and a star's is muted, so
- * the patterns read first.
+ * A pattern's name is in ink and a star's is muted, so the patterns read
+ * first. The photograph's name is in its frame's color, so the two read as
+ * one.
  */
 export const nameColor = (
   kind: "star" | "pattern" | "photograph",
-): ChartColor => (kind === "star" ? "muted" : "ink");
+): ChartColor =>
+  kind === "photograph" ? FRAME.color : kind === "star" ? "muted" : "ink";
 
 /** How a name, with its star or lines, looks while the reader points at it. */
 export const HIGHLIGHT = {
