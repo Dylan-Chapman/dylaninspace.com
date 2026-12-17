@@ -231,7 +231,7 @@ describe("keeping a chosen star on the stage", () => {
     height: 1200,
   };
   const projectionWith = () => projectionFor(photographed, narrowed, travel);
-  // 2,000 light-years from Earth, near a star 100 light-years further on,
+  // 2,000 light-years from Earth, near a star 100 light-years farther on,
   // just past the photograph's right edge.
   const along = travel.alongAt(2000);
   const nearEdge = (p: ReturnType<typeof projectionWith>) =>
@@ -339,7 +339,7 @@ describe("easing toward where the reader wants to be", () => {
     expect(p.easedWithin(before, after)).toEqual([edge + 20, 1000]);
   });
 
-  it("doesn't let a view past the edges move further out", () => {
+  it("doesn't let a view past the edges move farther out", () => {
     const along = travel.alongAt(2000);
     const p = projectionFor(photographed, canvas, travel);
     const edge = p.within(along, 1e6, 1000)[0];
@@ -428,7 +428,7 @@ describe("where a line that runs past the reader starts being marked", () => {
 });
 
 describe("fading from the photograph's own stars to the drawn ones", () => {
-  // Most stars are further away than the Rosette.
+  // Most stars are farther away than the Rosette.
   const typicalStar = 9000;
   // The stage's corners are 500 pixels from its middle, so the photograph has
   // grown a pixel there once the reader has come a 501st of the way to it.
@@ -449,7 +449,7 @@ describe("fading from the photograph's own stars to the drawn ones", () => {
     expect(projection.starsDrawn(grownByAPixel, typicalStar)).toBe(1);
   });
 
-  it("finishes sooner on a larger stage, whose corners move further", () => {
+  it("finishes sooner on a larger stage, whose corners move farther", () => {
     const larger = projectionFor(
       photographed,
       { clientWidth: 1600, clientHeight: 1200, width: 3200, height: 2400 },

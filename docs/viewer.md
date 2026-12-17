@@ -47,7 +47,7 @@ Names are placed so that none covers another or runs off the photograph, the cho
 Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names find more room as the reader zooms in.
 
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
-A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little further than a click, since a fingertip covers more than a mouse pointer.
+A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
 Only an object whose label shows can be chosen by clicking or tapping the photograph, since without labels nothing shows the reader it can be.
@@ -107,7 +107,7 @@ Without that, the drawn stars would swamp the California Nebula as soon as the r
 A star the reader comes closer to brightens by the true amount, not compressed as the photograph's stretch compresses the differences between stars, and it swells into a wide glow made from the light it has gained, so from Earth the stars still match the photograph.
 Because the view is as narrow as the photograph, most stars leave the stage before the reader comes much closer to them, so only the few the reader passes close by grow large.
 Stars are drawn only over the photograph, since the dark beside it is sky that wasn't photographed.
-The star data reaches a little past the photograph's edges anyway, because stars further away than the photograph move across it more slowly than it grows, so stars from just past its edges come over it as the reader travels.
+The star data reaches a little past the photograph's edges anyway, because stars farther away than the photograph move across it more slowly than it grows, so stars from just past its edges come over it as the reader travels.
 A chosen star is drawn wherever it is, even when keeping it on the stage takes the view past the edges.
 
 ## Traveling
@@ -118,8 +118,8 @@ A glide goes more slowly on the trip in from the ground, where the view turns an
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them.
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and less near the photograph, so the photograph grows by the same modest amount each time rather than suddenly.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
-The slider stops as close as the reader can come, and the scale it sits on runs a little further, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
-Past that mark, the scale leaves room for the range of a chosen star behind the photograph, but it never runs past the furthest star, so for a galaxy, with no stars behind it, the scale ends at the photograph.
+The slider stops as close as the reader can come, and the scale it sits on runs a little farther, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
+Past that mark, the scale leaves room for the range of a chosen star behind the photograph, but it never runs past the farthest star, so for a galaxy, with no stars behind it, the scale ends at the photograph.
 
 A galaxy is so far beyond every star that, paced by its distance, the first scroll would pass them all at once, and the slider would hold them in its first fraction of a percent.
 So for an object far beyond where the photograph's stars end, the way passes the stars first, paced by their own distances, then crosses the empty space to the galaxy in a few turns of the wheel, and from there is paced as the way to a nebula is.
@@ -127,7 +127,7 @@ Where the stars end is measured on each photograph, so the same rule fits a gala
 On the way to a galaxy, the scale shows a break where the stars end, and runs on in much larger even light-years to the galaxy.
 When the entry says the object is another galaxy, the stars' part is labeled "Milky Way", so the reader knows they're passing our own galaxy's stars, not every star there is: the galaxy ahead is made of stars too.
 The rest is labeled "Intergalactic space", shortened on a phone to "Intergalactic", so the two labels don't run together into one phrase.
-Strictly, the Milky Way's sparse outskirts reach a few times further than the break, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
+Strictly, the Milky Way's sparse outskirts reach a few times farther than the break, but the labels tell the story the reader needs: our galaxy, then empty space, then the galaxy they're traveling to.
 On the way to a far-off cluster of our own galaxy's stars, the break shows without labels, since the space past the stars is still our galaxy's.
 The labels are hidden from screen readers, so the slider's value says instead whether the reader is among the Milky Way's stars or in intergalactic space.
 The scale keeps the same layout for the whole way, so the thumb only ever moves away from Earth as the reader does.
@@ -137,7 +137,7 @@ Among the stars, the reader can't move sideways, unless a chosen star needs it: 
 ## Choosing a star
 
 A star the reader chooses is found by working out where each star is on the screen in the script, since WebGL can't say what was drawn where.
-A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much further.
+A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much farther.
 Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
 A dashed line runs through the star over the range of distances it probably lies in, and the same range is drawn faintly under the scale.
 

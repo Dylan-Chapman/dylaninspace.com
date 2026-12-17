@@ -911,7 +911,7 @@ export function phaseEnergy(
   const levels = wide ? rng.int(4, 10) : scaled(detail, 6, 9);
   const range = top - bottom;
   for (let k = 0; k < levels; k++) {
-    // Space the levels closer together low in the valleys and further apart
+    // Space the levels closer together low in the valleys and farther apart
     // near the top, where steep walls would otherwise crowd the lines.
     let L = bottom + range * ((k + 0.6) / levels) ** 1.6;
     // Keep ordinary levels away from the separatrices, which are drawn on their own.

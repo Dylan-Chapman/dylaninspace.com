@@ -569,7 +569,7 @@
           scroll-margin-top: 30vh;
         }
         /* A callout's padding moves its right edge in, so its notes reach
-           further to line up with the others. */
+           farther to line up with the others. */
         & blockquote .note-text {
           margin-right: -21rem;
         }

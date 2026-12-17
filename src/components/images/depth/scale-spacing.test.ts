@@ -19,7 +19,7 @@ describe("the scale toward a nebula", () => {
     expect(scale.reach).toBeLessThan(scale.photograph);
   });
 
-  it("runs only as far as the furthest star when the photograph is nearly as far", () => {
+  it("runs only as far as the farthest star when the photograph is nearly as far", () => {
     expect(scaleSpacing(900_000, travelFor(900_000, 28_000)).furthest).toBe(
       FURTHEST,
     );
@@ -57,7 +57,7 @@ describe("the scale toward a galaxy", () => {
     expect(scale.at((starsEnd + galaxy) / 2)).toBeCloseTo(0.7, 9);
   });
 
-  it("only ever moves the thumb further from Earth as the reader goes further", () => {
+  it("only ever moves the thumb farther from Earth as the reader goes farther", () => {
     const distances = [0, 1000, starsEnd - 1, starsEnd, starsEnd + 1, 1e6];
     const places = distances.map(scale.at);
     for (let i = 1; i < places.length; i++) {

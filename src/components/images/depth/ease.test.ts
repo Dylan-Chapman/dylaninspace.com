@@ -35,7 +35,7 @@ describe("easing toward where the reader wants to be", () => {
     expect(moves.length).toBeLessThan(200);
   });
 
-  it("never moves further in a frame than in the frame before, so it never jumps", () => {
+  it("never moves farther in a frame than in the frame before, so it never jumps", () => {
     const { moves } = steps(0.01);
     for (let i = 1; i < moves.length; i++) {
       expect(moves[i]).toBeLessThanOrEqual(moves[i - 1] * (1 + 1e-9));

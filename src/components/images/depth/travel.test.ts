@@ -128,7 +128,7 @@ describe("the way to a galaxy", () => {
 });
 
 describe("where the stars end", () => {
-  it("is where all but the furthest 1% of the stars have been passed", () => {
+  it("is where all but the farthest 1% of the stars have been passed", () => {
     const distances = Array.from({ length: 201 }, (_, i) => i * 100);
     expect(whereStarsEnd(distances)).toBe(19_800);
   });

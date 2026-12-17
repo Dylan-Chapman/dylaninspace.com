@@ -27,7 +27,7 @@ export function shareAheadOfReader(
   endAhead: number,
 ): number | undefined {
   if (startAhead >= NEAREST_MARK) return 0;
-  // A millionth of a light-year further, so rounding can't put it behind the reader.
+  // A millionth of a light-year farther, so rounding can't put it behind the reader.
   const share = (NEAREST_MARK + 1e-6 - startAhead) / (endAhead - startAhead);
   return share > 0 && share < 1 ? share : undefined;
 }
@@ -132,7 +132,7 @@ export function projectionFor(
   // With the middle of the view fixed, the eye travels along a straight line
   // to it, so the point is in the middle of the stage from anywhere along the
   // way when that line passes through it. Moving the middle from there moves
-  // the point the other way across the stage, more slowly the further away
+  // the point the other way across the stage, more slowly the farther away
   // the point is.
   function middlesKeeping(point: ArrayLike<number>, along: number) {
     const fromEarth = lightYearsFromEarth(along);
@@ -199,7 +199,7 @@ export function projectionFor(
   }
 
   // Where the middle of the view can be after easing from `before` toward
-  // where the reader wants to be: inside `within`, or no further outside it
+  // where the reader wants to be: inside `within`, or no farther outside it
   // than `before` was. While travel eases, `within` can shrink under a view
   // that was inside it; and a view that was let go past the edges, such as
   // when the reader closes the panel, glides back inside rather than jumping.

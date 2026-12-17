@@ -6,7 +6,7 @@ export const DRAG_PX = 6;
 
 // How far outside a star's noticeable light or an object's ring, in pixels, a
 // click or a finger can be and still choose it. A fingertip covers much more
-// than a mouse pointer, so it reaches further.
+// than a mouse pointer, so it reaches farther.
 const CLICK_REACH = 4;
 const TOUCH_REACH = 22;
 

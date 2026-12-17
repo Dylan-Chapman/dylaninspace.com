@@ -50,7 +50,7 @@ const screenPixel = 1;
 const noticeable = 0.05;
 
 describe("how far a star's light reaches", () => {
-  it("reaches further for a brighter star", () => {
+  it("reaches farther for a brighter star", () => {
     const vertices = starVertices(
       starsOf({ magnitude: 8.2, color: 0.6 }, { magnitude: 11.5, color: 0.6 }),
       ahead,
@@ -85,7 +85,7 @@ describe("how far a star's light reaches", () => {
     ).toBe(0);
   });
 
-  it("reaches further as the reader comes closer to the star", () => {
+  it("reaches farther as the reader comes closer to the star", () => {
     const vertices = starVertices(
       starsOf({ magnitude: 13, color: 0.9 }),
       ahead,
@@ -132,7 +132,7 @@ describe("how far a star's light reaches on the photograph", () => {
     );
   });
 
-  it("reaches further with the photograph zoomed in", () => {
+  it("reaches farther with the photograph zoomed in", () => {
     expect(reachOnPhotograph(stars, 0, 2, noticeable)).toBeGreaterThan(
       reachOnPhotograph(stars, 0, 0.5, noticeable),
     );
@@ -175,7 +175,7 @@ describe("how a photograph shows its stars", () => {
     return reachOf(vertices, 0, atEarth, 2, screenPixel, noticeable);
   };
 
-  it("reaches further on a photograph whose stars are brighter", () => {
+  it("reaches farther on a photograph whose stars are brighter", () => {
     expect(reachOn({ ...rosette, peak: 4 })).toBeGreaterThan(reachOn(rosette));
   });
 

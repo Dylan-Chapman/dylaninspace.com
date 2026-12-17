@@ -34,7 +34,7 @@ const POINTER_INSET = 4;
 /**
  * Places for a name just inside the panel's edge where a line from `from`
  * toward `toward` leaves it, with an arrow pointing that way: there first,
- * then further and further along the edge either side.
+ * then farther and farther along the edge either side.
  */
 function pointerTo(from: Point, toward: Point, text: string): Label[] {
   const [dx, dy] = [toward[0] - from[0], toward[1] - from[1]];

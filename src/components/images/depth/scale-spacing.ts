@@ -28,7 +28,7 @@ export interface ScaleLayout {
   /** Where the photograph and as close as the reader can come are. */
   photograph: number;
   reach: number;
-  /** Where the furthest star is, and whether the scale breaks there. */
+  /** Where the farthest star is, and whether the scale breaks there. */
   starsEnd: number;
   breaks: boolean;
 }

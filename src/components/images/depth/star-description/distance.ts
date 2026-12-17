@@ -37,8 +37,8 @@ export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
 
 /**
  * A star's distance written out as `roughly` writes it, or as "more than
- * 1,000,000" when it was saved as the furthest a distance can be, since it
- * may then be any distance further.
+ * 1,000,000" when it was saved as the farthest a distance can be, since it
+ * may then be any distance farther.
  */
 const starDistanceInWords = (
   lightYears: number,
@@ -84,7 +84,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
   // far in front of it the star is would be false precision.
   if (object.galaxy)
     return `in our own galaxy, the Milky Way, not in ${object.name}`;
-  // A distance saved as the furthest one can be may be any distance further.
+  // A distance saved as the farthest one can be may be any distance farther.
   if (likely >= FURTHEST) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
   // object's distance is known, taken as to two significant figures.

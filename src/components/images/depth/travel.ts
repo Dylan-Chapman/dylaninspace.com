@@ -124,7 +124,7 @@ export function travelFor(nebula: number, starsEnd: number, withTrip = false) {
       ? Math.max(start, (pinches / -TRIP_PINCHES) * start)
       : alongAt(pinchedTo(pinches));
 
-  // Things further away pass more slowly, so the photograph's share of the
+  // Things farther away pass more slowly, so the photograph's share of the
   // pointer's speed is the share of the distance left that those stars are.
   const dragSpeed = (along: number) => {
     const left = nebula - lightYearsFromEarth(along);

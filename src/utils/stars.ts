@@ -124,7 +124,7 @@ export interface Stars {
 
 export const NO_COLOR = -32768;
 
-/** Anything further than this many light-years is saved as this far. */
+/** Anything farther than this many light-years is saved as this far. */
 export const FURTHEST = 1_000_000;
 
 // Distances are saved in 16 bits on a log scale, so a saved distance is within
