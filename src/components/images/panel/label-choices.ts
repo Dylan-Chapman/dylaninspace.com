@@ -85,15 +85,11 @@ function makeChoices(dialog: HTMLDialogElement) {
     isNameBelow: (simbad?: string) =>
       simbad !== undefined && chosen.namesBelow.has(simbad),
 
-    /**
-     * Offers the switches for what's chosen in the viewer, or takes them
-     * away: hiding for a galaxy behind, and which side of its ring its name
-     * goes on, only on the photograph, since the 3D view can turn it.
-     */
-    offer(what: Offered | undefined, { onPhotograph = false } = {}) {
+    /** Offers the switches for what's chosen, or takes them away: hiding only for a galaxy behind, and the side its name goes on for anything SIMBAD names. */
+    offer(what: Offered | undefined) {
       if (!folder) return;
       offered.hidden = what?.behind ? what.simbad : undefined;
-      offered.namesBelow = onPhotograph ? what?.simbad : undefined;
+      offered.namesBelow = what?.simbad;
       showSwitches();
     },
 

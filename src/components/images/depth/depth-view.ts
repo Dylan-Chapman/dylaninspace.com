@@ -7,6 +7,7 @@ import {
   pixelToSky,
   skyToPixel,
   type PlateSolve,
+  type StarDetails,
 } from "@/utils/stars";
 import { offersTrip } from "../offers-trip";
 import { pointOn } from "../point-on";
@@ -250,7 +251,10 @@ export async function openDepthView(
   });
   const choices = choicesOf(finder, stars.count, objects);
   const labeling = labelChoices(controls.about.closest("dialog")!);
-  labeling.listen((choice) => choice === "hidden" && motion.redraw(), signal);
+  labeling.listen(() => motion.redraw(), signal);
+  // Stars' main names in SIMBAD, once their details arrive, so a star's name
+  // can go below its ring when labels.json says so.
+  const simbadOfStar = new Map<number, string>();
   const marks = starMarks(controls.marks, {
     stars,
     projection,
@@ -259,6 +263,8 @@ export async function openDepthView(
     objects,
     objectNames: others.map((object) => object.name),
     isHidden: (object) => labeling.isHidden(others[object].simbad),
+    objectNameBelow: (object) => labeling.isNameBelow(others[object].simbad),
+    starNameBelow: (star) => labeling.isNameBelow(simbadOfStar.get(star)),
     choices,
   });
   const photographed = {
@@ -413,13 +419,19 @@ export async function openDepthView(
         },
         photographed,
       );
-      const name = nameOf(details);
-      if (name) marks.nameStar(star, name);
+      nameStar(star, details);
+      labeling.offer({ simbad: details?.simbad });
       keepInView();
       motion.redraw();
     });
     scale.showRange({ nearest, likely, farthest });
     motion.redraw();
+  }
+
+  function nameStar(star: number, details: StarDetails | undefined) {
+    if (details?.simbad) simbadOfStar.set(star, details.simbad);
+    const name = nameOf(details);
+    if (name) marks.nameStar(star, name);
   }
 
   // Where a star or object is in the view's space. Objects lie on the photograph.
@@ -482,9 +494,8 @@ export async function openDepthView(
     marks.showGroup(groupObjects, groupStars);
     for (const star of groupStars)
       detailsOf(star).then((details) => {
-        const name = nameOf(details);
-        if (!name || group !== shown) return;
-        marks.nameStar(star, name);
+        if (group !== shown) return;
+        nameStar(star, details);
         motion.redraw();
       });
     motion.redraw();

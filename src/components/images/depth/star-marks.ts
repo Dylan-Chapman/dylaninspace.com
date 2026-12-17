@@ -41,6 +41,8 @@ export function starMarks(
     objects,
     objectNames,
     isHidden,
+    objectNameBelow,
+    starNameBelow,
     choices,
   }: {
     stars: Stars;
@@ -52,6 +54,9 @@ export function starMarks(
     objectNames: string[];
     /** Whether an object is a galaxy behind that's hidden, which only the dev server shows. */
     isHidden: (object: number) => boolean;
+    /** Whether an object's or a star's name tries below its ring before above it. */
+    objectNameBelow: (object: number) => boolean;
+    starNameBelow: (star: number) => boolean;
     choices: Choices;
   },
 ) {
@@ -130,6 +135,7 @@ export function starMarks(
       x: outline.x,
       y: outline.y,
       halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
+      belowFirst: objectNameBelow(object),
     };
   }
 
@@ -163,7 +169,13 @@ export function starMarks(
       if (!shown) continue;
       const ring = ringAround(star, eye);
       path += circle(x, y, ring);
-      names.push({ label, x, y, halfHeight: ring });
+      names.push({
+        label,
+        x,
+        y,
+        halfHeight: ring,
+        belowFirst: starNameBelow(star),
+      });
     }
     return { path, names };
   }
@@ -210,6 +222,7 @@ export function starMarks(
         y: outline.y,
         halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
         size: outline.rx * outline.ry,
+        belowFirst: objectNameBelow(object),
       });
     });
     labelRings.forEach((ring) => ring.setAttribute("d", path + starMarks.path));
@@ -306,12 +319,17 @@ export function starMarks(
       return undefined;
     }
     rings.forEach((r) => r.setAttribute("d", circle(star.x, star.y, ring)));
+    // A name set to go below does, unless the far end of the line shows
+    // below the ring. Seen from Earth the line shrinks to a point, so there
+    // the name goes where it does on the photograph.
     const far = onLine(chosen, farthest, eye, aim, along);
     return {
       x: star.x,
       y: star.y,
       halfHeight: ring,
-      belowFirst: far.y < star.y,
+      belowFirst: starNameBelow(chosen)
+        ? !(far.y - star.y > clear)
+        : far.y < star.y,
     };
   }
 

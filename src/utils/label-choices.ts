@@ -4,7 +4,7 @@
 export interface LabelChoices {
   /** Galaxies behind that the photograph doesn't show clearly after all. The site leaves them out. */
   hidden?: string[];
-  /** Objects and stars whose names go below their rings on the photograph when there's room, rather than above, so they don't cover something worth seeing. */
+  /** Objects and stars whose names go below their rings when there's room, rather than above, so they don't cover something worth seeing. */
   namesBelow?: string[];
 }
 

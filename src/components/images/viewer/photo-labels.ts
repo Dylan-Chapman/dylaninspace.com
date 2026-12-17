@@ -207,7 +207,7 @@ export function photoLabels(
     markStars();
     place();
     const object = objectOf(choice);
-    labeling.offer(objects[object], { onPhotograph: true });
+    labeling.offer(objects[object]);
     onChoose();
     const stillChosen = () => chosen === choice;
     if (choice < 0) panel.close();
@@ -216,8 +216,7 @@ export function photoLabels(
       const star = stars!.describe(starOf(choice));
       panel.showStar(star, stillChosen);
       star.then(({ star: { details } }) => {
-        if (stillChosen())
-          labeling.offer({ simbad: details?.simbad }, { onPhotograph: true });
+        if (stillChosen()) labeling.offer({ simbad: details?.simbad });
       });
     }
   }
