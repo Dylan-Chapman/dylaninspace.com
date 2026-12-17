@@ -39,26 +39,19 @@ describe("awayFrom", () => {
     anchor,
   });
 
-  it("points from the frame's middle to the name's, one unit long", () => {
-    const [x, y] = awayFrom(name(3, 1.25, "start"), 1, frame);
-    expect(x).toBeCloseTo(1, 2);
-    expect(y).toBeCloseTo(0, 2);
-    const [, up] = awayFrom(name(1, -1, "middle"), 1, frame);
-    expect(up).toBeCloseTo(-1, 2);
-  });
-
-  it("points left of the frame for a name that ends left of it", () => {
-    const [x] = awayFrom(name(-1, 1.25, "end"), 1, frame);
-    expect(x).toBeLessThan(-0.99);
+  it("says how far and which way the name's middle is from the frame's", () => {
+    expect(awayFrom(name(3, 1.25, "start"), 1, frame)).toEqual([5.22, 0]);
+    expect(awayFrom(name(1, -1, "middle"), 1, frame)).toEqual([0, -2.25]);
+    expect(awayFrom(name(-1, 1.25, "end"), 1, frame)).toEqual([-5.22, 0]);
   });
 });
 
 describe("the photograph's name", () => {
-  it("says which way it is from the frame on the first panel", () => {
+  it("says where it is from the frame on the first panel", () => {
     const named = tripSkyFor(rosette, 4585, 3475, 35, "The Rosette Nebula")!;
     const name = named.names.find(({ kind }) => kind === "photograph")!;
     expect(name.text).toBe("Rosette Nebula");
-    expect(Math.hypot(...name.away!)).toBeCloseTo(1, 2);
+    expect(Math.hypot(...name.away!)).toBeGreaterThan(0);
   });
 });
 

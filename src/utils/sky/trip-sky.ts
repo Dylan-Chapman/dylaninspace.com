@@ -106,9 +106,9 @@ export interface TripSky {
    * same way and marked `closeUp`, to show as the trip reaches the
    * close-up's area, all but those of stars on the photograph, which go
    * under it as it grows, each with how far it sits from its star there,
-   * `offset`, in multiples of its size. The photograph's name says which
-   * way it is `away` from the frame's middle on the panel, so it can stay
-   * beside the frame as the trip draws and turns it.
+   * `offset`, in multiples of its size. The photograph's name says how far
+   * and which way its middle is `away` from the frame's middle on the panel,
+   * so it can stay beside the frame as the trip draws and turns it.
    */
   names: (Label & {
     kind: "star" | "pattern" | "photograph";
@@ -149,12 +149,11 @@ export interface TripSky {
 
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 
-/** Which way a name `size` high is from the middle of `frame`, one unit long. */
+/** How far and which way the middle of a name `size` high is from the middle of `frame`. */
 export function awayFrom(name: Label, size: number, frame: Box): Point {
   const [x, y] = midpointOfBox(boxOf(name, size));
   const [cx, cy] = midpointOfBox(frame);
-  const length = Math.hypot(x - cx, y - cy);
-  return [rounded((x - cx) / length), rounded((y - cy) / length)];
+  return [rounded(x - cx), rounded(y - cy)];
 }
 
 /**

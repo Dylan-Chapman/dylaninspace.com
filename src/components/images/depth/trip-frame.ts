@@ -24,17 +24,20 @@ export function drawnFrame(photograph: Point[]): Point[] {
 
 /**
  * Where the middle of the photograph's baseline goes when its name, `width`
- * by `size`, is beside `frame` in the direction `away` from the frame's
- * middle. As `away` and the frame turn, the name moves smoothly around the
- * frame, just clear of its outline.
+ * by `size`, has its middle `away` from the frame's middle, or further out
+ * in the same direction when that's too close to the frame. As `away` and
+ * the frame turn, the name moves smoothly around the frame, just clear of
+ * its outline.
  */
 export function nameBesideFrame(
   frame: Point[],
-  [dx, dy]: Point,
+  away: Point,
   width: number,
   size: number,
 ): Point {
   const [cx, cy] = middleOf(frame);
+  const distance = Math.hypot(...away);
+  const [dx, dy] = [away[0] / distance, away[1] / distance];
   const gap = NAME_GAP * size;
   const [halfWidth, halfHeight] = [
     width / 2 + gap,
@@ -55,7 +58,7 @@ export function nameBesideFrame(
     [0, 1],
     [0, -1],
   ];
-  const reach = Math.min(
+  const clear = Math.min(
     ...directions.map(([x, y]) => {
       const along = x * dx + y * dy;
       if (along <= 0) return Infinity;
@@ -66,6 +69,7 @@ export function nameBesideFrame(
       return (pastFrame + pastName) / along;
     }),
   );
+  const reach = Math.max(distance, clear);
   return [cx + reach * dx, cy + reach * dy + ((ASCENT - DESCENT) / 2) * size];
 }
 

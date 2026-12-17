@@ -46,6 +46,11 @@ describe("nameBesideFrame", () => {
     expect(boxAt([0, -1]).bottom).toBeCloseTo(96);
   });
 
+  it("leaves the name where the panel put it when that's clear of the frame", () => {
+    const [x, y] = nameBesideFrame(frame, [-60, -30], width, size);
+    expect([x, y - 2.5]).toEqual([50, 80]);
+  });
+
   it("keeps the name clear of the frame in every direction as it turns", () => {
     for (let turn = 0; turn < 2 * Math.PI; turn += 0.1)
       expect(clear(boxAt([Math.cos(turn), Math.sin(turn)]))).toBe(true);
@@ -58,8 +63,7 @@ describe("nameBesideFrame", () => {
       [110, 124],
       [96, 110],
     ];
-    // The square around the tilted frame, with the same middle.
-    const square = (): Point[] => [
+    const boxAroundTilted: Point[] = [
       [96, 96],
       [124, 96],
       [124, 124],
@@ -70,7 +74,7 @@ describe("nameBesideFrame", () => {
       const [x, y] = nameBesideFrame(frame, away, 10, size);
       return Math.hypot(x - 110, y - 110);
     };
-    expect(fromMiddle(tilted)).toBeLessThan(fromMiddle(square()) - 5);
+    expect(fromMiddle(tilted)).toBeLessThan(fromMiddle(boxAroundTilted) - 5);
   });
 
   it("moves the name only a little as the frame turns a little", () => {
