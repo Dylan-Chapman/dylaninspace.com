@@ -15,6 +15,8 @@ export interface ShownName {
   halfWidth: number;
   halfHeight: number;
   belowFirst?: boolean;
+  /** Where the name went last time, which it keeps while that's still clear. */
+  was?: Pick<NamePlace, "side" | "align">;
 }
 
 // A name is measured again only when its text changes, such as the chosen
@@ -38,45 +40,29 @@ function sizeOf(label: HTMLElement) {
   return { width: size.width, height: size.height };
 }
 
-// Where each name went last time, for views that keep names in place.
-const lastPlaces = new WeakMap<
-  HTMLElement,
-  Pick<NamePlace, "side" | "align">
->();
-
-/** Lets a name take its best place again, such as when it names something else. */
-export const forgetPlace = (label: HTMLElement) => lastPlaces.delete(label);
-
 /**
  * Places names, most wanted first, within an area of the screen, keeping
  * clear of the marks in `keepClear`, and returns where each one's line
- * meets its outline, in the same pixels. A name with no room is marked
- * `data-unplaced`, and shows above its outline only while it's pointed at
- * or chosen. With `keepPlaces`, a name stays where it was until something
- * is in its way, so names don't hop between places while the view moves.
+ * meets its outline, in the same pixels, with its place when it has one. A
+ * name with no room is marked `data-unplaced`, and shows above its outline
+ * only while it's pointed at or chosen.
  */
 export function placeObjectNames(
   shown: ShownName[],
   area: { width: number; height: number },
-  {
-    keepClear = [],
-    keepPlaces = false,
-  }: { keepClear?: Box[]; keepPlaces?: boolean } = {},
+  keepClear: Box[] = [],
 ) {
   const places = placeNames(
     shown.map(({ label, ...outline }) => ({
       ...outline,
       ...sizeOf(label),
       line: LEADER,
-      was: keepPlaces ? lastPlaces.get(label) : undefined,
     })),
     area,
     keepClear,
   );
   return shown.map(({ label, x, y, halfHeight }, i) => {
     const place = places[i];
-    if (place) lastPlaces.set(label, place);
-    else lastPlaces.delete(label);
     label.toggleAttribute("data-unplaced", !place);
     label.dataset.side = place?.side ?? "above";
     label.dataset.align = place?.align ?? "middle";

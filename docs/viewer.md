@@ -39,14 +39,14 @@ Phones don't show the button, since they rarely have keys.
 
 ## Labeling the objects in the photograph
 
-An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line up to its name.
+An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line to its name.
 The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.
 A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`; then it goes below when there's room.
-When there's room neither above nor below, it goes to the right of its ring, or else the left, with its short line turned sideways.
 That list is for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star.
+When there's room neither above nor below, a name goes to the right of its ring, or else the left, with its short line turned sideways.
 In the dev server, the panel of a chosen object or star has a "Move name below" button that adds it to that list, or "Move name above" to take it off, in either view.
 The panel's dev buttons share a row marked "Dev", so they're easy to tell apart from what readers see.
 The 3D view follows the same list, so switching to it at Earth, where it looks like the photograph, doesn't move the name back over what it would cover.
@@ -151,7 +151,7 @@ A dashed line runs through the star over the range of distances it probably lies
 Once the view stops, no name covers the line where it runs near the ring, though a name's short line may cross it, since the dashes are hidden right around the ring.
 The star's tag moves aside, to the other side of its ring, or beside it, and any other name in the way moves too, or is left out when there's no room.
 When the line runs straight up and down through the star, beside the ring is the only place clear of it.
-While the view moves, names hold their places, over the line if need be, and move once it has stopped.
+While the view moves, names hold their places, over the line if need be, and move a quarter of a second after it stops.
 Moving past a star's line can swing it right around the ring in a quarter of a second, so a tag that kept clear of it the whole time would jump from place to place.
 Seen from Earth the line shrinks to a point, so there the tag goes where the star's name does on the photograph.
 

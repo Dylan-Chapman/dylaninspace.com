@@ -45,7 +45,7 @@ export interface NamePlace {
   x: number;
   y: number;
   side: Side;
-  /** Above or below the outline, centers the name on its line, or starts or ends it there. */
+  /** When the name is above or below the outline, centers it on its line, or starts or ends it there. */
   align: Align;
 }
 
