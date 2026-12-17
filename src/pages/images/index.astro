@@ -4,22 +4,20 @@ import EmptyState from "@/components/common/EmptyState.astro";
 import ImageGrid from "@/components/images/ImageGrid.astro";
 import ImageRow from "@/components/images/ImageRow.astro";
 import ImageTile from "@/components/images/ImageTile.astro";
-import { imageHref, images, tagsOf } from "@/entries";
+import { imageHref, images } from "@/entries";
 
 const [newest, ...older] = await images();
 ---
 
 <IndexPage
   title="Images"
-  lede="Photographs, mostly of the night sky, in the order I’ve shared them, newest first."
+  lede="Photographs, mostly of the night sky, newest first."
 >
   {newest ? (
     <ImageRow
       title={newest.data.title}
       href={imageHref(newest)}
       date={newest.data.date}
-      taken={newest.data.taken}
-      kind={tagsOf(newest)}
       image={{ src: newest.data.image, alt: newest.data.alt }}
     />
   ) : (
@@ -32,8 +30,6 @@ const [newest, ...older] = await images();
           title={image.data.title}
           href={imageHref(image)}
           date={image.data.date}
-          taken={image.data.taken}
-          kind={tagsOf(image)}
           image={{ src: image.data.image, alt: image.data.alt }}
         />
       ))}
