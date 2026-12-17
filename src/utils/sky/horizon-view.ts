@@ -68,6 +68,7 @@ export const FAINTEST = 3.2;
 /** The font sizes of the names, in the SVG's units. */
 export const NAME_SIZE = 4.4;
 export const STAR_NAME_SIZE = 3.6;
+export const PHOTOGRAPH_NAME_SIZE = 3.6;
 export const COMPASS_LETTER_SIZE = 3;
 /** The font size of the close-up area's number. */
 export const AREA_NUMBER_SIZE = 3.2;
@@ -76,6 +77,10 @@ export const AREA_NUMBER_SIZE = 3.2;
 // around it.
 const AREA_NUMBER_GAP = 1.2;
 const AREA_NUMBER_ROOM = 0.6;
+// How much farther from the photograph's frame its name keeps than a star's
+// name does from its star, so the name stays clear of the frame on the trip,
+// which draws the frame a little larger.
+const FRAME_GAP = 1;
 // A pattern is named only when more than this share of its points are in
 // view, so a piece of one at the edge isn't named as though it were whole.
 const MOSTLY = 0.5;
@@ -124,6 +129,8 @@ export interface HorizonView {
   names: Label[];
   /** The names of the brightest stars. */
   starNames: Label[];
+  /** The photograph's name, beside its frame, when there's room for it. */
+  photographName?: Label;
   /** The close-up area's number, at one of its corners. */
   areaNumber: Label;
   /** The compass points along the horizon. */
@@ -149,6 +156,8 @@ export interface CloseUpInView {
    * same one, since that can widen it, or the area won't line up.
    */
   landmark?: Landmark;
+  /** The box around the photograph's frame, as the view draws it. */
+  frameBoundsInView?: Box;
 }
 
 const inView = ([x, y]: Point, slack = 0) =>
@@ -207,18 +216,27 @@ export function groundView(
 }
 
 /**
+ * What the chart calls a photograph titled `title`, as an atlas names an
+ * object: "The Rosette Nebula" is "Rosette Nebula".
+ */
+export const photographNameOf = (title: string) => title.replace(/^The /, "");
+
+/**
  * The view facing a photograph's middle when it's highest, from a northern
  * latitude, with the figure of `constellation`, given by its abbreviation,
  * and the area `closeUp` shows. It takes in the landmark the close-up was
  * drawn for, as the close-up's own view did, so the area lines up with it.
- * It always names the landmark's pattern, so the reader knows what to look
- * for, and other patterns only when most of them is in view.
+ * It names the photograph beside its frame from the entry's `title`, before
+ * anything else, since the frame is small enough to miss. It always names
+ * the landmark's pattern, so the reader knows what to look for, and other
+ * patterns only when most of them is in view.
  */
 export function horizonView(
   center: Point,
   constellation: string,
   latitude: number,
-  { area, landmark }: CloseUpInView,
+  { area, landmark, frameBoundsInView }: CloseUpInView,
+  title?: string,
 ): HorizonView {
   const { facing, place, placeDirection } = groundView(
     center,
@@ -265,8 +283,21 @@ export function horizonView(
   });
   const cost = (box: Box) => covering(box) + fadedShare(box);
 
+  // The photograph's name may cross the close-up's area, which always holds
+  // the frame, but not its number.
+  const photographName =
+    title && frameBoundsInView
+      ? nameBesideFrame(
+          frameBoundsInView,
+          photographNameOf(title),
+          namePlacer([WIDE, HORIZON - 4], stars, [numberBox(areaNumber)], {
+            cost,
+          }),
+        )
+      : undefined;
+
   // Names are placed one at a time, each where it covers no other name,
-  // bright star, the close-up's area or its number. A name keeps off every
+  // bright star, the close-up's area, its number or the photograph's name. A name keeps off every
   // star and the bold lines where it can. Next, a pattern's name avoids places
   // where another bold line runs between it and its own lines. Then a name
   // covers as little as it can of the faint lines and the faded edges, where
@@ -284,6 +315,9 @@ export function horizonView(
         1,
       ),
       numberBox(areaNumber),
+      ...(photographName
+        ? [boxOf(photographName, PHOTOGRAPH_NAME_SIZE), frameBoundsInView!]
+        : []),
     ],
     { cost },
   );
@@ -464,8 +498,26 @@ export function horizonView(
         : [];
     }),
     areaNumber,
+    ...(photographName && { photographName }),
     target: [round(target[0]), round(target[1])],
   };
+}
+
+/**
+ * Places a name beside a frame on any side or corner, as a star's name goes
+ * beside its star, clear of the frame itself.
+ */
+function nameBesideFrame(
+  frame: Box,
+  text: string,
+  placer: ReturnType<typeof namePlacer>,
+): Label | undefined {
+  const [x, y] = midpointOfBox(frame);
+  const r = Math.max(frame.right - frame.left, frame.bottom - frame.top) / 2;
+  return placer.place(
+    besideStar({ x, y, r: r + FRAME_GAP }, text),
+    PHOTOGRAPH_NAME_SIZE,
+  )[0];
 }
 
 const linesKey = ({ name }: Pattern) => pairKey("lines", name);

@@ -38,6 +38,8 @@ import { skyPositionDetails, type SkyPosition } from "@/utils/sky/sky-position";
 import type { PlateSolve } from "@/utils/stars";
 
 interface Props {
+  /** The entry's title, which names the photograph on the finder chart. */
+  title: string;
   solve: PlateSolve;
   photo: ImageMetadata;
   /** Where the photograph is in the sky, worked out from `solve`. */
@@ -67,6 +69,7 @@ interface Props {
 }
 
 const {
+  title,
   solve,
   photo,
   position,
@@ -153,6 +156,7 @@ const enlarged = closeUp(
     center={[...center]}
     constellation={constellation}
     closeUp={enlarged}
+    title={title}
     travelsIn={travelsIn}
     class="mt-16"
   >

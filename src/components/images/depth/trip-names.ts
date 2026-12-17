@@ -10,6 +10,7 @@ import {
 import { shareInside } from "@/utils/sky/outline";
 import { starRadius } from "@/utils/sky/star-radius";
 import { clearOfPhotograph } from "./trip-fades";
+import { drawnFrame } from "./trip-frame";
 import type { TripMoment } from "./trip-moment";
 import type { Target } from "./trip-targets";
 
@@ -63,6 +64,28 @@ export function drawNames(moment: TripMoment): Target[] {
     scale * (cos * dx - sin * dy),
     scale * (sin * dx + cos * dy),
   ];
+  // Beside the frame as it's drawn now, on the same side as on the first
+  // panel, since the frame starts out enlarged and the sky grows around it.
+  const frame = drawnFrame(moment.photograph);
+  const xs = frame.map(([x]) => x);
+  const ys = frame.map(([, y]) => y);
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const besideFrame = ([across, down]: Point, size: number): Point => {
+    const gap = 0.4 * size;
+    return [
+      across > 0 ? right + gap : across < 0 ? left - gap : (left + right) / 2,
+      down > 0
+        ? bottom + gap + 0.7 * size
+        : down < 0
+          ? top - gap - 0.2 * size
+          : (top + bottom) / 2 + 0.35 * size,
+    ];
+  };
   const serif = (pixels: number, weight = 400) =>
     `italic ${weight} ${pixels}px ${styles.serif}`;
 
@@ -78,7 +101,9 @@ export function drawNames(moment: TripMoment): Target[] {
         ? drawn.closeUpNameSize
         : name.kind === "star"
           ? drawn.starNameSize
-          : drawn.nameSize) * scale;
+          : name.kind === "photograph"
+            ? drawn.photographNameSize
+            : drawn.nameSize) * scale;
     const alpha = name.closeUp
       ? shows.closeUpNames
       : name.late
@@ -89,21 +114,24 @@ export function drawNames(moment: TripMoment): Target[] {
     // close-up the same side of its star as there. The landmark's late name
     // has no place on either, so it goes just right of its star as the star
     // is drawn now.
-    const at: Point = name.offset
-      ? beside(moment.onStage(name.x, name.y), turned(name.offset, size))
-      : name.late
-        ? beside(moment.onStage(name.x, name.y), [
-            (starRadius(name.magnitude ?? 0, moment.faintest) + STARS.outline) *
-              startScale +
-              0.4 * size,
-            0.35 * size,
-          ])
-        : name.of
-          ? beside(moment.onStage(...name.of), [
-              (name.x - name.of[0]) * startScale,
-              (name.y - name.of[1]) * startScale,
+    const at: Point = name.side
+      ? besideFrame(name.side, size)
+      : name.offset
+        ? beside(moment.onStage(name.x, name.y), turned(name.offset, size))
+        : name.late
+          ? beside(moment.onStage(name.x, name.y), [
+              (starRadius(name.magnitude ?? 0, moment.faintest) +
+                STARS.outline) *
+                startScale +
+                0.4 * size,
+              0.35 * size,
             ])
-          : moment.onStage(name.x, name.y);
+          : name.of
+            ? beside(moment.onStage(...name.of), [
+                (name.x - name.of[0]) * startScale,
+                (name.y - name.of[1]) * startScale,
+              ])
+            : moment.onStage(name.x, name.y);
     const lit = moment.isHighlighted(name.pair);
     const box = write(
       name.text,

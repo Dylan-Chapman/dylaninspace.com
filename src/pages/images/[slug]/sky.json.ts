@@ -24,6 +24,7 @@ export const GET: APIRoute = ({ props }) => {
     data.image.width,
     data.image.height,
     config.latitude,
+    data.title,
   );
   return Response.json({ ...sky, hills: finderHills() });
 };

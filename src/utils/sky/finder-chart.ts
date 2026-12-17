@@ -350,6 +350,7 @@ export function closeUp(
         ? { x: round(middle[0]), y: round(middle[1]), r: SMALLEST_FRAME }
         : undefined,
     frameInView: outlinePath(frameInView),
+    frameBoundsInView: boundsOf(frameInView),
     names: named.names,
     landmark,
   };

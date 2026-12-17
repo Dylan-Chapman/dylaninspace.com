@@ -5,6 +5,7 @@
  */
 import type { Point } from "@/utils/sky/chart";
 import { FRAME } from "@/utils/sky/chart-style";
+import { drawnFrame } from "./trip-frame";
 import { drawLines } from "./trip-lines";
 import { tripMoment, type SkyData, type TripMoment } from "./trip-moment";
 import { drawNames } from "./trip-names";
@@ -13,9 +14,6 @@ import { tripStyles } from "./trip-styles";
 import { pairAt, type Target } from "./trip-targets";
 import type { Stage, TripFrame } from "./trip-view";
 
-// The photograph's outline is drawn at least this many CSS pixels across, as
-// the panel enlarges it, so it can be found among the stars.
-const SMALLEST_FRAME = 10;
 // How far the glow above the hills reaches, in the panel's units.
 const GLOW = 40;
 
@@ -84,28 +82,21 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
   function drawFrame({ photograph, shows, startScale, ...moment }: TripMoment) {
     const alpha = shows.frame * shows.sky;
     if (alpha <= 0) return;
-    const [cx, cy] = [
-      photograph.reduce((sum, [x]) => sum + x, 0) / photograph.length,
-      photograph.reduce((sum, [, y]) => sum + y, 0) / photograph.length,
-    ];
-    const across = Math.hypot(
-      photograph[1][0] - photograph[0][0],
-      photograph[1][1] - photograph[0][1],
-    );
-    const grow = Math.max(1, SMALLEST_FRAME / across);
+    const width = Math.max(1, FRAME.width * startScale);
     moment.onScreen();
     context.globalAlpha = alpha;
-    context.strokeStyle = styles.chart[FRAME.color];
-    context.lineWidth = Math.max(1, FRAME.width * startScale);
     context.lineJoin = "round";
     context.beginPath();
-    photograph.forEach(([x, y], i) =>
-      context[i ? "lineTo" : "moveTo"](
-        cx + (x - cx) * grow,
-        cy + (y - cy) * grow,
-      ),
+    drawnFrame(photograph).forEach(([x, y], i) =>
+      context[i ? "lineTo" : "moveTo"](x, y),
     );
     context.closePath();
+    // Cut out of the lines behind it, as on the panel.
+    context.strokeStyle = styles.chart.surface;
+    context.lineWidth = width + 2 * FRAME.outline * startScale;
+    context.stroke();
+    context.strokeStyle = styles.chart[FRAME.color];
+    context.lineWidth = width;
     context.stroke();
   }
 

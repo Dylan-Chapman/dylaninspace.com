@@ -125,6 +125,7 @@ Without JavaScript there's no viewer to open, so the words read as plain text.
 Under the section's lines, a finder chart closes in on the photograph in two numbered panels.
 The photograph's frame is in the accent color wherever it appears, and nothing else is.
 The first is the sky as it looks facing south, or north, on the evenings the photograph is highest, above the dusk sky's low hills, with the compass points on the ground: the bright stars by name, the patterns people know and the ones near popular photographs, and the photograph's frame, drawn to scale but never smaller than a speck, inside a small square numbered 2, as an atlas marks an enlarged inset.
+The frame is filled faintly and cut out of the lines behind it, and the photograph is named beside it in ink, as an atlas names an object, since at true scale the frame is small enough to miss.
 It names a pattern when most of it is in view, and always names the one "Finding it" starts from, so the reader knows what to look for.
 The second is that area enlarged, adding every star the eye can see from a dark site, with the photograph in its frame printed as a negative.
 It stretches to take in the star or pattern "Finding it" starts from when that isn't too far, and otherwise names it at the panel's edge with an arrow pointing toward it.

@@ -30,8 +30,10 @@ import {
   AREA_NUMBER_SIZE,
   COMPASS_LETTER_SIZE,
   NAME_SIZE,
+  PHOTOGRAPH_NAME_SIZE,
   STAR_NAME_SIZE,
   horizonView,
+  photographNameOf,
 } from "@/utils/sky/horizon-view";
 import type { CloseUp } from "@/utils/sky/finder-chart";
 
@@ -45,6 +47,8 @@ interface Props {
   constellation: string;
   /** The close-up, whose area and frame the view outlines. */
   closeUp: CloseUp;
+  /** The entry's title, which names the photograph beside its frame. */
+  title: string;
   /** Hides the second panel's square whenever the trip in replaces that panel. */
   travelsIn?: boolean;
   class?: string;
@@ -54,6 +58,7 @@ const {
   center,
   constellation,
   closeUp,
+  title,
   travelsIn = false,
   class: className,
 } = Astro.props;
@@ -61,11 +66,17 @@ const replacedByTrip = travelsIn || undefined;
 const square =
   ", in the middle of a small square outlined and numbered 2 that marks the part of the sky the second chart shows enlarged";
 const { area, frameInView } = closeUp;
-const view = horizonView(center, constellation, config.latitude, closeUp);
+const view = horizonView(
+  center,
+  constellation,
+  config.latitude,
+  closeUp,
+  title,
+);
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
 const sky = highest ? `The ${highest.month} evening sky` : "The sky";
-const described = `${sky} looking ${view.facing} from ${config.place}, above low hills, with the bright stars and well-known patterns. A tiny outline marks the photograph’s place`;
+const described = `${sky} looking ${view.facing} from ${config.place}, above low hills, with the bright stars and well-known patterns. A tiny filled outline, named ${photographNameOf(title)}, marks the photograph’s place`;
 
 // A plain paper label behind each compass point, cut cleanly out of the
 // hatching.
@@ -108,10 +119,19 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
       stroke-width="0.35"
     />
   </g>
+  {/* Filled, and cut out of the lines behind it like a star, so it reads as
+    one mark even where lines cross it. */}
   <path
     d={frameInView}
     fill="none"
-    class={strokeClass[FRAME.color]}
+    class={strokeClass.surface}
+    stroke-width={FRAME.width + 2 * FRAME.outline}
+    stroke-linejoin="round"
+  />
+  <path
+    d={frameInView}
+    class:list={[strokeClass[FRAME.color], fillClass[FRAME.color]]}
+    fill-opacity={FRAME.fill}
     stroke-width={FRAME.width}
     stroke-linejoin="round"
   />
@@ -141,6 +161,13 @@ const plate = (label: Label) => capitalsBoxOf(label, COMPASS_LETTER_SIZE, 1.2);
     size={STAR_NAME_SIZE}
     color={nameColor("star")}
   />
+  {view.photographName && (
+    <Labels
+      labels={[view.photographName]}
+      size={PHOTOGRAPH_NAME_SIZE}
+      color={nameColor("photograph")}
+    />
+  )}
   <g class="fill-surface">
     {view.compass.map((label) => {
       const { left, right, top, bottom } = plate(label);

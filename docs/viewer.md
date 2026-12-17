@@ -219,6 +219,7 @@ Neither does a photograph that never climbs far above the horizon at the site's 
 The panel's lines, stars and names stay as the trip closes in, and leave by moving off the stage, so the sky around the photograph never thins out on its own.
 They fade only at the very end, once the photograph nearly fills the stage, since the view from Earth shows nothing beside the photograph.
 Lines and names stop at the photograph's frame, so they never cover it.
+The photograph's name stays beside its frame, on the same side as on the panel, as the frame grows.
 A star's name keeps the same distance from its star as on the panel, so it stays beside the star however large the sky is drawn.
 When the panel has no room to name the star "Finding it" starts from, the trip names it beside the star itself, once it has drawn the sky large enough to make room.
 As it closes in, the view leans toward the star "Finding it" starts from, so that star and the photograph stay on the stage together for as long as they fit.

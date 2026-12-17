@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HORIZON } from "@/utils/sky/horizon-view";
 import { northUp, rosette } from "@/utils/sky/test-helpers";
-import { hasTrip, tripSkyFor } from "@/utils/sky/trip-sky";
+import { hasTrip, sideOf, tripSkyFor } from "@/utils/sky/trip-sky";
 import { pixelToSky } from "@/utils/stars";
 
 const sky = tripSkyFor(rosette, 4585, 3475, 35)!;
@@ -28,6 +28,32 @@ const placed = (x: number, y: number) => {
   const [a, b, c, d, e, f] = sky.photo;
   return [a * x + c * y + e, b * x + d * y + f];
 };
+
+describe("sideOf", () => {
+  const frame = { left: 0, right: 2, top: 0, bottom: 2 };
+  const box = (left: number, top: number) => ({
+    left,
+    right: left + 10,
+    top,
+    bottom: top + 3,
+  });
+
+  it("says which side of the frame a name is on, across and down", () => {
+    expect(sideOf(box(3, -0.5), frame)).toEqual([1, 0]);
+    expect(sideOf(box(-11, -0.5), frame)).toEqual([-1, 0]);
+    expect(sideOf(box(-4, -4), frame)).toEqual([0, -1]);
+    expect(sideOf(box(3, 3), frame)).toEqual([1, 1]);
+  });
+});
+
+describe("the photograph's name", () => {
+  it("goes on the side of the frame the first panel puts it on", () => {
+    const named = tripSkyFor(rosette, 4585, 3475, 35, "The Rosette Nebula")!;
+    const name = named.names.find(({ kind }) => kind === "photograph")!;
+    expect(name.text).toBe("Rosette Nebula");
+    expect(name.side).not.toEqual([0, 0]);
+  });
+});
 
 describe("hasTrip", () => {
   it("offers a trip for anything that climbs at least 10° from the site", () => {

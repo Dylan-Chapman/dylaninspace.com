@@ -34,15 +34,28 @@ export const LINES = {
 export const STARS = { color: "ink", outline: 0.6 } as const;
 export const NAME_OUTLINE = 1;
 
-/** The photograph's frame on the first panel and on the trip. */
-export const FRAME = { width: 0.45, color: "accent" } as const;
+/**
+ * The photograph's frame on the first panel and on the trip, on an outline
+ * in the surface's color like a star's. The panel fills it faintly; the trip
+ * shows the photograph inside it.
+ */
+export const FRAME = {
+  width: 0.45,
+  color: "accent",
+  outline: 0.6,
+  fill: 0.35,
+} as const;
 
 /** The compass points along the first panel's horizon. */
 export const COMPASS_COLOR: ChartColor = "ink";
 
-/** A pattern's name is in ink and a star's is muted, so the patterns read first. */
-export const nameColor = (kind: "star" | "pattern"): ChartColor =>
-  kind === "star" ? "muted" : "ink";
+/**
+ * A pattern's name and the photograph's are in ink and a star's is muted, so
+ * the patterns read first.
+ */
+export const nameColor = (
+  kind: "star" | "pattern" | "photograph",
+): ChartColor => (kind === "star" ? "muted" : "ink");
 
 /** How a name, with its star or lines, looks while the reader points at it. */
 export const HIGHLIGHT = {

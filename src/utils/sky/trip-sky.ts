@@ -4,7 +4,9 @@
  * it fills a stage of any shape, with the transform that lays the
  * photograph onto it.
  */
+import type { Box } from "@/utils/boxes";
 import {
+  boxOf,
   brightStars,
   figures,
   matrixLaying,
@@ -27,6 +29,7 @@ import {
   FAINTEST as PANEL_FAINTEST,
   HORIZON,
   NAME_SIZE,
+  PHOTOGRAPH_NAME_SIZE,
   STAR_NAME_SIZE,
   WIDE,
   groundView,
@@ -102,16 +105,19 @@ export interface TripSky {
    * same way and marked `closeUp`, to show as the trip reaches the
    * close-up's area, all but those of stars on the photograph, which go
    * under it as it grows, each with how far it sits from its star there,
-   * `offset`, in multiples of its size.
+   * `offset`, in multiples of its size. The photograph's name says which
+   * `side` of the frame the panel puts it on, across and down, each -1, 0 or
+   * 1, so it can stay beside the frame as the trip draws it.
    */
   names: (Label & {
-    kind: "star" | "pattern";
+    kind: "star" | "pattern" | "photograph";
     landmark?: true;
     of?: Point;
     late?: true;
     closeUp?: true;
     offset?: Point;
     magnitude?: number;
+    side?: Point;
   })[];
   /** How large the close-up's area is, in the view's units. */
   closeUpSize: number;
@@ -129,6 +135,7 @@ export interface TripSky {
   drawn: {
     nameSize: number;
     starNameSize: number;
+    photographNameSize: number;
     closeUpNameSize: number;
     compassSize: number;
     faintest: number;
@@ -141,10 +148,18 @@ export interface TripSky {
 
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 
+/** Which side of `frame` a name's box is on, across and down, each -1, 0 or 1. */
+export function sideOf(name: Box, frame: Box): Point {
+  const across =
+    name.left >= frame.right ? 1 : name.right <= frame.left ? -1 : 0;
+  const down = name.top >= frame.bottom ? 1 : name.bottom <= frame.top ? -1 : 0;
+  return [across, down];
+}
+
 /**
- * The trip's sky for a photograph `width` by `height` pixels: the first
- * panel's view facing it, with the panel's names, placed as the panel places
- * them for `closeUp`.
+ * The trip's sky for a photograph `width` by `height` pixels and titled
+ * `title`: the first panel's view facing it, with the panel's names, placed
+ * as the panel places them for `closeUp`.
  */
 function tripSky(
   solve: PlateSolve,
@@ -153,6 +168,7 @@ function tripSky(
   constellation: string,
   latitude: number,
   closeUp: CloseUp,
+  title?: string,
 ): TripSky {
   const center = pixelToSky(solve, width / 2, height / 2);
   const ground = groundView(
@@ -161,7 +177,7 @@ function tripSky(
     closeUp.landmark?.point,
     REACH_BEHIND,
   );
-  const view = horizonView(center, constellation, latitude, closeUp);
+  const view = horizonView(center, constellation, latitude, closeUp, title);
   const inReach = ([x, y]: Point) =>
     x >= -REACH_SIDE && x <= WIDE + REACH_SIDE && y <= HORIZON;
   const place = (point: Point) => {
@@ -244,7 +260,20 @@ function tripSky(
     [0, height],
   ].map(([x, y]): Point => [a * x + c * y + e, b * x + d * y + f]);
 
-  const panelNames = [...names, ...lateName];
+  const photographName =
+    view.photographName && closeUp.frameBoundsInView
+      ? [
+          {
+            ...view.photographName,
+            kind: "photograph" as const,
+            side: sideOf(
+              boxOf(view.photographName, PHOTOGRAPH_NAME_SIZE),
+              closeUp.frameBoundsInView,
+            ),
+          },
+        ]
+      : [];
+  const panelNames = [...names, ...lateName, ...photographName];
   const closeUpNames = closeUp.names.flatMap((label) => {
     if (!label.pair || panelNames.some(({ pair }) => pair === label.pair))
       return [];
@@ -332,6 +361,7 @@ function tripSky(
     drawn: {
       nameSize: NAME_SIZE,
       starNameSize: STAR_NAME_SIZE,
+      photographNameSize: PHOTOGRAPH_NAME_SIZE,
       closeUpNameSize: CLOSE_UP_NAME_SIZE,
       compassSize: COMPASS_LETTER_SIZE,
       faintest: PANEL_FAINTEST,
@@ -342,14 +372,15 @@ function tripSky(
 }
 
 /**
- * The trip's sky for a photograph, with the same constellation and landmark
- * as its "In the sky" section, or nothing if it gets no trip.
+ * The trip's sky for a photograph, with the same constellation, landmark and
+ * names as its "In the sky" section, or nothing if it gets no trip.
  */
 export function tripSkyFor(
   solve: PlateSolve,
   width: number,
   height: number,
   latitude: number,
+  title?: string,
 ) {
   const position = skyPosition(solve, width, height, latitude);
   if (!hasTrip(solve, width, height, latitude)) return undefined;
@@ -362,5 +393,13 @@ export function tripSkyFor(
     latitude,
     position.finding?.from,
   );
-  return tripSky(solve, width, height, constellation, latitude, enlarged);
+  return tripSky(
+    solve,
+    width,
+    height,
+    constellation,
+    latitude,
+    enlarged,
+    title,
+  );
 }

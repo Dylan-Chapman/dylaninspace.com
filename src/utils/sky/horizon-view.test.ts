@@ -3,6 +3,7 @@ import { overlaps } from "@/utils/boxes";
 import {
   boxOf,
   circleBox,
+  distance,
   figures,
   isCutOff,
   lengthInside,
@@ -17,11 +18,13 @@ import {
   FADE_TOP,
   HORIZON,
   NAME_SIZE,
+  PHOTOGRAPH_NAME_SIZE,
   STAR_NAME_SIZE,
   WIDE,
   groundView,
   horizonView,
   patternsBeside,
+  photographNameOf,
   type HorizonView,
 } from "@/utils/sky/horizon-view";
 import { landmarks, patterns } from "@/utils/sky/landmarks";
@@ -37,6 +40,14 @@ const unmarked = { area: { x: -10, y: -10, size: 1 } };
 const landmark = (label: string) =>
   landmarks.find((landmark) => landmark.label === label)!;
 const namesIn = (view: HorizonView) => view.names.map(({ text }) => text);
+
+describe("photographNameOf", () => {
+  it("drops a leading “The”, as an atlas names an object", () => {
+    expect(photographNameOf("The Rosette Nebula")).toBe("Rosette Nebula");
+    expect(photographNameOf("Lower’s Nebula")).toBe("Lower’s Nebula");
+    expect(photographNameOf("Theta Orionis")).toBe("Theta Orionis");
+  });
+});
 
 describe("horizonView", () => {
   it("faces south toward the Rosette, with it straight ahead and above the horizon", () => {
@@ -133,6 +144,35 @@ describe("horizonView", () => {
         horizonView(point, "Psc", 35, { ...unmarked, landmark: algenib }),
       ),
     ).toContain("Great Square");
+  });
+
+  it("names the photograph beside its frame, clear of the frame, before any other name", () => {
+    const enlarged = closeUp(rosetteSolve, 4585, 3475, "Mon", 35);
+    const named = horizonView(
+      [98, 5],
+      "Mon",
+      35,
+      enlarged,
+      "The Rosette Nebula",
+    );
+    const name = named.photographName!;
+    expect(name.text).toBe("Rosette Nebula");
+    const box = boxOf(name, PHOTOGRAPH_NAME_SIZE);
+    const frame = enlarged.frameBoundsInView!;
+    expect(overlaps(box, frame)).toBe(false);
+    expect(distance(midpointOfBox(box), midpointOfBox(frame))).toBeLessThan(20);
+    expect(
+      named.names.every((other) => !overlaps(boxOf(other, NAME_SIZE), box)),
+    ).toBe(true);
+    expect(
+      named.starNames.every(
+        (other) => !overlaps(boxOf(other, STAR_NAME_SIZE), box),
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves the photograph unnamed without a title", () => {
+    expect(rosette.photographName).toBeUndefined();
   });
 
   it("numbers the close-up's area at its top-left corner when that corner is clear", () => {
