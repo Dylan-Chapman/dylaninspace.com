@@ -46,14 +46,16 @@ const ALIGNS: Align[] = ["middle", "start", "end"];
  * Places names one at a time, in the order given, so the first ones get the
  * best places. Each goes above its outline if it can, centered on its line,
  * or else starting or ending at the line; failing that, the same below. It
- * takes the first of those that stays inside `area` and covers no name
- * placed before it. A name with no such place is left out, as undefined.
+ * takes the first of those that stays inside `area` and covers neither a
+ * name placed before it nor anything in `keepClear`. A name with no such
+ * place is left out, as undefined.
  */
 export function placeNames(
   names: NameToPlace[],
   area: { width: number; height: number },
+  keepClear: Box[] = [],
 ): (NamePlace | undefined)[] {
-  const taken: Box[] = [];
+  const taken = [...keepClear];
   return names.map(({ x, y, halfHeight, width, height, belowFirst }) => {
     for (const below of belowFirst ? [true, false] : [false, true])
       for (const align of ALIGNS) {

@@ -69,4 +69,16 @@ describe("where objects' names go", () => {
       placeNames([named(500, 400, { belowFirst: true })], area)[0]?.below,
     ).toBe(true);
   });
+
+  it("keeps clear of a mark it mustn't cover, moving aside first", () => {
+    const line = { left: 440, right: 470, top: 340, bottom: 380 };
+    expect(placeNames([named(500, 400)], area, [line])).toEqual([
+      { x: 500, y: 380, below: false, align: "start" },
+    ]);
+  });
+
+  it("goes to the other side when a mark it mustn't cover fills its first one", () => {
+    const line = { left: 380, right: 620, top: 340, bottom: 380 };
+    expect(placeNames([named(500, 400)], area, [line])[0]?.below).toBe(true);
+  });
 });

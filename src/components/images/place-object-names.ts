@@ -1,4 +1,5 @@
 /** Places objects' names beside their outlines on the screen, so no name covers another. */
+import type { Box } from "@/utils/boxes";
 import { placeNames } from "@/utils/object-labels";
 
 // The short line from an outline up to its name, in pixels of the screen,
@@ -37,18 +38,21 @@ function sizeOf(label: HTMLElement) {
 }
 
 /**
- * Places names, most wanted first, within an area of the screen, and returns
- * where each one's line meets its outline, in the same pixels. A name with no
- * room is marked `data-unplaced`, and shows above its outline only while
- * it's pointed at or chosen.
+ * Places names, most wanted first, within an area of the screen, keeping
+ * clear of the marks in `keepClear`, and returns where each one's line
+ * meets its outline, in the same pixels. A name with no room is marked
+ * `data-unplaced`, and shows above its outline only while it's pointed at
+ * or chosen.
  */
 export function placeObjectNames(
   shown: ShownName[],
   area: { width: number; height: number },
+  keepClear: Box[] = [],
 ) {
   const places = placeNames(
     shown.map(({ label, ...outline }) => ({ ...outline, ...sizeOf(label) })),
     area,
+    keepClear,
   );
   return shown.map(({ label, x, y, halfHeight }, i) => {
     const place = places[i];

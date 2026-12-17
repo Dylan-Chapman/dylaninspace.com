@@ -3,11 +3,13 @@
  * click would choose, and the labels on the other objects and on the stars
  * a link shows.
  */
+import type { Box } from "@/utils/boxes";
 import { halfHeightOf } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
 import { placeObjectNames, type ShownName } from "../place-object-names";
+import { lineNearStar } from "./line-near-star";
 import { outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
 import { distanceTag } from "./star-description/distance";
@@ -28,8 +30,18 @@ const DASH_EDGE = 1.75;
 // How far outside the ring the dashes start, chosen by eye to leave a little
 // of the photograph between the ring's dark edge and the dashes'.
 const DASH_CLEARANCE = 7;
+// How far past the dashes' start the chosen star's name can reach, so the
+// stretch of line it could cover is kept clear: its short line and a long
+// name beside it.
+const NAME_REACH = 160;
 
 type Point = { x: number; y: number };
+
+/** Where the chosen star's or object's name goes beside it, and the marks it keeps clear of. */
+interface ChosenMark {
+  name: Omit<ShownName, "label">;
+  keepClear?: Box[];
+}
 
 export function starMarks(
   marks: HTMLElement,
@@ -127,15 +139,21 @@ export function starMarks(
   };
 
   // The chosen object's ring, which its tag goes beside.
-  function markObject(object: number, aim: number[], along: number) {
+  function markObject(
+    object: number,
+    aim: number[],
+    along: number,
+  ): ChosenMark {
     hideDashes();
     const outline = outlineOn(object, aim, along);
     rings.forEach((ring) => ring.setAttribute("d", outlinePath(outline)));
     return {
-      x: outline.x,
-      y: outline.y,
-      halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
-      belowFirst: objectNameBelow(object),
+      name: {
+        x: outline.x,
+        y: outline.y,
+        halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
+        belowFirst: objectNameBelow(object),
+      },
     };
   }
 
@@ -188,7 +206,7 @@ export function starMarks(
   function drawNames(
     aim: number[],
     along: number,
-    chosenMark: Omit<ShownName, "label"> | undefined,
+    chosenMark: ChosenMark | undefined,
     chosenObject: number,
     hoveredObject: number,
     starMarks: { path: string; names: ShownName[] },
@@ -228,24 +246,28 @@ export function starMarks(
     labelRings.forEach((ring) => ring.setAttribute("d", path + starMarks.path));
     hiddenRings.forEach((ring) => ring.setAttribute("d", hiddenPath));
     const shown: ShownName[] = [
-      ...(chosenMark ? [{ label: tag, ...chosenMark }] : []),
+      ...(chosenMark ? [{ ...chosenMark.name, label: tag }] : []),
       ...others.toSorted((a, b) => b.size - a.size),
       ...starMarks.names,
     ];
-    placeObjectNames(shown, { width: w, height: h }).forEach(({ x, y }, i) => {
+    placeObjectNames(
+      shown,
+      { width: w, height: h },
+      chosenMark?.keepClear,
+    ).forEach(({ x, y }, i) => {
       shown[i].label.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
 
   // The chosen star's ring, and the dashes along the line it could be on,
   // from its nearest likely distance to its farthest. Its tag goes beside
-  // the ring, away from the line, unless the star is behind the reader.
+  // the ring, clear of the line near it, unless the star is behind the reader.
   function markStar(
     chosen: number,
     eye: number[],
     aim: number[],
     along: number,
-  ): Omit<ShownName, "label"> | undefined {
+  ): ChosenMark | undefined {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     const star = onLine(chosen, stars.distance[chosen], eye, aim, along);
     const seen = star.ahead >= NEAREST_MARK;
@@ -319,17 +341,21 @@ export function starMarks(
       return undefined;
     }
     rings.forEach((r) => r.setAttribute("d", circle(star.x, star.y, ring)));
-    // A name set to go below does, unless the far end of the line shows
-    // below the ring. Seen from Earth the line shrinks to a point, so there
-    // the name goes where it does on the photograph.
-    const far = onLine(chosen, farthest, eye, aim, along);
+    const line = Array.from({ length: DASHES + 1 }, (_, i) =>
+      pointAt(i / DASHES),
+    );
     return {
-      x: star.x,
-      y: star.y,
-      halfHeight: ring,
-      belowFirst: starNameBelow(chosen)
-        ? !(far.y - star.y > clear)
-        : far.y < star.y,
+      name: {
+        x: star.x,
+        y: star.y,
+        halfHeight: ring,
+        belowFirst: starNameBelow(chosen),
+      },
+      keepClear: lineNearStar(line, star, {
+        from: clear,
+        to: clear + NAME_REACH,
+        half: WIDEST_DASH / 2 + DASH_EDGE,
+      }),
     };
   }
 
