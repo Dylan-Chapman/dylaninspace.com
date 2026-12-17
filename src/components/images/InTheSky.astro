@@ -27,6 +27,7 @@ import config from "@/config.mjs";
 import { constellationNames } from "@/utils/sky/constellations";
 import { closeUp } from "@/utils/sky/finder-chart";
 import { facingFor } from "@/utils/sky/horizon";
+import { shownBehind } from "@/utils/galaxies-behind";
 import { lightArrival } from "@/utils/light-arrival";
 import {
   describeRealSize,
@@ -98,9 +99,7 @@ const details = [
         },
       ]
     : []),
-  // The dev server still passes the galaxies behind that are hidden, for the
-  // viewer, but they get no row.
-  ...(inView?.objects.length || inView?.behind.some((galaxy) => !galaxy.hidden)
+  ...(inView?.objects.length || shownBehind(inView?.behind ?? []).length
     ? [{ label: "Also in view", slot: "others-in-view" }]
     : []),
 ];

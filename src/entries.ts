@@ -12,7 +12,7 @@ import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 import type { Catalog, CatalogObject } from "@/utils/object-size";
-import type { GalaxyBehind } from "@/utils/galaxies-behind";
+import { shownBehind, type GalaxyBehind } from "@/utils/galaxies-behind";
 import type { OtherObject } from "@/utils/other-objects";
 
 export type Piece = CollectionEntry<"writing">;
@@ -116,9 +116,7 @@ function galaxiesBehindIn(folder: string): GalaxyBehind[] {
   const file = path.join(folder, "behind.json");
   if (!fs.existsSync(file)) return [];
   const galaxies: GalaxyBehind[] = JSON.parse(fs.readFileSync(file, "utf8"));
-  return import.meta.env.DEV
-    ? galaxies
-    : galaxies.filter((galaxy) => !galaxy.hidden);
+  return import.meta.env.DEV ? galaxies : shownBehind(galaxies);
 }
 
 /**

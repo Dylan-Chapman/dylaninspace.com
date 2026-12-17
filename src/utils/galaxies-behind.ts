@@ -34,6 +34,10 @@ export interface GalaxyBehind {
   hidden?: boolean;
 }
 
+/** The galaxies behind that the site shows, leaving out those hidden, which the dev server still has. */
+export const shownBehind = <Galaxy extends GalaxyBehind>(galaxies: Galaxy[]) =>
+  galaxies.filter((galaxy) => !galaxy.hidden);
+
 /** Where the dev server takes a galaxy behind being hidden or shown again. */
 export const HIDING_ROUTE = "/_dev/galaxies-behind/hidden";
 
@@ -117,7 +121,7 @@ export function inViewAndBehind(
   galaxies: GalaxyBehind[],
   main: MainObject,
 ) {
-  const shown = galaxies.filter((galaxy) => !galaxy.hidden);
+  const shown = shownBehind(galaxies);
   return [
     objects.length ? alsoInView(objects, main) : "",
     shown.length ? behindInWords(shown, main, objects.length > 0) : "",

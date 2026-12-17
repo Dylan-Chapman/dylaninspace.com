@@ -6,7 +6,11 @@
  * with the only one chosen, shown once the viewer's script is running.
  */
 import ScrapLink from "@/components/common/ScrapLink.astro";
-import { inViewAndBehind, type GalaxyBehind } from "@/utils/galaxies-behind";
+import {
+  inViewAndBehind,
+  shownBehind,
+  type GalaxyBehind,
+} from "@/utils/galaxies-behind";
 import type { MainObject, OtherObject } from "@/utils/other-objects";
 import { labeledObjectsAddress } from "./photograph-link";
 
@@ -17,7 +21,7 @@ interface Props {
 }
 
 const { objects, behind, main } = Astro.props;
-const labeled = [...objects, ...behind.filter((galaxy) => !galaxy.hidden)].map(
+const labeled = [...objects, ...shownBehind(behind)].map(
   ({ simbad }) => simbad,
 );
 ---

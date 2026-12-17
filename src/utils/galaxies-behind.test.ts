@@ -7,6 +7,7 @@ import {
   inViewAndBehind,
   keepingHidden,
   seenAsItWas,
+  shownBehind,
   withHidden,
   type GalaxyBehind,
 } from "./galaxies-behind.ts";
@@ -112,6 +113,11 @@ describe("hiding a galaxy behind", () => {
   it("shows a hidden galaxy again by taking the mark away", () => {
     const [shown] = withHidden([galaxy("A", true)], "A", false)!;
     expect(shown).not.toHaveProperty("hidden");
+  });
+
+  it("leaves the hidden galaxies out of those the site shows", () => {
+    const galaxies = [galaxy("A"), galaxy("B", true), galaxy("C")];
+    expect(shownBehind(galaxies).map((it) => it.simbad)).toEqual(["A", "C"]);
   });
 
   it("changes nothing when no galaxy is called that", () => {

@@ -2,6 +2,7 @@
 import path from "node:path";
 import { render } from "astro:content";
 import ImagePage from "@/layouts/ImagePage.astro";
+import { shownBehind } from "@/utils/galaxies-behind";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
@@ -57,7 +58,7 @@ const distance = object?.distance;
 const detailsFile = distance && starDetailsFileOf(entry);
 Astro.locals.inPhotograph = {
   objects: others.map(({ simbad }) => simbad),
-  behind: behind.filter((galaxy) => !galaxy.hidden).map(({ simbad }) => simbad),
+  behind: shownBehind(behind).map(({ simbad }) => simbad),
   starNamed:
     detailsFile && plateSolve
       ? starFinderByName(() => starsWithDetails(detailsFile), plateSolve)
