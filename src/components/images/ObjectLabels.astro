@@ -4,7 +4,7 @@
  * catalog size, with a short line up to its name. It covers the photograph
  * and is laid out in the photograph's pixels, so it can be scaled with it;
  * the rings' lines and the names stay the same size on the screen, as long
- * as `--zoom` says how much it's scaled. A label shows while the labels have
+ * as `--zoom` says how much it's scaled, or `--ring-scale` on the page. A label shows while the labels have
  * `data-showing`, or while its ring and name have `data-chosen`, or
  * `data-grouped` for a group a link from the text shows. Pointing
  * at it is shown by `data-hovered` on both. A galaxy far behind the
@@ -78,17 +78,12 @@ const shownWhenChosen =
 const shownWhenWanted = `${shownWhenChosen} data-grouped:visible data-grouped:opacity-100 group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
 // The ring's radius in the photograph's pixels, sized as ringRadius sizes it
 // in pixels of the screen. On the page the labels are drawn smaller with the
-// photograph rather than scaled, so `--ring-scale` gives its scale there
-// without shrinking the names as `--zoom` would.
+// photograph rather than scaled, so `--ring-scale` gives its scale there, for
+// the rings and their lines, without shrinking the names as `--zoom` would.
 const onScreen = (pixels: number) =>
   `${pixels}px / var(--ring-scale, var(--zoom, 1))`;
 const ringSize = (radius: number) =>
   `calc(max(${radius}px, ${onScreen(SMALLEST_RING)}) + ${onScreen(RING_GAP)})`;
-// On the page the rings' lines keep their width on the screen as a
-// non-scaling stroke. The viewer scales them with a CSS transform, which
-// Chrome leaves out of a non-scaling stroke, so there the lines' widths are
-// divided by `--zoom` instead.
-const lineScaling = choosable ? undefined : "non-scaling-stroke";
 ---
 
 <div
@@ -113,14 +108,12 @@ const lineScaling = choosable ? undefined : "non-scaling-stroke";
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
-          vector-effect={lineScaling}
           class="mark-edge group-data-chosen/ring:mark-edge-chosen"
         />
         <ellipse
           cx={x}
           cy={y}
           style={{ rx: ringSize(rx), ry: ringSize(ry) }}
-          vector-effect={lineScaling}
           class="mark-line group-data-hidden/ring:mark-line-hidden group-data-chosen/ring:mark-line-chosen group-data-hovered/ring:stroke-ink"
         />
       </g>

@@ -147,7 +147,8 @@ A star the reader chooses is found by working out where each star is on the scre
 A chosen star's ring goes around the part of its light that's bright enough to notice against the nebula, which is also the part a click or tap chooses it by, rather than its faint edge, which reaches much farther.
 Its marks are drawn in an SVG over the canvas rather than in WebGL, so they stay the same size on the screen.
 A dashed line runs through the star over the range of distances it probably lies in, and the same range is drawn faintly under the scale.
-No name covers the line where it runs near the ring: the star's tag goes above or below its ring as any name does, moving aside or to the other side rather than cover it, and another name that would cover it moves too, or is left out when there's no room.
+No name covers the line where it runs near the ring.
+The star's tag moves aside or to the other side of its ring, and any other name in the way moves too, or is left out when there's no room.
 Seen from Earth the line shrinks to a point, so there the tag goes where the star's name does on the photograph.
 
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
