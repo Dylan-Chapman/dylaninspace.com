@@ -18,6 +18,12 @@ An image with star data adds a "3D" button that switches the viewer to its 3D vi
 The button has a switch before its name, like the "Labels" button, since both turn something on and off.
 Browsers without WebGL2 don't offer the 3D view.
 
+The viewer's bars and the panel about a chosen star or object are slightly see-through, and both views go on behind them, so the photograph doesn't look boxed in.
+The views fit the photograph and keep names and chosen stars on the stage between them, though, so nothing the reader needs starts out behind a bar.
+The About and Controls cards stay solid, since they open over the panel and text showing through text is hard to read.
+The viewer, its cards and the trip in from the ground are neutral gray rather than the site's night blue, since a tint around a photograph changes how its colors look.
+The 3D view's space around the photograph is the same gray as the plain viewer's, so switching between them at Earth changes nothing.
+
 ## Hints and keys
 
 A short hint at the bottom of each view lists what the reader can do there, such as "Scroll to zoom · drag to move", worded for a mouse or for a touch screen.

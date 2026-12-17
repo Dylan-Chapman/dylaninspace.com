@@ -81,7 +81,7 @@ export function projectionFor(
     height: number;
     distance: number;
   },
-  canvas: StageSize,
+  stage: StageSize,
   { lightYearsFromEarth, starsPassed }: Travel,
 ) {
   const { plateSolve: solve, width, height, distance: nebula } = photographed;
@@ -110,19 +110,19 @@ export function projectionFor(
 
   // From Earth, the photograph fits the stage, as the plain viewer shows it.
   const halfHeightOfView = () => {
-    const aspect = canvas.width / canvas.height;
+    const aspect = stage.width / stage.height;
     return Math.max((height / 2) * pixel, ((width / 2) * pixel) / aspect);
   };
   // How many pixels of the canvas one pixel of the photograph spans, for
   // something as far away as the photograph is from Earth.
   const canvasPixelsPerPhotoPixel = () =>
-    (canvas.height / 2 / halfHeightOfView()) * pixel;
+    (stage.height / 2 / halfHeightOfView()) * pixel;
   // How many of the photograph's pixels one pixel of the stage spans. The
   // photograph grows by the same factor that the distance left to it shrinks.
   const photoPixelsPerPixel = (along: number) =>
     (2 * halfHeightOfView()) /
     pixel /
-    canvas.clientHeight /
+    stage.clientHeight /
     (nebula / (nebula - lightYearsFromEarth(along)));
 
   // Which middles of the view, in the photograph's pixels, keep a point at
@@ -149,7 +149,7 @@ export function projectionFor(
       const reach = room / pixelsPerPhotoPixel;
       return [centered - reach, centered + reach];
     };
-    return [range(0, canvas.clientWidth), range(1, canvas.clientHeight)];
+    return [range(0, stage.clientWidth), range(1, stage.clientHeight)];
   }
 
   // The middle of the view closest to the spot's own that still keeps a point
@@ -193,8 +193,8 @@ export function projectionFor(
       return clamp(at, [low, high]);
     };
     return [
-      fit(x, (canvas.clientWidth / 2) * scale, width, 0),
-      fit(y, (canvas.clientHeight / 2) * scale, height, 1),
+      fit(x, (stage.clientWidth / 2) * scale, width, 0),
+      fit(y, (stage.clientHeight / 2) * scale, height, 1),
     ];
   }
 
@@ -286,7 +286,7 @@ export function projectionFor(
     const fromEarth = lightYearsFromEarth(along);
     if (fromEarth >= nearer) return 1;
     const grown = fromEarth / (nearer - fromEarth);
-    const corner = Math.hypot(canvas.clientWidth, canvas.clientHeight) / 2;
+    const corner = Math.hypot(stage.clientWidth, stage.clientHeight) / 2;
     const faded = Math.min(1, (grown * corner) / FADED_WITHIN);
     return faded * faded * (3 - 2 * faded);
   }
@@ -302,8 +302,8 @@ export function projectionFor(
   }
 
   const fromMiddle = (point: { x: number; y: number }) => [
-    point.x - canvas.clientWidth / 2,
-    point.y - canvas.clientHeight / 2,
+    point.x - stage.clientWidth / 2,
+    point.y - stage.clientHeight / 2,
   ];
 
   return {

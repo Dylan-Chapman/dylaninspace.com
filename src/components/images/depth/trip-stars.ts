@@ -17,9 +17,8 @@ interface Placed {
 }
 
 export function drawStars(moment: TripMoment): Target[] {
-  const { context, sky, styles, shows, stage, startScale, faintest, reach } =
-    moment;
-  const ratio = context.canvas.width / stage.width;
+  const { context, sky, styles, shows, startScale, faintest, reach } = moment;
+  const { left, top, right, bottom } = moment.canvasEdges;
   const targets: Target[] = [];
   const inside: Placed[] = [];
   const outside: Placed[] = [];
@@ -31,14 +30,14 @@ export function drawStars(moment: TripMoment): Target[] {
     const r = starRadius(magnitude, faintest) * startScale * grow;
     const outline = STARS.outline * startScale * grow;
     if (
-      at[0] < -r - outline ||
-      at[1] < -r - outline ||
-      at[0] > stage.width + r + outline ||
-      at[1] > stage.height + r + outline
+      at[0] < left - r - outline ||
+      at[1] < top - r - outline ||
+      at[0] > right + r + outline ||
+      at[1] > bottom + r + outline
     )
       continue;
     const appearing = Math.min(1, (faintest - magnitude) / FADING_IN + 0.2);
-    const list = context.isPointInPath(at[0] * ratio, at[1] * ratio)
+    const list = context.isPointInPath(...moment.onCanvas(at))
       ? inside
       : outside;
     list.push({ at, r, outline, appearing });

@@ -23,7 +23,6 @@ const STILL_MS = 60;
 
 export function stageGestures(
   stage: HTMLElement,
-  canvas: HTMLCanvasElement,
   {
     motion,
     travel,
@@ -57,7 +56,7 @@ export function stageGestures(
   const { pinchesAt, alongAfterPinches, dragSpeed } = travel;
   const { fromMiddle, photoPixelsPerPixel } = projection;
   const stagePoint = (event: { clientX: number; clientY: number }) =>
-    pointOn(canvas, event);
+    pointOn(stage, event);
   const pointers = new Map<number, { x: number; y: number }>();
 
   // What a click would choose, or -1. Over a star or an object, the cursor

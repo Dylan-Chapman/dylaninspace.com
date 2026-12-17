@@ -1,6 +1,6 @@
 /** Places objects' names beside their outlines on the screen, so no name covers another. */
 import type { Box } from "@/utils/boxes";
-import { placeNames, type NamePlace } from "@/utils/object-labels";
+import { nameAt, placeNames, type NameSide } from "@/utils/object-labels";
 
 // The short line from an outline to its name, in pixels of the screen, as
 // long as ObjectName draws it.
@@ -15,8 +15,12 @@ export interface ShownName {
   halfWidth: number;
   halfHeight: number;
   belowFirst?: boolean;
-  /** Where the name went last time, which it keeps while that's still clear. */
-  was?: Pick<NamePlace, "side" | "align">;
+  /**
+   * Where the name went last time, which it keeps while that's still clear,
+   * and when it has no room, so it moves off the screen with its outline
+   * rather than jump above it.
+   */
+  was?: NameSide;
 }
 
 // A name is measured again only when its text changes, such as the chosen
@@ -43,9 +47,9 @@ function sizeOf(label: HTMLElement) {
 /**
  * Places names, most wanted first, within an area of the screen, keeping
  * clear of the marks in `keepClear`, and returns where each one's line
- * meets its outline, in the same pixels, with its place when it has one. A
- * name with no room is marked `data-unplaced`, and shows above its outline
- * only while it's pointed at or chosen.
+ * meets its outline, in the same pixels, with its place. A name with no room
+ * is marked `data-unplaced`, and shows where it was, or else above its
+ * outline, only while it's pointed at or chosen.
  */
 export function placeObjectNames(
   shown: ShownName[],
@@ -61,11 +65,12 @@ export function placeObjectNames(
     area,
     keepClear,
   );
-  return shown.map(({ label, x, y, halfHeight }, i) => {
-    const place = places[i];
-    label.toggleAttribute("data-unplaced", !place);
-    label.dataset.side = place?.side ?? "above";
-    label.dataset.align = place?.align ?? "middle";
-    return place ?? { x, y: y - halfHeight };
+  return shown.map((name, i) => {
+    const place =
+      places[i] ?? nameAt(name, name.was ?? { side: "above", align: "middle" });
+    name.label.toggleAttribute("data-unplaced", !places[i]);
+    name.label.dataset.side = place.side;
+    name.label.dataset.align = place.align;
+    return place;
   });
 }

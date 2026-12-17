@@ -2,6 +2,7 @@
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
 import type { Edges } from "./projection";
+import { placedOnCanvas, type StageOnCanvas } from "./stage-on-canvas";
 import {
   FLOATS_PER_STAR,
   STAR_ATTRIBUTES,
@@ -19,11 +20,14 @@ export function webgl2On(canvas: HTMLCanvasElement) {
   throw unsupported;
 }
 
-/** Sizes the canvas's pixels to match the screen's. */
-export function fitCanvas(canvas: HTMLCanvasElement) {
-  const ratio = window.devicePixelRatio;
-  canvas.width = Math.round(canvas.clientWidth * ratio);
-  canvas.height = Math.round(canvas.clientHeight * ratio);
+// A CSS color's red, green and blue from 0 to 1, as WebGL takes them. A
+// canvas works them out from any color the page can use, such as oklch.
+function rgbOf(color: string) {
+  const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  return [r / 255, g / 255, b / 255];
 }
 
 /**
@@ -86,6 +90,8 @@ export interface Frame {
    * to on the stage, in CSS pixels from the stage's middle.
    */
   screen?: Matrix;
+  /** Where the stage is on the canvas, which reaches past it under the viewer's bars and panel. */
+  stage: StageOnCanvas;
 }
 
 export function createRenderer(
@@ -97,6 +103,7 @@ export function createRenderer(
     height,
     onPlane,
     stars,
+    background,
   }: {
     /** The photograph with its stars, and the starless one. */
     photograph: WebGLTexture;
@@ -107,6 +114,8 @@ export function createRenderer(
     onPlane: (x: number, y: number) => number[];
     /** The stars' vertices. */
     stars: Float32Array;
+    /** The color around the photograph, as a CSS color. */
+    background: string;
   },
 ) {
   const corners = [
@@ -119,6 +128,7 @@ export function createRenderer(
     corners.flatMap(([x, y]) => [...onPlane(x, y), x / width, y / height]),
   );
   const starCount = stars.length / FLOATS_PER_STAR;
+  const [red, green, blue] = rgbOf(background);
 
   const photoProgram = program(gl, PHOTO_VERTEX, PHOTO_FRAGMENT);
   const starProgram = program(gl, STAR_VERTEX, STAR_FRAGMENT);
@@ -138,19 +148,27 @@ export function createRenderer(
     edges,
     chosen,
     screen,
+    stage,
   }: Frame) {
-    const { width, height } = gl.canvas;
+    const canvas = gl.canvas as HTMLCanvasElement;
+    const { width, height } = canvas;
     const fromEarth = multiply(
-      perspective(tanHalf, width / height, eye, aim),
+      perspective(tanHalf, stage.width / stage.height, eye, aim),
       lookingFrom(eye),
     );
-    const { clientWidth, clientHeight } = gl.canvas as HTMLCanvasElement;
-    const viewProjection = screen
-      ? multiply(movedOnStage(screen, clientWidth, clientHeight), fromEarth)
+    const onStage = screen
+      ? multiply(
+          movedOnStage(screen, stage.clientWidth, stage.clientHeight),
+          fromEarth,
+        )
       : fromEarth;
+    const viewProjection = multiply(
+      placedOnCanvas(stage, canvas.clientWidth, canvas.clientHeight),
+      onStage,
+    );
 
     gl.viewport(0, 0, width, height);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(red, green, blue, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.disable(gl.BLEND);
@@ -191,7 +209,7 @@ export function createRenderer(
     // is sky that wasn't photographed. The chosen star is drawn wherever it
     // is, so its ring never circles nothing.
     gl.enable(gl.SCISSOR_TEST);
-    scissorTo(edges);
+    scissorTo(edges, stage);
     if (chosen >= 0 && chosen < starCount) {
       gl.drawArrays(gl.POINTS, 0, chosen);
       gl.drawArrays(gl.POINTS, chosen + 1, starCount - chosen - 1);
@@ -203,11 +221,13 @@ export function createRenderer(
     gl.disable(gl.SCISSOR_TEST);
   }
 
-  function scissorTo(edges: Edges) {
+  function scissorTo(edges: Edges, stage: StageOnCanvas) {
     const canvas = gl.canvas as HTMLCanvasElement;
     const ratio = canvas.width / canvas.clientWidth;
-    const across = (at: number) => (at + canvas.clientWidth / 2) * ratio;
-    const down = (at: number) => (at + canvas.clientHeight / 2) * ratio;
+    const across = (at: number) =>
+      (at + stage.left + stage.clientWidth / 2) * ratio;
+    const down = (at: number) =>
+      (at + stage.top + stage.clientHeight / 2) * ratio;
     const left = Math.max(0, Math.floor(across(edges.left)));
     const right = Math.min(canvas.width, Math.ceil(across(edges.right)));
     const top = Math.max(0, Math.floor(down(edges.top)));

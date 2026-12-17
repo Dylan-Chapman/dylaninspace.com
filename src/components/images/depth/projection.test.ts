@@ -32,7 +32,7 @@ const photographed = { plateSolve, width, height, distance: nebula };
 // canvas to each pixel of the page. It's wider than the photograph for its
 // height, so from Earth the photograph fills its width and leaves room above
 // and below.
-const canvas: StageSize = {
+const stage: StageSize = {
   clientWidth: 800,
   clientHeight: 600,
   width: 1600,
@@ -40,7 +40,7 @@ const canvas: StageSize = {
 };
 
 const travel = travelFor(nebula, 28_000);
-const projection = projectionFor(photographed, canvas, travel);
+const projection = projectionFor(photographed, stage, travel);
 
 // Where a point appears on the photograph, as seen from a spot: where it
 // appears on the stage, turned back into the photograph's pixels.
@@ -103,8 +103,8 @@ describe("from Earth", () => {
 
   it("fits the whole photograph on the stage", () => {
     const shown = projection.photoPixelsPerPixel(0);
-    expect(canvas.clientWidth * shown).toBeCloseTo(width, 6);
-    expect(canvas.clientHeight * shown).toBeGreaterThanOrEqual(height);
+    expect(stage.clientWidth * shown).toBeCloseTo(width, 6);
+    expect(stage.clientHeight * shown).toBeGreaterThanOrEqual(height);
   });
 });
 
@@ -131,8 +131,8 @@ describe("moving sideways", () => {
   function stageCorners(along: number, x: number, y: number) {
     const [middleX, middleY] = projection.within(along, x, y);
     const scale = projection.photoPixelsPerPixel(along);
-    const halfWidth = (canvas.clientWidth / 2) * scale;
-    const halfHeight = (canvas.clientHeight / 2) * scale;
+    const halfWidth = (stage.clientWidth / 2) * scale;
+    const halfHeight = (stage.clientHeight / 2) * scale;
     return {
       left: middleX - halfWidth,
       right: middleX + halfWidth,
@@ -185,7 +185,7 @@ describe("moving sideways on the way to a galaxy", () => {
   const galaxyTravel = travelFor(galaxy, 45_000);
   const galaxyProjection = projectionFor(
     { ...photographed, distance: galaxy },
-    canvas,
+    stage,
     galaxyTravel,
   );
   const alongAt = galaxyTravel.alongAt;
@@ -332,7 +332,7 @@ describe("keeping a chosen star on the stage", () => {
 describe("easing toward where the reader wants to be", () => {
   it("lets a view past the edges glide back inside rather than jump", () => {
     const along = travel.alongAt(2000);
-    const p = projectionFor(photographed, canvas, travel);
+    const p = projectionFor(photographed, stage, travel);
     const edge = p.within(along, 1e6, 1000)[0];
     const before = { along, x: edge + 30, y: 1000 };
     const after = { along, x: edge + 20, y: 1000 };
@@ -341,7 +341,7 @@ describe("easing toward where the reader wants to be", () => {
 
   it("doesn't let a view past the edges move farther out", () => {
     const along = travel.alongAt(2000);
-    const p = projectionFor(photographed, canvas, travel);
+    const p = projectionFor(photographed, stage, travel);
     const edge = p.within(along, 1e6, 1000)[0];
     const before = { along, x: edge + 30, y: 1000 };
     const after = { along, x: edge + 50, y: 1000 };
@@ -350,7 +350,7 @@ describe("easing toward where the reader wants to be", () => {
 
   it("keeps a view inside the edges while travel eases back toward Earth", () => {
     const [far, near] = [travel.alongAt(3500), travel.alongAt(1500)];
-    const p = projectionFor(photographed, canvas, travel);
+    const p = projectionFor(photographed, stage, travel);
     const farEdge = p.within(far, 1e6, 1000)[0];
     const nearEdge = p.within(near, 1e6, 1000)[0];
     expect(nearEdge).toBeLessThan(farEdge);
@@ -465,7 +465,7 @@ describe("fading from the photograph's own stars to the drawn ones", () => {
     const galaxyTravel = travelFor(galaxy, 45_000);
     const galaxyProjection = projectionFor(
       { ...photographed, distance: galaxy },
-      canvas,
+      stage,
       galaxyTravel,
     );
     // Stars 5,000 light-years away have moved a pixel at the stage's corners

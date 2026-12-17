@@ -37,7 +37,7 @@ export interface NameToPlace {
   /** Tries below the outline before above it, such as to keep clear of a line running up from it. */
   belowFirst?: boolean;
   /** Where the name went last time, which it keeps while that's still clear. */
-  was?: Pick<NamePlace, "side" | "align">;
+  was?: NameSide;
 }
 
 /** Where a name's line meets the outline, and which way the name goes from there. */
@@ -48,6 +48,9 @@ export interface NamePlace {
   /** When the name is above or below the outline, centers it on its line, or starts or ends it there. */
   align: Align;
 }
+
+/** Which side of its outline a name goes on, and how it lines up there. */
+export type NameSide = Pick<NamePlace, "side" | "align">;
 
 const ALIGNS: Align[] = ["middle", "start", "end"];
 
@@ -97,37 +100,56 @@ export function placeNames(
       )
         continue;
       taken.push(space);
-      return { ...foot, ...place };
+      return foot;
     }
     return undefined;
   });
 }
 
+/** A name at `place` beside an outline, with where its line meets the outline. */
+export function nameAt(
+  {
+    x,
+    y,
+    halfWidth,
+    halfHeight,
+  }: Pick<NameToPlace, "x" | "y" | "halfWidth" | "halfHeight">,
+  { side, align }: NameSide,
+): NamePlace {
+  const foot =
+    side === "left" || side === "right"
+      ? { x: side === "right" ? x + halfWidth : x - halfWidth, y }
+      : { x, y: side === "below" ? y + halfHeight : y - halfHeight };
+  return { ...foot, side, align };
+}
+
 // Where a name's line meets its outline at a place, and the box the name
 // takes up there, past the end of its line.
-function spot(
-  { x, y, halfWidth, halfHeight, width, height, line }: NameToPlace,
-  { side, align }: Pick<NamePlace, "side" | "align">,
-) {
+function spot(name: NameToPlace, place: NameSide) {
+  const { width, height, line } = name;
+  const foot = nameAt(name, place);
+  const { side, align } = foot;
   if (side === "left" || side === "right") {
-    const footX = side === "right" ? x + halfWidth : x - halfWidth;
-    const left = side === "right" ? footX + line : footX - line - width;
+    const left = side === "right" ? foot.x + line : foot.x - line - width;
     return {
-      foot: { x: footX, y },
+      foot,
       box: {
         left,
         right: left + width,
-        top: y - height / 2,
-        bottom: y + height / 2,
+        top: foot.y - height / 2,
+        bottom: foot.y + height / 2,
       },
     };
   }
-  const footY = side === "below" ? y + halfHeight : y - halfHeight;
-  const top = side === "below" ? footY + line : footY - line - height;
+  const top = side === "below" ? foot.y + line : foot.y - line - height;
   const left =
-    align === "middle" ? x - width / 2 : align === "start" ? x : x - width;
+    align === "middle"
+      ? foot.x - width / 2
+      : align === "start"
+        ? foot.x
+        : foot.x - width;
   return {
-    foot: { x, y: footY },
+    foot,
     box: { left, right: left + width, top, bottom: top + height },
   };
 }

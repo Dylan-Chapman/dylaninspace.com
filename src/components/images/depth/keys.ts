@@ -1,6 +1,6 @@
 /** The 3D view's keys; Escape deselects a chosen star or object before it closes the viewer. */
 import type { Motion } from "./motion";
-import type { Projection } from "./projection";
+import type { Projection, StageSize } from "./projection";
 import type { Travel } from "./travel";
 
 // How far one press of a key travels, in the steps scrolling travels by, and
@@ -11,7 +11,7 @@ const KEY_PAN = 0.1;
 export function viewKeys(
   dialog: HTMLElement | null,
   slider: HTMLInputElement,
-  canvas: HTMLCanvasElement,
+  stage: StageSize,
   {
     motion,
     travel,
@@ -75,7 +75,7 @@ export function viewKeys(
         const [right, down] = across[event.key];
         const step =
           KEY_PAN *
-          Math.min(canvas.clientWidth, canvas.clientHeight) *
+          Math.min(stage.clientWidth, stage.clientHeight) *
           projection.photoPixelsPerPixel(wanted.along);
         motion.go(
           wanted.along,

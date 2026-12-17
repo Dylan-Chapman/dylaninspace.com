@@ -22,7 +22,7 @@ export function starFinder({
   vertices,
   solve,
   projection,
-  canvas,
+  stage,
   screenPixel,
   shown,
 }: {
@@ -30,7 +30,7 @@ export function starFinder({
   vertices: Float32Array;
   solve: PlateSolve;
   projection: Projection;
-  canvas: StageSize;
+  stage: StageSize;
   /** How many pixels of the canvas one pixel of the page spans, which zooming the page changes. */
   screenPixel: () => number;
   /** Where the view shows the reader now. */
@@ -70,8 +70,8 @@ export function starFinder({
     if (at[2] - eye[2] < NEAREST_MARK) return false;
     const [x, y] = onStage(at, eye, aim, shown.along);
     return (
-      Math.abs(x) < canvas.clientWidth / 2 &&
-      Math.abs(y) < canvas.clientHeight / 2 &&
+      Math.abs(x) < stage.clientWidth / 2 &&
+      Math.abs(y) < stage.clientHeight / 2 &&
       onPhotograph([x, y], photographOnStage(aim, shown.along)) &&
       noticeableReach(star, eye) > 0
     );

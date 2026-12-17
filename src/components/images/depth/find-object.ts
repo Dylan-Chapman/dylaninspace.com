@@ -8,12 +8,12 @@ export type ObjectFinder = ReturnType<typeof objectFinder>;
 export function objectFinder({
   objects,
   projection,
-  canvas,
+  stage,
   shown,
 }: {
   objects: ObjectInView[];
   projection: Projection;
-  canvas: { clientWidth: number; clientHeight: number };
+  stage: { clientWidth: number; clientHeight: number };
   /** Where the view shows the reader now. */
   shown: Spot;
 }) {
@@ -58,8 +58,8 @@ export function objectFinder({
     onStage(object: number) {
       const { x, y } = shownOutline(object);
       return (
-        Math.abs(x) < canvas.clientWidth / 2 &&
-        Math.abs(y) < canvas.clientHeight / 2
+        Math.abs(x) < stage.clientWidth / 2 &&
+        Math.abs(y) < stage.clientHeight / 2
       );
     },
 

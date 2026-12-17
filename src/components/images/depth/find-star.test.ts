@@ -24,7 +24,7 @@ const plateSolve: PlateSolve = {
   CD2_2: -scale,
 };
 const nebula = 5200;
-const canvas: StageSize = {
+const stage: StageSize = {
   clientWidth: 800,
   clientHeight: 600,
   width: 1600,
@@ -32,7 +32,7 @@ const canvas: StageSize = {
 };
 const projection = projectionFor(
   { plateSolve, width, height, distance: nebula },
-  canvas,
+  stage,
   travelFor(nebula, 28_000),
 );
 
@@ -72,7 +72,7 @@ const finderAt = (shown: Spot) =>
     vertices,
     solve: plateSolve,
     projection,
-    canvas,
+    stage,
     screenPixel: () => 2,
     shown,
   });

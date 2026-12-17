@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   halfHeightOf,
   halfWidthOf,
+  nameAt,
   placeNames,
   ringRadius,
 } from "./object-labels";
@@ -103,6 +104,14 @@ describe("where objects' names go", () => {
     ]);
   });
 
+  it("follows its outline to wherever it is now when it keeps the place it had", () => {
+    // A name's last place also says where it was on the screen then.
+    const was = { x: 300, y: 200, side: "above", align: "middle" } as const;
+    expect(placeNames([named(500, 400, { was })], area)).toEqual([
+      { x: 500, y: 380, side: "above", align: "middle" },
+    ]);
+  });
+
   it("leaves the place it had last time once something is in the way", () => {
     const was = { side: "above", align: "end" } as const;
     const line = { left: 410, right: 440, top: 340, bottom: 380 };
@@ -131,5 +140,23 @@ describe("where objects' names go", () => {
     expect(placeNames([named(500, 400)], area, [line])).toEqual([
       { x: 500, y: 380, side: "above", align: "middle" },
     ]);
+  });
+});
+
+describe("a name at a given place beside its outline", () => {
+  it("meets the outline at its edge on that side", () => {
+    const outline = { x: 500, y: 400, halfWidth: 30, halfHeight: 20 };
+    expect(nameAt(outline, { side: "right", align: "middle" })).toEqual({
+      x: 530,
+      y: 400,
+      side: "right",
+      align: "middle",
+    });
+    expect(nameAt(outline, { side: "below", align: "start" })).toEqual({
+      x: 500,
+      y: 420,
+      side: "below",
+      align: "start",
+    });
   });
 });

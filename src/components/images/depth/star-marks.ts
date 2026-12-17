@@ -7,7 +7,7 @@ import type { Box } from "@/utils/boxes";
 import {
   halfHeightOf,
   halfWidthOf,
-  type NamePlace,
+  type NameSide,
 } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
@@ -22,6 +22,7 @@ import {
   NEAREST_MARK,
   shareAheadOfReader,
   type Projection,
+  type StageSize,
 } from "./projection";
 
 // DASH_SHARE is how much of each dash's share of the line it covers, the rest
@@ -63,7 +64,7 @@ export function starMarks(
   {
     stars,
     projection,
-    canvas,
+    stage,
     noticeableReach,
     objects,
     objectNames,
@@ -74,7 +75,7 @@ export function starMarks(
   }: {
     stars: Stars;
     projection: Projection;
-    canvas: HTMLCanvasElement;
+    stage: StageSize;
     noticeableReach: (star: number, eye: number[]) => number;
     objects: ObjectFinder;
     /** What the tag calls each object. */
@@ -113,10 +114,7 @@ export function starMarks(
   let groupStars = new Map<number, HTMLElement>();
   const { nebula } = projection;
   // Where the names went last time, which they keep while the view moves.
-  const lastPlaces = new WeakMap<
-    HTMLElement,
-    Pick<NamePlace, "side" | "align">
-  >();
+  const lastPlaces = new WeakMap<HTMLElement, NameSide>();
   let lastSpots = new Map<unknown, Point>();
   const holdNamesFor = namesRest(NAMES_REST_MS);
   let namesMove = 0;
@@ -135,8 +133,8 @@ export function starMarks(
     if (ahead < NEAREST_MARK) return { x: NaN, y: NaN, ahead };
     const [x, y] = projection.onStage(point, eye, aim, along);
     return {
-      x: x + canvas.clientWidth / 2,
-      y: y + canvas.clientHeight / 2,
+      x: x + stage.clientWidth / 2,
+      y: y + stage.clientHeight / 2,
       ahead,
     };
   }
@@ -149,8 +147,8 @@ export function starMarks(
     const outline = objects.outlineOf(object, aim, along);
     return {
       ...outline,
-      x: outline.x + canvas.clientWidth / 2,
-      y: outline.y + canvas.clientHeight / 2,
+      x: outline.x + stage.clientWidth / 2,
+      y: outline.y + stage.clientHeight / 2,
     };
   };
 
@@ -190,7 +188,7 @@ export function starMarks(
   ) {
     let path = "";
     const names: ShownName[] = [];
-    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const [w, h] = [stage.clientWidth, stage.clientHeight];
     for (const [star, label] of groupStars) {
       const { x, y, ahead } = onLine(
         star,
@@ -236,7 +234,7 @@ export function starMarks(
     hoveredObject: number,
     starMarks: { path: string; names: ShownName[] },
   ) {
-    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const [w, h] = [stage.clientWidth, stage.clientHeight];
     tag.hidden = !chosenMark;
     let path = "";
     let hiddenPath = "";
@@ -287,8 +285,7 @@ export function starMarks(
       ).forEach((spot, i) => {
         const { label } = shown[i];
         label.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
-        if ("side" in spot) lastPlaces.set(label, spot);
-        else lastPlaces.delete(label);
+        lastPlaces.set(label, { side: spot.side, align: spot.align });
       });
     const spots = new Map<unknown, Point>(
       shown.map(({ label, x, y }) => [label, { x, y }]),
@@ -315,7 +312,7 @@ export function starMarks(
     aim: number[],
     along: number,
   ): ChosenMark | undefined {
-    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const [w, h] = [stage.clientWidth, stage.clientHeight];
     const star = onLine(chosen, stars.distance[chosen], eye, aim, along);
     const seen = star.ahead >= NEAREST_MARK;
     const ring = seen ? ringAround(chosen, eye) : 0;

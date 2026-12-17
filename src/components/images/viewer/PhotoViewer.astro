@@ -120,9 +120,14 @@ const STAGE_FOOT =
   data-choices-folder={choicesFolder}
   data-lookup-solve={lookupSolve && JSON.stringify(lookupSolve)}
   aria-label={`${title}, at full size`}
-  class="surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
+  class="surface-sky night-neutral fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
 >
-  <div class="flex h-full flex-col">
+  {/*
+    Both views draw past the stage, under the see-through bars and panel.
+    Clipped rather than hidden: an element with hidden overflow can still be
+    scrolled, which slid the whole viewer sideways after zooming in.
+  */}
+  <div class="flex h-full flex-col overflow-clip">
     {/*
       Below the md breakpoint the title gets a row of its own, so it isn't cut
       short. On a zoomed-in page the buttons wrap rather than run off the
@@ -130,7 +135,7 @@ const STAGE_FOOT =
       together so they fit on one row, since pinching and double-tapping zoom
       there.
     */}
-    <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
+    <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 relative z-10 border-b border-rule see-through px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
       <p class="min-w-0 flex-1 truncate text-ink max-md:basis-full">{title}</p>
       <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-sm:gap-x-1">
         <div
@@ -214,7 +219,7 @@ const STAGE_FOOT =
       <div
         data-stage
         data-photo-only
-        class="relative min-h-0 flex-1 cursor-zoom-in touch-none overflow-hidden select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
+        class="relative min-h-0 flex-1 cursor-zoom-in touch-none select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
       >
         <img
           data-photo
@@ -261,7 +266,7 @@ const STAGE_FOOT =
           data-depth-stage
           role="img"
           aria-label={alt}
-          class="relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
+          class="relative min-h-0 flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
         >
           <p id={`${id}-depth-keys`} class="sr-only">
             In the 3D view, press + and − to travel, the arrow keys to move
@@ -291,7 +296,7 @@ const STAGE_FOOT =
       {(depth || labels) && <ChosenPanel />}
     </div>
     {depth && (
-      <div data-depth-only hidden>
+      <div data-depth-only hidden class="relative z-10 see-through">
         <DistanceScale />
       </div>
     )}

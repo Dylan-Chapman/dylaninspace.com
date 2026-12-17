@@ -20,9 +20,10 @@ import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
 import { createMotion } from "./motion";
 import { projectionFor } from "./projection";
-import { createRenderer, fitCanvas, loadTexture, webgl2On } from "./renderer";
+import { createRenderer, loadTexture, webgl2On } from "./renderer";
 import { starDetailsFrom } from "./star-details";
 import { starVertices } from "./star-light";
+import { stageOnCanvas } from "./stage-on-canvas";
 import { starMarks } from "./star-marks";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
 import { tripDrawing } from "./trip-drawing";
@@ -130,9 +131,18 @@ export async function openDepthView(
   cancel?: AbortSignal,
 ) {
   const { stage } = controls;
-  const viewer = stage.closest("dialog");
+  const viewer = stage.closest("dialog")!;
   const canvas = document.createElement("canvas");
-  canvas.className = "absolute inset-0 size-full";
+  canvas.className = "absolute";
+  const tripCanvas = document.createElement("canvas");
+  tripCanvas.className = "pointer-events-none absolute";
+  // The canvases reach past the stage to the viewer's edges, so the view
+  // shows through the see-through bars and panel around it. Everything that
+  // places the view measures the stage alone.
+  const { measured: area, measure } = stageOnCanvas(stage, viewer, [
+    canvas,
+    tripCanvas,
+  ]);
   const gl = webgl2On(canvas);
 
   // The photograph with its stars shows only near Earth, no larger than the
@@ -179,7 +189,7 @@ export async function openDepthView(
     whereStarsEnd(starDistances),
     trip !== undefined,
   );
-  const projection = projectionFor(scene, canvas, travel);
+  const projection = projectionFor(scene, area, travel);
   const vertices = starVertices(stars, projection.place);
   const renderer = createRenderer(gl, {
     photograph,
@@ -188,13 +198,13 @@ export async function openDepthView(
     height: scene.height,
     onPlane: projection.onPlane,
     stars: vertices,
+    // The same as the plain viewer's, so switching views doesn't change it.
+    background: getComputedStyle(viewer).backgroundColor,
   });
   stage.prepend(canvas);
-  fitCanvas(canvas);
-  const tripCanvas = document.createElement("canvas");
-  tripCanvas.className = "pointer-events-none absolute inset-0 size-full";
   canvas.after(tripCanvas);
-  fitCanvas(tripCanvas);
+  // The canvases have a size only once they're on the page.
+  measure();
   const tripDrawn = trip && tripDrawing(tripCanvas, trip);
 
   const stop = new AbortController();
@@ -239,14 +249,14 @@ export async function openDepthView(
     vertices,
     solve,
     projection,
-    canvas,
+    stage: area,
     screenPixel: () => window.devicePixelRatio,
     shown: motion.shown,
   });
   const objects = objectFinder({
     objects: others,
     projection,
-    canvas,
+    stage: area,
     shown: motion.shown,
   });
   const choices = choicesOf(finder, stars.count, objects);
@@ -258,7 +268,7 @@ export async function openDepthView(
   const marks = starMarks(controls.marks, {
     stars,
     projection,
-    canvas,
+    stage: area,
     noticeableReach: finder.noticeableReach,
     objects,
     objectNames: others.map((object) => object.name),
@@ -273,12 +283,12 @@ export async function openDepthView(
     galaxy: scene.galaxy ?? false,
   };
   const panel = chosenPanel(controls.about, {
-    pointOnStage: (event) => pointOn(canvas, event),
+    pointOnStage: (event) => pointOn(stage, event),
     onClose: () => choose(-1),
     signal,
   });
 
-  const gestures = stageGestures(stage, canvas, {
+  const gestures = stageGestures(stage, {
     motion,
     travel,
     projection,
@@ -297,7 +307,7 @@ export async function openDepthView(
     ).tap,
     signal,
   });
-  viewKeys(viewer, controls.slider, canvas, {
+  viewKeys(viewer, controls.slider, area, {
     motion,
     travel,
     projection,
@@ -340,11 +350,12 @@ export async function openDepthView(
       edges: projection.photographOnStage(aim, along),
       chosen: choices.isStar(chosen) ? chosen : -1,
       screen: onTrip?.photoOnStage,
+      stage: area,
     });
-    viewer?.toggleAttribute("data-on-trip", onTrip !== undefined);
+    viewer.toggleAttribute("data-on-trip", onTrip !== undefined);
     stage.toggleAttribute("data-zoomed", projection.canMoveSideways(along));
     if (onTrip && trip) {
-      tripDrawn?.draw(onTrip, stageSize(), gestures.highlighted);
+      tripDrawn?.draw(onTrip, area, gestures.highlighted);
       scale.showOnGround(
         config.place,
         `facing ${trip.facing} on ${trip.month} evenings`,
@@ -357,10 +368,6 @@ export async function openDepthView(
     return fade !== wantedFade;
   }
 
-  const stageSize = () => ({
-    width: canvas.clientWidth,
-    height: canvas.clientHeight,
-  });
   // Where the trip in from the ground is at a point along the way, or
   // nothing past it.
   function tripFrame(along: number) {
@@ -375,7 +382,7 @@ export async function openDepthView(
         panel: trip.panel,
         fromEarth: 1 / projection.photoPixelsPerPixel(0),
       },
-      stageSize(),
+      { width: area.clientWidth, height: area.clientHeight },
     )(travel.tripAt(along));
   }
 
@@ -528,8 +535,7 @@ export async function openDepthView(
   }
 
   const resizes = new ResizeObserver(() => {
-    fitCanvas(canvas);
-    fitCanvas(tripCanvas);
+    measure();
     // A different shape of stage shows more or less of the photograph.
     motion.moveTo(motion.wanted.along, motion.wanted.x, motion.wanted.y);
     keepInView();
@@ -537,7 +543,8 @@ export async function openDepthView(
     // updates. Otherwise it would flash while the panel slides open.
     draw();
   });
-  resizes.observe(canvas);
+  resizes.observe(stage);
+  resizes.observe(viewer);
 
   motion.travelTo(0);
   if (opening) goTo(opening, true);
@@ -564,7 +571,7 @@ export async function openDepthView(
       renderer.close();
       canvas.remove();
       tripCanvas.remove();
-      viewer?.removeAttribute("data-on-trip");
+      viewer.removeAttribute("data-on-trip");
     },
   };
 }

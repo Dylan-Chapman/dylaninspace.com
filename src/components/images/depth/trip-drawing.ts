@@ -12,7 +12,8 @@ import { drawNames } from "./trip-names";
 import { drawStars } from "./trip-stars";
 import { tripStyles } from "./trip-styles";
 import { pairAt, type Target } from "./trip-targets";
-import type { Stage, TripFrame } from "./trip-view";
+import type { StageOnCanvas } from "./stage-on-canvas";
+import type { TripFrame } from "./trip-view";
 
 // How far the glow above the hills reaches, in the panel's units.
 const GLOW = 40;
@@ -101,7 +102,7 @@ export function tripDrawing(canvas: HTMLCanvasElement, sky: SkyData) {
   }
 
   /** Draws the trip at `frame`, highlighting the name, star or lines with the key `highlighted`. */
-  function draw(frame: TripFrame, stage: Stage, highlighted?: string) {
+  function draw(frame: TripFrame, stage: StageOnCanvas, highlighted?: string) {
     const moment = tripMoment(context, styles, sky, frame, stage, highlighted);
     clear();
     drawBackdrop(moment);

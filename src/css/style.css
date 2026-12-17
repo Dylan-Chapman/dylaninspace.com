@@ -105,6 +105,14 @@
     --accent: var(--color-clay-700);
   }
 
+  /* Grays as light as the night colors they replace, for the viewer, so no
+     tint around a photograph shifts how its colors look. */
+  .night-neutral {
+    --color-night-950: #161616;
+    --color-night-900: #1f1f1f;
+    --color-night-800: #2a2a2a;
+  }
+
   /* The sky has no fill of its own: the page behind it is already sky. */
   .surface-sky,
   .surface-paper {
@@ -140,6 +148,16 @@
   ::selection {
     background: color-mix(in oklab, var(--color-clay-400) 45%, transparent);
   }
+}
+
+/* The background of the viewer's bars and panel, slightly see-through so a
+   photograph moved behind them still shows. */
+@utility see-through {
+  background-color: color-mix(
+    in oklab,
+    var(--color-night-950) 90%,
+    transparent
+  );
 }
 
 /* Small uppercase mono used for labels, dates and metadata. It's a little
