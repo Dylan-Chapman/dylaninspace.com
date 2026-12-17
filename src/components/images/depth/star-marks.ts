@@ -446,8 +446,8 @@ export function starMarks(
     /** Shows the marks for a star or an object, or with -1 hides them. */
     choose(choice: number) {
       marks.toggleAttribute("data-chosen", choice >= 0);
-      // The tag and the line now mark something else, so their moving there
-      // doesn't count as the view moving.
+      // Forget where everything was, since the tag and the line now mark
+      // something else, and their jump there isn't the view moving.
       if (choice !== tagged) {
         lastPlaces.delete(tag);
         lastSpots.clear();
