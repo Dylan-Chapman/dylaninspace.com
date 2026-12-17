@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { PlateSolve } from "@/utils/stars";
-import { photographLinkAddress, starFinderByName } from "./photograph-link";
+import {
+  labeledObjectsAddress,
+  photographLinkAddress,
+  starFinderByName,
+} from "./photograph-link";
 
-// Like the Pinwheel's, whose text names two companions, with one galaxy
+// Like the Pinwheel's, whose text names two companions, with two galaxies
 // behind, and two stars like the Rosette's.
 const hd46150 = { ra: 98.03, dec: 4.94 };
 const hd46223 = { ra: 98.13, dec: 4.82 };
 const photograph = {
   objects: ["NGC 5474", "NGC 5477"],
-  behind: ["LEDA 2480744"],
+  behind: ["LEDA 2480744", "LEDA 2481165"],
   starNamed: (name: string) =>
     ({ "HD 46150": hd46150, "HD 46223": hd46223 })[name],
 };
@@ -54,6 +58,36 @@ describe("a link to the photograph", () => {
     expect(address({ behind: true })).toBe("#photograph?show=behind");
     expect(address({ behind: true, object: "NGC 5474" })).toBe(
       "#photograph?show=behind&show=NGC%205474",
+    );
+  });
+
+  it("chooses the only galaxy behind, so its name shows", () => {
+    const oneBehind = { ...photograph, behind: ["LEDA 2480744"] };
+    expect(photographLinkAddress({ behind: true }, oneBehind)).toBe(
+      "#photograph?object=LEDA%202480744",
+    );
+    expect(
+      photographLinkAddress(
+        { behind: true, object: "LEDA 2480744" },
+        oneBehind,
+      ),
+    ).toBe("#photograph?object=LEDA%202480744");
+    expect(
+      photographLinkAddress({ behind: true, object: "NGC 5474" }, oneBehind),
+    ).toBe("#photograph?show=behind&show=NGC%205474");
+  });
+});
+
+describe("showing what a photograph labels", () => {
+  it("labels every object when there are several", () => {
+    expect(labeledObjectsAddress(["NGC 5474", "LEDA 2480744"])).toBe(
+      "#photograph?labels",
+    );
+  });
+
+  it("chooses the only one, so its name shows", () => {
+    expect(labeledObjectsAddress(["LEDA 2480744"])).toBe(
+      "#photograph?object=LEDA%202480744",
     );
   });
 });

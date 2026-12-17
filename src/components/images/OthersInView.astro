@@ -2,13 +2,13 @@
 /**
  * The other objects in a photograph in one sentence, grouped by how far away
  * they are compared with the photographed object, and then the galaxies far
- * behind it. A scrap after it opens the viewer with the objects labeled,
- * shown once the viewer's script is running.
+ * behind it. A scrap after it opens the viewer with the objects labeled, or
+ * with the only one chosen, shown once the viewer's script is running.
  */
 import ScrapLink from "@/components/common/ScrapLink.astro";
 import { inViewAndBehind, type GalaxyBehind } from "@/utils/galaxies-behind";
 import type { MainObject, OtherObject } from "@/utils/other-objects";
-import { LABELED_PHOTO_ADDRESS } from "./viewer/viewer-address";
+import { labeledObjectsAddress } from "./photograph-link";
 
 interface Props {
   objects: OtherObject[];
@@ -17,11 +17,14 @@ interface Props {
 }
 
 const { objects, behind, main } = Astro.props;
+const labeled = [...objects, ...behind.filter((galaxy) => !galaxy.hidden)].map(
+  ({ simbad }) => simbad,
+);
 ---
 
 <p>{inViewAndBehind(objects, behind, main)}</p>
 <div data-labels-open hidden class="mt-3">
-  <ScrapLink href={LABELED_PHOTO_ADDRESS} tone="rose">
-    Show them on the photograph
+  <ScrapLink href={labeledObjectsAddress(labeled)} tone="rose">
+    {labeled.length === 1 ? "Show it" : "Show them"} on the photograph
   </ScrapLink>
 </div>

@@ -203,7 +203,8 @@ function setUp(
     document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
     labelsOpener.hidden = false;
-    openFrom(labelsOpener.querySelector("a")!, false, undefined, true);
+    const opener = labelsOpener.querySelector("a")!;
+    openFrom(opener, false, viewIn(opener.hash), labelsIn(opener.hash));
   }
   for (const textLink of document.querySelectorAll<HTMLAnchorElement>(
     "a[data-photograph-link]",

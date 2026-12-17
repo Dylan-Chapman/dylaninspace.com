@@ -53,6 +53,7 @@ Clicking elsewhere on the photograph, Escape or the panel's close button deselec
 Only an object whose label shows can be chosen by clicking or tapping the photograph, since without labels nothing shows the reader it can be.
 A link in the image's text can choose one while the labels are off, and then its ring and name are the only ones that show.
 A link can also show several objects, the galaxies behind or some stars together, with none chosen, for a sentence about more than one of them.
+A link to the galaxies behind chooses the galaxy instead when there's only one, since a lone unnamed ring is easy to miss.
 Only their rings and names show, and clicking one chooses it and keeps the others showing, so the reader can go through them one by one; deselecting leaves them all showing.
 Turning the labels on labels every object over what the link shows, and turning them off again brings back just what the link shows, since the labels cover only objects and a link can show stars too.
 What a link shows stays when the reader switches to the 3D view or back, and in the 3D view its stars are named as they are on the photograph, so they don't look like any other star.

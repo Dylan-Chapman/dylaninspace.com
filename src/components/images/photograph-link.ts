@@ -36,8 +36,8 @@ const listIn = (names = "") =>
 
 /**
  * The viewer's address for a link in an image's text. One object or star is
- * chosen, with its panel open. Several, or the galaxies behind, are shown
- * together with none chosen. With none at all, every object is labeled.
+ * chosen, with its panel open, and so is the only galaxy behind. Several are
+ * shown together with none chosen. With none at all, every object is labeled.
  * `photograph` is missing outside an image's text. A name the photograph
  * can't show stops the build, since the link would open the viewer without it.
  */
@@ -82,14 +82,25 @@ export function photographLinkAddress(
     return point;
   });
 
-  if (!behind && objects.length + stars.length === 1)
-    return photoAddressOf({ object: objects[0], star: stars[0] });
+  const named = new Set([...(behind ? photograph.behind : []), ...objects]);
+  if (named.size + stars.length === 1)
+    return photoAddressOf({ object: [...named][0], star: stars[0] });
   const group: Group = {};
   if (behind) group.behind = true;
   if (objects.length) group.objects = objects;
   if (stars.length) group.stars = stars;
   return photoAddressOf({ group });
 }
+
+/**
+ * The viewer's address for showing the objects a photograph labels, given by
+ * their names in SIMBAD. Only one is chosen rather than labeled, so its name
+ * and panel show: a galaxy behind gets no name while the labels are on.
+ */
+export const labeledObjectsAddress = (names: string[]) =>
+  names.length === 1
+    ? photoAddressOf({ object: names[0] })
+    : LABELED_PHOTO_ADDRESS;
 
 /**
  * Finds a star in an image's star data by its main name in SIMBAD, as in

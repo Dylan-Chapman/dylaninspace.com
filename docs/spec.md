@@ -98,6 +98,7 @@ It gives time rather than distance because, for galaxies that far away, how long
 The years are "roughly" because a galaxy's own motion adds to its redshift, and how fast the universe expands is still uncertain.
 The line stays short and the names aren't links, so the row reads as calmly as the others; where each object is, what kind it is and its link to SIMBAD are in the viewer, one step away.
 Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer with the objects labeled.
+When there's only one, the scrap reads "Show it on the photograph" and opens the viewer with that object chosen instead, so its name and panel show: a galaxy behind gets a ring but no name among the labels, and a lone ring is easy to miss on a large photograph.
 It's rose rather than night paper because it's a lesser thing to do than the trip in from the ground, and the page keeps one atmospheric moment.
 
 Pointing at the page's photograph labels the same objects on it, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line up to its name.
