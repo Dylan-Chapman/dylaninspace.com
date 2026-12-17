@@ -74,7 +74,14 @@ export function drawNames(moment: TripMoment): Target[] {
   const besideFrame = (away: Point, text: string, size: number): Point => {
     context.font = serif(size, BOLD_NAME_WEIGHT);
     const { width } = context.measureText(text);
-    return nameBesideFrame(frame, turned(away, startScale), width, size);
+    // Scaled with the name rather than the sky, since names stop growing on
+    // a large stage, and the name's offset includes half its own width.
+    return nameBesideFrame(
+      frame,
+      turned(away, size / drawn.photographNameSize),
+      width,
+      size,
+    );
   };
 
   context.save();
