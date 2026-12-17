@@ -8,6 +8,7 @@
     "minor": 0.237,
     "angle": 40,
     "redshift": 0.018255790561535923,
-    "lightTravelYears": 260183244.75815764
+    "lightTravelYears": 260183244.75815764,
+    "hidden": true
   }
 ]
