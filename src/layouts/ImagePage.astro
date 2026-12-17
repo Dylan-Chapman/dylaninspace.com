@@ -174,7 +174,6 @@ async function photoFiles(src: ImageMetadata): Promise<PhotoFile[]> {
           src,
           ...(size && { [side]: size }),
           format: "webp",
-          quality: 90,
         })
       ).src,
       longest: size ?? longest,
