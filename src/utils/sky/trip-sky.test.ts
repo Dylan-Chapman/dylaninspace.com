@@ -4,7 +4,7 @@ import { northUp, rosette } from "@/utils/sky/test-helpers";
 import { hasTrip, sideOf, tripSkyFor } from "@/utils/sky/trip-sky";
 import { pixelToSky } from "@/utils/stars";
 
-const sky = tripSkyFor(rosette, 4585, 3475, 35)!;
+const sky = tripSkyFor(rosette, 4585, 3475, 35, "The Rosette Nebula")!;
 
 /** The sample California Nebula's trip, found from the Pleiades. */
 const california = tripSkyFor(
@@ -21,6 +21,7 @@ const california = tripSkyFor(
   2000,
   1500,
   35,
+  "The California Nebula",
 )!;
 
 /** Where the trip's sky puts a pixel of the Rosette's photograph. */
@@ -31,18 +32,22 @@ const placed = (x: number, y: number) => {
 
 describe("sideOf", () => {
   const frame = { left: 0, right: 2, top: 0, bottom: 2 };
-  const box = (left: number, top: number) => ({
-    left,
-    right: left + 10,
-    top,
-    bottom: top + 3,
+  const name = (x: number, y: number, anchor: "start" | "middle" | "end") => ({
+    x,
+    y,
+    text: "Rosette Nebula",
+    anchor,
   });
 
-  it("says which side of the frame a name is on, across and down", () => {
-    expect(sideOf(box(3, -0.5), frame)).toEqual([1, 0]);
-    expect(sideOf(box(-11, -0.5), frame)).toEqual([-1, 0]);
-    expect(sideOf(box(-4, -4), frame)).toEqual([0, -1]);
-    expect(sideOf(box(3, 3), frame)).toEqual([1, 1]);
+  it("says which side of the frame a name is on, across from how it's aligned and down from its box", () => {
+    expect(sideOf(name(3, 2, "start"), 3.6, frame)).toEqual([1, 0]);
+    expect(sideOf(name(-1, 2, "end"), 3.6, frame)).toEqual([-1, 0]);
+    expect(sideOf(name(1, -1, "middle"), 3.6, frame)).toEqual([0, -1]);
+    expect(sideOf(name(3, 6, "start"), 3.6, frame)).toEqual([1, 1]);
+  });
+
+  it("keeps a corner name right of a large frame even when it starts above the frame's right part", () => {
+    expect(sideOf(name(1.5, -1, "start"), 3.6, frame)).toEqual([1, -1]);
   });
 });
 
@@ -122,7 +127,13 @@ describe("tripSkyFor", () => {
   });
 
   it("keeps the landmark's name from the first panel when it's there", () => {
-    const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
+    const pinwheel = tripSkyFor(
+      northUp(210.8, 54.35, 0.0005),
+      2000,
+      1500,
+      35,
+      "The Pinwheel Galaxy",
+    )!;
     const landmark = pinwheel.names.filter(
       ({ landmark, closeUp }) => landmark && !closeUp,
     );
@@ -131,7 +142,13 @@ describe("tripSkyFor", () => {
   });
 
   it("adds the close-up's star names that the first panel doesn't have, late", () => {
-    const pinwheel = tripSkyFor(northUp(210.8, 54.35, 0.0005), 2000, 1500, 35)!;
+    const pinwheel = tripSkyFor(
+      northUp(210.8, 54.35, 0.0005),
+      2000,
+      1500,
+      35,
+      "The Pinwheel Galaxy",
+    )!;
     expect(pinwheel.names.filter(({ closeUp }) => closeUp)).toMatchObject([
       { text: "Alkaid", landmark: true, late: true, pair: "star-alkaid" },
     ]);
@@ -212,8 +229,8 @@ describe("tripSkyFor", () => {
   });
 
   it("offers no trip for a photograph that stays low", () => {
-    expect(tripSkyFor(northUp(100, -60, 0.001), 1000, 1000, 35)).toBe(
-      undefined,
-    );
+    expect(
+      tripSkyFor(northUp(100, -60, 0.001), 1000, 1000, 35, "A photograph"),
+    ).toBe(undefined);
   });
 });

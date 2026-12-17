@@ -30,11 +30,13 @@ import {
 import { landmarks, patterns } from "@/utils/sky/landmarks";
 import { rosette as rosetteSolve } from "@/utils/sky/test-helpers";
 
+const title = "The Rosette Nebula";
 const rosette = horizonView(
   [98, 5],
   "Mon",
   35,
   closeUp(rosetteSolve, 4585, 3475, "Mon", 35),
+  title,
 );
 const unmarked = { area: { x: -10, y: -10, size: 1 } };
 const landmark = (label: string) =>
@@ -61,14 +63,14 @@ describe("horizonView", () => {
 
   it("faces north toward a galaxy near the pole", () => {
     // Bode's Galaxy.
-    expect(horizonView([148.9, 69.1], "UMa", 35, unmarked).facing).toBe(
+    expect(horizonView([148.9, 69.1], "UMa", 35, unmarked, title).facing).toBe(
       "north",
     );
   });
 
   it("shows sky past the zenith above a photograph overhead, as it does above one low in the south", () => {
     // The California Nebula, which passes just north of overhead.
-    const overhead = horizonView([59.9, 36.5], "Per", 35, unmarked);
+    const overhead = horizonView([59.9, 36.5], "Per", 35, unmarked, title);
     expect(Math.abs(overhead.target[1] - rosette.target[1])).toBeLessThan(2);
   });
 
@@ -93,7 +95,7 @@ describe("horizonView", () => {
   it("names a pattern only when most of it is in view", () => {
     // Facing north toward the California Nebula, with a corner of Orion
     // overhead.
-    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, title);
     expect(california.names.map(({ text }) => text)).not.toContain("Orion");
   });
 
@@ -101,15 +103,21 @@ describe("horizonView", () => {
     // Below Elnath, at the tip of Taurus's horn, with most of Auriga above
     // the view.
     const point: Point = [85, 20];
-    expect(namesIn(horizonView(point, "Tau", 35, unmarked))).not.toContain(
-      "Auriga",
-    );
+    expect(
+      namesIn(horizonView(point, "Tau", 35, unmarked, title)),
+    ).not.toContain("Auriga");
     expect(
       namesIn(
-        horizonView(point, "Tau", 35, {
-          ...unmarked,
-          landmark: landmark("Elnath"),
-        }),
+        horizonView(
+          point,
+          "Tau",
+          35,
+          {
+            ...unmarked,
+            landmark: landmark("Elnath"),
+          },
+          title,
+        ),
       ),
     ).toContain("Auriga");
   });
@@ -120,12 +128,18 @@ describe("horizonView", () => {
     const point: Point = [302.2, 60.1];
     const fawaris = { ...unmarked, landmark: landmark("Fawaris") };
     const unpatterned = { ...fawaris.landmark, pattern: undefined };
-    expect(namesIn(horizonView(point, "Cep", 35, fawaris))[0]).toBe(
+    expect(namesIn(horizonView(point, "Cep", 35, fawaris, title))[0]).toBe(
       "Northern Cross",
     );
     expect(
       namesIn(
-        horizonView(point, "Cep", 35, { ...unmarked, landmark: unpatterned }),
+        horizonView(
+          point,
+          "Cep",
+          35,
+          { ...unmarked, landmark: unpatterned },
+          title,
+        ),
       )[0],
     ).toBe("Cepheus");
   });
@@ -141,7 +155,13 @@ describe("horizonView", () => {
     expect(y).toBeGreaterThanOrEqual(FADE_TOP + NAME_SIZE);
     expect(
       namesIn(
-        horizonView(point, "Psc", 35, { ...unmarked, landmark: algenib }),
+        horizonView(
+          point,
+          "Psc",
+          35,
+          { ...unmarked, landmark: algenib },
+          title,
+        ),
       ),
     ).toContain("Great Square");
   });
@@ -171,29 +191,31 @@ describe("horizonView", () => {
     ).toBe(true);
   });
 
-  it("leaves the photograph unnamed without a title", () => {
-    expect(rosette.photographName).toBeUndefined();
-  });
-
   it("numbers the close-up's area at its top-left corner when that corner is clear", () => {
     const clear = { x: 150, y: 20, size: 10 };
-    expect(horizonView([98, 5], "Mon", 35, { area: clear }).areaNumber).toEqual(
-      expect.objectContaining({ x: 150, anchor: "start", text: "2" }),
-    );
+    expect(
+      horizonView([98, 5], "Mon", 35, { area: clear }, title).areaNumber,
+    ).toEqual(expect.objectContaining({ x: 150, anchor: "start", text: "2" }));
   });
 
   it("moves the area's number to another corner when a star or line is in the way", () => {
     // The Pinwheel Galaxy, with Alkaid just below its area's top-left corner.
-    const pinwheel = horizonView([210.8, 54.35], "UMa", 35, {
-      area: { x: 94.32, y: 20.21, size: 11.37 },
-    });
+    const pinwheel = horizonView(
+      [210.8, 54.35],
+      "UMa",
+      35,
+      {
+        area: { x: 94.32, y: 20.21, size: 11.37 },
+      },
+      title,
+    );
     expect(pinwheel.areaNumber).toEqual(
       expect.objectContaining({ x: 94.32 + 11.37, anchor: "end" }),
     );
   });
 
   it("doesn't name a pattern twice when it's the photograph's constellation", () => {
-    const orion = horizonView([84, -5.4], "Ori", 35, unmarked);
+    const orion = horizonView([84, -5.4], "Ori", 35, unmarked, title);
     expect(orion.names.filter(({ text }) => text === "Orion")).toHaveLength(1);
   });
 
@@ -215,7 +237,7 @@ describe("horizonView", () => {
 
 describe("horizonView's names", () => {
   const pinwheelCenter: Point = [210.8, 54.35];
-  const pinwheel = horizonView(pinwheelCenter, "UMa", 35, unmarked);
+  const pinwheel = horizonView(pinwheelCenter, "UMa", 35, unmarked, title);
   const placeFor = (center: Point, landmark?: Point) =>
     groundView(center, 35, landmark).place;
   const placedLines = (
@@ -246,7 +268,7 @@ describe("horizonView's names", () => {
   it("keeps a pattern's name off the stars when there's room", () => {
     // Facing north toward the California Nebula, the Big Dipper's name fits
     // inside its bowl only by covering one of its stars.
-    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, title);
     const name = california.names.find(({ text }) => text === "Big Dipper")!;
     const box = boxOf(name, NAME_SIZE);
     expect(
@@ -308,7 +330,7 @@ describe("horizonView's names", () => {
     // the places beside its outer edges.
     const from = howToFind([98, 5], 35)!.from;
     const found = closeUp(rosetteSolve, 4585, 3475, "Mon", 35, from);
-    const view = horizonView([98, 5], "Mon", 35, found);
+    const view = horizonView([98, 5], "Mon", 35, found, title);
     const monoceros = view.names.find(({ text }) => text === "Monoceros")!;
     const { left, right } = boxOf(monoceros, NAME_SIZE);
     const place = placeFor([98, 5], from.point);
@@ -347,7 +369,7 @@ describe("horizonView's pairs", () => {
   });
 
   it("pairs a pattern's name with its own lines, apart from its constellation's", () => {
-    const pinwheel = horizonView([210.8, 54.35], "UMa", 35, unmarked);
+    const pinwheel = horizonView([210.8, 54.35], "UMa", 35, unmarked, title);
     expect(pairOf(pinwheel, "Big Dipper")).toBe("lines-big-dipper");
     expect(pairsOf(pinwheel.patterns)).toContain("lines-big-dipper");
     expect(pairOf(pinwheel, "Ursa Major")).toBe("lines-ursa-major");
@@ -356,7 +378,7 @@ describe("horizonView's pairs", () => {
 
   it("pairs a named star in a pattern with its name, and the pattern's lines with the pattern's name", () => {
     // Capella, in Auriga, facing north toward the California Nebula.
-    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, title);
     expect(pairsOf(california.stars)).toContain(pairOf(california, "Capella"));
     expect(pairsOf(california.patterns)).toContain(
       pairOf(california, "Auriga"),
@@ -367,7 +389,7 @@ describe("horizonView's pairs", () => {
   });
 
   it("pairs a group's name with the members it draws, only the brightest for the Pleiades", () => {
-    const california = horizonView([60.2, 36.4], "Per", 35, unmarked);
+    const california = horizonView([60.2, 36.4], "Per", 35, unmarked, title);
     expect(pairOf(california, "Pleiades")).toBe("star-pleiades");
     expect(
       california.stars.filter(({ pair }) => pair === "star-pleiades"),

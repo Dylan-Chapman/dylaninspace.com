@@ -140,6 +140,8 @@ const LETTER_WIDTH = { serif: 0.46, mono: 0.6 };
 
 /** How far a letter reaches above the baseline, as a share of the font size. */
 export const ASCENT = 0.75;
+/** How far a letter reaches below the baseline, as a share of the font size. */
+export const DESCENT = 0.25;
 
 /** About the box a label covers in a font size, from its baseline. */
 export function boxOf(
@@ -154,7 +156,7 @@ export function boxOf(
     left,
     right: left + width,
     top: y - size * ASCENT,
-    bottom: y + size * 0.25,
+    bottom: y + size * DESCENT,
   };
 }
 

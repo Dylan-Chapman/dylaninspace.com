@@ -236,7 +236,7 @@ export function horizonView(
   constellation: string,
   latitude: number,
   { area, landmark, frameBoundsInView }: CloseUpInView,
-  title?: string,
+  title: string,
 ): HorizonView {
   const { facing, place, placeDirection } = groundView(
     center,
@@ -283,26 +283,26 @@ export function horizonView(
   });
   const cost = (box: Box) => covering(box) + fadedShare(box);
 
-  // The photograph's name may cross the close-up's area, which always holds
-  // the frame, but not its number.
-  const photographName =
-    title && frameBoundsInView
-      ? nameBesideFrame(
-          frameBoundsInView,
-          photographNameOf(title),
-          namePlacer([WIDE, HORIZON - 4], stars, [numberBox(areaNumber)], {
-            cost,
-          }),
-        )
-      : undefined;
+  // The photograph's name is placed before every other name, since the frame
+  // is small enough to miss, so the others keep clear of it. It may cross the
+  // close-up's area, which always holds the frame, but not its number.
+  const photographName = frameBoundsInView
+    ? nameBesideFrame(
+        frameBoundsInView,
+        photographNameOf(title),
+        namePlacer([WIDE, HORIZON - 4], stars, [numberBox(areaNumber)], {
+          cost,
+        }),
+      )
+    : undefined;
 
-  // Names are placed one at a time, each where it covers no other name,
-  // bright star, the close-up's area, its number or the photograph's name. A name keeps off every
-  // star and the bold lines where it can. Next, a pattern's name avoids places
-  // where another bold line runs between it and its own lines. Then a name
-  // covers as little as it can of the faint lines and the faded edges, where
-  // reaching all the way into a fade counts the same as covering one unit of
-  // faint line.
+  // The other names are placed one at a time, each where it covers no other
+  // name, bright star, the close-up's area or its number. A name keeps off
+  // every star and the bold lines where it can. Next, a pattern's name avoids
+  // places where another bold line runs between it and its own lines. Then a
+  // name covers as little as it can of the faint lines and the faded edges,
+  // where reaching all the way into a fade counts the same as covering one
+  // unit of faint line.
   const names = namePlacer(
     [WIDE, HORIZON - 4],
     stars,
@@ -322,10 +322,10 @@ export function horizonView(
     { cost },
   );
 
-  // The pattern "Finding it" starts from is named before anything else, so
-  // nothing takes its places. When every place around its lines is taken, or
-  // none of its lines is drawn in the view, its name goes closer beside one
-  // of its stars, where it may cover that star.
+  // The pattern "Finding it" starts from is named next, so only the
+  // photograph's name can take its places. When every place around its lines
+  // is taken, or none of its lines is drawn in the view, its name goes closer
+  // beside one of its stars, where it may cover that star.
   const landmarkPattern = patterns.find(
     ({ name }) => name === landmark?.pattern,
   );

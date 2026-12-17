@@ -33,7 +33,6 @@ import {
   PHOTOGRAPH_NAME_SIZE,
   STAR_NAME_SIZE,
   horizonView,
-  photographNameOf,
 } from "@/utils/sky/horizon-view";
 import type { CloseUp } from "@/utils/sky/finder-chart";
 
@@ -76,7 +75,10 @@ const view = horizonView(
 const highest = whenHighest(...center, config.latitude);
 const when = highest ? ` on ${highest.month} evenings` : "";
 const sky = highest ? `The ${highest.month} evening sky` : "The sky";
-const described = `${sky} looking ${view.facing} from ${config.place}, above low hills, with the bright stars and well-known patterns. A tiny filled outline, named ${photographNameOf(title)}, marks the photograph’s place`;
+const outline = view.photographName
+  ? `A tiny filled outline, named ${view.photographName.text},`
+  : "A tiny filled outline";
+const described = `${sky} looking ${view.facing} from ${config.place}, above low hills, with the bright stars and well-known patterns. ${outline} marks the photograph’s place`;
 
 // A plain paper label behind each compass point, cut cleanly out of the
 // hatching.

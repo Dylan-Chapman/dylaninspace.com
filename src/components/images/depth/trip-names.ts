@@ -1,17 +1,17 @@
 /** Writes the trip's names and compass points as the first panel writes them, and says where its names are for the pointer. */
 import type { Point } from "@/utils/sky/chart";
 import {
+  BOLD_NAME_WEIGHT,
   COMPASS_COLOR,
   HIGHLIGHT,
   NAME_OUTLINE,
-  BOLD_NAME_WEIGHT,
   STARS,
   nameColor,
 } from "@/utils/sky/chart-style";
 import { shareInside } from "@/utils/sky/outline";
 import { starRadius } from "@/utils/sky/star-radius";
 import { clearOfPhotograph } from "./trip-fades";
-import { drawnFrame } from "./trip-frame";
+import { drawnFrame, nameBesideFrame } from "./trip-frame";
 import type { TripMoment } from "./trip-moment";
 import type { Target } from "./trip-targets";
 
@@ -65,28 +65,10 @@ export function drawNames(moment: TripMoment): Target[] {
     scale * (cos * dx - sin * dy),
     scale * (sin * dx + cos * dy),
   ];
-  // Beside the frame as it's drawn now, on the same side as on the first
-  // panel, since the frame starts out enlarged and the sky grows around it.
+  // The photograph's name goes beside the frame as it's drawn now, rather
+  // than where the panel put it, since the frame starts out enlarged and the
+  // sky grows around it.
   const frame = drawnFrame(moment.photograph);
-  const xs = frame.map(([x]) => x);
-  const ys = frame.map(([, y]) => y);
-  const [left, right, top, bottom] = [
-    Math.min(...xs),
-    Math.max(...xs),
-    Math.min(...ys),
-    Math.max(...ys),
-  ];
-  const besideFrame = ([across, down]: Point, size: number): Point => {
-    const gap = 0.4 * size;
-    return [
-      across > 0 ? right + gap : across < 0 ? left - gap : (left + right) / 2,
-      down > 0
-        ? bottom + gap + 0.7 * size
-        : down < 0
-          ? top - gap - 0.2 * size
-          : (top + bottom) / 2 + 0.35 * size,
-    ];
-  };
   const serif = (pixels: number, weight = 400) =>
     `italic ${weight} ${pixels}px ${styles.serif}`;
 
@@ -116,7 +98,7 @@ export function drawNames(moment: TripMoment): Target[] {
     // has no place on either, so it goes just right of its star as the star
     // is drawn now.
     const at: Point = name.side
-      ? besideFrame(name.side, size)
+      ? nameBesideFrame(frame, name.side, size)
       : name.offset
         ? beside(moment.onStage(name.x, name.y), turned(name.offset, size))
         : name.late

@@ -148,11 +148,15 @@ export interface TripSky {
 
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 
-/** Which side of `frame` a name's box is on, across and down, each -1, 0 or 1. */
-export function sideOf(name: Box, frame: Box): Point {
-  const across =
-    name.left >= frame.right ? 1 : name.right <= frame.left ? -1 : 0;
-  const down = name.top >= frame.bottom ? 1 : name.bottom <= frame.top ? -1 : 0;
+/**
+ * Which side of `frame` a name `size` high is on, across and down, each -1,
+ * 0 or 1. Across follows how the name is aligned, as names beside a star
+ * start right of it, end left of it or center on it.
+ */
+export function sideOf(name: Label, size: number, frame: Box): Point {
+  const across = { start: 1, middle: 0, end: -1 }[name.anchor];
+  const { top, bottom } = boxOf(name, size);
+  const down = top >= frame.bottom ? 1 : bottom <= frame.top ? -1 : 0;
   return [across, down];
 }
 
@@ -168,7 +172,7 @@ function tripSky(
   constellation: string,
   latitude: number,
   closeUp: CloseUp,
-  title?: string,
+  title: string,
 ): TripSky {
   const center = pixelToSky(solve, width / 2, height / 2);
   const ground = groundView(
@@ -267,7 +271,8 @@ function tripSky(
             ...view.photographName,
             kind: "photograph" as const,
             side: sideOf(
-              boxOf(view.photographName, PHOTOGRAPH_NAME_SIZE),
+              view.photographName,
+              PHOTOGRAPH_NAME_SIZE,
               closeUp.frameBoundsInView,
             ),
           },
@@ -380,7 +385,7 @@ export function tripSkyFor(
   width: number,
   height: number,
   latitude: number,
-  title?: string,
+  title: string,
 ) {
   const position = skyPosition(solve, width, height, latitude);
   if (!hasTrip(solve, width, height, latitude)) return undefined;
