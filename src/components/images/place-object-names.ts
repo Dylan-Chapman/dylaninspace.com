@@ -16,9 +16,9 @@ export interface ShownName {
   halfHeight: number;
   belowFirst?: boolean;
   /**
-   * Where the name went last time, which it keeps while that's still clear,
-   * and when it has no room, so it moves off the screen with its outline
-   * rather than jump above it.
+   * Where the name went last time, which it keeps while the view moves, as
+   * long as that's still clear, and when it has no room, so it moves off the
+   * screen with its outline rather than jump above it.
    */
   was?: NameSide;
 }

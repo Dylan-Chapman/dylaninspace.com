@@ -6,6 +6,7 @@
 import type { Matrix, Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
 import { smoothstep } from "./ease";
+import type { StageSize } from "./projection";
 
 // How far the hills rise above the horizon, in the view's units, at most.
 const HILLS = 7;
@@ -38,10 +39,7 @@ const LEAST_START_HEIGHT = 0.7;
 const CENTERED_BY = 0.5;
 
 /** How large the stage is, in CSS pixels. */
-export interface Stage {
-  width: number;
-  height: number;
-}
+export type TripStage = Pick<StageSize, "clientWidth" | "clientHeight">;
 
 /** What the trip needs to know about the sky and the photograph. */
 export interface TripSetting {
@@ -87,7 +85,7 @@ export interface TripFrame {
  * Where the trip is at each point of it, `at`, from 0 on the ground to 1 at
  * the view from Earth, on a stage of `stage`'s size.
  */
-export function tripView(setting: TripSetting, stage: Stage) {
+export function tripView(setting: TripSetting, stage: TripStage) {
   const { photo, width, height, top, panel, landmark, fromEarth } = setting;
   const [a, b, , , e, f] = photo;
   const size = Math.hypot(a, b);
@@ -102,11 +100,17 @@ export function tripView(setting: TripSetting, stage: Stage) {
   // the panel is cut off at its sides, it's centered on the photograph as far
   // as its edges allow.
   const startScale = Math.max(
-    Math.min(stage.width / panel.width, stage.height / panel.height),
-    (LEAST_START_HEIGHT * stage.height) / panel.height,
+    Math.min(
+      stage.clientWidth / panel.width,
+      stage.clientHeight / panel.height,
+    ),
+    (LEAST_START_HEIGHT * stage.clientHeight) / panel.height,
   );
-  const halfTall = stage.height / 2 / startScale;
-  const halfWide = Math.min(stage.width / 2 / startScale, panel.width / 2);
+  const halfTall = stage.clientHeight / 2 / startScale;
+  const halfWide = Math.min(
+    stage.clientWidth / 2 / startScale,
+    panel.width / 2,
+  );
   const startMiddle = [
     Math.min(Math.max(target[0], halfWide), panel.width - halfWide),
     Math.max(panel.height - halfTall, top + halfTall),
@@ -125,8 +129,8 @@ export function tripView(setting: TripSetting, stage: Stage) {
     ? [landmark[0] - target[0], landmark[1] - target[1]]
     : [0, 0];
   const room = [
-    Math.max(stage.width / 2 - NAME_ROOM_SIDE, stage.width / 4),
-    Math.max(stage.height / 2 - NAME_ROOM_TOP, stage.height / 4),
+    Math.max(stage.clientWidth / 2 - NAME_ROOM_SIDE, stage.clientWidth / 4),
+    Math.max(stage.clientHeight / 2 - NAME_ROOM_TOP, stage.clientHeight / 4),
   ];
   // How far apart the two are, in rooms, for each CSS pixel a unit of the sky
   // spans. The view leans only before the turn, while the sky is still the
@@ -159,7 +163,7 @@ export function tripView(setting: TripSetting, stage: Stage) {
 
   // Turn the shortest way round.
   const fullTurn = -angle;
-  const halfDiagonal = Math.hypot(stage.width, stage.height) / 2;
+  const halfDiagonal = Math.hypot(stage.clientWidth, stage.clientHeight) / 2;
   const hillsBelow = panel.horizon - HILLS - target[1];
   const hillsGone =
     (halfDiagonal + Math.hypot(...startOffset)) / (startScale * hillsBelow);
@@ -179,8 +183,8 @@ export function tripView(setting: TripSetting, stage: Stage) {
       const scale = startScale * zoom;
       const [x, y] = unturnedOffset(step / 1000, scale, 1);
       if (
-        Math.abs(x + scale * toLandmark[0]) <= stage.width / 2 &&
-        Math.abs(y + scale * toLandmark[1]) <= stage.height / 2
+        Math.abs(x + scale * toLandmark[0]) <= stage.clientWidth / 2 &&
+        Math.abs(y + scale * toLandmark[1]) <= stage.clientHeight / 2
       )
         return zoom;
     }

@@ -134,15 +134,6 @@ export async function openDepthView(
   const viewer = stage.closest("dialog")!;
   const canvas = document.createElement("canvas");
   canvas.className = "absolute";
-  const tripCanvas = document.createElement("canvas");
-  tripCanvas.className = "pointer-events-none absolute";
-  // The canvases reach past the stage to the viewer's edges, so the view
-  // shows through the see-through bars and panel around it. Everything that
-  // places the view measures the stage alone.
-  const { measured: area, measure } = stageOnCanvas(stage, viewer, [
-    canvas,
-    tripCanvas,
-  ]);
   const gl = webgl2On(canvas);
 
   // The photograph with its stars shows only near Earth, no larger than the
@@ -178,6 +169,16 @@ export async function openDepthView(
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     cancel.throwIfAborted();
   }
+  const tripCanvas = document.createElement("canvas");
+  tripCanvas.className = "pointer-events-none absolute";
+  stage.prepend(canvas, tripCanvas);
+  // The canvases reach past the stage to the viewer's edges, so the view
+  // shows through the see-through bars and panel around it. Everything that
+  // places the view measures the stage alone.
+  const { measured: area, measure } = stageOnCanvas(stage, viewer, [
+    canvas,
+    tripCanvas,
+  ]);
 
   const solve = scene.plateSolve;
   const nebula = scene.distance;
@@ -201,10 +202,6 @@ export async function openDepthView(
     // The same as the plain viewer's, so switching views doesn't change it.
     background: getComputedStyle(viewer).backgroundColor,
   });
-  stage.prepend(canvas);
-  canvas.after(tripCanvas);
-  // The canvases have a size only once they're on the page.
-  measure();
   const tripDrawn = trip && tripDrawing(tripCanvas, trip);
 
   const stop = new AbortController();
@@ -382,7 +379,7 @@ export async function openDepthView(
         panel: trip.panel,
         fromEarth: 1 / projection.photoPixelsPerPixel(0),
       },
-      { width: area.clientWidth, height: area.clientHeight },
+      area,
     )(travel.tripAt(along));
   }
 

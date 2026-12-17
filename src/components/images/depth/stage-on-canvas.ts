@@ -7,8 +7,13 @@ export interface StageOnCanvas extends StageSize {
   top: number;
 }
 
+type CanvasSize = Pick<
+  HTMLCanvasElement,
+  "clientWidth" | "clientHeight" | "width" | "height"
+>;
+
 /** Sizes a canvas's pixels to match the screen's, `ratio` to each CSS pixel. */
-export function fitCanvas(canvas: StageSize, ratio: number) {
+export function fitCanvas(canvas: CanvasSize, ratio: number) {
   const width = Math.round(canvas.clientWidth * ratio);
   const height = Math.round(canvas.clientHeight * ratio);
   // Setting a canvas's size clears it, even when the size doesn't change.
@@ -42,7 +47,7 @@ export function placedOnCanvas(
 }
 
 /**
- * Stretches `canvases`, which sit on `stage`, to cover all of `viewer`, and
+ * Stretches `canvases`, already on `stage`, to cover all of `viewer`, and
  * measures the stage, which everything that places stars, names and the
  * photograph uses in place of the canvases' own size. `measure` measures
  * again into the same object, so everything holding it sees the new size.
@@ -71,8 +76,9 @@ export function stageOnCanvas(
       top: (box.top - outer.top) * shrunk,
       clientWidth: stage.clientWidth,
       clientHeight: stage.clientHeight,
+      width: Math.round(stage.clientWidth * ratio),
+      height: Math.round(stage.clientHeight * ratio),
     });
-    fitCanvas(measured, ratio);
     for (const canvas of canvases) {
       Object.assign(canvas.style, {
         left: `${-measured.left}px`,

@@ -111,7 +111,7 @@ export function tripMoment(
       tracePhotograph();
       context.closePath();
     },
-    /** Clips what's drawn next to the canvas outside the photograph's frame. */
+    /** Clips what's drawn after this to the part of the canvas outside the photograph's frame. */
     outsidePhotograph() {
       onScreen();
       context.beginPath();

@@ -53,14 +53,13 @@ export interface Edges {
   bottom: number;
 }
 
-/**
- * How large the stage is on the page, and how many pixels the canvas that
- * draws it has.
- */
-export type StageSize = Pick<
-  HTMLCanvasElement,
-  "clientWidth" | "clientHeight" | "width" | "height"
->;
+/** How large the stage is, in CSS pixels and in pixels of the screen. */
+export interface StageSize {
+  clientWidth: number;
+  clientHeight: number;
+  width: number;
+  height: number;
+}
 
 export type Projection = ReturnType<typeof projectionFor>;
 

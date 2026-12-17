@@ -23,7 +23,7 @@ export function webgl2On(canvas: HTMLCanvasElement) {
 // A CSS color's red, green and blue from 0 to 1, as WebGL takes them. A
 // canvas works them out from any color the page can use, such as oklch.
 function rgbOf(color: string) {
-  const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+  const context = document.createElement("canvas").getContext("2d")!;
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HORIZON } from "@/utils/sky/horizon-view";
-import { tripView, type TripSetting } from "./trip-view";
+import { tripView, type TripSetting, type TripStage } from "./trip-view";
 
 // Close to the Rosette's: laid on the sky nearly upside down.
 const turnedOver = (17.6 / 4585) * 1.16;
@@ -19,15 +19,17 @@ const rosette: TripSetting = {
   panel: { width: 200, height: 100, horizon: HORIZON },
   fromEarth: 1024 / 4585,
 };
-const wide = { width: 1024, height: 768 };
-const phone = { width: 390, height: 844 };
+const wide = { clientWidth: 1024, clientHeight: 768 };
+const phone = { clientWidth: 390, clientHeight: 844 };
 
 const close = (actual: number[], expected: number[], digits = 3) =>
   actual.forEach((value, i) => expect(value).toBeCloseTo(expected[i], digits));
 
 describe("tripView", () => {
   it("starts with the first panel across the stage, its bottom edge at the stage's bottom", () => {
-    const start = tripView(rosette, { width: 1280, height: 800 })(0);
+    const start = tripView(rosette, { clientWidth: 1280, clientHeight: 800 })(
+      0,
+    );
     close(start.onStage(0, 100), [-640, 400]);
     close(start.onStage(200, 100), [640, 400]);
     expect(start.turn).toBe(0);
@@ -96,7 +98,8 @@ describe("tripView", () => {
         for (let x = -100; x <= 300; x += 10) {
           const [sx, sy] = frame.onStage(x, HORIZON - 7);
           expect(
-            Math.abs(sx) > stage.width / 2 || Math.abs(sy) > stage.height / 2,
+            Math.abs(sx) > stage.clientWidth / 2 ||
+              Math.abs(sy) > stage.clientHeight / 2,
           ).toBe(true);
         }
       }
@@ -132,7 +135,7 @@ describe("keeping the landmark in sight", () => {
   // the photograph as small on the sky as the Rosette's is and fitted to the
   // stage as the view from Earth fits it.
   const [a, b, c, d] = rosette.photo.map((value) => value / 10);
-  const withLandmark = (stage: { width: number; height: number }) => ({
+  const withLandmark = (stage: TripStage) => ({
     ...rosette,
     photo: [
       a,
@@ -143,16 +146,12 @@ describe("keeping the landmark in sight", () => {
       27 - (b * 4585 + d * 3475) / 2,
     ] as TripSetting["photo"],
     landmark: [111, 24] as [number, number],
-    fromEarth: Math.min(stage.width / 4585, stage.height / 3475),
+    fromEarth: Math.min(stage.clientWidth / 4585, stage.clientHeight / 3475),
   });
-  const onTheStage = (
-    [x, y]: number[],
-    stage: { width: number; height: number },
-  ) => Math.abs(x) <= stage.width / 2 && Math.abs(y) <= stage.height / 2;
-  const frames = (
-    setting: TripSetting,
-    stage: { width: number; height: number },
-  ) => {
+  const onTheStage = ([x, y]: number[], stage: TripStage) =>
+    Math.abs(x) <= stage.clientWidth / 2 &&
+    Math.abs(y) <= stage.clientHeight / 2;
+  const frames = (setting: TripSetting, stage: TripStage) => {
     const at = tripView(setting, stage);
     return Array.from({ length: 201 }, (_, i) => at(i / 200));
   };
@@ -163,8 +162,8 @@ describe("keeping the landmark in sight", () => {
         const landmark = frame.onStage(111, 24);
         const photograph = frame.onStage(100, 27);
         const fitsEasily =
-          Math.abs(landmark[0] - photograph[0]) <= stage.width / 2 &&
-          Math.abs(landmark[1] - photograph[1]) <= stage.height / 2;
+          Math.abs(landmark[0] - photograph[0]) <= stage.clientWidth / 2 &&
+          Math.abs(landmark[1] - photograph[1]) <= stage.clientHeight / 2;
         if (!fitsEasily) continue;
         expect(onTheStage(landmark, stage)).toBe(true);
         expect(onTheStage(photograph, stage)).toBe(true);
