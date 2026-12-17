@@ -1,7 +1,8 @@
 ---
 /**
  * An image's photograph, which opens in the viewer when it's clicked, or
- * without JavaScript opens the full-size file. The page's photograph goes in the slot.
+ * without JavaScript opens the full-size file. The page's photograph goes in
+ * the slot.
  */
 import type { PlateSolve } from "@/utils/stars";
 import type { ObjectInView } from "@/utils/other-objects";
@@ -125,8 +126,9 @@ const STAGE_FOOT =
     {/*
       Below the md breakpoint the title gets a row of its own, so it isn't cut
       short. On a zoomed-in page the buttons wrap rather than run off the
-      screen. Phones leave out the zoom buttons and set the others closer together so
-      they fit on one row, since pinching and double-tapping zoom there.
+      screen. Phones leave out the zoom buttons and set the others closer
+      together so they fit on one row, since pinching and double-tapping zoom
+      there.
     */}
     <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
       <p class="min-w-0 flex-1 truncate text-ink max-md:basis-full">{title}</p>

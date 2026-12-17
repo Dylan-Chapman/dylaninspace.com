@@ -51,8 +51,8 @@ export function buildStars(
           star.nearest != null &&
           star.farthest != null,
       )
-      // Stars equally bright are ordered by their Gaia number, so fetching again
-      // saves them in the same order.
+      // Stars equally bright are ordered by their Gaia number, so fetching
+      // again saves them in the same order.
       .sort(
         (a, b) =>
           a.magnitude - b.magnitude ||

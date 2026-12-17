@@ -17,7 +17,7 @@
 ### Running checks
 
 Run `npm run build` before committing.
-It lints the code with oxlint, which also checks the import order in `docs/architecture.md`, checks its formatting with Prettier and looks for unused files, exports and packages with Knip (`npm run lint` on its own), then runs the tests (`npm test` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
+It lints the code with oxlint, which also checks the import order in `docs/architecture.md`, checks its formatting with Prettier, checks that no line of a wrapped comment is wider than 80 characters, and looks for unused files, exports and packages with Knip (`npm run lint` on its own), then runs the tests (`npm test` on its own), then checks types, then fails on Astro and Markdown errors that the dev server only logs, and it confirms that dev-only pages such as `/design` stay out of the built site.
 The tests cover the site's pure code, the parts that need no browser.
 When you add or change pure code, add a test beside it as `<name>.test.ts` that states its rules as examples.
 Then run `npm run build:samples`, which builds the sample entries in `samples/`, so a change to a piece's or an image's page is checked even before the site has entries of its own.
@@ -30,6 +30,10 @@ When it reports something unused, remove it rather than ignoring it; ignore it i
 
 `npm run format` formats everything Prettier checks.
 It never rewraps prose, so each sentence stays on its own line.
+It never rewraps comments either, so when a comment takes more than one line, wrap it by hand within 80 characters, the width Prettier keeps code to.
+A comment kept to one line may run longer, since splitting it would only leave a word or two on a line of their own.
+For the same reason, a comment's last line may run one word past 80.
+A line with a URL may run longer too, since a URL can't be broken.
 In MDX it formats the Markdown but leaves components such as figures as they are written, since it formats them as the older MDX 1 would and can turn a figure into inline text.
 
 ### Human-facing language

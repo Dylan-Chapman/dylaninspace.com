@@ -119,8 +119,8 @@ const REST_MS = 300;
  * Opens the 3D view on the stage, once the photographs and stars have
  * loaded, and returns how to change the view and how to close it again. It
  * opens at Earth, or at `opening` if there is one. Whenever the reader stops
- * moving or chooses a star or an object, `onRest` is called with what they're looking at.
- * Aborting `cancel` before it has loaded stops it opening at all.
+ * moving or chooses a star or an object, `onRest` is called with what they're
+ * looking at. Aborting `cancel` before it has loaded stops it opening at all.
  */
 export async function openDepthView(
   scene: Scene,

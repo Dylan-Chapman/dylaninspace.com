@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev --host",
     "start": "astro dev --host",
-    "lint": "oxlint --deny-warnings && prettier --check . && knip",
+    "lint": "oxlint --deny-warnings && prettier --check . && knip && node scripts/check-comments.ts",
     "format": "prettier --write .",
     "build": "npm run lint && npm test && node scripts/astro-beside-dev.ts check && node scripts/astro-beside-dev.ts build",
     "test": "vitest run",

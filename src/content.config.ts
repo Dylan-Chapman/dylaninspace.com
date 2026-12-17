@@ -108,8 +108,8 @@ const images = defineCollection({
           })
           .optional(),
         /**
-         * The observation log of an astrophotography image, in the order to show
-         * it, such as `Telescope: AT115EDT`. The page adds the moon on the
+         * The observation log of an astrophotography image, in the order to
+         * show it, such as `Telescope: AT115EDT`. The page adds the moon on the
          * nights it was taken.
          */
         log: z.record(z.string(), z.string()).optional(),
@@ -168,9 +168,9 @@ const images = defineCollection({
           .optional(),
         /**
          * For astrophotography, what the 3D view needs, along with the plate
-         * solve and the object's distance, to place the photograph and the stars in
-         * front of and behind it. After filling them in, run `npm run stars --
-         * <the entry's folder>` to fetch the stars.
+         * solve and the object's distance, to place the photograph and the
+         * stars in front of and behind it. After filling them in, run
+         * `npm run stars -- <the entry's folder>` to fetch the stars.
          */
         depth: z
           .object({

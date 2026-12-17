@@ -76,8 +76,8 @@ export function drawPlant(seed: string, kind: PlantKind) {
   }
 
   if (kind === "seedhead") {
-    // One tall stem with a round head; the seeds facing the wind are gone, and a
-    // few of them drift away above it.
+    // One tall stem with a round head; the seeds facing the wind are gone, and
+    // a few of them drift away above it.
     const base = { x: middle + rng.range(-4, 4), y: ground };
     const head = { x: middle + rng.range(-10, 10), y: rng.range(40, 60) };
     const s = stem(base, head, rng.range(-8, 8));
