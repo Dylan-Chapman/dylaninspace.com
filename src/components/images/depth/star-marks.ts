@@ -4,7 +4,7 @@
  * a link shows.
  */
 import type { Box } from "@/utils/boxes";
-import { halfHeightOf } from "@/utils/object-labels";
+import { halfHeightOf, halfWidthOf } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
 import type { ObjectFinder } from "./find-object";
@@ -165,6 +165,7 @@ export function starMarks(
       name: {
         x: outline.x,
         y: outline.y,
+        halfWidth: halfWidthOf(outline.rx, outline.ry, outline.rotation),
         halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
         belowFirst: objectNameBelow(object),
       },
@@ -205,6 +206,7 @@ export function starMarks(
         label,
         x,
         y,
+        halfWidth: ring,
         halfHeight: ring,
         belowFirst: starNameBelow(star),
       });
@@ -252,6 +254,7 @@ export function starMarks(
         label,
         x: outline.x,
         y: outline.y,
+        halfWidth: halfWidthOf(outline.rx, outline.ry, outline.rotation),
         halfHeight: halfHeightOf(outline.rx, outline.ry, outline.rotation),
         size: outline.rx * outline.ry,
         belowFirst: objectNameBelow(object),
@@ -376,6 +379,7 @@ export function starMarks(
       name: {
         x: star.x,
         y: star.y,
+        halfWidth: ring,
         halfHeight: ring,
         belowFirst: starNameBelow(chosen),
       },

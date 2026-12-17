@@ -1,18 +1,20 @@
 ---
 /**
- * An object's name, with a short line from its outline up to it, for the
+ * An object's name, with a short line from its outline to it, for the
  * labels on a photograph and in its 3D view. It's placed at the line's foot.
- * `data-below` puts the name under the outline instead, and `data-align`
- * starts or ends the name at the line instead of centering it, so the 3D view
- * can change them as it moves. `data-hovered` shows it's being pointed at,
- * and `data-chosen` that the panel describes its object. `data-unplaced`
- * hides a name that has no room, until it's pointed at or chosen.
+ * `data-side` puts the name above the outline, below it, or to its left or
+ * right, and above or below, `data-align` starts or ends the name at the
+ * line instead of centering it, so the scripts can change them as the view
+ * moves. `data-hovered` shows it's being pointed at, and `data-chosen` that
+ * the panel describes its object. `data-unplaced` hides a name that has no
+ * room, until it's pointed at or chosen.
  */
 import type { HTMLAttributes } from "astro/types";
+import type { Side } from "@/utils/object-labels";
 
 interface Props extends HTMLAttributes<"div"> {
   name?: string;
-  below?: boolean;
+  side?: Side;
   align?: "start" | "middle" | "end";
   /** Makes the name a button, so a keyboard can choose the object. */
   button?: boolean;
@@ -20,7 +22,7 @@ interface Props extends HTMLAttributes<"div"> {
 
 const {
   name,
-  below = false,
+  side = "above",
   align = "middle",
   button = false,
   class: className,
@@ -31,16 +33,16 @@ const Name = button ? "button" : "span";
 
 <div
   class:list={["group/name absolute top-0 left-0 size-0", className]}
-  data-below={below || undefined}
+  data-side={side}
   data-align={align}
   {...attributes}
 >
-  {/* The line has the same dark edge as the outline, and is as strong as it when chosen. */}
-  <span class="absolute bottom-0 left-0 h-2 w-px -translate-x-1/2 bg-ink/70 ring-[1.25px] ring-night-950/50 group-data-below/name:top-0 group-data-below/name:bottom-auto group-data-chosen/name:w-[1.5px] group-data-chosen/name:bg-ink group-data-chosen/name:ring-night-950/70 group-data-hovered/name:bg-ink"></span>
+  {/* The line has the same dark edge as the outline, and is as strong as it when chosen. It turns about its foot to point down or to either side. */}
+  <span class="absolute bottom-0 left-0 h-2 w-px origin-bottom -translate-x-1/2 bg-ink/70 ring-[1.25px] ring-night-950/50 group-data-chosen/name:w-[1.5px] group-data-chosen/name:bg-ink group-data-chosen/name:ring-night-950/70 group-data-hovered/name:bg-ink group-data-[side=below]/name:rotate-180 group-data-[side=left]/name:-rotate-90 group-data-[side=right]/name:rotate-90"></span>
   <Name
     data-object-name
     type={button ? "button" : undefined}
-    class="label absolute bottom-2 left-0 -translate-x-1/2 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink group-data-below/name:top-2 group-data-below/name:bottom-auto group-data-[align=end]/name:right-0 group-data-[align=end]/name:left-auto group-data-[align=end]/name:translate-x-0 group-data-[align=start]/name:translate-x-0 group-data-chosen/name:text-accent group-data-hovered/name:text-accent"
+    class="label absolute bottom-2 left-0 -translate-x-1/2 bg-night-950/70 px-1.5 py-0.5 whitespace-nowrap text-ink group-data-[side=below]/name:top-2 group-data-[side=below]/name:bottom-auto group-data-[side=left]/name:top-0 group-data-[side=left]/name:right-2 group-data-[side=left]/name:bottom-auto group-data-[side=left]/name:left-auto group-data-[side=left]/name:translate-x-0 group-data-[side=left]/name:-translate-y-1/2 group-data-[side=right]/name:top-0 group-data-[side=right]/name:bottom-auto group-data-[side=right]/name:left-2 group-data-[side=right]/name:translate-x-0 group-data-[side=right]/name:-translate-y-1/2 group-data-[align=end]/name:right-0 group-data-[align=end]/name:left-auto group-data-[align=end]/name:translate-x-0 group-data-[align=start]/name:translate-x-0 group-data-chosen/name:text-accent group-data-hovered/name:text-accent"
   >
     {name}
   </Name>

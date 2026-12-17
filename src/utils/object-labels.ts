@@ -17,28 +17,35 @@ export const ringRadius = (radius: number) =>
 export const halfHeightOf = (rx: number, ry: number, rotation: number) =>
   Math.hypot(rx * Math.sin(rotation), ry * Math.cos(rotation));
 
+/** How far an outline reaches left and right of its middle, for half-extents `rx` and `ry` turned by `rotation` radians. */
+export const halfWidthOf = (rx: number, ry: number, rotation: number) =>
+  Math.hypot(rx * Math.cos(rotation), ry * Math.sin(rotation));
+
+export type Side = "above" | "below" | "left" | "right";
 type Align = "start" | "middle" | "end";
 
 export interface NameToPlace {
-  /** The outline's middle, and how far it reaches above and below it. */
+  /** The outline's middle, and how far it reaches each way from it. */
   x: number;
   y: number;
+  halfWidth: number;
   halfHeight: number;
-  /** The space the name and its short line take up. */
+  /** The space the name takes up, and the length of its short line. */
   width: number;
   height: number;
+  line: number;
   /** Tries below the outline before above it, such as to keep clear of a line running up from it. */
   belowFirst?: boolean;
   /** Where the name went last time, which it keeps while that's still clear. */
-  was?: Pick<NamePlace, "below" | "align">;
+  was?: Pick<NamePlace, "side" | "align">;
 }
 
 /** Where a name's line meets the outline, and which way the name goes from there. */
 export interface NamePlace {
   x: number;
   y: number;
-  below: boolean;
-  /** Centers the name on its line, or starts or ends it there. */
+  side: Side;
+  /** Above or below the outline, centers the name on its line, or starts or ends it there. */
   align: Align;
 }
 
@@ -47,42 +54,80 @@ const ALIGNS: Align[] = ["middle", "start", "end"];
 /**
  * Places names one at a time, in the order given, so the first ones get the
  * best places. Each goes above its outline if it can, centered on its line,
- * or else starting or ending at the line; failing that, the same below. It
- * takes the first of those that stays inside `area` and covers neither a
- * name placed before it nor anything in `keepClear`, though a name that
- * says where it was tries there before anywhere else. A name with no such
- * place is left out, as undefined.
+ * or else starting or ending at the line; failing that, the same below, and
+ * then to the right or the left. It takes the first of those where the name
+ * and its line stay inside `area` and cover no name placed before it, and
+ * where the name covers nothing in `keepClear`, though a name that says
+ * where it was tries there before anywhere else. A name with no such place
+ * is left out, as undefined.
  */
 export function placeNames(
   names: NameToPlace[],
   area: { width: number; height: number },
   keepClear: Box[] = [],
 ): (NamePlace | undefined)[] {
-  const taken = [...keepClear];
-  return names.map(({ x, y, halfHeight, width, height, belowFirst, was }) => {
-    const sides = belowFirst ? [true, false] : [false, true];
-    const places = sides.flatMap((below) =>
-      ALIGNS.map((align) => ({ below, align })),
-    );
-    for (const { below, align } of was ? [was, ...places] : places) {
-      const foot = below ? y + halfHeight : y - halfHeight;
-      const left =
-        align === "middle" ? x - width / 2 : align === "start" ? x : x - width;
-      const box = {
-        left,
-        right: left + width,
-        top: below ? foot : foot - height,
-        bottom: below ? foot + height : foot,
+  const taken: Box[] = [];
+  return names.map((name) => {
+    const vertical: Side[] = name.belowFirst
+      ? ["below", "above"]
+      : ["above", "below"];
+    const places = [
+      ...vertical.flatMap((side) => ALIGNS.map((align) => ({ side, align }))),
+      { side: "right", align: "middle" } as const,
+      { side: "left", align: "middle" } as const,
+    ];
+    for (const place of name.was ? [name.was, ...places] : places) {
+      const { foot, box } = spot(name, place);
+      // The name's short line reaches back to its foot.
+      const space = {
+        left: Math.min(box.left, foot.x),
+        right: Math.max(box.right, foot.x),
+        top: Math.min(box.top, foot.y),
+        bottom: Math.max(box.bottom, foot.y),
       };
       const inside =
-        box.left >= 0 &&
-        box.right <= area.width &&
-        box.top >= 0 &&
-        box.bottom <= area.height;
-      if (!inside || taken.some((other) => overlaps(box, other))) continue;
-      taken.push(box);
-      return { x, y: foot, below, align };
+        space.left >= 0 &&
+        space.right <= area.width &&
+        space.top >= 0 &&
+        space.bottom <= area.height;
+      if (
+        !inside ||
+        taken.some((other) => overlaps(space, other)) ||
+        keepClear.some((mark) => overlaps(box, mark))
+      )
+        continue;
+      taken.push(space);
+      return { ...foot, ...place };
     }
     return undefined;
   });
+}
+
+// Where a name's line meets its outline at a place, and the box the name
+// takes up there, past the end of its line.
+function spot(
+  { x, y, halfWidth, halfHeight, width, height, line }: NameToPlace,
+  { side, align }: Pick<NamePlace, "side" | "align">,
+) {
+  if (side === "left" || side === "right") {
+    const footX = side === "right" ? x + halfWidth : x - halfWidth;
+    const left = side === "right" ? footX + line : footX - line - width;
+    return {
+      foot: { x: footX, y },
+      box: {
+        left,
+        right: left + width,
+        top: y - height / 2,
+        bottom: y + height / 2,
+      },
+    };
+  }
+  const footY = side === "below" ? y + halfHeight : y - halfHeight;
+  const top = side === "below" ? footY + line : footY - line - height;
+  const left =
+    align === "middle" ? x - width / 2 : align === "start" ? x : x - width;
+  return {
+    foot: { x, y: footY },
+    box: { left, right: left + width, top, bottom: top + height },
+  };
 }

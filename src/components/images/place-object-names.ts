@@ -2,16 +2,17 @@
 import type { Box } from "@/utils/boxes";
 import { placeNames, type NamePlace } from "@/utils/object-labels";
 
-// The short line from an outline up to its name, in pixels of the screen,
-// as long as ObjectName draws it.
+// The short line from an outline to its name, in pixels of the screen, as
+// long as ObjectName draws it.
 const LEADER = 8;
 
 export interface ShownName {
   /** The name's ObjectName. */
   label: HTMLElement;
-  /** The outline's middle and how far it reaches above and below it, in pixels of the screen. */
+  /** The outline's middle and how far it reaches each way from it, in pixels of the screen. */
   x: number;
   y: number;
+  halfWidth: number;
   halfHeight: number;
   belowFirst?: boolean;
 }
@@ -30,7 +31,7 @@ function sizeOf(label: HTMLElement) {
     size = {
       text,
       width: name.offsetWidth,
-      height: name.offsetHeight + LEADER,
+      height: name.offsetHeight,
     };
     if (size.width) sizes.set(label, size);
   }
@@ -40,7 +41,7 @@ function sizeOf(label: HTMLElement) {
 // Where each name went last time, for views that keep names in place.
 const lastPlaces = new WeakMap<
   HTMLElement,
-  Pick<NamePlace, "below" | "align">
+  Pick<NamePlace, "side" | "align">
 >();
 
 /** Lets a name take its best place again, such as when it names something else. */
@@ -66,6 +67,7 @@ export function placeObjectNames(
     shown.map(({ label, ...outline }) => ({
       ...outline,
       ...sizeOf(label),
+      line: LEADER,
       was: keepPlaces ? lastPlaces.get(label) : undefined,
     })),
     area,
@@ -76,7 +78,7 @@ export function placeObjectNames(
     if (place) lastPlaces.set(label, place);
     else lastPlaces.delete(label);
     label.toggleAttribute("data-unplaced", !place);
-    label.toggleAttribute("data-below", place?.below ?? false);
+    label.dataset.side = place?.side ?? "above";
     label.dataset.align = place?.align ?? "middle";
     return place ?? { x, y: y - halfHeight };
   });

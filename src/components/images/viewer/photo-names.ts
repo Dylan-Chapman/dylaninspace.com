@@ -1,28 +1,32 @@
 /** Placing the names of objects and stars over the viewer's photograph, and over the page's, so none covers another. */
-import { halfHeightOf, ringRadius } from "@/utils/object-labels";
+import { halfHeightOf, halfWidthOf, ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
 import { placeObjectNames, type ShownName } from "../place-object-names";
 
-/** A name on the photograph, by where its ring is: its middle in pixels of the photograph, and how far it reaches above and below that in pixels of the screen. */
+/** A name on the photograph, by where its ring is: its middle in pixels of the photograph, and how far it reaches each way from that in pixels of the screen. */
 export type PlacedName = ShownName & { size: number };
 
-export const outlineName = (
+export function outlineName(
   label: HTMLElement,
   { x, y, rx, ry, rotation }: ObjectInView["outline"],
   scale: number,
   belowFirst = false,
-): PlacedName => ({
-  label,
-  x,
-  y,
-  halfHeight: halfHeightOf(
+): PlacedName {
+  const ring = [
     ringRadius(rx * scale),
     ringRadius(ry * scale),
     (rotation * Math.PI) / 180,
-  ),
-  size: rx * ry,
-  belowFirst,
-});
+  ] as const;
+  return {
+    label,
+    x,
+    y,
+    halfWidth: halfWidthOf(...ring),
+    halfHeight: halfHeightOf(...ring),
+    size: rx * ry,
+    belowFirst,
+  };
+}
 
 /**
  * Places names over a photograph `photo` pixels in size, shown `scale`

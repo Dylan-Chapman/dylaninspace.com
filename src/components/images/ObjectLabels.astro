@@ -18,6 +18,7 @@ import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
 import {
   halfHeightOf,
+  halfWidthOf,
   placeNames,
   RING_GAP,
   SMALLEST_RING,
@@ -53,9 +54,11 @@ const {
 const outlines = objects.map(({ outline: { x, y, rx, ry, rotation } }) => ({
   x,
   y,
+  halfWidth: halfWidthOf(rx, ry, (rotation * Math.PI) / 180),
   halfHeight: halfHeightOf(rx, ry, (rotation * Math.PI) / 180),
   width: 0.12 * width,
-  height: 0.08 * height,
+  height: 0.06 * height,
+  line: 0.02 * height,
 }));
 const named = objects.flatMap((object, i) => (object.behind ? [] : [i]));
 const namedPlaces = placeNames(
@@ -72,7 +75,7 @@ const labels = objects.map(({ name, outline, behind, hidden }, i) => ({
   ...(places[i] ?? {
     x: outline.x,
     y: outline.y - outlines[i].halfHeight,
-    below: false,
+    side: "above" as const,
     align: "middle" as const,
   }),
 }));
@@ -122,12 +125,12 @@ const ringSize = (radius: number) =>
       </g>
     ))}
   </svg>
-  {labels.map(({ name, x, y, below, align, unplaced, behind }, i) => (
+  {labels.map(({ name, x, y, side, align, unplaced, behind }, i) => (
     <ObjectName
       data-object-label={i}
       data-unplaced={unplaced || undefined}
       name={name}
-      below={below}
+      side={side}
       align={align}
       button={choosable}
       class={

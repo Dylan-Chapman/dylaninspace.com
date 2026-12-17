@@ -152,7 +152,17 @@ export function photoLabels(
       const { label, simbad, x, y, radius } = stars!.placeOf(star);
       const belowFirst = labeling.isNameBelow(simbad);
       return label
-        ? [{ label, x, y, halfHeight: radius, size: 0, belowFirst }]
+        ? [
+            {
+              label,
+              x,
+              y,
+              halfWidth: radius,
+              halfHeight: radius,
+              size: 0,
+              belowFirst,
+            },
+          ]
         : [];
     });
     const objectNames = objects.flatMap(({ outline, simbad }, object) =>
