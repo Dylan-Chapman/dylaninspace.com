@@ -33,12 +33,12 @@ const {
   "stack-on-phones": stack = false,
   class: className,
 } = Astro.props;
-const published = date && formatDate(date);
+const dateText = date && formatDate(date);
 const parts = [
   kind && { text: kind },
   taken.length > 0 && { text: `Taken ${dateRange(taken)}`, range: true },
   date && {
-    text: taken.length > 0 ? `Shared ${published}` : published,
+    text: taken.length > 0 ? `Shared ${dateText}` : dateText,
     datetime: date.toISOString().slice(0, 10),
   },
   length && { text: length },
