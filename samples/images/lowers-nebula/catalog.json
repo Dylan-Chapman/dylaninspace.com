@@ -1,0 +1,14 @@
+{
+  "NAME Lower's Nebula": {
+    "major": 45,
+    "catalog": "sharpless",
+    "sharpless": 261,
+    "bibcode": "1959ApJS....4..257S",
+    "ra": 92.18333333333334,
+    "dec": 15.674999999999999,
+    "distance": {
+      "lightYears": 6164,
+      "measurements": 1
+    }
+  }
+}
