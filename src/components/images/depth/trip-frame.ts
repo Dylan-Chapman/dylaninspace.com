@@ -1,5 +1,5 @@
 /** Where the trip draws the photograph's frame on the stage, and its name beside it. */
-import { ASCENT, DESCENT, boundsOf, type Point } from "@/utils/sky/chart";
+import { ASCENT, DESCENT, type Point } from "@/utils/sky/chart";
 
 // The photograph's outline is drawn at least this many CSS pixels across, as
 // the panel enlarges it, so it can be found among the stars.
@@ -10,10 +10,7 @@ const NAME_GAP = 0.4;
 
 /** The photograph's corners on the stage, enlarged around their middle while the photograph is small. */
 export function drawnFrame(photograph: Point[]): Point[] {
-  const [cx, cy] = [
-    photograph.reduce((sum, [x]) => sum + x, 0) / photograph.length,
-    photograph.reduce((sum, [, y]) => sum + y, 0) / photograph.length,
-  ];
+  const [cx, cy] = middleOf(photograph);
   const across = Math.hypot(
     photograph[1][0] - photograph[0][0],
     photograph[1][1] - photograph[0][1],
@@ -26,25 +23,53 @@ export function drawnFrame(photograph: Point[]): Point[] {
 }
 
 /**
- * Where the photograph's name `size` high goes beside `frame`, on `side`,
- * across and down, each -1, 0 or 1: the start of its baseline when it's
- * right of the frame, the end when it's left, and the middle when it's
- * centered, as the panel aligns it.
+ * Where the middle of the photograph's baseline goes when its name, `width`
+ * by `size`, is beside `frame` in the direction `away` from the frame's
+ * middle. As `away` and the frame turn, the name moves smoothly around the
+ * frame, just clear of its outline.
  */
 export function nameBesideFrame(
   frame: Point[],
-  [across, down]: Point,
+  [dx, dy]: Point,
+  width: number,
   size: number,
 ): Point {
-  const { left, right, top, bottom } = boundsOf(frame);
+  const [cx, cy] = middleOf(frame);
   const gap = NAME_GAP * size;
-  const x =
-    across > 0 ? right + gap : across < 0 ? left - gap : (left + right) / 2;
-  const y =
-    down > 0
-      ? bottom + gap + ASCENT * size
-      : down < 0
-        ? top - gap - DESCENT * size
-        : (top + bottom) / 2 + ((ASCENT - DESCENT) / 2) * size;
-  return [x, y];
+  const [halfWidth, halfHeight] = [
+    width / 2 + gap,
+    ((ASCENT + DESCENT) / 2) * size + gap,
+  ];
+  // The name is clear of the frame when it's past the frame along every
+  // edge's outward direction, and along the name's own sides.
+  const edges = frame.map(([x, y], i) => {
+    const [nx, ny] = frame[(i + 1) % frame.length];
+    const length = Math.hypot(nx - x, ny - y);
+    return [(ny - y) / length, (x - nx) / length] as Point;
+  });
+  const directions: Point[] = [
+    ...edges,
+    ...edges.map(([x, y]): Point => [-x, -y]),
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  const reach = Math.min(
+    ...directions.map(([x, y]) => {
+      const along = x * dx + y * dy;
+      if (along <= 0) return Infinity;
+      const pastFrame = Math.max(
+        ...frame.map(([fx, fy]) => x * (fx - cx) + y * (fy - cy)),
+      );
+      const pastName = Math.abs(x) * halfWidth + Math.abs(y) * halfHeight;
+      return (pastFrame + pastName) / along;
+    }),
+  );
+  return [cx + reach * dx, cy + reach * dy + ((ASCENT - DESCENT) / 2) * size];
 }
+
+const middleOf = (points: Point[]): Point => [
+  points.reduce((sum, [x]) => sum + x, 0) / points.length,
+  points.reduce((sum, [, y]) => sum + y, 0) / points.length,
+];

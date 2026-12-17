@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HORIZON } from "@/utils/sky/horizon-view";
 import { northUp, rosette } from "@/utils/sky/test-helpers";
-import { hasTrip, sideOf, tripSkyFor } from "@/utils/sky/trip-sky";
+import { awayFrom, hasTrip, tripSkyFor } from "@/utils/sky/trip-sky";
 import { pixelToSky } from "@/utils/stars";
 
 const sky = tripSkyFor(rosette, 4585, 3475, 35, "The Rosette Nebula")!;
@@ -30,7 +30,7 @@ const placed = (x: number, y: number) => {
   return [a * x + c * y + e, b * x + d * y + f];
 };
 
-describe("sideOf", () => {
+describe("awayFrom", () => {
   const frame = { left: 0, right: 2, top: 0, bottom: 2 };
   const name = (x: number, y: number, anchor: "start" | "middle" | "end") => ({
     x,
@@ -39,24 +39,26 @@ describe("sideOf", () => {
     anchor,
   });
 
-  it("says which side of the frame a name is on, across from how it's aligned and down from its box", () => {
-    expect(sideOf(name(3, 2, "start"), 3.6, frame)).toEqual([1, 0]);
-    expect(sideOf(name(-1, 2, "end"), 3.6, frame)).toEqual([-1, 0]);
-    expect(sideOf(name(1, -1, "middle"), 3.6, frame)).toEqual([0, -1]);
-    expect(sideOf(name(3, 6, "start"), 3.6, frame)).toEqual([1, 1]);
+  it("points from the frame's middle to the name's, one unit long", () => {
+    const [x, y] = awayFrom(name(3, 1.25, "start"), 1, frame);
+    expect(x).toBeCloseTo(1, 2);
+    expect(y).toBeCloseTo(0, 2);
+    const [, up] = awayFrom(name(1, -1, "middle"), 1, frame);
+    expect(up).toBeCloseTo(-1, 2);
   });
 
-  it("keeps a corner name right of a large frame even when it starts above the frame's right part", () => {
-    expect(sideOf(name(1.5, -1, "start"), 3.6, frame)).toEqual([1, -1]);
+  it("points left of the frame for a name that ends left of it", () => {
+    const [x] = awayFrom(name(-1, 1.25, "end"), 1, frame);
+    expect(x).toBeLessThan(-0.99);
   });
 });
 
 describe("the photograph's name", () => {
-  it("goes on the side of the frame the first panel puts it on", () => {
+  it("says which way it is from the frame on the first panel", () => {
     const named = tripSkyFor(rosette, 4585, 3475, 35, "The Rosette Nebula")!;
     const name = named.names.find(({ kind }) => kind === "photograph")!;
     expect(name.text).toBe("Rosette Nebula");
-    expect(name.side).not.toEqual([0, 0]);
+    expect(Math.hypot(...name.away!)).toBeCloseTo(1, 2);
   });
 });
 

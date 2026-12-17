@@ -10,6 +10,7 @@ import {
   brightStars,
   figures,
   matrixLaying,
+  midpointOfBox,
   otherFigures,
   pairKey,
   PANEL,
@@ -106,8 +107,8 @@ export interface TripSky {
    * close-up's area, all but those of stars on the photograph, which go
    * under it as it grows, each with how far it sits from its star there,
    * `offset`, in multiples of its size. The photograph's name says which
-   * `side` of the frame the panel puts it on, across and down, each -1, 0 or
-   * 1, so it can stay beside the frame as the trip draws it.
+   * way it is `away` from the frame's middle on the panel, so it can stay
+   * beside the frame as the trip draws and turns it.
    */
   names: (Label & {
     kind: "star" | "pattern" | "photograph";
@@ -117,7 +118,7 @@ export interface TripSky {
     closeUp?: true;
     offset?: Point;
     magnitude?: number;
-    side?: Point;
+    away?: Point;
   })[];
   /** How large the close-up's area is, in the view's units. */
   closeUpSize: number;
@@ -148,16 +149,12 @@ export interface TripSky {
 
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 
-/**
- * Which side of `frame` a name `size` high is on, across and down, each -1,
- * 0 or 1. Across follows how the name is aligned, as names beside a star
- * start right of it, end left of it or center on it.
- */
-export function sideOf(name: Label, size: number, frame: Box): Point {
-  const across = { start: 1, middle: 0, end: -1 }[name.anchor];
-  const { top, bottom } = boxOf(name, size);
-  const down = top >= frame.bottom ? 1 : bottom <= frame.top ? -1 : 0;
-  return [across, down];
+/** Which way a name `size` high is from the middle of `frame`, one unit long. */
+export function awayFrom(name: Label, size: number, frame: Box): Point {
+  const [x, y] = midpointOfBox(boxOf(name, size));
+  const [cx, cy] = midpointOfBox(frame);
+  const length = Math.hypot(x - cx, y - cy);
+  return [rounded((x - cx) / length), rounded((y - cy) / length)];
 }
 
 /**
@@ -269,7 +266,7 @@ function tripSky(
         {
           ...view.photographName,
           kind: "photograph" as const,
-          side: sideOf(
+          away: awayFrom(
             view.photographName,
             PHOTOGRAPH_NAME_SIZE,
             closeUp.frameBoundsInView,

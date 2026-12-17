@@ -65,12 +65,17 @@ export function drawNames(moment: TripMoment): Target[] {
     scale * (cos * dx - sin * dy),
     scale * (sin * dx + cos * dy),
   ];
-  // The photograph's name goes beside the frame as it's drawn now, rather
-  // than where the panel put it, since the frame starts out enlarged and the
-  // sky grows around it.
-  const frame = drawnFrame(moment.photograph);
   const serif = (pixels: number, weight = 400) =>
     `italic ${weight} ${pixels}px ${styles.serif}`;
+  // The photograph's name goes beside the frame as it's drawn now, rather
+  // than where the panel put it, since the frame starts out enlarged and the
+  // sky grows around it, and turns around the frame with the sky.
+  const frame = drawnFrame(moment.photograph);
+  const besideFrame = (away: Point, text: string, size: number): Point => {
+    context.font = serif(size, BOLD_NAME_WEIGHT);
+    const { width } = context.measureText(text);
+    return nameBesideFrame(frame, turned(away, 1), width, size);
+  };
 
   context.save();
   // Names stop at the photograph's frame, so they never cover it.
@@ -97,8 +102,8 @@ export function drawNames(moment: TripMoment): Target[] {
     // close-up the same side of its star as there. The landmark's late name
     // has no place on either, so it goes just right of its star as the star
     // is drawn now.
-    const at: Point = name.side
-      ? nameBesideFrame(frame, name.side, size)
+    const at: Point = name.away
+      ? besideFrame(name.away, name.text, size)
       : name.offset
         ? beside(moment.onStage(name.x, name.y), turned(name.offset, size))
         : name.late
@@ -119,7 +124,7 @@ export function drawNames(moment: TripMoment): Target[] {
     const box = write(
       name.text,
       at,
-      name.anchor === "middle" ? "center" : name.anchor,
+      name.away || name.anchor === "middle" ? "center" : name.anchor,
       serif(
         size,
         lit
