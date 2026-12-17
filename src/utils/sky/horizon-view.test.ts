@@ -30,13 +30,14 @@ import {
 import { landmarks, patterns } from "@/utils/sky/landmarks";
 import { rosette as rosetteSolve } from "@/utils/sky/test-helpers";
 
-const title = "The Rosette Nebula";
+// The title for views whose photograph's name the test doesn't check.
+const title = "A photograph";
 const rosette = horizonView(
   [98, 5],
   "Mon",
   35,
   closeUp(rosetteSolve, 4585, 3475, "Mon", 35),
-  title,
+  "The Rosette Nebula",
 );
 const unmarked = { area: { x: -10, y: -10, size: 1 } };
 const landmark = (label: string) =>
@@ -178,7 +179,7 @@ describe("horizonView", () => {
     const name = named.photographName!;
     expect(name.text).toBe("Rosette Nebula");
     const box = boxOf(name, PHOTOGRAPH_NAME_SIZE);
-    const frame = enlarged.frameBoundsInView!;
+    const frame = enlarged.frameBoundsInView;
     expect(overlaps(box, frame)).toBe(false);
     expect(distance(midpointOfBox(box), midpointOfBox(frame))).toBeLessThan(20);
     expect(

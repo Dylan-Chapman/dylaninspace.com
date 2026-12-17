@@ -315,9 +315,7 @@ export function horizonView(
         1,
       ),
       numberBox(areaNumber),
-      ...(photographName
-        ? [boxOf(photographName, PHOTOGRAPH_NAME_SIZE), frameBoundsInView!]
-        : []),
+      ...(photographName ? [boxOf(photographName, PHOTOGRAPH_NAME_SIZE)] : []),
     ],
     { cost },
   );

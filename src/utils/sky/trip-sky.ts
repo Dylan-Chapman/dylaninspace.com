@@ -264,20 +264,19 @@ function tripSky(
     [0, height],
   ].map(([x, y]): Point => [a * x + c * y + e, b * x + d * y + f]);
 
-  const photographName =
-    view.photographName && closeUp.frameBoundsInView
-      ? [
-          {
-            ...view.photographName,
-            kind: "photograph" as const,
-            side: sideOf(
-              view.photographName,
-              PHOTOGRAPH_NAME_SIZE,
-              closeUp.frameBoundsInView,
-            ),
-          },
-        ]
-      : [];
+  const photographName = view.photographName
+    ? [
+        {
+          ...view.photographName,
+          kind: "photograph" as const,
+          side: sideOf(
+            view.photographName,
+            PHOTOGRAPH_NAME_SIZE,
+            closeUp.frameBoundsInView,
+          ),
+        },
+      ]
+    : [];
   const panelNames = [...names, ...lateName, ...photographName];
   const closeUpNames = closeUp.names.flatMap((label) => {
     if (!label.pair || panelNames.some(({ pair }) => pair === label.pair))

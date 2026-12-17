@@ -117,6 +117,8 @@ const SMALLEST_FRAME = 3;
 const SMALLEST_FRAME_IN_VIEW = 1.5;
 
 export interface CloseUp extends CloseUpInView {
+  /** The box around the photograph's frame, which the close-up always has. */
+  frameBoundsInView: Box;
   /** How much sky the panel spans across, in degrees. */
   span: number;
   /** The stars, each named one paired with its name. */
