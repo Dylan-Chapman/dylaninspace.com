@@ -220,6 +220,7 @@ It needs the image's plate solve, the object's distance, as `distance` under `ob
 The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up the rest of their measurements in batches.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies farther away.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by.
+It leaves out galaxies and their bright centers, including quasars, unless SIMBAD marks the identification as uncertain or Gaia measures a parallax at least three times its uncertainty.
 The CDS in Strasbourg runs SIMBAD and VizieR, and others keep copies of both; `utils/archive-hosts.ts` lists them in the order the scripts try them, and links on the page go to the first, so reordering that list moves fetching and links together when one goes down.
 The answers are kept in `node_modules/.cache/archives/`, one for each query, so running the script again, or again after it fails partway, doesn't ask again.
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.

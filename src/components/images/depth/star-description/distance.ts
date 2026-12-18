@@ -1,4 +1,5 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
+import { MEASURED_ROUGHLY, parallaxStrength } from "@/utils/stellar-distance";
 import { FARTHEST_SAVED, type StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
@@ -20,7 +21,6 @@ const PRECISE = 0.03;
 // Gaia's parallax over its uncertainty, for a distance measured well,
 // roughly, or at all. Below that, the distance is mostly an estimate.
 const MEASURED_WELL = 10;
-const MEASURED_ROUGHLY = 3;
 const MEASURED_AT_ALL = 1;
 // Above this RUWE, Gaia's measurements fit a single star poorly.
 const POOR_FIT = 1.4;
@@ -68,12 +68,6 @@ export const distanceTag = ({
   nearest: number;
   farthest: number;
 }) => `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
-
-const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>
-  parallax !== undefined && parallaxError ? parallax / parallaxError : 0;
-
-export const parallaxMeasured = (details: StarDetails) =>
-  parallaxStrength(details) >= MEASURED_ROUGHLY;
 
 export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
 

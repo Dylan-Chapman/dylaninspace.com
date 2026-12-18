@@ -66,6 +66,43 @@ function simbadRow(gaia: string, values: Partial<SimbadRow> = {}): SimbadRow {
 }
 
 describe("buildStars", () => {
+  it("leaves NGC 5473 out of the stars in front of the Pinwheel Galaxy", () => {
+    const gaia = "1609405678392464256";
+    const stars = buildStars(
+      [
+        gaiaRow(500, 500, {
+          source_id: gaia,
+          parallax: -0.237,
+          parallax_error: 0.266,
+        }),
+      ],
+      [simbadRow(gaia, { main_id: "NGC 5473", otype: "GiG" })],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars).toEqual([]);
+  });
+
+  it("keeps possible galaxies, conflicting measurements and Gaia-only classifications", () => {
+    const stars = buildStars(
+      [
+        gaiaRow(500, 500, { source_id: "1", parallax: null }),
+        gaiaRow(510, 500, { source_id: "2" }),
+        gaiaRow(520, 500, {
+          source_id: "3",
+          parallax: null,
+          best_class_name: "AGN",
+        }),
+      ],
+      [simbadRow("1", { otype: "G?" }), simbadRow("2", { otype: "QSO" })],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars.map((star) => star.details.gaia)).toEqual(["1", "2", "3"]);
+  });
+
   it("looks up the article before shortening the name SIMBAD gives the star", () => {
     const [star] = buildStars(
       [gaiaRow(500, 500, { source_id: "3346050969815830784" })],

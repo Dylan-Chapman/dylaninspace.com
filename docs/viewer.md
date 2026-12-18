@@ -211,7 +211,9 @@ The details still give the main name under "Known as", so the star can be looked
 The script that fetches the stars chooses the name and saves it with the star's details, so the panel doesn't have to fetch all of a star's names.
 SIMBAD writes the Greek letter of a Bayer name in Latin letters, as in ksi Per, and the heading writes it in Greek, as ξ Per; the details keep SIMBAD's spelling, since SIMBAD's search doesn't take the Greek letter.
 A star numbered in a cluster's catalog, such as NGC 2244 173, is called by that name rather than "star 173 in NGC 2244", because Gaia puts many of the stars in those catalogs well in front of the cluster or behind it.
-An object SIMBAD lists as a galaxy, or possibly one, is described that way, unless Gaia measured a distance that puts it inside the Milky Way.
+Galaxies identified by SIMBAD stay out of the stars the reader travels through, so a labeled galaxy like NGC 5473 stays on the photograph as the reader travels.
+A possible galaxy stays among the stars, and the panel explains the uncertainty.
+If Gaia measures a parallax large enough to put the object inside the Milky Way, the viewer treats it as a star even if SIMBAD lists it as a galaxy.
 When the summary says an object isn't a star, or may not be one, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it.
 The panel, the dashed line and the scale all leave out the range of distances estimated for a star, since that range would be misleading for a galaxy.
 Both views wait for the details before giving a distance in the tag, and use "This object" for a possible galaxy with no name.

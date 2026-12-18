@@ -1,7 +1,7 @@
 /** What SIMBAD lists a star as, and its name if people can say it. */
 import { isSayable } from "@/utils/star-names";
 import type { StarDetails } from "@/utils/stars";
-import { parallaxMeasured } from "./distance";
+import { galaxyStatus } from "@/utils/stellar-distance";
 
 /**
  * The kinds of object SIMBAD lists stars as, under SIMBAD's codes, in plain
@@ -82,12 +82,6 @@ const KINDS: Record<string, string> = {
   "BL?": "possibly a galaxy’s bright center",
   "Bz?": "possibly a galaxy’s bright center",
 };
-// The kinds above that lie far beyond the Milky Way.
-const BEYOND = new Set(
-  "G GiG G? EmG SBG rG QSO Q? AGN AG? Sy1 Sy2 SyG LIN Bla BLL BL? Bz?".split(
-    " ",
-  ),
-);
 
 /**
  * A star's name for the panel's heading: the name saved to call it by, if
@@ -154,28 +148,19 @@ const superscript = (number: number) =>
 
 /** The kind of object SIMBAD lists a star as, such as "A young star". */
 export function listedKind(details?: StarDetails) {
-  // A galaxy's kind is left out when Gaia measured a distance that puts it
-  // inside the Milky Way, so the label doesn't contradict that distance.
-  const kind =
-    details?.kind && (!BEYOND.has(details.kind) || isBeyond(details))
-      ? KINDS[details.kind]
-      : undefined;
+  if (!details?.kind || galaxyStatus(details) === "conflicting")
+    return undefined;
+  const kind = KINDS[details.kind];
   return kind && kind[0].toUpperCase() + kind.slice(1);
 }
 
 /** Why the distance doesn't apply, when SIMBAD lists the object as one far beyond the Milky Way. */
 export function whyNotAStarInSimbad(details?: StarDetails) {
-  if (!details?.kind || !isBeyond(details)) return undefined;
+  if (!details?.kind) return undefined;
+  const status = galaxyStatus(details);
+  if (!status || status === "conflicting") return undefined;
   const kind = KINDS[details.kind].replace(/^possibly /, "");
-  if (details.kind.endsWith("?"))
+  if (status === "possible")
     return `This may be ${kind} far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.`;
   return "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.";
 }
-
-// SIMBAD sometimes lists a star as a galaxy from a single survey, so its word
-// is taken only when Gaia couldn't measure a parallax either, as it couldn't
-// for something that far away.
-const isBeyond = (details: StarDetails) =>
-  details.kind !== undefined &&
-  BEYOND.has(details.kind) &&
-  !parallaxMeasured(details);
