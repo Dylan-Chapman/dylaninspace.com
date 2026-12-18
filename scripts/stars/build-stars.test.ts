@@ -66,6 +66,22 @@ function simbadRow(gaia: string, values: Partial<SimbadRow> = {}): SimbadRow {
 }
 
 describe("buildStars", () => {
+  it("looks up the article before shortening the name SIMBAD gives the star", () => {
+    const [star] = buildStars(
+      [gaiaRow(500, 500, { source_id: "3346050969815830784" })],
+      [simbadRow("3346050969815830784", { main_id: "* f01 Ori" })],
+      [],
+      solve,
+      patch,
+      (gaia, name) =>
+        gaia === "3346050969815830784" && name === "* f01 Ori"
+          ? "69 Orionis"
+          : undefined,
+    );
+    expect(star.details.simbad).toBe("f01 Ori");
+    expect(star.details.wikipedia).toBe("69 Orionis");
+  });
+
   it("keeps the stars on the photograph and in the margin around it", () => {
     const stars = buildStars(
       [

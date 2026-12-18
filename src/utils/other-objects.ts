@@ -237,6 +237,7 @@ export function outlineOnPhotograph(
 
 /** What the 3D view needs to show an object and describe it in the star panel. */
 export interface ObjectInView {
+  wikipedia?: string;
   /** The name the entry lists it under, which the 3D view's address gives. */
   simbad: string;
   /** What the panel calls it, such as "NGC 5474". */
@@ -275,6 +276,7 @@ export function objectInView(
   return {
     simbad,
     name: readableName(simbad),
+    wikipedia: catalog.wikipedia,
     kind: type,
     text: distanceText(distance?.lightYears, main),
     details: {

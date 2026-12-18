@@ -236,6 +236,7 @@ export function readStars(buffer: ArrayBuffer): Stars {
  * listed is left out.
  */
 export interface StarDetails {
+  wikipedia?: string;
   /** The star's number in Gaia's third data release, Gaia DR3. */
   gaia: string;
   /** The star's parallax and its uncertainty, in milliarcseconds. */

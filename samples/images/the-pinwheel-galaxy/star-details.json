@@ -1530,7 +1530,7 @@
 {"gaia":"1609426058012258048","parallax":0.469,"parallaxError":0.067,"ruwe":0.99,"temperature":5060},
 {"gaia":"1513192952058617728","parallax":0.405,"parallaxError":0.067,"ruwe":1.01,"temperature":4910},
 {"gaia":"1513120762248388608","parallax":0.903,"parallaxError":0.083,"ruwe":1.03,"temperature":3780},
-{"gaia":"1609405678392464256","parallax":-0.237,"parallaxError":0.266,"ruwe":1.41,"simbad":"NGC 5473","kind":"GiG","papers":156},
+{"gaia":"1609405678392464256","parallax":-0.237,"parallaxError":0.266,"ruwe":1.41,"simbad":"NGC 5473","kind":"GiG","papers":156,"wikipedia":"NGC 5473"},
 {"gaia":"1609350569667154816","parallax":0.823,"parallaxError":0.069,"ruwe":1.04,"temperature":4270},
 {"gaia":"1609235601983085184","parallax":1.315,"parallaxError":0.076,"ruwe":1.03,"temperature":3940},
 {"gaia":"1609215291080860928","parallax":1.433,"parallaxError":0.072,"ruwe":1.01,"temperature":3790},

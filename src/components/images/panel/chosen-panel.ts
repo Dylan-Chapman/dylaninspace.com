@@ -1,5 +1,6 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
+import { wikipediaLink } from "@/utils/wikipedia-link";
 import { DRAG_PX } from "../pointer-reach";
 import type { ChosenStar } from "../depth/star-description/chosen-star";
 import type { Photographed } from "../depth/star-description/distance";
@@ -39,6 +40,7 @@ export function chosenPanel(
   ) => within.querySelector<T>(`[data-panel-${name}]`)!;
   const scroll = part(about, "scroll");
   const summary = part(about, "summary");
+  const wikipedia = part(about, "wikipedia");
   const handle = part(about, "handle");
   const peek = part(about, "peek");
 
@@ -58,11 +60,22 @@ export function chosenPanel(
     fit();
   };
 
-  function heading(kind: string | undefined, name: string, text: string) {
+  function heading(
+    kind: string | undefined,
+    name: string,
+    text: string,
+    title?: string,
+  ) {
     part(about, "kind").hidden = !kind;
     part(about, "kind").textContent = kind ?? "";
     part(about, "name").textContent = name;
     part(about, "text").textContent = text;
+    wikipedia.hidden = !title;
+    if (title) {
+      const { href, label } = wikipediaLink(title, name);
+      wikipedia.querySelector("a")!.href = href;
+      part(wikipedia, "article").textContent = label;
+    }
   }
 
   // Shows the sections with a link to look the star or object up, each with
@@ -96,6 +109,7 @@ export function chosenPanel(
       kind,
       nameOf(star.details) ?? "This star",
       notable ? `${where} ${notable}` : where,
+      star.details?.wikipedia,
     );
     part(about, "deselect").ariaLabel = "Deselect the star";
     part(about, "distance").hidden = false;
@@ -109,7 +123,7 @@ export function chosenPanel(
   // An object's distance comes from SIMBAD, so the section about the stars'
   // distances is left out.
   function describeObject(object: ObjectInView) {
-    heading(object.kind, object.name, object.text);
+    heading(object.kind, object.name, object.text, object.wikipedia);
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
     fillSources({ simbad: object.href }, object.details);
@@ -126,7 +140,8 @@ export function chosenPanel(
       }
     | undefined;
   const startDrag = (event: PointerEvent) => {
-    if (drag || event.button !== 0) return;
+    if (drag || event.button !== 0 || wikipedia.contains(event.target as Node))
+      return;
     const target = event.currentTarget as HTMLElement;
     if (
       target === summary &&

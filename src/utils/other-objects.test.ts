@@ -28,6 +28,7 @@ const northUp: PlateSolve = {
 };
 
 const ngc5474: CatalogObject = {
+  wikipedia: "NGC 5474",
   major: 6,
   minor: 3,
   catalog: "simbad",
@@ -222,6 +223,7 @@ describe("what the 3D view's panel says about an object", () => {
   );
 
   it("names it as the entry lists it, and links to its page in SIMBAD", () => {
+    expect(shown.wikipedia).toBe(ngc5474.wikipedia);
     expect(shown.name).toBe("NGC 5474");
     expect(shown.href).toContain("Ident=NGC%205474");
   });

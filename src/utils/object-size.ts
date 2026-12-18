@@ -40,6 +40,7 @@ export type CatalogSize = {
  * for it, in light-years, with how many there are.
  */
 export type CatalogObject = CatalogSize & {
+  wikipedia?: string;
   ra: number;
   dec: number;
   angle?: number;

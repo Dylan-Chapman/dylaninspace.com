@@ -195,6 +195,8 @@ Its details leave out the section on how well a star's distance is known and wha
 The panel's sentences are worked out from the star's measurements, so stars with the same measurements are always described the same way.
 The tests beside the code (`star-description/*.test.ts`) state each rule below as named examples, with the cases this section leaves out.
 
+When the chosen star or object has an article on English Wikipedia, a link follows the summary, before the measurements.
+It reads "Wikipedia ↗" when the panel already gives the article's title, and names the article otherwise, such as "69 Orionis on Wikipedia ↗" for f¹ Ori.
 The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.

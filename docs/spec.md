@@ -65,6 +65,8 @@ The Sharpless name comes from SIMBAD and is added when the entry doesn't already
 It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" mostly about where it is.
 It isn't in small capitals like the dates, since two lines of them under the title would read like a form, and the names read better as words than as codes.
 
+When the photographed object has an article on English Wikipedia, a link on its own line after the text gives the article's title, such as "Rosette Nebula on Wikipedia ↗".
+
 ### In the sky
 
 An astrophotography image with a plate solve shows where it is in the sky, in its own section between the text and the observation log: the constellation, or the constellations it reaches into, when and where to look for it from the site's latitude, such as "February evenings, high in the south", and how much sky it spans compared with the full moon.

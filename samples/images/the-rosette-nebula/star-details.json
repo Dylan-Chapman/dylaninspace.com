@@ -7,7 +7,7 @@
 {"gaia":"3131294908434903168","parallax":4.185,"parallaxError":0.022,"ruwe":0.99,"simbad":"HD 46006","kind":"PM*","spectralType":"G8/K0III","papers":12},
 {"gaia":"3131385205826979200","parallax":0.638,"parallaxError":0.032,"ruwe":1.06,"temperature":21360,"simbad":"HD 46149","kind":"Y*O","spectralType":"O8.5V","papers":288},
 {"gaia":"3130559713110677248","parallax":0.703,"parallaxError":0.028,"ruwe":1.11,"simbad":"HD 46484","kind":"bC?","spectralType":"B2Ib","papers":79},
-{"gaia":"3131777319158581376","parallax":33.88,"parallaxError":0.022,"ruwe":1.05,"temperature":5150,"simbad":"HD 46375","kind":"PM*","spectralType":"G9V","papers":255},
+{"gaia":"3131777319158581376","parallax":33.88,"parallaxError":0.022,"ruwe":1.05,"temperature":5150,"simbad":"HD 46375","kind":"PM*","spectralType":"G9V","papers":255,"wikipedia":"HD 46375"},
 {"gaia":"3131719148126473728","parallax":0.515,"parallaxError":0.026,"ruwe":1.13,"simbad":"HD 259696","kind":"*","spectralType":"K7","papers":10},
 {"gaia":"3130491440310688256","parallax":1.018,"parallaxError":0.033,"ruwe":1.09,"temperature":4800,"simbad":"HD 259994","kind":"*","spectralType":"M0","papers":7},
 {"gaia":"3131384484272514688","parallax":0.647,"parallaxError":0.039,"ruwe":0.81,"temperature":20540,"hotStarTemperature":28440,"simbad":"HD 46106","kind":"Y*O","spectralType":"O9.7III(n)","papers":167},

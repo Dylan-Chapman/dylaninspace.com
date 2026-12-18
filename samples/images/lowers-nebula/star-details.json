@@ -1,5 +1,5 @@
 [
-{"gaia":"3346050969815830784","parallax":5.027,"parallaxError":0.184,"ruwe":1.3,"temperature":13680,"simbad":"f01 Ori","kind":"Be*","spectralType":"B5Vn","papers":132},
+{"gaia":"3346050969815830784","parallax":5.027,"parallaxError":0.184,"ruwe":1.3,"temperature":13680,"simbad":"f01 Ori","kind":"Be*","spectralType":"B5Vn","papers":132,"wikipedia":"69 Orionis"},
 {"gaia":"3349051124730723200","parallax":1.979,"parallaxError":0.044,"ruwe":0.95,"simbad":"HD 41602","kind":"*","spectralType":"K0","papers":14},
 {"gaia":"3345968334645285376","parallax":63.407,"parallaxError":0.027,"ruwe":0.98,"temperature":5190,"variable":"SOLAR_LIKE","simbad":"V1386 Ori","kind":"PM*","spectralType":"K0V","papers":194},
 {"gaia":"3345958679558824960","parallax":5.317,"parallaxError":0.026,"ruwe":1.08,"temperature":5050,"simbad":"HD 42233","kind":"*","spectralType":"G5","papers":14},

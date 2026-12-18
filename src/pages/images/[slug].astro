@@ -84,6 +84,7 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   log={log && Object.entries(log).map(([label, value]) => ({ label, value }))}
   exposures={exposures}
   plateSolve={plateSolve}
+  wikipedia={catalogSize?.wikipedia}
   size={catalogSize && distance ? { ...catalogSize, distance } : undefined}
   distance={distance}
   inView={

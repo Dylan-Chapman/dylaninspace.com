@@ -10,7 +10,8 @@
     "distance": {
       "lightYears": 22667870,
       "measurements": 12
-    }
+    },
+    "wikipedia": "Pinwheel Galaxy"
   },
   "NGC 5474": {
     "major": 3.44165,
@@ -24,7 +25,8 @@
     "distance": {
       "lightYears": 22357695,
       "measurements": 9
-    }
+    },
+    "wikipedia": "NGC 5474"
   },
   "NGC 5477": {
     "major": 1.18455,
@@ -38,7 +40,8 @@
     "distance": {
       "lightYears": 22048173,
       "measurements": 7
-    }
+    },
+    "wikipedia": "NGC 5477"
   },
   "NGC 5485": {
     "major": 2.94742,
@@ -52,7 +55,8 @@
     "distance": {
       "lightYears": 86985912,
       "measurements": 9
-    }
+    },
+    "wikipedia": "NGC 5485"
   },
   "NGC 5473": {
     "major": 2.30782,
@@ -66,7 +70,8 @@
     "distance": {
       "lightYears": 108789467,
       "measurements": 2
-    }
+    },
+    "wikipedia": "NGC 5473"
   },
   "NGC 5422": {
     "major": 3.98888,
@@ -80,6 +85,7 @@
     "distance": {
       "lightYears": 100456171,
       "measurements": 3
-    }
+    },
+    "wikipedia": "NGC 5422"
   }
 }

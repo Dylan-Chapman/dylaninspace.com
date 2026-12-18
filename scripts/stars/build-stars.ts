@@ -29,6 +29,7 @@ export function buildStars(
   aliases: AliasRow[],
   solve: PlateSolve,
   patch: SkyPatch,
+  article?: (...ids: string[]) => string | undefined,
 ): FetchedStar[] {
   const gaiaNumber = (id: string) => id.slice("Gaia DR3 ".length);
   const listed = new Map(simbad.map((row) => [gaiaNumber(row.id), row]));
@@ -41,6 +42,7 @@ export function buildStars(
           listed.get(row.source_id),
           otherNames.get(row.source_id)?.map((alias) => alias.id) ?? [],
           solve,
+          article,
         ),
       )
       .filter(
@@ -77,6 +79,7 @@ function starFrom(
   simbad: SimbadRow | undefined,
   aliases: string[],
   solve: PlateSolve,
+  article?: (...ids: string[]) => string | undefined,
 ): Unchecked {
   const [x, y] = skyToPixel(solve, row.ra, row.dec);
   const { distance, nearest, farthest, fromParallaxAlone } = distances(row);
@@ -106,6 +109,7 @@ function starFrom(
       variable: row.best_class_name ?? undefined,
       fromParallaxAlone: fromParallaxAlone || undefined,
       ...fromSimbad(simbad, aliases),
+      wikipedia: article?.(row.source_id, simbad?.main_id ?? ""),
     },
   };
 }

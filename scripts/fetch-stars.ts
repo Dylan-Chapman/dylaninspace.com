@@ -13,6 +13,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { FARTHEST_SAVED, type PlateSolve } from "../src/utils/stars.ts";
 import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
+import { wikipediaArticles } from "./shared/wikipedia.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
@@ -97,7 +98,11 @@ const simbad = await askArchive<SimbadRow>(SIMBAD, simbadQuery(patch), {
 const aliases = await askArchive<AliasRow>(SIMBAD, aliasQuery(patch), {
   refresh,
 });
-const stars = buildStars(gaia, simbad, aliases, solve, patch);
+const article = await wikipediaArticles(
+  simbad.map((row) => row.main_id),
+  { refresh, stars: true },
+);
+const stars = buildStars(gaia, simbad, aliases, solve, patch, article);
 
 const check = checkPlateSolve(
   await sharp(photograph)

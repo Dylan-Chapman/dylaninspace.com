@@ -63,6 +63,7 @@ import {
 } from "./catalog/sizes.ts";
 import { askArchive, askVizier, SIMBAD } from "./shared/archive.ts";
 import { entryFromArguments } from "./shared/entry.ts";
+import { wikipediaArticles } from "./shared/wikipedia.ts";
 import { fail } from "./shared/fail.ts";
 
 const { folder, file, frontmatter, refresh } = entryFromArguments("catalog");
@@ -89,6 +90,16 @@ for (const name of listed) {
   mainIds.push(row.main_id);
   catalog[name] = await catalogObject(name, row);
 }
+const photograph = await photographOf();
+const behind = photograph ? await galaxiesBehindShown(photograph) : [];
+const article = await wikipediaArticles(
+  [...listed, ...mainIds, ...behind.map((galaxy) => galaxy.simbad)],
+  { refresh },
+);
+for (const [i, name] of listed.entries())
+  catalog[name].wikipedia = article(name, mainIds[i]);
+for (const galaxy of behind) galaxy.wikipedia = article(galaxy.simbad);
+
 const saved = path.join(folder, "catalog.json");
 fs.writeFileSync(saved, JSON.stringify(catalog, null, 2) + "\n");
 
@@ -108,10 +119,9 @@ for (const name of others) {
         : ", with no distance in SIMBAD."),
   );
 }
-const photograph = await photographOf();
 if (photograph) {
   await suggestOthers(photograph);
-  saveGalaxiesBehind(await galaxiesBehindShown(photograph));
+  saveGalaxiesBehind(behind);
 }
 
 /** Everything catalog.json holds about one object. */

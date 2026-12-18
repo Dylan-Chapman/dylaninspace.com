@@ -247,6 +247,9 @@ The entry can also list other objects in the photograph under `others` in `objec
 For each of them the script saves the same size, where SIMBAD puts it on the sky and its distance: the middle of the distances SIMBAD lists measurements of.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
 It then prints the larger named objects in the photograph's frame that the entry leaves out, as suggestions, and finds the galaxies far behind the photographed object.
+Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and catalog number, including the galaxies behind the photographed object.
+The star script also checks Gaia numbers against a single list of articles it saves for use across photographs.
+When the matches agree, the script saves the title as `wikipedia` with the object's other details, so neither the build nor the reader's browser needs to ask Wikidata.
 The page works out light-years from the size when it's built, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
 ## Fonts

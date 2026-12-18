@@ -13,6 +13,7 @@ import type { PlateSolve } from "./stars.ts";
 
 /** A galaxy far behind the photographed object, as `npm run catalog` saves it in behind.json. */
 export interface GalaxyBehind {
+  wikipedia?: string;
   /** Its main name in SIMBAD, which its page there is found by. */
   simbad: string;
   /** What to call it, such as "PGC 2489445". */
@@ -128,6 +129,7 @@ export function galaxyBehindInView(
   return {
     simbad: galaxy.simbad,
     name: galaxy.name,
+    wikipedia: galaxy.wikipedia,
     kind: "Distant galaxy",
     text: seenAsItWas(galaxy.lightTravelYears, main),
     details: {

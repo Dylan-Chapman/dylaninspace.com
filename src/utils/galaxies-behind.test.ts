@@ -57,6 +57,7 @@ describe("a galaxy behind in the viewer", () => {
   const galaxy: GalaxyBehind = {
     simbad: "2MASX J14042419+5456061",
     name: "PGC 214207",
+    wikipedia: "PGC 214207",
     ra: 210,
     dec: 54,
     major: 0.41,
@@ -66,6 +67,7 @@ describe("a galaxy behind in the viewer", () => {
 
   it("is marked as behind, so the viewer names it only when pointed at", () => {
     const shown = galaxyBehindInView(galaxy, pinwheel, solve);
+    expect(shown.wikipedia).toBe(galaxy.wikipedia);
     expect(shown.behind).toBe(true);
     expect(shown.name).toBe("PGC 214207");
     expect(shown.kind).toBe("Distant galaxy");

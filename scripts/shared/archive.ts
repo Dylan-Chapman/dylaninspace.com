@@ -68,8 +68,8 @@ export async function askVizier<Row extends CsvRow>(
 }
 
 /** The saved answer to a query, or else a new one from `ask`, which is then saved. */
-async function savedAnswer(
-  archive: Archive,
+export async function savedAnswer(
+  archive: Pick<Archive, "name">,
   query: string,
   extension: string,
   refresh: boolean,
