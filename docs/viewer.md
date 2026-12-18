@@ -212,7 +212,7 @@ How far the star is in front of the photographed object or behind it is rounded 
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
 When Gaia's estimates agree across releases, the summary can compare how wide a star is and how much light it gives off with the Sun.
-The details give its Gaia DR4 number and, when both releases agree closely on its mass, an estimate in terms of the Sun's mass.
+The details give its Gaia DR4 number and, when DR3 or StarHorse supports the DR4 mass estimate, its mass compared with the Sun's.
 For stars moving at least 0.1 arcsecond a year, the details give the rate across the sky when Gaia measured it well.
 For a variable star with enough readings to show a clear change, the details give the range in brightness after leaving out the brightest and faintest 5% of readings.
 This describes what Gaia saw during its visits, so the range can miss a brief eclipse.

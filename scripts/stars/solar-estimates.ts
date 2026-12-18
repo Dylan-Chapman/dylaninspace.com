@@ -6,6 +6,8 @@ import {
   parallaxStrength,
 } from "../../src/utils/stellar-distance.ts";
 import { askArchive, GAIA } from "../shared/archive.ts";
+import type { SkyPatch } from "./sky-patch.ts";
+import { starHorseEstimates, type StarHorseEstimate } from "./starhorse.ts";
 
 type Match = { source_id: string; dr3_source_id: string };
 type Model = {
@@ -49,6 +51,7 @@ export function sourceRanges(ids: string[], column = "source_id") {
 
 export async function addSolarEstimates(
   stars: StarDetails[],
+  patch: SkyPatch,
   refresh: boolean,
 ) {
   const candidates = stars.filter(canCompare);
@@ -76,10 +79,16 @@ WHERE radius_flame IS NOT NULL AND (${sourceRanges(numbers)})`,
   }
   const earlier = await models("gaiadr3.astrophysical_parameters", ids);
   const latest = await models("gaiadr4.ap_xp", dr4);
+  const checks = await starHorseEstimates(patch, refresh);
   for (const star of candidates) {
     const id = byDr3.get(star.gaia);
     if (id)
-      star.solar = solarEstimate(star, earlier.get(star.gaia), latest.get(id));
+      star.solar = solarEstimate(
+        star,
+        earlier.get(star.gaia),
+        latest.get(id),
+        checks.get(star.gaia),
+      );
   }
 }
 
@@ -141,6 +150,7 @@ export function solarEstimate(
   star: StarDetails,
   old: Model | undefined,
   current: Model | undefined,
+  check?: StarHorseEstimate,
 ): StarDetails["solar"] {
   if (!old || !current || !canCompare(star)) return;
   // DR3 uses the parallax directly. In DR4, reject poor input data and
@@ -172,14 +182,35 @@ export function solarEstimate(
       (m) => narrow(m, "radius_flame", 0.15) && narrow(m, "lum_flame", 0.3),
     ) ||
     !agree(radius, old.radius_flame, 1.2) ||
-    !agree(radius, old.radius_gspphot, 1.2) ||
     !agree(luminosity, old.lum_flame, 1.3)
   )
     return;
-  const reliableMass =
+  const supportedByStarHorse =
+    check &&
+    agree(radius, check.radius, 1.2) &&
+    agree(luminosity, check.luminosity, 1.3);
+  if (
+    !agree(radius, old.radius_gspphot, 1.2) &&
+    !(supportedByStarHorse && agree(radius, current.radius_gspphot, 1.2))
+  )
+    return;
+
+  const massAgreesWithDr3 =
     old.flags_flame === "00" &&
-    [old, current].every((m) => narrow(m, "mass_flame", 0.15)) &&
+    narrow(old, "mass_flame", 0.15) &&
     agree(mass, old.mass_flame, 1.1);
+  // Only fill a missing mass for a star with high surface gravity.
+  // Giants can have very different masses at the same luminosity.
+  const massAgreesWithStarHorse =
+    old.flags_flame === "20" &&
+    old.mass_flame == null &&
+    supportedByStarHorse &&
+    check.gravity >= 4 &&
+    agree(mass, check.mass, 1.1);
+  const reliableMass =
+    narrow(current, "mass_flame", 0.15) &&
+    ((massAgreesWithDr3 && (!check || agree(mass, check.mass, 1.2))) ||
+      massAgreesWithStarHorse);
   return {
     dr4: current.source_id,
     radius: Number(radius.toPrecision(3)),

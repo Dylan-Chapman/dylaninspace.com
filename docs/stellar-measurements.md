@@ -2,14 +2,14 @@
 
 ## Comparisons with the Sun using Gaia DR4
 
-Across 210,376 saved stars, 6,939 have estimates of both width and light output in the panel.
-Of those, 4,192 also have an estimated mass in the details.
+Across 210,376 saved stars, 9,227 have estimates of both width and light output in the panel.
+Of those, 6,021 also have an estimated mass in the details.
 Each cell below gives the count for the whole photograph and for the 100 brightest stars.
 
 | Estimate               | Rosette | Pinwheel | California | Lower's |
 | ---------------------- | ------: | -------: | ---------: | ------: |
-| Width and light output | 1970/18 |   695/52 |    2530/21 | 1744/25 |
-| Mass                   |  1175/6 |   461/42 |    1458/12 | 1098/15 |
+| Width and light output | 2462/18 |   762/52 |    3663/21 | 2340/25 |
+| Mass                   |  1649/5 |   537/41 |    2261/11 | 1574/15 |
 
 For HD 279284, the summary reads "Gaia estimates it's twice as wide as the Sun and gives off six times as much light."
 The ratio of diameters is the same as the ratio of radii.
@@ -22,13 +22,38 @@ Luminosity describes all the light the star emits, regardless of how bright it l
   Require a DR4 temperature from 4,000 to 7,000 K within 10% of the saved temperature.
 - Check [DR4 FLAME flags](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu8par/sec_cu8par_apsis/ssec_cu8par_apsis_flame.html) and require parallax-based DR3 estimates.
   Both releases must give bounds within 15% for radius and 30% for luminosity.
-  Compare the DR4 radius to both DR3 radii, allowing the larger estimate to exceed the smaller by at most 20%.
+  For the two FLAME radii, allow the larger estimate to exceed the smaller by at most 20%.
   Allow 30% for the two luminosities.
-- For mass, require no DR3 warning, bounds within 15% in both releases and agreement within 10%.
+  Check the radius against the DR3 GSP-Phot estimate as well.
+  If that check fails, require the DR4 GSP-Phot radius to agree within 20% and StarHorse to support both radius and luminosity.
+- For mass, require bounds within 15% in both releases, no DR3 warning and agreement within 10%.
+  Omit the mass if a usable StarHorse estimate differs by more than 20%.
+  If DR3 gives no mass, accept a DR4 estimate with bounds within 15% only when StarHorse supports the radius and luminosity, agrees on mass within 10% and gives a surface gravity of at least 4 in log g.
   The releases share observations and some models, so agreement only checks consistency.
   The third DR4 flag digit can warn about the uncertainties even when the estimates agree.
   The panel rounds the estimates and leaves out ages.
-  StarHorse is not required to fetch a photograph.
+
+### What the StarHorse check adds
+
+Removing the DR3 radius and luminosity checks would raise coverage from 6,939 to 12,701 stars while keeping the DR3 parallax, temperature and classification checks.
+Of the 5,762 additional stars, 4,351 had usable StarHorse fits in the exploratory queries.
+Only 71% of those agreed on luminosity within 30%, compared with 90% among the 5,282 checkable stars in the original selection.
+Gaia and StarHorse share observations, so these percentages describe agreement, not accuracy.
+
+For 3,756 of the additional stars, only the extra DR3 GSP-Phot radius check failed.
+The alternative check above retains 2,288 of them.
+All of these are outside the brightest 100 in each photograph.
+The mass checks add 2,031 estimates and remove 202 where StarHorse disagrees, including four of the bright selections.
+
+The script asks VizieR for [StarHorse 2021](https://gaia.aip.de/metadata/gaiaedr3_contrib/starhorse/) by [Anders et al. (2022)](https://doi.org/10.1051/0004-6361/202142369), catalog I/354.
+It matches the EDR3 number to DR3 and requires a zero output flag, astrometric fidelity above 0.9 and both reported bounds within 20% of the median mass, 10% of the median temperature and 0.2 dex of the median log g.
+The ratio of stellar surface areas is the mass ratio divided by the surface gravity ratio.
+Its square root gives the radius ratio, and multiplying the area ratio by the fourth power of the temperature ratio gives the luminosity ratio.
+These combinations of separate medians are approximate checks.
+Only Gaia's DR4 estimates appear in the panel.
+
+The four StarHorse queries returned 13.9 MB of uncompressed text and took about 94 seconds altogether on one run.
+The script caches each answer, and the browser never queries VizieR for these checks.
 
 ## Gaia DR3 investigation
 

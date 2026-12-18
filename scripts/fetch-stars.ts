@@ -179,6 +179,7 @@ if (tooFar) {
 }
 await addSolarEstimates(
   stars.map((star) => star.details),
+  patch,
   refresh,
 );
 const file = starsBin(stars, photographed);

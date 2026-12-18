@@ -57,6 +57,8 @@ export function parseVizierTsv(tsv: string): CsvRow[] {
     Object.fromEntries(
       line.map((value, i) => {
         if (value === "") return [header[i], null];
+        // VizieR calls the full Gaia identifier Source.
+        if (header[i] === "Source") return [header[i], value];
         const number = Number(value);
         return [header[i], Number.isNaN(number) ? value : number];
       }),

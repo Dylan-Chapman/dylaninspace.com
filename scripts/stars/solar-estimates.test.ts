@@ -101,3 +101,50 @@ it("keeps the size and luminosity when mass is missing, uncertain or inconsisten
     expect(result?.mass).toBeUndefined();
   }
 });
+
+const check = { radius: 1.96, luminosity: 6.5, mass: 1.42, gravity: 4.1 };
+
+it("accepts a different DR3 spectrum fit only when DR4 and StarHorse support both comparisons", () => {
+  const different = { ...old, radius_gspphot: 1.3 };
+  expect(solarEstimate(star, different, current, check)?.radius).toBe(1.95);
+  for (const change of [{ radius: 1.4 }, { luminosity: 4 }]) {
+    expect(
+      solarEstimate(star, different, current, { ...check, ...change }),
+    ).toBeUndefined();
+  }
+  expect(
+    solarEstimate(star, different, { ...current, radius_gspphot: 1.2 }, check),
+  ).toBeUndefined();
+  expect(
+    solarEstimate(
+      star,
+      {
+        ...different,
+        lum_flame: 4,
+        lum_flame_lower: 3.9,
+        lum_flame_upper: 4.2,
+      },
+      current,
+      check,
+    ),
+  ).toBeUndefined();
+});
+
+it("checks a missing DR3 mass against StarHorse only for high gravity stars", () => {
+  const missing = { ...old, flags_flame: "20", mass_flame: null };
+  expect(solarEstimate(star, missing, current, check)?.mass).toBe(1.4);
+  for (const change of [{ gravity: 3.9 }, { mass: 1.2 }, { luminosity: 4 }]) {
+    expect(
+      solarEstimate(star, missing, current, { ...check, ...change })?.mass,
+    ).toBeUndefined();
+  }
+  expect(
+    solarEstimate(star, { ...old, flags_flame: "10" }, current, check)?.mass,
+  ).toBeUndefined();
+});
+
+it("omits just the mass when StarHorse strongly disagrees", () => {
+  const estimate = solarEstimate(star, old, current, { ...check, mass: 1 });
+  expect(estimate?.radius).toBe(1.95);
+  expect(estimate?.mass).toBeUndefined();
+});

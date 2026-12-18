@@ -88,6 +88,12 @@ describe("parseVizierTsv", () => {
     ]);
   });
 
+  it("keeps the full Gaia identifier in VizieR's Source column", () => {
+    expect(
+      parseVizierTsv("Source\tmass50\n----\t----\n 3131243815503954305\t1.2"),
+    ).toEqual([{ Source: "3131243815503954305", mass50: 1.2 }]);
+  });
+
   it("reads the first row when no column has units, so the units line is blank", () => {
     expect(
       parseVizierTsv("Sh2\tForm\n \t \n----\t-\n 220\t3\n 275\t1\n"),
