@@ -162,7 +162,8 @@ export function stageGestures(
       const now = middleOf();
       if (Math.hypot(now.x - start.x, now.y - start.y) >= DRAG_PX)
         tapping = false;
-      if (!tapping) onTravel();
+      if (tapping) return;
+      onTravel();
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.
@@ -174,7 +175,7 @@ export function stageGestures(
         const before = photoPixelsPerPixel(start.along);
         const after = photoPixelsPerPixel(along);
         const moved = after * dragSpeed(along);
-        motion.go(
+        motion.navigate(
           along,
           start.aimX + fromX * (before - after) - (toX - fromX) * moved,
           start.aimY + fromY * (before - after) - (toY - fromY) * moved,
@@ -189,7 +190,7 @@ export function stageGestures(
       const speed = dragSpeed(wanted.along);
       const x = start.aimX - (now.x - start.x) * scale * speed;
       const y = start.aimY - (now.y - start.y) * scale * speed;
-      motion.go(wanted.along, x, y);
+      motion.navigate(wanted.along, x, y);
       // Where the photograph stopped at its edge, dragging back moves it
       // again straight away.
       start.aimX += wanted.x - x;

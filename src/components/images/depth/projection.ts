@@ -5,8 +5,7 @@ import type { Travel } from "./travel";
 // Points nearer the reader than this, in light-years, aren't marked or chosen.
 export const NEAREST_MARK = 0.5;
 // How far inside the stage's edges the view keeps a chosen star, in pixels,
-// when the panel about it takes room from the stage. While a star is chosen,
-// it also sets how far past the photograph's edges the reader can drag.
+// when the panel about it takes room from the stage.
 const KEEP_CLEAR = 48;
 // The photograph's own stars give way to the drawn ones before either has
 // moved this many pixels from the other at the stage's corners, so no star is

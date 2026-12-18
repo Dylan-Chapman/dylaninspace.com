@@ -132,7 +132,7 @@ A chosen star is drawn wherever it is, even when keeping it on the stage takes t
 The slider under the stage covers distance from Earth in even steps of light-years, while scrolling and the keys travel faster far from the photograph and slower near it.
 Clicking the slider, pressing Home or End, or dragging the thumb glides there at a steady pace, as if the reader scrolled there quickly, rather than cutting to it, so a long jump still shows the way it covers.
 A glide goes more slowly on the trip in from the ground, where the view turns and narrows at once.
-Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges rather than stretching past them, unless a chosen star needs the view to go past them.
+Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges.
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and less near the photograph, so the photograph grows by the same modest amount each time rather than suddenly.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
 The slider stops as close as the reader can come, and the scale it sits on runs a little farther, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
@@ -149,7 +149,7 @@ On the way to a far-off cluster of our own galaxy's stars, the break shows witho
 The labels are hidden from screen readers, so the slider's value says instead whether the reader is among the Milky Way's stars or in intergalactic space.
 The scale keeps the same layout for the whole way, so the thumb only ever moves away from Earth as the reader does.
 Past a million light-years, the distance is written in millions with a tenth, as "12.0 million light-years", so the change from thousands to millions is easy to notice and the words keep their length while the reader travels.
-Among the stars, the reader can't move sideways, unless a chosen star needs it: a pixel of the photograph spans hundreds of light-years sideways that far away, so the slightest drag would sweep the stars across the stage, while the galaxy wouldn't move at all.
+Among the stars, the reader can't drag the view sideways: a pixel of the photograph spans hundreds of light-years sideways that far away, so the slightest drag would sweep the stars across the stage, while the galaxy wouldn't move at all.
 
 ## Choosing a star
 
@@ -166,8 +166,9 @@ Seen from Earth the line shrinks to a point, so there the tag goes where the sta
 The panel that describes it takes room from the stage rather than covering it: it slides open under the stage on a phone or on a screen held upright, such as a tablet, and beside it on other screens.
 As the stage gets smaller, the view moves sideways to keep the chosen star on the stage.
 Near a star by the photograph's edge, that can take the view past the edge, where the stage shows dark, as it does beside the photograph at Earth.
-The view goes only as far past the edge as keeping the star on the stage needs, and dragging stops there too.
-When the reader closes the panel or chooses a star that doesn't need it, the view glides back inside the edges.
+The view goes only as far past the edge as keeping the star on the stage needs.
+When the reader starts traveling or dragging, the view glides back inside the edges and the star can leave the stage while its panel stays open.
+Closing the panel or choosing a star that doesn't need the extra room also brings the view back inside.
 At Earth the view never moves, so the photograph always looks as it was taken.
 
 Beside the stage, the star's details are always shown below the summary.

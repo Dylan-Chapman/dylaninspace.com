@@ -77,7 +77,7 @@ export function viewKeys(
           KEY_PAN *
           Math.min(stage.clientWidth, stage.clientHeight) *
           projection.photoPixelsPerPixel(wanted.along);
-        motion.go(
+        motion.navigate(
           wanted.along,
           wanted.x + right * step,
           wanted.y + down * step,

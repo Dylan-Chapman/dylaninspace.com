@@ -395,7 +395,7 @@ export async function openDepthView(
   function choose(choice: number) {
     // A star or object is chosen at Earth, past the trip in from the ground.
     if (choice >= 0 && motion.wanted.along < 0) {
-      motion.go(0, motion.wanted.x, motion.wanted.y);
+      motion.position(0, motion.wanted.x, motion.wanted.y);
     }
     chosen = choice;
     motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
@@ -406,7 +406,7 @@ export async function openDepthView(
     if (choice < 0) return panel.close();
     if (object >= 0) {
       panel.showObject(others[object]);
-      keepInView();
+      motion.keepInView();
       motion.redraw();
       return;
     }
@@ -419,7 +419,7 @@ export async function openDepthView(
       panel.show(source, photographed);
       nameStar(star, source);
       labeling.offer({ simbad: details?.simbad });
-      keepInView();
+      motion.keepInView();
       motion.redraw();
     });
     motion.redraw();
@@ -443,14 +443,6 @@ export async function openDepthView(
       stars.y[choice],
       stars.distance[choice],
     );
-  }
-
-  // Moves the view as little as brings the chosen star or object onto the stage.
-  function keepInView() {
-    if (chosen < 0) return;
-    const { wanted } = motion;
-    const [x, y] = projection.nearestMiddleKeeping(placeOf(chosen), wanted);
-    if (x !== wanted.x || y !== wanted.y) motion.go(wanted.along, x, y);
   }
 
   let resting = 0;
@@ -510,25 +502,28 @@ export async function openDepthView(
         Math.max(0, place.lightYears),
       );
       const [x, y] = skyToPixel(solve, place.ra, place.dec);
-      motion.go(travel.alongAt(lightYears), x, y, true);
+      motion.position(travel.alongAt(lightYears), x, y, true);
     } else if (sky !== undefined && sky < 1 && trip) {
-      motion.go(
+      motion.position(
         travel.alongInTrip(Math.max(0, sky)),
         scene.width / 2,
         scene.height / 2,
       );
     } else {
       // A view with no place is at Earth.
-      motion.go(0, motion.wanted.x, motion.wanted.y);
+      motion.position(0, motion.wanted.x, motion.wanted.y);
     }
     if (jump) motion.jump();
   }
 
   const resizes = new ResizeObserver(() => {
+    // A window can briefly shrink to nothing during a resize. Keep the last
+    // usable projection until the stage has room again.
+    if (!stage.clientWidth || !stage.clientHeight) return;
     measure();
     // A different shape of stage shows more or less of the photograph.
     motion.moveTo(motion.wanted.along, motion.wanted.x, motion.wanted.y);
-    keepInView();
+    motion.keepInView();
     // Resizing the canvas clears it, so it's drawn again before the screen
     // updates. Otherwise it would flash while the panel slides open.
     draw();

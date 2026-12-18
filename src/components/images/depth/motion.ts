@@ -82,8 +82,16 @@ export function createMotion(
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
     pause.shown(shown.along, now);
-    settle("x", travelMs, 0.02);
-    settle("y", travelMs, 0.02);
+    // A drag or glide can start beyond the photograph's edges. Ease back
+    // from there at the usual pace even while following the pointer.
+    const [insideX, insideY] = projection.within(
+      before.along,
+      before.x,
+      before.y,
+      kept,
+    );
+    settle("x", before.x === insideX ? travelMs : EASE_MS, 0.02);
+    settle("y", before.y === insideY ? travelMs : EASE_MS, 0.02);
     [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
     const changing = onFrame(reducedMotion.matches ? Infinity : elapsed);
     const still = (Object.keys(wanted) as (keyof Spot)[]).every(
@@ -151,7 +159,7 @@ export function createMotion(
     if (!frame) frame = requestAnimationFrame(step);
   }
 
-  // Moves the reader as `go` does, but lets the view keep coasting.
+  // Moves the reader as `position` does, but lets the view keep coasting.
   function moveTo(along: number, x: number, y: number, withoutPause = false) {
     if (withoutPause) pause.end();
     const allowed = withoutPause
@@ -187,6 +195,16 @@ export function createMotion(
       kept = point;
       moveTo(wanted.along, wanted.x, wanted.y);
     },
+    keepInView() {
+      if (!kept) return;
+      const [x, y] = projection.nearestMiddleKeeping(kept, wanted);
+      if (x !== wanted.x || y !== wanted.y) motion.position(wanted.along, x, y);
+    },
+    /** Once the reader moves, even a panel resize must let the star leave the stage. */
+    navigate(along: number, x: number, y: number) {
+      kept = undefined;
+      motion.position(along, x, y);
+    },
     /**
      * Moves the reader to a point along the way, with the middle of the view
      * at a point of the photograph, as near it as the photograph's edges
@@ -194,13 +212,13 @@ export function createMotion(
      * Travel in from the ground pauses at Earth, unless `withoutPause` says
      * the reader came from a link to a view past it.
      */
-    go(along: number, x: number, y: number, withoutPause = false) {
+    position(along: number, x: number, y: number, withoutPause = false) {
       coast = undefined;
       glide = undefined;
       moveTo(along, x, y, withoutPause);
     },
     /**
-     * Travels to a point along the way, pausing at Earth as `go` does. The
+     * Travels to a point along the way, pausing at Earth. The
      * point of the photograph under `anchor`, a point on the stage, stays
      * where it is; without one, the middle of the view does.
      */
@@ -213,7 +231,7 @@ export function createMotion(
       const after = projection.photoPixelsPerPixel(
         Math.min(1, Math.max(0, along)),
       );
-      motion.go(
+      motion.navigate(
         along,
         wanted.x + dx * (before - after),
         wanted.y + dy * (before - after),
@@ -226,6 +244,7 @@ export function createMotion(
     glideTo(along: number) {
       if (reducedMotion.matches) return motion.travelTo(along);
       coast = undefined;
+      if (kept) motion.navigate(wanted.along, wanted.x, wanted.y);
       const to = Math.min(1, Math.max(wayStart, along));
       const pastEarth = (along: number) => pinchesAt(Math.max(0, along));
       const pinches = Math.abs(pastEarth(to) - pastEarth(wanted.along));
