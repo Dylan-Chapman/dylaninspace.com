@@ -1,10 +1,42 @@
 # Stellar measurements in the four sample photographs
 
-The panel can say more about 618 stars, including 82 of the 400 stars in the four bright samples, without adding a sentence to every summary.
+## Comparisons with the Sun using Gaia DR4
+
+Across 210,376 saved stars, 6,939 have estimates of both width and light output in the panel.
+Of those, 4,192 also have an estimated mass in the details.
+Each cell below gives the count for the whole photograph and for the 100 brightest stars.
+
+| Estimate               | Rosette | Pinwheel | California | Lower's |
+| ---------------------- | ------: | -------: | ---------: | ------: |
+| Width and light output | 1970/18 |   695/52 |    2530/21 | 1744/25 |
+| Mass                   |  1175/6 |   461/42 |    1458/12 | 1098/15 |
+
+For HD 279284, the summary reads "Gaia estimates it's twice as wide as the Sun and gives off six times as much light."
+The ratio of diameters is the same as the ratio of radii.
+Luminosity describes all the light the star emits, regardless of how bright it looks from Earth.
+
+- Match each star through [Gaia's probable matches](https://gea.esac.esa.int/archive/documentation/GDR4/Catalogue_consolidation/chap_cu9dr3xm/sec_cu9dr3xm_table_generation/), requiring a single match in both directions.
+  Keep the DR3 positions, distances and temperatures.
+- Require a well-measured parallax, a good fit to one star, no variability classification or hot-star fit and no SIMBAD kind beyond a star or high proper motion star.
+  Exclude O, B and A spectra.
+  Require a DR4 temperature from 4,000 to 7,000 K within 10% of the saved temperature.
+- Check [DR4 FLAME flags](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu8par/sec_cu8par_apsis/ssec_cu8par_apsis_flame.html) and require parallax-based DR3 estimates.
+  Both releases must give bounds within 15% for radius and 30% for luminosity.
+  Compare the DR4 radius to both DR3 radii, allowing the larger estimate to exceed the smaller by at most 20%.
+  Allow 30% for the two luminosities.
+- For mass, require no DR3 warning, bounds within 15% in both releases and agreement within 10%.
+  The releases share observations and some models, so agreement only checks consistency.
+  The third DR4 flag digit can warn about the uncertainties even when the estimates agree.
+  The panel rounds the estimates and leaves out ages.
+  StarHorse is not required to fetch a photograph.
+
+## Gaia DR3 investigation
+
+The first three additions below reached 618 stars, including 82 of the 400 bright selections.
 HD 25329 moves about 2.2 arcseconds a year across the sky.
 For HD 46150, the reader can now see that the V in its spectral type means it is on the main sequence.
 
-## Coverage
+### Coverage
 
 Each cell gives the number of saved stars and, after the slash, the number among the first 100 in order of Gaia G magnitude in that photograph.
 I matched the saved Gaia DR3 identifiers as strings, using the cached star queries to locate each field and fresh archive queries for the additional columns.
@@ -39,7 +71,7 @@ Meeting a threshold does not establish that a model is correct.
   Sampling varies by field, so the counts cannot tell us which field has more variable stars.
   The observed spread may miss eclipses or include blended light.
 
-## Periods and amplitudes
+### Periods and amplitudes
 
 Only two of the 400 bright selections pass even preliminary period checks.
 These checks require a matching Gaia variability class.
@@ -56,7 +88,7 @@ Small formal errors alone cannot distinguish a period from an alias or a multipl
   [Main-sequence oscillators](https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_variability_tables/ssec_dm_vari_ms_oscillator.html) have three frequencies, all with false alarm probability below 0.001.
   The amplitude of one component in these fits cannot stand in for the full brightness change.
 
-## Radius, luminosity, mass and age
+### Radius, luminosity, mass and age
 
 The second row for each estimate counts candidates after checking the reported bounds and flags.
 These are upper limits on useful coverage.
@@ -82,9 +114,9 @@ Of 14,288 stars passing both radius checks, 10,049 have intervals that do not ov
 The fits share inputs, so even agreement would be weak evidence of accuracy.
 Dust, unresolved companions and a mistaken temperature can affect both radius and luminosity.
 The [Gaia team's validation](https://dms.cosmos.esa.int/COSMOS/doc_fetch.php?id=1612899) also explains the solar metallicity assumption behind mass and age.
-Leave all four estimates out until they can be checked independently.
+The DR3 results alone gave too little confidence to publish these estimates.
 
-## Cost
+### Cost of the DR3 additions
 
 - Four circular searches for motion and quality columns returned 32.22 MB of uncompressed CSV in 13 to 35 seconds each.
   They included extra sky and repeated identifiers.

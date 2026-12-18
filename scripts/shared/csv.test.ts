@@ -27,6 +27,20 @@ describe("parseCsv", () => {
     expect(row.source_id).toBe("3131243815503954304");
   });
 
+  it("keeps both Gaia numbers and the leading zeros on stellar model flags", () => {
+    expect(
+      parseCsv(
+        "source_id,dr3_source_id,flags_flame\n3131243815503954304,3131243815503954305,0010",
+      ),
+    ).toEqual([
+      {
+        source_id: "3131243815503954304",
+        dr3_source_id: "3131243815503954305",
+        flags_flame: "0010",
+      },
+    ]);
+  });
+
   it("keeps a word that isn't a number as text", () => {
     expect(parseCsv("best_class_name\nECL")).toEqual([
       { best_class_name: "ECL" },

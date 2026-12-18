@@ -1,5 +1,6 @@
 /** Describe a star's location, its properties and what its classification means. */
 import type { StarDetails } from "@/utils/stars";
+import { compareWithSun } from "./solar";
 import { explainKind } from "./classification";
 import type { ChosenStar } from "./chosen-star";
 import {
@@ -57,7 +58,11 @@ export function describeStar(
       }
     : howHotByGaia(details);
   const notable =
-    [temperature?.text, variable && howBrightnessChanged(variable)]
+    [
+      temperature?.text,
+      details?.solar && compareWithSun(details.solar),
+      variable && howBrightnessChanged(variable),
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const context = explainKind(details?.kind, {
@@ -76,6 +81,7 @@ export function describeStar(
       [
         distinction,
         temperature?.rule,
+        details?.solar && "Width and luminosity",
         variable && "Variability " + variable,
         context && "Classification " + details?.kind,
       ]

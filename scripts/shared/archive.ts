@@ -80,13 +80,22 @@ export async function savedAnswer(
     `${createHash("sha256").update(query).digest("hex").slice(0, 16)}.${extension}`,
   );
   if (!refresh && fs.existsSync(saved)) {
-    console.log(`Using the answer from ${archive.name} saved in ${saved}.`);
-    return fs.readFileSync(saved, "utf8");
+    const answer = fs.readFileSync(saved, "utf8");
+    if (extension !== "csv" || isTable(answer)) {
+      console.log(`Using the answer from ${archive.name} saved in ${saved}.`);
+      return answer;
+    }
   }
   const answer = await ask();
   fs.mkdirSync(CACHE, { recursive: true });
   fs.writeFileSync(saved, answer);
   return answer;
+}
+
+// An archive can return an HTML error page even for a completed query.
+export function isTable(answer: string) {
+  const text = answer.trimStart();
+  return text.length > 0 && !text.startsWith("<");
 }
 
 async function fetchVizier(query: string): Promise<string> {
@@ -95,8 +104,7 @@ async function fetchVizier(query: string): Promise<string> {
     try {
       const response = await fetch(`${address}?${query}`);
       const text = await response.text();
-      // VizieR answers with an HTML page, not an error, when it's down.
-      if (response.ok && !text.trimStart().startsWith("<")) return text;
+      if (response.ok && isTable(text)) return text;
       console.warn(
         `It didn't answer: ${response.status} ${response.statusText}`,
       );
@@ -120,7 +128,12 @@ async function runQuery(archive: Archive, query: string): Promise<string> {
     const error = await (await fetch(`${job}/error`)).text();
     fail(`The query to ${archive.name} ended as ${phase}: ${error}`);
   }
-  const csv = await (await fetch(`${job}/results/result`)).text();
+  const result = await fetch(`${job}/results/result`);
+  const csv = await result.text();
+  if (!result.ok || !isTable(csv))
+    fail(
+      `Could not read the table from ${archive.name} (HTTP ${result.status}). Run the command again to retry.`,
+    );
   // Anonymous jobs are deleted after a few days anyway; this frees the space now.
   await fetch(job, {
     method: "POST",

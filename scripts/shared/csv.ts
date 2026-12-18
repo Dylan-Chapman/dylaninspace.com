@@ -21,7 +21,11 @@ export function parseCsv(csv: string): CsvRow[] {
         if (quoted) return [name, value];
         if (value === "") return [name, null];
         const number = Number(value);
-        const keep = name === "source_id" || Number.isNaN(number);
+        const keep =
+          name === "source_id" ||
+          name === "dr3_source_id" ||
+          name === "flags_flame" ||
+          Number.isNaN(number);
         return [name, keep ? value : number];
       }),
     ),

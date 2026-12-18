@@ -21,6 +21,8 @@ export const MEASUREMENTS = {
     ["fit", "Fit to one star"],
     ["brightnessRange", "Brightness range"],
     ["variable", "Varies like"],
+    ["dr4", "Gaia DR4"],
+    ["mass", "Estimated mass"],
   ],
   simbad: [
     ["simbad", "Known as"],
@@ -62,6 +64,10 @@ export function measurementsOf({
   } = details;
   return {
     gaia,
+    ...(details.solar && {
+      dr4: details.solar.dr4,
+      mass: details.solar.mass ? massInWords(details.solar.mass) : undefined,
+    }),
     brightness: `magnitude ${magnitude.toFixed(1)}`,
     temperature: temperatureInWords(details),
     parallax:
@@ -89,6 +95,13 @@ export function measurementsOf({
         ? undefined
         : `${papers.toLocaleString("en-US")} ${papers === 1 ? "paper" : "papers"}`,
   };
+}
+
+function massInWords(mass: number) {
+  if (mass === 1) return "about the Sun’s mass";
+  return mass < 1
+    ? Math.round(mass * 100) + "% of the Sun’s mass"
+    : mass + " times the Sun’s mass";
 }
 
 function motionInWords(milliarcseconds: number) {

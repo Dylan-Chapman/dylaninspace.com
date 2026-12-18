@@ -1,21 +1,11 @@
 /** How hot a star is, from Gaia's fits of its spectrum or from its spectral type. */
+import { inWords } from "./solar";
 import type { StarDetails } from "@/utils/stars";
 
 // A star at least this hot, in kelvin, is called hot and compared with the
 // Sun's surface.
 const HOT = 10_000;
 const SUN = 5772;
-const NUMBERS: Record<number, string> = {
-  2: "two",
-  3: "three",
-  4: "four",
-  5: "five",
-  6: "six",
-  7: "seven",
-  8: "eight",
-  9: "nine",
-};
-const inWords = (n: number) => NUMBERS[n] ?? String(n);
 
 // Gaia's two fits disagree when one is more than a third hotter than the
 // other, often because dust makes a hot star look cooler to the general fit.

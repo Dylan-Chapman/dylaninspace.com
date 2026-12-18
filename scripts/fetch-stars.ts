@@ -14,6 +14,7 @@ import sharp from "sharp";
 import { FARTHEST_SAVED, type PlateSolve } from "../src/utils/stars.ts";
 import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
 import { wikipediaArticles } from "./shared/wikipedia.ts";
+import { addSolarEstimates } from "./stars/solar-estimates.ts";
 import { buildStars } from "./stars/build-stars.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
@@ -176,6 +177,10 @@ if (tooFar) {
       "and are saved as at most that far.",
   );
 }
+await addSolarEstimates(
+  stars.map((star) => star.details),
+  refresh,
+);
 const file = starsBin(stars, photographed);
 const saved = path.join(folder, "stars.bin");
 fs.writeFileSync(saved, file);

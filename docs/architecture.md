@@ -229,6 +229,8 @@ It also measures how bright and wide the photograph shows a star, from the light
 `utils/stars.ts` writes and reads `stars.bin`, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
+For comparisons with the Sun, the script matches Gaia DR3 stars to DR4 through Gaia's list of probable matches, leaving out ambiguous pairs.
+It checks the DR4 estimates against DR3 before saving them, so a change of release doesn't change the positions or distances in the 3D view.
 The script also saves more of what Gaia and SIMBAD say about each star in `star-details.json`, in the same order as `stars.bin`, including the name the panel calls it by.
 
 The site serves each image's `stars.bin`, and only images that have one get the 3D view.

@@ -252,6 +252,8 @@ export interface StarDetails {
   ruwe?: number;
   /** Total proper motion in milliarcseconds per year. */
   properMotion?: number;
+  /** Gaia DR4 estimates in units of the Sun's radius, luminosity and mass. */
+  solar?: { dr4: string; radius: number; luminosity: number; mass?: number };
   /** The middle 90% of Gaia's G magnitudes, in hundredths of a magnitude. */
   brightnessRange?: number;
   /**
