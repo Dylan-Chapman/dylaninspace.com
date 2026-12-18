@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StarDetails } from "@/utils/stars";
-import { starTag, stellarRange } from "./summary";
+import { describeStar, starTag, stellarRange } from "./summary";
 import { measurementsOf } from "./measurements";
 import { inFront, said, star, wellMeasured } from "./test-helpers";
 
@@ -29,6 +29,23 @@ describe("a chosen star's distance on the stage and the scale", () => {
       expect(stellarRange(source)).toMatchObject(inFront);
     }
   });
+});
+
+it("groups observations together in the development report", () => {
+  const object = { distance: 5200, name: "the Rosette Nebula", galaxy: false };
+  const source = star({
+    kind: "RG*",
+    distinction: "near",
+    temperature: 3800,
+    variable: "LPV",
+  });
+  expect(describeStar(source, object).rule).toBe(
+    "near + Cool star + Variability LPV + Classification RG*",
+  );
+  expect(describeStar(star({ kind: "G?" }), object).rule).toBe(
+    "Galaxy identification",
+  );
+  expect(describeStar(star(), object).rule).toBeUndefined();
 });
 
 it("keeps V1386 Ori’s location and changes in brightness together in the panel", () => {

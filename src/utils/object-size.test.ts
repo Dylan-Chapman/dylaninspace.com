@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   describeExtent,
+  describeShape,
   describeSize,
   formatLightYears,
   isLargerThanThePhotograph,
@@ -14,6 +15,17 @@ import {
   type CatalogSize,
 } from "./object-size";
 import { SIMBAD_HOSTS, VIZIER_HOSTS } from "./archive-hosts";
+
+describe("an object's apparent shape", () => {
+  it("compares the axes from three to one and rounds only after comparing", () => {
+    expect(describeShape({ major: 2.99, minor: 1 })).toBeUndefined();
+    expect(describeShape({ major: 3, minor: 1 })).toContain("three times");
+    expect(describeShape({ major: 7.2, minor: 2 })).toContain("four times");
+  });
+  it("skips an unknown width", () => {
+    expect(describeShape({ major: 4 })).toBeUndefined();
+  });
+});
 
 const pinwheel: CatalogSize = {
   major: 21.88,

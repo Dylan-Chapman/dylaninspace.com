@@ -104,6 +104,16 @@ export function describeRealSize(size: CatalogSize, distance: number) {
   return `About ${formatLightYears(across)} ${measuredHow(size)}`;
 }
 
+/** How elongated an object looks on the sky, when its shape stands out. */
+export function describeShape({
+  major,
+  minor,
+}: Pick<CatalogSize, "major" | "minor">) {
+  if (!minor || major / minor < 3) return;
+  const ratio = countInWords(Math.round(major / minor));
+  return `It looks about ${ratio} times as long as it is wide.`;
+}
+
 function measuredHow({ major, minor }: CatalogSize) {
   if (minor === undefined) return "at its widest";
   return minor <= major * LONG_AND_THIN ? "from end to end" : "across";

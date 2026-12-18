@@ -33,14 +33,13 @@ const O_SCALES = {
   supergiant: [47_666, 1811],
 };
 
-/**
- * How well Gaia's fits pin down a star's temperature: well enough to give as
- * one number, only to a wide range, or not at all, because its two fits
- * disagree. Temperatures are in kelvin, and pairs are given coolest first.
- */
-export type GaiaTemperature =
-  | { kelvin: number }
-  | { range: [number, number] }
+/** The selected Gaia fit with its own uncertainty, or both estimates when they disagree. */
+type GaiaTemperature =
+  | {
+      kelvin: number;
+      range: StarDetails["temperatureRange"];
+      fromHotFit: boolean;
+    }
   | { either: [number, number] };
 
 /**
@@ -65,10 +64,10 @@ export function gaiaTemperature({
       return { either: [coolest, hottest] };
     }
   }
-  const kelvin = hot ?? general;
-  const range = hot !== undefined ? hotStarTemperatureRange : temperatureRange;
-  if (kelvin === undefined) return undefined;
-  return range ? { range } : { kelvin };
+  if (hot !== undefined)
+    return { kelvin: hot, range: hotStarTemperatureRange, fromHotFit: true };
+  if (general !== undefined)
+    return { kelvin: general, range: temperatureRange, fromHotFit: false };
 }
 
 /**
@@ -108,38 +107,34 @@ export function howHotByGaia(details?: StarDetails) {
   if ("either" in gaia) {
     return gaia.either[1] >= HOT
       ? {
-          rule: "Possible hot star",
+          ...(import.meta.env.DEV && { rule: "Possible hot star" }),
           text: "It may be a hot star, but Gaia’s temperature estimates disagree.",
         }
       : undefined;
   }
-  const bounds =
-    details?.hotStarTemperature === undefined
-      ? details?.temperatureRange
-      : details.hotStarTemperatureRange;
-  if (bounds === null) return;
+  if (gaia.range === null) return;
   // A star is called hot only if all of its likely range is.
-  const [low, high] = "range" in gaia ? gaia.range : [gaia.kelvin, gaia.kelvin];
+  const [low, high] = gaia.range ?? [gaia.kelvin, gaia.kelvin];
   if (low >= HOT)
     return {
-      rule: "Hot star",
+      ...(import.meta.env.DEV && { rule: "Hot star" }),
       text: `Gaia’s estimate suggests it’s ${asHotAsTheSun(low, high)}.`,
     };
   if (
-    !("kelvin" in gaia) ||
-    details?.hotStarTemperature ||
+    gaia.range ||
+    gaia.fromHotFit ||
     /^[OBA]/.test(details?.spectralType ?? "")
   )
     return;
   if (Math.abs(low - SUN) <= 250)
     return {
-      rule: "Near solar temperature",
+      ...(import.meta.env.DEV && { rule: "Near solar temperature" }),
       text: "Its surface appears to be about as hot as the Sun’s.",
     };
   if (low <= 4000) {
     const difference = Math.round((SUN - low) / 500) * 500;
     return {
-      rule: "Cool star",
+      ...(import.meta.env.DEV && { rule: "Cool star" }),
       text: `Gaia puts its surface about ${difference.toLocaleString("en-US")} degrees cooler than the Sun’s.`,
     };
   }

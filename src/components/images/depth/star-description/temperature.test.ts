@@ -30,6 +30,24 @@ it.each([3800, 5850, 12_000])(
   },
 );
 
+it("keeps missing bounds with the selected fit when both temperatures are identical", () => {
+  const fits = {
+    temperature: 5800,
+    hotStarTemperature: 5800,
+    hotStarTemperatureRange: null,
+  };
+  expect(temperatureOf(fits)).toEqual({
+    kelvin: 5800,
+    fromHotFit: true,
+    range: null,
+  });
+  expect(temperatureOf({ ...fits, hotStarTemperature: undefined })).toEqual({
+    kelvin: 5800,
+    fromHotFit: false,
+    range: undefined,
+  });
+});
+
 it("respects the hot fit’s uncertainty even when the two estimates agree", () => {
   const fits = { temperature: 9500, hotStarTemperature: 11_000 };
   expect(
@@ -45,7 +63,7 @@ describe("a temperature Gaia gives as one number", () => {
   it("takes the hot-star fit when the two fits agree", () => {
     expect(
       temperatureOf({ temperature: 9000, hotStarTemperature: 10_500 }),
-    ).toEqual({ kelvin: 10_500 });
+    ).toMatchObject({ kelvin: 10_500 });
     expect(
       extraSentence(star({ temperature: 9000, hotStarTemperature: 10_500 })),
     ).toBe("hot");
@@ -54,11 +72,13 @@ describe("a temperature Gaia gives as one number", () => {
   it("counts fits a third apart as agreeing", () => {
     expect(
       temperatureOf({ temperature: 9000, hotStarTemperature: 12_000 }),
-    ).toEqual({ kelvin: 12_000 });
+    ).toMatchObject({ kelvin: 12_000 });
   });
 
   it("gives the only fit when its range is narrow", () => {
-    expect(temperatureOf({ temperature: 5850 })).toEqual({ kelvin: 5850 });
+    expect(temperatureOf({ temperature: 5850 })).toMatchObject({
+      kelvin: 5850,
+    });
     expect(temperatureIn(star({ temperature: 5850 }))).toContain("5,850");
     expect(extraSentence(star({ temperature: 5850 }))).toBe("solar");
   });
@@ -70,7 +90,7 @@ describe("a temperature Gaia gives as one number", () => {
 
   it("takes the hot-star fit when the star is hot by both fits, even though they disagree", () => {
     const hotEitherWay = { temperature: 11_200, hotStarTemperature: 19_800 };
-    expect(temperatureOf(hotEitherWay)).toEqual({ kelvin: 19_800 });
+    expect(temperatureOf(hotEitherWay)).toMatchObject({ kelvin: 19_800 });
     expect(extraSentence(star(hotEitherWay))).toBe("hot");
   });
 
@@ -80,7 +100,7 @@ describe("a temperature Gaia gives as one number", () => {
       hotStarTemperature: 22_500,
       spectralType: "B1V",
     };
-    expect(temperatureOf(typeB)).toEqual({ kelvin: 22_500 });
+    expect(temperatureOf(typeB)).toMatchObject({ kelvin: 22_500 });
     expect(extraSentence(star(typeB))).toBe("hot");
   });
 
@@ -90,7 +110,7 @@ describe("a temperature Gaia gives as one number", () => {
       hotStarTemperature: 27_000,
       spectralType: "OB",
     };
-    expect(temperatureOf(typeOB)).toEqual({ kelvin: 27_000 });
+    expect(temperatureOf(typeOB)).toMatchObject({ kelvin: 27_000 });
     expect(extraSentence(star(typeOB))).toBe("hot");
   });
 });
@@ -128,7 +148,11 @@ describe("a temperature Gaia gives only to a wide range", () => {
       temperature: 9400,
       temperatureRange: [7100, 12_600] as [number, number],
     };
-    expect(temperatureOf(uncertain)).toEqual({ range: [7100, 12_600] });
+    expect(temperatureOf(uncertain)).toEqual({
+      kelvin: 9400,
+      range: [7100, 12_600],
+      fromHotFit: false,
+    });
     const shown = temperatureIn(star(uncertain));
     expect(shown).toContain("7,100");
     expect(shown).toContain("12,600");
@@ -161,7 +185,7 @@ describe("a temperature Gaia gives only to a wide range", () => {
         hotStarTemperature: 21_000,
         hotStarTemperatureRange: [15_000, 29_000],
       }),
-    ).toEqual({ range: [15_000, 29_000] });
+    ).toEqual({ kelvin: 21_000, range: [15_000, 29_000], fromHotFit: true });
   });
 });
 

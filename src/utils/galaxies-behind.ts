@@ -1,7 +1,7 @@
 /** The galaxies far behind the photographed object that show in its photograph, as the viewer marks them and its panel describes them. */
 import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
-import { describeExtent, roundRoughly } from "./object-size.ts";
+import { describeExtent, describeShape, roundRoughly } from "./object-size.ts";
 import {
   alsoInView,
   outlineOnPhotograph,
@@ -122,10 +122,8 @@ export function seenAsItWas(lightTravelYears: number, main: MainObject) {
 
 function describeGalaxy(galaxy: GalaxyBehind, main: MainObject) {
   const when = seenAsItWas(galaxy.lightTravelYears, main);
-  if (galaxy.minor && galaxy.major / galaxy.minor >= 3) {
-    const ratio = countInWords(Math.round(galaxy.major / galaxy.minor));
-    return `${when} In the photograph it looks about ${ratio} times as long as it is wide.`;
-  }
+  const shape = describeShape(galaxy);
+  if (shape) return `${when} ${shape}`;
   // In the Pinwheel photograph even a typical galaxy behind it looks
   // about forty times smaller. Save the comparison for the smallest ones.
   if (main.major && galaxy.major > 0 && main.major >= 75 * galaxy.major) {

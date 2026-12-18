@@ -93,7 +93,7 @@ function temperatureInWords(details: StarDetails) {
     const [cooler, hotter] = temperature.either;
     return `${kelvin(cooler)} K or ${kelvin(hotter)} K (two estimates that disagree)`;
   }
-  if ("range" in temperature) {
+  if (temperature.range) {
     const [low, high] = temperature.range;
     return `${kelvin(low)}–${kelvin(high)} K`;
   }

@@ -4,6 +4,7 @@ import { countInWords } from "./number-words.ts";
 import {
   lightYearsAcross,
   describeExtent,
+  describeShape,
   describeRealSize,
   formatLightYears,
   readableName,
@@ -323,9 +324,8 @@ export function distanceText(
       return `${sentence} From end to end, ${main.name} is about ${timesInWords(times, times)} as wide.`;
     }
   }
-  if (size?.minor && size.major / size.minor >= 3) {
-    return `${sentence} It looks about ${countInWords(Math.round(size.major / size.minor))} times as long as it is wide.`;
-  }
+  const shape = size && describeShape(size);
+  if (shape) return `${sentence} ${shape}`;
   return onlyLooksClose(distance, main)
     ? `${sentence} It only looks close to it from here.`
     : sentence;

@@ -41,13 +41,20 @@ export function describeStar(
   const { details } = star;
   const kind = listedKind(details);
   const notAStar = whyNotAStar(details);
-  if (notAStar) return { kind, where: notAStar, rule: "Galaxy identification" };
+  if (notAStar) {
+    const description: Description = { kind, where: notAStar };
+    if (import.meta.env.DEV) description.rule = "Galaxy identification";
+    return description;
+  }
 
   const distinction = details?.distinction;
   const location = distinction && distinctions[distinction];
   const variable = changesBrightness(details) ? details.variable : undefined;
   const temperature = temperatureFromType(details)
-    ? { rule: "O star", text: howHotForType(details?.spectralType) }
+    ? {
+        ...(import.meta.env.DEV && { rule: "O star" }),
+        text: howHotForType(details?.spectralType),
+      }
     : howHotByGaia(details);
   const notable =
     [temperature?.text, variable && howBrightnessChanged(variable)]
@@ -57,22 +64,25 @@ export function describeStar(
     hasObservation: !!notable,
     varies: !!variable,
   });
-  const rule = [
-    distinction,
-    temperature?.rule,
-    variable && "Variability " + variable,
-    context && "Classification " + details?.kind,
-  ]
-    .filter(Boolean)
-    .join(" + ");
-  return {
+  const description: Description = {
     kind,
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     context,
-    rule: rule || undefined,
     certainty: distanceCertainty(star),
   };
+  if (import.meta.env.DEV) {
+    description.rule =
+      [
+        distinction,
+        temperature?.rule,
+        variable && "Variability " + variable,
+        context && "Classification " + details?.kind,
+      ]
+        .filter(Boolean)
+        .join(" + ") || undefined;
+  }
+  return description;
 }
 
 const whyNotAStar = (details?: StarDetails) =>
