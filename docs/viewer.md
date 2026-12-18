@@ -188,21 +188,34 @@ Where a star's light and an object overlap, the pointer chooses the star, since 
 N goes through the objects on the stage in the entry's order before the stars, since there are only a few of them.
 
 The panel gives the object's kind and name, and how far away it is compared with the photographed object, such as "About four times as far away as the Pinwheel Galaxy: 87 million light-years. It only looks close to it from here."
+When the catalog gives both sizes, the panel can compare how wide the two objects look with how wide they are from end to end.
+For galaxies far behind, it compares how long their light took to reach us.
+It mentions their shape when they look at least three times as long as they are wide, or their apparent size when the photographed object looks at least 75 times as wide.
 Its details leave out the section on how well a star's distance is known and what Gaia measured, and give what SIMBAD lists: the object's size on the sky, its real size and its distance, as the middle of how many measurements, with a link to the object there.
 
 ## What the panel says
 
-The panel's sentences are worked out from the star's measurements, so stars with the same measurements are always described the same way.
+The panel compares each star with the photographed object and the other stars in the photograph.
 The tests beside the code (`star-description/*.test.ts`) state each rule below as named examples, with the cases this section leaves out.
 
 When the chosen star or object has an article on English Wikipedia, a link follows the summary, before the measurements.
 It reads "Wikipedia ↗" when the panel already gives the article's title, and names the article otherwise, such as "69 Orionis on Wikipedia ↗" for f¹ Ori.
-The summary gives the kind of star SIMBAD lists it as, how far away it is, and at most one more sentence.
+The name comes first so it stays in place as the reader steps through stars with and without a classification.
+The kind of star SIMBAD lists appears in italics just below the name.
+The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
+A second paragraph can describe both its temperature and changes in brightness.
+A final paragraph can explain what its kind means, skipping explanations that repeat the observation.
+The paragraphs use the same type and color, and only appear when there's something to say.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
-The one more sentence says how Gaia saw the star's brightness change, if it did.
-Otherwise, for an O star, it says how hot the star's spectral type says it is, and for any other star, that it's hot, or may be.
+Gaia gives the kind of change in brightness, so the summary gives times typical of that kind without claiming a measured period for the star.
+An O star's temperature comes from its spectrum even when its brightness varies.
+With at least 100 stars whose distances Gaia measured well and whose positions fit a single star well, the panel can point out the nearest star or one among the nearest one percent.
+It can also point out a star among the ten brightest by Gaia's measurements that's farther away than most of those with good distances.
+The comparisons allow for the ranges of likely distances, so overlapping ranges never decide which star is nearer.
+The site makes these comparisons before splitting the details into groups, so the reader only needs to fetch one group.
+For a temperature close to the Sun's or much cooler, the panel compares the star's surface with the Sun's only when Gaia gives a narrow estimate and there's no hot-star fit or O, B or A classification.
 
 A star with a name in the IAU's catalog of star names, the list the sky charts name stars from, is called by that name, so Menkib is called Menkib in the 3D view as on the charts, even though SIMBAD's main name for it is ξ Per.
 SIMBAD's other proper names aren't used this way, since some are other spellings and some aren't names of stars.

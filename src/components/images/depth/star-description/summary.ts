@@ -1,5 +1,6 @@
-/** The star panel's summary: the kind of star, where it is, and at most one more sentence. */
+/** Describe a star's location, its properties and what its classification means. */
 import type { StarDetails } from "@/utils/stars";
+import { explainKind } from "./classification";
 import type { ChosenStar } from "./chosen-star";
 import {
   distanceCertainty,
@@ -25,8 +26,10 @@ export interface Description {
   kind?: string;
   /** How far away it is, or why its distance doesn't apply. */
   where: string;
-  /** How Gaia saw its brightness change, or how hot it is, if anything. */
   notable?: string;
+  context?: string;
+  /** The combination of observations in the development report. */
+  rule?: string;
   /** How well its distance is known, and the range the dashed line shows. */
   certainty?: string;
 }
@@ -35,14 +38,40 @@ export function describeStar(
   star: ChosenStar,
   object: Photographed,
 ): Description {
-  const notAStar = whyNotAStar(star.details);
+  const { details } = star;
+  const kind = listedKind(details);
+  const notAStar = whyNotAStar(details);
+  if (notAStar) return { kind, where: notAStar, rule: "Galaxy identification" };
+
+  const distinction = details?.distinction;
+  const location = distinction && distinctions[distinction];
+  const variable = changesBrightness(details) ? details.variable : undefined;
+  const temperature = temperatureFromType(details)
+    ? { rule: "O star", text: howHotForType(details?.spectralType) }
+    : howHotByGaia(details);
+  const notable =
+    [temperature?.text, variable && howBrightnessChanged(variable)]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const context = explainKind(details?.kind, {
+    hasObservation: !!notable,
+    varies: !!variable,
+  });
+  const rule = [
+    distinction,
+    temperature?.rule,
+    variable && "Variability " + variable,
+    context && "Classification " + details?.kind,
+  ]
+    .filter(Boolean)
+    .join(" + ");
   return {
-    kind: listedKind(star.details),
-    where: notAStar ?? whereIs(star, object),
-    // Once the summary says the object isn't a star, a sentence that
-    // describes it as one would contradict that.
-    notable: notAStar ? undefined : notableAbout(star.details),
-    certainty: notAStar ? undefined : distanceCertainty(star),
+    kind,
+    where: [whereIs(star, object), location].filter(Boolean).join(" "),
+    notable,
+    context,
+    rule: rule || undefined,
+    certainty: distanceCertainty(star),
   };
 }
 
@@ -60,8 +89,9 @@ export function starTag(star: ChosenStar) {
   );
 }
 
-function notableAbout(details?: StarDetails) {
-  if (temperatureFromType(details)) return howHotForType(details?.spectralType);
-  if (changesBrightness(details)) return howBrightnessChanged(details.variable);
-  return howHotByGaia(details);
-}
+const distinctions = {
+  nearest: "Probably the nearest star here with a reliable distance.",
+  near: "Among stars here with reliable distances, it’s in the nearest 1%.",
+  bright:
+    "It’s among Gaia’s ten brightest stars here, yet farther away than most with reliable distances.",
+};

@@ -2,6 +2,7 @@
 import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 import {
+  lightYearsAcross,
   describeExtent,
   describeRealSize,
   formatLightYears,
@@ -26,7 +27,10 @@ export interface MainObject {
   name: string;
   /** How far away it is, in light-years, if the entry gives it. */
   distance?: number;
+  major?: number;
 }
+
+type WithDistance = MainObject & { distance: number };
 
 // Thirds of the photograph, from the top-left corner.
 const PLACES = [
@@ -58,7 +62,7 @@ const ABOUT_AS_FAR = 1.25;
 const TIMES = 1.75;
 
 /** Whether an object is so much farther or nearer than the photographed one that it only looks close to it. */
-const onlyLooksClose = (distance: number, main: Required<MainObject>) => {
+const onlyLooksClose = (distance: number, main: WithDistance) => {
   const ratio = distance / main.distance;
   return ratio >= TIMES || ratio <= 1 / TIMES;
 };
@@ -67,7 +71,7 @@ const onlyLooksClose = (distance: number, main: Required<MainObject>) => {
 const twoFigures = (lightYears: number) =>
   formatLightYears(Number(lightYears.toPrecision(2)));
 
-const knownDistance = (main: MainObject): main is Required<MainObject> =>
+const knownDistance = (main: MainObject): main is WithDistance =>
   main.distance !== undefined;
 
 /** How many times as far, in words, for a range of whole numbers: "twice", "four to five times". */
@@ -81,7 +85,7 @@ function timesInWords(fewest: number, most: number) {
  * Which group an object goes in by its distance compared with the
  * photographed one, and how many times as far or as near it is.
  */
-function distanceGroup(distance: number, main: Required<MainObject>) {
+function distanceGroup(distance: number, main: WithDistance) {
   const ratio = distance / main.distance;
   const times = (ratio: number) => roundRoughly(Math.round(ratio));
   if (ratio <= ABOUT_AS_FAR && ratio >= 1 / ABOUT_AS_FAR)
@@ -117,7 +121,7 @@ function comparison(
 }
 
 /** How far an object is compared with the photographed one: "about four times as far away as the Pinwheel Galaxy". */
-export function farComparedWith(distance: number, main: Required<MainObject>) {
+export function farComparedWith(distance: number, main: WithDistance) {
   const { group, times } = distanceGroup(distance, main);
   return comparison(group, times, times, main.name);
 }
@@ -278,7 +282,7 @@ export function objectInView(
     name: readableName(simbad),
     wikipedia: catalog.wikipedia,
     kind: type,
-    text: distanceText(distance?.lightYears, main),
+    text: distanceText(distance?.lightYears, main, catalog),
     details: {
       onSky: describeExtent(catalog),
       ...(distance && {
@@ -297,11 +301,31 @@ export function objectInView(
  * Pinwheel Galaxy: 87 million light-years. It only looks close to it from
  * here."
  */
-export function distanceText(distance: number | undefined, main: MainObject) {
+export function distanceText(
+  distance: number | undefined,
+  main: MainObject,
+  size?: Pick<CatalogObject, "major" | "minor">,
+) {
   if (distance === undefined) return "SIMBAD lists no distance for it.";
   if (!knownDistance(main)) return `About ${twoFigures(distance)} away.`;
   const compared = farComparedWith(distance, main);
   const sentence = `${capitalized(compared)}: ${twoFigures(distance)}.`;
+  if (size && main.major && size.major > 0) {
+    const apparent = main.major / size.major;
+    const physical =
+      lightYearsAcross(main.major, main.distance) /
+      lightYearsAcross(size.major, distance);
+    if (apparent >= 3 && physical >= 0.8 && physical <= 1.25) {
+      return `${sentence} In the photograph, ${main.name} looks about ${countInWords(roundRoughly(apparent))} times as wide, yet the two are roughly the same size from end to end.`;
+    }
+    if (apparent >= 3 && physical >= 1.8) {
+      const times = roundRoughly(Math.round(physical));
+      return `${sentence} From end to end, ${main.name} is about ${timesInWords(times, times)} as wide.`;
+    }
+  }
+  if (size?.minor && size.major / size.minor >= 3) {
+    return `${sentence} It looks about ${countInWords(Math.round(size.major / size.minor))} times as long as it is wide.`;
+  }
   return onlyLooksClose(distance, main)
     ? `${sentence} It only looks close to it from here.`
     : sentence;

@@ -3,16 +3,26 @@ import { measurementsOf } from "./measurements";
 import { extraSentence, placed, said, star } from "./test-helpers";
 
 describe("how Gaia saw a star's brightness change", () => {
-  it("takes the summary's one extra sentence, even for a hot star", () => {
+  it("describes eclipses alongside a hot star’s temperature", () => {
     const eclipsing = star({ temperature: 15_000, variable: "ECL" });
     expect(extraSentence(eclipsing)).toBe("brightness changes");
+    expect(said(eclipsing).notable).toContain("three times");
     expect(measurementsOf(eclipsing).variable).toMatch(/eclipsing/);
   });
 
-  it("takes the summary's sentence even for an O star", () => {
+  it("describes variability even for an O star", () => {
     expect(
       extraSentence(star({ spectralType: "O7V", variable: "BE|GCAS|SDOR|WR" })),
     ).toBe("brightness changes");
+  });
+
+  it("gives a typical timescale for HD 46202 without claiming a measured period", () => {
+    const { notable } = said(
+      star({ spectralType: "O9.2V", kind: "bC*", variable: "BCEP" }),
+    );
+    expect(notable).toContain("spectrum");
+    expect(notable).toContain("typically");
+    expect(notable).toContain("hours");
   });
 
   it("describes each kind of change in its own words", () => {

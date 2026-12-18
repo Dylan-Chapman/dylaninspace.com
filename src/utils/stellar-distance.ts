@@ -1,6 +1,8 @@
 /** How well Gaia measured a parallax and whether a stellar distance applies. */
 import type { StarDetails } from "./stars";
 
+export const MEASURED_WELL = 10;
+export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > 1.4;
 export const MEASURED_ROUGHLY = 3;
 
 export const parallaxStrength = ({ parallax, parallaxError }: StarDetails) =>

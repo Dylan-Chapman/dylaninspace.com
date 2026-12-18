@@ -9,63 +9,63 @@ import type { StarDetails } from "@/utils/stars";
 const VARIABLES: Record<string, { name: string; saw: string }> = {
   ECL: {
     name: "an eclipsing pair",
-    saw: "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
+    saw: "It dims regularly, as if two stars were passing in front of each other.",
   },
   ELL: {
     name: "a close pair",
-    saw: "Gaia saw its brightness rise and fall smoothly, as a pair of stars does when they’re so close that each pulls the other out of round.",
+    saw: "Its smooth changes in brightness suggest two stars pulling each other out of shape.",
   },
   RS: {
     name: "a star with large spots",
-    saw: "Gaia saw its brightness waver, as a star’s does when large dark spots on it turn in and out of view.",
+    saw: "It dims as though large dark spots were rotating into view.",
   },
   SOLAR_LIKE: {
     name: "the Sun",
-    saw: "Gaia saw its brightness waver slightly, as the Sun’s does when sunspots turn in and out of view.",
+    saw: "Its brightness varies slightly, much like the Sun’s as sunspots rotate into view.",
   },
   "DSCT|GDOR|SXPHE": {
     name: "a gently pulsing star",
-    saw: "Gaia saw it brighten and dim slightly over hours or days, as a star does when it gently pulses.",
+    saw: "It varies like a gently pulsing star, typically over hours or days.",
   },
   BCEP: {
     name: "a β Cephei star",
-    saw: "Gaia saw it brighten and dim every few hours, as a hot, heavy star does when it pulses.",
+    saw: "It varies like a β Cephei star, which typically pulses every few hours.",
   },
   SPB: {
     name: "a slowly pulsing hot star",
-    saw: "Gaia saw it brighten and dim over a few days, as a hot star does when it slowly pulses.",
+    saw: "It varies like a slowly pulsing hot star, typically over several days.",
   },
   CEP: {
     name: "a Cepheid",
-    saw: "Gaia saw it brighten and dim over days, as a giant star does when it swells and shrinks.",
+    saw: "It varies like a Cepheid, a star that swells and shrinks over days or weeks.",
   },
   RR: {
     name: "an RR Lyrae star",
-    saw: "Gaia saw it brighten and dim in less than a day, as an old, pulsing star does.",
+    saw: "It varies like an RR Lyrae star, which usually pulses in less than a day.",
   },
   LPV: {
     name: "a cool giant that swells and shrinks",
-    saw: "Gaia saw it brighten and dim over months, as a cool giant does when it swells and shrinks.",
+    saw: "It varies like a giant star that swells and shrinks over months.",
   },
   YSO: {
     name: "a young star",
-    saw: "Gaia saw its brightness change unevenly, as a young star’s does while it’s still forming and drawing in gas.",
+    saw: "Its brightness changes irregularly, like a young star drawing in gas.",
   },
   "BE|GCAS|SDOR|WR": {
     name: "a hot star throwing off gas",
-    saw: "Gaia saw its brightness change unevenly, as a hot, heavy star’s does when it throws off gas.",
+    saw: "Its brightness changes irregularly, like a hot star shedding gas.",
   },
   "ACV|CP|MCP|ROAM|ROAP|SXARI": {
     name: "a star with a patchy surface",
-    saw: "Gaia saw its brightness change slightly as it spins, as a star’s does when its surface has patches of unusual elements.",
+    saw: "Small changes in brightness suggest patches of unusual elements rotating into view.",
   },
   CV: {
     name: "a star pulling gas from a partner",
-    saw: "Gaia saw it flare up, as a pair of stars does when one pulls gas from the other.",
+    saw: "It flares up like a star pulling gas from a companion.",
   },
   AGN: {
     name: "a galaxy’s bright center",
-    saw: "Gaia’s measurements suggest this is the bright center of a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
+    saw: "This may be a galaxy’s bright center far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.",
   },
 };
 

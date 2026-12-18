@@ -64,13 +64,20 @@ export function chosenPanel(
   function heading(
     kind: string | undefined,
     name: string,
-    text: string,
+    paragraphs: (string | undefined)[],
     title?: string,
   ) {
     part(about, "kind").hidden = !kind;
     part(about, "kind").textContent = kind ?? "";
     part(about, "name").textContent = name;
-    part(about, "text").textContent = text;
+    const text = part(about, "text");
+    text.replaceChildren();
+    for (const paragraph of paragraphs) {
+      if (!paragraph) continue;
+      const p = document.createElement("p");
+      p.textContent = paragraph;
+      text.append(p);
+    }
     wikipedia.hidden = !title;
     if (title) {
       const { href, label } = wikipediaLink(title, name);
@@ -102,7 +109,7 @@ export function chosenPanel(
   }
 
   function describe(star: ChosenStar, photographed: Photographed) {
-    const { kind, where, notable, certainty } = describeStar(
+    const { kind, where, notable, context, certainty } = describeStar(
       star,
       photographed,
     );
@@ -110,7 +117,7 @@ export function chosenPanel(
     heading(
       kind,
       name ?? (certainty ? "This star" : "This object"),
-      notable ? `${where} ${notable}` : where,
+      [where, notable, context],
       star.details?.wikipedia,
     );
     part(about, "deselect").ariaLabel = name
@@ -129,7 +136,7 @@ export function chosenPanel(
   // An object's distance comes from SIMBAD, so the section about the stars'
   // distances is left out.
   function describeObject(object: ObjectInView) {
-    heading(object.kind, object.name, object.text, object.wikipedia);
+    heading(object.kind, object.name, [object.text], object.wikipedia);
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
     fillSources({ simbad: object.href }, object.details);

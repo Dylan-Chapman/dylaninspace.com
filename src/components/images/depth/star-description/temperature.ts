@@ -1,6 +1,5 @@
 /** How hot a star is, from Gaia's fits of its spectrum or from its spectral type. */
 import type { StarDetails } from "@/utils/stars";
-import { changesBrightness } from "./variability";
 
 // A star at least this hot, in kelvin, is called hot and compared with the
 // Sun's surface.
@@ -88,35 +87,54 @@ export function temperatureOfType(spectralType?: string) {
   return Math.round(hottest - perSubtype * subtype);
 }
 
-/**
- * Whether the summary gives an O star's temperature from its spectral type,
- * which it does unless it says how the star's brightness changed instead.
- * The details then leave out Gaia's temperature, which is far too cool and
- * would contradict it.
- */
+// Gaia can put O stars far too cool, even when it detects variability.
 export const temperatureFromType = (details?: StarDetails) =>
-  temperatureOfType(details?.spectralType) !== undefined &&
-  !changesBrightness(details);
+  temperatureOfType(details?.spectralType) !== undefined;
 
 /** A sentence saying how hot an O star's spectral type says it is. */
 export function howHotForType(spectralType?: string) {
   const kelvin = temperatureOfType(spectralType);
   if (kelvin === undefined) return undefined;
-  return `Its spectrum shows it’s one of the hottest kinds of star, ${asHotAsTheSun(kelvin)}.`;
+  return `Its spectrum suggests it’s ${asHotAsTheSun(kelvin)}.`;
 }
 
-/** A sentence saying how hot Gaia's fits say a star is, if it's hot or may be. */
+/** Compare surface temperatures only when the fits support the comparison. */
 export function howHotByGaia(details?: StarDetails) {
   const gaia = details && gaiaTemperature(details);
   if (!gaia) return undefined;
   if ("either" in gaia) {
     return gaia.either[1] >= HOT
-      ? "It may be a hot star, though Gaia’s two estimates of its temperature disagree."
+      ? {
+          rule: "Possible hot star",
+          text: "It may be a hot star, but Gaia’s temperature estimates disagree.",
+        }
       : undefined;
   }
   // A star is called hot only if all of its likely range is.
   const [low, high] = "range" in gaia ? gaia.range : [gaia.kelvin, gaia.kelvin];
-  if (low >= HOT) return `It’s a hot star, ${asHotAsTheSun(low, high)}.`;
+  if (low >= HOT)
+    return {
+      rule: "Hot star",
+      text: `Gaia’s estimate suggests it’s ${asHotAsTheSun(low, high)}.`,
+    };
+  if (
+    !("kelvin" in gaia) ||
+    details?.hotStarTemperature ||
+    /^[OBA]/.test(details?.spectralType ?? "")
+  )
+    return;
+  if (Math.abs(low - SUN) <= 250)
+    return {
+      rule: "Near solar temperature",
+      text: "Its surface appears to be about as hot as the Sun’s.",
+    };
+  if (low <= 4000) {
+    const difference = Math.round((SUN - low) / 500) * 500;
+    return {
+      rule: "Cool star",
+      text: `Gaia puts its surface about ${difference.toLocaleString("en-US")} degrees cooler than the Sun’s.`,
+    };
+  }
 }
 
 /** How many times as hot as the Sun's surface a temperature, or a range of them, is. */
@@ -129,5 +147,5 @@ function asHotAsTheSun(low: number, high = low) {
       : fewest === 2
         ? "about twice"
         : `about ${inWords(fewest)} times`;
-  return `${times} as hot as the Sun at its surface`;
+  return `${times} as hot as the Sun’s surface`;
 }

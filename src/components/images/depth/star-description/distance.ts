@@ -1,6 +1,11 @@
 /** A star's distance in words: how far away it is, and how well Gaia knows. */
-import { MEASURED_ROUGHLY, parallaxStrength } from "@/utils/stellar-distance";
-import { FARTHEST_SAVED, type StarDetails } from "@/utils/stars";
+import {
+  fitsPoorly,
+  MEASURED_WELL,
+  MEASURED_ROUGHLY,
+  parallaxStrength,
+} from "@/utils/stellar-distance";
+import { FARTHEST_SAVED } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
 /** The photographed object, which the star is placed in front of or behind. */
@@ -18,12 +23,8 @@ export const LIGHT_YEARS = "light-\u2060years";
 // described as precisely measured, since its dashed line is too short to see
 // from most of the way.
 const PRECISE = 0.03;
-// Gaia's parallax over its uncertainty, for a distance measured well,
-// roughly, or at all. Below that, the distance is mostly an estimate.
-const MEASURED_WELL = 10;
+// Below this ratio of parallax to uncertainty, the distance is mostly an estimate.
 const MEASURED_AT_ALL = 1;
-// Above this RUWE, Gaia's measurements fit a single star poorly.
-const POOR_FIT = 1.4;
 
 /** A number of light-years written out, as "2,870", rounded as coarsely as its uncertainty. */
 export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
@@ -69,15 +70,12 @@ export const distanceTag = ({
   farthest: number;
 }) => `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
 
-export const fitsPoorly = ({ ruwe = 0 }: StarDetails) => ruwe > POOR_FIT;
-
 /** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
 function besideObject(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
   // Another galaxy's distance is known to far less than the star's, so how
   // far in front of it the star is would be false precision.
-  if (object.galaxy)
-    return `in our own galaxy, the Milky Way, not in ${object.name}`;
+  if (object.galaxy) return "in the Milky Way";
   // A distance saved as the farthest one can be may be any distance farther.
   if (likely >= FARTHEST_SAVED) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
@@ -86,7 +84,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
   const apart = Math.abs(object.distance - likely);
   const inRange = nearest <= object.distance && object.distance <= farthest;
   if (inRange || apart < objectStep / 2)
-    return `perhaps as far away as ${object.name} itself`;
+    return `possibly as far away as ${object.name}`;
   const side = likely < object.distance ? "in front of" : "behind";
   return `${roughly(apart, uncertaintyOf(star), objectStep)} ${LIGHT_YEARS} ${side} ${object.name}`;
 }
@@ -94,8 +92,11 @@ function besideObject(star: ChosenStar, object: Photographed) {
 /** How far away a star is, from Earth and from the photographed object. */
 export function whereIs(star: ChosenStar, object: Photographed) {
   const { likely } = star;
-  const about = likely >= FARTHEST_SAVED ? "" : "about ";
-  return `It’s ${about}${starDistanceInWords(likely, uncertaintyOf(star))} ${LIGHT_YEARS} from Earth, ${besideObject(star, object)}.`;
+  const distance =
+    likely >= FARTHEST_SAVED
+      ? `More than ${roughly(FARTHEST_SAVED)}`
+      : `About ${roughly(likely, uncertaintyOf(star))}`;
+  return `${distance} ${LIGHT_YEARS} away, ${besideObject(star, object)}.`;
 }
 
 /** How well a star's distance is known, and the range its dashed line shows. */
@@ -112,28 +113,28 @@ export function distanceCertainty(star: ChosenStar) {
   // can't be trusted.
   if (details && parallaxStrength(details) < MEASURED_AT_ALL) {
     const basis = details.fromParallaxAlone
-      ? "how stars are usually spread in this direction"
-      : "its color and brightness, and from how stars are usually spread in this direction";
+      ? "how stars are distributed in this direction"
+      : "its color and brightness and how stars are distributed in this direction";
     const fit = fitsPoorly(details)
-      ? " Gaia’s measurements of it also don’t fit a single star well, often a sign of a close companion."
+      ? " Gaia’s measurements also fit a single star poorly, possibly because of a close companion."
       : "";
-    return `It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from ${from} to ${to}, is an estimate from ${basis}.${fit}`;
+    return `Gaia couldn’t measure the distance directly. The dashed line shows an estimate of ${from} to ${to} based on ${basis}.${fit}`;
   }
   if (details && fitsPoorly(details)) {
-    return `The dashed line runs from ${from} to ${to}, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.`;
+    return `Gaia’s measurements fit a single star poorly. A close companion could make the distance less certain than the dashed line suggests (${from} to ${to}).`;
   }
   if (farthest - nearest < PRECISE * likely) {
     return `Gaia measured its distance to within about ${roughly(Math.max(10, uncertainty))} ${LIGHT_YEARS}.`;
   }
   if (!details) {
-    return `The dashed line shows the uncertainty in its distance: between ${from} and ${to} away.`;
+    return `The dashed line shows the uncertainty in distance, from ${from} to ${to}.`;
   }
   const strength = parallaxStrength(details);
   if (strength >= MEASURED_WELL) {
-    return `Gaia measured its distance well: the dashed line shows it’s between ${from} and ${to} away.`;
+    return `Gaia measured the distance well. The dashed line spans ${from} to ${to}.`;
   }
   if (strength >= MEASURED_ROUGHLY) {
-    return `Gaia measured its distance only roughly, so the dashed line runs from ${from} to ${to}.`;
+    return `Gaia measured the distance roughly. The dashed line spans ${from} to ${to}.`;
   }
-  return `Gaia could only just measure its distance, so the dashed line runs all the way from ${from} to ${to}.`;
+  return `Gaia could only just measure the distance. The dashed line spans ${from} to ${to}.`;
 }

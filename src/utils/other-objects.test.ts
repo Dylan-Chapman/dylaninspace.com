@@ -14,6 +14,19 @@ import type { PlateSolve } from "./stars";
 
 const pinwheel = { name: "the Pinwheel Galaxy", distance: 21_000_000 };
 
+it("compares apparent and physical spans separately", () => {
+  const main = { ...pinwheel, major: 21.88 };
+  expect(distanceText(100_456_171, main, { major: 3.99 })).toContain(
+    "roughly the same size",
+  );
+  expect(distanceText(22_000_000, main, { major: 3.44 })).toContain(
+    "six times as wide",
+  );
+  expect(distanceText(22_000_000, pinwheel, { major: 4, minor: 1 })).toContain(
+    "four times as long",
+  );
+});
+
 // North up and east to the left, a thousandth of a degree to a pixel, with
 // the reference point in the middle of a photograph 2000 by 1500 pixels.
 const northUp: PlateSolve = {

@@ -31,6 +31,43 @@ describe("a chosen star's distance on the stage and the scale", () => {
   });
 });
 
+it("keeps V1386 Ori’s location and changes in brightness together in the panel", () => {
+  const { where, notable, context } = said(
+    star({
+      kind: "PM*",
+      distinction: "nearest",
+      variable: "SOLAR_LIKE",
+      temperature: 5190,
+    }),
+  );
+  expect(where).toContain("nearest");
+  expect(notable).toContain("sunspots");
+  expect(context).toBeUndefined();
+});
+
+it("describes the star before explaining what its kind means", () => {
+  const { where, notable, context } = said(
+    star({ kind: "RG*", distinction: "near", temperature: 3800 }),
+  );
+  expect(where).toContain("1%");
+  expect(notable).toContain("cooler");
+  expect(context).toContain("red giant");
+});
+
+it("leaves out all stellar observations for a possible galaxy", () => {
+  const { where, notable, context } = said(
+    star({
+      kind: "G?",
+      distinction: "nearest",
+      variable: "ECL",
+      temperature: 3800,
+    }),
+  );
+  expect(where).not.toContain("nearest");
+  expect(notable).toBeUndefined();
+  expect(context).toBeUndefined();
+});
+
 // The exact words, in one place. When a sentence is reworded on purpose, run
 // `npx vitest -u` to update them, and read the change before committing.
 describe("the panel's wording", () => {
@@ -91,25 +128,25 @@ describe("the panel's wording", () => {
       }).certainty,
     }).toMatchInlineSnapshot(`
       {
-        "asFarAs": "It’s about 5,000 light-years from Earth, perhaps as far away as the Rosette Nebula itself.",
-        "behind": "It’s about 8,000 light-years from Earth, 3,000 light-years behind the Rosette Nebula.",
-        "eclipsing": "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
-        "estimated": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from its color and brightness, and from how stars are usually spread in this direction.",
-        "estimatedFromParallax": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from how stars are usually spread in this direction.",
-        "galaxy": "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.",
-        "galaxyCenter": "Gaia’s measurements suggest this is the bright center of a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
-        "hot": "It’s a hot star, about twice as hot as the Sun at its surface.",
-        "hotByType": "Its spectrum shows it’s one of the hottest kinds of star, about seven times as hot as the Sun at its surface.",
-        "hotRange": "It’s a hot star, two to three times as hot as the Sun at its surface.",
-        "inFront": "It’s about 1,520 light-years from Earth, 3,700 light-years in front of the Rosette Nebula.",
-        "mayBeHot": "It may be a hot star, though Gaia’s two estimates of its temperature disagree.",
-        "maybeGalaxy": "This may be a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
-        "measuredWell": "Gaia measured its distance well: the dashed line shows it’s between 1,480 and 1,570 light-years away.",
-        "onlyJust": "Gaia could only just measure its distance, so the dashed line runs all the way from 3,000 to 6,000 light-years.",
-        "poorFit": "The dashed line runs from 1,480 to 1,570 light-years, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.",
+        "asFarAs": "About 5,000 light-years away, possibly as far away as the Rosette Nebula.",
+        "behind": "About 8,000 light-years away, 3,000 light-years behind the Rosette Nebula.",
+        "eclipsing": "It dims regularly, as if two stars were passing in front of each other.",
+        "estimated": "Gaia couldn’t measure the distance directly. The dashed line shows an estimate of 7,000 to 9,000 light-years based on its color and brightness and how stars are distributed in this direction.",
+        "estimatedFromParallax": "Gaia couldn’t measure the distance directly. The dashed line shows an estimate of 7,000 to 9,000 light-years based on how stars are distributed in this direction.",
+        "galaxy": "This galaxy lies far beyond the Milky Way. The distance estimate assumes it’s a star, so it doesn’t apply.",
+        "galaxyCenter": "This may be a galaxy’s bright center far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.",
+        "hot": "Gaia’s estimate suggests it’s about twice as hot as the Sun’s surface.",
+        "hotByType": "Its spectrum suggests it’s about seven times as hot as the Sun’s surface.",
+        "hotRange": "Gaia’s estimate suggests it’s two to three times as hot as the Sun’s surface.",
+        "inFront": "About 1,520 light-years away, 3,700 light-years in front of the Rosette Nebula.",
+        "mayBeHot": "It may be a hot star, but Gaia’s temperature estimates disagree.",
+        "maybeGalaxy": "This may be a galaxy far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.",
+        "measuredWell": "Gaia measured the distance well. The dashed line spans 1,480 to 1,570 light-years.",
+        "onlyJust": "Gaia could only just measure the distance. The dashed line spans 3,000 to 6,000 light-years.",
+        "poorFit": "Gaia’s measurements fit a single star poorly. A close companion could make the distance less certain than the dashed line suggests (1,480 to 1,570 light-years).",
         "precisely": "Gaia measured its distance to within about 10 light-years.",
-        "rangeOnly": "The dashed line shows the uncertainty in its distance: between 7,000 and 9,000 light-years away.",
-        "roughly": "Gaia measured its distance only roughly, so the dashed line runs from 1,900 to 2,800 light-years.",
+        "rangeOnly": "The dashed line shows the uncertainty in distance, from 7,000 to 9,000 light-years.",
+        "roughly": "Gaia measured the distance roughly. The dashed line spans 1,900 to 2,800 light-years.",
         "unknownChange": "Gaia saw its brightness change over time.",
       }
     `);

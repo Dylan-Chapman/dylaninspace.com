@@ -9,6 +9,16 @@ import {
   temperatureOf,
 } from "./test-helpers";
 
+it("rounds the difference from the Sun and skips wide ranges and hot spectral types", () => {
+  expect(said(star({ temperature: 3800 })).notable).toContain("2,000");
+  expect(
+    said(star({ temperature: 3800, temperatureRange: [3200, 4700] })).notable,
+  ).toBeUndefined();
+  expect(
+    said(star({ temperature: 3800, spectralType: "B2" })).notable,
+  ).toBeUndefined();
+});
+
 describe("a temperature Gaia gives as one number", () => {
   it("takes the hot-star fit when the two fits agree", () => {
     expect(
@@ -28,7 +38,7 @@ describe("a temperature Gaia gives as one number", () => {
   it("gives the only fit when its range is narrow", () => {
     expect(temperatureOf({ temperature: 5850 })).toEqual({ kelvin: 5850 });
     expect(temperatureIn(star({ temperature: 5850 }))).toContain("5,850");
-    expect(extraSentence(star({ temperature: 5850 }))).toBeUndefined();
+    expect(extraSentence(star({ temperature: 5850 }))).toBe("solar");
   });
 
   it("calls a star hot from a single fit of at least 10,000 K", () => {
@@ -155,14 +165,16 @@ describe("an O star", () => {
     expect(measurementsOf(hd46150).spectralType).toBe("O5V((f))z");
   });
 
-  it("keeps Gaia's temperature in the details when the summary describes how its brightness changes instead", () => {
+  it("uses the spectrum even when an O star varies", () => {
     const eclipsing = star({
       temperature: 9800,
       hotStarTemperature: 31_000,
       spectralType: "O8V",
       variable: "ECL",
     });
-    expect(temperatureIn(eclipsing)).toContain("31,000");
+    expect(temperatureIn(eclipsing)).toBeUndefined();
+    expect(said(eclipsing).notable).toContain("spectrum");
+    expect(said(eclipsing).notable).toContain("dims regularly");
   });
 
   it.each([

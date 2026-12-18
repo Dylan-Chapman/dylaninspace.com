@@ -73,6 +73,22 @@ describe("a galaxy behind in the viewer", () => {
     expect(shown.kind).toBe("Distant galaxy");
   });
 
+  it("leaves a common width ratio out of the summary", () => {
+    expect(
+      galaxyBehindInView(galaxy, { ...pinwheel, major: 16.4 }, solve).text,
+    ).toBe(seenAsItWas(galaxy.lightTravelYears, pinwheel));
+  });
+
+  it("compares only apparent widths for galaxies far behind", () => {
+    expect(
+      galaxyBehindInView(galaxy, { ...pinwheel, major: 41 }, solve).text,
+    ).toContain("100 times the width");
+    expect(
+      galaxyBehindInView({ ...galaxy, major: 4, minor: 1 }, pinwheel, solve)
+        .text,
+    ).toContain("four times as long");
+  });
+
   it("lists its size on the sky and its redshift to two figures", () => {
     const { details } = galaxyBehindInView(galaxy, pinwheel, solve);
     expect(details).toEqual({ onSky: "0.41′", redshift: "0.068" });

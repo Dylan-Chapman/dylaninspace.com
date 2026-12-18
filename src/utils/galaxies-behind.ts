@@ -120,6 +120,21 @@ export function seenAsItWas(lightTravelYears: number, main: MainObject) {
   return `${sentence}, about ${countInWords(times)} times as far into the past as ${main.name}.`;
 }
 
+function describeGalaxy(galaxy: GalaxyBehind, main: MainObject) {
+  const when = seenAsItWas(galaxy.lightTravelYears, main);
+  if (galaxy.minor && galaxy.major / galaxy.minor >= 3) {
+    const ratio = countInWords(Math.round(galaxy.major / galaxy.minor));
+    return `${when} In the photograph it looks about ${ratio} times as long as it is wide.`;
+  }
+  // In the Pinwheel photograph even a typical galaxy behind it looks
+  // about forty times smaller. Save the comparison for the smallest ones.
+  if (main.major && galaxy.major > 0 && main.major >= 75 * galaxy.major) {
+    const across = countInWords(roundRoughly(main.major / galaxy.major));
+    return `${when} On the sky, ${main.name} spans about ${across} times the width of this galaxy.`;
+  }
+  return when;
+}
+
 /** A galaxy far behind the photographed object, as the viewer marks it and its panel describes it. */
 export function galaxyBehindInView(
   galaxy: GalaxyBehind,
@@ -131,7 +146,7 @@ export function galaxyBehindInView(
     name: galaxy.name,
     wikipedia: galaxy.wikipedia,
     kind: "Distant galaxy",
-    text: seenAsItWas(galaxy.lightTravelYears, main),
+    text: describeGalaxy(galaxy, main),
     details: {
       onSky:
         describeExtent(galaxy) +

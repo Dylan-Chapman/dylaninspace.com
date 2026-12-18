@@ -89,7 +89,11 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
   distance={distance}
   inView={
     others.length || behind.length
-      ? { objects: others, behind, main: { name: mainName, distance } }
+      ? {
+          objects: others,
+          behind,
+          main: { name: mainName, distance, major: catalogSize?.major },
+        }
       : undefined
   }
   namesBelow={labelChoicesOf(entry).namesBelow}

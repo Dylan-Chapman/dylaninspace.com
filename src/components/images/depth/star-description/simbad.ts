@@ -149,6 +149,6 @@ export function whyNotAStarInSimbad(details?: StarDetails) {
   const galaxy = galaxyClassification(details);
   if (!galaxy || galaxy.status === "conflicting") return undefined;
   if (galaxy.status === "possible")
-    return `This may be ${galaxyDescription(galaxy.nucleus)} far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.`;
-  return "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.";
+    return `This may be ${galaxyDescription(galaxy.nucleus)} far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.`;
+  return "This galaxy lies far beyond the Milky Way. The distance estimate assumes it’s a star, so it doesn’t apply.";
 }

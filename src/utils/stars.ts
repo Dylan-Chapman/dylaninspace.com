@@ -236,6 +236,8 @@ export function readStars(buffer: ArrayBuffer): Stars {
  * listed is left out.
  */
 export interface StarDetails {
+  /** Added when the site compares stars before splitting the details into groups. */
+  distinction?: "nearest" | "near" | "bright";
   wikipedia?: string;
   /** The star's number in Gaia's third data release, Gaia DR3. */
   gaia: string;

@@ -36,7 +36,7 @@ describe("where a star is", () => {
     };
     const near = { likely: 5160, nearest: 5150, farthest: 5170 };
     expect(whereIs(star(undefined, near), rosette)).toContain(
-      "perhaps as far away as the Rosette Nebula itself",
+      "possibly as far away as the Rosette Nebula",
     );
   });
 
@@ -59,7 +59,7 @@ describe("where a star is", () => {
     };
     const near = { likely: 23_000, nearest: 20_000, farthest: 26_000 };
     expect(whereIs(star(undefined, near), pinwheel)).toBe(
-      "It’s about 23,000 light-⁠years from Earth, in our own galaxy, the Milky Way, not in the Pinwheel Galaxy.",
+      "About 23,000 light-⁠years away, in the Milky Way.",
     );
   });
 
@@ -75,7 +75,7 @@ describe("where a star is", () => {
       farthest: 1_000_000,
     });
     expect(whereIs(unknown, pinwheel)).toContain(
-      "It’s more than 1,000,000 light-⁠years from Earth",
+      "More than 1,000,000 light-⁠years away",
     );
     expect(distanceCertainty(unknown)).toContain(
       "more than 1,000,000 light-⁠years",
@@ -94,7 +94,7 @@ describe("where a star is", () => {
       farthest: 1_000_000,
     });
     expect(whereIs(unknown, rosette)).toBe(
-      "It’s more than 1,000,000 light-⁠years from Earth, far behind the Rosette Nebula.",
+      "More than 1,000,000 light-⁠years away, far behind the Rosette Nebula.",
     );
   });
 
@@ -193,8 +193,8 @@ describe("how well a star's distance is known", () => {
       far,
     );
     const { certainty } = said(estimated);
-    expect(certainty).toMatch(/^It’s too far or too faint .* is an estimate/);
-    expect(certainty).toContain("don’t fit a single star well");
+    expect(certainty).toMatch(/estimate.*single star/);
+    expect(certainty).toContain("fit a single star poorly");
   });
 
   it("leaves out color and brightness when the estimate didn't use them", () => {

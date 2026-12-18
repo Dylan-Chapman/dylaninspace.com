@@ -2,7 +2,7 @@
 import { simbadPageHref, vizierPageHref } from "@/utils/archive-hosts";
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
-import { fitsPoorly } from "./distance";
+import { fitsPoorly } from "@/utils/stellar-distance";
 import { nameOf } from "./simbad";
 import { gaiaTemperature, temperatureFromType } from "./temperature";
 import { variesLike } from "./variability";

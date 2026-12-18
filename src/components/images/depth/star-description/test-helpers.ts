@@ -27,11 +27,15 @@ export function star(
 // which is left out here so the sentences read as they're typed.
 const plain = (text?: string) => text?.replaceAll("\u2060", "");
 export const said = (chosen: ChosenStar) => {
-  const { kind, where, notable, certainty } = describeStar(chosen, rosette);
+  const { kind, where, notable, context, certainty } = describeStar(
+    chosen,
+    rosette,
+  );
   return {
     kind,
     where: plain(where)!,
     notable,
+    context,
     certainty: plain(certainty),
   };
 };
@@ -51,14 +55,17 @@ function kindOf<Kind extends string>(
   return found[0];
 }
 
-/** What the summary's one extra sentence is about, if it has one. */
-export const extraSentence = (chosen: ChosenStar) =>
-  kindOf(said(chosen).notable, [
-    ["brightness changes", /^Gaia saw/],
+/** Which observation the test is checking in the summary. */
+export const extraSentence = (chosen: ChosenStar) => {
+  const { rule, notable } = describeStar(chosen, rosette);
+  if (rule?.includes("Variability ") && notable) return "brightness changes";
+  return kindOf(notable, [
     ["hot by its spectral type", /spectrum/],
     ["may be hot", /may be a hot star/],
-    ["hot", /hot star/],
+    ["hot", /as hot as the Sun’s surface/],
+    ["solar", /about as hot as the Sun/],
   ]);
+};
 
 /** Where the summary puts the star, next to the photographed object. */
 export const placed = (chosen: ChosenStar) =>

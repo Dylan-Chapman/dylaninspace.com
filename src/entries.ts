@@ -3,6 +3,7 @@
  * images, newest first, with their links, glyphs, tags and reading times, and
  * an image's star data for its 3D view and the size its object is on the sky.
  */
+import { compareStars } from "@/utils/compare-stars";
 import fs from "node:fs";
 import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
@@ -99,6 +100,7 @@ export function starsWithDetails(file: string) {
       `${file} has ${details.length} stars, but the stars.bin beside it has ${stars.count}. Run npm run stars again for this image.`,
     );
   }
+  compareStars(stars, details);
   return { stars, details };
 }
 
