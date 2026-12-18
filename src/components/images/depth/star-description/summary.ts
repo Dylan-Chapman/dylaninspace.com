@@ -23,7 +23,7 @@ export interface Description {
   /** How Gaia saw its brightness change, or how hot it is, if anything. */
   notable?: string;
   /** How well its distance is known, and the range the dashed line shows. */
-  certainty: string;
+  certainty?: string;
 }
 
 export function describeStar(
@@ -37,7 +37,7 @@ export function describeStar(
     // Once the summary says the object isn't a star, a sentence that
     // describes it as one would contradict that.
     notable: notAStar ? undefined : notableAbout(star.details),
-    certainty: distanceCertainty(star),
+    certainty: notAStar ? undefined : distanceCertainty(star),
   };
 }
 

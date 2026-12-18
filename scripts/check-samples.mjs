@@ -1,6 +1,4 @@
-// Run after building the samples: fail if the sample draft appears anywhere
-// in them, such as its own page, a list, the archive or the sitemap, since
-// drafts are shown only by the dev server.
+// Check the draft stays private and the Pinwheel's article appears on its page.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -21,5 +19,18 @@ if (leaks.length > 0) {
   console.error(
     `The sample draft appears in ${leaks.join(", ")}, but drafts must stay out of the built site.`,
   );
+  process.exit(1);
+}
+
+const pinwheel = fs.readFileSync(
+  path.join(built, "images", "the-pinwheel-galaxy", "index.html"),
+  "utf-8",
+);
+if (
+  !/<a\b[^>]*href="https:\/\/en\.wikipedia\.org\/wiki\/Pinwheel_Galaxy"[^>]*>\s*Pinwheel Galaxy on Wikipedia/.test(
+    pinwheel,
+  )
+) {
+  console.error("The Pinwheel Galaxy's page is missing its Wikipedia link.");
   process.exit(1);
 }

@@ -113,10 +113,23 @@ describe("a galaxy in SIMBAD", () => {
     expect(placed(galaxy)).toBe("distance doesn't apply");
   });
 
+  it("recognizes NGC 5473 in the Pinwheel photograph as a galaxy in a group", () => {
+    const galaxy = star({
+      simbad: "NGC 5473",
+      kind: "GiG",
+      parallax: -0.237,
+      parallaxError: 0.266,
+    });
+    expect(said(galaxy).kind).toMatch(/galaxy/);
+    expect(placed(galaxy)).toBe("distance doesn't apply");
+    expect(said(galaxy).certainty).toBeUndefined();
+  });
+
   it("is described as possibly a galaxy when SIMBAD isn't sure", () => {
     const galaxy = said(star({ kind: "G?", ...unmeasured }));
     expect(galaxy.kind).toMatch(/possibly/i);
     expect(galaxy.where).toMatch(/possibly/);
+    expect(galaxy.certainty).toBeUndefined();
   });
 
   it("is described as a galaxy when Gaia measured no parallax at all", () => {

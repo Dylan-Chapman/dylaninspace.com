@@ -32,7 +32,7 @@ export const said = (chosen: ChosenStar) => {
     kind,
     where: plain(where)!,
     notable,
-    certainty: plain(certainty)!,
+    certainty: plain(certainty),
   };
 };
 

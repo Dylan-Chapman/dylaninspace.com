@@ -64,6 +64,7 @@ const KINDS: Record<string, string> = {
   Rad: "a source of radio waves",
   NIR: "a source of infrared light",
   G: "a galaxy",
+  GiG: "a galaxy",
   "G?": "possibly a galaxy",
   EmG: "a galaxy",
   SBG: "a galaxy",
@@ -83,7 +84,9 @@ const KINDS: Record<string, string> = {
 };
 // The kinds above that lie far beyond the Milky Way.
 const BEYOND = new Set(
-  "G G? EmG SBG rG QSO Q? AGN AG? Sy1 Sy2 SyG LIN Bla BLL BL? Bz?".split(" "),
+  "G GiG G? EmG SBG rG QSO Q? AGN AG? Sy1 Sy2 SyG LIN Bla BLL BL? Bz?".split(
+    " ",
+  ),
 );
 
 /**

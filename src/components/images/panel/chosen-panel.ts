@@ -41,6 +41,7 @@ export function chosenPanel(
   const scroll = part(about, "scroll");
   const summary = part(about, "summary");
   const wikipedia = part(about, "wikipedia");
+  const articleLink = wikipedia.querySelector("a")!;
   const handle = part(about, "handle");
   const peek = part(about, "peek");
 
@@ -73,7 +74,7 @@ export function chosenPanel(
     wikipedia.hidden = !title;
     if (title) {
       const { href, label } = wikipediaLink(title, name);
-      wikipedia.querySelector("a")!.href = href;
+      articleLink.href = href;
       part(wikipedia, "article").textContent = label;
     }
   }
@@ -112,8 +113,8 @@ export function chosenPanel(
       star.details?.wikipedia,
     );
     part(about, "deselect").ariaLabel = "Deselect the star";
-    part(about, "distance").hidden = false;
-    part(about, "certainty").textContent = certainty;
+    part(about, "distance").hidden = !certainty;
+    part(about, "certainty").textContent = certainty ?? "";
     fillSources(
       (star.details && lookUp(star.details)) ?? {},
       measurementsOf(star),
@@ -140,7 +141,11 @@ export function chosenPanel(
       }
     | undefined;
   const startDrag = (event: PointerEvent) => {
-    if (drag || event.button !== 0 || wikipedia.contains(event.target as Node))
+    if (
+      drag ||
+      event.button !== 0 ||
+      articleLink.contains(event.target as Node)
+    )
       return;
     const target = event.currentTarget as HTMLElement;
     if (
