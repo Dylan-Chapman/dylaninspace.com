@@ -31,9 +31,8 @@ const columns = `source_id, flags_flame, teff_gspphot, radius_gspphot,
  lum_flame, lum_flame_lower, lum_flame_upper,
  mass_flame, mass_flame_lower, mass_flame_upper`;
 
-// Gaia numbers in the same small patch of sky share their high bits.
-// Asking about whole patches includes nearby competing matches and avoids
-// joining three large tables in the archive's one-minute time limit.
+// The high bits of a Gaia number identify a patch of sky.
+// Include the whole patch so we can spot competing matches.
 export function sourceRanges(ids: string[], column = "source_id") {
   const patches = new Set(ids.map((id) => BigInt(id) >> 43n));
   const intervals: { first: bigint; last: bigint }[] = [];
@@ -153,9 +152,8 @@ export function solarEstimate(
   check?: StarHorseEstimate,
 ): StarDetails["solar"] {
   if (!old || !current || !canCompare(star)) return;
-  // DR3 uses the parallax directly. In DR4, reject poor input data and
-  // suspect temperatures. The third digit can warn about formal errors,
-  // so check the estimates across releases as well as their bounds.
+  // The releases use different flags. Require a parallax-based estimate
+  // in DR3 and allow DR4 warnings about the uncertainty itself.
   if (
     !/^[012]0$/.test(old.flags_flame ?? "") ||
     !/^[012]0[0-3][01]$/.test(current.flags_flame ?? "")
@@ -199,7 +197,6 @@ export function solarEstimate(
     old.flags_flame === "00" &&
     narrow(old, "mass_flame", 0.15) &&
     agree(mass, old.mass_flame, 1.1);
-  // Only fill a missing mass for a star with high surface gravity.
   // Giants can have very different masses at the same luminosity.
   const massAgreesWithStarHorse =
     old.flags_flame === "20" &&

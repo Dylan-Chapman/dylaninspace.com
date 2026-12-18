@@ -124,10 +124,8 @@ WHERE 1 = CONTAINS(
 )`.trim();
 }
 
-// The archive gives an anonymous query 60 seconds, and joining its tables
-// over a patch of sky can take longer. Looking a batch of this many stars up
-// in one table takes ten seconds or so, and each batch's answer is saved, so
-// a failed run picks up where it stopped.
+// Small batches keep archive queries from timing out and let a failed
+// fetch resume without repeating the batches that finished.
 const STARS_PER_LOOKUP = 1000;
 
 /**

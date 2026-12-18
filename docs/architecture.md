@@ -217,7 +217,7 @@ What the reader can do in it, and why it behaves as it does, is in [`viewer.md`]
 
 It needs the image's plate solve, the object's distance, as `distance` under `object` in the frontmatter, and its `depth` frontmatter, which gives the photograph with its stars removed and whether the object is another galaxy.
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
-The archive gives an anonymous query only a minute, so the script asks for the stars in the patch from Gaia's main table alone, then looks up the rest of their measurements in batches.
+To avoid timeouts, the script finds stars in Gaia's main table first, then looks up their measurements in batches.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies farther away.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by.
 It leaves out galaxies and their bright centers, including quasars, unless SIMBAD marks the identification as uncertain or Gaia measures a parallax at least three times its uncertainty.
@@ -229,9 +229,7 @@ It also measures how bright and wide the photograph shows a star, from the light
 `utils/stars.ts` writes and reads `stars.bin`, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
-For comparisons with the Sun, the script matches Gaia DR3 stars to DR4 through Gaia's list of probable matches, leaving out ambiguous pairs.
-It checks the DR4 estimates against DR3 and asks VizieR for the StarHorse catalog in the same patch of sky.
-StarHorse helps check which estimates to keep, so the browser needs only Gaia's values.
+The script [checks Gaia's estimates](stellar-measurements.md) against other Gaia releases and the StarHorse catalog from VizieR before saving comparisons with the Sun.
 The script also saves more of what Gaia and SIMBAD say about each star in `star-details.json`, in the same order as `stars.bin`, including the name the panel calls it by.
 
 The site serves each image's `stars.bin`, and only images that have one get the 3D view.
