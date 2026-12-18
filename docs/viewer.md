@@ -211,6 +211,10 @@ The paragraphs use the same type and color, and only appear when there's somethi
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
+For stars moving at least 0.1 arcsecond a year, the details give the rate across the sky when Gaia measured it well.
+For a variable star with enough readings to show a clear change, the details give the range in brightness after leaving out the brightest and faintest 5% of readings.
+This describes what Gaia saw during its visits, so the range can miss a brief eclipse.
+When the spectral type gives a single clear luminosity class, the details explain it beside the original code, as in "K0III (giant)".
 Gaia gives the kind of change in brightness, so the summary gives times typical of that kind without claiming a measured period for the star.
 An O star's temperature comes from its spectrum even when its brightness varies.
 With at least 100 stars whose distances Gaia measured well and whose positions fit a single star well, the panel can point out the nearest star or one among the nearest one percent.

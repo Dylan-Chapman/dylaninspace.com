@@ -17,7 +17,9 @@ export const MEASUREMENTS = {
     ["brightness", "Brightness"],
     ["temperature", "Temperature"],
     ["parallax", "Parallax"],
+    ["properMotion", "Across the sky"],
     ["fit", "Fit to one star"],
+    ["brightnessRange", "Brightness range"],
     ["variable", "Varies like"],
   ],
   simbad: [
@@ -66,6 +68,12 @@ export function measurementsOf({
       parallax === undefined || parallaxError === undefined
         ? undefined
         : `${parallax.toFixed(3)} ± ${parallaxError.toFixed(3)} mas`,
+    properMotion: details.properMotion
+      ? motionInWords(details.properMotion)
+      : undefined,
+    brightnessRange: details.brightnessRange
+      ? `${(details.brightnessRange / 100).toFixed(2)} mag (excluding the brightest 5% and faintest 5% of readings)`
+      : undefined,
     fit:
       ruwe === undefined
         ? undefined
@@ -75,12 +83,39 @@ export function measurementsOf({
       simbad?.replace(/^Gaia DR\d /, "") === gaia || simbad === nameOf(details)
         ? undefined
         : simbad,
-    spectralType,
+    spectralType: spectralType && describeSpectrum(spectralType),
     papers:
       papers === undefined
         ? undefined
         : `${papers.toLocaleString("en-US")} ${papers === 1 ? "paper" : "papers"}`,
   };
+}
+
+function motionInWords(milliarcseconds: number) {
+  const rate = Number((milliarcseconds / 1000).toPrecision(2));
+  return rate === 1
+    ? "about 1 arcsecond a year"
+    : "about " + rate + " arcseconds a year";
+}
+
+const luminosityClasses: Record<string, string> = {
+  I: "supergiant",
+  Ia: "supergiant",
+  Iab: "supergiant",
+  Ib: "supergiant",
+  II: "bright giant",
+  III: "giant",
+  IV: "subgiant",
+  V: "main sequence",
+};
+
+// A range, a colon or a second spectrum can qualify the luminosity class.
+function describeSpectrum(type: string) {
+  const match =
+    /^[OBAFGKM]\d(?:\.\d)?(Iab|Ia|Ib|I|II|III|IV|V)(?:n{1,2}e?|e|p|\(n\)|(?:n|\(n\))?\(\(f\)\)z?)?$/.exec(
+      type,
+    );
+  return match ? type + " (" + luminosityClasses[match[1]] + ")" : type;
 }
 
 const kelvin = (t: number) => t.toLocaleString("en-US");

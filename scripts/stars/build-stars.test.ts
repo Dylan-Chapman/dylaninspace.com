@@ -37,6 +37,15 @@ function gaiaRow(x: number, y: number, values: Partial<GaiaRow> = {}): GaiaRow {
     phot_bp_rp_excess_factor: 1.18,
     parallax: 0.6734,
     parallax_error: 0.0213,
+    pm: null,
+    pmra_error: null,
+    pmdec_error: null,
+    visibility_periods_used: null,
+    ipd_frac_multi_peak: null,
+    num_selected_g_fov: null,
+    trimmed_range_mag_g_fov: null,
+    std_dev_over_rms_err_mag_g_fov: null,
+    iqr_mag_g_fov: null,
     ruwe: 1.0437,
     teff_gspphot: 9876.5,
     teff_gspphot_lower: 9700,
@@ -390,5 +399,56 @@ describe("fromSimbad", () => {
   it("gives no other name when none of a star's other names is one people use", () => {
     const row = simbadRow("11", { main_id: "2MASS J06342882+0431039" });
     expect(fromSimbad(row, ["TASS4 663391"]).alias).toBeUndefined();
+  });
+});
+
+describe("motion and brightness changes", () => {
+  function details(values: Partial<GaiaRow>) {
+    return buildStars([gaiaRow(500, 500, values)], [], [], solve, patch)[0]
+      .details;
+  }
+
+  const moving = {
+    pm: 123.6,
+    pmra_error: 1,
+    pmdec_error: 2,
+    visibility_periods_used: 10,
+    ipd_frac_multi_peak: 2,
+  };
+  it("keeps fast motion only when both components are measured precisely and the positions fit well", () => {
+    expect(details(moving).properMotion).toBe(124);
+    for (const change of [
+      { pm: 99 },
+      { pmra_error: null },
+      { pmra_error: 10, pmdec_error: 10 },
+      { ruwe: 1.5 },
+      { visibility_periods_used: 9 },
+      { ipd_frac_multi_peak: 3 },
+    ]) {
+      expect(details({ ...moving, ...change }).properMotion).toBeUndefined();
+    }
+  });
+
+  const varying = {
+    best_class_name: "RS",
+    num_selected_g_fov: 30,
+    trimmed_range_mag_g_fov: 0.237,
+    std_dev_over_rms_err_mag_g_fov: 3,
+    iqr_mag_g_fov: 0.03,
+  };
+  it("keeps a variable star's trimmed range only when many readings show a clear change", () => {
+    expect(details(varying).brightnessRange).toBe(24);
+    for (const change of [
+      { best_class_name: "AGN" },
+      { best_class_name: null },
+      { num_selected_g_fov: 29 },
+      { trimmed_range_mag_g_fov: 0.09 },
+      { std_dev_over_rms_err_mag_g_fov: 2 },
+      { iqr_mag_g_fov: 0.02 },
+    ]) {
+      expect(
+        details({ ...varying, ...change }).brightnessRange,
+      ).toBeUndefined();
+    }
   });
 });

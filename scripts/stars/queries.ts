@@ -11,6 +11,15 @@ export type GaiaRow = {
   phot_bp_rp_excess_factor: number | null;
   parallax: number | null;
   parallax_error: number | null;
+  pm: number | null;
+  pmra_error: number | null;
+  pmdec_error: number | null;
+  visibility_periods_used: number | null;
+  ipd_frac_multi_peak: number | null;
+  num_selected_g_fov: number | null;
+  trimmed_range_mag_g_fov: number | null;
+  std_dev_over_rms_err_mag_g_fov: number | null;
+  iqr_mag_g_fov: number | null;
   ruwe: number | null;
   teff_gspphot: number | null;
   teff_gspphot_lower: number | null;
@@ -64,6 +73,16 @@ export const VARIABILITY = {
   columns: ["best_class_name"],
 } as const satisfies Lookup;
 
+export const LIGHT_CURVE = {
+  table: "gaiadr3.vari_summary",
+  columns: [
+    "num_selected_g_fov",
+    "trimmed_range_mag_g_fov",
+    "std_dev_over_rms_err_mag_g_fov",
+    "iqr_mag_g_fov",
+  ],
+} as const satisfies Lookup;
+
 /** The temperature from Gaia's fit for hot stars. */
 export const HOT_STAR_FIT = {
   table: "gaiadr3.astrophysical_parameters",
@@ -82,6 +101,7 @@ export type StarRow = Omit<
   [
     typeof DISTANCES,
     typeof VARIABILITY,
+    typeof LIGHT_CURVE,
     typeof HOT_STAR_FIT,
   ][number]["columns"][number]
 >;
@@ -92,6 +112,7 @@ export function starQuery(patch: SkyPatch): string {
   return `
 SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, phot_bp_rp_excess_factor,
   parallax, parallax_error, ruwe,
+  pm, pmra_error, pmdec_error, visibility_periods_used, ipd_frac_multi_peak,
   teff_gspphot, teff_gspphot_lower, teff_gspphot_upper
 FROM gaiadr3.gaia_source
 WHERE 1 = CONTAINS(

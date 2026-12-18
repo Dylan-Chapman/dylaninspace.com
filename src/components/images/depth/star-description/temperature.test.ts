@@ -208,7 +208,7 @@ describe("an O star", () => {
 
   it("leaves Gaia's temperature out of the details", () => {
     expect(temperatureIn(hd46150)).toBeUndefined();
-    expect(measurementsOf(hd46150).spectralType).toBe("O5V((f))z");
+    expect(measurementsOf(hd46150).spectralType).toContain("O5V((f))z");
   });
 
   it("uses the spectrum even when an O star varies", () => {

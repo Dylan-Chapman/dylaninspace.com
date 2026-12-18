@@ -250,6 +250,10 @@ export interface StarDetails {
    * 1.4 a poor one, which often means it has a close companion.
    */
   ruwe?: number;
+  /** Total proper motion in milliarcseconds per year. */
+  properMotion?: number;
+  /** The middle 90% of Gaia's G magnitudes, in hundredths of a magnitude. */
+  brightnessRange?: number;
   /**
    * The temperature at its surface, in kelvin, from Gaia's general fit of its
    * spectrum, which puts hot stars too cool, and the range it probably lies

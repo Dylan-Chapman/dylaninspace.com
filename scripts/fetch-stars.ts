@@ -28,6 +28,7 @@ import {
   aliasQuery,
   DISTANCES,
   HOT_STAR_FIT,
+  LIGHT_CURVE,
   lookupQueries,
   simbadQuery,
   starQuery,
@@ -83,11 +84,19 @@ const likely = withDistance.filter((row) =>
 console.log(
   `${withDistance.length} of them have distances. ${withDistance.length - likely.length} of those are left out as probably not stars of our galaxy.`,
 );
+const classified = withLookedUp(
+  likely,
+  VARIABILITY,
+  await lookUp(VARIABILITY, likely, "variable star classes"),
+);
+const variables = classified.filter(
+  (row) => row.best_class_name && row.best_class_name !== "AGN",
+);
 const gaia = withLookedUp(
   withLookedUp(
-    likely,
-    VARIABILITY,
-    await lookUp(VARIABILITY, likely, "variable star classes"),
+    classified,
+    LIGHT_CURVE,
+    await lookUp(LIGHT_CURVE, variables, "brightness ranges"),
   ),
   HOT_STAR_FIT,
   await lookUp(HOT_STAR_FIT, likely, "hot-star temperatures"),

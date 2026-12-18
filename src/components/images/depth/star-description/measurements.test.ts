@@ -18,3 +18,41 @@ describe("the details", () => {
     );
   });
 });
+
+it("explains a clear luminosity class alongside the original spectrum", () => {
+  for (const [spectralType, meaning] of [
+    ["O5V((f))z", "main sequence"],
+    ["O7.5III(n)((f))", "giant"],
+    ["A0Iab", "supergiant"],
+    ["F0II", "bright giant"],
+    ["K2IV", "subgiant"],
+  ]) {
+    expect(measurementsOf(star({ spectralType })).spectralType).toBe(
+      spectralType + " (" + meaning + ")",
+    );
+  }
+});
+it("leaves incomplete, uncertain and composite types as listed", () => {
+  for (const spectralType of [
+    "K0",
+    "B5:III",
+    "A2IV-V",
+    "G5V:",
+    "B0V+B1V",
+    "DA",
+    "M5III?",
+  ])
+    expect(measurementsOf(star({ spectralType })).spectralType).toBe(
+      spectralType,
+    );
+});
+it("gives an angular rate and a trimmed range, without implying a period", () => {
+  const rows = measurementsOf(
+    star({ properMotion: 2204, brightnessRange: 24 }),
+  );
+  expect(measurementsOf(star({ properMotion: 1010 })).properMotion).toContain(
+    "1 arcsecond a year",
+  );
+  expect(rows.properMotion).toContain("2.2 arcseconds a year");
+  expect(rows.brightnessRange).toMatch(/0.24 mag.*5%.*5%/);
+});

@@ -65,6 +65,51 @@ export function buildStars(
   );
 }
 
+// The combined error bounds the uncertainty along any direction of motion,
+// even when the two components are correlated.
+function properMotion(row: GaiaRow) {
+  const {
+    pm,
+    pmra_error: east,
+    pmdec_error: north,
+    ruwe,
+    visibility_periods_used: periods,
+    ipd_frac_multi_peak: multiple,
+  } = row;
+  if (
+    pm == null ||
+    pm < 100 ||
+    east == null ||
+    north == null ||
+    pm < 10 * Math.hypot(east, north) ||
+    ruwe == null ||
+    ruwe > 1.4 ||
+    periods == null ||
+    periods < 10 ||
+    multiple == null ||
+    multiple > 2
+  )
+    return;
+  return Math.round(pm);
+}
+
+// Require a spread even among the middle half of the readings, so a few
+// unusual observations alone can't suggest a large change.
+function brightnessRange(row: GaiaRow) {
+  const range = row.trimmed_range_mag_g_fov;
+  if (
+    !row.best_class_name ||
+    row.best_class_name === "AGN" ||
+    range == null ||
+    range < 0.1 ||
+    (row.num_selected_g_fov ?? 0) < 30 ||
+    (row.std_dev_over_rms_err_mag_g_fov ?? 0) < 3 ||
+    (row.iqr_mag_g_fov ?? 0) < 0.03
+  )
+    return;
+  return Math.round(range * 100);
+}
+
 /** A star before checking that Gaia measured its brightness and distance. */
 type Unchecked = Omit<
   FetchedStar,
@@ -108,6 +153,8 @@ function starFrom(
         hotStarTemperature: rounded(row.teff_esphs, -1),
         hotStarTemperatureRange: hotStarRange(row),
       }),
+      properMotion: properMotion(row),
+      brightnessRange: brightnessRange(row),
       variable: row.best_class_name ?? undefined,
       fromParallaxAlone: fromParallaxAlone || undefined,
       ...fromSimbad(simbad, aliases),
