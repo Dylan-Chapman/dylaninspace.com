@@ -1,8 +1,13 @@
 /** The star panel's summary: the kind of star, where it is, and at most one more sentence. */
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
-import { distanceCertainty, whereIs, type Photographed } from "./distance";
-import { listedKind, whyNotAStarInSimbad } from "./simbad";
+import {
+  distanceCertainty,
+  distanceTag,
+  whereIs,
+  type Photographed,
+} from "./distance";
+import { listedKind, nameOf, whyNotAStarInSimbad } from "./simbad";
 import {
   howHotByGaia,
   howHotForType,
@@ -43,6 +48,17 @@ export function describeStar(
 
 const whyNotAStar = (details?: StarDetails) =>
   whyNotAStarInGaia(details) ?? whyNotAStarInSimbad(details);
+
+export function stellarRange(star: ChosenStar) {
+  return whyNotAStar(star.details) ? undefined : star;
+}
+
+export function starTag(star: ChosenStar) {
+  return (
+    nameOf(star.details) ??
+    (stellarRange(star) ? distanceTag(star) : "This object")
+  );
+}
 
 function notableAbout(details?: StarDetails) {
   if (temperatureFromType(details)) return howHotForType(details?.spectralType);

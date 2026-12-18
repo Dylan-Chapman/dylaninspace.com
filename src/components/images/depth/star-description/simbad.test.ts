@@ -128,7 +128,7 @@ describe("a galaxy in SIMBAD", () => {
   it("is described as possibly a galaxy when SIMBAD isn't sure", () => {
     const galaxy = said(star({ kind: "G?", ...unmeasured }));
     expect(galaxy.kind).toMatch(/possibly/i);
-    expect(galaxy.where).toMatch(/possibly/);
+    expect(galaxy.where).toMatch(/may be/);
     expect(galaxy.certainty).toBeUndefined();
   });
 

@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
 import type { StarDetails } from "@/utils/stars";
+import { starTag, stellarRange } from "./summary";
 import { measurementsOf } from "./measurements";
 import { inFront, said, star, wellMeasured } from "./test-helpers";
+
+describe("a chosen star's distance on the stage and the scale", () => {
+  it("keeps the name of NGC 5473 without giving it a star's range", () => {
+    const galaxy = star({
+      simbad: "NGC 5473",
+      kind: "GiG",
+      parallax: -0.237,
+      parallaxError: 0.266,
+    });
+    expect(starTag(galaxy)).toBe("NGC 5473");
+    expect(stellarRange(galaxy)).toBeUndefined();
+  });
+
+  it("leaves a distance off the tag and the scale for an unnamed possible galaxy", () => {
+    for (const source of [star({ kind: "G?" }), star({ variable: "AGN" })]) {
+      expect(starTag(source)).toBe("This object");
+      expect(stellarRange(source)).toBeUndefined();
+    }
+  });
+
+  it("keeps a star's range when the parallax puts it nearby or the details are unavailable", () => {
+    for (const source of [star({ kind: "G", ...wellMeasured }), star()]) {
+      expect(starTag(source)).toMatch(/ ly$/);
+      expect(stellarRange(source)).toMatchObject(inFront);
+    }
+  });
+});
 
 // The exact words, in one place. When a sentence is reworded on purpose, run
 // `npx vitest -u` to update them, and read the change before committing.
@@ -68,14 +96,14 @@ describe("the panel's wording", () => {
         "eclipsing": "Gaia saw it dim at regular intervals, as a pair of stars does when one passes in front of the other.",
         "estimated": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from its color and brightness, and from how stars are usually spread in this direction.",
         "estimatedFromParallax": "It’s too far or too faint for Gaia to measure its distance directly, so the dashed line, from 7,000 to 9,000 light-years, is an estimate from how stars are usually spread in this direction.",
-        "galaxy": "SIMBAD lists this not as a star but as a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
-        "galaxyCenter": "Gaia’s measurements suggest this isn’t a star at all, but the bright center of a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
+        "galaxy": "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.",
+        "galaxyCenter": "Gaia’s measurements suggest this is the bright center of a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
         "hot": "It’s a hot star, about twice as hot as the Sun at its surface.",
         "hotByType": "Its spectrum shows it’s one of the hottest kinds of star, about seven times as hot as the Sun at its surface.",
         "hotRange": "It’s a hot star, two to three times as hot as the Sun at its surface.",
         "inFront": "It’s about 1,520 light-years from Earth, 3,700 light-years in front of the Rosette Nebula.",
         "mayBeHot": "It may be a hot star, though Gaia’s two estimates of its temperature disagree.",
-        "maybeGalaxy": "SIMBAD lists this as possibly not a star but a galaxy far beyond the Milky Way, in which case the distance shown for it doesn’t apply.",
+        "maybeGalaxy": "This may be a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
         "measuredWell": "Gaia measured its distance well: the dashed line shows it’s between 1,480 and 1,570 light-years away.",
         "onlyJust": "Gaia could only just measure its distance, so the dashed line runs all the way from 3,000 to 6,000 light-years.",
         "poorFit": "The dashed line runs from 1,480 to 1,570 light-years, but Gaia’s measurements of it don’t fit a single star well, often a sign of a close companion, so its distance may be even less certain than that.",

@@ -65,7 +65,7 @@ const VARIABLES: Record<string, { name: string; saw: string }> = {
   },
   AGN: {
     name: "a galaxy’s bright center",
-    saw: "Gaia’s measurements suggest this isn’t a star at all, but the bright center of a galaxy far beyond the Milky Way, so the distance shown for it doesn’t apply.",
+    saw: "Gaia’s measurements suggest this is the bright center of a galaxy far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.",
   },
 };
 

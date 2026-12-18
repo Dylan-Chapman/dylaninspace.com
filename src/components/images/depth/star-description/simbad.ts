@@ -166,10 +166,10 @@ export function listedKind(details?: StarDetails) {
 /** Why the distance doesn't apply, when SIMBAD lists the object as one far beyond the Milky Way. */
 export function whyNotAStarInSimbad(details?: StarDetails) {
   if (!details?.kind || !isBeyond(details)) return undefined;
-  const name = KINDS[details.kind].replace(/^possibly /, "");
-  return details.kind.endsWith("?")
-    ? `SIMBAD lists this as possibly not a star but ${name} far beyond the Milky Way, in which case the distance shown for it doesn’t apply.`
-    : `SIMBAD lists this not as a star but as ${name} far beyond the Milky Way, so the distance shown for it doesn’t apply.`;
+  const kind = KINDS[details.kind].replace(/^possibly /, "");
+  if (details.kind.endsWith("?"))
+    return `This may be ${kind} far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.`;
+  return "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.";
 }
 
 // SIMBAD sometimes lists a star as a galaxy from a single survey, so its word

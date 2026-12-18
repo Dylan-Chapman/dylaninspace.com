@@ -106,13 +106,18 @@ export function chosenPanel(
       star,
       photographed,
     );
+    const name = nameOf(star.details);
     heading(
       kind,
-      nameOf(star.details) ?? "This star",
+      name ?? (certainty ? "This star" : "This object"),
       notable ? `${where} ${notable}` : where,
       star.details?.wikipedia,
     );
-    part(about, "deselect").ariaLabel = "Deselect the star";
+    part(about, "deselect").ariaLabel = name
+      ? `Deselect ${name}`
+      : certainty
+        ? "Deselect the star"
+        : "Deselect the object";
     part(about, "distance").hidden = !certainty;
     part(about, "certainty").textContent = certainty ?? "";
     fillSources(

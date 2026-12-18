@@ -213,7 +213,8 @@ SIMBAD writes the Greek letter of a Bayer name in Latin letters, as in ksi Per, 
 A star numbered in a cluster's catalog, such as NGC 2244 173, is called by that name rather than "star 173 in NGC 2244", because Gaia puts many of the stars in those catalogs well in front of the cluster or behind it.
 An object SIMBAD lists as a galaxy, or possibly one, is described that way, unless Gaia measured a distance that puts it inside the Milky Way.
 When the summary says an object isn't a star, or may not be one, because SIMBAD lists it as a galaxy or Gaia classifies it as a galaxy's bright center, it says nothing more about it.
-The details leave out the range of distances estimated for a star, since that range would be misleading for a galaxy.
+The panel, the dashed line and the scale all leave out the range of distances estimated for a star, since that range would be misleading for a galaxy.
+Both views wait for the details before giving a distance in the tag, and use "This object" for a possible galaxy with no name.
 
 Gaia puts O stars far too cool, so when the summary gives the temperature from the spectral type, the details leave out Gaia's.
 For other stars, the summary calls a star hot only if Gaia's temperature is hot across all of its likely range.

@@ -7,7 +7,6 @@ import {
   pixelToSky,
   skyToPixel,
   type PlateSolve,
-  type StarDetails,
 } from "@/utils/stars";
 import { offersTrip } from "../offers-trip";
 import { pointOn } from "../point-on";
@@ -31,7 +30,8 @@ import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
 import { groupHas, stepThrough, type Group, type SkyPoint } from "../group";
-import { nameOf } from "./star-description/simbad";
+import { starAt, type ChosenStar } from "./star-description/chosen-star";
+import { starTag, stellarRange } from "./star-description/summary";
 import { labelChoices } from "../panel/label-choices";
 import { skyLookup } from "../sky-lookup";
 
@@ -210,6 +210,7 @@ export async function openDepthView(
   const others = scene.others ?? [];
   // The chosen star or object, as `choices` numbers them, or -1.
   let chosen = -1;
+  let range: ChosenStar | undefined;
   // What a link from the text shows together, the objects and the stars in
   // it, and whether every object is labeled over it.
   let group: Group | undefined;
@@ -361,7 +362,7 @@ export async function openDepthView(
       tripDrawn?.clear();
       scale.showDistance(fromEarth);
     }
-    marks.show({ eye, aim, along }, chosen, gestures.hovered);
+    marks.show({ eye, aim, along }, chosen, gestures.hovered, range);
     return fade !== wantedFade;
   }
 
@@ -383,6 +384,11 @@ export async function openDepthView(
     )(travel.tripAt(along));
   }
 
+  function showRange(next: ChosenStar | undefined) {
+    range = next;
+    scale.showRange(range);
+  }
+
   // Chooses a star or an object, or with -1 deselects it. The panel waits
   // for a star's details, so its text doesn't change while the reader is
   // reading it.
@@ -395,7 +401,7 @@ export async function openDepthView(
     motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
     marks.choose(choice);
     const object = choices.objectOf(choice);
-    if (choice < 0 || object >= 0) scale.showRange(undefined);
+    showRange(undefined);
     labeling.offer(others[object]);
     if (choice < 0) return panel.close();
     if (object >= 0) {
@@ -406,36 +412,23 @@ export async function openDepthView(
     }
     const star = choice;
     panel.wait();
-    const [likely, nearest, farthest] = [
-      stars.distance[star],
-      stars.nearest[star],
-      stars.farthest[star],
-    ];
     detailsOf(star).then((details) => {
       if (chosen !== star) return;
-      panel.show(
-        {
-          likely,
-          nearest,
-          farthest,
-          magnitude: stars.magnitude[star] / 1000,
-          details,
-        },
-        photographed,
-      );
-      nameStar(star, details);
+      const source = starAt(stars, star, details);
+      showRange(stellarRange(source));
+      panel.show(source, photographed);
+      nameStar(star, source);
       labeling.offer({ simbad: details?.simbad });
       keepInView();
       motion.redraw();
     });
-    scale.showRange({ nearest, likely, farthest });
     motion.redraw();
   }
 
-  function nameStar(star: number, details: StarDetails | undefined) {
-    if (details?.simbad) simbadOfStar.set(star, details.simbad);
-    const name = nameOf(details);
-    if (name) marks.nameStar(star, name);
+  function nameStar(star: number, source: ChosenStar) {
+    const simbad = source.details?.simbad;
+    if (simbad) simbadOfStar.set(star, simbad);
+    marks.nameStar(star, starTag(source));
   }
 
   // Where a star or object is in the view's space. Objects lie on the photograph.
@@ -499,7 +492,7 @@ export async function openDepthView(
     for (const star of groupStars)
       detailsOf(star).then((details) => {
         if (group !== shown) return;
-        nameStar(star, details);
+        nameStar(star, starAt(stars, star, details));
         motion.redraw();
       });
     motion.redraw();

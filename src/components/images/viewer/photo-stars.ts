@@ -2,8 +2,8 @@
 import { pixelToSky, readStars, type Stars } from "@/utils/stars";
 import type { Scene } from "../depth/depth-view";
 import { NOTICEABLE, starOnSky } from "../depth/find-star";
-import { distanceTag } from "../depth/star-description/distance";
-import { nameOf } from "../depth/star-description/simbad";
+import { starAt } from "../depth/star-description/chosen-star";
+import { starTag } from "../depth/star-description/summary";
 import { starDetailsFrom } from "../depth/star-details";
 import { reachOnPhotograph, starRingRadius } from "../depth/star-light";
 import type { SkyPoint } from "../group";
@@ -88,18 +88,10 @@ export function photoStars(
     });
     const mark: StarMark = { ring, label };
     sizeRing(star, mark);
-    // A star with no name, which only the 3D view can choose, is tagged
-    // with its distance there, so it's tagged the same way here.
-    name.textContent = distanceTag({
-      likely: stars!.distance[star],
-      nearest: stars!.nearest[star],
-      farthest: stars!.farthest[star],
-    });
+    name.textContent = "…";
     detailsOf(star).then((details) => {
       mark.simbad = details?.simbad;
-      const named = nameOf(details);
-      if (!named) return;
-      name.textContent = named;
+      name.textContent = starTag(starAt(stars!, star, details));
       onRenamed();
     });
     return mark;
@@ -167,13 +159,7 @@ export function photoStars(
     async describe(star: number) {
       const details = await detailsOf(star);
       return {
-        star: {
-          likely: stars!.distance[star],
-          nearest: stars!.nearest[star],
-          farthest: stars!.farthest[star],
-          magnitude: stars!.magnitude[star] / 1000,
-          details,
-        },
+        star: starAt(stars!, star, details),
         photographed: {
           distance: scene.distance,
           name: scene.name ?? "the photographed object",

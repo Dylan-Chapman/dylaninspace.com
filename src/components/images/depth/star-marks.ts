@@ -16,7 +16,7 @@ import {
 import { lineNearStar } from "./line-near-star";
 import { outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
-import { distanceTag } from "./star-description/distance";
+import type { ChosenStar } from "./star-description/chosen-star";
 import {
   NEAREST_MARK,
   shareAheadOfReader,
@@ -275,17 +275,32 @@ export function starMarks(
     eye: number[],
     aim: number[],
     along: number,
+    range: ChosenStar | undefined,
   ): ChosenMark | undefined {
     const [w, h] = [stage.clientWidth, stage.clientHeight];
     const star = onLine(chosen, stars.distance[chosen], eye, aim, along);
     const seen = star.ahead >= NEAREST_MARK;
     const ring = seen ? ringAround(chosen, eye) : 0;
 
+    const name = {
+      x: star.x,
+      y: star.y,
+      halfWidth: ring,
+      halfHeight: ring,
+      belowFirst: starNameBelow(chosen),
+    };
+    const path = seen ? circle(star.x, star.y, ring) : "";
+    rings.forEach((r) => r.setAttribute("d", path));
+    if (!range) {
+      hideDashes();
+      return seen ? { name } : undefined;
+    }
+
     // Each dash covers the same number of light-years, so perspective makes
-    // further dashes shorter, like a road's markings. Dashes also narrow
+    // more distant dashes shorter, like a road's markings. Dashes also narrow
     // toward the far end, which shows which way the line runs even from far
     // away, where perspective barely changes their width.
-    const [nearest, farthest] = [stars.nearest[chosen], stars.farthest[chosen]];
+    const { nearest, farthest } = range;
     const pointAt = (share: number) => {
       const point = onLine(
         chosen,
@@ -344,22 +359,12 @@ export function starMarks(
     clearAround(dashesClear, star, clear);
     clearAround(dashEdgesClear, star, Math.max(0, clear - DASH_EDGE));
 
-    if (!seen) {
-      rings.forEach((r) => r.setAttribute("d", ""));
-      return undefined;
-    }
-    rings.forEach((r) => r.setAttribute("d", circle(star.x, star.y, ring)));
+    if (!seen) return undefined;
     const line = Array.from({ length: DASHES + 1 }, (_, i) =>
       pointAt(i / DASHES),
     );
     return {
-      name: {
-        x: star.x,
-        y: star.y,
-        halfWidth: ring,
-        halfHeight: ring,
-        belowFirst: starNameBelow(chosen),
-      },
+      name,
       keepClear: lineNearStar(line, star, {
         from: clear,
         to: clear + NAME_REACH,
@@ -376,7 +381,7 @@ export function starMarks(
 
     /**
      * Rings and labels the objects and stars a link from the text shows
-     * together. A star is tagged with its distance until it's named.
+     * together.
      */
     showGroup(objects: number[], shown: number[]) {
       groupObjects = objects;
@@ -385,11 +390,7 @@ export function starMarks(
         shown.map((star) => {
           const copy = starTag.content.firstElementChild!.cloneNode(true);
           const label = copy as HTMLElement;
-          label.querySelector("[data-object-name]")!.textContent = distanceTag({
-            likely: stars.distance[star],
-            nearest: stars.nearest[star],
-            farthest: stars.farthest[star],
-          });
+          label.querySelector("[data-object-name]")!.textContent = "…";
           starTag.before(label);
           return [star, label];
         }),
@@ -412,15 +413,7 @@ export function starMarks(
       tagged = choice;
       if (choice < 0) return;
       const object = choices.objectOf(choice);
-      if (object >= 0) {
-        tagText.textContent = objectNames[object];
-        return;
-      }
-      tagText.textContent = distanceTag({
-        likely: stars.distance[choice],
-        nearest: stars.nearest[choice],
-        farthest: stars.farthest[choice],
-      });
+      tagText.textContent = object >= 0 ? objectNames[object] : "…";
     },
 
     /** Moves the marks to where the stars and objects are on the stage. */
@@ -428,6 +421,7 @@ export function starMarks(
       { eye, aim, along }: { eye: number[]; aim: number[]; along: number },
       chosen: number,
       hovered: number,
+      range: ChosenStar | undefined,
     ) {
       let hoverPath = "";
       const hoveredObject = choices.objectOf(hovered);
@@ -451,7 +445,7 @@ export function starMarks(
           ? undefined
           : chosenObject >= 0
             ? markObject(chosenObject, aim, along)
-            : markStar(chosen, eye, aim, along);
+            : markStar(chosen, eye, aim, along, range);
       drawNames(
         aim,
         along,
