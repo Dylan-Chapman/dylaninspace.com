@@ -1,17 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { galaxyStatus } from "./stellar-distance";
+import { galaxyClassification } from "./stellar-distance";
 
-describe("galaxyStatus", () => {
+describe("galaxyClassification", () => {
   const source = { gaia: "1", kind: "QSO", parallaxError: 0.125 };
 
   it("questions a galaxy identification when the parallax reaches three times its uncertainty", () => {
-    expect(galaxyStatus({ ...source, parallax: 0.374 })).toBe("confirmed");
-    expect(galaxyStatus({ ...source, parallax: 0.375 })).toBe("conflicting");
+    expect(galaxyClassification({ ...source, parallax: 0.374 })?.status).toBe(
+      "confirmed",
+    );
+    expect(galaxyClassification({ ...source, parallax: 0.375 })?.status).toBe(
+      "conflicting",
+    );
   });
 
   it("distinguishes uncertain SIMBAD identifications even without a parallax", () => {
-    expect(galaxyStatus({ ...source, kind: "AGN" })).toBe("confirmed");
-    expect(galaxyStatus({ ...source, kind: "AG?" })).toBe("possible");
-    expect(galaxyStatus({ ...source, kind: "*" })).toBeUndefined();
+    expect(galaxyClassification({ ...source, kind: "AGN" })?.status).toBe(
+      "confirmed",
+    );
+    expect(galaxyClassification({ ...source, kind: "AG?" })?.status).toBe(
+      "possible",
+    );
+    expect(galaxyClassification({ ...source, kind: "*" })).toBeUndefined();
   });
 });

@@ -5,7 +5,7 @@ import {
   type StarDetails,
 } from "../../src/utils/stars.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
-import { galaxyStatus } from "../../src/utils/stellar-distance.ts";
+import { galaxyClassification } from "../../src/utils/stellar-distance.ts";
 import { LIGHT_YEARS_PER_PARSEC } from "../shared/units.ts";
 import type { AliasRow, GaiaRow, SimbadRow } from "./queries.ts";
 import { bestAlias, iauName, simbadName } from "./simbad-names.ts";
@@ -53,7 +53,7 @@ export function buildStars(
           star.distance != null &&
           star.nearest != null &&
           star.farthest != null &&
-          galaxyStatus(star.details) !== "confirmed",
+          galaxyClassification(star.details)?.status !== "confirmed",
       )
       // Stars equally bright are ordered by their Gaia number, so fetching
       // again saves them in the same order.

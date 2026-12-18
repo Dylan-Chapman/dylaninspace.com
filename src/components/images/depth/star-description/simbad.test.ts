@@ -125,6 +125,15 @@ describe("a galaxy in SIMBAD", () => {
     expect(said(galaxy).certainty).toBeUndefined();
   });
 
+  it.each(["LSB", "bCG", "H2G", "GiP", "GiC", "BiC"])(
+    "recognizes a galaxy listed as %s",
+    (kind) => {
+      const galaxy = star({ kind, ...unmeasured });
+      expect(said(galaxy).kind).toBe("A galaxy");
+      expect(placed(galaxy)).toBe("distance doesn't apply");
+    },
+  );
+
   it("is described as possibly a galaxy when SIMBAD isn't sure", () => {
     const galaxy = said(star({ kind: "G?", ...unmeasured }));
     expect(galaxy.kind).toMatch(/possibly/i);

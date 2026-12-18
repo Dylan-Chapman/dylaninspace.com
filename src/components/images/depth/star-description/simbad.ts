@@ -1,7 +1,7 @@
 /** What SIMBAD lists a star as, and its name if people can say it. */
 import { isSayable } from "@/utils/star-names";
 import type { StarDetails } from "@/utils/stars";
-import { galaxyStatus } from "@/utils/stellar-distance";
+import { galaxyClassification } from "@/utils/stellar-distance";
 
 /**
  * The kinds of object SIMBAD lists stars as, under SIMBAD's codes, in plain
@@ -63,24 +63,6 @@ const KINDS: Record<string, string> = {
   X: "a source of X-rays",
   Rad: "a source of radio waves",
   NIR: "a source of infrared light",
-  G: "a galaxy",
-  GiG: "a galaxy",
-  "G?": "possibly a galaxy",
-  EmG: "a galaxy",
-  SBG: "a galaxy",
-  rG: "a galaxy",
-  QSO: "a galaxy’s bright center",
-  "Q?": "possibly a galaxy’s bright center",
-  AGN: "a galaxy’s bright center",
-  "AG?": "possibly a galaxy’s bright center",
-  Sy1: "a galaxy’s bright center",
-  Sy2: "a galaxy’s bright center",
-  SyG: "a galaxy’s bright center",
-  LIN: "a galaxy’s bright center",
-  Bla: "a galaxy’s bright center",
-  BLL: "a galaxy’s bright center",
-  "BL?": "possibly a galaxy’s bright center",
-  "Bz?": "possibly a galaxy’s bright center",
 };
 
 /**
@@ -148,19 +130,25 @@ const superscript = (number: number) =>
 
 /** The kind of object SIMBAD lists a star as, such as "A young star". */
 export function listedKind(details?: StarDetails) {
-  if (!details?.kind || galaxyStatus(details) === "conflicting")
-    return undefined;
-  const kind = KINDS[details.kind];
+  if (!details?.kind) return undefined;
+  const galaxy = galaxyClassification(details);
+  if (galaxy?.status === "conflicting") return undefined;
+  const kind = galaxy
+    ? (galaxy.status === "possible" ? "possibly " : "") +
+      galaxyDescription(galaxy.nucleus)
+    : KINDS[details.kind];
   return kind && kind[0].toUpperCase() + kind.slice(1);
 }
+
+const galaxyDescription = (nucleus: boolean) =>
+  nucleus ? "a galaxy’s bright center" : "a galaxy";
 
 /** Why the distance doesn't apply, when SIMBAD lists the object as one far beyond the Milky Way. */
 export function whyNotAStarInSimbad(details?: StarDetails) {
   if (!details?.kind) return undefined;
-  const status = galaxyStatus(details);
-  if (!status || status === "conflicting") return undefined;
-  const kind = KINDS[details.kind].replace(/^possibly /, "");
-  if (status === "possible")
-    return `This may be ${kind} far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.`;
+  const galaxy = galaxyClassification(details);
+  if (!galaxy || galaxy.status === "conflicting") return undefined;
+  if (galaxy.status === "possible")
+    return `This may be ${galaxyDescription(galaxy.nucleus)} far beyond the Milky Way. If so, we can’t estimate its distance as we would for a star.`;
   return "This galaxy lies far beyond the Milky Way. The distance estimate based on Gaia’s measurements assumes we’re looking at a star, so it doesn’t apply here.";
 }

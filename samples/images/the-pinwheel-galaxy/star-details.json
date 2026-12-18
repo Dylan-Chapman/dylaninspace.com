@@ -5492,7 +5492,6 @@
 {"gaia":"1513166220182346368","parallax":0.449,"parallaxError":1.006,"ruwe":0.97},
 {"gaia":"1609299747324367232","parallax":2.231,"parallaxError":1.252,"ruwe":1.02},
 {"gaia":"1657373251837989632","parallax":0.019,"parallaxError":1.187,"ruwe":1.09},
-{"gaia":"1609299438080449536","parallax":0.991,"parallaxError":1.022,"ruwe":1.14,"simbad":"SDSS J140309.77+542614.2","kind":"BiC","papers":1},
 {"gaia":"1609203780569917440","parallax":1.699,"parallaxError":0.811,"ruwe":1.05},
 {"gaia":"1513191229777189888","parallax":1.572,"parallaxError":0.801,"ruwe":1.05},
 {"gaia":"1609404888117311104","parallax":1.193,"parallaxError":0.887,"ruwe":1.06},

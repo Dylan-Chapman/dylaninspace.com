@@ -84,6 +84,24 @@ describe("buildStars", () => {
     expect(stars).toEqual([]);
   });
 
+  it("excludes the brightest galaxy in a cluster in the Pinwheel photograph", () => {
+    const gaia = "1609299438080449536";
+    const stars = buildStars(
+      [
+        gaiaRow(500, 500, {
+          source_id: gaia,
+          parallax: 0.991,
+          parallax_error: 1.022,
+        }),
+      ],
+      [simbadRow(gaia, { main_id: "SDSS J140309.77+542614.2", otype: "BiC" })],
+      [],
+      solve,
+      patch,
+    );
+    expect(stars).toEqual([]);
+  });
+
   it("keeps possible galaxies, conflicting measurements and Gaia-only classifications", () => {
     const stars = buildStars(
       [
