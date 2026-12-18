@@ -56,6 +56,7 @@ When there's room neither above nor below, a name goes to the right of its ring,
 Once placed, a name stays where it is while there's room, and moves to a better place only once it has a few pixels to spare there, so it doesn't flip back and forth as the reader zooms or moves.
 A name that runs out of room everywhere keeps its side, so the chosen one slides off the stage with its ring rather than jumping around it.
 In the dev server, the panel of a chosen object or star has a "Move name below" button that adds it to that list, or "Move name above" to take it off, in either view.
+If the name fits on the requested side when the button is pressed, it moves there even without the usual few pixels to spare.
 The panel's dev buttons share a row marked "Dev", so they're easy to tell apart from what readers see.
 The 3D view follows the same list, so switching to it at Earth, where it looks like the photograph, doesn't move the name back over what it would cover.
 Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names find more room as the reader zooms in.

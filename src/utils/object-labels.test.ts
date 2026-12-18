@@ -85,6 +85,18 @@ describe("where objects' names go", () => {
     ).toBe("below");
   });
 
+  it("moves below or above as soon as asked, even with only two pixels to spare", () => {
+    const above = { side: "above", align: "middle" } as const;
+    const below = { side: "below", align: "middle", belowFirst: true } as const;
+    expect(
+      placeNames([named(500, 748, { was: above, belowFirst: true })], area)[0]
+        ?.side,
+    ).toBe("below");
+    expect(placeNames([named(500, 52, { was: below })], area)[0]?.side).toBe(
+      "above",
+    );
+  });
+
   it("keeps clear of a mark it mustn't cover, moving aside first", () => {
     const line = { left: 440, right: 470, top: 340, bottom: 380 };
     expect(placeNames([named(500, 400)], area, [line])).toEqual([

@@ -1,6 +1,6 @@
 /** Places objects' names beside their outlines on the screen, so no name covers another. */
 import type { Box } from "@/utils/boxes";
-import { nameAt, placeNames, type NameSide } from "@/utils/object-labels";
+import { nameAt, placeNames, type PreviousPlace } from "@/utils/object-labels";
 
 // The short line from an outline to its name, in pixels of the screen, as
 // long as ObjectName draws it.
@@ -20,7 +20,7 @@ export interface ShownName {
 // Where each name is now, which it keeps while that's clear, and also when it
 // has no room, so it moves off the screen with its outline rather than jump
 // above it.
-const places = new WeakMap<HTMLElement, NameSide>();
+const places = new WeakMap<HTMLElement, PreviousPlace>();
 
 /** Forgets where a name was, so it goes to its best place next time, such as when it names something else. */
 export const forgetPlace = (label: HTMLElement) => places.delete(label);
@@ -73,7 +73,10 @@ export function placeObjectNames(
     const place =
       placed[i] ??
       nameAt(name, places.get(label) ?? { side: "above", align: "middle" });
-    if (placed[i]) places.set(label, { side: place.side, align: place.align });
+    if (placed[i]) {
+      const { side, align } = place;
+      places.set(label, { side, align, belowFirst: name.belowFirst });
+    }
     label.toggleAttribute("data-unplaced", !placed[i]);
     label.dataset.side = place.side;
     label.dataset.align = place.align;
