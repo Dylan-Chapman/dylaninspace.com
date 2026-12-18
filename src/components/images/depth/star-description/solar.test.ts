@@ -21,6 +21,9 @@ it("rounds small fractions, similar stars and large multiples", () => {
   expect(compareWithSun({ ...solar, radius: 1.01, luminosity: 1.02 })).toMatch(
     /about as wide.*about as much/,
   );
+  expect(compareWithSun({ ...solar, radius: 2.5, luminosity: 10 })).toMatch(
+    /2.5 times as wide.*ten times/,
+  );
   expect(compareWithSun({ ...solar, radius: 3.78, luminosity: 506 })).toMatch(
     /four times as wide.*510 times/,
   );

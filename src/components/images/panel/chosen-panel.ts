@@ -90,9 +90,12 @@ export function chosenPanel(
   // Shows the sections with a link to look the star or object up, each with
   // the rows it has values for.
   function fillSources(
-    links: { gaia?: string; simbad?: string },
+    links: { gaia?: string; dr4?: string; simbad?: string },
     values: Partial<Record<Measurement, string>>,
   ) {
+    const dr4 = part<HTMLAnchorElement>(about, "dr4");
+    if (links.dr4) dr4.href = links.dr4;
+    else dr4.removeAttribute("href");
     for (const source of ["gaia", "simbad"] as const) {
       const section = about.querySelector<HTMLElement>(
         `[data-panel-source="${source}"]`,

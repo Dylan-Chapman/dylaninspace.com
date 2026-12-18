@@ -1,5 +1,5 @@
 /** How hot a star is, from Gaia's fits of its spectrum or from its spectral type. */
-import { inWords } from "./solar";
+import { countInWords } from "@/utils/number-words";
 import type { StarDetails } from "@/utils/stars";
 
 // A star at least this hot, in kelvin, is called hot and compared with the
@@ -136,9 +136,9 @@ function asHotAsTheSun(low: number, high = low) {
   const most = Math.round(high / SUN);
   const times =
     fewest !== most
-      ? `${inWords(fewest)} to ${inWords(most)} times`
+      ? `${countInWords(fewest)} to ${countInWords(most)} times`
       : fewest === 2
         ? "about twice"
-        : `about ${inWords(fewest)} times`;
+        : `about ${countInWords(fewest)} times`;
   return `${times} as hot as the Sun’s surface`;
 }

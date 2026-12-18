@@ -6,10 +6,10 @@ import {
   parallaxStrength,
 } from "../../src/utils/stellar-distance.ts";
 import { askArchive, GAIA } from "../shared/archive.ts";
+import { sourceRanges, uniqueMatches } from "./gaia-matches.ts";
 import type { SkyPatch } from "./sky-patch.ts";
 import { starHorseEstimates, type StarHorseEstimate } from "./starhorse.ts";
 
-type Match = { source_id: string; dr3_source_id: string };
 type Model = {
   source_id: string;
   flags_flame: string | null;
@@ -31,23 +31,6 @@ const columns = `source_id, flags_flame, teff_gspphot, radius_gspphot,
  lum_flame, lum_flame_lower, lum_flame_upper,
  mass_flame, mass_flame_lower, mass_flame_upper`;
 
-// The high bits of a Gaia number identify a patch of sky.
-// Include the whole patch so we can spot competing matches.
-export function sourceRanges(ids: string[], column = "source_id") {
-  const patches = new Set(ids.map((id) => BigInt(id) >> 43n));
-  const intervals: { first: bigint; last: bigint }[] = [];
-  for (const patch of [...patches].sort((a, b) => Number(a - b))) {
-    const first = patch << 43n;
-    const last = ((patch + 1n) << 43n) - 1n;
-    const previous = intervals.at(-1);
-    if (previous && previous.last + 1n === first) previous.last = last;
-    else intervals.push({ first, last });
-  }
-  return intervals
-    .map(({ first, last }) => `${column} BETWEEN ${first} AND ${last}`)
-    .join(" OR ");
-}
-
 export async function addSolarEstimates(
   stars: StarDetails[],
   patch: SkyPatch,
@@ -56,15 +39,10 @@ export async function addSolarEstimates(
   const candidates = stars.filter(canCompare);
   if (!candidates.length) return;
   const ids = candidates.map((s) => s.gaia);
-  const matches = await askArchive<Match>(
-    GAIA,
-    `SELECT source_id, dr3_source_id
-FROM gaiadr4.dr3_neighbourhood
-WHERE probable_match = 'true' AND (${sourceRanges(ids, "dr3_source_id")})`,
-    { refresh },
+  const byDr3 = await uniqueMatches(ids, (query) =>
+    askArchive(GAIA, query, { refresh }),
   );
-  const byDr3 = uniqueMatches(matches);
-  const dr4 = ids.flatMap((id) => byDr3.get(id) ?? []);
+  const dr4 = [...byDr3.values()];
   if (!dr4.length) return;
   async function models(table: string, numbers: string[]) {
     const rows = await askArchive<Model>(
@@ -89,18 +67,6 @@ WHERE radius_flame IS NOT NULL AND (${sourceRanges(numbers)})`,
         checks.get(star.gaia),
       );
   }
-}
-
-export function uniqueMatches(matches: Match[]) {
-  const byDr3 = Map.groupBy(matches, (row) => row.dr3_source_id);
-  const byDr4 = Map.groupBy(matches, (row) => row.source_id);
-  const unique = new Map<string, string>();
-  for (const [id, rows] of byDr3) {
-    const next = rows[0].source_id;
-    if (rows.length === 1 && byDr4.get(next)?.length === 1)
-      unique.set(id, next);
-  }
-  return unique;
 }
 
 function canCompare(star: StarDetails) {
@@ -145,6 +111,9 @@ function agree(a: number | null, b: number | null, ratio: number) {
   );
 }
 
+// These are editorial tolerances for rounded comparisons with the Sun.
+// Allow more spread in luminosity because it depends on the fourth power
+// of temperature. Mass needs closer agreement between models.
 export function solarEstimate(
   star: StarDetails,
   old: Model | undefined,

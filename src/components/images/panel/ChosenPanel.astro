@@ -143,7 +143,22 @@ const sources = [
                     class="col-span-2 grid grid-cols-subgrid items-baseline"
                   >
                     <dt class="label text-ink-muted">{label}</dt>
-                    <dd data-panel-value class="text-ink" />
+                    {name === "dr4" ? (
+                      <dd class="text-ink">
+                        <a
+                          data-panel-dr4
+                          aria-label="View this star in Gaia DR4"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="underline decoration-rule underline-offset-2 hover:text-accent"
+                        >
+                          <span data-panel-value />
+                          &nbsp;<span aria-hidden="true">↗</span>
+                        </a>
+                      </dd>
+                    ) : (
+                      <dd data-panel-value class="text-ink" />
+                    )}
                   </div>
                 ))}
               </dl>

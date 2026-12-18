@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { SIMBAD_HOSTS, VIZIER_HOSTS } from "../../src/utils/archive-hosts.ts";
-import { parseCsv, parseVizierTsv, type CsvRow } from "./csv.ts";
+import { isVizierTable, parseCsv, parseVizierTsv, type CsvRow } from "./csv.ts";
 import { fail } from "./fail.ts";
 
 export interface Archive {
@@ -81,7 +81,11 @@ export async function savedAnswer(
   );
   if (!refresh && fs.existsSync(saved)) {
     const answer = fs.readFileSync(saved, "utf8");
-    if (extension !== "csv" || isTable(answer)) {
+    const usable =
+      extension === "tsv"
+        ? isVizierTable(answer, query)
+        : extension !== "csv" || isTable(answer);
+    if (usable) {
       console.log(`Using the answer from ${archive.name} saved in ${saved}.`);
       return answer;
     }
@@ -104,9 +108,11 @@ async function fetchVizier(query: string): Promise<string> {
     try {
       const response = await fetch(`${address}?${query}`);
       const text = await response.text();
-      if (response.ok && isTable(text)) return text;
+      if (response.ok && isVizierTable(text, query)) return text;
       console.warn(
-        `It didn't answer: ${response.status} ${response.statusText}`,
+        response.ok
+          ? "VizieR returned an incomplete table or an error."
+          : `It didn't answer: ${response.status} ${response.statusText}`,
       );
     } catch (error) {
       console.warn(`It couldn't be reached: ${(error as Error).message}`);

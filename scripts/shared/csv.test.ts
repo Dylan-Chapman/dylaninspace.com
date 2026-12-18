@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv, parseVizierTsv } from "./csv.ts";
+import { isVizierTable, parseCsv, parseVizierTsv } from "./csv.ts";
 
 describe("parseCsv", () => {
   it("reads each row as an object keyed by the header's columns", () => {
@@ -107,5 +107,32 @@ describe("parseVizierTsv", () => {
     expect(
       parseVizierTsv("#Comment\n\nSh2\tDiam\n \tarcmin\n----\t----\n"),
     ).toEqual([]);
+  });
+});
+
+describe("VizieR answers", () => {
+  const query = "-source=I/354/starhorse2021&-out=Source,mass50";
+  const header = "Source\tmass50\n \tMsun\n----\t----\n";
+  const empty =
+    "#Table\tI_354_starhorse2021:\n#Column\tSource\t(I19)\n#Column\tmass50\t(F9.6)";
+  it("recognizes both forms of a catalog with no matches", () => {
+    for (const text of [header, empty]) {
+      expect(isVizierTable(text, query)).toBe(true);
+      expect(parseVizierTsv(text)).toEqual([]);
+    }
+  });
+  it("rejects errors even after valid rows and rejects incomplete tables", () => {
+    for (const text of [
+      "#INFO Error=Timeout",
+      empty + "\n#INFO\tError=Timeout",
+      header + "123\t1.2\n#INFO QUERY_STATUS=OVERFLOW",
+      "<html>Unavailable</html>",
+      "Source\n----",
+      header + "123",
+      "Source\tmass50",
+    ]) {
+      expect(isVizierTable(text, query)).toBe(false);
+    }
+    expect(isVizierTable(header + "123\t", query)).toBe(true);
   });
 });

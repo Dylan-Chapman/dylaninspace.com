@@ -154,13 +154,11 @@ function temperatureInWords(details: StarDetails) {
   return `${kelvin(temperature.kelvin)} K`;
 }
 
-/**
- * Where to look a star up, by source: Gaia's entry for it in VizieR, and
- * SIMBAD's entry for a star SIMBAD lists.
- */
-export function lookUp({ gaia, simbad }: StarDetails) {
+/** Use each Gaia release's own number for the star. */
+export function lookUp({ gaia, solar, simbad }: StarDetails) {
   return {
     gaia: vizierPageHref(`-source=I/355/gaiadr3&Source=${gaia}`),
+    dr4: solar && `https://gaia.aip.de/gaia/viewer/dr4/${solar.dr4}`,
     simbad: simbad && simbadPageHref(`Gaia DR3 ${gaia}`),
   };
 }

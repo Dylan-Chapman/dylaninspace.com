@@ -32,6 +32,40 @@ export function parseCsv(csv: string): CsvRow[] {
   );
 }
 
+/** Check for a complete answer before trusting or saving a VizieR table. */
+export function isVizierTable(answer: string, query: string) {
+  const columns = new URLSearchParams(query).get("-out")?.split(",");
+  if (
+    !columns ||
+    /^\s*#(?:INFO\s+)?(?:error|overflow|query_status\s*=\s*(?:error|overflow))\b/im.test(
+      answer,
+    )
+  )
+    return false;
+
+  const lines = answer.split(/\r?\n/);
+  const data = lines.filter((line) => line.trim() && !line.startsWith("#"));
+  // With no matches, VizieR can send just the table and column descriptions.
+  if (!data.length) {
+    const described = lines
+      .filter((line) => line.startsWith("#Column\t"))
+      .map((line) => line.split("\t")[1]);
+    return (
+      lines.some((line) => line.startsWith("#Table\t")) &&
+      columns.every((name) => described.includes(name))
+    );
+  }
+  const header = data[0].split("\t").map((name) => name.trim());
+  if (!columns.every((name) => header.includes(name))) return false;
+  const separator = data.findIndex((line) => /^-+(?:\t-+)*$/.test(line));
+  return (
+    separator > 0 &&
+    data
+      .slice(separator)
+      .every((line) => line.split("\t").length === header.length)
+  );
+}
+
 /**
  * Rows of a table VizieR sends back as tab-separated text, keyed by column,
  * with numbers read as numbers and null for empty values. VizieR starts with

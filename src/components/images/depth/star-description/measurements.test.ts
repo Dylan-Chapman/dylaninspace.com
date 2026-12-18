@@ -7,6 +7,15 @@ describe("the details", () => {
     expect(measurementsOf(star())).toEqual({});
   });
 
+  it("links the DR4 estimates to their own record even when the star changed numbers", () => {
+    const gaia = "3131243815503954304";
+    const dr4 = "3131243815503954305";
+    const links = lookUp({ gaia, solar: { dr4, radius: 1, luminosity: 1 } });
+    expect(links.gaia).toContain(gaia);
+    expect(links.dr4).toBe(`https://gaia.aip.de/gaia/viewer/dr4/${dr4}`);
+    expect(lookUp({ gaia }).dr4).toBeUndefined();
+  });
+
   it("links to SIMBAD only for a star SIMBAD lists", () => {
     const gaia = "3131777319158582272";
     expect(lookUp({ gaia })).toEqual({

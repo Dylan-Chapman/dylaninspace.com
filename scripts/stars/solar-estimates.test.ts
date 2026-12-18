@@ -1,32 +1,6 @@
 import { expect, it } from "vitest";
-import {
-  solarEstimate,
-  sourceRanges,
-  uniqueMatches,
-} from "./solar-estimates.ts";
+import { solarEstimate } from "./solar-estimates.ts";
 
-it("joins adjacent sky patches without rounding the ends of Gaia numbers", () => {
-  const step = 1n << 43n;
-  const a = step * 300000n;
-  expect(
-    sourceRanges(
-      [a + step, a, a + 1n, a + 3n * step].map(String),
-      "dr3_source_id",
-    ),
-  ).toBe(
-    `dr3_source_id BETWEEN ${a} AND ${a + 2n * step - 1n} OR dr3_source_id BETWEEN ${a + 3n * step} AND ${a + 4n * step - 1n}`,
-  );
-});
-it("rejects matches where a star split or two stars merged between releases", () => {
-  const matches = [
-    ["1", "4"],
-    ["1", "5"],
-    ["2", "6"],
-    ["3", "6"],
-    ["7", "8"],
-  ].map(([dr3_source_id, source_id]) => ({ dr3_source_id, source_id }));
-  expect([...uniqueMatches(matches)]).toEqual([["7", "8"]]);
-});
 const star = {
   gaia: "1",
   ruwe: 1,
