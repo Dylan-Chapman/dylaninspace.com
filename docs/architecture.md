@@ -227,7 +227,7 @@ Before saving, the script checks the plate solve by finding moderately bright st
 It also measures how bright and wide the photograph shows a star, from the light that stars add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them; on a photograph stretched so hard that bright stars have white middles, it measures fainter ones instead.
 
 `utils/stars.ts` writes and reads `stars.bin`, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
-The dev server groups the summaries for every star by the combination of observations at `/design/stars/<slug>.txt`.
+When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 The script also saves more of what Gaia and SIMBAD say about each star in `star-details.json`, in the same order as `stars.bin`, including the name the panel calls it by.
 

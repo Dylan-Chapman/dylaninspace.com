@@ -19,6 +19,28 @@ it("rounds the difference from the Sun and skips wide ranges and hot spectral ty
   ).toBeUndefined();
 });
 
+it.each([3800, 5850, 12_000])(
+  "keeps %i K in the details without comparing it when bounds are missing",
+  (temperature) => {
+    const source = star({ temperature, temperatureRange: null });
+    expect(said(source).notable).toBeUndefined();
+    expect(temperatureIn(source)).toContain(
+      temperature.toLocaleString("en-US"),
+    );
+  },
+);
+
+it("respects the hot fit’s uncertainty even when the two estimates agree", () => {
+  const fits = { temperature: 9500, hotStarTemperature: 11_000 };
+  expect(
+    said(star({ ...fits, hotStarTemperatureRange: null })).notable,
+  ).toBeUndefined();
+  expect(
+    said(star({ ...fits, hotStarTemperatureRange: [9000, 13000] })).notable,
+  ).toBeUndefined();
+  expect(extraSentence(star({ ...fits, temperatureRange: null }))).toBe("hot");
+});
+
 describe("a temperature Gaia gives as one number", () => {
   it("takes the hot-star fit when the two fits agree", () => {
     expect(

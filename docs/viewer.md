@@ -172,6 +172,8 @@ At Earth the view never moves, so the photograph always looks as it was taken.
 
 Beside the stage, the star's details are always shown below the summary.
 Under the stage, the panel first shows the summary alone, with the top of the details fading out below it; dragging or tapping the bar at its top, or tapping the faded details, shows them too, and dragging the bar down closes the panel.
+The panel under the stage takes up at most half the window, including its handle.
+When the summary fills that space, the reader can scroll through it and straight into the details without changing the panel's height.
 Keyboard and screen reader users reach the details by moving into them, which opens the panel to its full height.
 It keeps its height when the reader chooses another star, and goes back to the summary alone when the reader drags, pinches or scrolls the view, so the sky comes back without closing the panel.
 
@@ -215,6 +217,7 @@ With at least 100 stars whose distances Gaia measured well and whose positions f
 It can also point out a star among the ten brightest by Gaia's measurements that's farther away than most of those with good distances.
 The comparisons allow for the ranges of likely distances, so overlapping ranges never decide which star is nearer.
 The site makes these comparisons before splitting the details into groups, so the reader only needs to fetch one group.
+When Gaia omits either bound of a temperature estimate, the details still give the estimate but the summary leaves out the comparison with the Sun.
 For a temperature close to the Sun's or much cooler, the panel compares the star's surface with the Sun's only when Gaia gives a narrow estimate and there's no hot-star fit or O, B or A classification.
 
 A star with a name in the IAU's catalog of star names, the list the sky charts name stars from, is called by that name, so Menkib is called Menkib in the 3D view as on the charts, even though SIMBAD's main name for it is ξ Per.

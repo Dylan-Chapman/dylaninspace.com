@@ -148,9 +148,10 @@ export function hotStarFitApplies(spectralType: string | null | undefined) {
   return !COOLER_THAN_A5.test(spectralType ?? "");
 }
 
-function hotStarRange(row: GaiaRow): [number, number] | undefined {
+function hotStarRange(row: GaiaRow): StarDetails["hotStarTemperatureRange"] {
   const { teff_esphs: temperature, teff_esphs_uncertainty: uncertainty } = row;
-  if (temperature == null || uncertainty == null) return undefined;
+  if (temperature == null) return undefined;
+  if (uncertainty == null) return null;
   return wideRange(
     temperature,
     temperature - uncertainty,
@@ -193,15 +194,16 @@ const WIDE = 0.2;
 
 /**
  * The range a temperature probably lies in, rounded to tens, only if it's
- * wider than a fifth of the temperature: a narrower one doesn't change what
- * the panel says.
+ * wider than a fifth of the temperature. A missing bound is saved as null
+ * so the panel can tell it apart from a narrow range.
  */
 export function wideRange(
   temperature: number | null,
   low: number | null,
   high: number | null,
-): [number, number] | undefined {
-  if (temperature == null || low == null || high == null) return undefined;
+): StarDetails["temperatureRange"] {
+  if (temperature == null) return undefined;
+  if (low == null || high == null) return null;
   if (high - low <= WIDE * temperature) return undefined;
   return [rounded(low, -1)!, rounded(high, -1)!];
 }

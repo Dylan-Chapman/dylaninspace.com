@@ -12,11 +12,8 @@ import {
 } from "../depth/star-description/measurements";
 import { nameOf } from "../depth/star-description/simbad";
 import { describeStar } from "../depth/star-description/summary";
+import { panelHeights } from "./panel-height";
 
-// At most this much of the window's height, so the stage keeps room to show the star.
-const TALL = 0.5;
-// How many pixels of the details show below the summary, faded out, as a sign there's more.
-const PEEK = 28;
 // Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
 
@@ -45,15 +42,19 @@ export function chosenPanel(
   const handle = part(about, "handle");
   const peek = part(about, "peek");
 
-  const heightOf = (showing: boolean) =>
-    showing
-      ? Math.min(scroll.scrollHeight, innerHeight * TALL)
-      : Math.min(summary.offsetHeight + PEEK, scroll.scrollHeight);
-  const fit = () =>
-    about.style.setProperty(
-      "--panel-height",
-      `${heightOf(about.hasAttribute("data-more"))}px`,
+  const heights = () =>
+    panelHeights(
+      innerHeight,
+      handle.offsetHeight,
+      summary.offsetHeight,
+      scroll.scrollHeight,
     );
+  const fit = () => {
+    const { expanded, collapsed, scrollable } = heights();
+    about.toggleAttribute("data-long", scrollable && handle.offsetHeight > 0);
+    const height = about.hasAttribute("data-more") ? expanded : collapsed;
+    about.style.setProperty("--panel-height", `${height}px`);
+  };
   const showDetails = (showing: boolean) => {
     if (about.hasAttribute("data-more") === showing) return;
     about.toggleAttribute("data-more", showing);
@@ -162,7 +163,9 @@ export function chosenPanel(
     const target = event.currentTarget as HTMLElement;
     if (
       target === summary &&
-      (event.pointerType === "mouse" || about.hasAttribute("data-more"))
+      (event.pointerType === "mouse" ||
+        about.hasAttribute("data-more") ||
+        about.hasAttribute("data-long"))
     )
       return;
     target.setPointerCapture(event.pointerId);
@@ -186,7 +189,7 @@ export function chosenPanel(
     const height = drag.from + drag.startY - y;
     about.style.setProperty(
       "--panel-height",
-      `${Math.min(Math.max(height, 0), heightOf(true))}px`,
+      `${Math.min(Math.max(height, 0), heights().expanded)}px`,
     );
   };
   const endDrag = (event: PointerEvent) => {
@@ -200,7 +203,7 @@ export function chosenPanel(
         showDetails(!about.hasAttribute("data-more"));
       return fit();
     }
-    if (!rising && scroll.offsetHeight < heightOf(false) * CLOSE_BELOW)
+    if (!rising && scroll.offsetHeight < heights().collapsed * CLOSE_BELOW)
       return onClose();
     showDetails(rising);
     fit();
@@ -211,6 +214,16 @@ export function chosenPanel(
     grip.addEventListener("pointerup", endDrag, { signal });
     grip.addEventListener("pointercancel", endDrag, { signal });
   }
+  // A long summary already fills the panel, so scrolling leads straight
+  // into the details without a second gesture.
+  scroll.addEventListener(
+    "scroll",
+    () => {
+      if (scroll.scrollTop > 0 && about.hasAttribute("data-long"))
+        showDetails(true);
+    },
+    { signal },
+  );
   // A keyboard or screen reader reaching the details shows them.
   about.addEventListener(
     "focusin",
@@ -224,6 +237,7 @@ export function chosenPanel(
   addEventListener("resize", fit, { signal });
 
   const open = () => {
+    scroll.scrollTop = 0;
     about.removeAttribute("data-loading");
     fit();
     about.setAttribute("data-open", "");

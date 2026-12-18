@@ -57,8 +57,11 @@ export function gaiaTemperature({
   if (general !== undefined && hot !== undefined) {
     const coolest = Math.min(general, hot);
     const hottest = Math.max(general, hot);
-    if (hottest <= DISAGREE * coolest) return { kelvin: hot };
-    if (coolest < HOT && !HOT_TYPE.test(spectralType ?? "")) {
+    if (
+      hottest > DISAGREE * coolest &&
+      coolest < HOT &&
+      !HOT_TYPE.test(spectralType ?? "")
+    ) {
       return { either: [coolest, hottest] };
     }
   }
@@ -110,6 +113,11 @@ export function howHotByGaia(details?: StarDetails) {
         }
       : undefined;
   }
+  const bounds =
+    details?.hotStarTemperature === undefined
+      ? details?.temperatureRange
+      : details.hotStarTemperatureRange;
+  if (bounds === null) return;
   // A star is called hot only if all of its likely range is.
   const [low, high] = "range" in gaia ? gaia.range : [gaia.kelvin, gaia.kelvin];
   if (low >= HOT)

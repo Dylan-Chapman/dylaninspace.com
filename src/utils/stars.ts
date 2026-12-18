@@ -256,7 +256,8 @@ export interface StarDetails {
    * in, only when that's wider than a fifth of the temperature.
    */
   temperature?: number;
-  temperatureRange?: [number, number];
+  /** Both fits use null for missing bounds and omit a narrow range. */
+  temperatureRange?: [number, number] | null;
   /**
    * The temperature from Gaia's fit with models made for hot stars, which it
    * runs on many O, B and A stars, and its range, again only when that's wider
@@ -264,7 +265,7 @@ export interface StarDetails {
    * lists as type A5 or cooler.
    */
   hotStarTemperature?: number;
-  hotStarTemperatureRange?: [number, number];
+  hotStarTemperatureRange?: [number, number] | null;
   /**
    * The kind of change in brightness Gaia saw, as Gaia names it, such as
    * "ECL" for an eclipsing pair of stars.

@@ -9,7 +9,13 @@
  * `astro dev --mode samples`).
  */
 import { getImage } from "astro:assets";
-import { images, starFileOf, starsHref, type ImageEntry } from "@/entries";
+import {
+  images,
+  starDetailsFileOf,
+  starFileOf,
+  starsHref,
+  type ImageEntry,
+} from "@/entries";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
@@ -46,9 +52,11 @@ const button =
         title={image.data.title}
         lede="Every Gaia star brighter than the chosen magnitude is ringed where the plate solve puts it. Each bright star should sit in the middle of its ring."
       />
-      <a class="label underline" href={`/design/stars/${image.id}.txt`}>
-        Star descriptions by rule
-      </a>
+      {starDetailsFileOf(image) && (
+        <a class="label underline" href={`/design/stars/${image.id}.txt`}>
+          Star descriptions by rule
+        </a>
+      )}
     </div>
 
     <form

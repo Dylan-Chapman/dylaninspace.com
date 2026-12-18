@@ -261,6 +261,25 @@ describe("buildStars", () => {
     expect(star.details.hotStarTemperatureRange).toBeUndefined();
   });
 
+  it("preserves missing uncertainties in both fits when the details are saved", () => {
+    const [star] = buildStars(
+      [
+        gaiaRow(500, 500, {
+          teff_gspphot_lower: null,
+          teff_esphs_uncertainty: null,
+        }),
+      ],
+      [],
+      [],
+      solve,
+      patch,
+    );
+    expect(JSON.parse(JSON.stringify(star.details))).toMatchObject({
+      temperatureRange: null,
+      hotStarTemperatureRange: null,
+    });
+  });
+
   it("keeps the hot-star fit for a B star, with its range when that's wide", () => {
     const [star] = buildStars(
       [gaiaRow(500, 500, { source_id: "11", teff_esphs_uncertainty: 2100 })],
@@ -323,10 +342,10 @@ describe("wideRange", () => {
     expect(wideRange(10_000, 9800, 10_200)).toBeUndefined();
   });
 
-  it("leaves out a range when any of its values is missing", () => {
+  it("marks a missing bound only when there is a temperature", () => {
     expect(wideRange(null, 8000, 12_000)).toBeUndefined();
-    expect(wideRange(10_000, null, 12_000)).toBeUndefined();
-    expect(wideRange(10_000, 8000, null)).toBeUndefined();
+    expect(wideRange(10_000, null, 12_000)).toBeNull();
+    expect(wideRange(10_000, 8000, null)).toBeNull();
   });
 });
 
