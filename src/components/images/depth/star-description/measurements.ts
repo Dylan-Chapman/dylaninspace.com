@@ -109,13 +109,19 @@ const luminosityClasses: Record<string, string> = {
   V: "main sequence",
 };
 
-// A range, a colon or a second spectrum can qualify the luminosity class.
+// Only accept suffixes that leave the luminosity class unambiguous.
+const spectralSuffix = /^(?:n{1,2}e?|e|p|\(n\)|(?:n|\(n\))?\(\(f\)\)z?)$/;
+const chemicalSuffix = /^(?:Sr|\(Sr\))(?:Si)?$/;
+
 function describeSpectrum(type: string) {
-  const match =
-    /^[OBAFGKM]\d(?:\.\d)?(Iab|Ia|Ib|I|II|III|IV|V)(?:n{1,2}e?|e|p|\(n\)|(?:n|\(n\))?\(\(f\)\)z?)?$/.exec(
-      type,
-    );
-  return match ? type + " (" + luminosityClasses[match[1]] + ")" : type;
+  const match = /^[OBAFGKM]\d(?:\.\d)?(Iab|Ia|Ib|III|II|IV|I|V)(.*)$/.exec(
+    type,
+  );
+  if (!match) return type;
+  const [, luminosity, suffix] = match;
+  if (suffix && !spectralSuffix.test(suffix) && !chemicalSuffix.test(suffix))
+    return type;
+  return type + " (" + luminosityClasses[luminosity] + ")";
 }
 
 const kelvin = (t: number) => t.toLocaleString("en-US");

@@ -1,6 +1,6 @@
 # Stellar measurements in the four sample photographs
 
-The panel can say more about 614 stars, including 82 of the 400 stars in the four bright samples, without adding a sentence to every summary.
+The panel can say more about 618 stars, including 82 of the 400 stars in the four bright samples, without adding a sentence to every summary.
 HD 25329 moves about 2.2 arcseconds a year across the sky.
 For HD 46150, the reader can now see that the V in its spectral type means it is on the main sequence.
 
@@ -16,7 +16,7 @@ Meeting a threshold does not establish that a model is correct.
 | ------------------- | --------: | -------: | ---------: | --------: |
 | Saved stars         | 60081/100 | 5798/100 |  80968/100 | 63529/100 |
 | SIMBAD spectrum     |    423/76 |   102/15 |     225/86 |    151/56 |
-| Explained class     |    219/51 |     40/2 |       29/6 |     57/17 |
+| Explained class     |    221/51 |     40/2 |       31/6 |     57/17 |
 | Proper motion       | 60081/100 | 5798/100 |  80968/100 | 63529/100 |
 | Precise motion      |  16136/75 |  4277/74 |   30232/80 |  18552/83 |
 | Fast and precise    |      18/1 |     29/2 |       39/3 |      10/1 |
@@ -24,10 +24,10 @@ Meeting a threshold does not establish that a model is correct.
 | Usable range        |       1/0 |      4/1 |      173/2 |       7/0 |
 | Period or frequency |      91/0 |      6/1 |      227/1 |      95/0 |
 | Period candidates   |      10/0 |      3/1 |       27/1 |       7/0 |
-| Any new detail      |    235/51 |     68/4 |     239/10 |     72/17 |
+| Any new detail      |    237/51 |     68/4 |     241/10 |     72/17 |
 
 - [SIMBAD spectral types](https://simbad.cds.unistra.fr/Pages/guide/chD.htx) give a luminosity class separately from the temperature class.
-  Keep the original type and explain a single clear [class I through V](https://www.astronomy.ohio-state.edu/thompson.1847/1101/lecture_temperature_brightness.html), including common O-star suffixes.
+  Keep the original type and explain a single clear [class I through V](https://www.astronomy.ohio-state.edu/thompson.1847/1101/lecture_temperature_brightness.html), even when common O-star suffixes or [marks for strontium and silicon](https://stdatu.stsci.edu/spec_class/spec_class_tables.html) follow the class.
   Leave composites, ranges and uncertain types alone.
   A class alone gives no particular radius or luminosity.
 - [Gaia's main catalog](https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html) gives total angular motion and errors on the two components.
