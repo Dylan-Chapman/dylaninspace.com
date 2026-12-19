@@ -10,22 +10,26 @@ const WIDEST_EVEN_RANGE = 20;
 // many, so the names don't run into each other.
 const MOST_NAMED_MARKS = 5;
 
+// An axis in powers of ten can't reach Earth, so Earth goes this share of the
+// axis before its first mark, far enough for their names not to touch.
+export const EARTH_GAP = 0.1;
+
 export interface DepthScale {
   /** "even" counts light-years from Earth; "powers" steps by powers of ten. */
   kind: "even" | "powers";
   /** How far along the axis a distance is, from 0 at its start to 1 at its end. */
   at: (distance: number) => number;
-  /** The distances the axis marks, and whether each one is named. */
+  /** The distances the axis marks, Earth first, and whether each one is named. */
   marks: { distance: number; named: boolean }[];
 }
 
 /**
  * The axis for objects at `objects` light-years, with stars at `stars`. The
- * objects decide the kind of axis. An even axis starts at Earth and ends at a
- * round distance past the farthest object, so stars farther than that are
- * left off. An axis in powers of ten starts at the power of ten below the
- * nearest star, or the nearest object without stars, and ends at the
- * farthest object.
+ * objects decide the kind of axis. Both start at Earth. An even axis ends at
+ * a round distance past the farthest object, so stars farther than that are
+ * left off. An axis in powers of ten jumps from Earth to the power of ten
+ * below the nearest star, or the nearest object without stars, and ends at
+ * the farthest object.
  */
 export function depthScale(objects: number[], stars: number[]): DepthScale {
   const nearest = Math.min(...objects);
@@ -51,11 +55,18 @@ export function depthScale(objects: number[], stars: number[]): DepthScale {
   const everyOther = powers.length > MOST_NAMED_MARKS;
   return {
     kind: "powers",
-    at: (distance) => (Math.log10(distance) - start) / (end - start),
-    marks: powers.map((power, i) => ({
-      distance: 10 ** power,
-      named: !everyOther || i % 2 === 0,
-    })),
+    at: (distance) =>
+      distance === 0
+        ? 0
+        : EARTH_GAP +
+          ((1 - EARTH_GAP) * (Math.log10(distance) - start)) / (end - start),
+    marks: [
+      { distance: 0, named: true },
+      ...powers.map((power, i) => ({
+        distance: 10 ** power,
+        named: !everyOther || i % 2 === 0,
+      })),
+    ],
   };
 }
 

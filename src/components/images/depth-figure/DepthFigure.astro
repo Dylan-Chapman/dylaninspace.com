@@ -6,7 +6,7 @@
  * in light-years, seen from a little to the side.
  */
 import { getImage } from "astro:assets";
-import { depthScale, markName } from "@/utils/depth-scale";
+import { depthScale, EARTH_GAP, markName } from "@/utils/depth-scale";
 import { halfHeightOf, halfWidthOf, placeNames } from "@/utils/object-labels";
 import { turnedView } from "./turned-view";
 
@@ -99,10 +99,13 @@ const drawn = [
 ].sort((a, b) => b.at - a.at);
 
 // The axis runs along the layers' lowest corner, so its names are clear of
-// everything drawn above it.
+// everything drawn above it. On an axis in powers of ten, the stretch from
+// Earth to the first mark is dashed, since it isn't to scale.
 const axisAt = (at: number) => point(width, height, at);
 const [axisStartX, axisStartY] = axisAt(0);
 const [axisEndX, axisEndY] = axisAt(1);
+const [axisJumpX, axisJumpY] =
+  scale.kind === "powers" ? axisAt(EARTH_GAP) : [axisStartX, axisStartY];
 const lastNamed = scale.marks.findLastIndex(({ named }) => named);
 const marks = scale.marks.map(({ distance, named }, i) => {
   const [x, y] = axisAt(along(distance));
@@ -110,12 +113,14 @@ const marks = scale.marks.map(({ distance, named }, i) => {
   return { x, y, named, name };
 });
 
-const edges = [
+const corners = [
   [0, 0],
   [width, 0],
-  [0, height],
   [width, height],
-].map(([x, y]) => [point(x, y, 0), point(x, y, 1)]);
+  [0, height],
+];
+const edges = corners.map(([x, y]) => [point(x, y, 0), point(x, y, 1)]);
+const farEnd = corners.map(([x, y]) => point(x, y, 1).join(",")).join(" ");
 
 // Names go above or below their cut-outs, the photographed object's first.
 // Their size is estimated from the number of letters, about half the type's
@@ -204,6 +209,7 @@ const labels = places.flatMap((place, i) => {
         {edges.map(([[x1, y1], [x2, y2]]) => (
           <line x1={x1} y1={y1} x2={x2} y2={y2} />
         ))}
+        <polygon points={farEnd} />
       </g>
       {drawn.map(({ i, dot }) =>
         dot ? (
@@ -231,7 +237,14 @@ const labels = places.flatMap((place, i) => {
         ),
       )}
       <g class="stroke-paper-50/60" stroke-width="0.75">
-        <line x1={axisStartX} y1={axisStartY} x2={axisEndX} y2={axisEndY} />
+        <line
+          x1={axisStartX}
+          y1={axisStartY}
+          x2={axisJumpX}
+          y2={axisJumpY}
+          stroke-dasharray="2 3"
+        />
+        <line x1={axisJumpX} y1={axisJumpY} x2={axisEndX} y2={axisEndY} />
         {marks.map(({ x, y }) => (
           <line x1={x} y1={y} x2={x} y2={y + 5} />
         ))}

@@ -54,13 +54,22 @@ const width = (kind: "even" | "powers", at: number) => {
   return point(2000, 750, at)[0] - point(0, 750, at)[0];
 };
 
-it("grows the layers from a point at Earth on an even axis, as the view from Earth does", () => {
-  expect(width("even", 0)).toBeCloseTo(0);
-  expect(width("even", 1)).toBeCloseTo(2 * width("even", 0.5));
-});
+it.each(["even", "powers"] as const)(
+  "grows the layers from a point at Earth on an axis that's %s, as the view from Earth does",
+  (kind) => {
+    expect(width(kind, 0)).toBeCloseTo(0);
+    expect(width(kind, 1)).toBeCloseTo(2 * width(kind, 0.5));
+  },
+);
 
-it("draws every layer the same size on an axis in powers of ten", () => {
-  expect(width("powers", 0)).toBeCloseTo(width("powers", 1));
+it("keeps each pixel of the photograph on a straight line from Earth", () => {
+  const { point } = turnedView({ ...photograph, kind: "powers" });
+  const [earthX, earthY] = point(300, 200, 0);
+  const [nearX, nearY] = point(300, 200, 0.3);
+  const [farX, farY] = point(300, 200, 0.9);
+  expect((farY - earthY) / (farX - earthX)).toBeCloseTo(
+    (nearY - earthY) / (nearX - earthX),
+  );
 });
 
 it("narrows each layer and spreads them farther apart as the view turns farther to the side", () => {

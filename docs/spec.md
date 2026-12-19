@@ -62,7 +62,7 @@ An astrophotography image's text can also have a depth figure, which pulls the p
 Each object the entry lists is cut out of the photograph at its distance, the galaxies behind and the brighter stars are dots at theirs, and the figure is seen from 20° to the side, where the layers stand apart while each one still faces the reader.
 An entry can turn its figure farther when its layers sit close together along the axis.
 When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
-Otherwise, each step of the axis is ten times farther than the one before, and every layer is drawn the same size.
+Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
 The entry decides whether to show one, since it only helps a photograph whose objects lie at very different distances.
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.

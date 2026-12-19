@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthScale, markName } from "./depth-scale";
+import { depthScale, EARTH_GAP, markName } from "./depth-scale";
 
 describe("a depth figure's axis", () => {
   // The Flaming Star at 1,500 light-years and the Tadpoles at 11,000.
@@ -21,25 +21,29 @@ describe("a depth figure's axis", () => {
   // The Pinwheel at 21 million light-years, and galaxies behind it out to 3.8 billion.
   const pinwheel = depthScale([21e6, 87e6, 3.8e9], [168, 5000, 69000]);
 
-  it("steps by powers of ten when the objects are farther apart, starting below the nearest star", () => {
+  it("steps by powers of ten when the objects are farther apart, jumping from Earth to the power below the nearest star", () => {
     expect(pinwheel.kind).toBe("powers");
-    expect(pinwheel.at(100)).toBe(0);
+    expect(pinwheel.at(0)).toBe(0);
+    expect(pinwheel.at(100)).toBe(EARTH_GAP);
     expect(pinwheel.at(3.8e9)).toBeCloseTo(1);
-    expect(pinwheel.at(1e6)).toBeCloseTo(4 / Math.log10(3.8e7));
+    expect(pinwheel.at(1e6)).toBeCloseTo(
+      EARTH_GAP + (1 - EARTH_GAP) * (4 / Math.log10(3.8e7)),
+    );
   });
 
-  it("names every other power of ten when there are too many to name them all", () => {
+  it("names Earth and every other power of ten when there are too many to name them all", () => {
     expect(pinwheel.marks.filter(({ named }) => named)).toEqual([
+      { distance: 0, named: true },
       { distance: 100, named: true },
       { distance: 10_000, named: true },
       { distance: 1e6, named: true },
       { distance: 1e8, named: true },
     ]);
-    expect(pinwheel.marks).toHaveLength(8);
+    expect(pinwheel.marks).toHaveLength(9);
   });
 
-  it("starts at the nearest object when there are no stars", () => {
-    expect(depthScale([21e6, 3.8e9], []).at(1e7)).toBe(0);
+  it("jumps to the nearest object when there are no stars", () => {
+    expect(depthScale([21e6, 3.8e9], []).at(1e7)).toBe(EARTH_GAP);
   });
 });
 

@@ -9,9 +9,10 @@ const RADIANS = Math.PI / 180;
 const USUAL_TURN = 20;
 const RISE = 12 * RADIANS;
 
-// On an axis in powers of ten, distance no longer sets a layer's size, so
-// each is drawn as wide as this share of the axis's length. Judged by eye.
-const LAYER_ON_POWERS = 0.3;
+// On an axis in powers of ten, the layers still grow from a point at Earth,
+// but not to scale: the farthest is as wide as this share of the axis's
+// length. Judged by eye.
+const FARTHEST_ON_POWERS = 0.45;
 
 interface Area {
   width: number;
@@ -23,10 +24,10 @@ interface Area {
 /**
  * Where the pixels of a photograph `width` by `height` fall in a figure
  * `area`, on a layer `at` a share of the way along the axis, seen `turn`
- * degrees to the side. On an even axis
- * a layer is as wide as the photograph's `angle` in radians spans at its
- * distance, so the layers grow from a point at Earth, as the view from
- * Earth does. The nearest and farthest layers fill the area inside its
+ * degrees to the side. The layers grow from a point at Earth, as the view
+ * from Earth does, so each pixel stays on a straight line from Earth. On an
+ * even axis a layer is as wide as the photograph's `angle` in radians spans
+ * at its distance. Earth and the farthest layer fill the area inside its
  * padding.
  */
 export function turnedView({
@@ -45,11 +46,10 @@ export function turnedView({
   turn?: number;
 }) {
   const side = turn * RADIANS;
-  const across = (at: number) =>
-    kind === "even" ? at * angle : LAYER_ON_POWERS;
+  const farthest = kind === "even" ? angle : FARTHEST_ON_POWERS;
   const turned = (x: number, y: number, at: number): [number, number] => {
-    const u = ((x - width / 2) / width) * across(at);
-    const v = ((y - height / 2) / width) * across(at);
+    const u = ((x - width / 2) / width) * at * farthest;
+    const v = ((y - height / 2) / width) * at * farthest;
     const ahead = -u * Math.sin(side) + at * Math.cos(side);
     return [
       u * Math.cos(side) + at * Math.sin(side),
