@@ -7,6 +7,9 @@ dist-samples/
 # dependencies
 node_modules/
 
+# PixInsight masters kept beside the photographs, too large to commit
+src/assets/images/*.fit
+
 # logs
 npm-debug.log*
 yarn-debug.log*
