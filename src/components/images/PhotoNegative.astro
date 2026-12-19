@@ -13,9 +13,11 @@ interface Props {
   /** How wide to make the copy the page loads, in pixels. */
   loadWidth: number;
   transform: string;
+  /** A mask to cut it out with, in the photograph's pixels. */
+  mask?: string;
 }
 
-const { photo, loadWidth, transform } = Astro.props;
+const { photo, loadWidth, transform, mask } = Astro.props;
 const small = await getImage({ src: photo, width: loadWidth, format: "webp" });
 ---
 
@@ -27,5 +29,6 @@ const small = await getImage({ src: photo, width: loadWidth, format: "webp" });
   height={photo.height}
   preserveAspectRatio="none"
   transform={transform}
+  mask={mask}
   class="opacity-80 mix-blend-multiply brightness-150 contrast-200 grayscale invert"
 />

@@ -7,7 +7,9 @@ const RADIANS = Math.PI / 180;
 // stand apart while each one still faces the reader. A figure can turn
 // farther when its layers are close together along the axis.
 const USUAL_TURN = 20;
-const RISE = 12 * RADIANS;
+// Looking down 17 degrees, the axis along the bottom of the Pinwheel's figure
+// climbs a little toward the far end. Judged by eye.
+const RISE = 17 * RADIANS;
 
 // On an axis in powers of ten, the layers still grow from a point at Earth,
 // but not to scale: the farthest is as wide as this share of the axis's

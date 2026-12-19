@@ -61,6 +61,7 @@ An image has one photograph at the top of its page; its text can go on to show h
 An astrophotography image's text can also have a depth figure, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
 Each object the entry lists is cut out of the photograph at its distance, the galaxies behind and the brighter stars are dots at theirs, and the figure is seen from 20° to the side, where the layers stand apart while each one still faces the reader.
 An entry can turn its figure farther when its layers sit close together along the axis.
+It's drawn in ink on the paper, with the photograph printed as a negative, like a finder chart: it records where things are rather than showing the sky itself, which the 3D view does.
 When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
 Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
 The entry decides whether to show one, since it only helps a photograph whose objects lie at very different distances.
