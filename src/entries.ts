@@ -12,6 +12,7 @@ import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
+import { depthLayers } from "@/utils/depth-layers";
 import type { Catalog, CatalogObject } from "@/utils/object-size";
 import {
   markingHidden,
@@ -169,6 +170,36 @@ export function catalogOf(image: ImageEntry): {
     others: others.map((other) => ({ ...other, catalog: saved(other.simbad) })),
     behind: galaxiesBehindIn(folder, labelChoicesOf(image).hidden),
   };
+}
+
+/**
+ * What an image's depth figure places along the line from Earth, for an
+ * image with a plate solve, its object's distance and what `npm run catalog`
+ * fetched about the object. The stars come from its star data, if it has
+ * any.
+ */
+export function depthLayersOf(image: ImageEntry) {
+  const solve = image.data["plate-solve"];
+  const distance = image.data.object?.distance;
+  const { size, others, behind } = catalogOf(image);
+  if (!solve || !distance || !size) return undefined;
+  const stars = starFileOf(image);
+  return () =>
+    depthLayers({
+      main: {
+        name: image.data.title.replace(/^The /, ""),
+        distance,
+        catalog: size,
+      },
+      others,
+      behind: shownBehind(behind),
+      stars: stars
+        ? readStars(new Uint8Array(fs.readFileSync(stars)).buffer)
+        : undefined,
+      solve,
+      width: image.data.image.width,
+      height: image.data.image.height,
+    });
 }
 
 /**

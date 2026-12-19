@@ -58,6 +58,12 @@ The concept images in `design/concepts/` were made with an image generator while
 
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
+An astrophotography image's text can also have a depth figure, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
+Each object the entry lists is cut out of the photograph at its distance, the galaxies behind and the brighter stars are dots at theirs, and the figure is seen from 20° to the side, where the layers stand apart while each one still faces the reader.
+An entry can turn its figure farther when its layers sit close together along the axis.
+When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
+Otherwise, each step of the axis is ten times farther than the one before, and every layer is drawn the same size.
+The entry decides whether to show one, since it only helps a photograph whose objects lie at very different distances.
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
 An astrophotography image's heading adds a gray line between the title and the dates saying what the photograph shows: the kind of object and the catalog names people know it by, such as "Emission nebula and open cluster · NGC 2237 · Caldwell 49 · Sh2-275".

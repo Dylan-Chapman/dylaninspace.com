@@ -1,0 +1,274 @@
+---
+/**
+ * A figure in an image's text that pulls the photograph apart along the line
+ * from Earth: each object it lists cut out of the starless photograph at its
+ * distance, the galaxies behind and the brighter stars as dots, and an axis
+ * in light-years, seen from a little to the side.
+ */
+import { getImage } from "astro:assets";
+import { depthScale, markName } from "@/utils/depth-scale";
+import { halfHeightOf, halfWidthOf, placeNames } from "@/utils/object-labels";
+import { turnedView } from "./turned-view";
+
+interface Props {
+  caption: string;
+  /** What the figure shows, for someone who can't see it. */
+  alt: string;
+  /** How many degrees to the side the figure is seen from: farther for layers close together along the axis. */
+  turn?: number;
+}
+
+const { caption, alt, turn } = Astro.props;
+const figure = Astro.locals.depthFigure;
+if (!figure) {
+  throw new Error(
+    "<DepthFigure> works only in the text of an image with a plate solve, its object's distance and what npm run catalog fetched.",
+  );
+}
+const { photograph, width, height, angle } = figure;
+const { objects, behind, stars } = figure.layers();
+
+const area = {
+  width: 640,
+  height: 380,
+  padding: { top: 46, right: 70, bottom: 40, left: 24 },
+};
+const scale = depthScale(
+  [...objects, ...behind].map(({ distance }) => distance),
+  stars.map(({ distance }) => distance),
+);
+const { point, layer } = turnedView({
+  width,
+  height,
+  angle,
+  kind: scale.kind,
+  area,
+  turn,
+});
+const along = (distance: number) => scale.at(distance);
+const onAxis = ({ distance }: { distance: number }) =>
+  along(distance) >= 0 && along(distance) <= 1;
+
+const image = await getImage({ src: photograph, width: 1200, format: "webp" });
+
+// How many of the figure's pixels one of the photograph's pixels spans on a
+// layer.
+const sizeOn = (at: number) => {
+  const [x0, y0] = point(0, 0, at);
+  const [x1, y1] = point(1, 0, at);
+  return Math.hypot(x1 - x0, y1 - y0);
+};
+
+// Cut-outs reach a little past each catalog outline and fade there, so the
+// faint edges of a galaxy aren't cut off sharply.
+const FADE = 1.3;
+const cutOuts = objects.map(({ name, distance, outline }) => ({
+  name,
+  at: along(distance),
+  outline,
+}));
+
+// Drawn farthest first, so nearer layers cover farther ones.
+const dots = [
+  ...behind.filter(onAxis).map(({ x, y, distance, radius }) => {
+    const at = along(distance);
+    const [cx, cy] = point(x, y, at);
+    return {
+      at,
+      cx,
+      cy,
+      r: Math.max(1.2, radius * sizeOn(at)),
+      class: "fill-rose-200",
+    };
+  }),
+  ...stars.filter(onAxis).map(({ x, y, distance, magnitude }) => {
+    const at = along(distance);
+    const [cx, cy] = point(x, y, at);
+    return {
+      at,
+      cx,
+      cy,
+      r: 0.35 + 0.18 * Math.max(0, 16 - magnitude),
+      class: "fill-paper-50",
+    };
+  }),
+];
+const drawn = [
+  ...cutOuts.map((cutOut, i) => ({ ...cutOut, i, dot: undefined })),
+  ...dots.map((dot) => ({ at: dot.at, dot, i: -1 })),
+].sort((a, b) => b.at - a.at);
+
+// The axis runs along the layers' lowest corner, so its names are clear of
+// everything drawn above it.
+const axisAt = (at: number) => point(width, height, at);
+const [axisStartX, axisStartY] = axisAt(0);
+const [axisEndX, axisEndY] = axisAt(1);
+const lastNamed = scale.marks.findLastIndex(({ named }) => named);
+const marks = scale.marks.map(({ distance, named }, i) => {
+  const [x, y] = axisAt(along(distance));
+  const name = markName(distance) + (i === lastNamed ? " light-years" : "");
+  return { x, y, named, name };
+});
+
+const edges = [
+  [0, 0],
+  [width, 0],
+  [0, height],
+  [width, height],
+].map(([x, y]) => [point(x, y, 0), point(x, y, 1)]);
+
+// Names go above or below their cut-outs, the photographed object's first.
+// Their size is estimated from the number of letters, about half the type's
+// size each, since the type isn't measured when the page is built.
+const TYPE = 15;
+const LINE = 10;
+const names = cutOuts.map(
+  ({ name, at, outline: { x, y, rx, ry, rotation } }) => {
+    const [cx, cy] = point(x, y, at);
+    const size = sizeOn(at);
+    const turn = (rotation * Math.PI) / 180;
+    return {
+      x: cx,
+      y: cy,
+      halfWidth: halfWidthOf(rx, ry, turn) * size,
+      halfHeight: halfHeightOf(rx, ry, turn) * size,
+      width: name.length * TYPE * 0.48,
+      height: TYPE,
+      line: LINE,
+    };
+  },
+);
+const places = placeNames(names, area);
+const labels = places.flatMap((place, i) => {
+  if (!place) return [];
+  const { x, y, side, align } = place;
+  const anchor =
+    side === "right"
+      ? "start"
+      : side === "left"
+        ? "end"
+        : align === "middle"
+          ? "middle"
+          : align;
+  const [endX, endY] =
+    side === "above"
+      ? [x, y - LINE]
+      : side === "below"
+        ? [x, y + LINE]
+        : [side === "right" ? x + LINE : x - LINE, y];
+  const baseline =
+    side === "above"
+      ? endY - 4
+      : side === "below"
+        ? endY + TYPE * 0.75
+        : endY + TYPE * 0.3;
+  const textX = side === "right" ? endX + 3 : side === "left" ? endX - 3 : endX;
+  return [{ name: cutOuts[i].name, x, y, endX, endY, textX, baseline, anchor }];
+});
+---
+
+<figure>
+  <div class="overflow-x-auto">
+    <svg
+      viewBox={`0 0 ${area.width} ${area.height}`}
+      role="img"
+      aria-label={alt}
+      class="block w-full bg-night-950 max-sm:w-160"
+    >
+      <defs>
+        <radialGradient id="depth-figure-fade">
+          <stop offset="0.6" stop-color="white" />
+          <stop offset="1" stop-color="black" />
+        </radialGradient>
+        {cutOuts.map(({ outline: { x, y, rx, ry, rotation } }, i) => (
+          <mask
+            id={`depth-figure-cut-out-${i}`}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width={width}
+            height={height}
+          >
+            <ellipse
+              cx={x}
+              cy={y}
+              rx={rx * FADE}
+              ry={ry * FADE}
+              transform={`rotate(${rotation} ${x} ${y})`}
+              fill="url(#depth-figure-fade)"
+            />
+          </mask>
+        ))}
+      </defs>
+      <g class="stroke-paper-50/25" stroke-width="0.75" fill="none">
+        {edges.map(([[x1, y1], [x2, y2]]) => (
+          <line x1={x1} y1={y1} x2={x2} y2={y2} />
+        ))}
+      </g>
+      {drawn.map(({ i, dot }) =>
+        dot ? (
+          <circle cx={dot.cx} cy={dot.cy} r={dot.r} class={dot.class} />
+        ) : (
+          <g transform={layer(cutOuts[i].at)}>
+            <image
+              href={image.src}
+              width={width}
+              height={height}
+              preserveAspectRatio="none"
+              mask={`url(#depth-figure-cut-out-${i})`}
+            />
+            {i === 0 && (
+              <rect
+                width={width}
+                height={height}
+                fill="none"
+                class="stroke-paper-50/40"
+                stroke-width={1 / sizeOn(cutOuts[i].at)}
+                stroke-dasharray={`${4 / sizeOn(cutOuts[i].at)}`}
+              />
+            )}
+          </g>
+        ),
+      )}
+      <g class="stroke-paper-50/60" stroke-width="0.75">
+        <line x1={axisStartX} y1={axisStartY} x2={axisEndX} y2={axisEndY} />
+        {marks.map(({ x, y }) => (
+          <line x1={x} y1={y} x2={x} y2={y + 5} />
+        ))}
+      </g>
+      <g class="fill-paper-100 font-mono" font-size="10.5" text-anchor="middle">
+        {marks.map(
+          ({ x, y, named, name }) =>
+            named && (
+              <text x={x} y={y + 18}>
+                {name}
+              </text>
+            ),
+        )}
+      </g>
+      <g class="font-serif" font-size={TYPE}>
+        {labels.map(({ name, x, y, endX, endY, textX, baseline, anchor }) => (
+          <>
+            <line
+              x1={x}
+              y1={y}
+              x2={endX}
+              y2={endY}
+              class="stroke-paper-50/70"
+              stroke-width="0.75"
+            />
+            <text
+              x={textX}
+              y={baseline}
+              text-anchor={anchor}
+              class="fill-paper-50"
+            >
+              {name}
+            </text>
+          </>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <figcaption class="caption mt-3">{caption}</figcaption>
+</figure>

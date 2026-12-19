@@ -39,6 +39,7 @@ src/components/images/     an image's page: the image card, the list of images (
                            depth/ holds the 3D view, including the trip in from the ground, with each
                            part's markup in a component beside its script.
                            panel/ holds the panel that describes a chosen star or object.
+                           depth-figure/ holds the depth figure an image's text can use.
                            depth/star-description/ writes the panel's sentences and details about a
                            star, one module for each thing it describes
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
@@ -254,6 +255,16 @@ Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and cata
 The star script also checks Gaia numbers against a single list of articles it saves for use across photographs.
 When the matches agree, the script saves the title as `wikipedia` with the object's other details, so neither the build nor the reader's browser needs to ask Wikidata.
 The page works out light-years from the size when it's built, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
+
+## Depth figures
+
+An image's text places a depth figure with `<DepthFigure caption="…" alt="…" />`.
+Its `turn` sets how many degrees to the side it's seen from, 20 unless the entry gives another.
+It needs the image's plate solve, its object's `distance` and the `catalog.json` that `npm run catalog` fetches; the stars come from `stars.bin` when the image has one.
+The image page sets what the figure draws on `Astro.locals.depthFigure` before drawing the text, and a figure in an image without it stops the build.
+`utils/depth-layers.ts` collects the layers: the photographed object at the entry's distance, the other objects at the middle of SIMBAD's distances, the galaxies behind at the distance their light has traveled, and the stars brighter than magnitude 16 at Gaia's.
+`utils/depth-scale.ts` chooses the axis, and `depth-figure/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
+The figure is an SVG drawn when the site is built, with each object cut out of the photograph by a soft mask around its catalog outline, so it needs no script.
 
 ## Fonts
 
