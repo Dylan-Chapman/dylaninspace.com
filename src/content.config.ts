@@ -21,6 +21,20 @@ const exposure = z
   })
   .transform((text) => parseExposure(text)!);
 
+/**
+ * Where an object is on the photograph, for its depth figure, as an ellipse
+ * in the photograph's pixels: its middle, its whole width and height, and how
+ * many degrees it's turned clockwise. Give it when the catalog has no size
+ * for the object, or one that doesn't match what the photograph shows.
+ */
+const outline = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  angle: z.number().optional(),
+});
+
 /** What every entry has, whether it's a piece or an image. */
 const entry = {
   title: z.string(),
@@ -94,6 +108,7 @@ const images = defineCollection({
              * so does its size.
              */
             distance: z.number().positive().optional(),
+            outline: outline.optional(),
             /**
              * Other objects in the photograph worth pointing out, each by the
              * name SIMBAD knows it by and its kind, written as the heading's
@@ -101,9 +116,18 @@ const images = defineCollection({
              * spiral galaxy`. "In the sky" says where each is on the
              * photograph and how far away, and the 3D view lets the reader
              * choose it. `npm run catalog` fetches them, and suggests more.
+             * The depth figure places each at its `distance` in light-years
+             * when it has one, and otherwise at SIMBAD's.
              */
             others: z
-              .array(z.object({ simbad: z.string(), type: z.string() }))
+              .array(
+                z.object({
+                  simbad: z.string(),
+                  type: z.string(),
+                  distance: z.number().positive().optional(),
+                  outline: outline.optional(),
+                }),
+              )
               .optional(),
           })
           .optional(),

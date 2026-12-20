@@ -88,7 +88,7 @@ const dots = [
       cx,
       cy,
       r: 0.35 + 0.15 * Math.max(0, 16 - magnitude),
-      class: "fill-ink stroke-surface",
+      class: "fill-ink/50",
     };
   }),
 ];
@@ -105,8 +105,8 @@ const [axisStartX, axisStartY] = axisAt(0);
 const [axisEndX, axisEndY] = axisAt(1);
 const [axisJumpX, axisJumpY] =
   scale.kind === "powers" ? axisAt(EARTH_GAP) : [axisStartX, axisStartY];
-// Each mark's number is centered on its tick, and the last one is followed
-// by "light-years". Plex Mono's letters are each 0.6 of the type's size
+// Each mark's number is centered on its tick, with "light-years" on a line
+// under the last one. Plex Mono's letters are each 0.6 of the type's size
 // wide, so the number's width is known without measuring it.
 const MARK_TYPE = 10.5;
 const MARK_LETTER = 0.6 * MARK_TYPE;
@@ -120,7 +120,7 @@ const marks = scale.marks.map(({ distance, named }, i) => {
     named,
     name,
     start: x - (name.length * MARK_LETTER) / 2,
-    unit: i === lastNamed ? " light-years" : "",
+    unit: i === lastNamed,
   };
 });
 
@@ -204,6 +204,28 @@ const labels = places.flatMap((place, i) => {
       class="block w-full max-sm:w-160"
     >
       <defs>
+        {/* The negative sets the sky's level as bare paper, then lifts
+          faint gas on a curve, so it shows without the brightest parts
+          turning solid ink. The sky is about 0.1 in the starless Pinwheel
+          and less in Auriga; the curve was judged by eye on both. */}
+        <filter id="depth-figure-negative" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.12" intercept="-0.12" />
+            <feFuncG type="linear" slope="1.12" intercept="-0.12" />
+            <feFuncB type="linear" slope="1.12" intercept="-0.12" />
+          </feComponentTransfer>
+          <feComponentTransfer>
+            <feFuncR type="gamma" exponent="0.5" />
+            <feFuncG type="gamma" exponent="0.5" />
+            <feFuncB type="gamma" exponent="0.5" />
+          </feComponentTransfer>
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="1 0" />
+            <feFuncG type="table" tableValues="1 0" />
+            <feFuncB type="table" tableValues="1 0" />
+          </feComponentTransfer>
+        </filter>
         <radialGradient id="depth-figure-fade">
           <stop offset="0.6" stop-color="white" />
           <stop offset="1" stop-color="black" />
@@ -234,9 +256,9 @@ const labels = places.flatMap((place, i) => {
         ))}
         <polygon points={farEnd} />
       </g>
-      {/* A star sits on a paper-colored outline that breaks the lines behind
-        it, as on a finder chart. */}
-      <g stroke-width="0.6" paint-order="stroke">
+      {/* Stars are half-transparent ink, so where many overlap they build up
+        into shading rather than a solid patch. */}
+      <g stroke-width="0.6">
         {drawn.map(({ i, dot }) =>
           dot ? (
             <circle cx={dot.cx} cy={dot.cy} r={dot.r} class={dot.class} />
@@ -247,6 +269,7 @@ const labels = places.flatMap((place, i) => {
                 loadWidth={1200}
                 transform={layer(cutOuts[i].at)}
                 mask={`url(#depth-figure-cut-out-${i})`}
+                filter="url(#depth-figure-negative)"
               />
               {i === 0 && (
                 <rect
@@ -281,7 +304,12 @@ const labels = places.flatMap((place, i) => {
           ({ y, named, name, start, unit }) =>
             named && (
               <text x={start} y={y + 18}>
-                {name + unit}
+                {name}
+                {unit && (
+                  <tspan x={start} dy="1.2em">
+                    light-years
+                  </tspan>
+                )}
               </text>
             ),
         )}

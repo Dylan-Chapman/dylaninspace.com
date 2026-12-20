@@ -3,18 +3,17 @@ import type { DepthScale } from "@/utils/depth-scale";
 
 const RADIANS = Math.PI / 180;
 
-// Matched by eye to the Auriga experiment: turned 20 degrees, the layers
-// stand apart while each one still faces the reader. A figure can turn
-// farther when its layers are close together along the axis.
-const USUAL_TURN = 20;
-// Looking down 17 degrees, the axis along the bottom of the Pinwheel's figure
-// climbs a little toward the far end. Judged by eye.
+// Turned 35 degrees and looking down 17, the layers stand apart while each
+// still faces the reader, and the axis along the bottom climbs only a little
+// toward the far end. Judged by eye on the Pinwheel and Auriga.
+const USUAL_TURN = 35;
 const RISE = 17 * RADIANS;
 
-// On an axis in powers of ten, the layers still grow from a point at Earth,
-// but not to scale: the farthest is as wide as this share of the axis's
-// length. Judged by eye.
-const FARTHEST_ON_POWERS = 0.45;
+// The farthest layer is at least this share of the axis's length wide, so
+// the layers of a photograph a few degrees across don't shrink to a sliver.
+// They still grow from a point at Earth, but their widths are then out of
+// scale with the axis. Judged by eye on the Pinwheel.
+const NARROWEST_FAR_LAYER = 0.45;
 
 interface Area {
   width: number;
@@ -29,8 +28,8 @@ interface Area {
  * degrees to the side. The layers grow from a point at Earth, as the view
  * from Earth does, so each pixel stays on a straight line from Earth. On an
  * even axis a layer is as wide as the photograph's `angle` in radians spans
- * at its distance. Earth and the farthest layer fill the area inside its
- * padding.
+ * at its distance, unless that's too narrow to see. Earth and the farthest
+ * layer fill the area inside its padding.
  */
 export function turnedView({
   width,
@@ -48,7 +47,7 @@ export function turnedView({
   turn?: number;
 }) {
   const side = turn * RADIANS;
-  const farthest = kind === "even" ? angle : FARTHEST_ON_POWERS;
+  const farthest = Math.max(kind === "even" ? angle : 0, NARROWEST_FAR_LAYER);
   const turned = (x: number, y: number, at: number): [number, number] => {
     const u = ((x - width / 2) / width) * at * farthest;
     const v = ((y - height / 2) / width) * at * farthest;

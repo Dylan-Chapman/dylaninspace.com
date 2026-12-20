@@ -59,10 +59,13 @@ The concept images in `design/concepts/` were made with an image generator while
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
 An astrophotography image's text can also have a depth figure, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
-Each object the entry lists is cut out of the photograph at its distance, the galaxies behind and the brighter stars are dots at theirs, and the figure is seen from 20° to the side, where the layers stand apart while each one still faces the reader.
-An entry can turn its figure farther when its layers sit close together along the axis.
+Each object the entry lists is cut out of the photograph at its distance, the galaxies behind and the brighter stars are dots at theirs, and the figure is seen from 35° to the side, where the layers stand apart while each one still faces the reader.
+An entry can turn its figure more or less than that.
 It's drawn in ink on the paper, with the photograph printed as a negative, like a finder chart: it records where things are rather than showing the sky itself, which the 3D view does.
+The negative is printed darker than elsewhere, so faint gas shows as well as bright galaxies.
+Stars are half-transparent ink, so a field crowded with them, such as one in the Milky Way, builds up into shading rather than a solid patch.
 When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
+A photograph's view is often too narrow to draw at its true angle, so the figure widens it until the farthest layer is about half as wide as it is deep.
 Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
 The entry decides whether to show one, since it only helps a photograph whose objects lie at very different distances.
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.

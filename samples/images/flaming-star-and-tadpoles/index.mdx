@@ -10,11 +10,25 @@ object:
   names: [IC 405]
   simbad: IC 405
   distance: 1500
+  # The catalog's size for IC 405 takes in far more than the photograph shows
+  # of it, so the depth figure uses these outlines, traced on the starless
+  # photograph.
+  outline: { x: 1890, y: 3400, width: 4120, height: 5900 }
   others:
     - simbad: IC 410
       type: Emission nebula
+      distance: 11000
+      outline: { x: 4720, y: 1540, width: 3090, height: 3460 }
     - simbad: NGC 1893
       type: Open cluster
+    - simbad: IC 417
+      type: Emission nebula
+      distance: 7100
+      outline: { x: 6960, y: 3140, width: 2230, height: 2440 }
+    - simbad: NGC 1931
+      type: Emission and reflection nebula
+      distance: 7500
+      outline: { x: 8200, y: 2560, width: 690, height: 640 }
 log:
   Telescope: AT65EDQ
   Camera: ASI1600MM Pro, cooled to −15 °C
@@ -65,3 +79,8 @@ Each is a cloud of gas and dust about 10 light-years long, shaped by radiation a
 The two nebulae look like neighbors in Auriga, but the light from the Tadpoles spent seven or eight times as long getting here.
 In the 3D view, the whole mosaic sits at the distance of the Flaming Star Nebula, about 1,500 light-years from Earth.
 The Tadpoles Nebula is actually 10,000–12,000 light-years away.
+
+<DepthFigure
+  caption="The photograph pulled apart along the line from Earth. Each layer grows with its distance, as the photograph’s view does, so the nearby Flaming Star is drawn smallest."
+  alt="Seen from the side, the photograph’s clouds sit at very different distances from Earth. The Flaming Star Nebula is nearest, at 1,500 light-years, among the nearer stars. The Spider and the Fly, IC 417 and NGC 1931, are about 7,000 light-years away, and IC 410, with the Tadpoles, is farthest, at about 11,000."
+/>

@@ -13,7 +13,11 @@ import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
 import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
 import { depthLayers } from "@/utils/depth-layers";
-import type { Catalog, CatalogObject } from "@/utils/object-size";
+import {
+  readableName,
+  type Catalog,
+  type CatalogObject,
+} from "@/utils/object-size";
 import {
   markingHidden,
   shownBehind,
@@ -174,25 +178,35 @@ export function catalogOf(image: ImageEntry): {
 
 /**
  * What an image's depth figure places along the line from Earth, for an
- * image with a plate solve, its object's distance and what `npm run catalog`
- * fetched about the object. The stars come from its star data, if it has
- * any.
+ * image with a plate solve and its object's distance. Each object's outline
+ * and distance come from the entry when it gives them, and otherwise from
+ * what `npm run catalog` fetched.
  */
 export function depthLayersOf(image: ImageEntry) {
   const solve = image.data["plate-solve"];
-  const distance = image.data.object?.distance;
-  const { size, others, behind } = catalogOf(image);
-  if (!solve || !distance || !size) return undefined;
+  const { distance, outline, others = [] } = image.data.object ?? {};
+  const catalog = catalogOf(image);
+  if (!solve || !distance || !(outline || catalog.size)) return undefined;
+  const fetched = new Map(
+    catalog.others.map(({ simbad, catalog }) => [simbad, catalog]),
+  );
   const stars = starFileOf(image);
   return () =>
     depthLayers({
-      main: {
-        name: image.data.title.replace(/^The /, ""),
-        distance,
-        catalog: size,
-      },
-      others,
-      behind: shownBehind(behind),
+      objects: [
+        {
+          name: photographedName(image),
+          distance,
+          outline,
+          catalog: catalog.size,
+        },
+        ...others.map((other) => ({
+          ...other,
+          name: readableName(other.simbad),
+          catalog: fetched.get(other.simbad),
+        })),
+      ],
+      behind: shownBehind(catalog.behind),
       stars: stars
         ? readStars(new Uint8Array(fs.readFileSync(stars)).buffer)
         : undefined,
@@ -200,6 +214,16 @@ export function depthLayersOf(image: ImageEntry) {
       width: image.data.image.width,
       height: image.data.image.height,
     });
+}
+
+// What a figure calls the photographed object: the 3D view's name for it,
+// such as "the Flaming Star Nebula", when the title names more than it.
+function photographedName(image: ImageEntry) {
+  const name = (image.data.depth?.name ?? image.data.title).replace(
+    /^the /i,
+    "",
+  );
+  return name[0].toUpperCase() + name.slice(1);
 }
 
 /**

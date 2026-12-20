@@ -259,12 +259,14 @@ The page works out light-years from the size when it's built, so changing the di
 ## Depth figures
 
 An image's text places a depth figure with `<DepthFigure caption="…" alt="…" />`.
-Its `turn` sets how many degrees to the side it's seen from, 20 unless the entry gives another.
-It needs the image's plate solve, its object's `distance` and the `catalog.json` that `npm run catalog` fetches; the stars come from `stars.bin` when the image has one.
+Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry gives another.
+It needs the image's plate solve and its object's `distance`; the stars come from `stars.bin` when the image has one.
+Each object's place on the photograph is its catalog outline from the `catalog.json` that `npm run catalog` fetches, unless the entry gives an `outline`, which it should when the catalog's size is missing or wrong.
+Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
 The image page sets what the figure draws on `Astro.locals.depthFigure` before drawing the text, and a figure in an image without it stops the build.
-`utils/depth-layers.ts` collects the layers: the photographed object at the entry's distance, the other objects at the middle of SIMBAD's distances, the galaxies behind at the distance their light has traveled, and the stars brighter than magnitude 16 at Gaia's.
+`utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and up to 2,000 of the brightest stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `depth-figure/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
-The figure is an SVG drawn when the site is built, with each object cut out of the photograph by a soft mask around its catalog outline, so it needs no script.
+The figure is an SVG drawn when the site is built, with each object cut out of the photograph by a soft mask around its outline, so it needs no script.
 
 ## Fonts
 
