@@ -124,6 +124,30 @@ export interface Stars {
 
 export const NO_COLOR = -32768;
 
+/**
+ * How far past each edge of the photograph stars.bin reaches, as a share of
+ * its width or height, since stars just outside it come into view as the 3D
+ * view moves.
+ */
+export const STARS_PAST_EDGES = 0.05;
+
+/**
+ * Whether stars were placed on a photograph of this size: their farthest
+ * reach just past its right and bottom edges. On a larger or smaller copy of
+ * the photograph, they'd cover only part of it or reach far past it.
+ */
+export function placedOn(
+  { x, y }: Pick<Stars, "x" | "y">,
+  width: number,
+  height: number,
+) {
+  const reachesJustPast = (positions: Float32Array, size: number) => {
+    const farthest = positions.reduce((most, at) => Math.max(most, at), 0);
+    return farthest > size && farthest < (1 + 2 * STARS_PAST_EDGES) * size;
+  };
+  return reachesJustPast(x, width) && reachesJustPast(y, height);
+}
+
 /** Anything farther than this many light-years is saved as this far. */
 export const FARTHEST_SAVED = 1_000_000;
 

@@ -4,6 +4,7 @@ import {
   FARTHEST_SAVED,
   NO_COLOR,
   pixelToSky,
+  placedOn,
   readStars,
   skyToPixel,
   writeStars,
@@ -159,5 +160,26 @@ describe("the plate solve", () => {
       expect(ra).toBeLessThan(360);
     }
     expect(Math.max(...ras) - Math.min(...ras)).toBeGreaterThan(300);
+  });
+});
+
+describe("stars placed on the photograph", () => {
+  // Stars fetched for a Rosette 4585 by 3475 pixels, reaching a little past
+  // each edge.
+  const fetched = {
+    x: Float32Array.from([-229, 1480.25, 4814]),
+    y: Float32Array.from([-173, 1873.125, 3648]),
+  };
+
+  it("fit the photograph they were fetched for", () => {
+    expect(placedOn(fetched, 4585, 3475)).toBe(true);
+  });
+
+  it("don't fit a copy twice as large, where they'd cover only its top left", () => {
+    expect(placedOn(fetched, 9170, 6950)).toBe(false);
+  });
+
+  it("don't fit a copy half as large, where they'd reach far past it", () => {
+    expect(placedOn(fetched, 2292, 1737)).toBe(false);
   });
 });

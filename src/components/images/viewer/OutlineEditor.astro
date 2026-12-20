@@ -1,0 +1,77 @@
+---
+/**
+ * In the dev server, a card on the viewer's photograph for setting each
+ * object's outline by hand: turning on "Outlines" draws them over the
+ * photograph, to drag, resize and turn, and the card gives the chosen one's
+ * front matter to copy into the entry.
+ */
+import SwitchMark from "./SwitchMark.astro";
+import type { OutlinesToEdit } from "./outline-edit";
+
+type Props = OutlinesToEdit & {
+  /** The photograph's size in pixels. */
+  width: number;
+  height: number;
+};
+
+const { scale, objects, width, height } = Astro.props;
+const DEV_BUTTON =
+  "label border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent";
+---
+
+<div
+  data-outline-editor={JSON.stringify(objects)}
+  data-scale={scale}
+  data-width={width}
+  data-height={height}
+  class="absolute top-3 left-3 z-10 max-w-[min(34rem,calc(100%-1.5rem))] border border-rule bg-night-950/90 text-ink"
+>
+  <div class="flex items-center gap-2 px-3 py-2">
+    <span class="label text-ink-muted">Dev</span>
+    <button
+      type="button"
+      data-outline-toggle
+      aria-pressed="false"
+      class="viewer-button label group inline-flex items-center gap-2"
+    >
+      <SwitchMark />
+      Outlines
+    </button>
+  </div>
+  <div data-outline-card hidden class="border-t border-rule px-3 py-3">
+    <div class="flex flex-wrap gap-1.5">
+      {objects.map(({ name }, i) => (
+        <button
+          type="button"
+          data-outline-choose={i}
+          aria-pressed="false"
+          class={`${DEV_BUTTON} aria-pressed:border-accent aria-pressed:text-accent`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+    <p class="mt-3 text-sm text-ink-muted">
+      Drag the outline or its middle to move it, the dots at its side and bottom
+      to resize it, and the one above it to turn it. Paste the line under{" "}
+      <code data-outline-under class="text-ink"></code> in the entry.
+    </p>
+    <pre
+      data-outline-line
+      class="mt-2 border border-rule px-2.5 py-2 text-sm whitespace-pre-wrap select-text"
+    ></pre>
+    <div class="mt-2 flex items-center gap-2">
+      <button type="button" data-outline-copy class={DEV_BUTTON}>
+        Copy
+      </button>
+      <button type="button" data-outline-reset class={DEV_BUTTON}>
+        Reset
+      </button>
+      <span data-outline-from class="label text-ink-muted"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./outline-editor";
+</script>

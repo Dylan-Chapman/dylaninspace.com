@@ -1,9 +1,9 @@
 /** The patch of sky to ask the archives about: the photograph and a margin around it. */
-import { pixelToSky, type PlateSolve } from "../../src/utils/stars.ts";
-
-// How far past each edge of the photograph to include stars, as a fraction of
-// its size, since stars just outside it come into view as the 3D view moves.
-const MARGIN = 0.05;
+import {
+  pixelToSky,
+  STARS_PAST_EDGES as MARGIN,
+  type PlateSolve,
+} from "../../src/utils/stars.ts";
 
 export interface SkyPatch {
   /** The patch's edges on the photograph, in pixels. */

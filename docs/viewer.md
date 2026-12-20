@@ -101,6 +101,9 @@ The search leaves out a galaxy whose size SDSS couldn't measure or measured impl
 In the dev server, Alt-clicking the photograph in either view says where that spot is on the sky, with a link to what SIMBAD lists near it.
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
+In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object and each of the entry's `others`, to drag, resize and turn by hand.
+It shows the `outline` line to paste into the entry, in the pixels the plate solve was measured in, with a button to copy it.
+
 To label a new image's photograph:
 
 1. Give the entry its plate solve, and the photographed object's `simbad` name and `distance`.
@@ -108,6 +111,7 @@ To label a new image's photograph:
    It lists other objects in the photograph the entry could add under `others`; add any worth naming and run it again.
 3. In the dev server, open the viewer with "Labels" on and go through the galaxies behind, hiding any the photograph doesn't really show.
    Move any name that covers something worth seeing below its ring.
+   Where an outline from the catalog is missing or doesn't match the photograph, set it with "Outlines" and paste its line into the entry.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
 A link in the image's text can open the viewer with one of the objects chosen, or with all of them labeled, as [`spec.md`](spec.md) describes.

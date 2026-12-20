@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { FARTHEST_SAVED, type PlateSolve } from "../src/utils/stars.ts";
+import { solveOn } from "../src/utils/measured-pixels.ts";
 import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
 import { wikipediaArticles } from "./shared/wikipedia.ts";
 import { addSolarEstimates } from "./stars/solar-estimates.ts";
@@ -58,7 +59,6 @@ if (!frontmatter["plate-solve"] || !distance || !depth?.starless) {
     `${entry} needs a plate-solve, a distance under object:, and depth: with its starless photograph.`,
   );
 }
-const solve: PlateSolve = frontmatter["plate-solve"];
 const nebula: number = distance;
 
 // The photograph and the starless one must be the same size, or the stars
@@ -71,6 +71,12 @@ if (starless.width !== width || starless.height !== height) {
     `The starless photograph is ${starless.width}×${starless.height}, but the photograph is ${width}×${height}.`,
   );
 }
+// Stars are placed in the file's pixels, which may not be the ones the plate
+// solve was measured in.
+const solve: PlateSolve = solveOn(frontmatter["plate-solve"], {
+  width,
+  height,
+});
 
 const patch = skyPatch(solve, width, height);
 const found = await askArchive<StarRow>(GAIA, starQuery(patch), { refresh });

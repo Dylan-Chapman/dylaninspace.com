@@ -15,6 +15,7 @@ import type { SideViewData } from "../side-view/side-view";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import AboutDepthView from "./AboutDepthView.astro";
+import type { OutlinesToEdit } from "./outline-edit";
 import ControlsButton from "./ControlsButton.astro";
 import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
@@ -62,6 +63,8 @@ interface Props {
   choicesFolder?: string;
   /** In the dev server, the photograph's plate solve, for looking up what SIMBAD lists at a spot Alt-clicked on it in either view. */
   lookupSolve?: PlateSolve;
+  /** In the dev server, the objects' outlines, for setting them by hand on the photograph. */
+  outlines?: OutlinesToEdit;
   class?: string;
 }
 
@@ -76,9 +79,15 @@ const {
   namesBelow = [],
   choicesFolder,
   lookupSolve,
+  outlines,
   class: className,
 } = Astro.props;
 const labels = objects.length > 0;
+// Imported only in the dev server, so the built site has none of its script.
+const OutlineEditor =
+  import.meta.env.DEV && outlines
+    ? (await import("./OutlineEditor.astro")).default
+    : undefined;
 // The page's preview leaves out the galaxies behind, which are named only in the viewer.
 const listed = objects.filter((object) => !object.behind);
 const id = VIEWER_ID;
@@ -242,7 +251,7 @@ const STAGE_FOOT =
           draggable="false"
           class="absolute top-0 left-0 max-w-none origin-top-left"
         />
-        {(labels || depth) && (
+        {(labels || depth || outlines) && (
           <div
             data-photo-marks
             class="pointer-events-none absolute top-0 left-0 origin-top-left"
@@ -264,6 +273,13 @@ const STAGE_FOOT =
           </div>
         )}
         {lookupSolve && <SkyLookupNote />}
+        {OutlineEditor && outlines && (
+          <OutlineEditor
+            {...outlines}
+            width={size.width}
+            height={size.height}
+          />
+        )}
         <div class={STAGE_FOOT}>
           <p data-loading hidden class="label text-ink-muted">
             Loading a sharper photograph…

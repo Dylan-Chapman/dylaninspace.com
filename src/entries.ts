@@ -31,11 +31,23 @@ import {
   type GalaxyBehind,
 } from "@/utils/galaxies-behind";
 import { LABEL_CHOICES_FILE, type LabelChoices } from "@/utils/label-choices";
-import type { OtherObject } from "@/utils/other-objects";
+import {
+  outlineOnPhotograph,
+  tracedOutline,
+  type OtherObject,
+  type TracedOutline,
+} from "@/utils/other-objects";
+import type { OutlinesToEdit } from "@/components/images/viewer/outline-edit";
+import { inFilePixels } from "@/utils/measured-pixels";
 
 export type Piece = CollectionEntry<"writing">;
-export type ImageEntry = CollectionEntry<"images">;
-type Entry = Piece | ImageEntry;
+/**
+ * An image, with its plate solve and outlines in its photograph file's
+ * pixels, and how many of those pixels each pixel they were measured in
+ * spans.
+ */
+export type ImageEntry = CollectionEntry<"images"> & { measuredScale: number };
+type Entry = Piece | CollectionEntry<"images">;
 
 // Drafts are shown by the dev server only, so they can be read in place
 // before they're published.
@@ -50,7 +62,18 @@ export async function pieces(): Promise<Piece[]> {
 
 export async function images(): Promise<ImageEntry[]> {
   const all = await getCollection("images", published);
-  return all.sort((a, b) => newestFirst(a.data, b.data));
+  return all.map(inFilePixelsOf).sort((a, b) => newestFirst(a.data, b.data));
+}
+
+function inFilePixelsOf(image: CollectionEntry<"images">): ImageEntry {
+  try {
+    const { data, scale } = inFilePixels(image.data);
+    return { ...image, data, measuredScale: scale };
+  } catch (error) {
+    throw new Error(`${image.id}: ${(error as Error).message}`, {
+      cause: error,
+    });
+  }
 }
 
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
@@ -231,6 +254,47 @@ export function depthLayersOf(image: ImageEntry) {
       width: image.data.image.width,
       height: image.data.image.height,
     }));
+}
+
+/**
+ * The outlines the dev server's outline editor draws over an image's
+ * photograph: the photographed object's and each other object's, from the
+ * entry when it traces one, and otherwise from the catalog, in the file's
+ * pixels. An object with neither starts as a circle in the middle.
+ */
+export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
+  const solve = image.data["plate-solve"];
+  const { outline, others = [] } = image.data.object ?? {};
+  const catalog = catalogOf(image);
+  const { width, height } = image.data.image;
+  const placeholder = { x: width / 2, y: height / 2, rx: 100, ry: 100 };
+  const start = (traced?: TracedOutline, fetched?: CatalogObject) =>
+    traced
+      ? { outline: tracedOutline(traced), from: "entry" as const }
+      : fetched && solve
+        ? {
+            outline: outlineOnPhotograph(fetched, solve),
+            from: "catalog" as const,
+          }
+        : {
+            outline: { ...placeholder, rotation: 0 },
+            from: "nowhere" as const,
+          };
+  return {
+    scale: image.measuredScale,
+    objects: [
+      {
+        name: capitalized(photographedName(image).replace(/^the /, "")),
+        under: "object:",
+        ...start(outline, catalog.size),
+      },
+      ...others.map((other, i) => ({
+        name: readableName(other.simbad),
+        under: `- simbad: ${other.simbad}`,
+        ...start(other.outline, catalog.others[i]?.catalog),
+      })),
+    ],
+  };
 }
 
 /**

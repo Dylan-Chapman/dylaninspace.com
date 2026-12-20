@@ -35,6 +35,7 @@ import {
 import { formatYears } from "../src/utils/galaxies-behind.ts";
 import { placeOnPhotograph } from "../src/utils/other-objects.ts";
 import { degreesPerPixel, type PlateSolve } from "../src/utils/stars.ts";
+import { solveOn, type MeasuredSolve } from "../src/utils/measured-pixels.ts";
 import {
   middleDistance,
   distancesQuery,
@@ -202,11 +203,11 @@ interface Photograph {
 
 /** The entry's photograph and its plate solve, if it has both. */
 async function photographOf(): Promise<Photograph | undefined> {
-  const solve: PlateSolve | undefined = frontmatter["plate-solve"];
+  const solve: MeasuredSolve | undefined = frontmatter["plate-solve"];
   if (!solve || !frontmatter.image) return undefined;
   const file = path.join(folder, frontmatter.image);
   const { width, height } = await sharp(file).metadata();
-  return { file, solve, width, height };
+  return { file, solve: solveOn(solve, { width, height }), width, height };
 }
 
 /** Lists the objects SIMBAD has in the photograph that the entry doesn't list yet. */

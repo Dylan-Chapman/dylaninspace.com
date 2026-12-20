@@ -22,12 +22,13 @@ const exposure = z
   .transform((text) => parseExposure(text)!);
 
 /**
- * Where an object is on the photograph, as an ellipse in the photograph's
- * pixels: its middle, its whole width and height, and how many degrees it's
- * turned clockwise. Give it when the catalog has no size for the object, or
- * one that doesn't match what the photograph shows. The side view cuts the
- * object out along it, and the viewer's labels and 3D view outline the other
- * objects with it.
+ * Where an object is on the photograph, as an ellipse in the pixels its
+ * plate solve was measured in: its middle, its whole width and height, and
+ * how many degrees it's turned clockwise. Give it when the catalog has no
+ * size for the object, or one that doesn't match what the photograph shows;
+ * the dev server's viewer can draw it by hand and copy it from there. The side
+ * view cuts the object out along it, and the viewer's labels and 3D view
+ * outline the other objects with it.
  */
 const outline = z.object({
   x: z.number(),
@@ -189,10 +190,14 @@ const images = defineCollection({
          * needs it. The names are a FITS header's, but pixels are counted as
          * PixInsight's astrometric solution counts them: from the photograph's
          * top-left corner, with y increasing downward. `npm run stars` checks
-         * it against the photograph.
+         * it against the photograph. NAXIS1 and NAXIS2 are the width and
+         * height of the photograph it was measured on, so that a larger or
+         * smaller copy uploaded later keeps it, and the outlines, in place.
          */
         "plate-solve": z
           .object({
+            NAXIS1: z.number().int().positive().optional(),
+            NAXIS2: z.number().int().positive().optional(),
             CRPIX1: z.number(),
             CRPIX2: z.number(),
             CRVAL1: z.number(),
@@ -201,6 +206,9 @@ const images = defineCollection({
             CD1_2: z.number(),
             CD2_1: z.number(),
             CD2_2: z.number(),
+          })
+          .refine((solve) => !solve.NAXIS1 === !solve.NAXIS2, {
+            message: "Give both NAXIS1 and NAXIS2, or neither.",
           })
           .optional(),
         /**

@@ -1,4 +1,4 @@
-// Check the draft stays private and the Pinwheel's article appears on its page.
+// Check the draft and the outline editor stay out of the built site, and the Pinwheel's article appears on its page.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,6 +18,21 @@ const leaks = fs
 if (leaks.length > 0) {
   console.error(
     `The sample draft appears in ${leaks.join(", ")}, but drafts must stay out of the built site.`,
+  );
+  process.exit(1);
+}
+
+// The outline editor is only for the dev server.
+const editorLeaks = fs
+  .readdirSync(built, { recursive: true, encoding: "utf-8" })
+  .filter((file) => /\.(html|js)$/.test(file))
+  .filter((file) =>
+    fs.readFileSync(path.join(built, file), "utf-8").includes("data-outline"),
+  );
+
+if (editorLeaks.length > 0) {
+  console.error(
+    `The outline editor appears in ${editorLeaks.join(", ")}, but it must stay out of the built site.`,
   );
   process.exit(1);
 }

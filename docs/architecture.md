@@ -258,6 +258,17 @@ The star script also checks Gaia numbers against a single list of articles it sa
 When the matches agree, the script saves the title as `wikipedia` with the object's other details, so neither the build nor the reader's browser needs to ask Wikidata.
 The page works out light-years from the size when it's built, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
 
+## Measured pixels
+
+An image's plate solve and the outlines its entry gives are in the pixels of the photograph they were measured on.
+`NAXIS1` and `NAXIS2` under `plate-solve` give that photograph's width and height, so a larger or smaller copy can be uploaded later without measuring again.
+When `entries.ts` reads the images, `utils/measured-pixels.ts` scales the solve and the outlines to the photograph file's size, so everything else on the site counts in the file's pixels.
+A copy of another shape stops the build, since it was cropped and needs measuring again.
+`stars.bin` places stars in the file's pixels too, so after uploading a copy of another size, run `npm run stars` again; the build stops until then.
+
+In the dev server, the viewer's outline editor (`components/images/viewer/outline-editor.ts`) turns the file's pixels back into measured ones for the line it gives to paste.
+The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it reaches the built site.
+
 ## The side view
 
 An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt` and its `caption`.

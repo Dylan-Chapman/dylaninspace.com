@@ -56,7 +56,11 @@ exposures:
 # solve such as PixInsight's, with pixels counted from the top-left corner.
 # The page works out from it where the photograph is in the sky and draws its
 # finder chart, and the observation log shows its middle and pixel scale.
+# NAXIS1 and NAXIS2 are the width and height of the photograph it was
+# measured on, so a larger copy uploaded later keeps it in place.
 plate-solve:
+  NAXIS1: 4585
+  NAXIS2: 3475
   CRPIX1: 2292.43372871
   CRPIX2: 1737.73480086
   CRVAL1: 97.92418169165579

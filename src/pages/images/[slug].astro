@@ -14,6 +14,7 @@ import {
   labelChoicesOf,
   images,
   neighborsOf,
+  outlinesToEditOf,
   photographedName,
   sideViewOf,
   starDetailsFileOf,
@@ -120,6 +121,11 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
       : undefined
   }
   sideView={sideViewOf(entry)}
+  outlines={
+    import.meta.env.DEV && plateSolve && object?.simbad
+      ? outlinesToEditOf(entry)
+      : undefined
+  }
   newer={newer}
   older={older}
 >

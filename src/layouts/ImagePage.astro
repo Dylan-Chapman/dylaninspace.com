@@ -26,6 +26,7 @@ import InTheSky from "@/components/images/InTheSky.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/viewer/PhotoViewer.astro";
 import type { SideViewData } from "@/components/images/side-view/side-view";
+import type { OutlinesToEdit } from "@/components/images/viewer/outline-edit";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import { wikipediaLink } from "@/utils/wikipedia-link";
 import type { EntryLink } from "@/utils/links";
@@ -100,6 +101,8 @@ interface Props {
   };
   /** For an image with a side view, what it draws. */
   sideView?: SideViewData;
+  /** In the dev server, the objects' outlines, for setting them by hand in the viewer. */
+  outlines?: OutlinesToEdit;
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
   older?: EntryLink;
@@ -125,6 +128,7 @@ const {
   choicesFolder,
   depth: depthOnly,
   sideView,
+  outlines,
   newer,
   older,
 } = Astro.props;
@@ -240,6 +244,7 @@ const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
             namesBelow={namesBelow}
             choicesFolder={choicesFolder}
             lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
+            outlines={import.meta.env.DEV ? outlines : undefined}
           >
             <Image
               src={image.src}
