@@ -307,7 +307,9 @@ They get both panels of the still finder chart instead.
 
 The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
 It's drawn when the site is built, so it needs no WebGL, and the reader can't move it: it has no zoom, no hint and no Controls button.
-It fits the screen, under the bar, with the prints and caption under it.
+It fills the stage under the bar, as the photograph does.
+On a landscape screen, the prints and caption go in a column beside it, which scrolls on its own, so the whole drawing stays in view; on a portrait screen, they go under it.
+An entry without prints keeps its caption under the drawing either way.
 On a narrow screen, it keeps a width of its own and scrolls sideways, since shrinking it to fit would leave its names too small to read.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
 

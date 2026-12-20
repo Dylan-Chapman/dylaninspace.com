@@ -205,18 +205,24 @@ const labels = places.flatMap((place, i) => {
 ---
 
 {/*
-  The drawing fills the space the prints and caption leave. On a narrow
-  screen it keeps a width of its own and scrolls sideways instead, since
-  shrinking it to fit would leave its names too small to read, and the
-  prints and caption scroll below it.
+  On a landscape screen the drawing fills the stage's height, with the prints
+  and caption in a column beside it. On a portrait one it fills the width,
+  with them below. On a narrow screen it keeps a width of its own and scrolls
+  sideways instead, since shrinking it to fit would leave its names too small
+  to read.
 */}
-<div class="flex h-full touch-pan-y flex-col items-center gap-2 overflow-y-auto px-4 pt-4 pb-6">
-  <div class="min-h-0 w-full max-w-6xl flex-1 touch-pan-x touch-pan-y overflow-x-auto max-sm:flex-none">
+<div
+  class:list={[
+    "flex h-full touch-pan-y flex-col items-center justify-center-safe gap-6 overflow-y-auto px-4 py-6",
+    prints && "landscape:flex-row landscape:items-stretch",
+  ]}
+>
+  <div class="min-h-0 w-full flex-1 touch-pan-x touch-pan-y overflow-x-auto portrait:flex-none max-sm:flex-none">
     <svg
       viewBox={`0 0 ${area.width} ${area.height}`}
       role="img"
       aria-label={alt}
-      class="block size-full max-sm:h-auto max-sm:w-160"
+      class="block size-full portrait:h-auto max-sm:h-auto max-sm:w-160"
     >
       <defs>
         <radialGradient id="side-view-fade">
@@ -346,13 +352,21 @@ const labels = places.flatMap((place, i) => {
       </g>
     </svg>
   </div>
-  {prints && (
-    <ColorPrints
-      photograph={photograph}
-      width={width}
-      height={height}
-      objects={objects.map((object, i) => ({ ...object, main: i === 0 }))}
-    />
-  )}
-  <p class="caption max-w-prose text-center">{caption}</p>
+  <div
+    class:list={[
+      "flex flex-col items-center gap-6",
+      prints &&
+        "landscape:w-72 landscape:shrink-0 landscape:justify-center-safe landscape:overflow-y-auto",
+    ]}
+  >
+    {prints && (
+      <ColorPrints
+        photograph={photograph}
+        width={width}
+        height={height}
+        objects={objects.map((object, i) => ({ ...object, main: i === 0 }))}
+      />
+    )}
+    <p class="caption max-w-prose text-center">{caption}</p>
+  </div>
 </div>

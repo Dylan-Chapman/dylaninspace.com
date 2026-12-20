@@ -1,12 +1,11 @@
 ---
 /**
- * A row of small prints under the side view's drawing, one of each object
+ * Small prints beside or under the side view's drawing, one of each object
  * it cuts out, nearest first, with its name and distance, since its
  * perspective draws the nearer objects small.
  */
 import { getImage } from "astro:assets";
 import { markName } from "@/utils/depth-scale";
-import { roundRoughly } from "@/utils/object-size";
 import { printCrop } from "./print-crop";
 
 interface Props {
@@ -49,7 +48,7 @@ const copy = await getImage({
 });
 ---
 
-<ol class="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-4">
+<ol class="flex flex-wrap justify-center gap-x-8 gap-y-4 landscape:gap-x-5">
   {prints.map(({ name, distance, main, crop }) => (
     <li
       class="min-w-28"
@@ -72,7 +71,7 @@ const copy = await getImage({
       </p>
       <p class="mt-0.5 font-mono text-xs text-ink-muted">
         <span class="whitespace-nowrap">
-          {markName(roundRoughly(distance))}
+          {markName(Number(distance.toPrecision(2)))}
         </span>{" "}
         <span class="whitespace-nowrap">light-years</span>
       </p>
