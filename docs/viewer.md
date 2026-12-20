@@ -200,6 +200,7 @@ When the catalog gives both sizes, the panel can compare how wide the two object
 For galaxies far behind, it compares how long their light took to reach us.
 It mentions their shape when they look at least three times as long as they are wide, or their apparent size when the photographed object looks at least 75 times as wide.
 Its details leave out the section on how well a star's distance is known and what Gaia measured, and give what SIMBAD lists: the object's size on the sky, its real size and its distance, as the middle of how many measurements, with a link to the object there.
+When the entry gives the object its own distance, the panel uses that one, and the details leave out SIMBAD's, so the two never disagree on screen.
 
 ## What the panel says
 

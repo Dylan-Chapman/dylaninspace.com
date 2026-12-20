@@ -127,8 +127,9 @@ const images = defineCollection({
              * spiral galaxy`. "In the sky" says where each is on the
              * photograph and how far away, and the 3D view lets the reader
              * choose it. `npm run catalog` fetches them, and suggests more.
-             * The side view places each at its `distance` in light-years
-             * when it has one, and otherwise at SIMBAD's.
+             * Each is placed at its `distance` in light-years when it has
+             * one, and otherwise at the middle of SIMBAD's distances, which
+             * can lag behind newer measurements.
              */
             others: z
               .array(

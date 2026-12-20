@@ -188,6 +188,12 @@ describe("what In the sky says about the objects, grouped by distance", () => {
     expect(said([at("A")])).toBe("SIMBAD doesn’t list how far away A is.");
   });
 
+  it("places an object at the distance the entry gives it, rather than SIMBAD's", () => {
+    expect(
+      said([{ ...at("NGC 5485", 87_000_000), distance: 22_000_000 }]),
+    ).toBe("NGC 5485 lies about as far away as the Pinwheel Galaxy.");
+  });
+
   it("gives each object's own distance when the entry doesn't give the photographed object's", () => {
     expect(
       said([at("NGC 5485", 87_000_000), at("NGC 5474", 22_400_000)], {
@@ -262,6 +268,24 @@ describe("what the 3D view's panel says about an object", () => {
         northUp,
       ).outline,
     ).toEqual({ x: 100, y: 200, rx: 30, ry: 20, rotation: 30 });
+  });
+
+  it("uses the distance the entry gives, and leaves out SIMBAD's", () => {
+    const placed = objectInView(
+      {
+        simbad: "NGC 5474",
+        type: "Dwarf spiral galaxy",
+        catalog: ngc5474,
+        distance: 44_000_000,
+      },
+      pinwheel,
+      northUp,
+    );
+    expect(placed.text).toContain("44 million light-years");
+    expect(placed.details).toEqual({
+      onSky: "6′ by 3′",
+      realSize: "About 80,000 light-years from end to end",
+    });
   });
 
   it("gives only its size on the sky when SIMBAD lists no distance", () => {

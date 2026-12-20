@@ -250,6 +250,7 @@ It saves what it finds in the entry's folder as `catalog.json`.
 The page adds the Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
 The entry can also list other objects in the photograph under `others` in `object`, each with its `simbad` name and its kind as the page should write it.
 For each of them the script saves the same size, where SIMBAD puts it on the sky and its distance: the middle of the distances SIMBAD lists measurements of.
+That middle can lag behind newer measurements, such as Gaia's distances to clusters, so an entry can give an object its own `distance`, which "In the sky", the viewer and the side view all use instead.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
 It then prints the larger named objects in the photograph's frame that the entry leaves out, as suggestions, and finds the galaxies far behind the photographed object.
 Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and catalog number, including the galaxies behind the photographed object.

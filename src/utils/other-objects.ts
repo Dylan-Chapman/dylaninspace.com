@@ -20,6 +20,8 @@ export interface OtherObject {
   /** The kind of object, written as a heading would start it, such as `Dwarf galaxy`. */
   type: string;
   catalog: CatalogObject;
+  /** How far away it is in light-years, when the entry gives it. */
+  distance?: number;
   /** The outline the entry traces, when the catalog's size doesn't match what the photograph shows. */
   outline?: TracedOutline;
 }
@@ -138,14 +140,19 @@ interface ObjectGroup {
   text?: string;
 }
 
+/**
+ * How far away an object is, in light-years: the entry's distance when it
+ * gives one, and otherwise the middle of SIMBAD's.
+ */
+const distanceOf = (object: OtherObject) =>
+  object.distance ?? object.catalog.distance?.lightYears;
+
 // Only the first comparison names the photographed object. When the entry
 // doesn't give its distance, each object gives its own.
 function groupedByDistance(
   objects: OtherObject[],
   main: MainObject,
 ): ObjectGroup[] {
-  const distanceOf = (object: OtherObject) =>
-    object.catalog.distance?.lightYears;
   const unknown = objects.filter((object) => distanceOf(object) === undefined);
   const known = objects
     .filter((object) => distanceOf(object) !== undefined)
@@ -306,18 +313,23 @@ export function objectInView(
   solve: PlateSolve,
 ): ObjectInView {
   const { simbad, type, catalog, outline } = object;
-  const { distance } = catalog;
+  const lightYears = distanceOf(object);
+  // The details give what SIMBAD lists, so they leave out its distance when
+  // the entry gives a different one.
+  const measured = object.distance === undefined && catalog.distance;
   return {
     simbad,
     name: readableName(simbad),
     wikipedia: catalog.wikipedia,
     kind: type,
-    text: distanceText(distance?.lightYears, main, catalog),
+    text: distanceText(lightYears, main, catalog),
     details: {
       onSky: describeExtent(catalog),
-      ...(distance && {
-        realSize: describeRealSize(catalog, distance.lightYears),
-        distance: `${twoFigures(distance.lightYears)}, the middle of ${countInWords(distance.measurements)} ${distance.measurements === 1 ? "measurement" : "measurements"}`,
+      ...(lightYears && {
+        realSize: describeRealSize(catalog, lightYears),
+      }),
+      ...(measured && {
+        distance: `${twoFigures(measured.lightYears)}, the middle of ${countInWords(measured.measurements)} ${measured.measurements === 1 ? "measurement" : "measurements"}`,
       }),
     },
     href: simbadPageHref(simbad),
