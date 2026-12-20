@@ -19,7 +19,7 @@ import {
   STARS_PER_GROUP,
   type StarDetails,
 } from "@/utils/stars";
-import { depthLayers } from "@/utils/depth-layers";
+import { depthLayers, type DepthLayers } from "@/utils/depth-layers";
 import {
   readableName,
   type Catalog,
@@ -205,8 +205,11 @@ export function depthLayersOf(image: ImageEntry) {
     catalog.others.map(({ simbad, catalog }) => [simbad, catalog]),
   );
   const stars = starFileOf(image);
+  // Worked out once, since every image the side view loads needs them, and
+  // decoding the stars takes a while.
+  let worked: DepthLayers | undefined;
   return () =>
-    depthLayers({
+    (worked ??= depthLayers({
       objects: [
         {
           name: capitalized(photographedName(image).replace(/^the /, "")),
@@ -227,7 +230,7 @@ export function depthLayersOf(image: ImageEntry) {
       solve,
       width: image.data.image.width,
       height: image.data.image.height,
-    });
+    }));
 }
 
 /**
@@ -247,6 +250,7 @@ const capitalized = (name: string) => name[0].toUpperCase() + name.slice(1);
 export function sideViewOf(image: ImageEntry): SideViewData | undefined {
   const sideView = image.data["side-view"];
   if (!sideView) return undefined;
+  const { "hide-stars": hideStars, ...shown } = sideView;
   const solve = image.data["plate-solve"];
   const layers = depthLayersOf(image);
   if (!solve || !layers) {
@@ -256,7 +260,8 @@ export function sideViewOf(image: ImageEntry): SideViewData | undefined {
   }
   const { image: photograph, depth } = image.data;
   return {
-    ...sideView,
+    ...shown,
+    hideStars,
     layers,
     photograph: depth?.starless ?? photograph,
     file: photographFileOf(image),

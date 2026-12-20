@@ -262,6 +262,7 @@ The page works out light-years from the size when it's built, so changing the di
 
 An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt` and its `caption`.
 Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry gives another.
+Its `hide-stars` opens it with the stars hidden, for an image whose clouds the stars would veil; the reader can turn them on.
 When it cuts out more than one object, it shows a small print of each, since the perspective draws the nearer ones too small to make out.
 A `<PhotographLink side>` in the text opens it.
 It needs the image's plate solve and its object's `distance`, and an image without them stops the build; the stars come from `stars.bin` when the image has one.
@@ -272,10 +273,9 @@ Each of the entry's `others` is placed at its own `distance` when it gives one, 
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.
 `side-view/side-drawing.ts` draws it from a given turn, both when the site is built and in the page, with `side-view/side-axis.ts` drawing the axis and its numbers and `side-view/side-names.ts` placing the names.
-The drawing is an SVG made when the site is built, with each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline.
-`side-view/star-glow.ts` draws the stars' light into one image with the 3D view's star colors and brightness, for when the page can't draw the stars itself.
+The drawing is an SVG made when the site is built, with each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline and at the photograph's edges.
 `side-view/side-images.ts` makes these images, which the build writes beside the page in `side/`, and the page loads them only once the side view is first opened, so readers who never open it don't download them.
-When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, `side-view/name-fades.ts` fades the names in and out as they move, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data.
+When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, `side-view/name-fades.ts` fades the names in and out as they move, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data, and which the page loads only once the stars are shown.
 
 ## Fonts
 

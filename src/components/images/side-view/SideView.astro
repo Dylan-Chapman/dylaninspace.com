@@ -13,7 +13,6 @@ import StageHint from "../viewer/StageHint.astro";
 import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
 import { AREA, sideDrawingData, USUAL_TYPE } from "./side-data";
 import { sideDrawing } from "./side-drawing";
-import { STARS_IMAGE } from "./side-images";
 import { printedObjects } from "./printed-objects";
 import { steadyPlaces } from "./side-names";
 import type { SideViewData } from "./side-view";
@@ -49,12 +48,8 @@ const keys = "side-view-keys";
 
 {/*
   The drawing fills the stage, with its caption under it. On a screen held
-  upright it's only as tall as its width needs. On a narrow screen that
-  can't turn it, it keeps a width of its own and scrolls sideways instead,
-  since shrinking it to fit would leave its names too small to read; one
-  that can turn it fits it to the screen and draws the names larger.
-  The stars are drawn between the two SVGs, so the axis and names stay on
-  top of them.
+  upright it's only as tall as its width needs. The stars are drawn between
+  the two SVGs, so the axis and names stay on top of them.
 */}
 <div data-side-only data-side-stage hidden class="relative min-h-0 flex-1">
   <p id={keys} data-side-keys class="sr-only">
@@ -64,11 +59,11 @@ const keys = "side-view-keys";
     <div
       data-side-drawing={JSON.stringify({ ...data, turn })}
       data-stars={photographedStars ? stars : undefined}
-      class="group/side min-h-0 w-full flex-1 touch-pan-y overflow-x-auto select-none not-data-turnable:touch-pan-x data-turnable:cursor-grab data-turnable:active:cursor-grabbing under-stage:flex-none"
+      class="min-h-0 w-full flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing under-stage:flex-none"
     >
       <div
         data-side-frame
-        class="relative isolate size-full under-stage:h-auto max-sm:w-160 max-sm:group-data-turnable/side:w-full"
+        class="relative isolate size-full under-stage:h-auto"
       >
         <svg
           viewBox={`0 0 ${AREA.width} ${AREA.height}`}
@@ -114,15 +109,6 @@ const keys = "side-view-keys";
             );
           })}
           <g data-side-behind set:html={drawing.behind} />
-          {photographedStars && (
-            <image
-              data-side-glow
-              data-href={imageHref(STARS_IMAGE)}
-              width={AREA.width}
-              height={AREA.height}
-              class="mix-blend-screen"
-            />
-          )}
         </svg>
         <canvas
           data-side-stars

@@ -8,6 +8,8 @@ export interface SideViewData {
   caption: string;
   /** How many degrees to the side it's seen from. */
   turn?: number;
+  /** Whether it opens with its stars hidden. */
+  hideStars?: boolean;
   /** The layers, worked out only for an image with a side view. */
   layers: () => DepthLayers;
   /** The photograph the objects are cut out of: the starless one, if the image has one. */

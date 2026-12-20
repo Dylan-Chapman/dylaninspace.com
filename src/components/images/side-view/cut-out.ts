@@ -35,6 +35,27 @@ export function shownAt(
   return Math.min(Math.max((1 - out) / (1 - FADE_FROM), 0), 1);
 }
 
+// Where a cut-out is trimmed at the photograph's edge, it fades out over
+// this share of its shorter side, so the edge doesn't show as a straight
+// line through a cloud. Judged by eye on IC 410, at the Flaming Star's top.
+const EDGE_FADE = 0.08;
+
+/**
+ * How much of a cut-out covering `box` shows at the point `x`, `y`, from 1
+ * away from the edges of a photograph `width` by `height` to 0 at them.
+ */
+export function shownNearEdges(
+  box: { width: number; height: number },
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+) {
+  const fade = EDGE_FADE * Math.min(box.width, box.height);
+  const nearest = Math.min(x, y, width - x, height - y);
+  return Math.min(Math.max(nearest / fade, 0), 1);
+}
+
 /**
  * The rectangle a cut-out around `outline` covers, in whole pixels of a
  * photograph `width` by `height`, trimmed at its edges.
@@ -88,14 +109,11 @@ export async function cutOut(
   for (let row = 0; row < outHeight; row++) {
     for (let column = 0; column < outWidth; column++) {
       const at = row * outWidth + column;
+      const x = box.x + ((column + 0.5) * box.width) / outWidth;
+      const y = box.y + ((row + 0.5) * box.height) / outHeight;
       colors.copy(pixels, at * 4, at * 3, at * 3 + 3);
       pixels[at * 4 + 3] = Math.round(
-        255 *
-          shownAt(
-            outline,
-            box.x + ((column + 0.5) * box.width) / outWidth,
-            box.y + ((row + 0.5) * box.height) / outHeight,
-          ),
+        255 * shownAt(outline, x, y) * shownNearEdges(box, width, height, x, y),
       );
     }
   }

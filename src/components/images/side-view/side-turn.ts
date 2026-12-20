@@ -34,8 +34,15 @@ const load = (image: Element) =>
 const turnWithin = (turn: number) =>
   Math.min(Math.max(turn, TURNS.least), TURNS.most);
 
-/** Sets up turning in the side view on `stage`, once it's first shown. */
-export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
+/**
+ * Sets up turning in the side view on `stage`, once it's first shown, and
+ * calls `starsMissing` if the page can't draw the stars.
+ */
+export function sideTurn(
+  stage: HTMLElement,
+  signal: AbortSignal,
+  starsMissing: () => void,
+) {
   const holder = stage.querySelector<HTMLElement>("[data-side-drawing]")!;
   const part = <T extends Element>(name: string) =>
     holder.querySelector<T>(`[data-side-${name}]`);
@@ -48,13 +55,12 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
   const backdrop = svg.querySelector("rect")!;
   const scroller = holder.parentElement!;
   const caption = scroller.querySelector<HTMLElement>(".caption");
-  const hint = stage.querySelector("[data-hint]");
   const data = JSON.parse(holder.dataset.sideDrawing!) as SideDrawingData & {
     turn: number;
   };
   let turn = data.turn;
   let drawStars: Awaited<ReturnType<typeof sideStars>> | undefined;
-  let turnable = false;
+  let starsShown = true;
   let names: ReturnType<typeof sideDrawing>["names"] = [];
   const fadeNames = nameFades(front);
   // The steady places depend on the type's size, so they're worked out again
@@ -195,48 +201,47 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
     signal.addEventListener("abort", () => resized.disconnect());
   }
 
-  // The images load only once the side view is first shown, so a reader who
-  // never opens it doesn't download them. When the page can't draw the stars,
-  // through WebGL2 or the stars failing to load, it shows the image of their
-  // light instead, and the drawing stays as it was built, at the entry's turn.
+  // The images load only once the side view is first shown, and the stars
+  // only once they're shown too, so a reader who never opens it, or never
+  // turns its stars on, doesn't download them. The drawing fits the stage
+  // and turns without waiting for them.
+  let loadingStars = false;
+  async function loadStars() {
+    if (loadingStars) return;
+    loadingStars = true;
+    try {
+      drawStars = await sideStars(canvas, holder.dataset.stars!, data.width);
+    } catch {
+      starsMissing();
+      return;
+    }
+    canvas.hidden = false;
+    drawSoon();
+  }
+
   let started = false;
-  async function start() {
+  function start() {
     if (started) return;
     started = true;
     layers.forEach(load);
-    const glow = part("glow");
-    if (glow) {
-      const address = holder.dataset.stars;
-      try {
-        if (!address) throw new Error("This image has no stars to draw.");
-        drawStars = await sideStars(canvas, address, data.width);
-      } catch {
-        load(glow);
-        hint?.remove();
-        return;
-      }
-      glow.remove();
-      canvas.hidden = false;
-    }
-    turnable = true;
-    holder.dataset.turnable = "";
-    // Only a drawing that turns says how to turn it.
     const keys = stage.querySelector("[data-side-keys]");
     if (keys) svg.setAttribute("aria-describedby", keys.id);
     listen();
     draw();
+    if (starsShown && holder.dataset.stars) void loadStars();
   }
 
   return {
-    show: () => void start(),
-    /** Shows or hides the stars, whether drawn or as the image of their light. */
+    show: start,
+    /** Shows or hides the stars, loading them the first time they're shown. */
     showStars(on: boolean) {
-      for (const stars of [canvas, part("glow")])
-        stars?.classList.toggle("invisible", !on);
+      starsShown = on;
+      canvas.classList.toggle("invisible", !on);
+      if (on && started && holder.dataset.stars) void loadStars();
     },
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {
-      if (!turnable) return false;
+      if (!started) return false;
       if (key === "ArrowLeft") turnTo(turn + DEGREES_PER_KEY);
       else if (key === "ArrowRight") turnTo(turn - DEGREES_PER_KEY);
       else return false;

@@ -142,8 +142,20 @@ function setUp(
   }
   const has = { depth: has3d, side: offers("side") };
   const sideStage = dialog.querySelector<HTMLElement>("[data-side-stage]");
+  const starsButton = dialog.querySelector<HTMLButtonElement>(
+    "[data-stars-toggle]",
+  );
+  // The side view opens with its stars shown or hidden, as the entry chose.
+  const starsAtOpen = starsButton?.getAttribute("aria-pressed") === "true";
   const side =
-    has.side && sideStage ? sideTurn(sideStage, leavingPage) : undefined;
+    has.side && sideStage
+      ? sideTurn(sideStage, leavingPage, () => starsButton?.remove())
+      : undefined;
+  function showStars(on: boolean) {
+    starsButton?.setAttribute("aria-pressed", String(on));
+    side?.showStars(on);
+  }
+  showStars(starsAtOpen);
   if (!has.depth && !has.side) viewChoice?.remove();
   const depth = has3d
     ? depthSwitch(dialog, photograph, (view) => {
@@ -217,6 +229,7 @@ function setUp(
     depth?.hide();
     labels.leave();
     showLabels(false);
+    showStars(starsAtOpen);
     if (viewerViewIn(location.hash, has)) leaveViewerStep();
   });
 
@@ -319,14 +332,9 @@ function setUp(
       choose(button.dataset.view as ViewerView),
     );
   }
-  const starsButton = dialog.querySelector<HTMLButtonElement>(
-    "[data-stars-toggle]",
+  starsButton?.addEventListener("click", () =>
+    showStars(starsButton.getAttribute("aria-pressed") !== "true"),
   );
-  starsButton?.addEventListener("click", () => {
-    const on = starsButton.getAttribute("aria-pressed") !== "true";
-    starsButton.setAttribute("aria-pressed", String(on));
-    side?.showStars(on);
-  });
   labelsButton?.addEventListener("click", () => {
     showLabels(!labeled);
     replaceAddress(withLabels(location.hash, labeled));

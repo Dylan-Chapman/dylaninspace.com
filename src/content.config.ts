@@ -245,6 +245,8 @@ const images = defineCollection({
             caption: z.string(),
             /** How many degrees to the side it's seen from: farther for layers close together along the axis. */
             turn: z.number().optional(),
+            /** Opens it with its stars hidden, for clouds they'd veil; the reader can turn them on. */
+            "hide-stars": z.boolean().optional(),
           })
           .optional(),
       })

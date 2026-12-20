@@ -1,6 +1,6 @@
 /**
  * The images an image's side view loads once it's opened: each object cut
- * out of the photograph, and the stars' light.
+ * out of the photograph.
  */
 import type { APIRoute, GetStaticPaths } from "astro";
 import {

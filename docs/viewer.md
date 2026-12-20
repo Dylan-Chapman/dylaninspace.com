@@ -320,8 +320,8 @@ Names fade in and out as they appear, move or are left out, rather than pop.
 Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 Its hint says the reader can drag it; it has no zoom and no Controls button.
-It's drawn when the site is built, so it shows without JavaScript at the entry's turn, and the page draws it again for each turn.
-The stars are drawn with WebGL2 once the reader turns it, the same way they look when the site is built; without WebGL2 it stays at the entry's turn.
+It's drawn when the site is built, and once it's opened the page fits it to the stage and draws it again for each turn.
+The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
 Its caption is always under it, as wide as a long line of text, so it takes few lines from the drawing.
@@ -330,10 +330,11 @@ Each print is wide enough for a distance such as "11,000 light-years" to fit on 
 An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 The room it keeps around the drawing for its names and numbers follows their size, so a wide screen, with smaller names for its scale, leaves less of the stage empty.
-Without JavaScript it keeps a width of its own and scrolls sideways instead.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
 In their place in the bar, a "Stars" switch hides the stars, which can veil the clouds and the galaxies behind, so the objects and their names stand out.
-It's on whenever the viewer opens, and it isn't kept in the address, since the drawing is about where the objects are, and the stars are only part of the scene.
+It starts on, unless the entry starts it off for clouds that the stars would veil, as in the Flaming Star, where the stars blur IC 417 and NGC 1931 into the haze.
+It goes back to how the entry starts it whenever the viewer opens again, and it isn't kept in the address, since the drawing is about where the objects are, and the stars are only part of the scene.
+The page loads the stars only once they're first shown, so a reader who leaves them off doesn't download them.
 
 ## The address
 

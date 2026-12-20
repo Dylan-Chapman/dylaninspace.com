@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutOutBox, shownAt } from "./cut-out";
+import { cutOutBox, shownAt, shownNearEdges } from "./cut-out";
 
 const outline = { x: 500, y: 400, rx: 100, ry: 50, rotation: 0 };
 
@@ -41,5 +41,24 @@ describe("cutOutBox", () => {
       width: 150,
       height: 75,
     });
+  });
+});
+
+describe("shownNearEdges", () => {
+  const box = { width: 500, height: 400 };
+  const shown = (x: number, y: number) => shownNearEdges(box, 2000, 1500, x, y);
+
+  it("fades a cut-out out at the photograph's edge", () => {
+    expect(shown(1000, 0)).toBe(0);
+    expect(shown(0, 700)).toBe(0);
+  });
+
+  it("fades it over a share of its shorter side", () => {
+    expect(shown(1000, 16)).toBeCloseTo(0.5);
+    expect(shown(1000, 32)).toBe(1);
+  });
+
+  it("leaves it whole away from the edges", () => {
+    expect(shown(1000, 750)).toBe(1);
   });
 });
