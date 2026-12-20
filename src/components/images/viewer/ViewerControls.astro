@@ -12,9 +12,11 @@ interface Props {
   depth?: boolean;
   /** Whether the photograph has other objects the reader can click. */
   objects?: boolean;
+  /** Whether the viewer has a side view, whose controls the card then lists too. */
+  side?: boolean;
 }
 
-const { id, depth = false, objects = false } = Astro.props;
+const { id, depth = false, objects = false, side = false } = Astro.props;
 const gestures = viewerGestures(objects);
 // Hides a 3D gesture where it does nothing, on the trip in from the ground or past it.
 const SHOWN_ONLY = {
@@ -41,6 +43,16 @@ const SHOWN_ONLY = {
               <dt>{mouse}</dt>
               <dd>{does}</dd>
             </div>
+          ))}
+        </div>
+      )}
+      {side && (
+        <div data-side-only hidden class="contents">
+          {gestures.side.map(({ mouse, does }) => (
+            <>
+              <dt>{mouse}</dt>
+              <dd>{does}</dd>
+            </>
           ))}
         </div>
       )}
@@ -110,10 +122,23 @@ const SHOWN_ONLY = {
           <dd>Travel all the way</dd>
         </div>
       )}
+      {side && (
+        <div data-side-only hidden class="contents">
+          <dt>
+            <kbd>←</kbd> <kbd>→</kbd>
+          </dt>
+          <dd>Turn the drawing</dd>
+        </div>
+      )}
       <dt>
         <kbd>Esc</kbd>
       </dt>
-      <dd>Deselect, or close the viewer</dd>
+      <dd>
+        <span data-not-side>Deselect, or close the viewer</span>
+        <span data-side-only hidden>
+          Close the viewer
+        </span>
+      </dd>
       <dt>
         <kbd>Shift</kbd> <kbd>?</kbd>
       </dt>

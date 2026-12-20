@@ -334,7 +334,12 @@ const STAGE_FOOT =
       </div>
     )}
   </div>
-  <ViewerControls id={controls} depth={Boolean(depth)} objects={labels} />
+  <ViewerControls
+    id={controls}
+    depth={Boolean(depth)}
+    objects={labels}
+    side={Boolean(side)}
+  />
   {depth && <AboutDepthView id={about} />}
 </dialog>
 

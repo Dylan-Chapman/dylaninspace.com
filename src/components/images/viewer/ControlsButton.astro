@@ -2,7 +2,7 @@
 /**
  * The button in the viewer's bar that opens the card of controls. Only a
  * screen with a mouse or trackpad shows it, since the card lists what the
- * mouse and the keys do, and the side view, where they do nothing, hides it.
+ * mouse and the keys do.
  */
 interface Props {
   /** The id of the card of controls. */
@@ -15,7 +15,6 @@ const { card } = Astro.props;
 <button
   type="button"
   popovertarget={card}
-  data-not-side
   class="viewer-button hidden pointer-fine:inline-block"
 >
   Controls

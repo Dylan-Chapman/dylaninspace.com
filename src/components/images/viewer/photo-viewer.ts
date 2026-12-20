@@ -341,15 +341,15 @@ function setUp(
     replaceAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
-    // The side view has no Controls card, and the 3D view has keys of its
-    // own, where Escape deselects too.
-    if (showing === "side") {
-      if (side?.pressKey(event.key)) event.preventDefault();
-      return;
-    }
+    // The side view and the 3D view have keys of their own, and in the 3D
+    // view Escape deselects too.
     if (event.key === "?") {
       controlsCard.togglePopover();
       event.preventDefault();
+      return;
+    }
+    if (showing === "side") {
+      if (side?.pressKey(event.key)) event.preventDefault();
       return;
     }
     if (showing === "3d") return;
