@@ -12,10 +12,10 @@ import { DRAG_PX } from "../pointer-reach";
 const STORED = "viewer-hints";
 
 // Pinching and double-tapping count as scrolling: each zooms the photograph
-// or travels in the 3D view.
+// or travels in the 3D view. Scrolling also turns the side view.
 type Gesture = "scroll" | "drag" | "name" | "star";
 const DONE_BY: Record<Gesture, string[]> = {
-  scroll: ["zoom", "travel"],
+  scroll: ["zoom", "travel", "turn"],
   drag: ["move", "turn"],
   name: ["name"],
   star: ["star"],

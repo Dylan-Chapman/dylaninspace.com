@@ -17,6 +17,10 @@ import { TURNS } from "./turned-view";
 // the drawing turns it from straight on to edge-on.
 const DEGREES_PER_PIXEL = 0.12;
 const DEGREES_PER_KEY = 5;
+// A notch of a mouse wheel scrolls about 100 pixels, so it turns the drawing
+// as far as an arrow key does.
+const DEGREES_PER_SCROLLED_PIXEL = 0.05;
+const PIXELS_PER_LINE = 16;
 // The sizes the names and the axis's numbers are kept between, in pixels of
 // the screen, so they stay readable when the drawing fits a phone's width and
 // don't crowd it when it fills a wide screen. The largest are judged by eye.
@@ -197,6 +201,26 @@ export function sideTurn(
     };
     holder.addEventListener("pointerup", lift, { signal });
     holder.addEventListener("pointercancel", lift, { signal });
+    // Scrolling down, or swiping left on a trackpad as dragging left does,
+    // turns the drawing toward edge-on. At either end of the turn the wheel
+    // scrolls as usual, so a short screen can still reach the caption.
+    holder.addEventListener(
+      "wheel",
+      (event) => {
+        const { deltaX, deltaY } = event;
+        const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+        const pixels = [1, PIXELS_PER_LINE, holder.clientHeight][
+          event.deltaMode
+        ];
+        const next = turnWithin(
+          turn + delta * pixels * DEGREES_PER_SCROLLED_PIXEL,
+        );
+        if (next === turn) return;
+        event.preventDefault();
+        turnTo(next);
+      },
+      { passive: false, signal },
+    );
     stage.addEventListener("scroll", drawSoon, { capture: true, signal });
     const resized = new ResizeObserver(drawSoon);
     resized.observe(svg);
