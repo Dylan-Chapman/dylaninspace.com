@@ -261,7 +261,8 @@ The page works out light-years from the size when it's built, so changing the di
 ## The side view
 
 An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt` and its `caption`.
-Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry gives another, and `prints` adds a small print of each object under it, for objects that the perspective draws too small to make out.
+Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry gives another.
+When it cuts out more than one object, it shows a small print of each, since the perspective draws the nearer ones too small to make out.
 A `<PhotographLink side>` in the text opens it.
 It needs the image's plate solve and its object's `distance`, and an image without them stops the build; the stars come from `stars.bin` when the image has one.
 Each object's place on the photograph is its catalog outline from the `catalog.json` that `npm run catalog` fetches, unless the entry gives an `outline`, which it should when the catalog's size is missing or wrong.

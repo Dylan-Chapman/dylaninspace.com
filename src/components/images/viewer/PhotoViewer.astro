@@ -295,11 +295,7 @@ const STAGE_FOOT =
           {lookupSolve && <SkyLookupNote />}
         </div>
       )}
-      {side && (
-        <div data-side-only hidden class="relative min-h-0 flex-1">
-          <SideView {...side} />
-        </div>
-      )}
+      {side && <SideView {...side} />}
       {(depth || labels) && <ChosenPanel />}
     </div>
     {depth && (

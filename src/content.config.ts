@@ -244,8 +244,6 @@ const images = defineCollection({
             caption: z.string(),
             /** How many degrees to the side it's seen from: farther for layers close together along the axis. */
             turn: z.number().optional(),
-            /** Adds a small print of each object, for objects that the perspective draws too small to make out. */
-            prints: z.boolean().optional(),
           })
           .optional(),
       })
