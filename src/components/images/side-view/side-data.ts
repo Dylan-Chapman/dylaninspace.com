@@ -69,7 +69,7 @@ export interface TypeSizes {
   marks: number;
 }
 
-/** The type's size when the drawing is as wide as its units, as it's drawn when the site is built. */
+/** The type's size when the drawing is as wide as its units, which the page scales from to fit the screen. */
 export const USUAL_TYPE: TypeSizes = { names: 12.5, marks: 9 };
 
 // The axis that a side view of `layers` lays its distances along.

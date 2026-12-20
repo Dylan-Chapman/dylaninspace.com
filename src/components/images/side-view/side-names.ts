@@ -165,7 +165,8 @@ function frameLine(data: SideDrawingData, { point }: View) {
 
 // Names go above or below their cut-outs, the photographed object's first.
 // Their size is estimated from the number of letters, about half the type's
-// size each, since the type isn't measured when the page is built.
+// size each, rather than measured, so placing them needs no browser and can
+// be tested.
 export function namesToPlace(
   data: SideDrawingData,
   view: View,

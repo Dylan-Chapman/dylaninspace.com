@@ -1,4 +1,4 @@
-/** Draws the side view's stars with WebGL2 once the reader turns it, as the drawing made when the site was built shows them. */
+/** Draws the side view's stars with WebGL2. */
 import { coreAndHalo, lightOf, tint } from "../depth/star-light";
 import { AREA } from "./side-data";
 import { readSideStars } from "./side-stars-file";
@@ -7,12 +7,11 @@ import { readSideStars } from "./side-stars-file";
 const FAINTEST = 1 / 255;
 
 // Each star is a square reaching as far as its light, with its core and halo
-// worked out at 4 by 4 points in each pixel and averaged, as the drawing made
-// when the site is built works them out at four times its size and is then
-// shrunk. Worked out once per pixel, a star smaller than a pixel would be
-// held to the smallest size a star is drawn and spread into a blob. Light
-// builds up toward white and stops there, and stars that overlap add their
-// light, as in the 3D view's star shader.
+// worked out at 4 by 4 points in each pixel and averaged. Worked out once
+// per pixel, a star smaller than a pixel would be held to the smallest size
+// a star is drawn and spread into a blob. Light builds up toward white and
+// stops there, and stars that overlap add their light, as in the 3D view's
+// star shader.
 const SAMPLES = 4;
 const VERTEX = `#version 300 es
 in vec2 corner;
