@@ -38,6 +38,8 @@ export interface NameToPlace {
   belowFirst?: boolean;
   /** Where the name was and which side it tried first then. */
   was?: PreviousPlace;
+  /** What this name keeps clear of, besides what every name does. */
+  keepClear?: Box[];
 }
 
 /** Where a name's line meets the outline, and which way the name goes from there. */
@@ -91,7 +93,8 @@ export function placeNames(
       return (
         inside &&
         !taken.some((other) => overlaps(space, other)) &&
-        !keepClear.some((mark) => overlaps(box, mark))
+        !keepClear.some((mark) => overlaps(box, mark)) &&
+        !(name.keepClear ?? []).some((mark) => overlaps(box, mark))
       );
     };
     const { was, belowFirst = false } = name;

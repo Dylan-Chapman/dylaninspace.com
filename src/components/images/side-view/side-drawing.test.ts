@@ -99,6 +99,28 @@ describe("sideDrawing", () => {
     expect(sideDrawing(data, 36, USUAL_TYPE, names).names).toEqual(names);
   });
 
+  it("numbers every mark on the axis when all the numbers fit, and only the named ones when they don't", () => {
+    const far = sideDrawingData(
+      {
+        objects: [
+          { name: "Pinwheel Galaxy", distance: 2.1e7, outline },
+          { name: "NGC 5422", distance: 1e8, outline },
+          { name: "M1", distance: 6500, outline },
+        ],
+        behind: [],
+        stars: [star(60)],
+      },
+      photograph,
+    );
+    const numbers = (marks: number) =>
+      sideDrawing(far, 35, { names: 12.5, marks }).front.match(
+        /<text x="[\d.]+" y="[\d.]+">[^<]+/g,
+      )!.length;
+    expect(far.marks.some(({ named }) => !named)).toBe(true);
+    expect(numbers(6)).toBe(far.marks.length);
+    expect(numbers(14)).toBe(far.marks.filter(({ named }) => named).length);
+  });
+
   it("draws names and the axis's numbers at the type size it's given", () => {
     const larger = { names: 24, marks: 18 };
     const { front } = sideDrawing(data, 35, larger);

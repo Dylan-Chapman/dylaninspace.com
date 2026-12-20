@@ -312,6 +312,8 @@ Straight on, it shows the layers nested at their own sizes rather than the photo
 A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
 Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
 Each name stays where it is as the drawing turns, and moves only when it runs out of room or a better place has room to spare.
+Names keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
+On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 Its hint says the reader can drag it; it has no zoom and no Controls button.
 It's drawn when the site is built, so it shows without JavaScript at the entry's turn, and the page draws it again for each turn.
 The stars are drawn with WebGL2 once the reader turns it, the same way they look when the site is built; without WebGL2 it stays at the entry's turn.

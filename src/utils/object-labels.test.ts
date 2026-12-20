@@ -104,6 +104,17 @@ describe("where objects' names go", () => {
     ]);
   });
 
+  it("keeps clear of marks given for that name alone, and not for the others", () => {
+    const line = { left: 380, right: 620, top: 340, bottom: 380 };
+    const [kept, free] = placeNames(
+      [named(500, 400, { keepClear: [line] }), named(500, 100)],
+      area,
+    );
+    expect(kept?.side).toBe("below");
+    expect(free?.side).toBe("above");
+    expect(placeNames([named(500, 400)], area)[0]?.side).toBe("above");
+  });
+
   it("goes to the other side when a mark it mustn't cover fills its first one", () => {
     const line = { left: 380, right: 620, top: 340, bottom: 380 };
     expect(placeNames([named(500, 400)], area, [line])[0]?.side).toBe("below");

@@ -1,6 +1,7 @@
 /** Where the side view draws its layers, axis and names, seen from any turn, and the SVG for the parts that move as it turns. */
 import { depthScale, EARTH_GAP, markName } from "@/utils/depth-scale";
 import type { DepthLayers } from "@/utils/depth-layers";
+import type { Box } from "@/utils/boxes";
 import {
   halfHeightOf,
   halfWidthOf,
@@ -121,7 +122,14 @@ export function sideDrawing(
     return Math.hypot(x1 - x0, y1 - y0);
   };
   const dashed = dashedLines(data, point);
-  const names = namesMarkup(data, point, sizeOn, type, was);
+  const names = namesMarkup(
+    data,
+    point,
+    sizeOn,
+    type,
+    was,
+    frameLine(data, point),
+  );
   return {
     point,
     /** The SVG transform that draws the photograph, in its pixels, on each object's layer. */
@@ -223,6 +231,31 @@ function behindMarkup(
   return `${frame}<g class="fill-none stroke-ink-muted" stroke-width="0.6">${rings}</g>`;
 }
 
+// The photographed object's frame as a row of small boxes along each edge,
+// for the other objects' names to keep clear of, since a name across its
+// dashes is hard to read. The photographed object's own name may cross it,
+// since on a near layer the frame is smaller than the name.
+const FRAME_STEP = 4;
+
+function frameLine({ width, height, objects }: SideDrawingData, point: Point) {
+  const { at } = objects[0];
+  const corners = [
+    point(0, 0, at),
+    point(width, 0, at),
+    point(width, height, at),
+    point(0, height, at),
+  ];
+  return corners.flatMap(([x1, y1], i) => {
+    const [x2, y2] = corners[(i + 1) % 4];
+    const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / FRAME_STEP);
+    return Array.from({ length: steps + 1 }, (_, step) => {
+      const x = x1 + ((x2 - x1) * step) / steps;
+      const y = y1 + ((y2 - y1) * step) / steps;
+      return { left: x - 1, right: x + 1, top: y - 1, bottom: y + 1 };
+    });
+  });
+}
+
 // A line from each object down to the bottom of its layer and along it to
 // the axis, where a dot shows its distance.
 function dropLines(
@@ -255,10 +288,48 @@ function dropLines(
 // everything drawn above it. On an axis in powers of ten, the stretch from
 // Earth to the first mark is dashed, since it isn't to scale. Each mark's
 // number is centered on its tick, with "light-years" on a line under the
-// last one, and moved in to stay inside the drawing. Plex Mono's letters are
+// last one, and moved in to stay inside the drawing. Every mark is numbered
+// when no two numbers crowd each other, as on a wide screen, so the reader
+// doesn't have to work out the ones in between; otherwise only the scale's
+// named marks are, leaving out any that still crowd. Plex Mono's letters are
 // each 0.6 of the type's size wide, so the number's width is known without
 // measuring it.
 const UNIT = "light-years";
+
+interface Span {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+// Whether two numbers' boxes are closer than `gap` across and overlap up and
+// down.
+const crowds = (a: Span, b: Span, gap: number) =>
+  a.left < b.right + gap &&
+  b.left < a.right + gap &&
+  a.top < b.bottom &&
+  b.top < a.bottom;
+
+const fitsSideBySide = (spans: (Span | undefined)[], gap: number) => {
+  const shown = spans.filter((span) => span !== undefined);
+  return shown.every((span, i) => i === 0 || !crowds(shown[i - 1], span, gap));
+};
+
+// Leaves out each number that crowds the one before it, keeping the first and
+// the last, which leaves out the one before it instead.
+function uncrowded<T extends Span>(spans: (T | undefined)[], gap: number) {
+  const last = spans.findLastIndex((span) => span !== undefined);
+  const kept: number[] = [];
+  spans.forEach((span, i) => {
+    if (!span) return;
+    const before = kept.at(-1);
+    if (before === undefined || !crowds(spans[before]!, span, gap))
+      kept.push(i);
+    else if (i === last && kept.length > 1) kept[kept.length - 1] = i;
+  });
+  return spans.map((span, i) => (kept.includes(i) ? span : undefined));
+}
 
 function axisMarkup(
   { width, height, kind, marks }: SideDrawingData,
@@ -271,25 +342,45 @@ function axisMarkup(
   const jump = axisAt(jumpAt);
   const end = axisAt(1);
   const placed = marks.map((mark) => ({ ...mark, xy: axisAt(mark.at) }));
-  const lastNamed = marks.findLastIndex(({ named }) => named);
   const ticks = placed
     .map(({ xy: [x, y] }) => line([x, y], [x, y + 5]))
     .join("");
-  const names = placed
-    .map(({ xy: [x, y], name, named }, i) => {
-      if (!named) return "";
-      const letters = (count: number) => count * 0.6 * type.marks;
+  const letters = (count: number) => count * 0.6 * type.marks;
+  const numbersOn = (numbered: boolean[]) => {
+    const last = numbered.lastIndexOf(true);
+    return placed.map(({ xy: [x, y], name }, i) => {
+      if (!numbered[i]) return undefined;
       const widest = letters(
-        i === lastNamed ? Math.max(name.length, UNIT.length) : name.length,
+        i === last ? Math.max(name.length, UNIT.length) : name.length,
       );
-      const left = round(
-        Math.max(
-          0,
-          Math.min(x - letters(name.length) / 2, AREA.width - widest),
-        ),
+      const left = Math.max(
+        0,
+        Math.min(x - letters(name.length) / 2, AREA.width - widest),
       );
-      const unit =
-        i === lastNamed ? `<tspan x="${left}" dy="1.2em">${UNIT}</tspan>` : "";
+      const top = y + 8;
+      const lines = i === last ? 2.2 : 1;
+      return {
+        left,
+        right: left + widest,
+        top,
+        bottom: top + lines * type.marks,
+        last: i === last,
+      };
+    });
+  };
+  const everyMark = numbersOn(marks.map(() => true));
+  const gap = type.marks / 2;
+  const numbers = fitsSideBySide(everyMark, gap)
+    ? everyMark
+    : uncrowded(numbersOn(marks.map(({ named }) => named)), gap);
+  const names = placed
+    .map(({ xy: [, y], name }, i) => {
+      const number = numbers[i];
+      if (!number) return "";
+      const left = round(number.left);
+      const unit = number.last
+        ? `<tspan x="${left}" dy="1.2em">${UNIT}</tspan>`
+        : "";
       return `<text x="${left}" y="${round(y + 8 + type.marks)}">${escaped(name)}${unit}</text>`;
     })
     .join("");
@@ -305,14 +396,16 @@ function axisMarkup(
 // Names go above or below their cut-outs, the photographed object's first.
 // Their size is estimated from the number of letters, about half the type's
 // size each, since the type isn't measured when the page is built. Names are
-// in italic on an outline the sky's color, so stars behind them don't cut
-// into the letters, and the photographed object's is in its frame's color.
+// in italic on a wide outline the sky's color, so the lines and stars behind
+// them stop short of the letters, and the photographed object's is in its
+// frame's color.
 function namesMarkup(
   { objects }: SideDrawingData,
   point: Point,
   sizeOn: (at: number) => number,
   type: TypeSizes,
   was: (PreviousPlace | undefined)[],
+  frame: Box[],
 ) {
   const size = type.names;
   const places = placeNames(
@@ -329,6 +422,7 @@ function namesMarkup(
         height: size,
         line: NAME_LINE,
         was: was[i],
+        keepClear: i === 0 ? [] : frame,
       };
     }),
     AREA,
@@ -366,7 +460,7 @@ function namesMarkup(
           [endX, endY],
           ` class="stroke-ink-muted" stroke-width="0.75"`,
         ) +
-        `<text x="${round(textX)}" y="${round(baseline)}" text-anchor="${anchor}" class="stroke-surface ${color}" stroke-width="${round(size / 5)}" paint-order="stroke">${escaped(objects[i].name)}</text>`
+        `<text x="${round(textX)}" y="${round(baseline)}" text-anchor="${anchor}" class="stroke-surface ${color}" stroke-width="${round(size / 2)}" stroke-linejoin="round" paint-order="stroke">${escaped(objects[i].name)}</text>`
       );
     })
     .join("");
