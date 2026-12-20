@@ -20,8 +20,8 @@ const DEGREES_PER_KEY = 5;
 // The sizes the names and the axis's numbers are kept between, in pixels of
 // the screen, so they stay readable when the drawing fits a phone's width and
 // don't crowd it when it fills a wide screen. The largest are judged by eye.
-const NAMES = { smallest: 12, largest: 16 };
-const MARKS = { smallest: 10, largest: 12 };
+const NAMES = { smallest: 12, largest: 17.5 };
+const MARKS = { smallest: 10, largest: 13.5 };
 const between = (
   usual: number,
   { smallest, largest }: typeof NAMES,

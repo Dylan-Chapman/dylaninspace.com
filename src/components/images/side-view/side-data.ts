@@ -7,7 +7,7 @@ import { turnedView, type Outline } from "./turned-view";
 export const AREA = {
   width: 640,
   height: 380,
-  padding: { top: 46, right: 40, bottom: 40, left: 24 },
+  padding: { top: 50, right: 43, bottom: 40, left: 26 },
 };
 
 /** What the drawing needs to be drawn from any turn. */
@@ -70,7 +70,7 @@ export interface TypeSizes {
 }
 
 /** The type's size when the drawing is as wide as its units, which the page scales from to fit the screen. */
-export const USUAL_TYPE: TypeSizes = { names: 12.5, marks: 9 };
+export const USUAL_TYPE: TypeSizes = { names: 13.5, marks: 10 };
 
 // The axis that a side view of `layers` lays its distances along.
 const sideScale = ({ objects, behind, stars }: DepthLayers) =>
