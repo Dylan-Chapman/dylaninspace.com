@@ -14,6 +14,7 @@ import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
 import { AREA, sideDrawingData, USUAL_TYPE } from "./side-data";
 import { sideDrawing } from "./side-drawing";
 import { STARS_IMAGE } from "./side-images";
+import { printedObjects } from "./printed-objects";
 import { steadyPlaces } from "./side-names";
 import type { SideViewData } from "./side-view";
 import { USUAL_TURN } from "./turned-view";
@@ -39,6 +40,10 @@ const drawing = sideDrawing(data, turn, USUAL_TYPE, {
   steady: steadyPlaces(data, USUAL_TYPE),
 });
 const imageHref = (name: string | number) => `${images}/${name}.webp`;
+const prints = printedObjects(
+  objects.map((object, i) => ({ ...object, main: i === 0 })),
+  width,
+);
 const keys = "side-view-keys";
 ---
 
@@ -143,7 +148,7 @@ const keys = "side-view-keys";
   The prints go in a panel beside the stage or under it, where the viewer
   puts the panel about a chosen object.
 */}
-{objects.length > 1 && (
+{prints.length > 1 && (
   <div
     data-side-only
     hidden
@@ -153,7 +158,7 @@ const keys = "side-view-keys";
       photograph={photograph}
       width={width}
       height={height}
-      objects={objects.map((object, i) => ({ ...object, main: i === 0 }))}
+      objects={prints}
     />
   </div>
 )}

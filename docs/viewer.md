@@ -324,6 +324,7 @@ The stars are drawn with WebGL2 once the reader turns it, the same way they look
 It fills the stage under the bar, as the photograph does.
 Its caption is always under it.
 When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where the prints wrap, and under it otherwise, where they run in one row that scrolls sideways.
+An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 Without JavaScript it keeps a width of its own and scrolls sideways instead.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
