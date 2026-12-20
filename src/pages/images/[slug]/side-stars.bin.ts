@@ -1,5 +1,5 @@
 /**
- * The stars an image's side view draws once the reader turns it, placed
+ * The stars an image's side view draws once they're shown, placed
  * along its axis. Only images with a side view and star data get one.
  */
 import type { APIRoute, GetStaticPaths } from "astro";

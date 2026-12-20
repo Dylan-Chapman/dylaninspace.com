@@ -4,16 +4,12 @@ import { AREA, type SideDrawingData, type TypeSizes } from "./side-data";
 import { escaped, line, round, type Dashed } from "./side-markup";
 import type { Point } from "./turned-view";
 
-// The axis runs along the layers' lowest corner, so its names are clear of
+// The axis runs along the layers' lowest corner, so its numbers are clear of
 // everything drawn above it. On an axis in powers of ten, the stretch from
-// Earth to the first mark is dashed, since it isn't to scale. Each mark's
-// number is centered on its tick, with "light-years" on a line under the
-// last one, and moved in to stay inside the drawing. Every mark is numbered
-// when no two numbers crowd each other, as on a wide screen, so the reader
-// doesn't have to work out the ones in between; otherwise only the scale's
-// named marks are, leaving out any that still crowd. Plex Mono's letters are
-// each 0.6 of the type's size wide, so the number's width is known without
-// measuring it.
+// Earth to the first mark is dashed, since it isn't to scale. Every mark is
+// numbered when there's room, so the reader doesn't have to work out the ones
+// in between. Plex Mono's letters are each 0.6 of the type's size wide, so a
+// number's width is known without measuring it.
 const UNIT = "light-years";
 
 interface Span {

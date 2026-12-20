@@ -78,10 +78,10 @@ export function hasTripSky(image: ImageEntry) {
   const { width, height } = image.data.image;
   return hasTrip(solve, width, height, config.latitude);
 }
-/** Whether an image's side view has star data, which the page draws its stars from as the reader turns it. */
+/** Whether an image's side view has star data to draw its stars from. */
 export const hasSideStars = (image: ImageEntry) =>
   Boolean(image.data["side-view"] && depthLayersOf(image) && starFileOf(image));
-/** The address the browser fetches the stars an image's side view draws once the reader turns it. */
+/** The address the browser fetches an image's side-view stars from once they're shown. */
 const sideStarsHref = (image: ImageEntry) =>
   `${imageHref(image)}/side-stars.bin`;
 

@@ -70,8 +70,8 @@ export function sideTurn(
   // only when it changes.
   let steady = { key: "", places: [] as ReturnType<typeof steadyPlaces> };
 
-  // The drawing grows into the height the stage has left over under its
-  // width, beside the caption, so a tall screen draws its layers larger.
+  // The drawing grows into the height the stage has left above the caption,
+  // so a tall screen draws its layers larger.
   function fitArea(type: TypeSizes) {
     const style = getComputedStyle(scroller);
     const room =

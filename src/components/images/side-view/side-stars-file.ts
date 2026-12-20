@@ -1,4 +1,4 @@
-/** The file of stars the side view draws once the reader turns it: how the photograph shows its stars, then each star's place, brightness and color. */
+/** The file of stars the side view draws once they're shown: how the photograph shows its stars, then each star's place, brightness and color. */
 import type { PhotographedStar } from "@/utils/stars";
 
 /** A star the side view draws, `at` its share of the way along the axis. */
