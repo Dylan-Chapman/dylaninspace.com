@@ -57,6 +57,7 @@ const copy = await getImage({
     >
       <svg
         viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
+        preserveAspectRatio="xMinYMid meet"
         aria-hidden="true"
         class="block h-28 w-full"
       >
