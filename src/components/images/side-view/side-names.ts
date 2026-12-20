@@ -18,6 +18,7 @@ import {
   type SideDrawingData,
   type TypeSizes,
 } from "./side-data";
+import { axisNumbers } from "./side-axis";
 import { escaped, line, round } from "./side-markup";
 import { TURNS, type turnedView } from "./turned-view";
 
@@ -48,12 +49,18 @@ export function placeSideNames(
       places: steadyFirst(steady, i),
     })),
     AREA,
+    axisClear(data, view, type),
   );
 }
 
+// The axis's numbers, which no name may cover, so a name never hides a
+// distance.
+const axisClear = (data: SideDrawingData, { point }: View, type: TypeSizes) =>
+  axisNumbers(data, point, type).filter((number) => number !== undefined);
+
 // The turns the steady places are judged at, and the share of them a name
-// needs room at to be drawn at all, so a name that would only flash on for
-// a moment as the drawing turns is left out.
+// needs room at, in any place, to be drawn at all, so a name that would only
+// flash on for a moment as the drawing turns is left out.
 const TURN_STEP = 2;
 const FEWEST_TURNS = 0.25;
 
@@ -61,7 +68,8 @@ const FEWEST_TURNS = 0.25;
  * The one place for each name, the photographed object's first, that has
  * room at the most turns, off the frame where it can be, so that as the
  * drawing turns the names stay put wherever they can, rather than each taking
- * the best place at each turn. A name with room at too few turns has none.
+ * the best place at each turn. A name with room at too few turns, wherever
+ * it goes, has none.
  */
 export function steadyPlaces(
   data: SideDrawingData,
@@ -69,15 +77,20 @@ export function steadyPlaces(
 ): (NameSide | undefined)[] {
   const turns = Array.from(
     { length: (TURNS.most - TURNS.least) / TURN_STEP + 1 },
-    (_, i) =>
-      namesToPlace(data, seenFrom(data, TURNS.least + i * TURN_STEP), type),
+    (_, i) => {
+      const view = seenFrom(data, TURNS.least + i * TURN_STEP);
+      return {
+        names: namesToPlace(data, view, type),
+        clear: axisClear(data, view, type),
+      };
+    },
   );
   const chosen: (NameSide | undefined)[] = [];
   data.objects.forEach((_, i) => {
     const score = (place: NameSide) => {
       let room = 0;
       let clear = 0;
-      for (const names of turns) {
+      for (const { names, clear: numbers } of turns) {
         const name = names[i];
         const placed = placeNames(
           names.slice(0, i + 1).map((other, j) => ({
@@ -85,6 +98,7 @@ export function steadyPlaces(
             places: j === i ? [place] : chosen[j] ? [chosen[j]] : [],
           })),
           AREA,
+          numbers,
         );
         if (!placed[i]) continue;
         room += 1;
@@ -93,13 +107,24 @@ export function steadyPlaces(
       }
       return { place, room, clear };
     };
+    const roomAnywhere = turns.filter(
+      ({ names, clear: numbers }) =>
+        placeNames(
+          names.slice(0, i + 1).map((other, j) => ({
+            ...other,
+            places: j === i ? undefined : chosen[j] ? [chosen[j]] : [],
+          })),
+          AREA,
+          numbers,
+        )[i],
+    ).length;
     const best = placesInOrder()
       .map(score)
       .reduce((a, b) =>
         b.clear > a.clear || (b.clear === a.clear && b.room > a.room) ? b : a,
       );
     chosen.push(
-      best.room >= turns.length * FEWEST_TURNS ? best.place : undefined,
+      roomAnywhere >= turns.length * FEWEST_TURNS ? best.place : undefined,
     );
   });
   return chosen;
@@ -141,7 +166,7 @@ function frameLine(data: SideDrawingData, { point }: View) {
 // Names go above or below their cut-outs, the photographed object's first.
 // Their size is estimated from the number of letters, about half the type's
 // size each, since the type isn't measured when the page is built.
-function namesToPlace(
+export function namesToPlace(
   data: SideDrawingData,
   view: View,
   type: TypeSizes,

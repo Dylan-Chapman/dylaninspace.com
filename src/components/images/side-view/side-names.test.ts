@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { data } from "./layers-for-tests";
+import { data, flamingStar } from "./layers-for-tests";
 import { seenFrom, USUAL_TYPE, type TypeSizes } from "./side-data";
-import { placeSideNames, steadyPlaces, type NameMemory } from "./side-names";
+import { overlaps } from "@/utils/boxes";
+import { nameBoxAt } from "@/utils/object-labels";
+import { axisNumbers } from "./side-axis";
+import {
+  namesToPlace,
+  placeSideNames,
+  steadyPlaces,
+  type NameMemory,
+} from "./side-names";
 
 const placedAt = (
   turn: number,
@@ -26,5 +34,29 @@ describe("steadyPlaces", () => {
     const steady = steadyPlaces(data, huge);
     expect(steady[1]).toBeUndefined();
     expect(placedAt(35, { steady }, huge)[1]).toBeUndefined();
+  });
+
+  it("still draws a name with room at most turns, though in no one place", () => {
+    // NGC 1931's name, on a phone, beside IC 417's.
+    const phone = { names: 22.4, marks: 18.7 };
+    expect(steadyPlaces(flamingStar, phone)[4]).toBeDefined();
+  });
+});
+
+describe("placeSideNames", () => {
+  it("keeps every name off the axis's numbers", () => {
+    const type = { names: 40, marks: 30 };
+    for (let turn = 0; turn <= 80; turn += 5) {
+      const view = seenFrom(data, turn);
+      const names = namesToPlace(data, view, type);
+      const numbers = axisNumbers(data, view.point, type).filter(
+        (number) => number !== undefined,
+      );
+      placeSideNames(data, view, type, {}).forEach((place, i) => {
+        if (!place) return;
+        const box = nameBoxAt(names[i], place);
+        expect(numbers.some((number) => overlaps(box, number))).toBe(false);
+      });
+    }
   });
 });

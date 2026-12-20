@@ -51,21 +51,23 @@ function uncrowded<T extends Span>(spans: (T | undefined)[], gap: number) {
   return spans.map((span, i) => (kept.includes(i) ? span : undefined));
 }
 
-/** The axis as `point` places it, its numbers in type `type.marks` units tall. */
-export function axisMarkup(
-  { width, height, kind, marks }: SideDrawingData,
+const axisAt = ({ width, height }: SideDrawingData, point: Point, at: number) =>
+  point(width, height, at);
+
+/**
+ * Where the axis's numbers go as `point` places it, in type `type.marks`
+ * units tall: one box for each mark that has a number, and undefined for
+ * each that doesn't.
+ */
+export function axisNumbers(
+  data: SideDrawingData,
   point: Point,
   type: TypeSizes,
-  dashed: Dashed,
 ) {
-  const axisAt = (at: number) => point(width, height, at);
-  const jumpAt = kind === "powers" ? EARTH_GAP : 0;
-  const jump = axisAt(jumpAt);
-  const end = axisAt(1);
-  const placed = marks.map((mark) => ({ ...mark, xy: axisAt(mark.at) }));
-  const ticks = placed
-    .map(({ xy: [x, y] }) => line([x, y], [x, y + 5]))
-    .join("");
+  const placed = data.marks.map((mark) => ({
+    ...mark,
+    xy: axisAt(data, point, mark.at),
+  }));
   const letters = (count: number) => count * 0.6 * type.marks;
   const numbersOn = (numbered: boolean[]) => {
     const last = numbered.lastIndexOf(true);
@@ -89,11 +91,32 @@ export function axisMarkup(
       };
     });
   };
-  const everyMark = numbersOn(marks.map(() => true));
+  const everyMark = numbersOn(placed.map(() => true));
   const gap = type.marks / 2;
-  const numbers = fitsSideBySide(everyMark, gap)
+  return fitsSideBySide(everyMark, gap)
     ? everyMark
-    : uncrowded(numbersOn(marks.map(({ named }) => named)), gap);
+    : uncrowded(numbersOn(placed.map(({ named }) => named)), gap);
+}
+
+/** The axis as `point` places it, its numbers in type `type.marks` units tall. */
+export function axisMarkup(
+  data: SideDrawingData,
+  point: Point,
+  type: TypeSizes,
+  dashed: Dashed,
+) {
+  const { width, height, kind, marks } = data;
+  const jumpAt = kind === "powers" ? EARTH_GAP : 0;
+  const jump = axisAt(data, point, jumpAt);
+  const end = axisAt(data, point, 1);
+  const placed = marks.map((mark) => ({
+    ...mark,
+    xy: axisAt(data, point, mark.at),
+  }));
+  const ticks = placed
+    .map(({ xy: [x, y] }) => line([x, y], [x, y + 5]))
+    .join("");
+  const numbers = axisNumbers(data, point, type);
   const names = placed
     .map(({ xy: [, y], name }, i) => {
       const number = numbers[i];

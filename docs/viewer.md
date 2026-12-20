@@ -314,9 +314,9 @@ Each galaxy behind is drawn as a ring the shape of its outline on its layer, so 
 A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
 Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
 Each name has one place beside its object, chosen as the one with room at the most turns, off the frame where it can be, so the names stay put as the drawing turns.
-A name moves only when its place runs out of room, and comes back once there's room to spare; a name with room at only a few turns is left out, rather than flashing on for a moment.
+A name moves only when its place runs out of room, and comes back once there's room to spare; a name with room at only a few turns, wherever it goes, is left out, rather than flashing on for a moment.
 Names fade in and out as they appear, move or are left out, rather than pop.
-Names keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
+Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 Its hint says the reader can drag it; it has no zoom and no Controls button.
 It's drawn when the site is built, so it shows without JavaScript at the entry's turn, and the page draws it again for each turn.
