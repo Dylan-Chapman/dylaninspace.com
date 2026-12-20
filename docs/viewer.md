@@ -17,6 +17,7 @@ On a page that was already zoomed in, the viewer looks the same as on a page tha
 An image with star data adds a 3D view to the viewer, and a "Travel there in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
 Browsers without WebGL2 don't offer the 3D view.
 An image with a side view adds it in the same way, with a "See how far apart they are" bar beside "Travel there in 3D".
+The two bars sit side by side when the photograph is wide enough for each label to fit on one line, and are stacked otherwise, so they always look alike.
 Each bar says what the reader gets rather than how the view is drawn, since both views are in depth: the side view shows at a glance how far apart things are, and the 3D view travels among them.
 
 An image with more than one view has a choice of view in the viewer's bar: "Photograph", "Distances" and "3D", joined in one outlined box, with the view showing filled in the accent color.

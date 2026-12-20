@@ -3,7 +3,7 @@
  * The shell for an image: the photograph, centered on the sky, which opens
  * in a viewer to look at closely. An image with star data adds a bar under
  * the photograph that opens the viewer straight into its 3D view, and one
- * with a side view adds another beside it that opens that. Under the
+ * with a side view adds another bar that opens the side view. Under the
  * photograph is a sheet of paper as wide as the page, with the heading
  * centered at its top like a title page, with what the photograph shows
  * under the title, and the text in a centered column under it. The column
@@ -209,7 +209,7 @@ const heightIn = (unit: string) =>
 const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("vh")} * ${aspect}))`;
 // The bars under the photograph that open the viewer in another view.
 const VIEW_BAR = "flex-1 border-t border-rule";
-const VIEW_LINK = "w-full justify-center bg-night-950/75 px-3 py-3.5";
+const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
 ---
 
 <Page
@@ -252,21 +252,23 @@ const VIEW_LINK = "w-full justify-center bg-night-950/75 px-3 py-3.5";
             />
           </PhotoViewer>
           {(depth || sideView) && (
-            <div class="flex [&>:not([hidden])~:not([hidden])]:border-l">
-              {sideView && (
-                <p data-side-open hidden class={VIEW_BAR}>
-                  <ArrowLink href="#side" class={VIEW_LINK}>
-                    See how far apart they are
-                  </ArrowLink>
-                </p>
-              )}
-              {depth && (
-                <p data-depth-open hidden class={VIEW_BAR}>
-                  <ArrowLink href="#3d" class={VIEW_LINK}>
-                    Travel there in 3D
-                  </ArrowLink>
-                </p>
-              )}
+            <div class="@container">
+              <div class="flex flex-col @min-[38rem]:flex-row @min-[38rem]:[&>:not([hidden])~:not([hidden])]:border-l">
+                {sideView && (
+                  <p data-side-open hidden class={VIEW_BAR}>
+                    <ArrowLink href="#side" class={VIEW_LINK}>
+                      See how far apart they are
+                    </ArrowLink>
+                  </p>
+                )}
+                {depth && (
+                  <p data-depth-open hidden class={VIEW_BAR}>
+                    <ArrowLink href="#3d" class={VIEW_LINK}>
+                      Travel there in 3D
+                    </ArrowLink>
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>

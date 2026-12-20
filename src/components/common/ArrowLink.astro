@@ -11,20 +11,27 @@ interface Props {
 }
 
 const { href, back = false, class: className } = Astro.props;
+// Trimmed, and set right against the arrow, so that a label that wraps keeps
+// the arrow beside its first or last word rather than on a line of its own.
+const text = (await Astro.slots.render("default")).trim();
 ---
 
 <a
   href={href}
   class:list={[
-    "label group inline-flex items-baseline gap-2 text-ink-muted transition-colors hover:text-accent",
+    "label group inline-block text-ink-muted transition-colors hover:text-accent",
     className,
   ]}
 >
-  {back && <span aria-hidden="true">←</span>}
-  <slot />
+  {back && (
+    <span class="mr-2" aria-hidden="true">
+      ←
+    </span>
+  )}
+  <Fragment set:html={text} />
   {!back && (
     <span
-      class="transition-transform group-hover:translate-x-0.5"
+      class="relative left-0 ml-2 transition-[left] group-hover:left-0.5"
       aria-hidden="true"
     >
       →

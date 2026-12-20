@@ -24,10 +24,11 @@ interface Props {
 
 const { photograph, width, height, objects } = Astro.props;
 const prints = objects
-  .map((object) => ({
-    ...object,
-    crop: printCrop(object.outline, width, height),
-  }))
+  .map((object) => {
+    const crop = printCrop(object.outline, width, height);
+    const printWidth = `${(7 * crop.width) / crop.height}rem`;
+    return { ...object, crop, printWidth };
+  })
   .sort((a, b) => a.distance - b.distance);
 
 // Each print is 7rem tall, 112 pixels at the usual text size. All of them
@@ -50,18 +51,15 @@ const copy = await getImage({
 ---
 
 <ol class="flex w-max min-w-full justify-center gap-x-5 gap-y-4 p-4 beside-stage:w-auto beside-stage:flex-col beside-stage:justify-start">
-  {prints.map(({ name, distance, main, crop }) => (
-    <li
-      class="min-w-34 shrink-0"
-      style={{ width: `${(7 * crop.width) / crop.height}rem` }}
-    >
+  {prints.map(({ name, distance, main, crop, printWidth }) => (
+    <li class="min-w-34 shrink-0" style={{ width: printWidth }}>
       {/* Sized to its crop, since an SVG wider than its view shows the
         photograph beyond it. */}
       <svg
         viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
         aria-hidden="true"
         class="block h-28"
-        style={{ width: `${(7 * crop.width) / crop.height}rem` }}
+        style={{ width: printWidth }}
       >
         <image href={copy.src} width={width} height={height} />
       </svg>
