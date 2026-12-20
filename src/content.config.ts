@@ -22,10 +22,12 @@ const exposure = z
   .transform((text) => parseExposure(text)!);
 
 /**
- * Where an object is on the photograph, for its side view, as an ellipse
- * in the photograph's pixels: its middle, its whole width and height, and how
- * many degrees it's turned clockwise. Give it when the catalog has no size
- * for the object, or one that doesn't match what the photograph shows.
+ * Where an object is on the photograph, as an ellipse in the photograph's
+ * pixels: its middle, its whole width and height, and how many degrees it's
+ * turned clockwise. Give it when the catalog has no size for the object, or
+ * one that doesn't match what the photograph shows. The side view cuts the
+ * object out along it, and the viewer's labels and 3D view outline the other
+ * objects with it.
  */
 const outline = z.object({
   x: z.number(),

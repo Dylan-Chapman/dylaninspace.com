@@ -1,28 +1,20 @@
 /** What an image's side view places along the line from Earth: its objects, the galaxies behind and the stars. */
 import type { GalaxyBehind } from "./galaxies-behind.ts";
 import type { CatalogObject } from "./object-size.ts";
-import { outlineOnPhotograph } from "./other-objects.ts";
+import {
+  outlineOnPhotograph,
+  tracedOutline,
+  type TracedOutline,
+} from "./other-objects.ts";
 import type { PhotographedStar, PlateSolve, Stars } from "./stars.ts";
 
 type Outline = ReturnType<typeof outlineOnPhotograph>;
-
-/**
- * An outline the entry gives itself, in the photograph's pixels: its middle,
- * its whole width and height, and how many degrees it's turned clockwise.
- */
-interface GivenOutline {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  angle?: number;
-}
 
 /** One of the objects an entry lists, with what the entry and the catalog say about it. */
 interface Listed {
   name: string;
   distance?: number;
-  outline?: GivenOutline;
+  outline?: TracedOutline;
   catalog?: CatalogObject;
 }
 
@@ -78,13 +70,7 @@ export function depthLayers({
     objects: objects.flatMap(({ name, distance, outline, catalog }) => {
       const at = distance ?? catalog?.distance?.lightYears;
       const drawn = outline
-        ? {
-            x: outline.x,
-            y: outline.y,
-            rx: outline.width / 2,
-            ry: outline.height / 2,
-            rotation: outline.angle ?? 0,
-          }
+        ? tracedOutline(outline)
         : catalog && outlineOnPhotograph(catalog, solve);
       return at && drawn ? [{ name, distance: at, outline: drawn }] : [];
     }),

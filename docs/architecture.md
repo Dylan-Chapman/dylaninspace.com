@@ -264,6 +264,7 @@ Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry
 A `<PhotographLink side>` in the text opens it.
 It needs the image's plate solve and its object's `distance`, and an image without them stops the build; the stars come from `stars.bin` when the image has one.
 Each object's place on the photograph is its catalog outline from the `catalog.json` that `npm run catalog` fetches, unless the entry gives an `outline`, which it should when the catalog's size is missing or wrong.
+The viewer's labels and 3D view outline the other objects the same way.
 Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.

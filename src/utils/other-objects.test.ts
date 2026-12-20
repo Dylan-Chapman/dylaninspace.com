@@ -249,6 +249,21 @@ describe("what the 3D view's panel says about an object", () => {
     });
   });
 
+  it("is outlined where the entry traces it, rather than at the catalog's size", () => {
+    expect(
+      objectInView(
+        {
+          simbad: "NGC 5474",
+          type: "Dwarf spiral galaxy",
+          catalog: ngc5474,
+          outline: { x: 100, y: 200, width: 60, height: 40, angle: 30 },
+        },
+        pinwheel,
+        northUp,
+      ).outline,
+    ).toEqual({ x: 100, y: 200, rx: 30, ry: 20, rotation: 30 });
+  });
+
   it("gives only its size on the sky when SIMBAD lists no distance", () => {
     const { distance: _, ...without } = ngc5474;
     expect(

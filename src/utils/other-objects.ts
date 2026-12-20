@@ -20,6 +20,8 @@ export interface OtherObject {
   /** The kind of object, written as a heading would start it, such as `Dwarf galaxy`. */
   type: string;
   catalog: CatalogObject;
+  /** The outline the entry traces, when the catalog's size doesn't match what the photograph shows. */
+  outline?: TracedOutline;
 }
 
 /** The photographed object, which the others are compared with. */
@@ -240,6 +242,33 @@ export function outlineOnPhotograph(
   };
 }
 
+/**
+ * An outline the entry traces itself, in the photograph's pixels: its middle,
+ * its whole width and height, and how many degrees it's turned clockwise.
+ */
+export interface TracedOutline {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  angle?: number;
+}
+
+/** A traced outline in the form `outlineOnPhotograph` gives. */
+export const tracedOutline = ({
+  x,
+  y,
+  width,
+  height,
+  angle,
+}: TracedOutline) => ({
+  x,
+  y,
+  rx: width / 2,
+  ry: height / 2,
+  rotation: angle ?? 0,
+});
+
 /** What the 3D view needs to show an object and describe it in the star panel. */
 export interface ObjectInView {
   wikipedia?: string;
@@ -276,7 +305,7 @@ export function objectInView(
   main: MainObject,
   solve: PlateSolve,
 ): ObjectInView {
-  const { simbad, type, catalog } = object;
+  const { simbad, type, catalog, outline } = object;
   const { distance } = catalog;
   return {
     simbad,
@@ -292,7 +321,9 @@ export function objectInView(
       }),
     },
     href: simbadPageHref(simbad),
-    outline: outlineOnPhotograph(catalog, solve),
+    outline: outline
+      ? tracedOutline(outline)
+      : outlineOnPhotograph(catalog, solve),
   };
 }
 
