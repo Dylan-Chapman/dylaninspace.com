@@ -105,11 +105,23 @@ const [axisStartX, axisStartY] = axisAt(0);
 const [axisEndX, axisEndY] = axisAt(1);
 const [axisJumpX, axisJumpY] =
   scale.kind === "powers" ? axisAt(EARTH_GAP) : [axisStartX, axisStartY];
+// Each mark's number is centered on its tick, and the last one is followed
+// by "light-years". Plex Mono's letters are each 0.6 of the type's size
+// wide, so the number's width is known without measuring it.
+const MARK_TYPE = 10.5;
+const MARK_LETTER = 0.6 * MARK_TYPE;
 const lastNamed = scale.marks.findLastIndex(({ named }) => named);
 const marks = scale.marks.map(({ distance, named }, i) => {
   const [x, y] = axisAt(along(distance));
-  const name = markName(distance) + (i === lastNamed ? " light-years" : "");
-  return { x, y, named, name };
+  const name = markName(distance);
+  return {
+    x,
+    y,
+    named,
+    name,
+    start: x - (name.length * MARK_LETTER) / 2,
+    unit: i === lastNamed ? " light-years" : "",
+  };
 });
 
 const corners = [
@@ -264,12 +276,12 @@ const labels = places.flatMap((place, i) => {
           <line x1={x} y1={y} x2={x} y2={y + 5} />
         ))}
       </g>
-      <g class="fill-ink-muted font-mono" font-size="10.5" text-anchor="middle">
+      <g class="fill-ink-muted font-mono" font-size={MARK_TYPE}>
         {marks.map(
-          ({ x, y, named, name }) =>
+          ({ y, named, name, start, unit }) =>
             named && (
-              <text x={x} y={y + 18}>
-                {name}
+              <text x={start} y={y + 18}>
+                {name + unit}
               </text>
             ),
         )}
