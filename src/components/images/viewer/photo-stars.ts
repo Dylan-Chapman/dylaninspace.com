@@ -162,7 +162,7 @@ export function photoStars(
         star: starAt(stars!, star, details),
         photographed: {
           distance: scene.distance,
-          name: scene.name ?? "the photographed object",
+          name: scene.name,
           galaxy: scene.galaxy ?? false,
         },
       };

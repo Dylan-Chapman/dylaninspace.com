@@ -51,7 +51,7 @@ export interface Scene {
   /** How far away the photographed object is, in light-years. */
   distance: number;
   /** What to call the photographed object, such as "the Rosette Nebula". */
-  name?: string;
+  name: string;
   /** Whether the photographed object is another galaxy. */
   galaxy?: boolean;
   plateSolve: PlateSolve;
@@ -277,7 +277,7 @@ export async function openDepthView(
   });
   const photographed = {
     distance: nebula,
-    name: scene.name ?? "the photographed object",
+    name: scene.name,
     galaxy: scene.galaxy ?? false,
   };
   const panel = chosenPanel(controls.about, {

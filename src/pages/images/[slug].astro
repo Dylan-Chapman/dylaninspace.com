@@ -115,7 +115,7 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
           details: starDetailsFileOf(entry) && starDetailsHref(entry),
           sky: hasTripSky(entry) ? tripSkyHref(entry) : undefined,
           distance,
-          name: depth.name,
+          name: photographedName(entry),
           galaxy: depth.galaxy,
         }
       : undefined

@@ -240,11 +240,14 @@ export function depthLayersOf(image: ImageEntry) {
           outline,
           catalog: catalog.size,
         },
-        ...others.map((other) => ({
-          ...other,
-          name: readableName(other.simbad),
-          catalog: fetched.get(other.simbad),
-        })),
+        ...others
+          .filter((other) => !other["hide-in-side-view"])
+          .map(({ simbad, distance, outline }) => ({
+            name: readableName(simbad),
+            distance,
+            outline,
+            catalog: fetched.get(simbad),
+          })),
       ],
       behind: shownBehind(catalog.behind),
       stars: stars
@@ -299,11 +302,11 @@ export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
 
 /**
  * What running text calls an image's photographed object, such as "the
- * Pinwheel Galaxy": the 3D view's name for it, when the title names more
- * than the object, or else the title.
+ * Pinwheel Galaxy": its own name, when the title names more than the object,
+ * or else the title.
  */
 export const photographedName = (image: ImageEntry) =>
-  (image.data.depth?.name ?? image.data.title).replace(/^The /, "the ");
+  (image.data.object?.name ?? image.data.title).replace(/^The /, "the ");
 
 const capitalized = (name: string) => name[0].toUpperCase() + name.slice(1);
 

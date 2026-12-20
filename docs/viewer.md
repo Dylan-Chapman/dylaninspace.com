@@ -334,6 +334,7 @@ Its caption is always under it, as wide as a long line of text, so it takes few 
 When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one row that scrolls sideways.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
+The entry can leave an object out of the side view altogether when it's part of another, such as NGC 1893, the cluster inside IC 410, which the labels still name on the photograph.
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 The room it keeps around the drawing for its names and numbers follows their size, so a wide screen, with smaller names for its scale, leaves less of the stage empty.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.

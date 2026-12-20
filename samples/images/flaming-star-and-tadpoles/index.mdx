@@ -7,6 +7,7 @@ image: ../../../src/assets/images/flaming-star-and-tadpoles.jpg
 alt: Red and gold filaments curl around a bright star at lower left. Near the top center, two dark streaks cross a patch of blue gas rimmed in red.
 object:
   type: Emission and reflection nebula
+  name: the Flaming Star Nebula
   names: [IC 405]
   simbad: IC 405
   sharpless: 229
@@ -22,6 +23,8 @@ object:
       outline: { x: 4720, y: 1540, width: 3090, height: 3460 }
     - simbad: NGC 1893
       type: Open cluster
+      # The cluster lights IC 410 from inside it, so it's no layer of its own.
+      hide-in-side-view: true
     - simbad: IC 417
       type: Emission nebula
       distance: 6500
@@ -63,7 +66,6 @@ plate-solve:
   CD2_1: 0.00009397950879400884
   CD2_2: 0.0005049746320946523
 depth:
-  name: the Flaming Star Nebula
   starless: ../../../src/assets/images/flaming-star-and-tadpoles-starless.jpg
 side-view:
   hide-stars: true

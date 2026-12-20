@@ -74,7 +74,7 @@ export const rosetteDepth = {
   stars: "/design/samples/rosette-stars.bin",
   details: "/design/samples/rosette-stars",
   distance: rosetteSample.object.distance as number,
-  name: rosetteSample.depth.name as string,
+  name: (rosetteSample.title as string).replace(/^The /, "the "),
 };
 
 export const rosettePlateSolve = rosetteSample["plate-solve"];

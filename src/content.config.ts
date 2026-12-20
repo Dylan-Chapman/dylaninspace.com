@@ -103,6 +103,12 @@ const images = defineCollection({
              */
             type: z.string().optional(),
             /**
+             * What running text calls it, such as `the Rosette Nebula`, when
+             * the title names more than the object. The labels, the side view
+             * and the 3D view name it so. Without it, they use the title.
+             */
+            name: z.string().optional(),
+            /**
              * The catalog names people know it by, such as `[M101, NGC 5457]`.
              * The page adds its Sharpless name when `npm run catalog` finds one.
              */
@@ -140,6 +146,12 @@ const images = defineCollection({
                   type: z.string(),
                   distance: z.number().positive().optional(),
                   outline: outline.optional(),
+                  /**
+                   * Leaves it out of the side view, for an object that's part
+                   * of another one listed, such as the cluster that lights a
+                   * nebula, so it doesn't get a layer of its own.
+                   */
+                  "hide-in-side-view": z.boolean().optional(),
                 }),
               )
               .optional(),
@@ -219,12 +231,6 @@ const images = defineCollection({
          */
         depth: z
           .object({
-            /**
-             * What to call the photographed object when the 3D view says a
-             * star is in front of or behind it, such as "the Rosette Nebula".
-             * Without it, the view says "the photographed object".
-             */
-            name: z.string().optional(),
             /**
              * Turn on when the photographed object is another galaxy, so the
              * 3D view calls the space in front of it intergalactic, and the

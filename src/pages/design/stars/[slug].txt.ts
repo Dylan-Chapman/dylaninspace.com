@@ -2,6 +2,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import {
   images,
+  photographedName,
   starDetailsFileOf,
   starsWithDetails,
   type ImageEntry,
@@ -22,10 +23,9 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = ({ props }) => {
   const image: ImageEntry = props.image;
   const { stars, details } = starsWithDetails(starDetailsFileOf(image)!);
-  const { name, galaxy } = image.data.depth!;
   const main = {
-    name: name ?? "the photographed object",
-    galaxy: !!galaxy,
+    name: photographedName(image),
+    galaxy: !!image.data.depth!.galaxy,
     distance: image.data.object!.distance!,
   };
   const groups = new Map<string, string[]>();
