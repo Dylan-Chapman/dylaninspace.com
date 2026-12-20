@@ -9,10 +9,16 @@ import { TURNS } from "./turned-view";
 // the drawing turns it from straight on to edge-on.
 const DEGREES_PER_PIXEL = 0.12;
 const DEGREES_PER_KEY = 5;
-// The smallest the names and the axis's numbers are drawn, in pixels of the
-// screen, so they stay readable when the drawing fits a phone's width.
-const SMALLEST_NAMES = 12;
-const SMALLEST_MARKS = 10;
+// The sizes the names and the axis's numbers are kept between, in pixels of
+// the screen, so they stay readable when the drawing fits a phone's width and
+// don't crowd it when it fills a wide screen. The largest are judged by eye.
+const NAMES = { smallest: 12, largest: 16 };
+const MARKS = { smallest: 10, largest: 12 };
+const between = (
+  usual: number,
+  { smallest, largest }: typeof NAMES,
+  scale: number,
+) => Math.min(Math.max(usual, smallest / scale), largest / scale);
 
 const turnWithin = (turn: number) =>
   Math.min(Math.max(turn, TURNS.least), TURNS.most);
@@ -35,6 +41,7 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
   let turn = data.turn;
   let drawStars: Awaited<ReturnType<typeof sideStars>> | undefined;
   let turnable = false;
+  let names: ReturnType<typeof sideDrawing>["names"] = [];
 
   // The canvas covers the SVG's drawing, which it centers in its box. Its
   // edges fall on whole pixels of the screen, since Chrome darkens a pixel
@@ -46,10 +53,16 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
       clientHeight / AREA.height,
     );
     if (!scale) return;
-    const drawing = sideDrawing(data, turn, {
-      names: Math.max(USUAL_TYPE.names, SMALLEST_NAMES / scale),
-      marks: Math.max(USUAL_TYPE.marks, SMALLEST_MARKS / scale),
-    });
+    const drawing = sideDrawing(
+      data,
+      turn,
+      {
+        names: between(USUAL_TYPE.names, NAMES, scale),
+        marks: between(USUAL_TYPE.marks, MARKS, scale),
+      },
+      names,
+    );
+    names = drawing.names;
     edges.innerHTML = drawing.edges;
     behind.innerHTML = drawing.behind;
     front.innerHTML = drawing.front;

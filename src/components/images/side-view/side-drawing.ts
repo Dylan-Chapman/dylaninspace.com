@@ -1,7 +1,12 @@
 /** Where the side view draws its layers, axis and names, seen from any turn, and the SVG for the parts that move as it turns. */
 import { depthScale, EARTH_GAP, markName } from "@/utils/depth-scale";
 import type { DepthLayers } from "@/utils/depth-layers";
-import { halfHeightOf, halfWidthOf, placeNames } from "@/utils/object-labels";
+import {
+  halfHeightOf,
+  halfWidthOf,
+  placeNames,
+  type PreviousPlace,
+} from "@/utils/object-labels";
 import { TURNS, turnedView } from "./turned-view";
 
 /** The drawing's size in the SVG's units, with room inside each edge for the axis's names and the objects' names. */
@@ -89,19 +94,22 @@ export interface TypeSizes {
 }
 
 /** The type's size when the drawing is as wide as its units, as it's drawn when the site is built. */
-export const USUAL_TYPE: TypeSizes = { names: 15, marks: 10.5 };
+export const USUAL_TYPE: TypeSizes = { names: 12.5, marks: 9 };
 
 // The line from an object to its name.
 const NAME_LINE = 10;
 
 /**
  * Where the side view draws everything from `turn` degrees to the side, with
- * the SVG for its lines, the galaxies behind, and its axis and names.
+ * the SVG for its lines, the galaxies behind, and its axis and names. Given
+ * where the names were last drawn, as `was`, each keeps its place while it
+ * has room.
  */
 export function sideDrawing(
   data: SideDrawingData,
   turn: number,
   type: TypeSizes = USUAL_TYPE,
+  was: (PreviousPlace | undefined)[] = [],
 ) {
   const { objects } = data;
   const { point, layer } = turnedView({ ...data, area: AREA, turn });
@@ -113,15 +121,18 @@ export function sideDrawing(
     return Math.hypot(x1 - x0, y1 - y0);
   };
   const dashed = dashedLines(data, point);
+  const names = namesMarkup(data, point, sizeOn, type, was);
   return {
     point,
     /** The SVG transform that draws the photograph, in its pixels, on each object's layer. */
     layers: objects.map(({ at }) => layer(at)),
     edges: edgesMarkup(data, point),
-    behind: behindMarkup(data, point, sizeOn, dashed),
-    front:
-      axisMarkup(data, point, type, dashed) +
-      namesMarkup(data, point, sizeOn, type),
+    behind:
+      behindMarkup(data, point, sizeOn, dashed) +
+      dropLines(data, point, dashed),
+    front: axisMarkup(data, point, type, dashed) + names.markup,
+    /** Where each object's name went, to pass back as `was` at the next turn. */
+    names: names.places,
   };
 }
 
@@ -212,6 +223,34 @@ function behindMarkup(
   return `${frame}<g class="fill-none stroke-ink-muted" stroke-width="0.6">${rings}</g>`;
 }
 
+// A line from each object down to the bottom of its layer and along it to
+// the axis, where a dot shows its distance.
+function dropLines(
+  { width, height, objects }: SideDrawingData,
+  point: Point,
+  dashed: Dashed,
+) {
+  const drops = objects.map(
+    ({ at, outline: { x, y, rx, ry, rotation } }, i) => {
+      const bottom = y + halfHeightOf(rx, ry, (rotation * Math.PI) / 180);
+      const color =
+        i === 0
+          ? "stroke-accent fill-accent"
+          : "stroke-ink-muted fill-ink-muted";
+      const [dotX, dotY] = point(width, height, at);
+      return (
+        `<g class="${color}">` +
+        (bottom < height
+          ? dashed([x, bottom, at], [x, height, at], 2, 2)
+          : "") +
+        dashed([x, height, at], [width, height, at], 2, 2) +
+        `<circle cx="${round(dotX)}" cy="${round(dotY)}" r="2" stroke="none"/></g>`
+      );
+    },
+  );
+  return `<g stroke-width="0.6">${drops.join("")}</g>`;
+}
+
 // The axis runs along the layers' lowest corner, so its names are clear of
 // everything drawn above it. On an axis in powers of ten, the stretch from
 // Earth to the first mark is dashed, since it isn't to scale. Each mark's
@@ -273,10 +312,11 @@ function namesMarkup(
   point: Point,
   sizeOn: (at: number) => number,
   type: TypeSizes,
+  was: (PreviousPlace | undefined)[],
 ) {
   const size = type.names;
   const places = placeNames(
-    objects.map(({ name, at, outline: { x, y, rx, ry, rotation } }) => {
+    objects.map(({ name, at, outline: { x, y, rx, ry, rotation } }, i) => {
       const [cx, cy] = point(x, y, at);
       const scale = sizeOn(at);
       const turn = (rotation * Math.PI) / 180;
@@ -288,6 +328,7 @@ function namesMarkup(
         width: name.length * size * 0.48,
         height: size,
         line: NAME_LINE,
+        was: was[i],
       };
     }),
     AREA,
@@ -329,5 +370,10 @@ function namesMarkup(
       );
     })
     .join("");
-  return `<g class="font-serif italic" font-size="${round(size)}">${labels}</g>`;
+  return {
+    markup: `<g class="font-serif italic" font-size="${round(size)}">${labels}</g>`,
+    places: places.map(
+      (place) => place && { side: place.side, align: place.align },
+    ),
+  };
 }

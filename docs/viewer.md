@@ -309,13 +309,16 @@ The side view pulls the photograph apart along the line from Earth, seen from a 
 It opens at the entry's turn, and the reader can turn it to the side by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
+A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
+Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
+Each name stays where it is as the drawing turns, and moves only when it runs out of room or a better place has room to spare.
 Its hint says the reader can drag it; it has no zoom and no Controls button.
 It's drawn when the site is built, so it shows without JavaScript at the entry's turn, and the page draws it again for each turn.
 The stars are drawn with WebGL2 once the reader turns it, the same way they look when the site is built; without WebGL2 it stays at the entry's turn.
 It fills the stage under the bar, as the photograph does.
 Its caption is always under it.
 When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where the prints wrap, and under it otherwise, where they run in one row that scrolls sideways.
-On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable.
+On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 Without JavaScript it keeps a width of its own and scrolls sideways instead.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
 

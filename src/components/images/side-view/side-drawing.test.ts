@@ -73,9 +73,30 @@ describe("sideDrawing", () => {
 
   it("keeps the same dashes on the frame as it turns, so they don't slide along it", () => {
     const dashes = (turn: number) =>
-      sideDrawing(data, turn).behind.match(/pathLength="[\d.]+"/g);
+      sideDrawing(data, turn)
+        .behind.match(/<g class="stroke-accent"[^>]*>(.*?)<\/g>/)![1]
+        .match(/pathLength="[\d.]+"/g);
     expect(dashes(10)).toHaveLength(4);
     expect(dashes(10)).toEqual(dashes(60));
+  });
+
+  it("marks each object's distance with a dot on the axis", () => {
+    const { point, behind } = sideDrawing(data, 35);
+    for (const { at } of data.objects) {
+      const [x, y] = point(photograph.width, photograph.height, at).map(
+        (value) => Math.round(value * 100) / 100,
+      );
+      expect(behind).toContain(`<circle cx="${x}" cy="${y}" r="2"`);
+    }
+  });
+
+  it("gives back where each name went, for the next turn to start from", () => {
+    const { names } = sideDrawing(data, 35);
+    expect(names).toEqual([
+      { side: "above", align: "middle" },
+      { side: "above", align: "middle" },
+    ]);
+    expect(sideDrawing(data, 36, USUAL_TYPE, names).names).toEqual(names);
   });
 
   it("draws names and the axis's numbers at the type size it's given", () => {

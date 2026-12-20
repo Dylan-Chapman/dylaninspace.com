@@ -271,7 +271,7 @@ Each of the entry's `others` is placed at its own `distance` when it gives one, 
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-drawing.ts` works out everything the drawing places from a given turn, both when the site is built and in the page.
-The drawing is an SVG made when the site is built, with each object cut out of the photograph by a soft mask around its outline.
+The drawing is an SVG made when the site is built, with each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline.
 `side-view/star-glow.ts` draws the stars' light into one image with the 3D view's star colors and brightness, which the drawing adds to its clouds.
 When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data.
 
