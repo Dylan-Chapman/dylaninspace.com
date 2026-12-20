@@ -4,17 +4,16 @@
  * from Earth: each object the entry lists cut out of the starless
  * photograph at its distance, the galaxies behind as rings, the stars at
  * theirs, and an axis in light-years, seen from a little to the side,
- * with a print of each object in a panel beside it. It's drawn when the
- * site is built, and the reader can then turn it.
+ * with a print of each object in a panel beside it. The build gives only
+ * the drawing's parts and what it shows; the page draws it once it's
+ * opened, fitted to the stage, and again as the reader turns it.
  */
 import Prints from "./Prints.astro";
 import { cutOutBox } from "./cut-out";
 import StageHint from "../viewer/StageHint.astro";
 import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
-import { AREA, sideDrawingData, USUAL_TYPE } from "./side-data";
-import { sideDrawing } from "./side-drawing";
+import { AREA, sideDrawingData } from "./side-data";
 import { printedObjects } from "./printed-objects";
-import { steadyPlaces } from "./side-names";
 import type { SideViewData } from "./side-view";
 import { USUAL_TURN } from "./turned-view";
 
@@ -35,9 +34,6 @@ const {
 const depthLayers = layers();
 const { objects, photographedStars } = depthLayers;
 const data = sideDrawingData(depthLayers, { width, height, angle });
-const drawing = sideDrawing(data, turn, USUAL_TYPE, {
-  steady: steadyPlaces(data, USUAL_TYPE),
-});
 const imageHref = (name: string | number) => `${images}/${name}.webp`;
 const prints = printedObjects(
   objects.map((object, i) => ({ ...object, main: i === 0 })),
@@ -85,7 +81,6 @@ const keys = "side-view-keys";
             class="stroke-rule"
             stroke-width="0.75"
             fill="none"
-            set:html={drawing.edges}
           />
           {data.objects.map(({ outline }, i) => {
             const {
@@ -103,12 +98,11 @@ const keys = "side-view-keys";
                 width={boxWidth}
                 height={boxHeight}
                 preserveAspectRatio="none"
-                transform={drawing.layers[i]}
                 class="mix-blend-screen"
               />
             );
           })}
-          <g data-side-behind set:html={drawing.behind} />
+          <g data-side-behind />
         </svg>
         <canvas
           data-side-stars
@@ -120,7 +114,6 @@ const keys = "side-view-keys";
           viewBox={`0 0 ${AREA.width} ${AREA.height}`}
           aria-hidden="true"
           class="pointer-events-none absolute inset-0 size-full"
-          set:html={drawing.front}
         />
       </div>
     </div>

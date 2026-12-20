@@ -63,6 +63,9 @@ export function sideTurn(
   let starsShown = true;
   let names: ReturnType<typeof sideDrawing>["names"] = [];
   const fadeNames = nameFades(front);
+  const canDrawStars =
+    "WebGL2RenderingContext" in window && Boolean(holder.dataset.stars);
+  if (!canDrawStars) starsMissing();
   // The steady places depend on the type's size, so they're worked out again
   // only when it changes.
   let steady = { key: "", places: [] as ReturnType<typeof steadyPlaces> };
@@ -215,8 +218,10 @@ export function sideTurn(
       starsMissing();
       return;
     }
+    // Drawn before it's shown, so the canvas never shows at its default
+    // size, which can add a scrollbar that the drawing then measures.
+    draw();
     canvas.hidden = false;
-    drawSoon();
   }
 
   let started = false;
@@ -228,7 +233,7 @@ export function sideTurn(
     if (keys) svg.setAttribute("aria-describedby", keys.id);
     listen();
     draw();
-    if (starsShown && holder.dataset.stars) void loadStars();
+    if (starsShown && canDrawStars) void loadStars();
   }
 
   return {
@@ -237,7 +242,7 @@ export function sideTurn(
     showStars(on: boolean) {
       starsShown = on;
       canvas.classList.toggle("invisible", !on);
-      if (on && started && holder.dataset.stars) void loadStars();
+      if (on && started && canDrawStars) void loadStars();
     },
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {

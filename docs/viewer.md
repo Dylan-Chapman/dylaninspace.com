@@ -320,8 +320,8 @@ Names fade in and out as they appear, move or are left out, rather than pop.
 Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 Its hint says the reader can drag it; it has no zoom and no Controls button.
-It's drawn when the site is built, and once it's opened the page fits it to the stage and draws it again for each turn.
-The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out.
+The page draws it once it's opened, fitted to the stage, and again for each turn; the build gives only what it shows, since a drawing made in advance would be replaced before the reader saw it.
+The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
 Its caption is always under it, as wide as a long line of text, so it takes few lines from the drawing.
