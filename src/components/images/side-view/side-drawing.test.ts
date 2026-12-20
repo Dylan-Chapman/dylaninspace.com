@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DepthLayers } from "@/utils/depth-layers";
 import {
   AREA,
+  ellipseOnLayer,
   sideDrawing,
   sideDrawingData,
   starsOnAxis,
@@ -23,7 +24,14 @@ const layers: DepthLayers = {
     { name: "Flaming Star Nebula", distance: 1500, outline },
     { name: "IC 417", distance: 6500, outline: { ...outline, x: 200 } },
   ],
-  behind: [{ x: 700, y: 600, radius: 6, distance: 3000 }],
+  behind: [
+    {
+      x: 700,
+      y: 600,
+      distance: 3000,
+      outline: { x: 700, y: 600, rx: 6, ry: 3, rotation: 30 },
+    },
+  ],
   stars: [star(400), star(9000)],
 };
 
@@ -79,6 +87,24 @@ describe("sideDrawing", () => {
         .match(/pathLength="[\d.]+"/g);
     expect(dashes(10)).toHaveLength(4);
     expect(dashes(10)).toEqual(dashes(60));
+  });
+
+  it("draws a galaxy behind as its outline seen on its layer, narrower as the drawing turns", () => {
+    const outline = { x: 700, y: 600, rx: 60, ry: 60, rotation: 0 };
+    const seen = (turn: number) =>
+      ellipseOnLayer(outline, 0.5, sideDrawing(data, turn).point);
+    const straightOn = seen(0);
+    const turned = seen(60);
+    expect(straightOn.ry / straightOn.rx).toBeGreaterThan(0.9);
+    expect(turned.ry / turned.rx).toBeLessThan(0.7);
+    expect(turned.rx).toBeCloseTo(straightOn.rx, 0);
+  });
+
+  it("keeps a galaxy behind's long side where it points on the photograph, seen straight on", () => {
+    const { point } = sideDrawing(data, 0);
+    const outline = { x: 700, y: 600, rx: 60, ry: 20, rotation: 30 };
+    const { rotation } = ellipseOnLayer(outline, 0.5, point);
+    expect(Math.abs(rotation)).toBeCloseTo(30, -1);
   });
 
   it("marks each object's distance with a dot on the axis", () => {

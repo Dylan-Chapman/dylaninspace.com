@@ -28,8 +28,8 @@ interface Placed {
 export interface DepthLayers {
   /** The photographed object first, then the others the entry lists that can be placed. */
   objects: { name: string; distance: number; outline: Outline }[];
-  /** The galaxies behind, with the radius of their outline in the photograph's pixels. */
-  behind: (Placed & { radius: number })[];
+  /** The galaxies behind, with their outline on the photograph. */
+  behind: (Placed & { outline: Outline })[];
   /** The stars on the photograph bright enough to draw, with their Gaia G magnitude and color (BP − RP, in thousandths). */
   stars: (Placed & { magnitude: number; color: number })[];
   /** How the photograph shows its stars, if it has any. */
@@ -75,8 +75,9 @@ export function depthLayers({
       return at && drawn ? [{ name, distance: at, outline: drawn }] : [];
     }),
     behind: behind.map((galaxy) => {
-      const { x, y, rx } = outlineOnPhotograph(galaxy, solve);
-      return { x, y, radius: rx, distance: galaxy.lightTravelYears };
+      const outline = outlineOnPhotograph(galaxy, solve);
+      const { x, y } = outline;
+      return { x, y, outline, distance: galaxy.lightTravelYears };
     }),
     stars: stars
       ? Array.from({ length: stars.count }, (_, i) => ({

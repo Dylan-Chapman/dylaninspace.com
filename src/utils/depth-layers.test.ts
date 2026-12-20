@@ -108,7 +108,7 @@ it("places a galaxy behind at the distance its light has traveled", () => {
   expect(layers.behind).toHaveLength(1);
   expect(layers.behind[0].distance).toBe(83e6);
   expect(layers.behind[0].y).toBeCloseTo(550);
-  expect(layers.behind[0].radius).toBeCloseTo(5, 0);
+  expect(layers.behind[0].outline.rx).toBeCloseTo(5, 0);
 });
 
 it("keeps only the stars on the photograph bright enough to draw", () => {

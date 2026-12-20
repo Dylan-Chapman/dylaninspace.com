@@ -309,6 +309,7 @@ The side view pulls the photograph apart along the line from Earth, seen from a 
 It opens at the entry's turn, and the reader can turn it to the side by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
+Each galaxy behind is drawn as a ring the shape of its outline on its layer, so it flattens as the layer turns, like the objects cut out of the photograph.
 A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
 Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
 Each name has one place beside its object, chosen as the one with room at the most turns, off the frame where it can be, so the names stay put as the drawing turns.

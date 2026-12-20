@@ -39,8 +39,8 @@ export interface SideDrawingData {
   kind: "even" | "powers";
   /** The objects the drawing cuts out, the photographed one first, each `at` its share of the way along the axis. */
   objects: { name: string; at: number; outline: Outline }[];
-  /** The galaxies behind, drawn as rings. */
-  behind: { x: number; y: number; at: number; radius: number }[];
+  /** The galaxies behind, drawn as rings around their outlines. */
+  behind: { at: number; outline: Outline }[];
   /** The axis's marks, Earth first. */
   marks: { at: number; name: string; named: boolean }[];
 }
@@ -77,12 +77,7 @@ export function sideDrawingData(
       outline,
     })),
     behind: layers.behind
-      .map(({ x, y, radius, distance }) => ({
-        x,
-        y,
-        radius,
-        at: scale.at(distance),
-      }))
+      .map(({ outline, distance }) => ({ outline, at: scale.at(distance) }))
       .filter(({ at }) => onAxis(at)),
     marks: scale.marks.map(({ distance, named }) => ({
       at: scale.at(distance),
@@ -138,9 +133,7 @@ export function sideDrawing(
     /** The SVG transform that draws the photograph, in its pixels, on each object's layer. */
     layers: objects.map(({ at }) => layer(at)),
     edges: edgesMarkup(data, point),
-    behind:
-      behindMarkup(data, point, sizeOn, dashed) +
-      dropLines(data, point, dashed),
+    behind: behindMarkup(data, point, dashed) + dropLines(data, point, dashed),
     front:
       axisMarkup(data, point, type, dashed) + namesMarkup(data, places, type),
     /** Where each object's name went, to pass back as `was` at the next turn. */
@@ -297,7 +290,6 @@ function edgesMarkup({ width, height }: SideDrawingData, point: Point) {
 function behindMarkup(
   { width, height, objects, behind }: SideDrawingData,
   point: Point,
-  sizeOn: (at: number) => number,
   dashed: Dashed,
 ) {
   const { at } = objects[0];
@@ -311,13 +303,54 @@ function behindMarkup(
     .map((corner, i) => dashed(corner, corners[(i + 1) % 4], 4, 4))
     .join("")}</g>`;
   const rings = behind
-    .map(({ x, y, at, radius }) => {
-      const [cx, cy] = point(x, y, at);
-      const r = Math.max(1.5, radius * sizeOn(at));
-      return `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r)}"/>`;
+    .map(({ outline, at }) => {
+      const { x, y, rx, ry, rotation } = ellipseOnLayer(outline, at, point);
+      const grown = Math.max(1, SMALLEST_RING / rx);
+      return `<ellipse cx="${round(x)}" cy="${round(y)}" rx="${round(rx * grown)}" ry="${round(ry * grown)}" transform="rotate(${round(rotation)} ${round(x)} ${round(y)})"/>`;
     })
     .join("");
   return `${frame}<g class="fill-none stroke-ink-muted" stroke-width="0.6">${rings}</g>`;
+}
+
+// The fewest of the drawing's units across a ring's longest side, so the
+// smallest galaxies behind still show.
+const SMALLEST_RING = 1.5;
+
+/**
+ * Where an outline on the photograph falls in the drawing on the layer `at`,
+ * as an ellipse: its middle, its half-extents along and across its longest
+ * side, and how far that side is turned clockwise, in degrees.
+ */
+export function ellipseOnLayer(
+  { x, y, rx, ry, rotation }: Outline,
+  at: number,
+  point: Point,
+) {
+  const turn = (rotation * Math.PI) / 180;
+  const [cx, cy] = point(x, y, at);
+  const toward = (dx: number, dy: number) => {
+    const [px, py] = point(x + dx, y + dy, at);
+    return [px - cx, py - cy];
+  };
+  // The layer is drawn flat, so the outline's axes become two half-extents
+  // of the ellipse that aren't square to each other. Turning both by the same
+  // amount, `t`, squares them up into its axes.
+  const p = toward(rx * Math.cos(turn), rx * Math.sin(turn));
+  const q = toward(-ry * Math.sin(turn), ry * Math.cos(turn));
+  const t =
+    Math.atan2(
+      2 * (p[0] * q[0] + p[1] * q[1]),
+      p[0] ** 2 + p[1] ** 2 - q[0] ** 2 - q[1] ** 2,
+    ) / 2;
+  const along = [0, 1].map((i) => p[i] * Math.cos(t) + q[i] * Math.sin(t));
+  const across = [0, 1].map((i) => -p[i] * Math.sin(t) + q[i] * Math.cos(t));
+  return {
+    x: cx,
+    y: cy,
+    rx: Math.hypot(along[0], along[1]),
+    ry: Math.hypot(across[0], across[1]),
+    rotation: (Math.atan2(along[1], along[0]) * 180) / Math.PI,
+  };
 }
 
 // The photographed object's frame as a row of small boxes along each edge,
