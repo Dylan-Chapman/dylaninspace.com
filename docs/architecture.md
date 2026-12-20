@@ -273,7 +273,7 @@ Each of the entry's `others` is placed at its own `distance` when it gives one, 
 `side-view/side-drawing.ts` works out everything the drawing places from a given turn, both when the site is built and in the page.
 The drawing is an SVG made when the site is built, with each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline.
 `side-view/star-glow.ts` draws the stars' light into one image with the 3D view's star colors and brightness, which the drawing adds to its clouds.
-When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data.
+When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, `side-view/name-fades.ts` fades the names in and out as they move, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data.
 
 ## Fonts
 

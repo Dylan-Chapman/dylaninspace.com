@@ -1,6 +1,7 @@
 /** Lets the reader turn the side view by dragging it or with the arrow keys, drawing it again from each turn. */
-import { AREA, sideDrawing, USUAL_TYPE } from "./side-drawing";
+import { AREA, sideDrawing, steadyPlaces, USUAL_TYPE } from "./side-drawing";
 import type { SideDrawingData } from "./side-drawing";
+import { nameFades } from "./name-fades";
 import { sideStars } from "./side-stars";
 import { TURNS } from "./turned-view";
 
@@ -42,6 +43,10 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
   let drawStars: Awaited<ReturnType<typeof sideStars>> | undefined;
   let turnable = false;
   let names: ReturnType<typeof sideDrawing>["names"] = [];
+  const fadeNames = nameFades(front);
+  // The steady places depend on the type's size, so they're worked out again
+  // only when it changes.
+  let steady = { names: 0, places: [] as ReturnType<typeof steadyPlaces> };
 
   // The canvas covers the SVG's drawing, which it centers in its box. Its
   // edges fall on whole pixels of the screen, since Chrome darkens a pixel
@@ -53,19 +58,21 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
       clientHeight / AREA.height,
     );
     if (!scale) return;
-    const drawing = sideDrawing(
-      data,
-      turn,
-      {
-        names: between(USUAL_TYPE.names, NAMES, scale),
-        marks: between(USUAL_TYPE.marks, MARKS, scale),
-      },
-      names,
-    );
+    const type = {
+      names: between(USUAL_TYPE.names, NAMES, scale),
+      marks: between(USUAL_TYPE.marks, MARKS, scale),
+    };
+    if (steady.names !== type.names)
+      steady = { names: type.names, places: steadyPlaces(data, type) };
+    const drawing = sideDrawing(data, turn, type, {
+      was: names,
+      steady: steady.places,
+    });
     names = drawing.names;
     edges.innerHTML = drawing.edges;
     behind.innerHTML = drawing.behind;
     front.innerHTML = drawing.front;
+    if (fadeNames(names)) drawSoon();
     layers.forEach((layer, i) =>
       layer.setAttribute("transform", drawing.layers[i]),
     );

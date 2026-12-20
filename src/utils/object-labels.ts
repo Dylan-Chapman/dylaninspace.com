@@ -38,8 +38,10 @@ export interface NameToPlace {
   belowFirst?: boolean;
   /** Where the name was and which side it tried first then. */
   was?: PreviousPlace;
-  /** What this name keeps clear of, besides what every name does. */
-  keepClear?: Box[];
+  /** What this name keeps clear of when it can, though it would rather cover it than be left out. */
+  avoid?: Box[];
+  /** Where this name may go, best first, in place of the usual places. */
+  places?: NameSide[];
 }
 
 /** Where a name's line meets the outline, and which way the name goes from there. */
@@ -52,7 +54,7 @@ export interface NamePlace {
 }
 
 /** Which side of its outline a name goes on, and how it lines up there. */
-type NameSide = Pick<NamePlace, "side" | "align">;
+export type NameSide = Pick<NamePlace, "side" | "align">;
 
 export interface PreviousPlace extends NameSide {
   belowFirst?: boolean;
@@ -83,6 +85,8 @@ export function placeNames(
 ): (NamePlace | undefined)[] {
   const taken: Box[] = [];
   return names.map((name) => {
+    const avoid = name.avoid ?? [];
+    let avoiding = true;
     const isClear = (place: NameSide, room: number) => {
       const { box, space } = spot(name, place, room);
       const inside =
@@ -94,23 +98,30 @@ export function placeNames(
         inside &&
         !taken.some((other) => overlaps(space, other)) &&
         !keepClear.some((mark) => overlaps(box, mark)) &&
-        !(name.keepClear ?? []).some((mark) => overlaps(box, mark))
+        !(avoiding && avoid.some((mark) => overlaps(box, mark)))
       );
     };
     const { was, belowFirst = false } = name;
-    const places = placesInOrder(belowFirst);
+    const places = name.places ?? placesInOrder(belowFirst);
     const current =
       was && (was.belowFirst ?? false) === belowFirst
         ? places.findIndex(
             ({ side, align }) => side === was.side && align === was.align,
           )
         : -1;
-    const stays = current >= 0 && isClear(places[current], 0);
-    const place = stays
-      ? (places
-          .slice(0, current)
-          .find((better) => isClear(better, ROOM_TO_MOVE)) ?? places[current])
-      : places.find((place) => isClear(place, 0));
+    const choose = () => {
+      const stays = current >= 0 && isClear(places[current], 0);
+      return stays
+        ? (places
+            .slice(0, current)
+            .find((better) => isClear(better, ROOM_TO_MOVE)) ?? places[current])
+        : places.find((place) => isClear(place, 0));
+    };
+    let place = choose();
+    if (!place && avoid.length) {
+      avoiding = false;
+      place = choose();
+    }
     if (!place) return undefined;
     const { foot, space } = spot(name, place, 0);
     taken.push(space);
@@ -118,8 +129,8 @@ export function placeNames(
   });
 }
 
-// Where a name may go, best first.
-function placesInOrder(belowFirst: boolean): NameSide[] {
+/** Where a name may go, best first. */
+export function placesInOrder(belowFirst = false): NameSide[] {
   const vertical: Side[] = belowFirst ? ["below", "above"] : ["above", "below"];
   return [
     ...vertical.flatMap((side) => ALIGNS.map((align) => ({ side, align }))),
@@ -167,7 +178,10 @@ const grow = (box: Box, by: number): Box => ({
   bottom: box.bottom + by,
 });
 
-// The box a name takes up beside its outline, past the end of its line.
+/** The box a name takes up at `place` beside its outline, past the end of its line. */
+export const nameBoxAt = (name: NameToPlace, place: NameSide) =>
+  nameBox(name, nameAt(name, place));
+
 function nameBox({ width, height, line }: NameToPlace, foot: NamePlace): Box {
   const { side, align } = foot;
   if (side === "left" || side === "right") {

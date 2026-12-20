@@ -5,6 +5,7 @@ import {
   sideDrawing,
   sideDrawingData,
   starsOnAxis,
+  steadyPlaces,
   USUAL_TYPE,
 } from "./side-drawing";
 
@@ -96,7 +97,27 @@ describe("sideDrawing", () => {
       { side: "above", align: "middle" },
       { side: "above", align: "middle" },
     ]);
-    expect(sideDrawing(data, 36, USUAL_TYPE, names).names).toEqual(names);
+    expect(sideDrawing(data, 36, USUAL_TYPE, { was: names }).names).toEqual(
+      names,
+    );
+  });
+
+  it("gives each name one place that has room as the drawing turns, so it can stay there", () => {
+    const steady = steadyPlaces(data);
+    expect(steady).toHaveLength(2);
+    for (const turn of [0, 20, 40, 60, 80]) {
+      expect(sideDrawing(data, turn, USUAL_TYPE, { steady }).names).toEqual(
+        steady,
+      );
+    }
+  });
+
+  it("leaves out a name with room at too few turns, rather than flash it on for a moment", () => {
+    const steady = steadyPlaces(data, { names: 200, marks: 9 });
+    expect(steady[1]).toBeUndefined();
+    expect(
+      sideDrawing(data, 35, { names: 200, marks: 9 }, { steady }).names[1],
+    ).toBeUndefined();
   });
 
   it("numbers every mark on the axis when all the numbers fit, and only the named ones when they don't", () => {

@@ -79,6 +79,20 @@ describe("where objects' names go", () => {
     expect(placeNames(crowd, area).at(-1)).toBeUndefined();
   });
 
+  it("tries the places it's given, in their order, and no others", () => {
+    const left = { side: "left", align: "middle" } as const;
+    const right = { side: "right", align: "middle" } as const;
+    expect(
+      placeNames([named(500, 400, { places: [left, right] })], area)[0]?.side,
+    ).toBe("left");
+    expect(
+      placeNames([named(40, 400, { places: [left, right] })], area)[0]?.side,
+    ).toBe("right");
+    expect(
+      placeNames([named(500, 400, { places: [] })], area)[0],
+    ).toBeUndefined();
+  });
+
   it("tries below first when asked", () => {
     expect(
       placeNames([named(500, 400, { belowFirst: true })], area)[0]?.side,
@@ -104,15 +118,22 @@ describe("where objects' names go", () => {
     ]);
   });
 
-  it("keeps clear of marks given for that name alone, and not for the others", () => {
+  it("avoids marks given for that name alone, and not for the others", () => {
     const line = { left: 380, right: 620, top: 340, bottom: 380 };
     const [kept, free] = placeNames(
-      [named(500, 400, { keepClear: [line] }), named(500, 100)],
+      [named(500, 400, { avoid: [line] }), named(500, 100)],
       area,
     );
     expect(kept?.side).toBe("below");
     expect(free?.side).toBe("above");
     expect(placeNames([named(500, 400)], area)[0]?.side).toBe("above");
+  });
+
+  it("covers what it avoids rather than being left out", () => {
+    const everywhere = { left: 0, right: 1000, top: 0, bottom: 800 };
+    expect(
+      placeNames([named(500, 400, { avoid: [everywhere] })], area)[0]?.side,
+    ).toBe("above");
   });
 
   it("goes to the other side when a mark it mustn't cover fills its first one", () => {

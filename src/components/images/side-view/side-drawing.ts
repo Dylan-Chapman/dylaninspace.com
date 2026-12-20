@@ -1,11 +1,15 @@
 /** Where the side view draws its layers, axis and names, seen from any turn, and the SVG for the parts that move as it turns. */
 import { depthScale, EARTH_GAP, markName } from "@/utils/depth-scale";
+import { overlaps } from "@/utils/boxes";
 import type { DepthLayers } from "@/utils/depth-layers";
-import type { Box } from "@/utils/boxes";
 import {
   halfHeightOf,
   halfWidthOf,
   placeNames,
+  nameBoxAt,
+  placesInOrder,
+  type NameSide,
+  type NameToPlace,
   type PreviousPlace,
 } from "@/utils/object-labels";
 import { TURNS, turnedView } from "./turned-view";
@@ -100,35 +104,34 @@ export const USUAL_TYPE: TypeSizes = { names: 12.5, marks: 9 };
 // The line from an object to its name.
 const NAME_LINE = 10;
 
+/** Where the drawing's names were last drawn and where each goes first, which keep them from moving more than they must as it turns. */
+export interface NameMemory {
+  /** Where the names were last drawn, each kept there while it has room. */
+  was?: (PreviousPlace | undefined)[];
+  /** Where each name goes when it has room, from `steadyPlaces`. */
+  steady?: (NameSide | undefined)[];
+}
+
 /**
  * Where the side view draws everything from `turn` degrees to the side, with
- * the SVG for its lines, the galaxies behind, and its axis and names. Given
- * where the names were last drawn, as `was`, each keeps its place while it
- * has room.
+ * the SVG for its lines, the galaxies behind, and its axis and names.
  */
 export function sideDrawing(
   data: SideDrawingData,
   turn: number,
   type: TypeSizes = USUAL_TYPE,
-  was: (PreviousPlace | undefined)[] = [],
+  { was = [], steady = [] }: NameMemory = {},
 ) {
   const { objects } = data;
-  const { point, layer } = turnedView({ ...data, area: AREA, turn });
-  // How many of the drawing's units one of the photograph's pixels spans on
-  // a layer.
-  const sizeOn = (at: number) => {
-    const [x0, y0] = point(0, 0, at);
-    const [x1, y1] = point(1, 0, at);
-    return Math.hypot(x1 - x0, y1 - y0);
-  };
+  const { point, layer, sizeOn } = seenFrom(data, turn);
   const dashed = dashedLines(data, point);
-  const names = namesMarkup(
-    data,
-    point,
-    sizeOn,
-    type,
-    was,
-    frameLine(data, point),
+  const places = placeNames(
+    namesToPlace(data, point, sizeOn, type).map((name, i) => ({
+      ...name,
+      was: was[i],
+      places: steadyFirst(steady, i),
+    })),
+    AREA,
   );
   return {
     point,
@@ -138,10 +141,96 @@ export function sideDrawing(
     behind:
       behindMarkup(data, point, sizeOn, dashed) +
       dropLines(data, point, dashed),
-    front: axisMarkup(data, point, type, dashed) + names.markup,
+    front:
+      axisMarkup(data, point, type, dashed) + namesMarkup(data, places, type),
     /** Where each object's name went, to pass back as `was` at the next turn. */
-    names: names.places,
+    names: places.map(
+      (place) => place && { side: place.side, align: place.align },
+    ),
   };
+}
+
+// The turns the steady places are judged at, and the share of them a name
+// needs room at to be drawn at all, so a name that would only flash on for
+// a moment as the drawing turns is left out.
+const TURN_STEP = 2;
+const FEWEST_TURNS = 0.25;
+
+/**
+ * The one place for each name, the photographed object's first, that has
+ * room at the most turns, off the frame where it can be, so that as the
+ * drawing turns the names stay put wherever they can, rather than each taking
+ * the best place at each turn. A name with room at too few turns has none.
+ */
+export function steadyPlaces(
+  data: SideDrawingData,
+  type: TypeSizes = USUAL_TYPE,
+): (NameSide | undefined)[] {
+  const turns = Array.from(
+    { length: (TURNS.most - TURNS.least) / TURN_STEP + 1 },
+    (_, i) => {
+      const { point, sizeOn } = seenFrom(data, TURNS.least + i * TURN_STEP);
+      return namesToPlace(data, point, sizeOn, type);
+    },
+  );
+  const chosen: (NameSide | undefined)[] = [];
+  data.objects.forEach((_, i) => {
+    const score = (place: NameSide) => {
+      let room = 0;
+      let clear = 0;
+      for (const names of turns) {
+        const name = names[i];
+        const placed = placeNames(
+          names.slice(0, i + 1).map((other, j) => ({
+            ...other,
+            places: j === i ? [place] : chosen[j] ? [chosen[j]] : [],
+          })),
+          AREA,
+        );
+        if (!placed[i]) continue;
+        room += 1;
+        const box = nameBoxAt(name, place);
+        if (!(name.avoid ?? []).some((mark) => overlaps(box, mark))) clear += 1;
+      }
+      return { place, room, clear };
+    };
+    const best = placesInOrder()
+      .map(score)
+      .reduce((a, b) =>
+        b.clear > a.clear || (b.clear === a.clear && b.room > a.room) ? b : a,
+      );
+    chosen.push(
+      best.room >= turns.length * FEWEST_TURNS ? best.place : undefined,
+    );
+  });
+  return chosen;
+}
+
+// Where a name may go given the steady places: its own first, then the
+// others, or nowhere when it has none. Without steady places, every name goes
+// where it fits best.
+function steadyFirst(steady: (NameSide | undefined)[], i: number) {
+  if (!steady.length) return undefined;
+  const place = steady[i];
+  if (!place) return [];
+  return [
+    place,
+    ...placesInOrder().filter(
+      ({ side, align }) => side !== place.side || align !== place.align,
+    ),
+  ];
+}
+
+// Where the drawing puts the photograph's pixels from `turn` degrees to the
+// side, and how many of its units one pixel spans on a layer.
+function seenFrom(data: SideDrawingData, turn: number) {
+  const { point, layer } = turnedView({ ...data, area: AREA, turn });
+  const sizeOn = (at: number) => {
+    const [x0, y0] = point(0, 0, at);
+    const [x1, y1] = point(1, 0, at);
+    return Math.hypot(x1 - x0, y1 - y0);
+  };
+  return { point, layer, sizeOn };
 }
 
 type Point = (x: number, y: number, at: number) => [number, number];
@@ -232,8 +321,8 @@ function behindMarkup(
 }
 
 // The photographed object's frame as a row of small boxes along each edge,
-// for the other objects' names to keep clear of, since a name across its
-// dashes is hard to read. The photographed object's own name may cross it,
+// for the other objects' names to avoid, since a name across its dashes is
+// hard to read. The photographed object's own name may cross it,
 // since on a near layer the frame is smaller than the name.
 const FRAME_STEP = 4;
 
@@ -399,17 +488,15 @@ function axisMarkup(
 // in italic on a wide outline the sky's color, so the lines and stars behind
 // them stop short of the letters, and the photographed object's is in its
 // frame's color.
-function namesMarkup(
-  { objects }: SideDrawingData,
+function namesToPlace(
+  data: SideDrawingData,
   point: Point,
   sizeOn: (at: number) => number,
   type: TypeSizes,
-  was: (PreviousPlace | undefined)[],
-  frame: Box[],
-) {
-  const size = type.names;
-  const places = placeNames(
-    objects.map(({ name, at, outline: { x, y, rx, ry, rotation } }, i) => {
+): NameToPlace[] {
+  const frame = frameLine(data, point);
+  return data.objects.map(
+    ({ name, at, outline: { x, y, rx, ry, rotation } }, i) => {
       const [cx, cy] = point(x, y, at);
       const scale = sizeOn(at);
       const turn = (rotation * Math.PI) / 180;
@@ -418,15 +505,21 @@ function namesMarkup(
         y: cy,
         halfWidth: halfWidthOf(rx, ry, turn) * scale,
         halfHeight: halfHeightOf(rx, ry, turn) * scale,
-        width: name.length * size * 0.48,
-        height: size,
+        width: name.length * type.names * 0.48,
+        height: type.names,
         line: NAME_LINE,
-        was: was[i],
-        keepClear: i === 0 ? [] : frame,
+        avoid: i === 0 ? [] : frame,
       };
-    }),
-    AREA,
+    },
   );
+}
+
+function namesMarkup(
+  { objects }: SideDrawingData,
+  places: ReturnType<typeof placeNames>,
+  type: TypeSizes,
+) {
+  const size = type.names;
   const labels = places
     .map((place, i) => {
       if (!place) return "";
@@ -455,19 +548,15 @@ function namesMarkup(
         side === "right" ? endX + 3 : side === "left" ? endX - 3 : endX;
       const color = i === 0 ? "fill-accent font-semibold" : "fill-ink";
       return (
+        `<g data-name="${i}">` +
         line(
           [x, y],
           [endX, endY],
           ` class="stroke-ink-muted" stroke-width="0.75"`,
         ) +
-        `<text x="${round(textX)}" y="${round(baseline)}" text-anchor="${anchor}" class="stroke-surface ${color}" stroke-width="${round(size / 2)}" stroke-linejoin="round" paint-order="stroke">${escaped(objects[i].name)}</text>`
+        `<text x="${round(textX)}" y="${round(baseline)}" text-anchor="${anchor}" class="stroke-surface ${color}" stroke-width="${round(size / 2)}" stroke-linejoin="round" paint-order="stroke">${escaped(objects[i].name)}</text></g>`
       );
     })
     .join("");
-  return {
-    markup: `<g class="font-serif italic" font-size="${round(size)}">${labels}</g>`,
-    places: places.map(
-      (place) => place && { side: place.side, align: place.align },
-    ),
-  };
+  return `<g data-names class="font-serif italic" font-size="${round(size)}">${labels}</g>`;
 }

@@ -17,6 +17,8 @@ import {
   sideDrawing,
   sideDrawingData,
   starsOnAxis,
+  steadyPlaces,
+  USUAL_TYPE,
 } from "./side-drawing";
 import type { SideViewData } from "./side-view";
 import { starGlow } from "./star-glow";
@@ -38,7 +40,9 @@ const {
 const depthLayers = layers();
 const { objects, photographedStars } = depthLayers;
 const data = sideDrawingData(depthLayers, { width, height, angle });
-const drawing = sideDrawing(data, turn);
+const drawing = sideDrawing(data, turn, USUAL_TYPE, {
+  steady: steadyPlaces(data),
+});
 // Each object is cut out as an image of its own, with its soft edge in its
 // transparency rather than drawn through an SVG mask, which Firefox snaps to
 // whole pixels on its own as the drawing turns, so the clouds jitter. Each is
