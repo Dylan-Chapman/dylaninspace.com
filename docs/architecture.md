@@ -245,6 +245,7 @@ An astrophotography image's "In the sky" section says how large the photographed
 Everything about the photographed object goes under `object` in the frontmatter, and it's named there in `simbad` as SIMBAD knows it, such as `M 101` or `NAME Rosette Nebula`.
 `npm run catalog -- <the entry's folder>` asks SIMBAD for the object's size through the same archive code and saved answers as the star script.
 SIMBAD lists no size for most large nebulae, such as the Rosette and the California, so for an object with a Sharpless name the script asks VizieR for the Sharpless catalog's widest extent instead.
+SIMBAD keeps some clouds in records apart from the objects they belong to, such as Sh2-229 apart from IC 405, so an entry can give the number itself with `sharpless: 229` beside the object's `simbad` name.
 It saves what it finds in the entry's folder as `catalog.json`.
 The page adds the Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
 The entry can also list other objects in the photograph under `others` in `object`, each with its `simbad` name and its kind as the page should write it.

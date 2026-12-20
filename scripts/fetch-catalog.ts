@@ -72,6 +72,12 @@ const main: string =
   fail(
     `${file} needs simbad: under object:, with the name SIMBAD knows the photographed object by, such as M 101.`,
   );
+/** The Sharpless number the entry gives each object, by its SIMBAD name. */
+const sharplessGiven = new Map<string, number>(
+  [frontmatter.object, ...(frontmatter.object?.others ?? [])]
+    .filter((object) => object?.simbad && object.sharpless)
+    .map((object) => [object.simbad, object.sharpless]),
+);
 const others: string[] = (frontmatter.object?.others ?? []).map(
   (other: { simbad?: string }) =>
     other.simbad ??
@@ -124,12 +130,17 @@ if (photograph) {
   saveGalaxiesBehind(behind);
 }
 
-/** Everything catalog.json holds about one object. */
+/**
+ * Everything catalog.json holds about one object. SIMBAD keeps some clouds
+ * apart from their Sharpless records, so the entry can give the number.
+ */
 async function catalogObject(
   name: string,
   row: SimbadSizeRow,
 ): Promise<CatalogObject> {
-  const sharpless = row.sharpless ? sharplessNumber(row.sharpless) : undefined;
+  const sharpless =
+    sharplessGiven.get(name) ??
+    (row.sharpless ? sharplessNumber(row.sharpless) : undefined);
   const size = simbadSize(row) ?? (await sharplessSizeOf(name, row, sharpless));
   const distance = middleDistance(
     await askArchive<DistanceRow>(SIMBAD, distancesQuery(row.main_id), {
@@ -166,7 +177,7 @@ async function sharplessSizeOf(
 ): Promise<CatalogSize> {
   if (number === undefined) {
     fail(
-      `SIMBAD lists no size for ${name} (${row.main_id}), and it isn't in the Sharpless catalog either.`,
+      `SIMBAD lists no size for ${name} (${row.main_id}), and no Sharpless record for it. If it's a cloud in the Sharpless catalog, give its number beside its simbad: name, such as sharpless: 275.`,
     );
   }
   console.log(

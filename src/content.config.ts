@@ -35,6 +35,14 @@ const outline = z.object({
   angle: z.number().optional(),
 });
 
+/**
+ * An object's number in the Sharpless catalog of glowing hydrogen clouds,
+ * such as 229 for Sh2-229. Give it when SIMBAD keeps the cloud apart from the
+ * object, so `npm run catalog` can find the cloud's size and the page can add
+ * its name.
+ */
+const sharpless = z.number().int().positive().optional();
+
 /** What every entry has, whether it's a piece or an image. */
 const entry = {
   title: z.string(),
@@ -103,6 +111,7 @@ const images = defineCollection({
              * folder>` fetches from a catalog.
              */
             simbad: z.string().optional(),
+            sharpless,
             /**
              * How far away it is, in light-years. The 3D view needs it, and
              * so does its size.
@@ -123,6 +132,7 @@ const images = defineCollection({
               .array(
                 z.object({
                   simbad: z.string(),
+                  sharpless,
                   type: z.string(),
                   distance: z.number().positive().optional(),
                   outline: outline.optional(),

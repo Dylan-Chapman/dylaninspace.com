@@ -74,7 +74,7 @@ The entry decides whether to show one, since it only helps a photograph whose ob
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
 An astrophotography image's heading adds a gray line between the title and the dates saying what the photograph shows: the kind of object and the catalog names people know it by, such as "Emission nebula and open cluster · NGC 2237 · Caldwell 49 · Sh2-275".
-The Sharpless name comes from SIMBAD and is added when the entry doesn't already give it.
+The Sharpless name comes from SIMBAD, or from the entry's `sharpless` number when SIMBAD doesn't link the cloud, and is added when the entry's names don't already include it.
 It goes in the heading because a reader wants to know what they're looking at before the text, and it keeps the observation log about how the photograph was made and "In the sky" mostly about where it is.
 It isn't in small capitals like the dates, since two lines of them under the title would read like a form, and the names read better as words than as codes.
 
