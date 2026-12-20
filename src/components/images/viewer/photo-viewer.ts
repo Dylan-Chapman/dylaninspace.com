@@ -21,7 +21,7 @@ import {
   isPhotoAddress,
   labelsIn,
   photoAddressOf,
-  SIDE_ADDRESS,
+  sideAddressOf,
   viewerViewIn,
   viewIn,
   withLabels,
@@ -185,7 +185,7 @@ function setUp(
     name === "3d"
       ? depthAddressOf(view)
       : name === "side"
-        ? SIDE_ADDRESS
+        ? sideAddressOf(view)
         : photoAddressOf(view);
 
   const labelsButton = dialog.querySelector<HTMLButtonElement>(
@@ -301,7 +301,8 @@ function setUp(
 
   part("close").addEventListener("click", () => dialog.close());
   // A chosen star or object, and a group a link showed, stay when switching
-  // between the photograph and the 3D view.
+  // views. The side view shows neither, but its address keeps them for when
+  // the reader goes back.
   function choose(name: ViewerView) {
     if (name === showing) return;
     const { group, star, object } =

@@ -5,6 +5,7 @@ import {
   isDepthAddress,
   labelsIn,
   photoAddressOf,
+  sideAddressOf,
   viewerViewIn,
   viewIn,
   withLabels,
@@ -288,5 +289,25 @@ describe("a group that a link shows", () => {
     expect(withLabels("#3d?show=behind&object=NGC%205474&labels", false)).toBe(
       "#3d?show=behind&object=NGC%205474",
     );
+  });
+});
+
+describe("the side view's address", () => {
+  it("is plain #side when nothing is shown or chosen", () => {
+    expect(sideAddressOf({})).toBe("#side");
+  });
+
+  it("keeps what the photograph showed and chose", () => {
+    const view: View = { group: { objects: ["NGC 5477"] }, star };
+    expect(sideAddressOf(view)).toBe(
+      "#side?show=NGC%205477&star=98.11234,4.71556",
+    );
+    expect(viewIn(sideAddressOf(view))).toEqual(view);
+  });
+
+  it("takes no place from the side view's address", () => {
+    expect(
+      viewIn("#side?ly=3270&ra=98.0123&dec=4.9061&object=M%20101"),
+    ).toEqual({ object: "M 101" });
   });
 });

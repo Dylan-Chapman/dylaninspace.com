@@ -70,6 +70,7 @@ Clicking or tapping a labeled object on the photograph, or its name, opens the s
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
+The side view doesn't show what's chosen, but it keeps it for when the reader goes back to the photograph, so a quick look at the side view loses nothing.
 Only an object whose label shows can be chosen by clicking or tapping the photograph, since without labels nothing shows the reader it can be.
 A link in the image's text can choose one while the labels are off, and then its ring and name are the only ones that show.
 A link can also show several objects, the galaxies behind or some stars together, with none chosen, for a sentence about more than one of them.
@@ -331,6 +332,7 @@ The labels don't change it, since it names every object already, but they stay o
 
 While the viewer is open the address ends in `#photograph`, so the back button closes it and a link with that ending opens it.
 The 3D view's address ends in `#3d` instead, and the side view's in `#side`.
+The side view's address keeps what the photograph showed and chose, such as `#side?object=NGC%205474`, so going back to the photograph, even after a reload, brings them back.
 Once the reader leaves Earth, the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and declination of the middle of the view).
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
 A chosen object adds the name the entry lists it under instead, such as `&object=NGC%205474`.

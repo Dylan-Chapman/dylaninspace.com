@@ -3,7 +3,8 @@
 // #3d?ly=1200000&ra=210.8023&dec=54.3489&object=NGC%205474, or, with the
 // objects labeled, #photograph?object=NGC%205474&labels. A group a link
 // shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
-// The side view's address is #side, or #side?labels.
+// The side view's address keeps what the photograph showed and chose, as in
+// #side?object=NGC%205474&labels.
 import type { View } from "../depth/depth-view";
 import type { Group, SkyPoint } from "../group";
 
@@ -66,6 +67,13 @@ function shownParts({ group, star, object }: View) {
 export const photoAddressOf = (view: View) =>
   addressOf(PHOTO_ADDRESS, shownParts(view));
 
+/**
+ * The side view's address, with what the photograph showed and chose, so
+ * going back to the photograph brings them back.
+ */
+export const sideAddressOf = (view: View) =>
+  addressOf(SIDE_ADDRESS, shownParts(view));
+
 /** An address of the viewer's, with the objects labeled or not. */
 export function withLabels(address: string, labels: boolean) {
   const [view, values = ""] = address.split("?");
@@ -118,12 +126,13 @@ function groupIn(values: URLSearchParams): Group | undefined {
 }
 
 /**
- * What a viewer's address asks to see. The photograph's address gives only
- * what's shown and chosen. In a 3D address, a place counts only if it's
- * given in full; without one, it's Earth.
+ * What a viewer's address asks to see. The photograph's and the side view's
+ * addresses give only what's shown and chosen. In a 3D address, a place
+ * counts only if it's given in full; without one, it's Earth.
  */
 export function viewIn(hash: string): View {
-  if (!isPhotoAddress(hash) && !isDepthAddress(hash)) return {};
+  if (![isPhotoAddress, isDepthAddress, isSideAddress].some((is) => is(hash)))
+    return {};
   const values = valuesIn(hash);
   const view: View = {};
   const group = groupIn(values);
@@ -132,7 +141,7 @@ export function viewIn(hash: string): View {
   if (star) view.star = star;
   const object = values.get("object")?.trim();
   if (object) view.object = object;
-  if (isPhotoAddress(hash)) return view;
+  if (!isDepthAddress(hash)) return view;
   const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
     numberIn(values.get(name)),
   );
