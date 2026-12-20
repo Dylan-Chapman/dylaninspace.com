@@ -6,6 +6,7 @@ import { nameBoxAt } from "@/utils/object-labels";
 import { axisNumbers } from "./side-axis";
 import {
   namesToPlace,
+  nameWidth,
   placeSideNames,
   steadyPlaces,
   type NameMemory,
@@ -58,5 +59,18 @@ describe("placeSideNames", () => {
         expect(numbers.some((number) => overlaps(box, number))).toBe(false);
       });
     }
+  });
+});
+
+describe("nameWidth", () => {
+  it.each([
+    // Measured in the browser at a type size of 100.
+    ["NGC 1893", 429],
+    ["Flaming Star Nebula", 876],
+    ["M101", 253],
+    ["IC 410", 278],
+  ])("estimates %s within a tenth of its width", (name, measured) => {
+    expect(nameWidth(name, 100)).toBeGreaterThan(measured * 0.95);
+    expect(nameWidth(name, 100)).toBeLessThan(measured * 1.1);
   });
 });

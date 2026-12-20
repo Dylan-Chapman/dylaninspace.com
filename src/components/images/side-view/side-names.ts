@@ -163,10 +163,28 @@ function frameLine(data: SideDrawingData, { point }: View) {
   });
 }
 
+// Each kind of character's width in the names' italic, as a share of the
+// type's size, measured in the browser. Catalog names such as "NGC 1893" are
+// mostly capitals and digits, which run wider than lowercase letters.
+const WIDE_CAPITALS = "MW";
+const NARROW_CAPITALS = "IJ";
+const widthOfCharacter = (character: string) => {
+  if (character === " ") return 0.23;
+  if (WIDE_CAPITALS.includes(character)) return 1;
+  if (NARROW_CAPITALS.includes(character)) return 0.38;
+  if (/\p{Lu}/u.test(character)) return 0.68;
+  if (/\d/.test(character)) return 0.52;
+  return 0.47;
+};
+
+/**
+ * A name's width at a type size, estimated from its characters rather than
+ * measured, so placing names needs no browser and can be tested.
+ */
+export const nameWidth = (name: string, size: number) =>
+  [...name].reduce((width, c) => width + widthOfCharacter(c), 0) * size;
+
 // Names go above or below their cut-outs, the photographed object's first.
-// Their size is estimated from the number of letters, about half the type's
-// size each, rather than measured, so placing them needs no browser and can
-// be tested.
 export function namesToPlace(
   data: SideDrawingData,
   view: View,
@@ -184,7 +202,7 @@ export function namesToPlace(
         y: cy,
         halfWidth: halfWidthOf(rx, ry, turn) * scale,
         halfHeight: halfHeightOf(rx, ry, turn) * scale,
-        width: name.length * type.names * 0.48,
+        width: nameWidth(name, type.names),
         height: type.names,
         line: NAME_LINE,
         avoid: i === 0 ? [] : frame,

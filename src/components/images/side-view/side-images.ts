@@ -9,10 +9,10 @@ export const sideImageNames = (side: SideViewData) =>
 
 // Each object is cut out as an image of its own, with its soft edge in its
 // transparency rather than drawn through an SVG mask, which Firefox snaps to
-// whole pixels on its own as the drawing turns, so the clouds jitter. Each is
-// as sharp as it needs to be when the drawing is 3,840 pixels across, a wide
-// screen with twice the pixels, and nearest straight on, where it's widest.
-const SHARPEST = 3840 / AREA.width;
+// whole pixels on its own as the drawing turns, so the clouds jitter. Each
+// keeps at least one pixel per screen pixel with the drawing filling a 6K
+// screen, the largest in common use, measured on the samples at every turn.
+const SHARPEST = 5760 / AREA.width;
 
 /** The side view's image called `name`, one object cut out, as a WebP. */
 export function sideImage(side: SideViewData, name: string) {
