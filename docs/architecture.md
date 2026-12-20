@@ -39,7 +39,7 @@ src/components/images/     an image's page: the image card, the list of images (
                            depth/ holds the 3D view, including the trip in from the ground, with each
                            part's markup in a component beside its script.
                            panel/ holds the panel that describes a chosen star or object.
-                           side-view/ holds the viewer's side view, drawn when the site is built.
+                           side-view/ holds the viewer's side view, which the reader can turn.
                            depth/star-description/ writes the panel's sentences and details about a
                            star, one module for each thing it describes
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
@@ -270,8 +270,10 @@ The viewer's labels and 3D view outline the other objects the same way.
 Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
-The drawing is an SVG made when the site is built, with each object cut out of the photograph by a soft mask around its outline; the viewer's script only shows it.
+`side-view/side-drawing.ts` works out everything the drawing places from a given turn, both when the site is built and in the page.
+The drawing is an SVG made when the site is built, with each object cut out of the photograph by a soft mask around its outline.
 `side-view/star-glow.ts` draws the stars' light into one image with the 3D view's star colors and brightness, which the drawing adds to its clouds.
+When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data.
 
 ## Fonts
 

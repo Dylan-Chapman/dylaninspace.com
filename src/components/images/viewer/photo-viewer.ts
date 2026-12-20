@@ -13,6 +13,7 @@ import { labelChoices } from "../panel/label-choices";
 import { placeLabels } from "./photo-names";
 import { photoZoom } from "./photo-zoom";
 import { sharperPhoto } from "./sharper-photo";
+import { sideTurn } from "../side-view/side-turn";
 import { viewerHints } from "./viewer-hints";
 import {
   depthAddressOf,
@@ -140,6 +141,9 @@ function setUp(
       .forEach((part) => part.remove());
   }
   const has = { depth: has3d, side: offers("side") };
+  const sideStage = dialog.querySelector<HTMLElement>("[data-side-stage]");
+  const side =
+    has.side && sideStage ? sideTurn(sideStage, leavingPage) : undefined;
   if (!has.depth && !has.side) viewChoice?.remove();
   const depth = has3d
     ? depthSwitch(dialog, photograph, (view) => {
@@ -162,6 +166,7 @@ function setUp(
     hideAll("[data-depth-only]", name !== "3d");
     hideAll("[data-side-only]", name !== "side");
     hideAll("[data-not-side]", name === "side");
+    if (name === "side") side?.show();
     if (viewList) viewList.value = name;
     for (const button of viewButtons)
       button.setAttribute("aria-pressed", String(button.dataset.view === name));
@@ -318,9 +323,12 @@ function setUp(
     replaceAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
-    // The side view has no controls, and the 3D view has keys of its own,
-    // where Escape deselects too.
-    if (showing === "side") return;
+    // The side view has no Controls card, and the 3D view has keys of its
+    // own, where Escape deselects too.
+    if (showing === "side") {
+      if (side?.pressKey(event.key)) event.preventDefault();
+      return;
+    }
     if (event.key === "?") {
       controlsCard.togglePopover();
       event.preventDefault();

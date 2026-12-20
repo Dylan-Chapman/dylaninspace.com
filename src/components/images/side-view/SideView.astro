@@ -4,89 +4,78 @@
  * from Earth: each object the entry lists cut out of the starless
  * photograph at its distance, the galaxies behind as rings, the stars at
  * theirs, and an axis in light-years, seen from a little to the side,
- * with a print of each object in a panel beside it.
+ * with a print of each object in a panel beside it. It's drawn when the
+ * site is built, and the reader can then turn it.
  */
-import { getImage } from "astro:assets";
 import sharp from "sharp";
 import ColorPrints from "./ColorPrints.astro";
-import { depthScale, EARTH_GAP, markName } from "@/utils/depth-scale";
-import { halfHeightOf, halfWidthOf, placeNames } from "@/utils/object-labels";
+import { cutOut } from "./cut-out";
+import StageHint from "../viewer/StageHint.astro";
+import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
+import {
+  AREA,
+  sideDrawing,
+  sideDrawingData,
+  starsOnAxis,
+} from "./side-drawing";
 import type { SideViewData } from "./side-view";
 import { starGlow } from "./star-glow";
-import { turnedView } from "./turned-view";
+import { USUAL_TURN } from "./turned-view";
 
 type Props = SideViewData;
 
-const { caption, alt, turn, photograph, width, height, angle, layers } =
-  Astro.props;
-const { objects, behind, stars, photographedStars } = layers();
-// Large enough that the farthest layer stays sharp when the drawing fills a
-// wide screen.
-const copy = await getImage({
-  src: photograph,
-  width: Math.min(photograph.width, 2400),
-  format: "webp",
-});
-
-const area = {
-  width: 640,
-  height: 380,
-  padding: { top: 46, right: 70, bottom: 40, left: 24 },
-};
-const scale = depthScale(
-  [...objects, ...behind].map(({ distance }) => distance),
-  stars.map(({ distance }) => distance),
-);
-const { point, layer } = turnedView({
+const {
+  caption,
+  alt,
+  turn = USUAL_TURN,
+  photograph,
   width,
   height,
   angle,
-  kind: scale.kind,
-  area,
-  turn,
-});
-const along = (distance: number) => scale.at(distance);
-const onAxis = ({ distance }: { distance: number }) =>
-  along(distance) >= 0 && along(distance) <= 1;
+  layers,
+  stars,
+} = Astro.props;
+const depthLayers = layers();
+const { objects, photographedStars } = depthLayers;
+const data = sideDrawingData(depthLayers, { width, height, angle });
+const drawing = sideDrawing(data, turn);
+// Each object is cut out as an image of its own, with its soft edge in its
+// transparency rather than drawn through an SVG mask, which Firefox snaps to
+// whole pixels on its own as the drawing turns, so the clouds jitter. Each is
+// as sharp as it needs to be when the drawing is 3,840 pixels across, a wide
+// screen with twice the pixels, and nearest straight on, where it's widest.
+const SHARPEST = 3840 / AREA.width;
+const file = (photograph as ImageMetadata & { fsPath?: string }).fsPath;
+if (!file) throw new Error("The side view can't find its photograph's file.");
+const straightOn = sideDrawing(data, 0).point;
+const cutOuts = await Promise.all(
+  data.objects.map(({ at, outline }) => {
+    const [x0, y0] = straightOn(0, 0, at);
+    const [x1, y1] = straightOn(1, 0, at);
+    return cutOut(file, outline, {
+      width,
+      height,
+      pixelsPerPixel: Math.hypot(x1 - x0, y1 - y0) * SHARPEST,
+    });
+  }),
+);
 
-// How many of the drawing's pixels one of the photograph's pixels spans on a
-// layer.
-const sizeOn = (at: number) => {
-  const [x0, y0] = point(0, 0, at);
-  const [x1, y1] = point(1, 0, at);
-  return Math.hypot(x1 - x0, y1 - y0);
-};
-
-// Cut-outs reach a little past each catalog outline and fade there, so the
-// faint edges of a galaxy aren't cut off sharply.
-const FADE = 1.3;
-const cutOuts = objects.map(({ name, distance, outline }) => ({
-  name,
-  at: along(distance),
-  outline,
-}));
-
-const rings = behind.filter(onAxis).map(({ x, y, distance, radius }) => {
-  const at = along(distance);
-  const [cx, cy] = point(x, y, at);
-  return { cx, cy, r: Math.max(1.5, radius * sizeOn(at)) };
-});
 // The stars are one image of their light, drawn at four times the drawing's
 // size, so they stay sharp when it fills a wide screen with twice the pixels.
 // It's lossy, at a quality where the stars look the same, since lossless at
 // that size would add half a megabyte to the page. Each star looks as it does
 // in the photograph shown as wide as the drawing: drawn at its layer's scale
-// instead, most would shrink below a pixel and fade out.
+// instead, most would shrink below a pixel and fade out. Once the reader
+// turns the drawing, the page draws the stars itself.
 const GLOW_SCALE = 4;
-const glowWidth = area.width * GLOW_SCALE;
-const glowHeight = area.height * GLOW_SCALE;
+const glowWidth = AREA.width * GLOW_SCALE;
+const glowHeight = AREA.height * GLOW_SCALE;
 const glow =
   photographedStars &&
   (await sharp(
     starGlow(
-      stars.filter(onAxis).map(({ x, y, distance, magnitude, color }) => {
-        const at = along(distance);
-        const [cx, cy] = point(x, y, at);
+      starsOnAxis(depthLayers).map(({ x, y, at, magnitude, color }) => {
+        const [cx, cy] = drawing.point(x, y, at);
         return {
           x: cx * GLOW_SCALE,
           y: cy * GLOW_SCALE,
@@ -105,253 +94,97 @@ const glow =
   )
     .webp({ quality: 90, smartSubsample: true })
     .toBuffer());
-
-// The axis runs along the layers' lowest corner, so its names are clear of
-// everything drawn above it. On an axis in powers of ten, the stretch from
-// Earth to the first mark is dashed, since it isn't to scale.
-const axisAt = (at: number) => point(width, height, at);
-const [axisStartX, axisStartY] = axisAt(0);
-const [axisEndX, axisEndY] = axisAt(1);
-const [axisJumpX, axisJumpY] =
-  scale.kind === "powers" ? axisAt(EARTH_GAP) : [axisStartX, axisStartY];
-// Each mark's number is centered on its tick, with "light-years" on a line
-// under the last one. Plex Mono's letters are each 0.6 of the type's size
-// wide, so the number's width is known without measuring it.
-const MARK_TYPE = 10.5;
-const MARK_LETTER = 0.6 * MARK_TYPE;
-const lastNamed = scale.marks.findLastIndex(({ named }) => named);
-const marks = scale.marks.map(({ distance, named }, i) => {
-  const [x, y] = axisAt(along(distance));
-  const name = markName(distance);
-  return {
-    x,
-    y,
-    named,
-    name,
-    start: x - (name.length * MARK_LETTER) / 2,
-    unit: i === lastNamed,
-  };
-});
-
-const corners = [
-  [0, 0],
-  [width, 0],
-  [width, height],
-  [0, height],
-];
-const edges = corners.map(([x, y]) => [point(x, y, 0), point(x, y, 1)]);
-const farEnd = corners.map(([x, y]) => point(x, y, 1).join(",")).join(" ");
-
-// Names go above or below their cut-outs, the photographed object's first.
-// Their size is estimated from the number of letters, about half the type's
-// size each, since the type isn't measured when the page is built.
-const TYPE = 15;
-const LINE = 10;
-const names = cutOuts.map(
-  ({ name, at, outline: { x, y, rx, ry, rotation } }) => {
-    const [cx, cy] = point(x, y, at);
-    const size = sizeOn(at);
-    const turn = (rotation * Math.PI) / 180;
-    return {
-      x: cx,
-      y: cy,
-      halfWidth: halfWidthOf(rx, ry, turn) * size,
-      halfHeight: halfHeightOf(rx, ry, turn) * size,
-      width: name.length * TYPE * 0.48,
-      height: TYPE,
-      line: LINE,
-    };
-  },
-);
-const places = placeNames(names, area);
-const labels = places.flatMap((place, i) => {
-  if (!place) return [];
-  const { x, y, side, align } = place;
-  const anchor =
-    side === "right"
-      ? "start"
-      : side === "left"
-        ? "end"
-        : align === "middle"
-          ? "middle"
-          : align;
-  const [endX, endY] =
-    side === "above"
-      ? [x, y - LINE]
-      : side === "below"
-        ? [x, y + LINE]
-        : [side === "right" ? x + LINE : x - LINE, y];
-  const baseline =
-    side === "above"
-      ? endY - 4
-      : side === "below"
-        ? endY + TYPE * 0.75
-        : endY + TYPE * 0.3;
-  const textX = side === "right" ? endX + 3 : side === "left" ? endX - 3 : endX;
-  return [
-    {
-      name: cutOuts[i].name,
-      main: i === 0,
-      x,
-      y,
-      endX,
-      endY,
-      textX,
-      baseline,
-      anchor,
-    },
-  ];
-});
+const keys = "side-view-keys";
 ---
 
 {/*
   The drawing fills the stage, with its caption under it. On a screen held
-  upright it's only as tall as its width needs, and on a narrow screen it
-  keeps a width of its own and scrolls sideways, since shrinking it to fit
-  would leave its names too small to read.
+  upright it's only as tall as its width needs. On a narrow screen that
+  can't turn it, it keeps a width of its own and scrolls sideways instead,
+  since shrinking it to fit would leave its names too small to read; one
+  that can turn it fits it to the screen and draws the names larger.
+  The stars are drawn between the two SVGs, so the axis and names stay on
+  top of them.
 */}
-<div data-side-only hidden class="relative min-h-0 flex-1">
+<div data-side-only data-side-stage hidden class="relative min-h-0 flex-1">
+  <p id={keys} class="sr-only">
+    Press the left and right arrow keys to turn the drawing.
+  </p>
   <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6">
-    <div class="min-h-0 w-full flex-1 touch-pan-x touch-pan-y overflow-x-auto under-stage:flex-none">
-      <svg
-        viewBox={`0 0 ${area.width} ${area.height}`}
-        role="img"
-        aria-label={alt}
-        class="block size-full isolate under-stage:h-auto max-sm:w-160"
+    <div
+      data-side-drawing={JSON.stringify({ ...data, turn })}
+      data-stars={glow ? stars : undefined}
+      class="group/side min-h-0 w-full flex-1 touch-pan-y overflow-x-auto select-none not-data-turnable:touch-pan-x data-turnable:cursor-grab data-turnable:active:cursor-grabbing under-stage:flex-none"
+    >
+      <div
+        data-side-frame
+        class="relative isolate size-full under-stage:h-auto max-sm:w-160 max-sm:group-data-turnable/side:w-full"
       >
-        {/* The clouds and stars add their light to this backdrop rather than to
-        the page, since Firefox doesn't blend an SVG's images with what's
-        behind it. */}
-        <rect width={area.width} height={area.height} class="fill-night-950" />
-        <defs>
-          <radialGradient id="side-view-fade">
-            <stop offset="0.6" stop-color="white" />
-            <stop offset="1" stop-color="black" />
-          </radialGradient>
-          {cutOuts.map(({ outline: { x, y, rx, ry, rotation } }, i) => (
-            <mask
-              id={`side-view-cut-out-${i}`}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="0"
+        <svg
+          viewBox={`0 0 ${AREA.width} ${AREA.height}`}
+          role="img"
+          aria-label={alt}
+          aria-describedby={keys}
+          class="block size-full under-stage:h-auto"
+        >
+          {/* The clouds and stars add their light to this backdrop rather than
+            to the page, since Firefox doesn't blend an SVG's images with
+            what's behind it. They add their light, as light does, so they
+            needn't be drawn farthest first. */}
+          <rect
+            width={AREA.width}
+            height={AREA.height}
+            class="fill-night-950"
+          />
+          <g
+            data-side-edges
+            class="stroke-rule"
+            stroke-width="0.75"
+            fill="none"
+            set:html={drawing.edges}
+          />
+          {cutOuts.map(({ href, x, y, width, height }, i) => (
+            <image
+              data-side-layer
+              href={href}
+              x={x}
+              y={y}
               width={width}
               height={height}
-            >
-              <ellipse
-                cx={x}
-                cy={y}
-                rx={rx * FADE}
-                ry={ry * FADE}
-                transform={`rotate(${rotation} ${x} ${y})`}
-                fill="url(#side-view-fade)"
-              />
-            </mask>
+              preserveAspectRatio="none"
+              transform={drawing.layers[i]}
+              class="mix-blend-screen"
+            />
           ))}
-        </defs>
-        <g class="stroke-rule" stroke-width="0.75" fill="none">
-          {edges.map(([[x1, y1], [x2, y2]]) => (
-            <line x1={x1} y1={y1} x2={x2} y2={y2} />
-          ))}
-          <polygon points={farEnd} />
-        </g>
-        {/* The clouds and the stars add their light to what's behind them, as
-        light does, so they needn't be drawn farthest first. */}
-        {cutOuts.map(({ at }, i) => (
-          <image
-            href={copy.src}
-            width={width}
-            height={height}
-            preserveAspectRatio="none"
-            transform={layer(at)}
-            mask={`url(#side-view-cut-out-${i})`}
-            class="mix-blend-screen"
-          />
-        ))}
-        <rect
-          width={width}
-          height={height}
-          transform={layer(cutOuts[0].at)}
-          fill="none"
-          class="stroke-accent"
-          stroke-width={0.75 / sizeOn(cutOuts[0].at)}
-          stroke-dasharray={`${4 / sizeOn(cutOuts[0].at)}`}
+          <g data-side-behind set:html={drawing.behind} />
+          {glow && (
+            <image
+              data-side-glow
+              href={`data:image/webp;base64,${glow.toString("base64")}`}
+              width={AREA.width}
+              height={AREA.height}
+              class="mix-blend-screen"
+            />
+          )}
+        </svg>
+        <canvas
+          data-side-stars
+          hidden
+          class="pointer-events-none absolute mix-blend-screen"
+        ></canvas>
+        <svg
+          data-side-front
+          viewBox={`0 0 ${AREA.width} ${AREA.height}`}
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 size-full"
+          set:html={drawing.front}
         />
-        <g class="fill-none stroke-ink-muted" stroke-width="0.6">
-          {rings.map(({ cx, cy, r }) => (
-            <circle cx={cx} cy={cy} r={r} />
-          ))}
-        </g>
-        {glow && (
-          <image
-            href={`data:image/webp;base64,${glow.toString("base64")}`}
-            width={area.width}
-            height={area.height}
-            class="mix-blend-screen"
-          />
-        )}
-        <g class="stroke-ink-muted" stroke-width="0.75">
-          <line
-            x1={axisStartX}
-            y1={axisStartY}
-            x2={axisJumpX}
-            y2={axisJumpY}
-            stroke-dasharray="2 3"
-          />
-          <line x1={axisJumpX} y1={axisJumpY} x2={axisEndX} y2={axisEndY} />
-          {marks.map(({ x, y }) => (
-            <line x1={x} y1={y} x2={x} y2={y + 5} />
-          ))}
-        </g>
-        <g class="fill-ink-muted font-mono" font-size={MARK_TYPE}>
-          {marks.map(
-            ({ y, named, name, start, unit }) =>
-              named && (
-                <text x={start} y={y + 18}>
-                  {name}
-                  {unit && (
-                    <tspan x={start} dy="1.2em">
-                      light-years
-                    </tspan>
-                  )}
-                </text>
-              ),
-          )}
-        </g>
-        {/* Names are in italic on an outline the sky's color, so stars behind
-        them don't cut into the letters, and the photographed object's is in
-        its frame's color. */}
-        <g class="font-serif italic" font-size={TYPE}>
-          {labels.map(
-            ({ name, main, x, y, endX, endY, textX, baseline, anchor }) => (
-              <>
-                <line
-                  x1={x}
-                  y1={y}
-                  x2={endX}
-                  y2={endY}
-                  class="stroke-ink-muted"
-                  stroke-width="0.75"
-                />
-                <text
-                  x={textX}
-                  y={baseline}
-                  text-anchor={anchor}
-                  class:list={[
-                    "stroke-surface",
-                    main ? "fill-accent font-semibold" : "fill-ink",
-                  ]}
-                  stroke-width="3"
-                  paint-order="stroke"
-                >
-                  {name}
-                </text>
-              </>
-            ),
-          )}
-        </g>
-      </svg>
+      </div>
     </div>
     <p class="caption max-w-prose text-center">{caption}</p>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 top-4 flex justify-center px-4">
+    <StageHint name="side" actions={hintActions(viewerGestures(false).side)} />
   </div>
 </div>
 {/*

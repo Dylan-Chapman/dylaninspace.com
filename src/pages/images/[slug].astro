@@ -11,11 +11,13 @@ import { starFinderByName } from "@/components/images/photograph-link";
 import {
   catalogOf,
   depthLayersOf,
+  hasSideStars,
   hasTripSky,
   imageHref,
   labelChoicesOf,
   images,
   neighborsOf,
+  sideStarsHref,
   starDetailsFileOf,
   starDetailsHref,
   starFileOf,
@@ -133,6 +135,7 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
       width: image.width,
       height: image.height,
       angle: (degreesPerPixel(plateSolve) * image.width * Math.PI) / 180,
+      stars: hasSideStars(entry) ? sideStarsHref(entry) : undefined,
     }
   }
   newer={newer}

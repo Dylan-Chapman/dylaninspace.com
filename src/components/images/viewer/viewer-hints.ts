@@ -16,7 +16,7 @@ const STORED = "viewer-hints";
 type Gesture = "scroll" | "drag" | "name" | "star";
 const DONE_BY: Record<Gesture, string[]> = {
   scroll: ["zoom", "travel"],
-  drag: ["move"],
+  drag: ["move", "turn"],
   name: ["name"],
   star: ["star"],
 };
@@ -70,7 +70,7 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
   function did(gesture: Gesture, target: EventTarget | null) {
     const stage =
       target instanceof Element &&
-      target.closest("[data-stage], [data-depth-stage]");
+      target.closest("[data-stage], [data-depth-stage], [data-side-stage]");
     if (!stage) return;
     let next = progress;
     for (const hint of hints) {

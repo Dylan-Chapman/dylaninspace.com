@@ -61,12 +61,12 @@ An image has one photograph at the top of its page; its text can go on to show h
 An astrophotography image's viewer can also have a side view, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
 It's another way of looking at the photograph, so it's in the viewer beside the photograph and the 3D view, rather than on the paper, where a drawing made of light would clash with the ink.
 A bar under the photograph opens it, and so can a link in the text, on the sentence it backs up.
-Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, the stars are drawn at theirs, and it's seen from 35° to the side, where the layers stand apart while each one still faces the reader.
-An entry can turn it more or less than that.
+Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, the stars are drawn at theirs, and it opens seen from 35° to the side, where the layers stand apart while each one still faces the reader.
+An entry can open it turned more or less than that, and the reader can turn it themselves by dragging it, since no single turn suits every photograph.
 It's drawn in color, since an ink negative of faint gas barely shows and a crowded field of ink stars turns into a solid patch.
 The clouds and the stars add their light, as they do in the photograph, so a field crowded with stars, such as one in the Milky Way, builds up into a glow.
 Each star is tinted by its Gaia color and drawn as bright as it looks in the photograph shown at the drawing's width, the way the 3D view draws it from Earth.
-Since nearer objects are drawn smaller, an entry can add a small print of each object under the drawing, nearest first, with its name and distance, so a nearby cloud drawn small by Earth can still be seen.
+Since nearer objects are drawn smaller, a side view that cuts out more than one object shows a small print of each beside or under the drawing, nearest first, with its name and distance, so a nearby cloud drawn small by Earth can still be seen.
 When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
 A photograph's view is often too narrow to draw at its true angle, so the side view widens it until the farthest layer is about half as wide as it is deep.
 Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.

@@ -17,4 +17,6 @@ export interface SideViewData {
   height: number;
   /** How wide the photograph is on the sky, in radians. */
   angle: number;
+  /** Where the browser fetches the stars it draws once the reader turns the drawing, if the image has star data. */
+  stars?: string;
 }

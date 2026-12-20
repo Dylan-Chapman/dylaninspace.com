@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { turnedView } from "./turned-view";
+import { TURNS, turnedView } from "./turned-view";
 
 const area = {
   width: 640,
@@ -26,15 +26,34 @@ describe.each(["even", "powers"] as const)(
       expect(farY).toBeLessThan(nearY);
     });
 
-    it("fits the nearest and farthest layers inside the padding", () => {
-      for (const at of [0, 1])
-        for (const [x, y] of corners) {
-          const [left, top] = point(x, y, at);
-          expect(left).toBeGreaterThanOrEqual(9.999);
-          expect(left).toBeLessThanOrEqual(610.001);
-          expect(top).toBeGreaterThanOrEqual(19.999);
-          expect(top).toBeLessThanOrEqual(320.001);
-        }
+    it.each([TURNS.least, 35, TURNS.most])(
+      "fits the nearest and farthest layers inside the padding, seen %s degrees to the side",
+      (turn) => {
+        const { point } = turnedView({ ...photograph, kind, turn });
+        for (const at of [0, 1])
+          for (const [x, y] of corners) {
+            const [left, top] = point(x, y, at);
+            expect(left).toBeGreaterThanOrEqual(9.999);
+            expect(left).toBeLessThanOrEqual(610.001);
+            expect(top).toBeGreaterThanOrEqual(19.999);
+            expect(top).toBeLessThanOrEqual(320.001);
+          }
+      },
+    );
+
+    it("turns around the middle of the axis, which stays put", () => {
+      const middle = (turn: number) =>
+        turnedView({ ...photograph, kind, turn }).point(1000, 750, 0.5);
+      expect(middle(10)[0]).toBeCloseTo(middle(70)[0]);
+      expect(middle(10)[1]).toBeCloseTo(middle(70)[1]);
+    });
+
+    it("keeps the drawing the same size as it turns", () => {
+      const height = (turn: number) => {
+        const { point } = turnedView({ ...photograph, kind, turn });
+        return point(1000, 1500, 1)[1] - point(1000, 0, 1)[1];
+      };
+      expect(height(10)).toBeCloseTo(height(70));
     });
 
     it("places the photograph on a layer where its pixels fall", () => {

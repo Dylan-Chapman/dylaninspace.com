@@ -37,9 +37,9 @@ export const choosable = (objects: boolean) =>
   objects ? "star or object" : "star";
 
 /**
- * The gestures of the photograph and of the 3D view, in the order the card
- * lists them. `objects` says whether the photograph has other objects the
- * reader can choose.
+ * The gestures of the photograph, of the 3D view and of the side view, in
+ * the order the card lists them. `objects` says whether the photograph has
+ * other objects the reader can choose.
  */
 export function viewerGestures(objects: boolean) {
   const photograph: Gesture[] = [
@@ -81,7 +81,14 @@ export function viewerGestures(objects: boolean) {
       hint: { name: "name", touch: "Tap a name" },
     },
   ];
-  return { photograph, depth };
+  const side: Gesture[] = [
+    {
+      mouse: "Drag",
+      does: "Turn the drawing",
+      hint: { name: "turn", to: "turn" },
+    },
+  ];
+  return { photograph, depth, side };
 }
 
 /**
