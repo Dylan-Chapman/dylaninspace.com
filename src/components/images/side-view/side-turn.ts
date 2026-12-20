@@ -22,6 +22,9 @@ const between = (
   scale: number,
 ) => Math.min(Math.max(usual, smallest / scale), largest / scale);
 
+const load = (image: Element) =>
+  image.setAttribute("href", (image as SVGElement).dataset.href!);
+
 const turnWithin = (turn: number) =>
   Math.min(Math.max(turn, TURNS.least), TURNS.most);
 
@@ -141,12 +144,15 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
     signal.addEventListener("abort", () => resized.disconnect());
   }
 
-  // When the page can't draw the stars, through WebGL2 or the stars failing
-  // to load, the drawing stays as it was built, at the entry's turn.
+  // The images load only once the side view is first shown, so a reader who
+  // never opens it doesn't download them. When the page can't draw the stars,
+  // through WebGL2 or the stars failing to load, it shows the image of their
+  // light instead, and the drawing stays as it was built, at the entry's turn.
   let started = false;
   async function start() {
     if (started) return;
     started = true;
+    layers.forEach(load);
     const glow = part("glow");
     if (glow) {
       const address = holder.dataset.stars;
@@ -154,6 +160,7 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
         if (!address) throw new Error("This image has no stars to draw.");
         drawStars = await sideStars(canvas, address, data.width);
       } catch {
+        load(glow);
         hint?.remove();
         return;
       }

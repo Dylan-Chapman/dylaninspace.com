@@ -52,9 +52,9 @@ export function cutOutBox(outline: Outline, width: number, height: number) {
 
 /**
  * A WebP of the photograph in `file` cut out around `outline`, with its
- * soft edge in its transparency, and where it goes on the photograph. The
- * outline is counted in pixels of a photograph `width` by `height`, which
- * the file may be larger or smaller than. The cut-out is at most
+ * soft edge in its transparency, covering its `cutOutBox`. The outline is
+ * counted in pixels of a photograph `width` by `height`, which the file
+ * may be larger or smaller than. The cut-out is at most
  * `pixelsPerPixel` times the box's size, and never larger than the file.
  */
 export async function cutOut(
@@ -99,10 +99,9 @@ export async function cutOut(
       );
     }
   }
-  const image = await sharp(pixels, {
+  return sharp(pixels, {
     raw: { width: outWidth, height: outHeight, channels: 4 },
   })
     .webp({ quality: 90, alphaQuality: 90 })
     .toBuffer();
-  return { ...box, href: `data:image/webp;base64,${image.toString("base64")}` };
 }

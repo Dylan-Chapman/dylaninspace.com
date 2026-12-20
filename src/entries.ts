@@ -263,6 +263,7 @@ export function sideViewOf(image: ImageEntry): SideViewData | undefined {
     width: photograph.width,
     height: photograph.height,
     angle: (degreesPerPixel(solve) * photograph.width * Math.PI) / 180,
+    images: `${imageHref(image)}/side`,
     stars: hasSideStars(image) ? sideStarsHref(image) : undefined,
   };
 }

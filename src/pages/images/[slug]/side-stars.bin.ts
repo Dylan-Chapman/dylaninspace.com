@@ -17,7 +17,7 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = ({ props }) => {
   const layers = depthLayersOf(props.image)!();
   const file = sideStarsFile(starsOnAxis(layers), layers.photographedStars!);
-  return new Response(file.buffer, {
+  return new Response(file, {
     headers: { "Content-Type": "application/octet-stream" },
   });
 };

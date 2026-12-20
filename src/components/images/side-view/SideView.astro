@@ -7,22 +7,15 @@
  * with a print of each object in a panel beside it. It's drawn when the
  * site is built, and the reader can then turn it.
  */
-import sharp from "sharp";
 import Prints from "./Prints.astro";
-import { cutOut } from "./cut-out";
+import { cutOutBox } from "./cut-out";
 import StageHint from "../viewer/StageHint.astro";
 import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
-import {
-  AREA,
-  seenFrom,
-  sideDrawingData,
-  starsOnAxis,
-  USUAL_TYPE,
-} from "./side-data";
+import { AREA, sideDrawingData, USUAL_TYPE } from "./side-data";
 import { sideDrawing } from "./side-drawing";
+import { STARS_IMAGE } from "./side-images";
 import { steadyPlaces } from "./side-names";
 import type { SideViewData } from "./side-view";
-import { starGlow } from "./star-glow";
 import { USUAL_TURN } from "./turned-view";
 
 type Props = SideViewData;
@@ -32,11 +25,11 @@ const {
   alt,
   turn = USUAL_TURN,
   photograph,
-  file,
   width,
   height,
   angle,
   layers,
+  images,
   stars,
 } = Astro.props;
 const depthLayers = layers();
@@ -45,57 +38,7 @@ const data = sideDrawingData(depthLayers, { width, height, angle });
 const drawing = sideDrawing(data, turn, USUAL_TYPE, {
   steady: steadyPlaces(data, USUAL_TYPE),
 });
-// Each object is cut out as an image of its own, with its soft edge in its
-// transparency rather than drawn through an SVG mask, which Firefox snaps to
-// whole pixels on its own as the drawing turns, so the clouds jitter. Each is
-// as sharp as it needs to be when the drawing is 3,840 pixels across, a wide
-// screen with twice the pixels, and nearest straight on, where it's widest.
-const SHARPEST = 3840 / AREA.width;
-const straightOn = seenFrom(data, 0);
-const cutOuts = await Promise.all(
-  data.objects.map(({ at, outline }) =>
-    cutOut(file, outline, {
-      width,
-      height,
-      pixelsPerPixel: straightOn.sizeOn(at) * SHARPEST,
-    }),
-  ),
-);
-
-// The stars are one image of their light, drawn at four times the drawing's
-// size, so they stay sharp when it fills a wide screen with twice the pixels.
-// It's lossy, at a quality where the stars look the same, since lossless at
-// that size would add half a megabyte to the page. Each star looks as it does
-// in the photograph shown as wide as the drawing: drawn at its layer's scale
-// instead, most would shrink below a pixel and fade out. Once the reader
-// turns the drawing, the page draws the stars itself.
-const GLOW_SCALE = 4;
-const glowWidth = AREA.width * GLOW_SCALE;
-const glowHeight = AREA.height * GLOW_SCALE;
-const glow =
-  photographedStars &&
-  (await sharp(
-    starGlow(
-      starsOnAxis(depthLayers).map(({ x, y, at, magnitude, color }) => {
-        const [cx, cy] = drawing.point(x, y, at);
-        return {
-          x: cx * GLOW_SCALE,
-          y: cy * GLOW_SCALE,
-          magnitude,
-          color,
-        };
-      }),
-      {
-        photographed: photographedStars,
-        pixelsPerPixel: glowWidth / width,
-      },
-      glowWidth,
-      glowHeight,
-    ),
-    { raw: { width: glowWidth, height: glowHeight, channels: 3 } },
-  )
-    .webp({ quality: 90, smartSubsample: true })
-    .toBuffer());
+const imageHref = (name: string | number) => `${images}/${name}.webp`;
 const keys = "side-view-keys";
 ---
 
@@ -115,7 +58,7 @@ const keys = "side-view-keys";
   <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6">
     <div
       data-side-drawing={JSON.stringify({ ...data, turn })}
-      data-stars={glow ? stars : undefined}
+      data-stars={photographedStars ? stars : undefined}
       class="group/side min-h-0 w-full flex-1 touch-pan-y overflow-x-auto select-none not-data-turnable:touch-pan-x data-turnable:cursor-grab data-turnable:active:cursor-grabbing under-stage:flex-none"
     >
       <div
@@ -144,24 +87,32 @@ const keys = "side-view-keys";
             fill="none"
             set:html={drawing.edges}
           />
-          {cutOuts.map(({ href, x, y, width, height }, i) => (
-            <image
-              data-side-layer
-              href={href}
-              x={x}
-              y={y}
-              width={width}
-              height={height}
-              preserveAspectRatio="none"
-              transform={drawing.layers[i]}
-              class="mix-blend-screen"
-            />
-          ))}
+          {data.objects.map(({ outline }, i) => {
+            const {
+              x,
+              y,
+              width: boxWidth,
+              height: boxHeight,
+            } = cutOutBox(outline, width, height);
+            return (
+              <image
+                data-side-layer
+                data-href={imageHref(i)}
+                x={x}
+                y={y}
+                width={boxWidth}
+                height={boxHeight}
+                preserveAspectRatio="none"
+                transform={drawing.layers[i]}
+                class="mix-blend-screen"
+              />
+            );
+          })}
           <g data-side-behind set:html={drawing.behind} />
-          {glow && (
+          {photographedStars && (
             <image
               data-side-glow
-              href={`data:image/webp;base64,${glow.toString("base64")}`}
+              data-href={imageHref(STARS_IMAGE)}
               width={AREA.width}
               height={AREA.height}
               class="mix-blend-screen"

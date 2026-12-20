@@ -19,6 +19,8 @@ export interface SideViewData {
   height: number;
   /** How wide the photograph is on the sky, in radians. */
   angle: number;
+  /** Where the browser fetches the drawing's images from, such as `${images}/0.webp`, once it's opened. */
+  images: string;
   /** Where the browser fetches the stars it draws once the reader turns the drawing, if the image has star data. */
   stars?: string;
 }
