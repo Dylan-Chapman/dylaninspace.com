@@ -54,6 +54,7 @@ import { SHOWS, standsOut } from "./catalog/stands-out.ts";
 import {
   placeOnTheSky,
   sharplessNumber,
+  simbadSharplessName,
   sharplessQuery,
   sharplessSize,
   simbadSize,
@@ -215,7 +216,13 @@ async function suggestOthers({ solve, width, height }: Photograph) {
     fieldQuery(solve, width, height),
     { refresh },
   );
-  const found = suggestions(rows, solve, width, height, mainIds);
+  // A cloud the entry gives by its Sharpless number is already listed, even
+  // when SIMBAD keeps it in a record of its own.
+  const listed = [
+    ...mainIds,
+    ...[...sharplessGiven.values()].map(simbadSharplessName),
+  ];
+  const found = suggestions(rows, solve, width, height, listed);
   if (!found.length) return;
   console.log(
     "\nSIMBAD also lists these in the photograph, which you could add under others:",

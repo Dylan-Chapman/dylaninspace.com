@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   placeOnTheSky,
   sharplessNumber,
+  simbadSharplessName,
   sharplessQuery,
   sharplessSize,
   simbadSize,
@@ -87,6 +88,11 @@ describe("reading where SIMBAD puts the object", () => {
 describe("finding the Sharpless catalog's size instead", () => {
   it("reads the number from SIMBAD's Sharpless name", () => {
     expect(sharplessNumber("SH  2-275")).toBe(275);
+  });
+
+  it("writes a cloud's name as SIMBAD does, so it reads back", () => {
+    expect(simbadSharplessName(229)).toBe("SH  2-229");
+    expect(sharplessNumber(simbadSharplessName(229))).toBe(229);
   });
 
   it("finds no number in a name from another catalog", () => {

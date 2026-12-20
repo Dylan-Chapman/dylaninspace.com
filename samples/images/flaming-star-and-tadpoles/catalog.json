@@ -1,0 +1,67 @@
+{
+  "IC 405": {
+    "major": 65,
+    "catalog": "sharpless",
+    "sharpless": 229,
+    "bibcode": "1959ApJS....4..257S",
+    "ra": 79.35,
+    "dec": 34.38333333333333,
+    "wikipedia": "IC 405"
+  },
+  "IC 410": {
+    "major": 55,
+    "catalog": "sharpless",
+    "sharpless": 236,
+    "bibcode": "1959ApJS....4..257S",
+    "ra": 80.5,
+    "dec": 33.483333333333334,
+    "wikipedia": "IC 410"
+  },
+  "NGC 1893": {
+    "major": 36,
+    "minor": 36,
+    "catalog": "simbad",
+    "object": "NGC  1893",
+    "bibcode": "2022A&A...664A..66M",
+    "ra": 80.72416666666665,
+    "dec": 33.443888888888885,
+    "angle": 0,
+    "distance": {
+      "lightYears": 10584,
+      "measurements": 6
+    },
+    "wikipedia": "NGC 1893"
+  },
+  "IC 417": {
+    "major": 2.4333334,
+    "minor": 3.75,
+    "catalog": "simbad",
+    "object": "IC  417",
+    "bibcode": "2015ApJS..221...26A",
+    "sharpless": 234,
+    "ra": 82.0125,
+    "dec": 34.41166666666667,
+    "angle": 90,
+    "distance": {
+      "lightYears": 6409,
+      "measurements": 2
+    },
+    "wikipedia": "IC 417"
+  },
+  "NGC 1931": {
+    "major": 13,
+    "minor": 13,
+    "catalog": "simbad",
+    "object": "NGC  1931",
+    "bibcode": "2020MNRAS.495.2882S",
+    "sharpless": 237,
+    "ra": 82.845,
+    "dec": 34.233,
+    "angle": 90,
+    "distance": {
+      "lightYears": 12263,
+      "measurements": 3
+    },
+    "wikipedia": "NGC 1931"
+  }
+}

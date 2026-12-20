@@ -37,6 +37,9 @@ LEFT JOIN ident AS s ON s.oidref = b.oid AND s.id LIKE 'SH  2-%'
 WHERE i.id = ${adqlText(name)}`.trim();
 }
 
+/** A Sharpless cloud's name as SIMBAD writes it, such as "SH  2-275" for 275. */
+export const simbadSharplessName = (number: number) => `SH  2-${number}`;
+
 /** The number in a Sharpless name as SIMBAD writes it, such as 275 for "SH  2-275". */
 export function sharplessNumber(name: string): number | undefined {
   const number = name.match(/^SH\s+2-(\d+)$/)?.[1];
