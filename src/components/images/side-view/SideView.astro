@@ -8,7 +8,7 @@
  * site is built, and the reader can then turn it.
  */
 import sharp from "sharp";
-import ColorPrints from "./ColorPrints.astro";
+import Prints from "./Prints.astro";
 import { cutOut } from "./cut-out";
 import StageHint from "../viewer/StageHint.astro";
 import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
@@ -32,6 +32,7 @@ const {
   alt,
   turn = USUAL_TURN,
   photograph,
+  file,
   width,
   height,
   angle,
@@ -50,8 +51,6 @@ const drawing = sideDrawing(data, turn, USUAL_TYPE, {
 // as sharp as it needs to be when the drawing is 3,840 pixels across, a wide
 // screen with twice the pixels, and nearest straight on, where it's widest.
 const SHARPEST = 3840 / AREA.width;
-const file = (photograph as ImageMetadata & { fsPath?: string }).fsPath;
-if (!file) throw new Error("The side view can't find its photograph's file.");
 const straightOn = seenFrom(data, 0);
 const cutOuts = await Promise.all(
   data.objects.map(({ at, outline }) =>
@@ -110,7 +109,7 @@ const keys = "side-view-keys";
   top of them.
 */}
 <div data-side-only data-side-stage hidden class="relative min-h-0 flex-1">
-  <p id={keys} class="sr-only">
+  <p id={keys} data-side-keys class="sr-only">
     Press the left and right arrow keys to turn the drawing.
   </p>
   <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6">
@@ -127,7 +126,6 @@ const keys = "side-view-keys";
           viewBox={`0 0 ${AREA.width} ${AREA.height}`}
           role="img"
           aria-label={alt}
-          aria-describedby={keys}
           class="block size-full under-stage:h-auto"
         >
           {/* The clouds and stars add their light to this backdrop rather than
@@ -200,7 +198,7 @@ const keys = "side-view-keys";
     hidden
     class="relative z-10 shrink-0 border-rule see-through beside-stage:w-96 beside-stage:overflow-y-auto beside-stage:border-l under-stage:overflow-x-auto under-stage:border-t"
   >
-    <ColorPrints
+    <Prints
       photograph={photograph}
       width={width}
       height={height}

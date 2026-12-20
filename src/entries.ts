@@ -7,11 +7,18 @@ import { compareStars } from "@/utils/compare-stars";
 import fs from "node:fs";
 import path from "node:path";
 import { getCollection, type CollectionEntry } from "astro:content";
+import { parse } from "yaml";
+import type { SideViewData } from "@/components/images/side-view/side-view";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import config from "@/config.mjs";
 import { hasTrip } from "@/utils/sky/trip-sky";
-import { readStars, STARS_PER_GROUP, type StarDetails } from "@/utils/stars";
+import {
+  degreesPerPixel,
+  readStars,
+  STARS_PER_GROUP,
+  type StarDetails,
+} from "@/utils/stars";
 import { depthLayers } from "@/utils/depth-layers";
 import {
   readableName,
@@ -75,7 +82,7 @@ export function hasTripSky(image: ImageEntry) {
 export const hasSideStars = (image: ImageEntry) =>
   Boolean(image.data["side-view"] && depthLayersOf(image) && starFileOf(image));
 /** The address the browser fetches the stars an image's side view draws once the reader turns it. */
-export const sideStarsHref = (image: ImageEntry) =>
+const sideStarsHref = (image: ImageEntry) =>
   `${imageHref(image)}/side-stars.bin`;
 
 /** The address the browser fetches the sky an image's trip starts from. */
@@ -202,7 +209,7 @@ export function depthLayersOf(image: ImageEntry) {
     depthLayers({
       objects: [
         {
-          name: photographedName(image),
+          name: capitalized(photographedName(image).replace(/^the /, "")),
           distance,
           outline,
           catalog: catalog.size,
@@ -223,14 +230,52 @@ export function depthLayersOf(image: ImageEntry) {
     });
 }
 
-// What a figure calls the photographed object: the 3D view's name for it,
-// such as "the Flaming Star Nebula", when the title names more than it.
-function photographedName(image: ImageEntry) {
-  const name = (image.data.depth?.name ?? image.data.title).replace(
-    /^the /i,
-    "",
+/**
+ * What running text calls an image's photographed object, such as "the
+ * Pinwheel Galaxy": the 3D view's name for it, when the title names more
+ * than the object, or else the title.
+ */
+export const photographedName = (image: ImageEntry) =>
+  (image.data.depth?.name ?? image.data.title).replace(/^The /, "the ");
+
+const capitalized = (name: string) => name[0].toUpperCase() + name.slice(1);
+
+/**
+ * What an image's side view shows, if its entry has one. An entry with a
+ * side view but without what it needs stops the build.
+ */
+export function sideViewOf(image: ImageEntry): SideViewData | undefined {
+  const sideView = image.data["side-view"];
+  if (!sideView) return undefined;
+  const solve = image.data["plate-solve"];
+  const layers = depthLayersOf(image);
+  if (!solve || !layers) {
+    throw new Error(
+      `${image.id} has a side-view, which needs a plate-solve, the object's distance, and its outline, either from the entry's outline or from what npm run catalog fetched.`,
+    );
+  }
+  const { image: photograph, depth } = image.data;
+  return {
+    ...sideView,
+    layers,
+    photograph: depth?.starless ?? photograph,
+    file: photographFileOf(image),
+    width: photograph.width,
+    height: photograph.height,
+    angle: (degreesPerPixel(solve) * photograph.width * Math.PI) / 180,
+    stars: hasSideStars(image) ? sideStarsHref(image) : undefined,
+  };
+}
+
+// Where on disk the photograph the side view cuts its objects out of is:
+// the starless one, if the image has one. Astro's image metadata doesn't
+// say, so this reads the paths the entry gives.
+function photographFileOf(image: ImageEntry) {
+  const file = image.filePath!;
+  const { image: photograph, depth } = parse(
+    fs.readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)![1],
   );
-  return name[0].toUpperCase() + name.slice(1);
+  return path.resolve(path.dirname(file), depth?.starless ?? photograph);
 }
 
 /**

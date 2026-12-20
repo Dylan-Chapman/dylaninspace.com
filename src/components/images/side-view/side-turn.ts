@@ -162,6 +162,9 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
     }
     turnable = true;
     holder.dataset.turnable = "";
+    // Only a drawing that turns says how to turn it.
+    const keys = stage.querySelector("[data-side-keys]");
+    if (keys) svg.setAttribute("aria-describedby", keys.id);
     listen();
     draw();
   }

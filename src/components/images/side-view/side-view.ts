@@ -12,6 +12,8 @@ export interface SideViewData {
   layers: () => DepthLayers;
   /** The photograph the objects are cut out of: the starless one, if the image has one. */
   photograph: ImageMetadata;
+  /** Where that photograph is on disk, for cutting out the objects. */
+  file: string;
   /** The photograph's size in pixels, which the plate solve counts in. */
   width: number;
   height: number;

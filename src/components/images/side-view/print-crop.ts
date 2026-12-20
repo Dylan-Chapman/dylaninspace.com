@@ -1,4 +1,4 @@
-/** Chooses the part of the photograph that an object's color print shows. */
+/** Chooses the part of the photograph that an object's print shows. */
 import { halfHeightOf, halfWidthOf } from "@/utils/object-labels";
 
 // A print shows a little sky around the outline, so the object doesn't

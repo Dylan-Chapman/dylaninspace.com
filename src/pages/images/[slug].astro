@@ -6,18 +6,16 @@ import { shownBehind } from "@/utils/galaxies-behind";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
-import { degreesPerPixel } from "@/utils/stars";
 import { starFinderByName } from "@/components/images/photograph-link";
 import {
   catalogOf,
-  depthLayersOf,
-  hasSideStars,
   hasTripSky,
   imageHref,
   labelChoicesOf,
   images,
   neighborsOf,
-  sideStarsHref,
+  photographedName,
+  sideViewOf,
   starDetailsFileOf,
   starDetailsHref,
   starFileOf,
@@ -71,15 +69,7 @@ Astro.locals.inPhotograph = {
       : undefined,
   side: Boolean(sideView),
 };
-const layers = sideView && depthLayersOf(entry);
-if (sideView && !(layers && plateSolve)) {
-  throw new Error(
-    `${entry.id} has a side-view, which needs a plate-solve, the object's distance and what npm run catalog fetched.`,
-  );
-}
 const names = withSharplessName(object?.names ?? [], catalogSize);
-// What the other objects are compared with, in running text.
-const mainName = depth?.name ?? title.replace(/^The /, "the ");
 ---
 
 <ImagePage
@@ -104,7 +94,11 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
       ? {
           objects: others,
           behind,
-          main: { name: mainName, distance, major: catalogSize?.major },
+          main: {
+            name: photographedName(entry),
+            distance,
+            major: catalogSize?.major,
+          },
         }
       : undefined
   }
@@ -125,19 +119,8 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
         }
       : undefined
   }
-  sideView={
-    sideView &&
-    layers &&
-    plateSolve && {
-      ...sideView,
-      layers,
-      photograph: depth?.starless ?? image,
-      width: image.width,
-      height: image.height,
-      angle: (degreesPerPixel(plateSolve) * image.width * Math.PI) / 180,
-      stars: hasSideStars(entry) ? sideStarsHref(entry) : undefined,
-    }
-  }
+  sideView={sideViewOf(entry)}
+
   newer={newer}
   older={older}
 >

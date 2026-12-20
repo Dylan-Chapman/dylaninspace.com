@@ -233,8 +233,9 @@ const images = defineCollection({
          * For astrophotography, a view in the viewer that pulls the
          * photograph apart along the line from Earth, placing each object
          * the entry lists at its distance. It needs the plate solve, the
-         * object's distance and what `npm run catalog` fetched. A
-         * `<PhotographLink side>` in the text opens it.
+         * object's distance, and its outline, from the object's `outline`
+         * or from what `npm run catalog` fetched. A `<PhotographLink side>`
+         * in the text opens it.
          */
         "side-view": z
           .object({
