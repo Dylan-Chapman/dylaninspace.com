@@ -14,12 +14,13 @@ import StageHint from "../viewer/StageHint.astro";
 import { hintActions, viewerGestures } from "../viewer/viewer-gestures";
 import {
   AREA,
-  sideDrawing,
+  seenFrom,
   sideDrawingData,
   starsOnAxis,
-  steadyPlaces,
   USUAL_TYPE,
-} from "./side-drawing";
+} from "./side-data";
+import { sideDrawing } from "./side-drawing";
+import { steadyPlaces } from "./side-names";
 import type { SideViewData } from "./side-view";
 import { starGlow } from "./star-glow";
 import { USUAL_TURN } from "./turned-view";
@@ -41,7 +42,7 @@ const depthLayers = layers();
 const { objects, photographedStars } = depthLayers;
 const data = sideDrawingData(depthLayers, { width, height, angle });
 const drawing = sideDrawing(data, turn, USUAL_TYPE, {
-  steady: steadyPlaces(data),
+  steady: steadyPlaces(data, USUAL_TYPE),
 });
 // Each object is cut out as an image of its own, with its soft edge in its
 // transparency rather than drawn through an SVG mask, which Firefox snaps to
@@ -51,17 +52,15 @@ const drawing = sideDrawing(data, turn, USUAL_TYPE, {
 const SHARPEST = 3840 / AREA.width;
 const file = (photograph as ImageMetadata & { fsPath?: string }).fsPath;
 if (!file) throw new Error("The side view can't find its photograph's file.");
-const straightOn = sideDrawing(data, 0).point;
+const straightOn = seenFrom(data, 0);
 const cutOuts = await Promise.all(
-  data.objects.map(({ at, outline }) => {
-    const [x0, y0] = straightOn(0, 0, at);
-    const [x1, y1] = straightOn(1, 0, at);
-    return cutOut(file, outline, {
+  data.objects.map(({ at, outline }) =>
+    cutOut(file, outline, {
       width,
       height,
-      pixelsPerPixel: Math.hypot(x1 - x0, y1 - y0) * SHARPEST,
-    });
-  }),
+      pixelsPerPixel: straightOn.sizeOn(at) * SHARPEST,
+    }),
+  ),
 );
 
 // The stars are one image of their light, drawn at four times the drawing's

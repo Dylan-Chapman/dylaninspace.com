@@ -18,6 +18,18 @@ export const TURNS = { least: 0, most: 80 };
 // scale with the axis. Judged by eye on the Pinwheel.
 const NARROWEST_FAR_LAYER = 0.45;
 
+/** Where a pixel of the photograph on the layer `at` falls in the drawing. */
+export type Point = (x: number, y: number, at: number) => [number, number];
+
+/** An outline on the photograph, in its pixels: its middle, its half-extents along and across its longest side, and how far that side is turned clockwise, in degrees. */
+export interface Outline {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  rotation: number;
+}
+
 interface Area {
   width: number;
   height: number;
@@ -103,7 +115,7 @@ export function turnedView({
   const middleY = padding.top + (roomY - spanY * scale) / 2 - swept.top * scale;
 
   const seen = seenFrom(Math.min(Math.max(turn, TURNS.least), TURNS.most));
-  const point = (x: number, y: number, at: number): [number, number] => {
+  const point: Point = (x, y, at) => {
     const [sx, sy] = seen(x, y, at);
     return [middleX + sx * scale, middleY + sy * scale];
   };
@@ -114,5 +126,47 @@ export function turnedView({
     const [cx, dy] = point(0, 1, at);
     return `matrix(${ax - ex} ${by - fy} ${cx - ex} ${dy - fy} ${ex} ${fy})`;
   };
-  return { point, layer };
+  /** How many of the drawing's units one of the photograph's pixels spans on the layer `at`. */
+  const sizeOn = (at: number) => {
+    const [x0, y0] = point(0, 0, at);
+    const [x1, y1] = point(1, 0, at);
+    return Math.hypot(x1 - x0, y1 - y0);
+  };
+  return { point, layer, sizeOn };
+}
+
+/**
+ * Where an outline on the photograph falls in the drawing on the layer `at`,
+ * as an outline of the drawing's own.
+ */
+export function ellipseOnLayer(
+  { x, y, rx, ry, rotation }: Outline,
+  at: number,
+  point: Point,
+): Outline {
+  const turn = (rotation * Math.PI) / 180;
+  const [cx, cy] = point(x, y, at);
+  const toward = (dx: number, dy: number) => {
+    const [px, py] = point(x + dx, y + dy, at);
+    return [px - cx, py - cy];
+  };
+  // The layer is drawn flat, so the outline's axes become two half-extents
+  // of the ellipse that aren't square to each other. Turning both by the same
+  // amount, `t`, squares them up into its axes.
+  const p = toward(rx * Math.cos(turn), rx * Math.sin(turn));
+  const q = toward(-ry * Math.sin(turn), ry * Math.cos(turn));
+  const t =
+    Math.atan2(
+      2 * (p[0] * q[0] + p[1] * q[1]),
+      p[0] ** 2 + p[1] ** 2 - q[0] ** 2 - q[1] ** 2,
+    ) / 2;
+  const along = [0, 1].map((i) => p[i] * Math.cos(t) + q[i] * Math.sin(t));
+  const across = [0, 1].map((i) => -p[i] * Math.sin(t) + q[i] * Math.cos(t));
+  return {
+    x: cx,
+    y: cy,
+    rx: Math.hypot(along[0], along[1]),
+    ry: Math.hypot(across[0], across[1]),
+    rotation: (Math.atan2(along[1], along[0]) * 180) / Math.PI,
+  };
 }

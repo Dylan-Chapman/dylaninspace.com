@@ -1,6 +1,7 @@
 /** Lets the reader turn the side view by dragging it or with the arrow keys, drawing it again from each turn. */
-import { AREA, sideDrawing, steadyPlaces, USUAL_TYPE } from "./side-drawing";
-import type { SideDrawingData } from "./side-drawing";
+import { AREA, USUAL_TYPE, type SideDrawingData } from "./side-data";
+import { sideDrawing } from "./side-drawing";
+import { steadyPlaces } from "./side-names";
 import { nameFades } from "./name-fades";
 import { sideStars } from "./side-stars";
 import { TURNS } from "./turned-view";

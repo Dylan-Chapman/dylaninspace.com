@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TURNS, turnedView } from "./turned-view";
+import { ellipseOnLayer, TURNS, turnedView } from "./turned-view";
 
 const area = {
   width: 640,
@@ -101,4 +101,24 @@ it("narrows each layer and spreads them farther apart as the view turns farther 
     return (right - left) / (far - near);
   };
   expect(spread(40)).toBeLessThan(spread(20));
+});
+
+describe("ellipseOnLayer", () => {
+  const pointAt = (turn: number) =>
+    turnedView({ ...photograph, kind: "even", turn }).point;
+
+  it("draws an outline narrower as the drawing turns, keeping its height", () => {
+    const outline = { x: 700, y: 600, rx: 60, ry: 60, rotation: 0 };
+    const straightOn = ellipseOnLayer(outline, 0.5, pointAt(0));
+    const turned = ellipseOnLayer(outline, 0.5, pointAt(60));
+    expect(straightOn.ry / straightOn.rx).toBeGreaterThan(0.9);
+    expect(turned.ry / turned.rx).toBeLessThan(0.7);
+    expect(turned.rx).toBeCloseTo(straightOn.rx, 0);
+  });
+
+  it("keeps an outline's long side pointing where it does on the photograph, seen straight on", () => {
+    const outline = { x: 700, y: 600, rx: 60, ry: 20, rotation: 30 };
+    const { rotation } = ellipseOnLayer(outline, 0.5, pointAt(0));
+    expect(Math.abs(rotation)).toBeCloseTo(30, -1);
+  });
 });

@@ -105,9 +105,7 @@ export function placeNames(
     const places = name.places ?? placesInOrder(belowFirst);
     const current =
       was && (was.belowFirst ?? false) === belowFirst
-        ? places.findIndex(
-            ({ side, align }) => side === was.side && align === was.align,
-          )
+        ? places.findIndex((place) => samePlace(place, was))
         : -1;
     const choose = () => {
       const stays = current >= 0 && isClear(places[current], 0);
@@ -128,6 +126,10 @@ export function placeNames(
     return foot;
   });
 }
+
+/** Whether two names are on the same side of their outlines and line up the same way there, or are both left out. */
+export const samePlace = (a?: NameSide, b?: NameSide) =>
+  a === b || (!!a && !!b && a.side === b.side && a.align === b.align);
 
 /** Where a name may go, best first. */
 export function placesInOrder(belowFirst = false): NameSide[] {

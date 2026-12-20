@@ -4,7 +4,7 @@
  */
 import type { APIRoute, GetStaticPaths } from "astro";
 import { sideStarsFile } from "@/components/images/side-view/side-stars-file";
-import { starsOnAxis } from "@/components/images/side-view/side-drawing";
+import { starsOnAxis } from "@/components/images/side-view/side-data";
 import { depthLayersOf, hasSideStars, images } from "@/entries";
 
 export const getStaticPaths = (async () => {

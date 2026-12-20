@@ -1,6 +1,6 @@
 /** Draws the side view's stars with WebGL2 once the reader turns it, as the drawing made when the site was built shows them. */
 import { coreAndHalo, lightOf, tint } from "../depth/star-light";
-import { AREA } from "./side-drawing";
+import { AREA } from "./side-data";
 import { readSideStars } from "./side-stars-file";
 
 // Light fainter than this would round to black.

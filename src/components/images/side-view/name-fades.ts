@@ -1,5 +1,5 @@
 /** Fades the side view's names in and out as they appear, move or are left out while it turns, so they don't pop. */
-import type { NameSide } from "@/utils/object-labels";
+import { samePlace, type NameSide } from "@/utils/object-labels";
 
 const FADE_MS = 180;
 
@@ -9,7 +9,7 @@ const FADE_MS = 180;
  * goes, and one that's left out fades out where it was last drawn.
  */
 export function nameFades(front: Element) {
-  let drawn: { place?: string; markup?: string }[] | undefined;
+  let drawn: { place?: NameSide; markup?: string }[] | undefined;
   const arriving = new Map<number, number>();
   let leaving: { markup: string; since: number }[] = [];
 
@@ -21,12 +21,12 @@ export function nameFades(front: Element) {
     const nameAt = (i: number) =>
       names.find((name) => name.dataset.name === String(i));
     const next = places.map((place, i) => ({
-      place: place && `${place.side} ${place.align}`,
+      place,
       markup: nameAt(i)?.outerHTML,
     }));
     next.forEach(({ place }, i) => {
       const was = drawn?.[i];
-      if (!drawn || place === was?.place) return;
+      if (!drawn || samePlace(place, was?.place)) return;
       if (was?.markup) leaving.push({ markup: was.markup, since: now });
       if (place) arriving.set(i, now);
       else arriving.delete(i);

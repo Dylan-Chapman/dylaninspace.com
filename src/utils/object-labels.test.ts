@@ -5,6 +5,7 @@ import {
   nameAt,
   placeNames,
   ringRadius,
+  samePlace,
 } from "./object-labels";
 
 const area = { width: 1000, height: 800 };
@@ -227,5 +228,15 @@ describe("a name at a given place beside its outline", () => {
       side: "below",
       align: "start",
     });
+  });
+});
+
+describe("samePlace", () => {
+  it("is the same side lined up the same way, or both left out", () => {
+    const above = { side: "above", align: "middle" } as const;
+    expect(samePlace(above, { ...above })).toBe(true);
+    expect(samePlace(above, { ...above, align: "start" })).toBe(false);
+    expect(samePlace(above, undefined)).toBe(false);
+    expect(samePlace(undefined, undefined)).toBe(true);
   });
 });
