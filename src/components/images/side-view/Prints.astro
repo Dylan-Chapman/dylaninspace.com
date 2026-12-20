@@ -55,11 +55,13 @@ const copy = await getImage({
       class="min-w-34 shrink-0"
       style={{ width: `${(7 * crop.width) / crop.height}rem` }}
     >
+      {/* Sized to its crop, since an SVG wider than its view shows the
+        photograph beyond it. */}
       <svg
         viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
-        preserveAspectRatio="xMinYMid meet"
         aria-hidden="true"
-        class="block h-28 w-full"
+        class="block h-28"
+        style={{ width: `${(7 * crop.width) / crop.height}rem` }}
       >
         <image href={copy.src} width={width} height={height} />
       </svg>

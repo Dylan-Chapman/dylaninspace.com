@@ -60,7 +60,8 @@ Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
 An astrophotography image's viewer can also have a side view, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
 It's another way of looking at the photograph, so it's in the viewer beside the photograph and the 3D view, rather than on the paper, where a drawing made of light would clash with the ink.
-A bar under the photograph opens it, and so can a link in the text, on the sentence it backs up.
+A bar under the photograph, "See how far apart they are", opens it, and so can a link in the text, on the sentence it backs up.
+The reader sees it called "Distances" in the viewer's choice of view, since what it shows is how far apart things are, not the angle it's seen from.
 Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, the stars are drawn at theirs, and it opens seen from 35° to the side, where the layers stand apart while each one still faces the reader.
 An entry can open it turned more or less than that, and the reader can turn it themselves by dragging it, since no single turn suits every photograph.
 It's drawn in color, since an ink negative of faint gas barely shows and a crowded field of ink stars turns into a solid patch.
@@ -171,7 +172,7 @@ An image has a subtitle only when there's something to say that the line on what
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the photographed object through the real stars in front of and behind it, placed at their distances from Gaia.
 It is an addition on top of a page that works without it.
 The photograph, its text and the plain viewer stay as they are, and the 3D view's code loads only when it is opened.
-Because the 3D view is easy to miss behind the viewer's button, a bar under the photograph, inside its outline, says "View in 3D" and opens the viewer straight into it.
+Because the 3D view is easy to miss behind the viewer's button, a bar under the photograph, inside its outline, says "Travel there in 3D", as the scrap by the first panel's caption does, and opens the viewer straight into it.
 The bar belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it doesn't cover any of the picture.
 Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
 

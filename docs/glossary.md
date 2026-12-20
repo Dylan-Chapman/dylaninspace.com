@@ -63,6 +63,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **Figure:** An image, chart or drawing inside a piece, with a caption.
   Instead of: illustration, embed.
 - **Side view:** A view in an astrophotography image's viewer, beside the photograph and the 3D view, that pulls the photograph apart along the line from Earth, placing its objects, the galaxies behind and the stars at their distances, seen from a little to the side.
+  Readers see it called "Distances", as in the viewer's choice of view; "side view" is the name in the docs and code.
   Instead of: layer view, exploded view.
 - **Caption:** The short mono text under a figure or an image card.
   Instead of: label (for this), subtitle.

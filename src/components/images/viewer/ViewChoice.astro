@@ -22,7 +22,7 @@ interface Props {
 const { depth, side, depthKeys } = Astro.props;
 const views = [
   { value: "photograph", name: "Photograph" },
-  ...(side ? [{ value: "side", name: "Side view" }] : []),
+  ...(side ? [{ value: "side", name: "Distances" }] : []),
   ...(depth ? [{ value: "3d", name: "3D" }] : []),
 ];
 const keysFor = (value: string) => (value === "3d" ? depthKeys : undefined);

@@ -125,8 +125,9 @@ function setUp(
   });
 
   // The 3D view is drawn with WebGL2. A browser without it isn't offered the
-  // 3D view, gets no "View in 3D" link, and treats a 3D view's address as any
-  // other. With no other view left, the choice of view goes too.
+  // 3D view, gets no "Travel there in 3D" link, and treats a 3D view's
+  // address as any other. With no other view left, the choice of view goes
+  // too.
   const viewChoice = dialog.querySelector<HTMLElement>("[data-view-choice]");
   const viewList = viewChoice?.querySelector("select");
   const viewButtons = [
