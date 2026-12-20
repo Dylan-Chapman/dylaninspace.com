@@ -1,5 +1,11 @@
 /** Lets the reader turn the side view by dragging it or with the arrow keys, drawing it again from each turn. */
-import { AREA, USUAL_TYPE, type SideDrawingData } from "./side-data";
+import {
+  AREA,
+  areaWithin,
+  USUAL_TYPE,
+  type SideDrawingData,
+  type TypeSizes,
+} from "./side-data";
 import { sideDrawing } from "./side-drawing";
 import { steadyPlaces } from "./side-names";
 import { nameFades } from "./name-fades";
@@ -39,6 +45,9 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
   const front = part("front")!;
   const layers = [...holder.querySelectorAll("[data-side-layer]")];
   const canvas = part<HTMLCanvasElement>("stars")!;
+  const backdrop = svg.querySelector("rect")!;
+  const scroller = holder.parentElement!;
+  const caption = scroller.querySelector<HTMLElement>(".caption");
   const hint = stage.querySelector("[data-hint]");
   const data = JSON.parse(holder.dataset.sideDrawing!) as SideDrawingData & {
     turn: number;
@@ -50,24 +59,65 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
   const fadeNames = nameFades(front);
   // The steady places depend on the type's size, so they're worked out again
   // only when it changes.
-  let steady = { names: 0, places: [] as ReturnType<typeof steadyPlaces> };
+  let steady = { key: "", places: [] as ReturnType<typeof steadyPlaces> };
+
+  // The drawing grows into the height the stage has left over under its
+  // width, beside the caption, so a tall screen draws its layers larger.
+  function fitArea(type: TypeSizes) {
+    const style = getComputedStyle(scroller);
+    const room =
+      scroller.clientHeight -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) -
+      parseFloat(style.rowGap || "0") -
+      (caption?.offsetHeight ?? 0);
+    const area = areaWithin(data, (AREA.width * room) / svg.clientWidth, type);
+    const changed =
+      area.height !== data.area?.height ||
+      area.padding.top !== data.area.padding.top ||
+      area.padding.bottom !== data.area.padding.bottom;
+    if (changed) {
+      data.area = area;
+      for (const each of [svg, front])
+        each.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
+      backdrop.setAttribute("height", String(area.height));
+    }
+    // On a screen held upright the SVG's height follows its width, which a
+    // scrollbar narrows, so it's set in pixels: otherwise a scrollbar would
+    // make room for itself and stay. Beside the prints, it fills the stage.
+    const upright = getComputedStyle(holder).flexGrow === "0";
+    svg.style.height = upright
+      ? `${(area.height * svg.clientWidth) / area.width}px`
+      : "";
+    return changed;
+  }
 
   // The canvas covers the SVG's drawing, which it centers in its box. Its
   // edges fall on whole pixels of the screen, since Chrome darkens a pixel
   // that a blended canvas only partly covers, which shows as a line.
   function draw() {
-    const { clientWidth, clientHeight } = svg;
-    const scale = Math.min(
-      clientWidth / AREA.width,
-      clientHeight / AREA.height,
-    );
-    if (!scale) return;
-    const type = {
-      names: between(USUAL_TYPE.names, NAMES, scale),
-      marks: between(USUAL_TYPE.marks, MARKS, scale),
+    if (!svg.clientWidth) return;
+    // The type's size depends on the area's, and the room around the drawing
+    // on the type's, so the two are worked out in turn until they settle.
+    const typeAt = (area: typeof AREA) => {
+      const scale = Math.min(
+        svg.clientWidth / area.width,
+        svg.clientHeight / area.height,
+      );
+      return {
+        scale,
+        names: between(USUAL_TYPE.names, NAMES, scale),
+        marks: between(USUAL_TYPE.marks, MARKS, scale),
+      };
     };
-    if (steady.names !== type.names)
-      steady = { names: type.names, places: steadyPlaces(data, type) };
+    for (let tries = 0; tries < 4; tries++)
+      if (!fitArea(typeAt(data.area ?? AREA))) break;
+    const area = data.area ?? AREA;
+    const { clientWidth, clientHeight } = svg;
+    const { scale, ...type } = typeAt(area);
+    if (!scale) return;
+    const key = `${type.names} ${area.height}`;
+    if (steady.key !== key) steady = { key, places: steadyPlaces(data, type) };
     const drawing = sideDrawing(data, turn, type, {
       was: names,
       steady: steady.places,
@@ -82,12 +132,12 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
     );
     if (!drawStars) return;
     const box = svg.getBoundingClientRect();
-    const left = box.left + (clientWidth - AREA.width * scale) / 2;
-    const top = box.top + (clientHeight - AREA.height * scale) / 2;
+    const left = box.left + (clientWidth - area.width * scale) / 2;
+    const top = box.top + (clientHeight - area.height * scale) / 2;
     const pixels = devicePixelRatio;
     const [x0, y0] = [left, top].map((at) => Math.ceil(at * pixels));
-    const x1 = Math.floor((left + AREA.width * scale) * pixels);
-    const y1 = Math.floor((top + AREA.height * scale) * pixels);
+    const x1 = Math.floor((left + area.width * scale) * pixels);
+    const y1 = Math.floor((top + area.height * scale) * pixels);
     Object.assign(canvas.style, {
       left: `${x0 / pixels - box.left}px`,
       top: `${y0 / pixels - box.top}px`,
@@ -141,6 +191,7 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
     stage.addEventListener("scroll", drawSoon, { capture: true, signal });
     const resized = new ResizeObserver(drawSoon);
     resized.observe(svg);
+    resized.observe(scroller);
     signal.addEventListener("abort", () => resized.disconnect());
   }
 

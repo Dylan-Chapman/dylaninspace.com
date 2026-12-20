@@ -17,6 +17,9 @@ export const TURNS = { least: 0, most: 80 };
 // They still grow from a point at Earth, but their widths are then out of
 // scale with the axis. Judged by eye on the Pinwheel.
 const NARROWEST_FAR_LAYER = 0.45;
+// When the area has height to spare, the layers grow into it, up to a
+// farthest layer as wide as the axis is long.
+const WIDEST_FAR_LAYER = 1;
 
 /** Where a pixel of the photograph on the layer `at` falls in the drawing. */
 export type Point = (x: number, y: number, at: number) => [number, number];
@@ -45,9 +48,11 @@ interface Area {
  * even axis a layer is as wide as the photograph's `angle` in radians spans
  * at its distance, unless that's too narrow to see.
  *
- * The drawing turns around the middle of the axis, which stays put, and it's
- * sized so that every turn the reader can choose fits inside the area's
- * padding, so it keeps its size as it turns.
+ * The drawing turns around the middle of the axis, and it's sized so that
+ * every turn the reader can choose fits inside the area's padding, so it
+ * keeps its size as it turns. Each turn is centered on its own height, which
+ * changes less than the drawing rises and falls as it turns, so the drawing
+ * can be drawn larger.
  */
 export function turnedView({
   width,
@@ -64,10 +69,10 @@ export function turnedView({
   area: Area;
   turn?: number;
 }) {
-  const farthest = Math.max(kind === "even" ? angle : 0, NARROWEST_FAR_LAYER);
   // Where a point is seen from `degrees` to the side, from the middle of the
-  // axis, before the drawing is scaled to fit.
-  const seenFrom = (degrees: number) => {
+  // axis, before the drawing is scaled to fit, with the farthest layer
+  // `farthest` of the axis's length wide.
+  const seenFrom = (degrees: number, farthest: number) => {
     const side = degrees * RADIANS;
     const turned = (x: number, y: number, at: number): [number, number] => {
       const u = ((x - width / 2) / width) * at * farthest;
@@ -93,28 +98,52 @@ export function turnedView({
       [width, height, at],
     ].map(([x, y, at]) => ({ x, y, at })),
   );
-  const swept = { left: 0, right: 0, top: 0, bottom: 0 };
-  for (let degrees = TURNS.least; degrees <= TURNS.most; degrees++) {
-    const seen = seenFrom(degrees);
-    for (const { x, y, at } of corners) {
-      const [cx, cy] = seen(x, y, at);
-      swept.left = Math.min(swept.left, cx);
-      swept.right = Math.max(swept.right, cx);
-      swept.top = Math.min(swept.top, cy);
-      swept.bottom = Math.max(swept.bottom, cy);
-    }
-  }
   const { padding } = area;
   const roomX = area.width - padding.left - padding.right;
   const roomY = area.height - padding.top - padding.bottom;
-  const spanX = swept.right - swept.left;
-  const spanY = swept.bottom - swept.top;
+  const heightAt = (degrees: number, farthest: number) => {
+    const seen = seenFrom(degrees, farthest);
+    const ys = corners.map(({ x, y, at }) => seen(x, y, at)[1]);
+    return { top: Math.min(...ys), bottom: Math.max(...ys) };
+  };
+  const sweep = (farthest: number) => {
+    const swept = { left: 0, right: 0 };
+    let spanY = 0;
+    for (let degrees = TURNS.least; degrees <= TURNS.most; degrees++) {
+      const seen = seenFrom(degrees, farthest);
+      for (const { x, y, at } of corners) {
+        const [cx] = seen(x, y, at);
+        swept.left = Math.min(swept.left, cx);
+        swept.right = Math.max(swept.right, cx);
+      }
+      const { top, bottom } = heightAt(degrees, farthest);
+      spanY = Math.max(spanY, bottom - top);
+    }
+    const spanX = swept.right - swept.left;
+    return { swept, spanX, spanY, fitsWidth: roomX / spanX <= roomY / spanY };
+  };
+  // The widest farthest layer at which the drawing still fills the area's
+  // width rather than its height, so spare height goes to larger layers.
+  let farthest = Math.max(kind === "even" ? angle : 0, NARROWEST_FAR_LAYER);
+  if (farthest < WIDEST_FAR_LAYER && sweep(farthest).fitsWidth) {
+    let wider = WIDEST_FAR_LAYER;
+    if (!sweep(wider).fitsWidth)
+      for (let step = 0; step < 12; step++) {
+        const between = (farthest + wider) / 2;
+        if (sweep(between).fitsWidth) farthest = between;
+        else wider = between;
+      }
+    else farthest = wider;
+  }
+  const { swept, spanX, spanY } = sweep(farthest);
   const scale = Math.min(roomX / spanX, roomY / spanY);
   const middleX =
     padding.left + (roomX - spanX * scale) / 2 - swept.left * scale;
-  const middleY = padding.top + (roomY - spanY * scale) / 2 - swept.top * scale;
+  const shown = Math.min(Math.max(turn, TURNS.least), TURNS.most);
+  const { top, bottom } = heightAt(shown, farthest);
+  const middleY = padding.top + (roomY - (top + bottom) * scale) / 2;
 
-  const seen = seenFrom(Math.min(Math.max(turn, TURNS.least), TURNS.most));
+  const seen = seenFrom(shown, farthest);
   const point: Point = (x, y, at) => {
     const [sx, sy] = seen(x, y, at);
     return [middleX + sx * scale, middleY + sy * scale];
@@ -132,7 +161,9 @@ export function turnedView({
     const [x1, y1] = point(1, 0, at);
     return Math.hypot(x1 - x0, y1 - y0);
   };
-  return { point, layer, sizeOn };
+  /** How tall the area needs to be to hold every turn, which can be less than it is. */
+  const heightUsed = padding.top + padding.bottom + spanY * scale;
+  return { point, layer, sizeOn, heightUsed };
 }
 
 /**

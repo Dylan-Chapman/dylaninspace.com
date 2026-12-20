@@ -7,7 +7,7 @@ import { turnedView, type Outline } from "./turned-view";
 export const AREA = {
   width: 640,
   height: 380,
-  padding: { top: 46, right: 70, bottom: 40, left: 24 },
+  padding: { top: 46, right: 40, bottom: 40, left: 24 },
 };
 
 /** What the drawing needs to be drawn from any turn. */
@@ -24,6 +24,43 @@ export interface SideDrawingData {
   behind: { at: number; outline: Outline }[];
   /** The axis's marks, Earth first. */
   marks: { at: number; name: string; named: boolean }[];
+  /** The area the page draws it in, when it's taller than the usual one. */
+  area?: typeof AREA;
+}
+
+/** The area `data` is drawn in. */
+export const areaOf = (data: SideDrawingData) => data.area ?? AREA;
+
+/**
+ * The area for a drawing of `data` with room for `height` units: as tall as
+ * the drawing needs, up to that room, and never shorter than the usual area.
+ * Under the axis it keeps room for two lines of its numbers in `type`,
+ * down to the second line's descenders. The room around the other edges, for
+ * the names, shrinks with the names' type, so a large screen, which draws
+ * them smaller than the drawing's units, leaves less of it empty.
+ */
+export function areaWithin(
+  data: SideDrawingData,
+  height: number,
+  type: TypeSizes,
+) {
+  const names = Math.min(1, type.names / USUAL_TYPE.names);
+  const padding = {
+    top: Math.round(AREA.padding.top * names),
+    right: Math.round(AREA.padding.right * names),
+    bottom: Math.ceil(10 + 2.5 * type.marks),
+    left: Math.round(AREA.padding.left * names),
+  };
+  const room = {
+    ...AREA,
+    padding,
+    height: Math.max(AREA.height, Math.floor(height)),
+  };
+  const { heightUsed } = turnedView({ ...data, area: room });
+  return {
+    ...room,
+    height: Math.min(room.height, Math.max(AREA.height, Math.ceil(heightUsed))),
+  };
 }
 
 /** The type's size in the SVG's units: the objects' names and the axis's numbers. */
@@ -79,7 +116,7 @@ export function sideDrawingData(
 
 /** Where the drawing puts the photograph's pixels from `turn` degrees to the side. */
 export const seenFrom = (data: SideDrawingData, turn: number) =>
-  turnedView({ ...data, area: AREA, turn });
+  turnedView({ ...data, area: areaOf(data), turn });
 
 /** The photograph's corners, in its pixels, clockwise from the top left. */
 export const cornersOf = ({ width, height }: SideDrawingData) => [

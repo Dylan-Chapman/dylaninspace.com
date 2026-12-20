@@ -12,7 +12,7 @@ import {
   type PreviousPlace,
 } from "@/utils/object-labels";
 import {
-  AREA,
+  areaOf,
   cornersOf,
   seenFrom,
   type SideDrawingData,
@@ -48,7 +48,7 @@ export function placeSideNames(
       was: was[i],
       places: steadyFirst(steady, i),
     })),
-    AREA,
+    areaOf(data),
     axisClear(data, view, type),
   );
 }
@@ -97,7 +97,7 @@ export function steadyPlaces(
             ...other,
             places: j === i ? [place] : chosen[j] ? [chosen[j]] : [],
           })),
-          AREA,
+          areaOf(data),
           numbers,
         );
         if (!placed[i]) continue;
@@ -114,7 +114,7 @@ export function steadyPlaces(
             ...other,
             places: j === i ? undefined : chosen[j] ? [chosen[j]] : [],
           })),
-          AREA,
+          areaOf(data),
           numbers,
         )[i],
     ).length;

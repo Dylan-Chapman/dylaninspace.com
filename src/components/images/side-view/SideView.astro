@@ -138,7 +138,7 @@ const keys = "side-view-keys";
         />
       </div>
     </div>
-    <p class="caption max-w-prose text-center">{caption}</p>
+    <p class="caption max-w-3xl text-center">{caption}</p>
   </div>
   <div class="pointer-events-none absolute inset-x-0 top-4 flex justify-center px-4">
     <StageHint name="side" actions={hintActions(viewerGestures(false).side)} />
@@ -152,7 +152,7 @@ const keys = "side-view-keys";
   <div
     data-side-only
     hidden
-    class="relative z-10 shrink-0 border-rule see-through beside-stage:w-96 beside-stage:overflow-y-auto beside-stage:border-l under-stage:overflow-x-auto under-stage:border-t"
+    class="relative z-10 shrink-0 border-rule see-through beside-stage:w-max beside-stage:overflow-y-auto beside-stage:border-l under-stage:overflow-x-auto under-stage:border-t"
   >
     <Prints
       photograph={photograph}

@@ -309,6 +309,7 @@ They get both panels of the still finder chart instead.
 The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
 It opens at the entry's turn, and the reader can turn it to the side by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
+It rises and falls a little as it turns instead, staying centered on its own height, since sizing it to fit everywhere it would reach at any turn leaves it smaller at every one.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
 Each galaxy behind is drawn as a ring the shape of its outline on its layer, so it flattens as the layer turns, like the objects cut out of the photograph.
 A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
@@ -322,10 +323,13 @@ Its hint says the reader can drag it; it has no zoom and no Controls button.
 It's drawn when the site is built, so it shows without JavaScript at the entry's turn, and the page draws it again for each turn.
 The stars are drawn with WebGL2 once the reader turns it, the same way they look when the site is built; without WebGL2 it stays at the entry's turn.
 It fills the stage under the bar, as the photograph does.
-Its caption is always under it.
-When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where the prints wrap, and under it otherwise, where they run in one row that scrolls sideways.
+Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
+Its caption is always under it, as wide as a long line of text, so it takes few lines from the drawing.
+When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one row that scrolls sideways.
+Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
+The room it keeps around the drawing for its names and numbers follows their size, so a wide screen, with smaller names for its scale, leaves less of the stage empty.
 Without JavaScript it keeps a width of its own and scrolls sideways instead.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
 In their place in the bar, a "Stars" switch hides the stars, which can veil the clouds and the galaxies behind, so the objects and their names stand out.

@@ -2,8 +2,8 @@
 /**
  * Small prints of each object the side view cuts out, nearest first, with
  * its name and distance, since the drawing's perspective draws the nearer
- * objects small. They wrap in a column beside the drawing, and run in one
- * row under it.
+ * objects small. They run in one column beside the drawing, so it keeps as
+ * much of the screen's width as it can, and in one row under it.
  */
 import { getImage } from "astro:assets";
 import { markName } from "@/utils/depth-scale";
@@ -49,10 +49,10 @@ const copy = await getImage({
 });
 ---
 
-<ol class="flex w-max min-w-full justify-center gap-x-5 gap-y-4 p-4 beside-stage:w-auto beside-stage:flex-wrap">
+<ol class="flex w-max min-w-full justify-center gap-x-5 gap-y-4 p-4 beside-stage:w-auto beside-stage:flex-col beside-stage:justify-start">
   {prints.map(({ name, distance, main, crop }) => (
     <li
-      class="min-w-28 shrink-0"
+      class="min-w-34 shrink-0"
       style={{ width: `${(7 * crop.width) / crop.height}rem` }}
     >
       <svg

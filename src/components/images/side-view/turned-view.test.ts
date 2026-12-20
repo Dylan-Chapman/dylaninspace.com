@@ -41,12 +41,24 @@ describe.each(["even", "powers"] as const)(
       },
     );
 
-    it("turns around the middle of the axis, which stays put", () => {
+    it("turns around the middle of the axis, which stays put from side to side", () => {
       const middle = (turn: number) =>
         turnedView({ ...photograph, kind, turn }).point(1000, 750, 0.5);
       expect(middle(10)[0]).toBeCloseTo(middle(70)[0]);
-      expect(middle(10)[1]).toBeCloseTo(middle(70)[1]);
     });
+
+    it.each([TURNS.least, 35, TURNS.most])(
+      "centers the drawing on its own height, seen %s degrees to the side",
+      (turn) => {
+        const { point } = turnedView({ ...photograph, kind, turn });
+        const tops = [0, 1].flatMap((at) =>
+          corners.map(([x, y]) => point(x, y, at)[1]),
+        );
+        const above = Math.min(...tops) - area.padding.top;
+        const below = area.height - area.padding.bottom - Math.max(...tops);
+        expect(above).toBeCloseTo(below);
+      },
+    );
 
     it("keeps the drawing the same size as it turns", () => {
       const height = (turn: number) => {
