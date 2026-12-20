@@ -22,7 +22,7 @@ const exposure = z
   .transform((text) => parseExposure(text)!);
 
 /**
- * Where an object is on the photograph, for its depth figure, as an ellipse
+ * Where an object is on the photograph, for its side view, as an ellipse
  * in the photograph's pixels: its middle, its whole width and height, and how
  * many degrees it's turned clockwise. Give it when the catalog has no size
  * for the object, or one that doesn't match what the photograph shows.
@@ -116,7 +116,7 @@ const images = defineCollection({
              * spiral galaxy`. "In the sky" says where each is on the
              * photograph and how far away, and the 3D view lets the reader
              * choose it. `npm run catalog` fetches them, and suggests more.
-             * The depth figure places each at its `distance` in light-years
+             * The side view places each at its `distance` in light-years
              * when it has one, and otherwise at SIMBAD's.
              */
             others: z
@@ -214,6 +214,25 @@ const images = defineCollection({
             galaxy: z.boolean().optional(),
             /** The photograph with its stars removed, at the same size. */
             starless: image(),
+          })
+          .optional(),
+        /**
+         * For astrophotography, a view in the viewer that pulls the
+         * photograph apart along the line from Earth, placing each object
+         * the entry lists at its distance. It needs the plate solve, the
+         * object's distance and what `npm run catalog` fetched. A
+         * `<PhotographLink side>` in the text opens it.
+         */
+        "side-view": z
+          .object({
+            /** What the side view shows, for someone who can't see it. */
+            alt: z.string(),
+            /** A sentence or two under the drawing that says how to read it. */
+            caption: z.string(),
+            /** How many degrees to the side it's seen from: farther for layers close together along the axis. */
+            turn: z.number().optional(),
+            /** Adds a small print of each object, for objects that the perspective draws too small to make out. */
+            prints: z.boolean().optional(),
           })
           .optional(),
       })

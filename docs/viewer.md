@@ -14,9 +14,14 @@ Pinching inside the viewer never zooms the page, so the viewer's controls can't 
 The rest of the site can still be zoomed as usual.
 On a page that was already zoomed in, the viewer looks the same as on a page that isn't zoomed; its scripts measure pointers in the stage's own pixels for this reason.
 
-An image with star data adds a "3D" button that switches the viewer to its 3D view, and a "View in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
-The button has a switch before its name, like the "Labels" button, since both turn something on and off.
+An image with star data adds a 3D view to the viewer, and a "View in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
 Browsers without WebGL2 don't offer the 3D view.
+An image with a side view adds it in the same way, with a "View from the side" bar beside "View in 3D".
+
+An image with more than one view has a choice of view in the viewer's bar: "Photograph", "Side view" and "3D", joined in one outlined box, with the view showing filled in the accent color.
+The reader is always in exactly one of them, so they're a choice rather than switches, unlike "Labels", which turns on and off.
+Every view shows on a wider screen, so the reader can see what's there and switch in one click.
+Below the `sm` breakpoint, where the bar has no room for them, the choice becomes the browser's own dropdown in the same outlined box, which phones open in their own picker.
 
 The viewer's bars and the panel about a chosen star or object are slightly see-through, and both views go on behind them, so the photograph doesn't look boxed in.
 The views fit the photograph and keep names and chosen stars on the stage between them, though, so nothing the reader needs starts out behind a bar.
@@ -297,10 +302,18 @@ On the way to another galaxy, the scale's "Milky Way" and "Intergalactic space" 
 The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.
 They get both panels of the still finder chart instead.
 
+## The side view
+
+The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
+It's drawn when the site is built, so it needs no WebGL, and the reader can't move it: it has no zoom, no hint and no Controls button.
+It fits the screen, under the bar, with the prints and caption under it.
+On a narrow screen, it keeps a width of its own and scrolls sideways, since shrinking it to fit would leave its names too small to read.
+The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
+
 ## The address
 
 While the viewer is open the address ends in `#photograph`, so the back button closes it and a link with that ending opens it.
-The 3D view's address ends in `#3d` instead.
+The 3D view's address ends in `#3d` instead, and the side view's in `#side`.
 Once the reader leaves Earth, the address also says where they are, such as `#3d?ly=3270&ra=98.0123&dec=4.9061` (light-years from Earth, then the right ascension and declination of the middle of the view).
 A star the reader has chosen adds its own right ascension and declination, such as `&star=98.11234,4.71556`.
 A chosen object adds the name the entry lists it under instead, such as `&object=NGC%205474`.

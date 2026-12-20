@@ -1,4 +1,4 @@
-/** Lay out a depth figure: the photograph's layers along the line from Earth, seen from a little to the side and above. */
+/** Lay out the side view: the photograph's layers along the line from Earth, seen from a little to the side and above. */
 import type { DepthScale } from "@/utils/depth-scale";
 
 const RADIANS = Math.PI / 180;
@@ -23,7 +23,7 @@ interface Area {
 }
 
 /**
- * Where the pixels of a photograph `width` by `height` fall in a figure
+ * Where the pixels of a photograph `width` by `height` fall in a drawing
  * `area`, on a layer `at` a share of the way along the axis, seen `turn`
  * degrees to the side. The layers grow from a point at Earth, as the view
  * from Earth does, so each pixel stays on a straight line from Earth. On an

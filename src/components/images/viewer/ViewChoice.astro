@@ -1,0 +1,65 @@
+---
+/**
+ * Picks what the viewer shows: the photograph, its side view or its 3D view.
+ * Wider screens show a button for each, joined in one outlined box with the
+ * view showing filled in, so every view can be seen and reached in one
+ * click. Narrow screens, where the bar has no room for them, show the
+ * browser's own dropdown in the same box instead, which phones open in
+ * their own picker. The viewer's script takes out the 3D view where the
+ * browser can't show it.
+ */
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+
+interface Props {
+  /** Whether the image has a 3D view. */
+  depth: boolean;
+  /** Whether the image has a side view. */
+  side: boolean;
+  /** The id of the text that says which keys the 3D view uses. */
+  depthKeys: string;
+}
+
+const { depth, side, depthKeys } = Astro.props;
+const views = [
+  { value: "photograph", name: "Photograph" },
+  ...(side ? [{ value: "side", name: "Side view" }] : []),
+  ...(depth ? [{ value: "3d", name: "3D" }] : []),
+];
+const keysFor = (value: string) => (value === "3d" ? depthKeys : undefined);
+---
+
+<div data-view-choice class="contents">
+  <div
+    role="group"
+    aria-label="View"
+    class="hidden divide-x divide-rule border border-rule sm:flex"
+  >
+    {views.map(({ value, name }) => (
+      <button
+        type="button"
+        data-view={value}
+        aria-pressed={value === "photograph" ? "true" : "false"}
+        aria-describedby={keysFor(value)}
+        class="px-2.5 py-1 text-ink transition-colors hover:text-accent aria-pressed:bg-accent aria-pressed:text-night-950"
+      >
+        {name}
+      </button>
+    ))}
+  </div>
+  <label class="relative inline-flex items-center border border-rule sm:hidden">
+    <span class="sr-only">View</span>
+    {/* The options are dark too, for the browsers that color the open list. */}
+    <select
+      aria-describedby={depth ? depthKeys : undefined}
+      class="cursor-pointer appearance-none bg-transparent py-1 pr-7 pl-2.5 text-ink uppercase focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent [&>option]:bg-night-950 [&>option]:text-ink"
+    >
+      {views.map(({ value, name }) => (
+        <option value={value}>{name}</option>
+      ))}
+    </select>
+    <ChevronDown
+      aria-hidden="true"
+      class="pointer-events-none absolute right-2 size-3.5 text-ink-muted"
+    />
+  </label>
+</div>

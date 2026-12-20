@@ -18,11 +18,13 @@ import {
   depthAddressOf,
   isDepthAddress,
   isPhotoAddress,
-  isViewerAddress,
   labelsIn,
   photoAddressOf,
+  SIDE_ADDRESS,
+  viewerViewIn,
   viewIn,
   withLabels,
+  type ViewerView,
 } from "./viewer-address";
 import {
   addViewerStep,
@@ -81,6 +83,7 @@ function setUp(
   }
 
   let labeled = false;
+  let showing: ViewerView = "photograph";
   // Choosing an object or a star on the photograph puts it in the address,
   // so copying it shares the photograph with it chosen. A link from the
   // text chooses its object before the viewer adds its step to the history,
@@ -111,7 +114,7 @@ function setUp(
   const longest = Math.max(photograph.width, photograph.height);
   let needed = 0;
   const loadIfShown = () => {
-    if (!depth?.shown) loadSharper(needed);
+    if (showing === "photograph") loadSharper(needed);
   };
   zoom.whenScaled((scale) => {
     needed = scale * longest * window.devicePixelRatio;
@@ -120,33 +123,65 @@ function setUp(
     queueMicrotask(loadIfShown);
   });
 
-  // The 3D view is drawn with WebGL2. A browser without it gets no 3D button,
-  // no "View in 3D" link, and treats a 3D view's address as any other.
-  const depthButton = dialog.querySelector<HTMLButtonElement>(
-    "[data-depth-toggle]",
-  );
-  const has3d = depthButton !== null && "WebGL2RenderingContext" in window;
-  if (!has3d) depthButton?.remove();
+  // The 3D view is drawn with WebGL2. A browser without it isn't offered the
+  // 3D view, gets no "View in 3D" link, and treats a 3D view's address as any
+  // other. With no other view left, the choice of view goes too.
+  const viewChoice = dialog.querySelector<HTMLElement>("[data-view-choice]");
+  const viewList = viewChoice?.querySelector("select");
+  const viewButtons = [
+    ...(viewChoice?.querySelectorAll<HTMLButtonElement>("[data-view]") ?? []),
+  ];
+  const offers = (view: ViewerView) =>
+    viewButtons.some((button) => button.dataset.view === view);
+  const has3d = offers("3d") && "WebGL2RenderingContext" in window;
+  if (!has3d) {
+    viewChoice
+      ?.querySelectorAll('[data-view="3d"], option[value="3d"]')
+      .forEach((part) => part.remove());
+  }
+  const has = { depth: has3d, side: offers("side") };
+  if (!has.depth && !has.side) viewChoice?.remove();
   const depth = has3d
-    ? depthSwitch(dialog, depthButton, photograph, (view) => {
+    ? depthSwitch(dialog, photograph, (view) => {
         // Whenever the reader stops moving or chooses a star, the address
         // says where they are, so copying it shares the same view.
         if (isDepthAddress(location.hash))
           replaceAddress(withLabels(depthAddressOf(view), labeled));
       })
     : undefined;
-  // The panel is shared by the two views, so each lets go of it before the
-  // other takes it.
-  function showDepth(on: boolean, view: View = {}) {
-    if (on) {
+
+  const hideAll = (selector: string, hidden: boolean) => {
+    for (const part of dialog.querySelectorAll<HTMLElement>(selector))
+      part.hidden = hidden;
+  };
+  // The panel is shared by the photograph and the 3D view, so each lets go
+  // of it before the other takes it.
+  function showView(name: ViewerView, view: View = {}) {
+    showing = name;
+    hideAll("[data-photo-only]", name !== "photograph");
+    hideAll("[data-depth-only]", name !== "3d");
+    hideAll("[data-side-only]", name !== "side");
+    hideAll("[data-not-side]", name === "side");
+    if (viewList) viewList.value = name;
+    for (const button of viewButtons)
+      button.setAttribute("aria-pressed", String(button.dataset.view === name));
+    if (name === "3d") {
       labels.leave();
       depth?.show(view);
-    } else {
-      depth?.hide();
+      return;
+    }
+    depth?.hide();
+    if (name === "photograph") {
       labels.showView(view);
       loadIfShown();
-    }
+    } else labels.leave();
   }
+  const addressOf = (name: ViewerView, view: View) =>
+    name === "3d"
+      ? depthAddressOf(view)
+      : name === "side"
+        ? SIDE_ADDRESS
+        : photoAddressOf(view);
 
   const labelsButton = dialog.querySelector<HTMLButtonElement>(
     "[data-labels-toggle]",
@@ -177,13 +212,13 @@ function setUp(
     depth?.hide();
     labels.leave();
     showLabels(false);
-    if (isViewerAddress(location.hash, has3d)) leaveViewerStep();
+    if (viewerViewIn(location.hash, has)) leaveViewerStep();
   });
 
   const openFrom = (
     opener: HTMLAnchorElement,
-    in3d: boolean,
-    view?: View,
+    name: ViewerView,
+    view: View = {},
     labeled = false,
   ) =>
     opener.addEventListener("click", (event) => {
@@ -197,32 +232,33 @@ function setUp(
       event.preventDefault();
       open();
       showLabels(labeled);
-      showDepth(in3d, view);
-      addViewerStep(
-        withLabels(
-          in3d ? depthAddressOf(view ?? {}) : photoAddressOf(view ?? {}),
-          labeled,
-        ),
-      );
+      showView(name, view);
+      addViewerStep(withLabels(addressOf(name, view), labeled));
     });
-  openFrom(link, false);
+  openFrom(link, "photograph");
   const labelsOpener =
     document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
     labelsOpener.hidden = false;
     const opener = labelsOpener.querySelector("a")!;
-    openFrom(opener, false, viewIn(opener.hash), labelsIn(opener.hash));
+    openFrom(opener, "photograph", viewIn(opener.hash), labelsIn(opener.hash));
   }
   for (const textLink of document.querySelectorAll<HTMLAnchorElement>(
     "a[data-photograph-link]",
   )) {
     textLink.href = textLink.dataset.photographLink!;
-    openFrom(textLink, false, viewIn(textLink.hash), labelsIn(textLink.hash));
+    const name = viewerViewIn(textLink.hash, has) ?? "photograph";
+    openFrom(textLink, name, viewIn(textLink.hash), labelsIn(textLink.hash));
   }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {
     depthOpener.hidden = false;
-    openFrom(depthOpener.querySelector("a")!, true);
+    openFrom(depthOpener.querySelector("a")!, "3d");
+  }
+  const sideOpener = document.querySelector<HTMLElement>("[data-side-open]");
+  if (sideOpener && has.side) {
+    sideOpener.hidden = false;
+    openFrom(sideOpener.querySelector("a")!, "side");
   }
   const tripOpener = document.querySelector<HTMLElement>("[data-trip-open]");
   const hasTrip =
@@ -231,7 +267,7 @@ function setUp(
     offersTrip();
   if (tripOpener && hasTrip) {
     tripOpener.hidden = false;
-    openFrom(tripOpener.querySelector("a")!, true, { sky: 0 });
+    openFrom(tripOpener.querySelector("a")!, "3d", { sky: 0 });
     for (const chart of document.querySelectorAll<SVGElement>(
       "[data-label-with-trip]",
     )) {
@@ -246,12 +282,12 @@ function setUp(
 
   const followAddress = () => {
     const hash = location.hash;
-    const wanted = isViewerAddress(hash, has3d);
+    const wanted = viewerViewIn(hash, has);
     if (wanted && !dialog.open) open();
     if (!wanted && dialog.open) dialog.close();
     if (wanted) {
       showLabels(labelsIn(hash));
-      showDepth(isDepthAddress(hash), viewIn(hash));
+      showView(wanted, viewIn(hash));
     }
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
@@ -259,28 +295,38 @@ function setUp(
   followAddress();
 
   part("close").addEventListener("click", () => dialog.close());
-  // A chosen star or object, and a group a link showed, stay in the other view.
-  depthButton?.addEventListener("click", () => {
-    const { group, star, object } = depth?.shown
-      ? viewIn(location.hash)
-      : labels.view();
+  // A chosen star or object, and a group a link showed, stay when switching
+  // between the photograph and the 3D view.
+  function choose(name: ViewerView) {
+    if (name === showing) return;
+    const { group, star, object } =
+      showing === "photograph" ? labels.view() : viewIn(location.hash);
     const kept = { group, star, object };
-    showDepth(!depth?.shown, kept);
-    const address = depth?.shown ? depthAddressOf : photoAddressOf;
-    replaceAddress(withLabels(address(kept), labeled));
-  });
+    showView(name, kept);
+    replaceAddress(withLabels(addressOf(name, kept), labeled));
+  }
+  viewList?.addEventListener("change", () =>
+    choose(viewList.value as ViewerView),
+  );
+  for (const button of viewButtons) {
+    button.addEventListener("click", () =>
+      choose(button.dataset.view as ViewerView),
+    );
+  }
   labelsButton?.addEventListener("click", () => {
     showLabels(!labeled);
     replaceAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
+    // The side view has no controls, and the 3D view has keys of its own,
+    // where Escape deselects too.
+    if (showing === "side") return;
     if (event.key === "?") {
       controlsCard.togglePopover();
       event.preventDefault();
       return;
     }
-    // The 3D view has keys of its own, and Escape deselects there too.
-    if (depth?.shown) return;
+    if (showing === "3d") return;
     if (event.key === "Escape" && labels.chosen) {
       labels.deselect();
       event.preventDefault();

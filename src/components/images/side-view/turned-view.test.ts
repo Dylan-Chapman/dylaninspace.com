@@ -15,7 +15,7 @@ const corners = [
 ];
 
 describe.each(["even", "powers"] as const)(
-  "a figure on an axis that's %s",
+  "a drawing on an axis that's %s",
   (kind) => {
     const { point, layer } = turnedView({ ...photograph, kind });
 

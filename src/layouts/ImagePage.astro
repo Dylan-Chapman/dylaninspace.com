@@ -2,7 +2,8 @@
 /**
  * The shell for an image: the photograph, centered on the sky, which opens
  * in a viewer to look at closely. An image with star data adds a bar under
- * the photograph that opens the viewer straight into its 3D view. Under the
+ * the photograph that opens the viewer straight into its 3D view, and one
+ * with a side view adds another beside it that opens that. Under the
  * photograph is a sheet of paper as wide as the page, with the heading
  * centered at its top like a title page, with what the photograph shows
  * under the title, and the text in a centered column under it. The column
@@ -24,6 +25,7 @@ import PageHeading from "@/components/common/PageHeading.astro";
 import InTheSky from "@/components/images/InTheSky.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/viewer/PhotoViewer.astro";
+import type { SideViewData } from "@/components/images/side-view/side-view";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import { wikipediaLink } from "@/utils/wikipedia-link";
 import type { EntryLink } from "@/utils/links";
@@ -96,6 +98,8 @@ interface Props {
     name?: string;
     galaxy?: boolean;
   };
+  /** For an image with a side view, what it draws. */
+  sideView?: SideViewData;
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
   older?: EntryLink;
@@ -120,6 +124,7 @@ const {
   namesBelow,
   choicesFolder,
   depth: depthOnly,
+  sideView,
   newer,
   older,
 } = Astro.props;
@@ -198,10 +203,13 @@ const starlessFiles = depth && (await photoFiles(depth.starless));
 // after a scroll. The page uses the screen's visible height (dvh); `sizes`
 // can only use its full height (vh), which is close enough to pick a file.
 const aspect = (image.src.width / image.src.height).toFixed(3);
-const reserved = depth ? "22rem" : "19rem";
+const reserved = depth || sideView ? "22rem" : "19rem";
 const heightIn = (unit: string) =>
   `max(100${unit} - ${reserved}, min(60${unit}, 20rem))`;
 const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("vh")} * ${aspect}))`;
+// The bars under the photograph that open the viewer in another view.
+const VIEW_BAR = "flex-1 border-t border-rule";
+const VIEW_LINK = "w-full justify-center bg-night-950/75 px-3 py-3.5";
 ---
 
 <Page
@@ -227,6 +235,7 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
             depth={
               depth && starlessFiles && { ...depth, starless: starlessFiles }
             }
+            side={sideView}
             objects={objectsInView}
             namesBelow={namesBelow}
             choicesFolder={choicesFolder}
@@ -242,15 +251,23 @@ const sizes = `(width < 48rem) 100vw, min(100vw - 5rem, 67rem, calc(${heightIn("
               class="max-h-(--photo-height) w-auto"
             />
           </PhotoViewer>
-          {depth && (
-            <p data-depth-open hidden>
-              <ArrowLink
-                href="#3d"
-                class="w-full justify-center border-t border-rule bg-night-950/75 px-3 py-3.5"
-              >
-                View in 3D
-              </ArrowLink>
-            </p>
+          {(depth || sideView) && (
+            <div class="flex [&>:not([hidden])~:not([hidden])]:border-l">
+              {sideView && (
+                <p data-side-open hidden class={VIEW_BAR}>
+                  <ArrowLink href="#side" class={VIEW_LINK}>
+                    View from the side
+                  </ArrowLink>
+                </p>
+              )}
+              {depth && (
+                <p data-depth-open hidden class={VIEW_BAR}>
+                  <ArrowLink href="#3d" class={VIEW_LINK}>
+                    View in 3D
+                  </ArrowLink>
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>

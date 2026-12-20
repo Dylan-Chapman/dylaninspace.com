@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { depthScale, EARTH_GAP, markName } from "./depth-scale";
 
-describe("a depth figure's axis", () => {
+describe("the side view's axis", () => {
   // The Flaming Star at 1,500 light-years and the Tadpoles at 11,000.
   const auriga = depthScale([1500, 7100, 11000], [120, 3000, 40000]);
 

@@ -3,9 +3,9 @@ import type { View } from "../depth/depth-view";
 import {
   depthAddressOf,
   isDepthAddress,
-  isViewerAddress,
   labelsIn,
   photoAddressOf,
+  viewerViewIn,
   viewIn,
   withLabels,
 } from "./viewer-address";
@@ -14,27 +14,44 @@ import {
 const place = { lightYears: 3270, ra: 98.0123, dec: 4.9061 };
 const star = { ra: 98.11234, dec: 4.71556 };
 
+const every = { depth: true, side: true };
+const none = { depth: false, side: false };
+
 describe("which view an address opens", () => {
   it("opens the photograph at #photograph", () => {
-    expect(isViewerAddress("#photograph", true)).toBe(true);
+    expect(viewerViewIn("#photograph", every)).toBe("photograph");
     expect(isDepthAddress("#photograph")).toBe(false);
   });
 
   it("opens the 3D view at #3d, with or without a view after it", () => {
     for (const hash of ["#3d", "#3d?ly=3270&ra=98.0123&dec=4.9061"]) {
-      expect(isViewerAddress(hash, true)).toBe(true);
+      expect(viewerViewIn(hash, every)).toBe("3d");
       expect(isDepthAddress(hash)).toBe(true);
     }
   });
 
-  it("leaves a 3D address alone when the image has no 3D view", () => {
-    expect(isViewerAddress("#3d", false)).toBe(false);
-    expect(isViewerAddress("#photograph", false)).toBe(true);
+  it("opens the side view at #side, with or without labels", () => {
+    expect(viewerViewIn("#side", every)).toBe("side");
+    expect(viewerViewIn("#side?labels", every)).toBe("side");
+  });
+
+  it("leaves an address alone when the image doesn't have its view", () => {
+    expect(viewerViewIn("#3d", none)).toBeUndefined();
+    expect(viewerViewIn("#side", none)).toBeUndefined();
+    expect(viewerViewIn("#photograph", none)).toBe("photograph");
   });
 
   it("leaves other addresses alone", () => {
-    for (const hash of ["", "#", "#notes", "#3dx", "#photographs", "#3D"]) {
-      expect(isViewerAddress(hash, true)).toBe(false);
+    for (const hash of [
+      "",
+      "#",
+      "#notes",
+      "#3dx",
+      "#photographs",
+      "#3D",
+      "#sides",
+    ]) {
+      expect(viewerViewIn(hash, every)).toBeUndefined();
     }
   });
 });
@@ -158,7 +175,9 @@ describe("an object chosen on the photograph", () => {
     expect(viewIn("#photograph?object=NGC%205474")).toEqual({
       object: "NGC 5474",
     });
-    expect(isViewerAddress("#photograph?object=NGC%205474", false)).toBe(true);
+    expect(viewerViewIn("#photograph?object=NGC%205474", none)).toBe(
+      "photograph",
+    );
   });
 
   it("takes no place from the photograph's address", () => {
@@ -185,6 +204,7 @@ describe("labeling the objects", () => {
     expect(labelsIn("#photograph?labels")).toBe(true);
     expect(labelsIn("#photograph?object=NGC%205474&labels")).toBe(true);
     expect(labelsIn("#3d?labels")).toBe(true);
+    expect(labelsIn("#side?labels")).toBe(true);
     expect(labelsIn("#3d?ly=3270&ra=98.0123&dec=4.9061")).toBe(false);
     expect(labelsIn("#photograph")).toBe(false);
   });

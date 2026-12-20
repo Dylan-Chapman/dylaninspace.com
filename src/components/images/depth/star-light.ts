@@ -62,13 +62,36 @@ export function starVertices(
 
 /** How bright a star's middle is from Earth, and how wide its light is drawn compared with the Rosette's stars. */
 function lightAtEarth(stars: Stars, star: number) {
-  const { peak, spread } = stars.photographed;
-  const magnitude = stars.magnitude[star] / 1000;
+  return lightOf(stars.photographed, stars.magnitude[star] / 1000);
+}
+
+/** How bright the middle of a star of Gaia magnitude `magnitude` is, and how wide its light is drawn, on a photograph that shows its stars as `photographed`. */
+export function lightOf({ peak, spread }: PhotographedStar, magnitude: number) {
   return [
     (peak / ROSETTE_STAR.peak) *
       10 ** (-0.4 * STRETCH * (magnitude - FULL_MAGNITUDE)),
     Math.sqrt(spread / ROSETTE_STAR.spread),
   ];
+}
+
+/**
+ * A star's core and halo, drawn `pixelsPerPixel` times the photograph's size:
+ * each one's light at its middle and its size, in pixels, as the star shader
+ * draws them from Earth.
+ */
+export function coreAndHalo(
+  brightness: number,
+  width: number,
+  pixelsPerPixel: number,
+) {
+  return [
+    [CORE, 1 - HALO_SHARE],
+    [HALO, HALO_SHARE],
+  ].map(([size, share]) => {
+    const wanted = size * width * pixelsPerPixel;
+    const drawn = Math.max(wanted, SMALLEST);
+    return { light: brightness * share * (wanted / drawn) ** 2, size: drawn };
+  });
 }
 
 /**
@@ -149,7 +172,7 @@ export function reachOf(
  * shows it: blue-white for hot stars, through white, to orange for cool and
  * reddened ones. Kept pale, as the photograph's stars are.
  */
-function tint(color: number): [number, number, number] {
+export function tint(color: number): [number, number, number] {
   if (color === NO_COLOR) return [1, 1, 1];
   const stops: [number, number, number, number][] = [
     [-0.4, 0.66, 0.76, 1],

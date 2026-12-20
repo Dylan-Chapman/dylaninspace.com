@@ -10,6 +10,8 @@ import type { PhotoFile } from "@/utils/photo-files";
 import ObjectLabels from "../ObjectLabels.astro";
 import SkyLookupNote from "../SkyLookupNote.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
+import SideView from "../side-view/SideView.astro";
+import type { SideViewData } from "../side-view/side-view";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import AboutDepthView from "./AboutDepthView.astro";
@@ -18,6 +20,7 @@ import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "./StageHint.astro";
 import SwitchMark from "./SwitchMark.astro";
+import ViewChoice from "./ViewChoice.astro";
 import ViewerControls from "./ViewerControls.astro";
 import { VIEWER_ID } from "./viewer-address";
 import { choosable, hintActions, viewerGestures } from "./viewer-gestures";
@@ -49,6 +52,8 @@ interface Props {
     galaxy?: boolean;
     plateSolve: PlateSolve;
   };
+  /** For an image with a side view, what it draws. */
+  side?: SideViewData;
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */
   objects?: ObjectInView[];
   /** The objects and stars, by their main names in SIMBAD, whose names go below their rings when there's room. */
@@ -66,6 +71,7 @@ const {
   alt,
   title,
   depth,
+  side,
   objects = [],
   namesBelow = [],
   choicesFolder,
@@ -187,6 +193,7 @@ const STAGE_FOOT =
           <button
             type="button"
             data-labels-toggle
+            data-not-side
             aria-pressed="false"
             class="viewer-button group inline-flex items-center gap-2"
           >
@@ -194,17 +201,12 @@ const STAGE_FOOT =
             Labels
           </button>
         )}
-        {depth && (
-          <button
-            type="button"
-            data-depth-toggle
-            aria-pressed="false"
-            aria-describedby={`${id}-depth-keys`}
-            class="viewer-button group inline-flex items-center gap-2"
-          >
-            <SwitchMark />
-            3D
-          </button>
+        {(depth || side) && (
+          <ViewChoice
+            depth={Boolean(depth)}
+            side={Boolean(side)}
+            depthKeys={`${id}-depth-keys`}
+          />
         )}
         <button type="button" data-close class="viewer-button">
           Close
@@ -291,6 +293,11 @@ const STAGE_FOOT =
           </div>
           <StarMarks objects={objects} />
           {lookupSolve && <SkyLookupNote />}
+        </div>
+      )}
+      {side && (
+        <div data-side-only hidden class="relative min-h-0 flex-1">
+          <SideView {...side} />
         </div>
       )}
       {(depth || labels) && <ChosenPanel />}

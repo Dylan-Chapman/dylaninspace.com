@@ -1,0 +1,81 @@
+---
+/**
+ * A row of small prints under the side view's drawing, one of each object
+ * it cuts out, nearest first, with its name and distance, since its
+ * perspective draws the nearer objects small.
+ */
+import { getImage } from "astro:assets";
+import { markName } from "@/utils/depth-scale";
+import { roundRoughly } from "@/utils/object-size";
+import { printCrop } from "./print-crop";
+
+interface Props {
+  photograph: ImageMetadata;
+  /** The size in pixels that the outlines are counted in. */
+  width: number;
+  height: number;
+  objects: {
+    name: string;
+    distance: number;
+    outline: { x: number; y: number; rx: number; ry: number; rotation: number };
+    main: boolean;
+  }[];
+}
+
+const { photograph, width, height, objects } = Astro.props;
+const prints = objects
+  .map((object) => ({
+    ...object,
+    crop: printCrop(object.outline, width, height),
+  }))
+  .sort((a, b) => a.distance - b.distance);
+
+// Each print is 7rem tall, 112 pixels at the usual text size. All of them
+// come from one copy of the photograph, loaded large enough that the
+// smallest crop is still sharp on screens with twice the pixels.
+const PRINT_HEIGHT = 112;
+const loadWidth = Math.min(
+  photograph.width,
+  Math.ceil(
+    Math.max(
+      ...prints.map(({ crop }) => (2 * PRINT_HEIGHT * width) / crop.height),
+    ),
+  ),
+);
+const copy = await getImage({
+  src: photograph,
+  width: loadWidth,
+  format: "webp",
+});
+---
+
+<ol class="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-4">
+  {prints.map(({ name, distance, main, crop }) => (
+    <li
+      class="min-w-28"
+      style={{ width: `${(7 * crop.width) / crop.height}rem` }}
+    >
+      <svg
+        viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
+        aria-hidden="true"
+        class="block h-28 w-full"
+      >
+        <image href={copy.src} width={width} height={height} />
+      </svg>
+      <p
+        class:list={[
+          "mt-2 font-serif leading-tight italic",
+          main ? "font-semibold text-accent" : "text-ink",
+        ]}
+      >
+        {name}
+      </p>
+      <p class="mt-0.5 font-mono text-xs text-ink-muted">
+        <span class="whitespace-nowrap">
+          {markName(roundRoughly(distance))}
+        </span>{" "}
+        <span class="whitespace-nowrap">light-years</span>
+      </p>
+    </li>
+  ))}
+</ol>

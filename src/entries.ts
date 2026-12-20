@@ -177,7 +177,7 @@ export function catalogOf(image: ImageEntry): {
 }
 
 /**
- * What an image's depth figure places along the line from Earth, for an
+ * What an image's side view places along the line from Earth, for an
  * image with a plate solve and its object's distance. Each object's outline
  * and distance come from the entry when it gives them, and otherwise from
  * what `npm run catalog` fetched.

@@ -1,4 +1,4 @@
-/** Switches the viewer between the photograph and its 3D view. */
+/** Opens and closes the viewer's 3D view, which the viewer shows in its stage. */
 import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Scene, View } from "../depth/depth-view";
 import { partsOf } from "./viewer-parts";
@@ -11,7 +11,6 @@ type OpenView = {
 
 export function depthSwitch(
   dialog: HTMLDialogElement,
-  toggle: HTMLButtonElement,
   photograph: { files: PhotoFile[]; width: number; height: number },
   onRest: (view: View) => void,
 ) {
@@ -39,17 +38,6 @@ export function depthSwitch(
   let opened: Promise<OpenView | undefined> | undefined;
   let loading: AbortController | undefined;
   let loads = 0;
-
-  const hideAll = (selector: string, hidden: boolean) => {
-    for (const part of dialog.querySelectorAll<HTMLElement>(selector))
-      part.hidden = hidden;
-  };
-  function showParts(depth: boolean) {
-    shown = depth;
-    hideAll("[data-photo-only]", depth);
-    hideAll("[data-depth-only]", !depth);
-    toggle.setAttribute("aria-pressed", String(depth));
-  }
 
   // Switching off and on again starts a new load before the last one ends, so
   // only the latest one hides the loading line or shows its error.
@@ -92,7 +80,7 @@ export function depthSwitch(
       if (view) opened?.then((open) => open?.goTo(view));
       return;
     }
-    showParts(true);
+    shown = true;
     loadingLine.textContent = "Loading the 3D view…";
     loadingLine.hidden = false;
     loading = new AbortController();
@@ -101,7 +89,7 @@ export function depthSwitch(
 
   function hide() {
     if (!shown) return;
-    showParts(false);
+    shown = false;
     // A view still loading stops, and one that has opened closes.
     loading?.abort();
     opened?.then((open) => open?.close());

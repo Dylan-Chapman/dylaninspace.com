@@ -13,16 +13,9 @@ interface Props {
   /** How wide to make the copy the page loads, in pixels. */
   loadWidth: number;
   transform: string;
-  /** A mask to cut it out with, in the photograph's pixels. */
-  mask?: string;
-  /**
-   * An SVG filter that turns the photograph into the negative in place of
-   * the usual one, such as one that prints faint gas darker.
-   */
-  filter?: string;
 }
 
-const { photo, loadWidth, transform, mask, filter } = Astro.props;
+const { photo, loadWidth, transform } = Astro.props;
 const small = await getImage({ src: photo, width: loadWidth, format: "webp" });
 ---
 
@@ -34,10 +27,5 @@ const small = await getImage({ src: photo, width: loadWidth, format: "webp" });
   height={photo.height}
   preserveAspectRatio="none"
   transform={transform}
-  mask={mask}
-  filter={filter}
-  class:list={[
-    "opacity-80 mix-blend-multiply",
-    !filter && "brightness-150 contrast-200 grayscale invert",
-  ]}
+  class="opacity-80 mix-blend-multiply brightness-150 contrast-200 grayscale invert"
 />

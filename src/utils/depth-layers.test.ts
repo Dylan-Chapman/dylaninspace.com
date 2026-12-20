@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { depthLayers, MOST_STARS } from "./depth-layers";
+import { depthLayers } from "./depth-layers";
 import type { GalaxyBehind } from "./galaxies-behind";
 import type { CatalogObject } from "./object-size";
 import type { PlateSolve, Stars } from "./stars";
@@ -113,28 +113,6 @@ it("places a galaxy behind at the distance its light has traveled", () => {
 
 it("keeps only the stars on the photograph bright enough to draw", () => {
   expect(layers.stars).toEqual([
-    { x: 500, y: 400, distance: 800, magnitude: 12 },
+    { x: 500, y: 400, distance: 800, magnitude: 12, color: 0 },
   ]);
-});
-
-it("keeps only the brightest stars when a field has too many to draw", () => {
-  const count = MOST_STARS + 100;
-  const crowded: Stars = {
-    ...stars,
-    count,
-    x: new Float32Array(count).fill(500),
-    y: new Float32Array(count).fill(400),
-    distance: new Float32Array(count).fill(1000),
-    magnitude: Uint16Array.from({ length: count }, (_, i) => 15000 - i),
-  };
-  const { stars: kept } = depthLayers({
-    objects: [],
-    behind: [],
-    stars: crowded,
-    solve: northUp,
-    width: 2000,
-    height: 1500,
-  });
-  expect(kept).toHaveLength(MOST_STARS);
-  expect(kept[0].magnitude).toBe((15000 - count + 1) / 1000);
 });

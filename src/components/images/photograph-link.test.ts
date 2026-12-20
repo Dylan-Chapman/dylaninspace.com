@@ -24,6 +24,16 @@ describe("a link to the photograph", () => {
     expect(address({})).toBe("#photograph?labels");
   });
 
+  it("opens the side view", () => {
+    expect(
+      photographLinkAddress({ side: true }, { ...photograph, side: true }),
+    ).toBe("#side");
+  });
+
+  it("stops the build when the image has no side view to open", () => {
+    expect(() => address({ side: true })).toThrow(/side view/);
+  });
+
   it("chooses the one object it names, without labeling the others", () => {
     expect(address({ object: "NGC 5474" })).toBe(
       "#photograph?object=NGC%205474",

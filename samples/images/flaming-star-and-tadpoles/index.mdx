@@ -11,7 +11,7 @@ object:
   simbad: IC 405
   distance: 1500
   # The catalog's size for IC 405 takes in far more than the photograph shows
-  # of it, so the depth figure uses these outlines, traced on the starless
+  # of it, so the side view uses these outlines, traced on the starless
   # photograph.
   outline: { x: 1890, y: 3400, width: 4120, height: 5900 }
   others:
@@ -62,6 +62,10 @@ plate-solve:
 depth:
   name: the Flaming Star Nebula
   starless: ../../../src/assets/images/flaming-star-and-tadpoles-starless.jpg
+side-view:
+  prints: true
+  caption: "The photograph pulled apart along the line from Earth. Each layer grows with its distance, as the photograph’s view does, so the nearby Flaming Star is drawn smallest."
+  alt: "Seen from the side, the photograph’s clouds sit at very different distances from Earth. The Flaming Star Nebula is nearest, at 1,500 light-years, among the nearer stars. The Spider and the Fly, IC 417 and NGC 1931, are about 7,000 light-years away, and IC 410, with the Tadpoles, is farthest, at about 11,000."
 ---
 
 It took me 13 nights to gather 76 hours of light for this four-panel mosaic.
@@ -78,9 +82,4 @@ Each is a cloud of gas and dust about 10 light-years long, shaped by radiation a
 
 The two nebulae look like neighbors in Auriga, but the light from the Tadpoles spent seven or eight times as long getting here.
 In the 3D view, the whole mosaic sits at the distance of the Flaming Star Nebula, about 1,500 light-years from Earth.
-The Tadpoles Nebula is actually 10,000–12,000 light-years away.
-
-<DepthFigure
-  caption="The photograph pulled apart along the line from Earth. Each layer grows with its distance, as the photograph’s view does, so the nearby Flaming Star is drawn smallest."
-  alt="Seen from the side, the photograph’s clouds sit at very different distances from Earth. The Flaming Star Nebula is nearest, at 1,500 light-years, among the nearer stars. The Spider and the Fly, IC 417 and NGC 1931, are about 7,000 light-years away, and IC 410, with the Tadpoles, is farthest, at about 11,000."
-/>
+The Tadpoles Nebula is actually <PhotographLink side>10,000–12,000 light-years away</PhotographLink>.

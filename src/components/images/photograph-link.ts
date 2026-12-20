@@ -7,7 +7,11 @@ import {
 } from "@/utils/stars";
 import { withGreekLetters } from "./depth/star-description/simbad";
 import type { Group, SkyPoint } from "./group";
-import { LABELED_PHOTO_ADDRESS, photoAddressOf } from "./viewer/viewer-address";
+import {
+  LABELED_PHOTO_ADDRESS,
+  photoAddressOf,
+  SIDE_ADDRESS,
+} from "./viewer/viewer-address";
 
 /** What an image's photograph can show, for checking the links in its text. */
 export interface InPhotograph {
@@ -17,6 +21,8 @@ export interface InPhotograph {
   behind: string[];
   /** Where a star is on the sky, by any name it's known by, for an image with star data. */
   starNamed?: (name: string) => SkyPoint | undefined;
+  /** Whether the viewer has a side view. */
+  side?: boolean;
 }
 
 export interface PhotographLinkProps {
@@ -26,6 +32,8 @@ export interface PhotographLinkProps {
   star?: string;
   /** Shows the galaxies behind. */
   behind?: boolean;
+  /** Opens the side view, which pulls the photograph apart along the line from Earth. */
+  side?: boolean;
 }
 
 const listIn = (names = "") =>
@@ -42,13 +50,21 @@ const listIn = (names = "") =>
  * can't show stops the build, since the link would open the viewer without it.
  */
 export function photographLinkAddress(
-  { object, star, behind = false }: PhotographLinkProps,
+  { object, star, behind = false, side = false }: PhotographLinkProps,
   photograph: InPhotograph | undefined,
 ) {
   if (!photograph) {
     throw new Error(
       "<PhotographLink> works only in an image's text, since it opens that image's photograph.",
     );
+  }
+  if (side) {
+    if (!photograph.side) {
+      throw new Error(
+        "<PhotographLink side> opens the side view, but the image has none. Give it a side-view in its front matter.",
+      );
+    }
+    return SIDE_ADDRESS;
   }
   const objects = listIn(object);
   const starNames = listIn(star);

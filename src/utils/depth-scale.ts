@@ -1,4 +1,4 @@
-/** Where a distance falls along a depth figure's axis, and the distances the axis marks. */
+/** Where a distance falls along the side view's axis, and the distances the axis marks. */
 
 // Below this ratio between the farthest and nearest objects, an axis in plain
 // light-years from Earth keeps the objects apart. Past it, the nearer ones

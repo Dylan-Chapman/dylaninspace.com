@@ -1,8 +1,8 @@
-/** What an image's depth figure places along the line from Earth: its objects, the galaxies behind and the stars. */
+/** What an image's side view places along the line from Earth: its objects, the galaxies behind and the stars. */
 import type { GalaxyBehind } from "./galaxies-behind.ts";
 import type { CatalogObject } from "./object-size.ts";
 import { outlineOnPhotograph } from "./other-objects.ts";
-import type { PlateSolve, Stars } from "./stars.ts";
+import type { PhotographedStar, PlateSolve, Stars } from "./stars.ts";
 
 type Outline = ReturnType<typeof outlineOnPhotograph>;
 
@@ -38,15 +38,15 @@ export interface DepthLayers {
   objects: { name: string; distance: number; outline: Outline }[];
   /** The galaxies behind, with the radius of their outline in the photograph's pixels. */
   behind: (Placed & { radius: number })[];
-  /** The stars on the photograph bright enough to draw, with their Gaia G magnitude. */
-  stars: (Placed & { magnitude: number })[];
+  /** The stars on the photograph bright enough to draw, with their Gaia G magnitude and color (BP − RP, in thousandths). */
+  stars: (Placed & { magnitude: number; color: number })[];
+  /** How the photograph shows its stars, if it has any. */
+  photographedStars?: PhotographedStar;
 }
 
-// Fainter stars, or more of them, build up near Earth, where the layers are
-// smallest, into a solid patch rather than shading. Judged by eye on the
-// Pinwheel and on Auriga, a field in the Milky Way with 41,000 such stars.
+// Fainter stars add only a haze too faint to see, and with every star under
+// it, Auriga's field in the Milky Way has about 41,000.
 const FAINTEST_STAR = 16;
-export const MOST_STARS = 2000;
 
 /**
  * The layers of a photograph `width` by `height` pixels: the objects the
@@ -98,12 +98,13 @@ export function depthLayers({
           y: stars.y[i],
           distance: stars.distance[i],
           magnitude: stars.magnitude[i] / 1000,
+          color: stars.color[i],
         }))
           .filter(
             ({ x, y, magnitude }) => magnitude < FAINTEST_STAR && inside(x, y),
           )
           .sort((a, b) => a.magnitude - b.magnitude)
-          .slice(0, MOST_STARS)
       : [],
+    photographedStars: stars?.photographed,
   };
 }

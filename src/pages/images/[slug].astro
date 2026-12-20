@@ -6,7 +6,6 @@ import { shownBehind } from "@/utils/galaxies-behind";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
-import DepthFigure from "@/components/images/depth-figure/DepthFigure.astro";
 import { degreesPerPixel } from "@/utils/stars";
 import { starFinderByName } from "@/components/images/photograph-link";
 import {
@@ -51,6 +50,7 @@ const {
   exposures,
   taken,
   depth,
+  "side-view": sideView,
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
@@ -67,18 +67,14 @@ Astro.locals.inPhotograph = {
     detailsFile && plateSolve
       ? starFinderByName(() => starsWithDetails(detailsFile), plateSolve)
       : undefined,
+  side: Boolean(sideView),
 };
-const layers = depthLayersOf(entry);
-Astro.locals.depthFigure =
-  layers && plateSolve
-    ? {
-        layers,
-        photograph: depth?.starless ?? image,
-        width: image.width,
-        height: image.height,
-        angle: (degreesPerPixel(plateSolve) * image.width * Math.PI) / 180,
-      }
-    : undefined;
+const layers = sideView && depthLayersOf(entry);
+if (sideView && !(layers && plateSolve)) {
+  throw new Error(
+    `${entry.id} has a side-view, which needs a plate-solve, the object's distance and what npm run catalog fetched.`,
+  );
+}
 const names = withSharplessName(object?.names ?? [], catalogSize);
 // What the other objects are compared with, in running text.
 const mainName = depth?.name ?? title.replace(/^The /, "the ");
@@ -127,8 +123,20 @@ const mainName = depth?.name ?? title.replace(/^The /, "the ");
         }
       : undefined
   }
+  sideView={
+    sideView &&
+    layers &&
+    plateSolve && {
+      ...sideView,
+      layers,
+      photograph: depth?.starless ?? image,
+      width: image.width,
+      height: image.height,
+      angle: (degreesPerPixel(plateSolve) * image.width * Math.PI) / 180,
+    }
+  }
   newer={newer}
   older={older}
 >
-  <Content components={{ ...mdxComponents, PhotographLink, DepthFigure }} />
+  <Content components={{ ...mdxComponents, PhotographLink }} />
 </ImagePage>

@@ -3,6 +3,7 @@
 // #3d?ly=1200000&ra=210.8023&dec=54.3489&object=NGC%205474, or, with the
 // objects labeled, #photograph?object=NGC%205474&labels. A group a link
 // shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
+// The side view's address is #side, or #side?labels.
 import type { View } from "../depth/depth-view";
 import type { Group, SkyPoint } from "../group";
 
@@ -10,16 +11,31 @@ import type { Group, SkyPoint } from "../group";
 export const VIEWER_ID = "photograph";
 const PHOTO_ADDRESS = `#${VIEWER_ID}`;
 const DEPTH_ADDRESS = "#3d";
+export const SIDE_ADDRESS = "#side";
 
-export const isDepthAddress = (hash: string) =>
-  hash === DEPTH_ADDRESS || hash.startsWith(`${DEPTH_ADDRESS}?`);
+const isAddressOf = (address: string) => (hash: string) =>
+  hash === address || hash.startsWith(`${address}?`);
+export const isDepthAddress = isAddressOf(DEPTH_ADDRESS);
+export const isPhotoAddress = isAddressOf(PHOTO_ADDRESS);
+const isSideAddress = isAddressOf(SIDE_ADDRESS);
 
-export const isPhotoAddress = (hash: string) =>
-  hash === PHOTO_ADDRESS || hash.startsWith(`${PHOTO_ADDRESS}?`);
+/** The views of the viewer: the photograph, the 3D view and the side view. */
+export type ViewerView = "photograph" | "3d" | "side";
 
-/** Whether `hash` opens the viewer. Without a 3D view, a 3D address is like any other. */
-export const isViewerAddress = (hash: string, has3d: boolean) =>
-  isPhotoAddress(hash) || (has3d && isDepthAddress(hash));
+/**
+ * Which view `hash` opens the viewer on, or nothing if it doesn't open the
+ * viewer. An image without a 3D view or a side view treats their addresses
+ * like any other.
+ */
+export function viewerViewIn(
+  hash: string,
+  has: { depth: boolean; side: boolean },
+): ViewerView | undefined {
+  if (isPhotoAddress(hash)) return "photograph";
+  if (has.depth && isDepthAddress(hash)) return "3d";
+  if (has.side && isSideAddress(hash)) return "side";
+  return undefined;
+}
 
 const valuesIn = (hash: string) =>
   new URLSearchParams(hash.slice(hash.indexOf("?") + 1 || hash.length));
@@ -62,7 +78,7 @@ export const LABELED_PHOTO_ADDRESS = withLabels(PHOTO_ADDRESS, true);
 
 /** Whether a viewer's address asks for the objects to be labeled. */
 export const labelsIn = (hash: string) =>
-  (isPhotoAddress(hash) || isDepthAddress(hash)) &&
+  (isPhotoAddress(hash) || isDepthAddress(hash) || isSideAddress(hash)) &&
   valuesIn(hash).has("labels");
 
 export function depthAddressOf(view: View) {
