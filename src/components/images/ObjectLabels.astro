@@ -36,6 +36,11 @@ interface Props extends HTMLAttributes<"div"> {
    * only drawn.
    */
   choosable?: boolean;
+  /**
+   * Cuts the rings off at the photograph's edges, for the page, where the sky
+   * is past them rather than the viewer's dark stage.
+   */
+  "clip-rings"?: boolean;
 }
 
 const {
@@ -43,6 +48,7 @@ const {
   width,
   height,
   choosable = false,
+  "clip-rings": clipRings = false,
   class: className,
   ...attributes
 } = Astro.props;
@@ -101,7 +107,10 @@ const ringSize = (radius: number) =>
     viewBox={`0 0 ${width} ${height}`}
     preserveAspectRatio="none"
     fill="none"
-    class="absolute inset-0 size-full overflow-visible"
+    class:list={[
+      "absolute inset-0 size-full",
+      clipRings ? "overflow-clip" : "overflow-visible",
+    ]}
   >
     {labels.map(({ outline: { x, y, rx, ry, rotation }, hidden }, i) => (
       <g
