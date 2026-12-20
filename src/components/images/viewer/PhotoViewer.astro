@@ -201,6 +201,19 @@ const STAGE_FOOT =
             Labels
           </button>
         )}
+        {side?.stars && (
+          <button
+            type="button"
+            data-stars-toggle
+            data-side-only
+            hidden
+            aria-pressed="true"
+            class="viewer-button group inline-flex items-center gap-2"
+          >
+            <SwitchMark />
+            Stars
+          </button>
+        )}
         {(depth || side) && (
           <ViewChoice
             depth={Boolean(depth)}

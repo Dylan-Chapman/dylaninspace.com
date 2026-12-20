@@ -178,6 +178,11 @@ export function sideTurn(stage: HTMLElement, signal: AbortSignal) {
 
   return {
     show: () => void start(),
+    /** Shows or hides the stars, whether drawn or as the image of their light. */
+    showStars(on: boolean) {
+      for (const stars of [canvas, part("glow")])
+        stars?.classList.toggle("invisible", !on);
+    },
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {
       if (!turnable) return false;

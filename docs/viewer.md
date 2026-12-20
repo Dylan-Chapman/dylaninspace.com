@@ -328,6 +328,8 @@ An object gets no print when it's too small to show more than a smudge, or when 
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 Without JavaScript it keeps a width of its own and scrolls sideways instead.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.
+In their place in the bar, a "Stars" switch hides the stars, which can veil the clouds and the galaxies behind, so the objects and their names stand out.
+It's on whenever the viewer opens, and it isn't kept in the address, since the drawing is about where the objects are, and the stars are only part of the scene.
 
 ## The address
 

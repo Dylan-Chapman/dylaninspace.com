@@ -319,6 +319,14 @@ function setUp(
       choose(button.dataset.view as ViewerView),
     );
   }
+  const starsButton = dialog.querySelector<HTMLButtonElement>(
+    "[data-stars-toggle]",
+  );
+  starsButton?.addEventListener("click", () => {
+    const on = starsButton.getAttribute("aria-pressed") !== "true";
+    starsButton.setAttribute("aria-pressed", String(on));
+    side?.showStars(on);
+  });
   labelsButton?.addEventListener("click", () => {
     showLabels(!labeled);
     replaceAddress(withLabels(location.hash, labeled));
