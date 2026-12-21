@@ -311,6 +311,18 @@ function setUp(
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });
+  // A link within the viewer, such as one to another trip, keeps the labels
+  // as they are, since following an address shows or hides them.
+  dialog.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as Element;
+      const viewLink = target.closest<HTMLAnchorElement>("a[href^='#']");
+      if (viewLink && viewerViewIn(viewLink.hash, has))
+        viewLink.hash = withLabels(viewLink.hash, labeled);
+    },
+    { signal: leavingPage },
+  );
   followAddress();
 
   part("close").addEventListener("click", () => dialog.close());
