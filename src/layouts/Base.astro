@@ -14,7 +14,7 @@ interface Props {
   "neutral-sky"?: boolean;
 }
 
-const { "neutral-sky": neutralSky, ...seo } = Astro.props;
+const { "neutral-sky": neutralSky } = Astro.props;
 ---
 
 <!doctype html>
@@ -32,7 +32,7 @@ const { "neutral-sky": neutralSky, ...seo } = Astro.props;
     <Font cssVariable="--font-plex-mono" />
     <PaperEdges />
     <slot name="head" />
-    <SeoHead {...seo} />
+    <SeoHead {...Astro.props} />
     <ClientRouter />
   </head>
 

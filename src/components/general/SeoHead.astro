@@ -23,7 +23,12 @@ interface Props {
   share?: ShareImage;
   /** When an entry was published, which marks the page as an article. */
   published?: Date;
+  /** The page is on the gray sky, so the toolbar should be gray too. */
+  "neutral-sky"?: boolean;
 }
+
+// The gray sky's own color, before its haze and grain.
+const NEUTRAL_SKY = "#161616";
 
 const {
   title,
@@ -35,6 +40,7 @@ const {
     height: 630,
   },
   published,
+  "neutral-sky": neutralSky,
 } = Astro.props;
 
 const site = Astro.site ?? config.url;
@@ -52,7 +58,7 @@ const image = new URL(share.src, site).href;
 {description && <meta name="description" content={description} />}
 {!notFound && <link rel="canonical" href={url} />}
 {/* The sky's color, for browsers that tint their toolbar to match the page. */}
-<meta name="theme-color" content={SKY} />
+<meta name="theme-color" content={neutralSky ? NEUTRAL_SKY : SKY} />
 
 <meta property="og:site_name" content={config.title} />
 <meta property="og:title" content={title ?? config.title} />

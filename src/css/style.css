@@ -3,8 +3,9 @@
 /*
  * Design tokens.
  *
- * Two surfaces share one vocabulary: the "sky" (dark indigo) that fills every
- * page, and "paper" (warm cream) laid on top of it in pieces. Components use
+ * Two surfaces share one vocabulary: the "sky" (dark indigo, or gray in the
+ * Images section) that fills every page, and "paper" (warm cream) laid on top
+ * of it in pieces. Components use
  * the semantic tokens (surface / ink / rule / accent) so they work on either.
  */
 @theme static {
@@ -138,8 +139,8 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
-  /* A shade darker than the blue sky, the same gray as the viewer, so
-     opening a photograph doesn't change the color around it. */
+  /* A shade darker than the blue sky, and nearly the same gray as the
+     viewer, so opening a photograph barely changes the color around it. */
   html.night-neutral {
     background:
       url("../assets/textures/grain-dark.webp"),
