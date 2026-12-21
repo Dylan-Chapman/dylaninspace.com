@@ -119,8 +119,9 @@ const keys = "side-view-keys";
     </div>
     <p class="caption max-w-3xl text-center">{caption}</p>
   </div>
-  <div class="pointer-events-none absolute inset-x-0 top-4 flex justify-center px-4">
+  <div class="pointer-events-none absolute inset-x-0 top-4 flex flex-col items-center gap-2 px-4">
     <StageHint name="side" actions={hintActions(viewerGestures(false).side)} />
+    <p data-side-loading hidden class="label text-ink-muted"></p>
   </div>
 </div>
 {/*

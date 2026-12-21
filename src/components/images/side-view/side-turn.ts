@@ -28,8 +28,13 @@ const between = (
   scale: number,
 ) => Math.min(Math.max(usual, smallest / scale), largest / scale);
 
-const load = (image: Element) =>
-  image.setAttribute("href", (image as SVGElement).dataset.href!);
+/** Loads a cut-out's image, and says whether it loaded. */
+const load = (image: SVGElement) =>
+  new Promise<boolean>((done) => {
+    image.addEventListener("load", () => done(true), { once: true });
+    image.addEventListener("error", () => done(false), { once: true });
+    image.setAttribute("href", image.dataset.href!);
+  });
 
 const turnWithin = (turn: number) =>
   Math.min(Math.max(turn, TURNS.least), TURNS.most);
@@ -57,7 +62,7 @@ export function sideTurn(
   const edges = part("edges")!;
   const behind = part("behind")!;
   const front = part("front")!;
-  const layers = [...holder.querySelectorAll("[data-side-layer]")];
+  const layers = [...holder.querySelectorAll<SVGElement>("[data-side-layer]")];
   const canvas = part<HTMLCanvasElement>("stars")!;
   const backdrop = svg.querySelector("rect")!;
   const scroller = holder.parentElement!;
@@ -235,14 +240,18 @@ export function sideTurn(
     if (on) void loadStars();
   }
 
-  layers.forEach(load);
   const keys = stage.querySelector("[data-side-keys]");
   if (keys) svg.setAttribute("aria-describedby", keys.id);
+  const cutOutsLoaded = Promise.all(layers.map(load)).then((loaded) =>
+    loaded.every(Boolean),
+  );
   listen();
   draw();
   showStars(starsShown);
 
   return {
+    /** Whether every object cut out of the photograph loaded, once they've all finished. */
+    cutOutsLoaded,
     showStars,
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {
