@@ -154,6 +154,18 @@ describe("what In the sky says about the objects, grouped by distance", () => {
   const said = (objects: OtherObject[], main: MainObject = pinwheel) =>
     alsoInView(objects, main);
 
+  it("calls an object by the entry's name for it, capitalized when it starts the sentence", () => {
+    const flamingStar = { name: "the Flaming Star Nebula", distance: 1500 };
+    expect(
+      said(
+        [{ ...at("IC 410", 11_000), name: "the Tadpoles Nebula" }],
+        flamingStar,
+      ),
+    ).toBe(
+      "The Tadpoles Nebula lies about seven times as far away as the Flaming Star Nebula.",
+    );
+  });
+
   it("names the companions and the galaxies farther away together, nearest first", () => {
     expect(
       said([
@@ -254,6 +266,21 @@ describe("what the 3D view's panel says about an object", () => {
       realSize: "About 40,000 light-years from end to end",
       distance: "22 million light-years, the middle of nine measurements",
     });
+  });
+
+  it("goes by the entry's name for it when there is one, as a label starts it", () => {
+    expect(
+      objectInView(
+        {
+          simbad: "IC 410",
+          name: "the Tadpoles Nebula",
+          type: "Emission nebula",
+          catalog: ngc5474,
+        },
+        pinwheel,
+        northUp,
+      ).name,
+    ).toBe("Tadpoles Nebula");
   });
 
   it("is outlined where the entry traces it, rather than at the catalog's size", () => {

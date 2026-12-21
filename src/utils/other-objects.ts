@@ -17,6 +17,8 @@ import { skyToPixel, type PlateSolve } from "./stars.ts";
 export interface OtherObject {
   /** The name SIMBAD knows it by, as the entry gives it, such as `NGC 5474`. */
   simbad: string;
+  /** What running text calls it, such as "the Tadpoles Nebula", when the entry gives a name people know better than its catalog name. */
+  name?: string;
   /** The kind of object, written as a heading would start it, such as `Dwarf galaxy`. */
   type: string;
   catalog: CatalogObject;
@@ -202,7 +204,7 @@ const listed = (names: string[]) =>
  */
 export function alsoInView(objects: OtherObject[], main: MainObject) {
   const clauses = groupedByDistance(objects, main).map(({ objects, text }) => {
-    const names = listed(objects.map((object) => readableName(object.simbad)));
+    const names = listed(objects.map(nameInText));
     const one = objects.length === 1;
     return text
       ? `${names} ${one ? "lies" : "lie"} ${text}`
@@ -319,7 +321,7 @@ export function objectInView(
   const measured = object.distance === undefined && catalog.distance;
   return {
     simbad,
-    name: readableName(simbad),
+    name: labelName(nameInText(object)),
     wikipedia: catalog.wikipedia,
     kind: type,
     text: distanceText(lightYears, main, catalog),
@@ -339,8 +341,14 @@ export function objectInView(
   };
 }
 
-/** What a label calls the photographed object, from what running text calls it: "Flaming Star Nebula" for "the Flaming Star Nebula". */
-export const photographedLabel = (name: string) =>
+/** What running text calls another object: the entry's name for it, or else its catalog name, such as "NGC 5474". */
+export const nameInText = ({
+  simbad,
+  name,
+}: Pick<OtherObject, "simbad" | "name">) => name ?? readableName(simbad);
+
+/** What a label calls an object, from what running text calls it: "Flaming Star Nebula" for "the Flaming Star Nebula". */
+export const labelName = (name: string) =>
   capitalized(name.replace(/^the /, ""));
 
 /**
@@ -354,7 +362,7 @@ export function photographedInView(
 ): ObjectInView {
   return {
     ...objectInView(object, main, solve),
-    name: photographedLabel(main.name),
+    name: labelName(main.name),
     text: distanceText(distanceOf(object), { name: main.name }),
   };
 }

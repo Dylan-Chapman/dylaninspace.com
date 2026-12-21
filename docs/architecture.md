@@ -249,6 +249,7 @@ SIMBAD keeps some clouds in records apart from the objects they belong to, such 
 It saves what it finds in the entry's folder as `catalog.json`.
 The page adds the Sharpless name after the `names` under `object` in `index.mdx`, unless they already include the cloud, so the script never edits the entry; the other names stay as typed, since SIMBAD doesn't list Caldwell numbers.
 The entry can also list other objects in the photograph under `others` in `object`, each with its `simbad` name and its kind as the page should write it.
+One that people know better by another name, such as IC 410 as the Tadpoles Nebula, gives it in `name`, which the page and the viewer show in place of the catalog name.
 For each of them the script saves the same size, where SIMBAD puts it on the sky and its distance: the middle of the distances SIMBAD lists measurements of.
 That middle can lag behind newer measurements, such as Gaia's distances to clusters, so an entry can give an object its own `distance`, which "In the sky", the viewer and the side view all use instead.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.

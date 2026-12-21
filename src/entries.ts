@@ -22,11 +22,7 @@ import {
   type StarDetails,
 } from "@/utils/stars";
 import { depthLayers, type DepthLayers } from "@/utils/depth-layers";
-import {
-  readableName,
-  type Catalog,
-  type CatalogObject,
-} from "@/utils/object-size";
+import { type Catalog, type CatalogObject } from "@/utils/object-size";
 import {
   markingHidden,
   shownBehind,
@@ -34,8 +30,9 @@ import {
 } from "@/utils/galaxies-behind";
 import { LABEL_CHOICES_FILE, type LabelChoices } from "@/utils/label-choices";
 import {
+  labelName,
+  nameInText,
   outlineOnPhotograph,
-  photographedLabel,
   tracedOutline,
   type OtherObject,
   type TracedOutline,
@@ -279,18 +276,18 @@ export function depthLayersOf(image: ImageEntry) {
     (worked ??= depthLayers({
       objects: [
         {
-          name: photographedLabel(photographedName(image)),
+          name: labelName(photographedName(image)),
           distance,
           outline,
           catalog: catalog.size,
         },
         ...others
           .filter((other) => !other["hide-in-side-view"])
-          .map(({ simbad, distance, outline }) => ({
-            name: readableName(simbad),
-            distance,
-            outline,
-            catalog: fetched.get(simbad),
+          .map((other) => ({
+            name: labelName(nameInText(other)),
+            distance: other.distance,
+            outline: other.outline,
+            catalog: fetched.get(other.simbad),
           })),
       ],
       behind: shownBehind(catalog.behind),
@@ -331,12 +328,12 @@ export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
     scale: image.measuredScale,
     objects: [
       {
-        name: photographedLabel(photographedName(image)),
+        name: labelName(photographedName(image)),
         under: "object:",
         ...start(outline, catalog.size),
       },
       ...others.map((other, i) => ({
-        name: readableName(other.simbad),
+        name: labelName(nameInText(other)),
         under: `- simbad: ${other.simbad}`,
         ...start(other.outline, catalog.others[i]?.catalog),
       })),

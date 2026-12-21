@@ -143,6 +143,13 @@ const images = defineCollection({
               .array(
                 z.object({
                   simbad: z.string(),
+                  /**
+                   * What running text calls it, such as `the Tadpoles
+                   * Nebula`, when people know it better by that than by its
+                   * catalog name. The labels, "In the sky" and the side view
+                   * name it so. Without it, they use its catalog name.
+                   */
+                  name: z.string().optional(),
                   sharpless,
                   type: z.string(),
                   distance: z.number().positive().optional(),
