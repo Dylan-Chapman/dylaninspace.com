@@ -160,6 +160,15 @@
   );
 }
 
+/* The list a dropdown in the viewer's bars opens, in the bars' colors, for the
+   browsers that color the list from the page. */
+@utility bar-options {
+  & > option {
+    background-color: var(--color-night-950);
+    color: var(--ink);
+  }
+}
+
 /* Small uppercase mono used for labels, dates and metadata. It's a little
    heavier than the body text, so the small letters don't look faint on paper
    or thin on the sky. */

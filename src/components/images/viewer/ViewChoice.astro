@@ -48,10 +48,9 @@ const keysFor = (value: string) => (value === "3d" ? depthKeys : undefined);
   </div>
   <label class="relative inline-flex items-center border border-rule sm:hidden">
     <span class="sr-only">View</span>
-    {/* The options are dark too, for the browsers that color the open list. */}
     <select
       aria-describedby={depth ? depthKeys : undefined}
-      class="cursor-pointer appearance-none bg-transparent py-1 pr-7 pl-2.5 text-ink uppercase focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent [&>option]:bg-night-950 [&>option]:text-ink"
+      class="cursor-pointer appearance-none bg-transparent py-1 pr-7 pl-2.5 text-ink uppercase focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent bar-options"
     >
       {views.map(({ value, name }) => (
         <option value={value}>{name}</option>
