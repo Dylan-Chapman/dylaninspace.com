@@ -17,9 +17,9 @@ import { TURNS } from "./turned-view";
 // the drawing turns it from straight on to edge-on.
 const DEGREES_PER_PIXEL = 0.12;
 const DEGREES_PER_KEY = 5;
-// A notch of a mouse wheel scrolls about 100 pixels, so it turns the drawing
+// A notch of a mouse wheel scrolls about this far, so it turns the drawing
 // as far as an arrow key does.
-const DEGREES_PER_SCROLLED_PIXEL = 0.05;
+const PIXELS_PER_NOTCH = 100;
 const PIXELS_PER_LINE = 16;
 // The sizes the names and the axis's numbers are kept between, in pixels of
 // the screen, so they stay readable when the drawing fits a phone's width and
@@ -201,19 +201,24 @@ export function sideTurn(
     };
     holder.addEventListener("pointerup", lift, { signal });
     holder.addEventListener("pointercancel", lift, { signal });
-    // Scrolling down, or swiping left on a trackpad as dragging left does,
-    // turns the drawing toward edge-on. At either end of the turn the wheel
-    // scrolls as usual, so a short screen can still reach the caption.
+    // Swiping left on a trackpad turns the drawing toward edge-on, as
+    // dragging left does, and so does scrolling down while the stage has
+    // nothing to scroll. On a short screen, scrolling up and down moves the
+    // stage instead, so the reader can reach the caption without losing the
+    // turn they chose.
     holder.addEventListener(
       "wheel",
       (event) => {
         const { deltaX, deltaY } = event;
-        const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+        const sideways = Math.abs(deltaX) > Math.abs(deltaY);
+        if (!sideways && scroller.scrollHeight > scroller.clientHeight) return;
         const pixels = [1, PIXELS_PER_LINE, holder.clientHeight][
           event.deltaMode
         ];
         const next = turnWithin(
-          turn + delta * pixels * DEGREES_PER_SCROLLED_PIXEL,
+          turn +
+            ((sideways ? deltaX : deltaY) * pixels * DEGREES_PER_KEY) /
+              PIXELS_PER_NOTCH,
         );
         if (next === turn) return;
         event.preventDefault();

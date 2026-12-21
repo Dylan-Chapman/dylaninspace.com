@@ -314,8 +314,8 @@ They get both panels of the still finder chart instead.
 
 The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
 It opens at the entry's turn, and the reader can turn it to the side by dragging it, by scrolling over it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
-Scrolling down, or swiping left on a trackpad as dragging left does, turns it toward edge-on, a notch of the wheel as far as an arrow key.
-At either end of the turn the wheel scrolls the stage as usual, so a short screen can still reach the caption.
+Swiping left on a trackpad turns it toward edge-on, as dragging left does, and so does scrolling down, a notch of the wheel as far as an arrow key.
+On a screen too short for the drawing and its caption, scrolling up and down moves the stage instead, so the reader can reach the caption without losing the turn they chose.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 It rises and falls a little as it turns instead, staying centered on its own height, since sizing it to fit everywhere it would reach at any turn leaves it smaller at every one.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
