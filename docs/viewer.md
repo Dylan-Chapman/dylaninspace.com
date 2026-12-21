@@ -59,7 +59,7 @@ An image that lists no other objects doesn't label it, since the photograph show
 Its panel gives its own distance, rather than comparing it with itself as the others' panels do.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
-Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.
+Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen, unless its ring is too large to point inside, as described below.
 A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`; then it goes below when there's room.
 That list is for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star.
 When there's room neither above nor below, a name goes to the right of its ring, or else the left, with its short line turned sideways.
@@ -74,7 +74,7 @@ Zooming in on the photograph enlarges the rings with it, but the lines and names
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
 Pointing anywhere inside a ring finds it only while the ring is small on the screen, like a button, such as IC 417's with the whole Flaming Star mosaic in view.
 A larger ring covers so much of the view that pointing inside it is looking around, so it's chosen by its name, and a click inside it deselects, as a click elsewhere does.
-So its name always shows, even a galaxy behind's, and even when the name has no room clear of the others, since otherwise nothing could choose it.
+So its name always shows, even for a galaxy behind and even with no room clear of the other names, since otherwise the pointer couldn't choose it.
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
@@ -93,7 +93,8 @@ The Controls card lists N for the photograph as "Choose the next marked one", wh
 In the 3D view, the labels follow the objects as the reader travels, except on the trip in from the ground, where the photograph is a small patch of the sky.
 
 The labels also ring the galaxies far behind the photographed object that show in the photograph, which `npm run catalog` finds and saves in the entry's `behind.json`.
-A photograph can show dozens, so they get rings but no names, and each is named only while it's pointed at or chosen; its name takes no room from the others'.
+A photograph can show dozens, so they get rings but no names, and each is named only while it's pointed at or chosen, or while its ring is too large to point inside.
+They're usually the smallest objects, so their names are placed last and don't move the others'.
 Every ring is drawn a little outside its object's outline, so its line lies in the sky around a small galaxy rather than over it, and even a galaxy a few pixels across gets one.
 Its panel leads with how long ago we see it as it was, compared with the photographed object, since that's what makes a smudge a few pixels across worth a look.
 They stay in the viewer: the page's preview of the labels shows only the objects the entry lists.

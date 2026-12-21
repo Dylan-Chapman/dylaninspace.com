@@ -151,8 +151,9 @@ export function photoLabels(
         element.toggleAttribute(attribute, on);
   }
 
-  // Only names that show take up room. A galaxy behind is the smallest of
-  // them, so naming one as it's pointed at doesn't move the others.
+  // Only names that show take up room. Names are placed largest first, and a
+  // galaxy behind is usually the smallest, so naming one doesn't move the
+  // others.
   function place() {
     if (!marks) return;
     const { scale } = zoom.placement;

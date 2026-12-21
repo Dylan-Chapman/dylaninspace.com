@@ -65,8 +65,8 @@ export const canPointInside = (
 /**
  * Which outline holds a point, or comes within `reach` pixels of it, or -1.
  * Where outlines overlap, the smallest is found, as it would be hard to point
- * at otherwise. An outline too large on the `stage` to point inside, or left
- * out as undefined, can't be found.
+ * at otherwise. An outline too large on the `stage` to point inside can't be
+ * found by pointing inside it, and one left out as undefined can't be found.
  */
 export function smallestAt(
   outlines: (Outline | undefined)[],
