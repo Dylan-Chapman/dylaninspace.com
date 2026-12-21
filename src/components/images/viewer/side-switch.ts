@@ -12,22 +12,31 @@ export function sideSwitch(
   let side: ReturnType<typeof sideTurn> | undefined;
   let starsShown = false;
 
+  // Whatever fails to load is tried again the next time the side view opens.
   async function load() {
     loadingLine.textContent = "Loading the distances…";
     loadingLine.hidden = false;
     try {
-      const { sideTurn } = await import("../side-view/side-turn");
-      if (leavingPage.aborted) return;
-      side = sideTurn(stage, { starsShown, starsMissing, signal: leavingPage });
+      if (!side) {
+        const { sideTurn } = await import("../side-view/side-turn");
+        if (leavingPage.aborted) return;
+        side = sideTurn(stage, {
+          starsShown,
+          starsMissing,
+          signal: leavingPage,
+        });
+      }
     } catch (error) {
       console.error(error);
       loadingLine.textContent = "The distances didn’t load.";
-      // A failed load is tried again the next time the side view opens.
       loading = undefined;
       return;
     }
-    if (await side.cutOutsLoaded) loadingLine.hidden = true;
-    else loadingLine.textContent = "Part of the photograph didn’t load.";
+    if (await side.loadCutOuts()) loadingLine.hidden = true;
+    else {
+      loadingLine.textContent = "Part of the photograph didn’t load.";
+      loading = undefined;
+    }
   }
 
   return {

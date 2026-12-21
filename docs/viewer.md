@@ -393,7 +393,7 @@ On an axis in powers of ten, every mark is numbered when the numbers have room, 
 Its hint says the reader can drag it, and its Controls card lists that and the arrow keys; it has no zoom.
 The page draws it once it's opened, fitted to the stage, and again for each turn; the build gives only what it shows, since a drawing made in advance would be replaced before the reader saw it.
 A line under the hint says it's loading until the drawing and every cut-out are there, and says so if they didn't load.
-If the whole drawing failed, opening the view again tries again.
+Opening the view again tries again to load whatever failed.
 The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.

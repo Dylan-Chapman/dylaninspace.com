@@ -234,6 +234,17 @@ export function sideTurn(
     canvas.hidden = false;
   }
 
+  let cutOutsMissing = layers;
+  /**
+   * Loads the objects cut out of the photograph that haven't loaded yet, and
+   * says whether all of them have now.
+   */
+  async function loadCutOuts() {
+    const loaded = await Promise.all(cutOutsMissing.map(load));
+    cutOutsMissing = cutOutsMissing.filter((_, i) => !loaded[i]);
+    return cutOutsMissing.length === 0;
+  }
+
   /** Shows or hides the stars, loading them the first time they're shown. */
   function showStars(on: boolean) {
     canvas.classList.toggle("invisible", !on);
@@ -242,16 +253,12 @@ export function sideTurn(
 
   const keys = stage.querySelector("[data-side-keys]");
   if (keys) svg.setAttribute("aria-describedby", keys.id);
-  const cutOutsLoaded = Promise.all(layers.map(load)).then((loaded) =>
-    loaded.every(Boolean),
-  );
   listen();
   draw();
   showStars(starsShown);
 
   return {
-    /** Whether every object cut out of the photograph loaded, once they've all finished. */
-    cutOutsLoaded,
+    loadCutOuts,
     showStars,
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {
