@@ -138,15 +138,16 @@ const STAGE_FOOT =
   */}
   <div class="flex h-full flex-col overflow-clip">
     {/*
-      Below the md breakpoint the title gets a row of its own, so it isn't cut
-      short. On a zoomed-in page the buttons wrap rather than run off the
-      screen. Phones leave out the zoom buttons and set the others closer
-      together so they fit on one row, since pinching and double-tapping zoom
-      there.
+      Below the md breakpoint the title gets a row of its own with Close at
+      its end, so the title keeps most of the width and Close stays in the
+      same place in every view.
+      On a zoomed-in page the buttons wrap rather than run off the screen.
+      Phones leave out the zoom buttons and set the others closer together so
+      they fit on one row, since pinching and double-tapping zoom there.
     */}
     <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 relative z-10 border-b border-rule see-through px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
-      <p class="min-w-0 flex-1 truncate text-ink max-md:basis-full">{title}</p>
-      <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-sm:gap-x-1">
+      <p class="min-w-0 flex-1 truncate text-ink">{title}</p>
+      <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-md:order-last max-md:basis-full max-sm:gap-x-1">
         <div
           data-photo-only
           class="flex items-center gap-1 pointer-coarse:max-sm:hidden"
@@ -224,10 +225,10 @@ const STAGE_FOOT =
             depthKeys={`${id}-depth-keys`}
           />
         )}
-        <button type="button" data-close class="viewer-button">
-          Close
-        </button>
       </div>
+      <button type="button" data-close class="viewer-button">
+        Close
+      </button>
     </div>
     {/*
       The panel about a chosen star or object goes beside the stage on a

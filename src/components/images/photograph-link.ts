@@ -8,6 +8,7 @@ import {
 import { withGreekLetters } from "./shared/star-description/simbad";
 import type { Group, SkyPoint } from "./shared/group";
 import {
+  depthAddressOf,
   LABELED_PHOTO_ADDRESS,
   photoAddressOf,
   SIDE_ADDRESS,
@@ -21,6 +22,8 @@ export interface InPhotograph {
   behind: string[];
   /** Where a star is on the sky, by any name it's known by, for an image with star data. */
   starNamed?: (name: string) => SkyPoint | undefined;
+  /** The SIMBAD names of the objects with a 3D trip of their own, for an image with star data. */
+  trips?: string[];
   /** Whether the viewer has a side view. */
   side?: boolean;
 }
@@ -34,6 +37,8 @@ export interface PhotographLinkProps {
   behind?: boolean;
   /** Opens the side view, which pulls the photograph apart along the line from Earth. */
   side?: boolean;
+  /** Opens the 3D view on the trip to one object, by its name in SIMBAD. */
+  trip?: string;
 }
 
 const listIn = (names = "") =>
@@ -50,7 +55,7 @@ const listIn = (names = "") =>
  * can't show stops the build, since the link would open the viewer without it.
  */
 export function photographLinkAddress(
-  { object, star, behind = false, side = false }: PhotographLinkProps,
+  { object, star, behind = false, side = false, trip }: PhotographLinkProps,
   photograph: InPhotograph | undefined,
 ) {
   if (!photograph) {
@@ -65,6 +70,15 @@ export function photographLinkAddress(
       );
     }
     return SIDE_ADDRESS;
+  }
+  if (trip !== undefined) {
+    if (!photograph.trips?.includes(trip)) {
+      throw new Error(
+        `<PhotographLink trip="${trip}"> opens a 3D trip the image doesn't have. ` +
+          `Use the SIMBAD name of an object the entry gives trip-in-3d, in an image with star data. Trips: ${photograph.trips?.join(", ") || "none"}.`,
+      );
+    }
+    return depthAddressOf({ to: trip });
   }
   const objects = listIn(object);
   const starNames = listIn(star);

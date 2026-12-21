@@ -69,6 +69,12 @@ Astro.locals.inPhotograph = {
     detailsFile && plateSolve
       ? starFinderByName(() => starsWithDetails(detailsFile), plateSolve)
       : undefined,
+  trips:
+    depth && distance && starFileOf(entry)
+      ? others
+          .filter((other) => other["trip-in-3d"])
+          .map(({ simbad }) => simbad)
+      : [],
   side: Boolean(sideView),
 };
 const names = withSharplessName(object?.names ?? [], catalogSize);

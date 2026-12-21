@@ -34,6 +34,17 @@ describe("a link to the photograph", () => {
     expect(() => address({ side: true })).toThrow(/side view/);
   });
 
+  it("opens the 3D view on the trip to one object", () => {
+    const withTrip = { ...photograph, trips: ["IC 410"] };
+    expect(photographLinkAddress({ trip: "IC 410" }, withTrip)).toBe(
+      "#3d?to=IC%20410",
+    );
+  });
+
+  it("stops the build when the object has no trip of its own", () => {
+    expect(() => address({ trip: "NGC 5474" })).toThrow(/NGC 5474/);
+  });
+
   it("chooses the one object it names, without labeling the others", () => {
     expect(address({ object: "NGC 5474" })).toBe(
       "#photograph?object=NGC%205474",

@@ -31,6 +31,8 @@ The About and Controls cards stay solid, since they open over the panel and text
 The viewer, its cards and the trip in from the ground are neutral gray rather than the site's night blue, like the rest of the Images section, since a tint around a photograph changes how its colors look.
 The 3D view's space around the photograph is the same gray as the plain viewer's, so switching between them at Earth changes nothing.
 
+On a phone, the bar's title has a row of its own with "Close" at its end, so "Close" stays in the same place in every view.
+
 ## Hints and keys
 
 A short hint at the bottom of each view lists what the reader can do there, such as "Scroll to zoom · drag to move", worded for a mouse or for a touch screen.
@@ -192,7 +194,9 @@ Each gives its distance too, such as "Tadpoles Nebula, 11,000 light-years", so t
 On a phone the choice shows the name only and goes on a line of its own, where it's shortened to "To" on the narrowest screens and a name too long is cut short, but its list, which opens in the phone's own picker, still gives each distance.
 The About card says it in a sentence too, only on an image with more than one trip: the object lies at a very different distance from the photographed one, so it gets a trip of its own, through the part of the photograph around it.
 Choosing one changes the address, so Back returns to the last one, and the labels stay as they were.
+Closing the viewer goes back over all of them at once, so Back then leaves the page rather than opening the viewer again.
 The Distances view, which shows how far apart they are, links to each trip under its print, and an object's panel, in either view, links to its trip as "Travel to the Tadpoles Nebula in 3D".
+A link in the image's text can open a trip too, as [`spec.md`](spec.md) describes.
 
 ## Choosing a star
 

@@ -132,12 +132,14 @@ A link can name several objects, separated by commas, such as `<PhotographLink o
 It opens the viewer showing them together with none chosen, so the reader sees them side by side and can click one to read about it.
 `<PhotographLink behind>` shows the galaxies far behind the photographed object in the same way, as rings without names.
 A link can point at stars too, by the name SIMBAD gives them, such as `<PhotographLink star="HD 46150, HD 46223">two very massive O-type stars</PhotographLink>`, for an image whose photograph has its stars' details for the 3D view.
-Without `object`, `star` or `behind`, the link opens the viewer with every object labeled instead, for text about all of them at once.
+`<PhotographLink trip="IC 410">` opens the 3D view on the trip to one object, for text about how far away it is.
+In a browser that can't show the 3D view, it opens the photograph instead.
+Without any of these, the link opens the viewer with every object labeled instead, for text about all of them at once.
 The reader can look, close the viewer and keep reading where they were.
 Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most and once for each thing, so the text doesn't turn into a tour.
 The link's words say what it shows, as any link's do.
 A sentence can't start with the link, since Prettier puts a blank line before a line that starts with a component and so splits the paragraph in two.
-The build stops if `object` names something the photograph doesn't label, if `star` names a star its details don't list, or if `behind` is used where no galaxy behind is labeled, since the link would open the viewer with nothing to show.
+The build stops if `object` names something the photograph doesn't label, if `star` names a star its details don't list, if `behind` is used where no galaxy behind is labeled, or if `trip` names an object with no trip of its own, since the link would open the viewer with nothing to show.
 Without JavaScript there's no viewer to open, so the words read as plain text.
 
 ### The finder chart
