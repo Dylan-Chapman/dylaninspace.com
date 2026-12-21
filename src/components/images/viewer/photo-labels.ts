@@ -85,7 +85,7 @@ export function photoLabels(
   const isLarge = (object: number) =>
     !canPointInside(ringOnStage(object), stage);
   // A galaxy behind is named only while it's pointed at or chosen, or while
-  // its ring is too large to point at, when its name is the way to choose it.
+  // its ring is too large to point at.
   const named = (object: number) =>
     !objects[object].behind ||
     object === chosen ||
@@ -152,8 +152,7 @@ export function photoLabels(
   }
 
   // Only names that show take up room. Names are placed largest first, and a
-  // galaxy behind is usually the smallest, so naming one doesn't move the
-  // others.
+  // galaxy behind is usually the smallest, so naming one doesn't move the others.
   function place() {
     if (!marks) return;
     const { scale } = zoom.placement;

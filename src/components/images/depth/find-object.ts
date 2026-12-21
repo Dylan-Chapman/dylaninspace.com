@@ -45,7 +45,7 @@ export function objectFinder({
      * The object whose outline holds a point of the stage, in pixels from
      * its middle, or comes within `reach` pixels of it, or -1. Where outlines
      * overlap, the smallest is found, as it would be hard to point at
-     * otherwise. One larger than a button on the stage is chosen by its name.
+     * otherwise. One too large on the stage to point inside is chosen by its name.
      */
     at(point: number[], reach: number) {
       return smallestAt(

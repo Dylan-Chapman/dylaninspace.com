@@ -46,15 +46,17 @@ export function ringAround(
   };
 }
 
-// The largest ring that can be chosen by pointing anywhere inside it, like a
-// button, as the radius of a circle as large, in shares of the stage's
-// shorter side. A larger ring covers so much of the view that pointing inside
-// it is looking around, so it's chosen by its name instead. Set by eye on the
-// Flaming Star, so that with the whole photograph in view IC 417 and NGC 1931
-// can be pointed at, and the larger clouds can't.
+// As the radius of a circle as large, in shares of the stage's shorter side.
+// Set by eye so that with the whole Flaming Star in view, IC 417 and NGC 1931
+// can be pointed at and the larger clouds can't.
 const LARGEST_TO_POINT_INSIDE = 0.07;
 
-/** Whether a ring is small enough on the `stage` to be pointed at anywhere inside it. A larger one is chosen by its name, so its name always shows. */
+/**
+ * Whether a ring is small enough on the `stage` to be pointed at anywhere
+ * inside it, like a button. A larger one covers so much of the view that
+ * pointing inside it is looking around, so it's chosen by its name instead,
+ * and its name always shows.
+ */
 export const canPointInside = (
   { rx, ry }: Outline,
   stage: { clientWidth: number; clientHeight: number },
