@@ -5,7 +5,8 @@
  * share image. Pages without a share image of their own use the site's glyph.
  */
 import config from "@/config.mjs";
-import { SKY, shareImageAlt } from "@/utils/glyphs/glyph-images";
+import { shareImageAlt } from "@/utils/glyphs/glyph-images";
+import { NEUTRAL_SKY, SKY } from "@/utils/site-colors";
 
 export interface ShareImage {
   /** Where the image is served, from the root of the site. */
@@ -26,9 +27,6 @@ interface Props {
   /** The page is on the gray sky, so the toolbar should be gray too. */
   "neutral-sky"?: boolean;
 }
-
-// The gray sky's own color, before its haze and grain.
-const NEUTRAL_SKY = "#161616";
 
 const {
   title,

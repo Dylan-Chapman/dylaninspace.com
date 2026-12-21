@@ -5,14 +5,8 @@
  * it runs at build time only.
  */
 import sharp from "sharp";
+import { CLAY, INK, ROSE, SKY } from "@/utils/site-colors";
 import { defaultForm, drawForm, glyphSvg, type GlyphChoice } from "./glyph";
-
-// The site's colors: ink-900, rose-200, clay-400 for the moon and night-900
-// for the sky.
-const INK = "#2a2925";
-const ROSE = "#ecc7b6";
-const CLAY = "#d98b6f";
-export const SKY = "#1c2030";
 
 // On the page a glyph's lines are 0.7 pixels wide at any size, and its dots
 // are drawn as short lines 1.6, 2.4 and 3.2 pixels wide.
