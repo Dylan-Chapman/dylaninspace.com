@@ -26,6 +26,8 @@ export interface OtherObject {
   distance?: number;
   /** The outline the entry traces, when the catalog's size doesn't match what the photograph shows. */
   outline?: TracedOutline;
+  /** Whether the 3D view can travel to it alone, at its own distance. */
+  "trip-in-3d"?: boolean;
 }
 
 /** The photographed object, which the others are compared with. */
@@ -186,7 +188,7 @@ function groupedByDistance(
 }
 
 /** Text that starts a sentence, with its first letter as a capital. */
-const capitalized = (text: string) =>
+export const capitalized = (text: string) =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** Names in running text: "A", "A and B", "A, B and C". */
@@ -299,6 +301,11 @@ export interface ObjectInView {
   href: string;
   outline: ReturnType<typeof outlineOnPhotograph>;
   /**
+   * The 3D view's trip to this object alone, when the entry gives it one:
+   * how far away it is, in light-years, and what running text calls it.
+   */
+  trip?: { distance: number; name: string };
+  /**
    * Marks a galaxy far behind the photographed object, which the entry
    * doesn't list. There can be dozens, so each is named only while it's
    * pointed at or chosen.
@@ -338,6 +345,10 @@ export function objectInView(
     outline: outline
       ? tracedOutline(outline)
       : outlineOnPhotograph(catalog, solve),
+    ...(object["trip-in-3d"] &&
+      lightYears && {
+        trip: { distance: lightYears, name: nameInText(object) },
+      }),
   };
 }
 

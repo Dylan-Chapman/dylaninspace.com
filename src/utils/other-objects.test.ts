@@ -328,6 +328,34 @@ describe("what the 3D view's panel says about an object", () => {
   });
 });
 
+describe("which objects get a 3D trip of their own", () => {
+  const flamingStar = { name: "the Flaming Star Nebula", distance: 1500 };
+  const tadpoles = (trip?: boolean) =>
+    objectInView(
+      {
+        simbad: "IC 410",
+        name: "the Tadpoles Nebula",
+        type: "Emission nebula",
+        catalog: ngc5474,
+        distance: 11_000,
+        "trip-in-3d": trip,
+      },
+      flamingStar,
+      northUp,
+    );
+
+  it("goes to one the entry gives a trip, at its own distance", () => {
+    expect(tadpoles(true).trip).toEqual({
+      distance: 11_000,
+      name: "the Tadpoles Nebula",
+    });
+  });
+
+  it("leaves out the others, however far apart they are", () => {
+    expect(tadpoles().trip).toBeUndefined();
+  });
+});
+
 describe("what the panel says about the photographed object", () => {
   const m101: CatalogObject = {
     ...ngc5474,

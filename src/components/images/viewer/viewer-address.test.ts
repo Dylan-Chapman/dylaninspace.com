@@ -84,6 +84,12 @@ describe("writing a 3D view as an address", () => {
     );
   });
 
+  it("names the object a trip to one object goes to, before the place", () => {
+    expect(depthAddressOf({ to: "IC 410", place })).toBe(
+      "#3d?to=IC%20410&ly=3270&ra=98.0123&dec=4.9061",
+    );
+  });
+
   it("reads back as the same view", () => {
     const views: View[] = [
       {},
@@ -91,6 +97,8 @@ describe("writing a 3D view as an address", () => {
       { star },
       { place, star },
       { place, object: "NGC 5474" },
+      { to: "IC 410" },
+      { to: "IC 410", place, star },
     ];
     for (const view of views) {
       expect(viewIn(depthAddressOf(view))).toEqual(view);

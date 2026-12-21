@@ -377,6 +377,32 @@ export function starMarks(
   }
 
   return {
+    /**
+     * The object whose name shows at a point of the stage, in pixels from its
+     * top left corner, or -1. Names lie over the stage without catching the
+     * pointer, so the stage asks here before looking for a star.
+     */
+    objectNamedAt({ x, y }: { x: number; y: number }) {
+      const box = marks.getBoundingClientRect();
+      const scale = box.width / marks.clientWidth || 1;
+      return labels.findIndex((label) => {
+        const name = label.querySelector("[data-object-name]")!;
+        if (label.hidden || !name.checkVisibility({ visibilityProperty: true }))
+          return false;
+        const r = name.getBoundingClientRect();
+        const [left, top] = [
+          (r.left - box.left) / scale,
+          (r.top - box.top) / scale,
+        ];
+        return (
+          x >= left &&
+          x <= left + r.width / scale &&
+          y >= top &&
+          y <= top + r.height / scale
+        );
+      });
+    },
+
     /** Labels the other objects, or takes their labels away. */
     showLabels(on: boolean) {
       labeled = on;

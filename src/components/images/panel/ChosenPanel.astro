@@ -82,6 +82,15 @@ const sources = [
             <span aria-hidden="true">↗</span>
           </a>
         </p>
+        {/*
+          For an object far nearer or farther than the photographed one, a
+          trip to it alone, at its own distance.
+        */}
+        <a
+          data-panel-trip
+          hidden
+          class="mt-2 block text-ink underline decoration-rule underline-offset-2 hover:text-accent"
+        ></a>
         {/* Only the dev server can save what's chosen about the labels. */}
         {import.meta.env.DEV && (
           <div data-label-choices hidden class="mt-3 flex items-center gap-2">

@@ -2,15 +2,24 @@
 /**
  * A card that says what the 3D view shows and what it can't, so the
  * photograph laid flat among the stars isn't mistaken for a model of the
- * object in depth.
+ * object in depth. When other objects have trips of their own, it says why.
  */
+import { capitalized } from "@/utils/other-objects";
 import ViewerCard from "./ViewerCard.astro";
 
 interface Props {
   id: string;
+  /** What running text calls the photographed object, such as "the Flaming Star Nebula". */
+  name: string;
+  /** What running text calls each object with a trip of its own. */
+  trips: string[];
 }
 
-const { id } = Astro.props;
+const { id, name, trips } = Astro.props;
+const one = trips.length === 1;
+const why =
+  trips.length > 0 &&
+  `${capitalized(new Intl.ListFormat("en-US").format(trips))} ${one ? "lies at a very different distance" : "lie at very different distances"} from ${name}, so ${one ? "it gets a trip" : "each gets a trip"} of its own: just the part of the photograph around it, set at its own distance. Choose where to travel under “Traveling to.”`;
 ---
 
 <ViewerCard id={id} heading="About this view">
@@ -24,6 +33,7 @@ const { id } = Astro.props;
       behind each one. The photograph itself is laid flat at the object’s
       distance, so you won’t see the object’s own depth.
     </p>
+    {why && <p>{why}</p>}
     <p>
       Some stars are missing because we don’t know how far away they are. In
       general, the farther away a star is, the less certain we are of its

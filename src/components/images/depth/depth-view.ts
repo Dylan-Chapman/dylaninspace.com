@@ -18,6 +18,7 @@ import { starFinder } from "./find-star";
 import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
 import { createMotion } from "./motion";
+import { magnifiedAtEarth, starsIn, type Crop } from "./object-trip";
 import { projectionFor } from "./projection";
 import { createRenderer, loadTexture, webgl2On } from "./renderer";
 import { starDetailsFrom } from "./star-details";
@@ -64,6 +65,11 @@ export interface Scene {
   sky?: string;
   /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
   others?: ObjectInView[];
+  /**
+   * The part of the photograph a trip to one of the other objects shows.
+   * The solve, the size and the outlines are then counted from its corner.
+   */
+  crop?: Crop;
 }
 
 /** The parts of the viewer the 3D view fills. Each part's script finds what it needs inside it. */
@@ -102,9 +108,11 @@ interface Place {
  * degrees, or the object they've chosen, by the name the entry lists it
  * under. On the trip in from the ground, before Earth, `sky` says how far
  * through it they are, from 0 on the ground to 1 at Earth. `group` is what a
- * link in the image's text shows together.
+ * link in the image's text shows together. `to` names the object that a trip
+ * to one of the other objects goes to, by the name the entry lists it under.
  */
 export interface View {
+  to?: string;
   place?: Place;
   star?: SkyPoint;
   object?: string;
@@ -139,10 +147,14 @@ export async function openDepthView(
   // The photograph with its stars shows only near Earth, no larger than the
   // screen; the reader comes much closer to the starless one, so it's as
   // large as the GPU can hold.
-  const screenSize =
-    Math.max(screen.width, screen.height) * window.devicePixelRatio;
   const largestTexture: number = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  const [photograph, starless, stars, sky] = await Promise.all([
+  // A crop fills the screen, so the copy it's cut from has to be larger.
+  const cropped = scene.crop ? scene.crop.photograph.width / scene.width : 1;
+  const screenSize = Math.min(
+    largestTexture,
+    Math.max(screen.width, screen.height) * window.devicePixelRatio * cropped,
+  );
+  const [photograph, starless, placedStars, sky] = await Promise.all([
     loadTexture(gl, fileFor(scene.photograph, screenSize).src, screenSize),
     loadTexture(gl, fileFor(scene.starless, largestTexture).src),
     fetch(scene.stars)
@@ -169,6 +181,7 @@ export async function openDepthView(
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     cancel.throwIfAborted();
   }
+  const stars = scene.crop ? starsIn(placedStars, scene.crop) : placedStars;
   const tripCanvas = document.createElement("canvas");
   tripCanvas.className = "pointer-events-none absolute";
   stage.prepend(canvas, tripCanvas);
@@ -189,6 +202,11 @@ export async function openDepthView(
     nebula,
     whereStarsEnd(starDistances),
     trip !== undefined,
+    scene.crop &&
+      magnifiedAtEarth(scene.crop, {
+        width: area.clientWidth,
+        height: area.clientHeight,
+      }),
   );
   const projection = projectionFor(scene, area, travel);
   const vertices = starVertices(stars, projection.place);
@@ -198,6 +216,7 @@ export async function openDepthView(
     width: scene.width,
     height: scene.height,
     onPlane: projection.onPlane,
+    crop: scene.crop,
     stars: vertices,
     // The same as the plain viewer's, so switching views doesn't change it.
     background: getComputedStyle(viewer).backgroundColor,
@@ -297,6 +316,10 @@ export async function openDepthView(
     },
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
+    nameAt: (point) => {
+      const object = marks.objectNamedAt(point);
+      return object < 0 ? -1 : choices.ofObject(object);
+    },
     lookUp: skyLookup(
       stage,
       (point) =>

@@ -12,6 +12,7 @@ import {
 } from "../depth/star-description/measurements";
 import { nameOf } from "../depth/star-description/simbad";
 import { describeStar } from "../depth/star-description/summary";
+import { depthAddressOf } from "../viewer/viewer-address";
 import { panelHeights } from "./panel-height";
 
 // Letting go of the bar below this much of the summary's height closes the panel.
@@ -39,6 +40,7 @@ export function chosenPanel(
   const summary = part(about, "summary");
   const wikipedia = part(about, "wikipedia");
   const articleLink = wikipedia.querySelector("a")!;
+  const tripLink = part<HTMLAnchorElement>(about, "trip");
   const handle = part(about, "handle");
   const peek = part(about, "peek");
 
@@ -79,6 +81,7 @@ export function chosenPanel(
       p.textContent = paragraph;
       text.append(p);
     }
+    tripLink.hidden = true;
     wikipedia.hidden = !title;
     if (title) {
       const { href, label } = wikipediaLink(title, name);
@@ -143,6 +146,13 @@ export function chosenPanel(
     heading(object.kind, object.name, [object.text], object.wikipedia);
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
+    // Not offered on the trip to the object itself.
+    const tripTo = about.closest("dialog")?.dataset.tripTo;
+    if (object.trip && tripTo !== object.simbad) {
+      tripLink.hidden = false;
+      tripLink.href = depthAddressOf({ to: object.simbad });
+      tripLink.textContent = `Travel to ${object.trip.name} in 3D`;
+    }
     fillSources({ simbad: object.href }, object.details);
   }
 

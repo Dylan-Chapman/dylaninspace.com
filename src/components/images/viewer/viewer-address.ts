@@ -1,6 +1,7 @@
 /** Reads and writes the part of the viewer's address after the #. */
 // For example, #3d?ly=3270&ra=98.0123&dec=4.9061&star=98.11234,4.71556,
-// #3d?ly=1200000&ra=210.8023&dec=54.3489&object=NGC%205474, or, with the
+// #3d?ly=1200000&ra=210.8023&dec=54.3489&object=NGC%205474, a trip to one of
+// the other objects as #3d?to=IC%20410&ly=9000&ra=80.1&dec=34.5, or, with the
 // objects labeled, #photograph?object=NGC%205474&labels. A group a link
 // shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
 // The side view's address keeps what the photograph showed and chose, as in
@@ -90,8 +91,8 @@ export const labelsIn = (hash: string) =>
   valuesIn(hash).has("labels");
 
 export function depthAddressOf(view: View) {
-  const { place, sky } = view;
-  const parts: string[] = [];
+  const { to, place, sky } = view;
+  const parts: string[] = to ? [`to=${encodeURIComponent(to)}`] : [];
   // On the ground, at the trip's start, it's just `sky`, so a link can open it.
   if (sky !== undefined) parts.push(sky > 0 ? `sky=${sky}` : "sky");
   if (place) {
@@ -142,6 +143,8 @@ export function viewIn(hash: string): View {
   const object = values.get("object")?.trim();
   if (object) view.object = object;
   if (!isDepthAddress(hash)) return view;
+  const to = values.get("to")?.trim();
+  if (to) view.to = to;
   const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
     numberIn(values.get(name)),
   );

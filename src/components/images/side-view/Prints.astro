@@ -3,7 +3,8 @@
  * Small prints of each object the side view cuts out, nearest first, with
  * its name and distance, since the drawing's perspective draws the nearer
  * objects small. They run in one column beside the drawing, so it keeps as
- * much of the screen's width as it can, and in one row under it.
+ * much of the screen's width as it can, and in one row under it. When the
+ * 3D view has more than one trip, each print it has a trip to links to it.
  */
 import { getImage } from "astro:assets";
 import { markName } from "@/utils/depth-scale";
@@ -19,10 +20,18 @@ interface Props {
     distance: number;
     outline: { x: number; y: number; rx: number; ry: number; rotation: number };
     main: boolean;
+    trip?: string;
   }[];
 }
 
 const { photograph, width, height, objects } = Astro.props;
+const hasTrips = objects.some((object) => object.trip);
+const tripHref = ({ main, trip }: { main: boolean; trip?: string }) =>
+  !hasTrips
+    ? undefined
+    : main
+      ? "#3d"
+      : trip && `#3d?to=${encodeURIComponent(trip)}`;
 const prints = objects
   .map((object) => {
     const crop = printCrop(object.outline, width, height);
@@ -51,32 +60,44 @@ const copy = await getImage({
 ---
 
 <ol class="flex w-max min-w-full justify-center gap-x-5 gap-y-4 p-4 beside-stage:w-auto beside-stage:flex-col beside-stage:justify-start">
-  {prints.map(({ name, distance, main, crop, printWidth }) => (
-    <li class="min-w-34 shrink-0" style={{ width: printWidth }}>
-      {/* Sized to its crop, since an SVG wider than its view shows the
+  {prints.map((print) => {
+    const { name, distance, main, crop, printWidth } = print;
+    const href = tripHref(print);
+    return (
+      <li class="min-w-34 shrink-0" style={{ width: printWidth }}>
+        {/* Sized to its crop, since an SVG wider than its view shows the
         photograph beyond it. */}
-      <svg
-        viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
-        aria-hidden="true"
-        class="block h-28"
-        style={{ width: printWidth }}
-      >
-        <image href={copy.src} width={width} height={height} />
-      </svg>
-      <p
-        class:list={[
-          "mt-2 font-serif leading-tight italic",
-          main ? "font-semibold text-accent" : "text-ink",
-        ]}
-      >
-        {name}
-      </p>
-      <p class="mt-0.5 font-mono text-xs text-ink-muted">
-        <span class="whitespace-nowrap">
-          {markName(Number(distance.toPrecision(2)))}
-        </span>{" "}
-        <span class="whitespace-nowrap">light-years</span>
-      </p>
-    </li>
-  ))}
+        <svg
+          viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
+          aria-hidden="true"
+          class="block h-28"
+          style={{ width: printWidth }}
+        >
+          <image href={copy.src} width={width} height={height} />
+        </svg>
+        <p
+          class:list={[
+            "mt-2 font-serif leading-tight italic",
+            main ? "font-semibold text-accent" : "text-ink",
+          ]}
+        >
+          {name}
+        </p>
+        <p class="mt-0.5 font-mono text-xs text-ink-muted">
+          <span class="whitespace-nowrap">
+            {markName(Number(distance.toPrecision(2)))}
+          </span>{" "}
+          <span class="whitespace-nowrap">light-years</span>
+        </p>
+        {href && (
+          <a
+            href={href}
+            class="mt-1 block font-mono text-xs text-ink underline decoration-rule underline-offset-2 hover:text-accent"
+          >
+            Travel there in 3D
+          </a>
+        )}
+      </li>
+    );
+  })}
 </ol>

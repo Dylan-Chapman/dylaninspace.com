@@ -161,6 +161,13 @@ const images = defineCollection({
                    * nebula, so it doesn't get a layer of its own.
                    */
                   "hide-in-side-view": z.boolean().optional(),
+                  /**
+                   * Lets the 3D view travel to this object alone, at its own
+                   * distance, through a crop of the photograph around it, for
+                   * an object far nearer or farther than the photographed
+                   * one. It needs the object's `distance`.
+                   */
+                  "trip-in-3d": z.boolean().optional(),
                 }),
               )
               .optional(),
@@ -283,6 +290,17 @@ const images = defineCollection({
           "An image that lists other objects needs its object's type too, since the viewer labels it among them.",
         path: ["object", "type"],
       })
+      .refine(
+        (data) =>
+          !data.object?.others?.some(
+            (other) => other["trip-in-3d"] && !other.distance,
+          ),
+        {
+          message:
+            "An object with a trip in 3D needs its distance, since the trip is placed there.",
+          path: ["object", "others"],
+        },
+      )
       .refine((data) => !data.object?.others?.length || data.object.simbad, {
         message:
           "An image that lists other objects needs its object's simbad name too, or the viewer labels none of them.",

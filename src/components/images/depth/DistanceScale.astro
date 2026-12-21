@@ -17,9 +17,31 @@ import Telescope from "@lucide/astro/icons/telescope";
 
 {/* A little more room below for the labels, when there are any. */}
 <label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted data-labeled:pb-5">
-  <output data-depth-distance class="text-ink" aria-live="off">
-    You’re at Earth
-  </output>
+  <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <output data-depth-distance class="text-ink" aria-live="off">
+      You’re at Earth
+    </output>
+    {/*
+      For a photograph whose objects lie at very different distances, each
+      trip goes to one of them, so the reader chooses which. On a narrow
+      screen it goes on a line of its own, and a name too long is cut short.
+    */}
+    <span
+      data-depth-destinations
+      hidden
+      class="flex max-w-full min-w-0 items-baseline gap-2"
+    >
+      {/* Shortened on the narrowest screens, so most names fit beside it. */}
+      <span class="shrink-0">
+        <span class="max-[22rem]:hidden">Traveling</span> to
+      </span>
+      <select
+        data-depth-destination
+        aria-label="Traveling to"
+        class="label min-w-0 cursor-pointer truncate border-b border-rule bg-transparent pr-1 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+      ></select>
+    </span>
+  </span>
   <span class="flex items-center gap-2">
     <Earth
       size={14}

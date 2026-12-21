@@ -74,6 +74,7 @@ Zooming in on the photograph enlarges the rings with it, but the lines and names
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
 Pointing anywhere inside a ring finds it only while the ring is small on the screen, like a button, such as IC 417's with the whole Flaming Star mosaic in view.
 A larger ring covers so much of the view that pointing inside it is looking around, so it's chosen by its name, and a click inside it deselects, as a click elsewhere does.
+In the 3D view, a click on any object's name chooses it, even over a star, since a nebula full of stars, such as the Tadpoles, would otherwise find a star under almost every click.
 So its name always shows, even for a galaxy behind and even with no room clear of the other names, since otherwise the pointer couldn't choose it.
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
@@ -172,6 +173,26 @@ The labels are hidden from screen readers, so the slider's value says instead wh
 The scale keeps the same layout for the whole way, so the thumb only ever moves away from Earth as the reader does.
 Past a million light-years, the distance is written in millions with a tenth, as "12.0 million light-years", so the change from thousands to millions is easy to notice and the words keep their length while the reader travels.
 Among the stars, the reader can't drag the view sideways: a pixel of the photograph spans hundreds of light-years sideways that far away, so the slightest drag would sweep the stars across the stage, while the galaxy wouldn't move at all.
+
+## Traveling to one object alone
+
+The 3D view places the whole photograph at the photographed object's distance, so in a photograph whose clouds lie at very different distances, such as the Flaming Star mosaic, the trip ends long before the farther ones.
+So an entry can give an object it lists a trip of its own with `trip-in-3d`, such as the Tadpoles, far behind the Flaming Star.
+The entry chooses, rather than every object far enough apart getting one, since a cluster inside a nebula would get a trip nearly the same as the nebula's, and only a few parts of a photograph are worth the trip.
+That trip crops the photograph around the object, with room around it, and places the crop at the object's own distance, so the reader travels through the stars in front of it all the way to it.
+The crop leaves out the rest of the photograph, which lies at other distances, rather than showing it at the wrong one.
+It's at least a third of the photograph's shorter side, so a small object's trip still has room to travel among its stars.
+Since the crop already starts out magnified, its trip stops where it's as magnified as the whole photograph at the end of its own trip, so it's no blurrier, though it always grows at least twice as large.
+The trip in from the ground ends at the whole photograph, so a trip to one object starts at Earth.
+Its address names the object, as `#3d?to=IC%20410`, so it can be shared.
+
+The 3D view presents these as one view with more than one place to travel to, not as separate views.
+A choice beside the distance, "Traveling to", lists the photographed object first and then each object with a trip.
+It lists names only, so it fits beside the distance on a wide screen and on a line of its own on a phone, where it's shortened to "To" on the narrowest screens and a name too long is cut short.
+The distance line already says how far the reader has come, and the Distances view shows why each is a trip of its own.
+The About card says it in a sentence too, only on an image with more than one trip: the object lies at a very different distance from the photographed one, so it gets a trip of its own, through the part of the photograph around it.
+Choosing one changes the address, so Back returns to the last one, and the labels stay as they were.
+The Distances view, which shows how far apart they are, links to each trip under its print, and an object's panel, in either view, links to its trip as "Travel to the Tadpoles Nebula in 3D".
 
 ## Choosing a star
 

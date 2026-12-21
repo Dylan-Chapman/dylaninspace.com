@@ -33,6 +33,7 @@ export function stageGestures(
     onTravel,
     tripPairAt,
     lookUp,
+    nameAt,
     signal,
   }: {
     motion: Motion;
@@ -40,6 +41,8 @@ export function stageGestures(
     projection: Projection;
     /** Finds what a click chooses: a star, another object, or -1 for nothing. */
     finder: { at: (point: number[], reach: number) => number };
+    /** The choice of the object whose name shows at a point on the stage, or -1. */
+    nameAt: (point: { x: number; y: number }) => number;
     choose: (choice: number) => void;
     /** Starts fetching what's needed to describe a choice, before it's made. */
     prefetch: (choice: number) => void;
@@ -71,11 +74,15 @@ export function stageGestures(
   let looking = 0;
   // The trip in from the ground, before Earth, has no stars to choose.
   const pastTrip = () => wanted.along >= 0 && motion.shown.along >= 0;
+  // A name names its object, even over a star.
+  const choiceAt = (point: { x: number; y: number }, reach: number) => {
+    const named = nameAt(point);
+    return named >= 0 ? named : finder.at(fromMiddle(point), reach);
+  };
   function lookUnder() {
     looking = 0;
     const still = pointedAt && pointers.size === 0 ? pointedAt : undefined;
-    const choice =
-      still && pastTrip() ? finder.at(fromMiddle(still), reachOf("mouse")) : -1;
+    const choice = still && pastTrip() ? choiceAt(still, reachOf("mouse")) : -1;
     const pair = still && !pastTrip() ? tripPairAt(still) : undefined;
     if (choice === hovered && pair === tripHovered) return;
     if (choice >= 0 && choice !== hovered) prefetch(choice);
@@ -233,7 +240,7 @@ export function stageGestures(
     if (tapping && event.type === "pointerup" && pastTrip()) {
       if (lookUp?.(event)) return;
       const reach = reachOf(event.pointerType);
-      choose(finder.at(fromMiddle(stagePoint(event)), reach));
+      choose(choiceAt(stagePoint(event), reach));
     } else if (tapping && event.type === "pointerup") {
       tripTapped = tripPairAt(stagePoint(event));
       if (tripTapped)

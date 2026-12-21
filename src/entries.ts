@@ -295,6 +295,7 @@ export function depthLayersOf(image: ImageEntry) {
             distance: other.distance,
             outline: other.outline,
             catalog: fetched.get(other.simbad),
+            ...(other["trip-in-3d"] && { trip: other.simbad }),
           })),
       ],
       behind: shownBehind(catalog.behind),

@@ -1,6 +1,8 @@
 /** Opens and closes the viewer's 3D view, which the viewer shows in its stage. */
 import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Scene, View } from "../depth/depth-view";
+import { destinationsOf, sceneForTrip } from "../depth/object-trip";
+import { depthAddressOf, withLabels } from "./viewer-address";
 import { partsOf } from "./viewer-parts";
 
 type OpenView = {
@@ -25,19 +27,32 @@ export function depthSwitch(
     about: part("chosen-panel"),
     range: part("star-range"),
   };
-  const scene: Scene = {
+  const whole: Scene = {
     ...JSON.parse(dialog.dataset.depth!),
     others: JSON.parse(dialog.dataset.objects ?? "[]"),
     photograph: photograph.files,
     width: photograph.width,
     height: photograph.height,
   };
+  const destinations = destinationsOf(whole);
+  const destinationChoice = part<HTMLSelectElement>("depth-destination");
+  part("depth-destinations").hidden = !destinations.length;
+  destinationChoice.append(
+    ...destinations.map(({ to, name }) => new Option(name, to ?? "")),
+  );
+  // Through the address, so Back returns to the last trip and it can be shared.
+  destinationChoice.addEventListener("change", () => {
+    const to = destinationChoice.value || undefined;
+    location.hash = withLabels(depthAddressOf({ to }), labeled);
+  });
 
   let shown = false;
   let labeled = false;
   let opened: Promise<OpenView | undefined> | undefined;
   let loading: AbortController | undefined;
   let loads = 0;
+  // The object the trip that's showing goes to, if it goes to one alone.
+  let to: string | undefined;
 
   // Switching off and on again starts a new load before the last one ends, so
   // only the latest one hides the loading line or shows its error.
@@ -49,12 +64,13 @@ export function depthSwitch(
     const isLatest = () => load === loads;
     try {
       const { openDepthView } = await import("../depth/depth-view");
+      const trip = to;
       const open = await openDepthView(
-        scene,
+        (trip && sceneForTrip(whole, trip)) || whole,
         controls,
         view,
         (rested) => {
-          if (shown) onRest(rested);
+          if (shown) onRest(trip ? { ...rested, to: trip } : rested);
         },
         cancel,
       );
@@ -76,10 +92,18 @@ export function depthSwitch(
 
   /** Shows the 3D view, opening on `view`, or gliding there if it's already shown. */
   function show(view?: View) {
-    if (shown) {
+    const wanted =
+      view?.to && sceneForTrip(whole, view.to) ? view.to : undefined;
+    if (shown && wanted === to) {
       if (view) opened?.then((open) => open?.goTo(view));
       return;
     }
+    // Another trip is another scene, so the view opens again.
+    hide();
+    to = wanted;
+    if (to) dialog.dataset.tripTo = to;
+    else delete dialog.dataset.tripTo;
+    destinationChoice.value = to ?? "";
     shown = true;
     loadingLine.textContent = "Loading the 3D view…";
     loadingLine.hidden = false;

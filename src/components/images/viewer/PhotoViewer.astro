@@ -340,7 +340,13 @@ const STAGE_FOOT =
     objects={labels}
     side={Boolean(side)}
   />
-  {depth && <AboutDepthView id={about} />}
+  {depth && (
+    <AboutDepthView
+      id={about}
+      name={depth.name}
+      trips={objects.flatMap((object) => object.trip?.name ?? [])}
+    />
+  )}
 </dialog>
 
 <style>

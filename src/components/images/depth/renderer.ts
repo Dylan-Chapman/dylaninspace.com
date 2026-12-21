@@ -1,6 +1,7 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
+import type { Crop } from "./object-trip";
 import type { Edges } from "./projection";
 import { placedOnCanvas, type StageOnCanvas } from "./stage-on-canvas";
 import {
@@ -102,6 +103,7 @@ export function createRenderer(
     width,
     height,
     onPlane,
+    crop,
     stars,
     background,
   }: {
@@ -112,6 +114,8 @@ export function createRenderer(
     width: number;
     height: number;
     onPlane: (x: number, y: number) => number[];
+    /** The part of the photographs to draw, when it's cut from larger ones. */
+    crop?: Crop;
     /** The stars' vertices. */
     stars: Float32Array;
     /** The color around the photograph, as a CSS color. */
@@ -124,8 +128,14 @@ export function createRenderer(
     [0, height],
     [width, height],
   ];
+  const { left = 0, top = 0 } = crop ?? {};
+  const whole = crop?.photograph ?? { width, height };
   const photoVertices = new Float32Array(
-    corners.flatMap(([x, y]) => [...onPlane(x, y), x / width, y / height]),
+    corners.flatMap(([x, y]) => [
+      ...onPlane(x, y),
+      (left + x) / whole.width,
+      (top + y) / whole.height,
+    ]),
   );
   const starCount = stars.length / FLOATS_PER_STAR;
   const [red, green, blue] = rgbOf(background);

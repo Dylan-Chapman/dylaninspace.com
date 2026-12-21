@@ -16,6 +16,8 @@ interface Listed {
   distance?: number;
   outline?: TracedOutline;
   catalog?: CatalogObject;
+  /** The name the entry lists it under, when the 3D view can travel to it alone. */
+  trip?: string;
 }
 
 /** A spot on the photograph, in its pixels, and how far away it is in light-years. */
@@ -27,7 +29,12 @@ interface Placed {
 
 export interface DepthLayers {
   /** The photographed object first, then the others the entry lists that can be placed. */
-  objects: { name: string; distance: number; outline: Outline }[];
+  objects: {
+    name: string;
+    distance: number;
+    outline: Outline;
+    trip?: string;
+  }[];
   /** The galaxies behind, with their outline on the photograph. */
   behind: (Placed & { outline: Outline })[];
   /** The stars on the photograph bright enough to draw, with their Gaia G magnitude and color (BP − RP, in thousandths). */
@@ -67,12 +74,14 @@ export function depthLayers({
   const inside = (x: number, y: number) =>
     x >= 0 && x <= width && y >= 0 && y <= height;
   return {
-    objects: objects.flatMap(({ name, distance, outline, catalog }) => {
+    objects: objects.flatMap(({ name, distance, outline, catalog, trip }) => {
       const at = distance ?? catalog?.distance?.lightYears;
       const drawn = outline
         ? tracedOutline(outline)
         : catalog && outlineOnPhotograph(catalog, solve);
-      return at && drawn ? [{ name, distance: at, outline: drawn }] : [];
+      return at && drawn
+        ? [{ name, distance: at, outline: drawn, ...(trip && { trip }) }]
+        : [];
     }),
     behind: behind.map((galaxy) => {
       const outline = outlineOnPhotograph(galaxy, solve);

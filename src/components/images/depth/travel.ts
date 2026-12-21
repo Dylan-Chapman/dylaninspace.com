@@ -6,6 +6,9 @@ export const NEAR_EARTH = 5;
 // The photograph is shown at most this many times larger than from Earth;
 // any closer and it turns to blur.
 const MOST_MAGNIFIED = 12;
+// A crop that starts out magnified still grows at least this many times, so
+// its trip goes somewhere.
+const LEAST_MAGNIFIED = 2;
 // Steps are paced from a point this share of the way behind Earth. Paced from
 // the photograph, the first turn of the wheel would pass every star near
 // Earth at once; paced from Earth, leaving it would take forever.
@@ -56,11 +59,19 @@ export function whereStarsEnd(sortedDistances: ArrayLike<number>) {
  * paced to be slow near Earth's nearest stars and near the photograph.
  * `starsEnd` is how far from Earth the photograph's stars end. With
  * `withTrip`, the way starts before Earth, below 0, with the trip in from
- * the ground, all of it at Earth.
+ * the ground, all of it at Earth. `magnified` is how many times larger than
+ * the whole photograph a crop of it shows from Earth, so the crop stops
+ * growing where the whole photograph would.
  */
-export function travelFor(nebula: number, starsEnd: number, withTrip = false) {
+export function travelFor(
+  nebula: number,
+  starsEnd: number,
+  withTrip = false,
+  magnified = 1,
+) {
   const behind = BEHIND_EARTH * nebula;
-  const closest = nebula * (1 - 1 / MOST_MAGNIFIED);
+  const growth = Math.max(LEAST_MAGNIFIED, MOST_MAGNIFIED / magnified);
+  const closest = nebula * (1 - 1 / growth);
   const starsPassed =
     starsEnd > 0 && nebula >= BEYOND_THE_STARS * starsEnd ? starsEnd : 0;
 

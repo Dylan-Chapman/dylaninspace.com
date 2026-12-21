@@ -22,6 +22,20 @@ describe("travel toward the photograph", () => {
     expect(closest).toBeLessThan(nebula);
   });
 
+  it("stops a crop that starts out magnified where the whole photograph would stop growing", () => {
+    const whole = travelFor(11_000, 28_000);
+    const crop = travelFor(11_000, 28_000, false, 3);
+    // The whole photograph grows 12 times, so a crop already 3 times as
+    // large grows 4 times more.
+    expect(11_000 / (11_000 - whole.closest)).toBeCloseTo(12, 6);
+    expect(11_000 / (11_000 - crop.closest)).toBeCloseTo(4, 6);
+  });
+
+  it("lets a crop that starts out greatly magnified still grow a little", () => {
+    const crop = travelFor(11_000, 28_000, false, 10);
+    expect(11_000 / (11_000 - crop.closest)).toBeCloseTo(2, 6);
+  });
+
   it("turns a distance into how far along the way it is, and back", () => {
     for (const along of steps(20)) {
       expect(alongAt(lightYearsFromEarth(along))).toBeCloseTo(along, 9);
