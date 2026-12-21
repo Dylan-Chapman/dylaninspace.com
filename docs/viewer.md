@@ -188,8 +188,9 @@ Its address names the object, as `#3d?to=IC%20410`, so it can be shared.
 
 The 3D view presents these as one view with more than one place to travel to, not as separate views.
 A choice beside the distance, "Traveling to", lists the photographed object first and then each object with a trip.
-It lists names only, so it fits beside the distance on a wide screen and on a line of its own on a phone, where it's shortened to "To" on the narrowest screens and a name too long is cut short.
-The distance line already says how far the reader has come, and the Distances view shows why each is a trip of its own.
+Each gives its distance too, such as "Tadpoles Nebula, 11,000 light-years", so the reader sees why each is a trip of its own.
+On a phone the choice shows the name only and goes on a line of its own, where it's shortened to "To" on the narrowest screens and a name too long is cut short, but its list, which opens in the phone's own picker, still gives each distance.
+It's the browser's own dropdown, invisible over the name it shows, since a dropdown shows its choice in the same words as its list.
 The About card says it in a sentence too, only on an image with more than one trip: the object lies at a very different distance from the photographed one, so it gets a trip of its own, through the part of the photograph around it.
 Choosing one changes the address, so Back returns to the last one, and the labels stay as they were.
 The Distances view, which shows how far apart they are, links to each trip under its print, and an object's panel, in either view, links to its trip as "Travel to the Tadpoles Nebula in 3D".

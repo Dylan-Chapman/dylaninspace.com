@@ -10,6 +10,7 @@
  * Their lengths depend on the object's distance, so the 3D view sets them
  * when it opens.
  */
+import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Earth from "@lucide/astro/icons/earth";
 import Photograph from "@lucide/astro/icons/image";
 import Telescope from "@lucide/astro/icons/telescope";
@@ -24,7 +25,8 @@ import Telescope from "@lucide/astro/icons/telescope";
     {/*
       For a photograph whose objects lie at very different distances, each
       trip goes to one of them, so the reader chooses which. On a narrow
-      screen it goes on a line of its own, and a name too long is cut short.
+      screen it gives names only and goes on a line of its own, and a name
+      too long is cut short.
     */}
     <span
       data-depth-destinations
@@ -35,11 +37,23 @@ import Telescope from "@lucide/astro/icons/telescope";
       <span class="shrink-0">
         <span class="max-[22rem]:hidden">Traveling</span> to
       </span>
-      <select
-        data-depth-destination
-        aria-label="Traveling to"
-        class="label min-w-0 cursor-pointer truncate border-b border-rule bg-transparent pr-1 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-      ></select>
+      {/*
+        The browser's own dropdown, invisible over the name it shows, so its
+        list, which phones open in their own picker, can give each distance
+        while the choice itself stays short on a phone.
+      */}
+      <span class="relative flex min-w-0 items-center gap-1 border-b border-rule text-ink hover:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+        <span data-depth-destination-shown class="truncate"></span>
+        <ChevronDown
+          aria-hidden="true"
+          class="size-3.5 shrink-0 text-ink-muted"
+        />
+        <select
+          data-depth-destination
+          aria-label="Traveling to"
+          class="absolute inset-0 cursor-pointer appearance-none opacity-0 [&>option]:bg-night-950 [&>option]:text-ink"
+        ></select>
+      </span>
     </span>
   </span>
   <span class="flex items-center gap-2">

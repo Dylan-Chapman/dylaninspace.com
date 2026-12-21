@@ -113,6 +113,8 @@ interface Destination {
   to?: string;
   /** Its name as a label shows it, such as "Tadpoles Nebula". */
   name: string;
+  /** How far away it is, in light-years. */
+  distance: number;
 }
 
 /**
@@ -122,7 +124,17 @@ interface Destination {
  */
 export function destinationsOf(scene: Scene): Destination[] {
   const trips = (scene.others ?? []).flatMap((object) =>
-    object.trip ? [{ to: object.simbad, name: object.name }] : [],
+    object.trip
+      ? [
+          {
+            to: object.simbad,
+            name: object.name,
+            distance: object.trip.distance,
+          },
+        ]
+      : [],
   );
-  return trips.length ? [{ name: labelName(scene.name) }, ...trips] : [];
+  return trips.length
+    ? [{ name: labelName(scene.name), distance: scene.distance }, ...trips]
+    : [];
 }

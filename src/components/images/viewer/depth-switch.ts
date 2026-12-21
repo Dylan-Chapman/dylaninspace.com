@@ -37,11 +37,27 @@ export function depthSwitch(
   const destinations = destinationsOf(whole);
   const destinationChoice = part<HTMLSelectElement>("depth-destination");
   part("depth-destinations").hidden = !destinations.length;
+  const destinationShown = part("depth-destination-shown");
+  const away = (distance: number) =>
+    `${distance.toLocaleString("en-US")} light-years`;
   destinationChoice.append(
-    ...destinations.map(({ to, name }) => new Option(name, to ?? "")),
+    ...destinations.map(
+      ({ to, name, distance }) =>
+        new Option(`${name}, ${away(distance)}`, to ?? ""),
+    ),
   );
+  // Each gives its distance, which shows why each is a trip of its own,
+  // except in the choice itself on a phone, where only the name fits.
+  function showDestination() {
+    const { name, distance } = destinations[destinationChoice.selectedIndex];
+    const distanceText = document.createElement("span");
+    distanceText.className = "max-sm:hidden";
+    distanceText.textContent = `, ${away(distance)}`;
+    destinationShown.replaceChildren(name, distanceText);
+  }
   // Through the address, so Back returns to the last trip and it can be shared.
   destinationChoice.addEventListener("change", () => {
+    showDestination();
     const to = destinationChoice.value || undefined;
     location.hash = withLabels(depthAddressOf({ to }), labeled);
   });
@@ -104,6 +120,7 @@ export function depthSwitch(
     if (to) dialog.dataset.tripTo = to;
     else delete dialog.dataset.tripTo;
     destinationChoice.value = to ?? "";
+    if (destinations.length) showDestination();
     shown = true;
     loadingLine.textContent = "Loading the 3D view…";
     loadingLine.hidden = false;

@@ -180,8 +180,8 @@ it("moves the solve and the stars by the crop's corner, so a star stays on its p
 describe("where the 3D view can travel", () => {
   it("lists the photographed object, then each object with a trip", () => {
     expect(destinationsOf(scene)).toEqual([
-      { name: "Flaming Star Nebula" },
-      { to: "IC 410", name: "IC 410" },
+      { name: "Flaming Star Nebula", distance: 1500 },
+      { to: "IC 410", name: "IC 410", distance: 11_000 },
     ]);
   });
 
