@@ -306,12 +306,6 @@ export interface ObjectInView {
   behind?: boolean;
   /** Marks a galaxy behind that's hidden, which only the dev server shows, so it can be shown again. */
   hidden?: boolean;
-  /**
-   * Marks the photographed object, which is chosen by its name or its ring
-   * but not from anywhere inside it: its outline can cover most of the
-   * photograph, where a click should deselect instead.
-   */
-  photographed?: boolean;
 }
 
 /** An object as the 3D view shows it and its panel describes it. */
@@ -364,10 +358,7 @@ export const labelName = (name: string) =>
 export const photographedInView = (
   object: OtherObject,
   solve: PlateSolve,
-): ObjectInView => ({
-  ...objectInView(object, { name: nameInText(object) }, solve),
-  photographed: true,
-});
+): ObjectInView => objectInView(object, { name: nameInText(object) }, solve);
 
 /**
  * How far away an object is, compared with the photographed one when the

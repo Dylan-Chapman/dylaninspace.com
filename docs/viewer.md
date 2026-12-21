@@ -57,7 +57,6 @@ The objects are harder to spot than stars, and less obviously something to click
 They label the photographed object too, first and by the name the page's text calls it, such as "Flaming Star Nebula", so the reader can tell where it ends and the others begin.
 An image that lists no other objects doesn't label it, since the photograph shows nothing else to tell it apart from.
 Its panel gives its own distance, rather than comparing it with itself as the others' panels do.
-It's chosen by its name or its ring, not from anywhere inside it, since its outline can cover most of the photograph, where a click should deselect.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.
@@ -73,6 +72,8 @@ The 3D view follows the same list, so switching to it at Earth, where it looks l
 Zooming in on the photograph enlarges the rings with it, but the lines and names stay the same size on the screen, so the names find more room as the reader zooms in.
 
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
+Pointing anywhere inside a ring finds it only while the ring is small on the screen, like a button, such as IC 417's with the whole Flaming Star mosaic in view.
+A larger ring covers so much of the view that pointing inside it is looking around, so it's chosen by its name, and a click inside it deselects, as a click elsewhere does.
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.
@@ -205,6 +206,7 @@ The photograph fetches the stars and their details only when a star is asked for
 
 The other objects the entry lists in the photograph, such as the galaxies around the Pinwheel, can be chosen the same way as stars, by pointing, clicking or tapping, or with N.
 A chosen object's ring is an ellipse at the size and angle SIMBAD lists for it, so it grows with the photograph as the reader travels toward it, and is never too narrow to point at.
+As on the photograph, pointing inside a ring finds it only while the ring is small on the screen; a larger one is chosen by its name or with N.
 Its tag gives its name, and it has no dashed line, since it lies on the photograph rather than at a distance of its own in the 3D view.
 Where a star's light and an object overlap, the pointer chooses the star, since the object is larger and easier to choose elsewhere.
 N goes through the objects on the stage in the entry's order before the stars, since there are only a few of them.

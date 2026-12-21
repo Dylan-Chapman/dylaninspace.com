@@ -69,35 +69,44 @@ describe("the ring around an object", () => {
 });
 
 describe("finding the outline at a point", () => {
+  // Rings up to 70 pixels across can be pointed at inside on this stage.
+  const stage = { clientWidth: 1000, clientHeight: 500 };
   const small: Outline = { ...lying, rx: 4, ry: 2 };
 
   it("finds the smallest of the outlines that hold the point", () => {
-    expect(smallestAt([lying, small], [100, 50], 0)).toBe(1);
-    expect(smallestAt([small, lying], [100, 50], 0)).toBe(0);
+    expect(smallestAt([lying, small], [100, 50], 0, stage)).toBe(1);
+    expect(smallestAt([small, lying], [100, 50], 0, stage)).toBe(0);
   });
 
   it("finds a larger outline where the smaller one doesn't reach", () => {
-    expect(smallestAt([lying, small], [115, 50], 0)).toBe(0);
+    expect(smallestAt([lying, small], [115, 50], 0, stage)).toBe(0);
   });
 
   it("finds an outline within reach of the point, and none beyond it", () => {
-    expect(smallestAt([lying], [123, 50], 4)).toBe(0);
-    expect(smallestAt([lying], [123, 50], 2)).toBe(-1);
+    expect(smallestAt([lying], [123, 50], 4, stage)).toBe(0);
+    expect(smallestAt([lying], [123, 50], 2, stage)).toBe(-1);
   });
 
-  it("finds an outline found only by its edge near its edge, not inside it", () => {
-    const byEdge = () => true;
-    expect(smallestAt([lying], [122, 50], 4, byEdge)).toBe(0);
-    expect(smallestAt([lying], [118, 50], 4, byEdge)).toBe(0);
-    expect(smallestAt([lying], [100, 50], 4, byEdge)).toBe(-1);
+  it("finds an outline small on the stage from anywhere inside it", () => {
+    expect(
+      smallestAt([{ ...lying, rx: 40, ry: 30 }], [100, 50], 0, stage),
+    ).toBe(0);
   });
 
-  it("finds all of an outline found by its edge when it's too small to have an inside", () => {
-    expect(smallestAt([{ ...lying, ry: 3 }], [100, 50], 4, () => true)).toBe(0);
+  it("finds no outline too large on the stage, which is chosen by its name", () => {
+    expect(
+      smallestAt([{ ...lying, rx: 60, ry: 30 }], [100, 50], 0, stage),
+    ).toBe(-1);
+    expect(
+      smallestAt([{ ...lying, rx: 60, ry: 30 }], [100, 50], 0, {
+        clientWidth: 2000,
+        clientHeight: 1000,
+      }),
+    ).toBe(0);
   });
 
   it("skips outlines left out", () => {
-    expect(smallestAt([lying, undefined], [100, 50], 0)).toBe(0);
-    expect(smallestAt([undefined, lying], [100, 50], 0)).toBe(1);
+    expect(smallestAt([lying, undefined], [100, 50], 0, stage)).toBe(0);
+    expect(smallestAt([undefined, lying], [100, 50], 0, stage)).toBe(1);
   });
 });
