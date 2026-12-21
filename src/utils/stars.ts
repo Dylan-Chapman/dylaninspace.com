@@ -167,13 +167,14 @@ const columns = [
 ] as const;
 type Listed = (typeof columns)[number][0];
 
-const HEADER = 24;
+/** How many bytes at the start of stars.bin say what the rest holds. */
+export const STARS_HEADER_BYTES = 24;
 
 /** The contents of a stars.bin file. */
 export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   const size = columns.reduce(
     (total, [, Type]) => total + Type.BYTES_PER_ELEMENT * stars.count,
-    HEADER,
+    STARS_HEADER_BYTES,
   );
   const bytes = new Uint8Array(size);
   const header = new DataView(bytes.buffer);
@@ -183,7 +184,7 @@ export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   header.setFloat32(12, stars.photographed.spread, true);
   header.setUint32(16, stars.placedOn.width, true);
   header.setUint32(20, stars.placedOn.height, true);
-  let offset = HEADER;
+  let offset = STARS_HEADER_BYTES;
   for (const [name, Type, kind] of columns) {
     if (stars[name].length !== stars.count) {
       throw new Error(
@@ -202,8 +203,13 @@ export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-/** Reads the contents of a stars.bin file. */
-export function readStars(buffer: ArrayBuffer): Stars {
+/**
+ * Reads what the start of a stars.bin file says, which is enough to check
+ * the stars were placed on the photograph the entry has now.
+ */
+export function readStarsHeader(
+  buffer: ArrayBuffer,
+): Pick<Stars, "count" | "photographed" | "placedOn"> {
   const header = new DataView(buffer);
   const version = header.getUint32(0, true);
   if (version !== VERSION) {
@@ -211,15 +217,22 @@ export function readStars(buffer: ArrayBuffer): Stars {
       `This stars.bin is version ${version}, but only version ${VERSION} can be read. Run npm run stars again.`,
     );
   }
-  const count = header.getUint32(4, true);
-  const photographed = {
-    peak: header.getFloat32(8, true),
-    spread: header.getFloat32(12, true),
+  return {
+    count: header.getUint32(4, true),
+    photographed: {
+      peak: header.getFloat32(8, true),
+      spread: header.getFloat32(12, true),
+    },
+    placedOn: {
+      width: header.getUint32(16, true),
+      height: header.getUint32(20, true),
+    },
   };
-  const placedOn = {
-    width: header.getUint32(16, true),
-    height: header.getUint32(20, true),
-  };
+}
+
+/** Reads the contents of a stars.bin file. */
+export function readStars(buffer: ArrayBuffer): Stars {
+  const { count, photographed, placedOn } = readStarsHeader(buffer);
   // Typed by the list of columns, so returning it as Stars fails to compile
   // if Stars has a column the list leaves out.
   const stars = { count, photographed, placedOn } as Pick<
@@ -228,7 +241,7 @@ export function readStars(buffer: ArrayBuffer): Stars {
   > & {
     [Name in Listed]: Stars[Name];
   };
-  let offset = HEADER;
+  let offset = STARS_HEADER_BYTES;
   for (const [name, Type, kind] of columns) {
     const saved = new Type(buffer, offset, count);
     Object.assign(stars, {

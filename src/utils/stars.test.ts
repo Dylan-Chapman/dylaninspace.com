@@ -5,6 +5,8 @@ import {
   NO_COLOR,
   pixelToSky,
   readStars,
+  readStarsHeader,
+  STARS_HEADER_BYTES,
   skyToPixel,
   writeStars,
   type PlateSolve,
@@ -45,6 +47,14 @@ describe("stars.bin", () => {
       color: new Int16Array(),
     };
     expect(readStars(writeStars(none).buffer)).toEqual(none);
+  });
+
+  it("says from its first bytes alone what size of photograph the stars were placed on", () => {
+    const start = writeStars(stars).buffer.slice(0, STARS_HEADER_BYTES);
+    expect(readStarsHeader(start).placedOn).toEqual({
+      width: 4585,
+      height: 3475,
+    });
   });
 
   it("saves distances to the light-year up to a few thousand light-years, and within about 0.01% beyond", () => {

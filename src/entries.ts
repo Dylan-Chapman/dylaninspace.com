@@ -16,6 +16,8 @@ import { hasTrip } from "@/utils/sky/trip-sky";
 import {
   degreesPerPixel,
   readStars,
+  readStarsHeader,
+  STARS_HEADER_BYTES,
   STARS_PER_GROUP,
   type StarDetails,
 } from "@/utils/stars";
@@ -38,7 +40,7 @@ import {
   type TracedOutline,
 } from "@/utils/other-objects";
 import type { OutlinesToEdit } from "@/components/images/viewer/outline-edit";
-import { inFilePixels } from "@/utils/measured-pixels";
+import { inFilePixels, type Size } from "@/utils/measured-pixels";
 
 export type Piece = CollectionEntry<"writing">;
 /**
@@ -86,7 +88,27 @@ export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
 export function starFileOf(image: ImageEntry) {
   if (!image.data.depth || !image.filePath) return undefined;
   const file = path.join(path.dirname(image.filePath), "stars.bin");
-  return fs.existsSync(file) ? file : undefined;
+  if (!fs.existsSync(file)) return undefined;
+  checkPlacedOn(file, image.data.image);
+  return file;
+}
+
+// Stars are placed in the photograph file's pixels, so a copy of another
+// size needs them fetched again.
+function checkPlacedOn(file: string, { width, height }: Size) {
+  const header = new Uint8Array(STARS_HEADER_BYTES);
+  const opened = fs.openSync(file, "r");
+  try {
+    fs.readSync(opened, header);
+  } finally {
+    fs.closeSync(opened);
+  }
+  const { placedOn } = readStarsHeader(header.buffer);
+  if (placedOn.width !== width || placedOn.height !== height) {
+    throw new Error(
+      `${file} was fetched for a ${placedOn.width}×${placedOn.height} photograph, but the entry's is ${width}×${height} now. Run npm run stars again for this image.`,
+    );
+  }
 }
 /** The address the browser fetches an image's stars from. */
 export const starsHref = (image: ImageEntry) => `${imageHref(image)}/stars.bin`;

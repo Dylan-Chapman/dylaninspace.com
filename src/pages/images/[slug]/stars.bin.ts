@@ -5,30 +5,17 @@
  */
 import fs from "node:fs";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { images, starFileOf, type ImageEntry } from "@/entries";
-import { readStars } from "@/utils/stars";
+import { images, starFileOf } from "@/entries";
 
 export const getStaticPaths = (async () => {
   const all = await images();
   return all.flatMap((image) => {
     const file = starFileOf(image);
-    return file ? [{ params: { slug: image.id }, props: { file, image } }] : [];
+    return file ? [{ params: { slug: image.id }, props: { file } }] : [];
   });
 }) satisfies GetStaticPaths;
 
-// Stars are placed in the photograph file's pixels, so a copy of another
-// size needs them fetched again.
-export const GET: APIRoute = ({ props }) => {
-  const file = props.file as string;
-  const { width, height } = (props.image as ImageEntry).data.image;
-  const bytes = fs.readFileSync(file);
-  const { placedOn } = readStars(new Uint8Array(bytes).buffer);
-  if (placedOn.width !== width || placedOn.height !== height) {
-    throw new Error(
-      `${file} was fetched for a ${placedOn.width}×${placedOn.height} photograph, but the entry's is ${width}×${height} now. Run npm run stars again for this image.`,
-    );
-  }
-  return new Response(bytes, {
+export const GET: APIRoute = ({ props }) =>
+  new Response(fs.readFileSync(props.file as string), {
     headers: { "Content-Type": "application/octet-stream" },
   });
-};
