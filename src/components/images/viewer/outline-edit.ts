@@ -48,6 +48,16 @@ export const handlesOf = (ellipse: Ellipse, reach: number) => ({
   turn: turnedPoint(ellipse, 0, -ellipse.ry - reach),
 });
 
+/** Whether `point` is inside the outline or on its edge. */
+export function isInside(ellipse: Ellipse, point: Point) {
+  const turn = radians(ellipse.rotation);
+  const dx = point.x - ellipse.x;
+  const dy = point.y - ellipse.y;
+  const along = dx * Math.cos(turn) + dy * Math.sin(turn);
+  const down = -dx * Math.sin(turn) + dy * Math.cos(turn);
+  return (along / ellipse.rx) ** 2 + (down / ellipse.ry) ** 2 <= 1;
+}
+
 export const movedBy = (ellipse: Ellipse, dx: number, dy: number) => ({
   ...ellipse,
   x: ellipse.x + dx,

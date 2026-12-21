@@ -2,6 +2,7 @@
 import {
   frontMatterOf,
   handlesOf,
+  isInside,
   movedBy,
   resizedTo,
   turnedTo,
@@ -108,15 +109,6 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     svg.replaceChildren();
     svg.style.display = on ? "" : "none";
     if (!on) return;
-    const outline = outlines[chosen];
-    // Drawn first, so the other outlines' edges stay on top to grab.
-    if (outline) {
-      const inside = ellipse(outline, {
-        style: "pointer-events: all; cursor: move",
-      });
-      grab(inside, chosen, "move");
-      svg.append(inside);
-    }
     outlines.forEach((outline, i) => {
       const group = element("g", {});
       const isChosen = i === chosen;
@@ -136,6 +128,7 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
       group.append(grabbed);
       svg.append(group);
     });
+    const outline = outlines[chosen];
     if (!outline) return;
     const { width, height, top, turn } = handlesOf(
       outline,
@@ -198,41 +191,64 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
       const down = event as PointerEvent;
       if (down.button !== 0) return;
       down.stopPropagation();
-      down.preventDefault();
-      choose(object);
-      const start = pixelAt(down);
-      const before = outlines[object];
-      // Listened for on the window before anything else hears them, since
-      // the outline under the pointer is drawn again as it moves.
-      const moving = new AbortController();
-      window.addEventListener(
-        "pointermove",
-        (event) => {
-          if (event.pointerId !== down.pointerId) return;
-          const at = pixelAt(event);
-          outlines[object] =
-            drag === "move"
-              ? movedBy(before, at.x - start.x, at.y - start.y)
-              : drag === "turn"
-                ? turnedTo(before, at)
-                : resizedTo(before, drag, at);
-          edited[object] = true;
-          update();
-        },
-        { capture: true, signal: moving.signal },
-      );
-      for (const end of ["pointerup", "pointercancel"]) {
-        window.addEventListener(end, () => moving.abort(), {
-          capture: true,
-          signal: moving.signal,
-        });
-      }
-      update();
+      startDrag(down, object, drag);
     });
     for (const kind of ["pointerup", "pointermove", "dblclick"]) {
       target.addEventListener(kind, (event) => event.stopPropagation());
     }
   }
+
+  function startDrag(down: PointerEvent, object: number, drag: Drag) {
+    down.preventDefault();
+    choose(object);
+    const start = pixelAt(down);
+    const before = outlines[object];
+    // Listened for on the window before anything else hears them, since
+    // the outline under the pointer is drawn again as it moves.
+    const moving = new AbortController();
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerId !== down.pointerId) return;
+        const at = pixelAt(event);
+        outlines[object] =
+          drag === "move"
+            ? movedBy(before, at.x - start.x, at.y - start.y)
+            : drag === "turn"
+              ? turnedTo(before, at)
+              : resizedTo(before, drag, at);
+        edited[object] = true;
+        update();
+      },
+      { capture: true, signal: moving.signal },
+    );
+    for (const end of ["pointerup", "pointercancel"]) {
+      window.addEventListener(end, () => moving.abort(), {
+        capture: true,
+        signal: moving.signal,
+      });
+    }
+    update();
+  }
+
+  // Shift-dragging anywhere inside the chosen outline moves it. A plain drag
+  // there still moves the photograph, which may be zoomed in until the
+  // outline fills the stage. Heard by the dialog first, so the photograph
+  // doesn't also move.
+  card.closest("dialog")!.addEventListener(
+    "pointerdown",
+    (event) => {
+      const outline = outlines[chosen];
+      const target = event.target;
+      if (!on || !outline || !event.shiftKey || event.button !== 0) return;
+      if (!(target instanceof Element) || card.contains(target)) return;
+      if (!target.closest("[data-stage]")) return;
+      if (!isInside(outline, pixelAt(event))) return;
+      event.stopImmediatePropagation();
+      startDrag(event, chosen, "move");
+    },
+    { capture: true, signal: leavingPage },
+  );
 
   for (const kind of ["pointerdown", "dblclick"]) {
     card.addEventListener(kind, (event) => event.stopPropagation(), {
