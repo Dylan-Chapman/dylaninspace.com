@@ -74,6 +74,7 @@ Zooming in on the photograph enlarges the rings with it, but the lines and names
 Clicking or tapping a labeled object on the photograph, or its name, opens the same panel the 3D view uses, describing the object; its ring is drawn as strongly as a chosen star's, and its name turns the accent color, as it does while it's pointed at.
 Pointing anywhere inside a ring finds it only while the ring is small on the screen, like a button, such as IC 417's with the whole Flaming Star mosaic in view.
 A larger ring covers so much of the view that pointing inside it is looking around, so it's chosen by its name, and a click inside it deselects, as a click elsewhere does.
+So its name always shows, even a galaxy behind's, and even when the name has no room clear of the others, since otherwise nothing could choose it.
 A tap waits to be sure it isn't a double tap, so zooming in doesn't also choose the object under the finger, and a tap reaches a little farther than a click, since a fingertip covers more than a mouse pointer.
 Its name is a button, so a keyboard reader can choose it too.
 Clicking elsewhere on the photograph, Escape or the panel's close button deselects it, and an object stays chosen when the reader switches to the 3D view or back.

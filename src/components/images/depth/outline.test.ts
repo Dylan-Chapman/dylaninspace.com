@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canPointInside,
   isInside,
   outlinePath,
   radiusToward,
@@ -65,6 +66,18 @@ describe("the ring around an object", () => {
     const tiny = ringAround(object, { x: 0, y: 0 }, 0.01);
     expect(tiny.rx).toBe(tiny.ry);
     expect(tiny.rx).toBeGreaterThan(4);
+  });
+});
+
+describe("which rings are small enough to point inside", () => {
+  it("measures a ring against the stage's shorter side", () => {
+    const ring = { ...lying, rx: 40, ry: 40 };
+    expect(canPointInside(ring, { clientWidth: 1000, clientHeight: 600 })).toBe(
+      true,
+    );
+    expect(canPointInside(ring, { clientWidth: 1000, clientHeight: 500 })).toBe(
+      false,
+    );
   });
 });
 

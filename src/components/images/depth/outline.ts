@@ -54,6 +54,14 @@ export function ringAround(
 // can be pointed at, and the larger clouds can't.
 const LARGEST_TO_POINT_INSIDE = 0.07;
 
+/** Whether a ring is small enough on the `stage` to be pointed at anywhere inside it. A larger one is chosen by its name, so its name always shows. */
+export const canPointInside = (
+  { rx, ry }: Outline,
+  stage: { clientWidth: number; clientHeight: number },
+) =>
+  Math.sqrt(rx * ry) <=
+  Math.min(stage.clientWidth, stage.clientHeight) * LARGEST_TO_POINT_INSIDE;
+
 /**
  * Which outline holds a point, or comes within `reach` pixels of it, or -1.
  * Where outlines overlap, the smallest is found, as it would be hard to point
@@ -66,14 +74,12 @@ export function smallestAt(
   reach: number,
   stage: { clientWidth: number; clientHeight: number },
 ) {
-  const largest =
-    Math.min(stage.clientWidth, stage.clientHeight) * LARGEST_TO_POINT_INSIDE;
   let found = -1;
   let smallest = Infinity;
   outlines.forEach((outline, i) => {
     if (
       !outline ||
-      Math.sqrt(outline.rx * outline.ry) > largest ||
+      !canPointInside(outline, stage) ||
       !isInside(outline, point, reach)
     )
       return;

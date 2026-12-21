@@ -7,7 +7,8 @@
  * the line instead of centering it. The scripts change both as the view
  * moves. `data-hovered` shows it's being pointed at, and `data-chosen` that
  * the panel describes its object. `data-unplaced` hides a name that has no
- * room, until it's pointed at or chosen.
+ * room, until it's pointed at or chosen, unless `data-large` says its ring is
+ * too large to point at, when the name is the way to choose it.
  */
 import type { HTMLAttributes } from "astro/types";
 import type { Side } from "@/utils/object-labels";

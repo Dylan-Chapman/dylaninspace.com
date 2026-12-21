@@ -14,7 +14,7 @@ import {
   type ShownName,
 } from "../place-object-names";
 import { lineNearStar } from "./line-near-star";
-import { outlinePath } from "./outline";
+import { canPointInside, outlinePath } from "./outline";
 import { starRingRadius } from "./star-light";
 import type { ChosenStar } from "./star-description/chosen-star";
 import {
@@ -209,7 +209,8 @@ export function starMarks(
   // then the other objects whose middle is on the stage, largest first, then
   // the stars a link shows. On the trip in from the ground, the photograph is
   // drawn small in the sky, so nothing else is labeled. A galaxy behind gets
-  // its ring, but its name only while it's pointed at.
+  // its ring, but its name only while it's pointed at, or while its ring is
+  // too large to point at.
   function drawNames(
     aim: number[],
     along: number,
@@ -233,10 +234,12 @@ export function starMarks(
         outline.x <= w &&
         outline.y >= 0 &&
         outline.y <= h;
+      const large = !canPointInside(outline, stage);
       const named =
-        object === hoveredObject || !label.hasAttribute("data-behind");
+        object === hoveredObject || !label.hasAttribute("data-behind") || large;
       label.hidden = !shown || !named;
       label.toggleAttribute("data-hovered", object === hoveredObject);
+      label.toggleAttribute("data-large", large);
       if (!shown) return;
       if (isHidden(object)) hiddenPath += outlinePath(outline);
       else path += outlinePath(outline);

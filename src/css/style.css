@@ -418,9 +418,10 @@
     }
   }
   /* An object's name with no room beside its outline shows only while it's
-     pointed at or chosen. Its own children are hidden, since the label
-     itself is shown and hidden with the rest. */
-  [data-unplaced]:not([data-hovered], [data-chosen]) > * {
+     pointed at or chosen, or while its ring is too large to point at, when
+     the name is the way to choose it. Its own children are hidden, since the
+     label itself is shown and hidden with the rest. */
+  [data-unplaced]:not([data-hovered], [data-chosen], [data-large]) > * {
     visibility: hidden;
   }
 

@@ -1,7 +1,7 @@
 /** Choosing a labeled object, or a star or object a link shows, on the viewer's photograph, to read about it in the panel. */
 import type { ObjectInView } from "@/utils/other-objects";
 import type { View } from "../depth/depth-view";
-import { ringAround, smallestAt } from "../depth/outline";
+import { canPointInside, ringAround, smallestAt } from "../depth/outline";
 import { stepThrough, type SkyPoint } from "../group";
 import { labelChoices } from "../panel/label-choices";
 import { pointOn } from "../point-on";
@@ -73,9 +73,24 @@ export function photoLabels(
       ? group.stars
       : [...group.stars, star];
   };
-  // A galaxy behind is named only while it's pointed at or chosen.
+  function ringOnStage(object: number) {
+    const { scale, x, y } = zoom.placement;
+    const { outline } = objects[object];
+    return ringAround(
+      outline,
+      { x: x + outline.x * scale, y: y + outline.y * scale },
+      scale,
+    );
+  }
+  const isLarge = (object: number) =>
+    !canPointInside(ringOnStage(object), stage);
+  // A galaxy behind is named only while it's pointed at or chosen, or while
+  // its ring is too large to point at, when its name is the way to choose it.
   const named = (object: number) =>
-    !objects[object].behind || object === chosen || object === hovered;
+    !objects[object].behind ||
+    object === chosen ||
+    object === hovered ||
+    isLarge(object);
 
   function markStars() {
     stars?.mark(shownStars(), {
@@ -123,14 +138,8 @@ export function photoLabels(
       if (off <= reach && off < best) [star, best] = [shown, off];
     }
     if (star >= 0) return ofStar(star);
-    const outlines = objects.map(({ outline }, object) =>
-      objectShown(object)
-        ? ringAround(
-            outline,
-            { x: x + outline.x * scale, y: y + outline.y * scale },
-            scale,
-          )
-        : undefined,
+    const outlines = objects.map((_, object) =>
+      objectShown(object) ? ringOnStage(object) : undefined,
     );
     return smallestAt(outlines, [point.x, point.y], reach, stage);
   }
@@ -165,6 +174,9 @@ export function photoLabels(
           ]
         : [];
     });
+    names.forEach((name, object) =>
+      name.toggleAttribute("data-large", isLarge(object)),
+    );
     const objectNames = objects.flatMap(({ outline, simbad }, object) =>
       objectShown(object) && named(object)
         ? [
