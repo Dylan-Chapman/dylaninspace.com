@@ -7,6 +7,10 @@ dist-samples/
 # dependencies
 node_modules/
 
+# answers from the archives and articles for reference cards, saved so
+# fetching again works when a service is down; too large to commit
+fetched/
+
 # PixInsight masters kept beside the photographs, too large to commit
 src/assets/images/*.fit
 

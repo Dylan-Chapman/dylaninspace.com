@@ -8,8 +8,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-// Saved with the installed packages, which are never committed.
-const SAVED = path.join(process.cwd(), "node_modules", ".cache", "references");
+// Never committed: git ignores the folder.
+const SAVED = path.join(process.cwd(), "fetched", "references");
 // A request that takes longer than this gives up, so a slow site can't hold
 // up the build. The card then shows only the article's title and link.
 const TIMEOUT_MS = 10_000;

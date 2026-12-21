@@ -13,6 +13,7 @@ import { withOutDirIn } from "./astro/out-dir.ts";
 
 const project = process.cwd();
 const copy = path.join(project, "node_modules/.cache/astro-beside-dev");
+const LINKED = ["node_modules", "fetched"];
 const args = process.argv.slice(2);
 
 const inCopy = devServerIsRunning();
@@ -47,7 +48,7 @@ function devServerIsRunning() {
  * Makes the copy match the project's files as they are now, edits included,
  * copying only the files that changed since the last run. Git lists the
  * files, so the copy leaves out what .gitignore does, and it shares the
- * project's node_modules through a link.
+ * project's installed packages and fetched data through links.
  */
 function updateCopy() {
   const files = execFileSync(
@@ -64,9 +65,11 @@ function updateCopy() {
     if (!kept.has(file)) fs.rmSync(path.join(copy, file));
   }
 
-  const modules = path.join(copy, "node_modules");
-  if (!fs.existsSync(modules)) {
-    fs.symlinkSync(path.join(project, "node_modules"), modules, "junction");
+  for (const folder of LINKED) {
+    const original = path.join(project, folder);
+    const link = path.join(copy, folder);
+    fs.mkdirSync(original, { recursive: true });
+    if (!fs.existsSync(link)) fs.symlinkSync(original, link, "junction");
   }
 }
 
@@ -81,12 +84,12 @@ function copyIfChanged(file: string) {
   fs.utimesSync(to, source.atime, source.mtime);
 }
 
-/** The copy's files as paths like git's, leaving out what Astro and npm keep there. */
+/** The copy's files as paths like git's, leaving out .astro/ and the linked folders. */
 function filesIn(folder: string, under = ""): string[] {
   if (!fs.existsSync(folder)) return [];
   return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const file = under ? `${under}/${entry.name}` : entry.name;
-    if (!under && [".astro", "node_modules"].includes(entry.name)) return [];
+    if (!under && [".astro", ...LINKED].includes(entry.name)) return [];
     return entry.isDirectory()
       ? filesIn(path.join(folder, entry.name), file)
       : [file];

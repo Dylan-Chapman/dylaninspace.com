@@ -30,7 +30,7 @@ export const VIZIER: Archive = {
 /** Text written into an ADQL query, in quotes, with a quote inside it doubled as ADQL reads it. */
 export const adqlText = (text: string) => `'${text.replaceAll("'", "''")}'`;
 
-const CACHE = path.join("node_modules", ".cache", "archives");
+const CACHE = path.join("fetched", "archives");
 
 // More rows than this means the query went wrong, such as a sky region read
 // inside out, so the archive stops there.
