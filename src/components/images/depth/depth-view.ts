@@ -7,6 +7,7 @@ import {
   pixelToSky,
   skyToPixel,
   type PlateSolve,
+  type Stars,
 } from "@/utils/stars";
 import { offersTrip } from "../offers-trip";
 import { pointOn } from "../point-on";
@@ -131,6 +132,27 @@ const REST_MS = 300;
  * moving or chooses a star or an object, `onRest` is called with what they're
  * looking at. Aborting `cancel` before it has loaded stops it opening at all.
  */
+// The stars, by the file they're read from. They're kept once read, since
+// every trip of a photograph uses the same stars, and reading them again
+// would hold up a switch from one trip to another.
+const starsRead = new Map<string, Promise<Stars>>();
+
+function starsFrom(file: string) {
+  let read = starsRead.get(file);
+  if (!read) {
+    read = fetch(file)
+      .then((response) => {
+        if (!response.ok) throw new Error(`No stars at ${file}`);
+        return response.arrayBuffer();
+      })
+      .then(readStars);
+    // A failed read is tried again the next time the view opens.
+    read.catch(() => starsRead.delete(file));
+    starsRead.set(file, read);
+  }
+  return read;
+}
+
 export async function openDepthView(
   scene: Scene,
   controls: Controls,
@@ -157,12 +179,7 @@ export async function openDepthView(
   const [photograph, starless, placedStars, sky] = await Promise.all([
     loadTexture(gl, fileFor(scene.photograph, screenSize).src, screenSize),
     loadTexture(gl, fileFor(scene.starless, largestTexture).src),
-    fetch(scene.stars)
-      .then((response) => {
-        if (!response.ok) throw new Error(`No stars at ${scene.stars}`);
-        return response.arrayBuffer();
-      })
-      .then(readStars),
+    starsFrom(scene.stars),
     // Without its sky, the 3D view still opens, at Earth.
     scene.sky
       ? fetch(scene.sky)
