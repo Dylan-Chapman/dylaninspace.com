@@ -1,5 +1,6 @@
 /** Opens the 3D view on the stage and connects its parts. */
 import config from "@/config.mjs";
+import type { Crop } from "@/utils/crop";
 import type { ObjectInView } from "@/utils/other-objects";
 import { fileFor, type PhotoFile } from "@/utils/photo-files";
 import { pixelToSky, skyToPixel } from "@/utils/stars";
@@ -16,7 +17,7 @@ import { starFinder } from "./find-star";
 import { stageGestures } from "./gestures";
 import { viewKeys } from "./keys";
 import { createMotion } from "./motion";
-import { magnifiedAtEarth, starsIn, type Crop } from "./object-trip";
+import { magnifiedAtEarth, starsIn } from "./object-trip";
 import { projectionFor } from "./projection";
 import { createRenderer, loadTexture, webgl2On } from "./renderer";
 import { starDetailsFrom } from "../shared/star-details";

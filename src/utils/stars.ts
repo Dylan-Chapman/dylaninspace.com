@@ -329,4 +329,4 @@ export interface StarDetails {
  * The site serves each image's star details in groups of this many stars,
  * so choosing a star fetches only its group.
  */
-export const STARS_PER_GROUP = 256;
+export const STARS_PER_GROUP = 1024;

@@ -3,8 +3,8 @@
  * outlines, to the photograph file it uploads, so a larger or smaller copy
  * of the same photograph keeps them in place.
  */
-import type { TracedOutline } from "@/utils/other-objects";
-import type { PlateSolve } from "@/utils/stars";
+import type { TracedOutline } from "./other-objects.ts";
+import type { PlateSolve } from "./stars.ts";
 
 export interface Size {
   width: number;
@@ -72,7 +72,7 @@ export const solveOn = (solve: MeasuredSolve, file: Size) =>
   scaledSolve(solve, scaleOf(measuredSize(solve, file), file));
 
 /** An outline on a photograph `scale` times as large. */
-const scaledOutline = (
+export const scaledOutline = (
   { x, y, width, height, angle }: TracedOutline,
   scale: number,
 ): TracedOutline => ({

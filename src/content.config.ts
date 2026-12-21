@@ -254,6 +254,13 @@ const images = defineCollection({
             galaxy: z.boolean().optional(),
             /** The photograph with its stars removed, at the same size. */
             starless: image(),
+            /**
+             * The faintest Gaia magnitude to save stars to, for a photograph
+             * with so many that `stars.bin` is slow to load. Stars SIMBAD
+             * lists, and those around an object with a trip in 3D, are saved
+             * however faint they are.
+             */
+            "faintest-star": z.number().optional(),
           })
           .optional(),
         /**

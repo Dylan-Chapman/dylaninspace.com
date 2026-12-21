@@ -45,6 +45,7 @@ import {
 } from "./stars/queries.ts";
 import { skyPatch } from "./stars/sky-patch.ts";
 import { starDetailsJson, starsBin } from "./stars/star-files.ts";
+import { cropsWithTrips, starsToSave } from "./stars/stars-to-save.ts";
 
 const {
   folder,
@@ -118,14 +119,14 @@ const article = await wikipediaArticles(
   simbad.map((row) => row.main_id),
   { refresh, stars: true },
 );
-const stars = buildStars(gaia, simbad, aliases, solve, patch, article);
+const everyStar = buildStars(gaia, simbad, aliases, solve, patch, article);
 
 const check = checkPlateSolve(
   await sharp(photograph)
     .greyscale()
     .raw()
     .toBuffer({ resolveWithObject: true }),
-  stars,
+  everyStar,
 );
 console.log(
   `Checked the plate solve: of ${check.looked} stars from magnitude ${CHECKED_MAGNITUDES.brightest} to ${CHECKED_MAGNITUDES.faintest} on the photograph, ` +
@@ -154,7 +155,7 @@ const rgb = (file: string) =>
 const measured = measurePhotographedStar(
   await rgb(photograph),
   await rgb(resolve(depth.starless)),
-  stars,
+  everyStar,
 );
 if (!measured) {
   fail(
@@ -176,6 +177,26 @@ if (clipped) {
   );
 }
 
+await addSolarEstimates(
+  everyStar.map((star) => star.details),
+  patch,
+  refresh,
+);
+const faintest: number | undefined = depth["faintest-star"];
+const stars =
+  faintest === undefined
+    ? everyStar
+    : starsToSave(
+        everyStar,
+        faintest,
+        cropsWithTrips(frontmatter, { width, height }),
+      );
+if (faintest !== undefined) {
+  console.log(
+    `Left out ${everyStar.length - stars.length} stars fainter than magnitude ${faintest}.`,
+  );
+}
+
 const tooFar = stars.filter((star) => star.farthest >= FARTHEST_SAVED).length;
 if (tooFar) {
   console.warn(
@@ -183,11 +204,6 @@ if (tooFar) {
       "and are saved as at most that far.",
   );
 }
-await addSolarEstimates(
-  stars.map((star) => star.details),
-  patch,
-  refresh,
-);
 const file = starsBin(stars, photographed, { width, height });
 const saved = path.join(folder, "stars.bin");
 fs.writeFileSync(saved, file);

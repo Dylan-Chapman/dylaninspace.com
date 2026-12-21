@@ -1,7 +1,7 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
+import type { Crop } from "@/utils/crop";
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
-import type { Crop } from "./object-trip";
 import type { Edges } from "./projection";
 import { placedOnCanvas, type StageOnCanvas } from "./stage-on-canvas";
 import {

@@ -54,8 +54,9 @@ src/components/art/        generated art: glyphs, the paper's deckled edges, the
 src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: seeded random numbers, glyph forms,
                            the moon's phase, reference card text, the sizes and distances of
-                           photographed objects and the others in view, where labels go, where the
-                           archives are served, and reading and writing an image's star data.
+                           photographed objects and the others in view, the part of a
+                           photograph a trip shows, where labels go, where the archives are
+                           served, and reading and writing an image's star data.
                            sky/ works out where a photograph is in the sky from its plate solve,
                            how to find it, and the finder chart's views; its JSON files hold the
                            bright stars and the constellations' figures, fetched by
@@ -237,6 +238,8 @@ It needs the image's plate solve, the object's distance, as `distance` under `ob
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 To avoid timeouts, the script finds stars in Gaia's main table first, then looks up their measurements in batches.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies farther away.
+A photograph with hundreds of thousands of stars can set `faintest-star` under `depth`, the faintest Gaia magnitude to save, so its files load sooner.
+The script still saves fainter stars that SIMBAD or Wikipedia names, and those around an object with a trip in 3D, since that trip comes much closer to them.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by.
 It leaves out galaxies and their bright centers, including quasars, unless SIMBAD marks the identification as uncertain or Gaia measures a parallax at least three times its uncertainty.
 The CDS in Strasbourg runs SIMBAD and VizieR, and others keep copies of both; `utils/archive-hosts.ts` lists them in the order the scripts try them, and links on the page go to the first, so reordering that list moves fetching and links together when one goes down.
@@ -251,7 +254,7 @@ The script [checks Gaia's estimates](stellar-measurements.md) against other Gaia
 The script also saves more of what Gaia and SIMBAD say about each star in `star-details.json`, in the same order as `stars.bin`, including the name the panel calls it by.
 
 The site serves each image's `stars.bin`, and only images that have one get the 3D view.
-A reader needs the details of only the stars they choose, so the site serves them in small groups, and the 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down the page or the 3D view.
+A reader needs the details of only the stars they choose, so the site serves them in groups of 1,024, and the 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down the page or the 3D view.
 
 The 3D view (`components/images/depth/`) draws with WebGL2 and no library.
 It is the one place the site draws in 3D, so its code loads only when a reader opens it.
