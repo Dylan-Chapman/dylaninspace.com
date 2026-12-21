@@ -5,8 +5,8 @@
  *
  * Two surfaces share one vocabulary: the "sky" (dark indigo, or gray in the
  * Images section) that fills every page, and "paper" (warm cream) laid on top
- * of it in pieces. Components use
- * the semantic tokens (surface / ink / rule / accent) so they work on either.
+ * of it in pieces. Components use the semantic tokens
+ * (surface / ink / rule / accent) so they work on either.
  */
 @theme static {
   /* Type */
