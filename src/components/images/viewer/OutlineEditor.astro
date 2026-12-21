@@ -24,7 +24,7 @@ const DEV_BUTTON =
   data-scale={scale}
   data-width={width}
   data-height={height}
-  class="absolute top-3 left-3 z-10 max-w-[min(34rem,calc(100%-1.5rem))] border border-rule bg-night-950/90 text-ink"
+  class="absolute top-3 left-3 z-10 max-w-[min(34rem,calc(100%-1.5rem))] border border-rule bg-night-950/90 text-ink data-right:right-3 data-right:left-auto"
 >
   <div class="flex items-center gap-2 px-3 py-2">
     <span class="label text-ink-muted">Dev</span>
@@ -36,6 +36,15 @@ const DEV_BUTTON =
     >
       <SwitchMark />
       Outlines
+    </button>
+    {/* The card covers the handles of an outline in its corner. */}
+    <button
+      type="button"
+      data-outline-side
+      hidden
+      class="viewer-button label ml-auto text-ink-muted"
+    >
+      Other side
     </button>
   </div>
   <div data-outline-card hidden class="border-t border-rule px-3 py-3">
@@ -52,8 +61,9 @@ const DEV_BUTTON =
       ))}
     </div>
     <p class="mt-3 text-sm text-ink-muted">
-      Drag the outline or its middle to move it, the dots at its side and bottom
-      to resize it, and the one above it to turn it. Paste the line under{" "}
+      Drag the chosen outline anywhere inside it to move it, the dots at its
+      side and bottom to resize it, and the one above it to turn it.{" "}
+      <span data-outline-paste></span>{" "}
       <code data-outline-under class="text-ink"></code> in the entry.
     </p>
     <pre

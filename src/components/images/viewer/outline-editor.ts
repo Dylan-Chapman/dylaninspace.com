@@ -19,6 +19,12 @@ const FROM: Record<OutlinesToEdit["objects"][number]["from"], string> = {
   catalog: "From the catalog",
   nowhere: "No outline yet",
 };
+// A second outline line under the same object would stop the entry loading.
+const PASTE: Record<OutlinesToEdit["objects"][number]["from"], string> = {
+  entry: "Replace the outline line under",
+  catalog: "Add this line under",
+  nowhere: "Add this line under",
+};
 
 type Drag = "move" | "width" | "height" | "turn";
 
@@ -39,6 +45,7 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     objects.findIndex(({ name }) => name === chosenName),
   );
   let on = sessionStorage.getItem(remembered) === "on";
+  let right = sessionStorage.getItem(`${remembered}:side`) === "right";
 
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute(
@@ -101,6 +108,15 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     svg.replaceChildren();
     svg.style.display = on ? "" : "none";
     if (!on) return;
+    const outline = outlines[chosen];
+    // Drawn first, so the other outlines' edges stay on top to grab.
+    if (outline) {
+      const inside = ellipse(outline, {
+        style: "pointer-events: all; cursor: move",
+      });
+      grab(inside, chosen, "move");
+      svg.append(inside);
+    }
     outlines.forEach((outline, i) => {
       const group = element("g", {});
       const isChosen = i === chosen;
@@ -120,7 +136,6 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
       group.append(grabbed);
       svg.append(group);
     });
-    const outline = outlines[chosen];
     if (!outline) return;
     const { width, height, top, turn } = handlesOf(
       outline,
@@ -144,12 +159,15 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
 
   function describe() {
     part("card").hidden = !on;
+    part("side").hidden = !on;
+    card.toggleAttribute("data-right", right);
     toggle.setAttribute("aria-pressed", String(on));
     chooseButtons.forEach((button, i) =>
       button.setAttribute("aria-pressed", String(i === chosen)),
     );
     const object = objects[chosen];
     if (!object) return;
+    part("paste").textContent = PASTE[object.from];
     part("under").textContent = object.under;
     part("line").textContent = frontMatterOf(outlines[chosen], scale);
     part("from").textContent = edited[chosen] ? "Edited" : FROM[object.from];
@@ -225,6 +243,11 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     on = !on;
     sessionStorage.setItem(remembered, on ? "on" : "off");
     update();
+  });
+  part("side").addEventListener("click", () => {
+    right = !right;
+    sessionStorage.setItem(`${remembered}:side`, right ? "right" : "left");
+    describe();
   });
   chooseButtons.forEach((button, i) =>
     button.addEventListener("click", () => {

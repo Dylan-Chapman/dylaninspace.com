@@ -102,7 +102,9 @@ In the dev server, Alt-clicking the photograph in either view says where that sp
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
 In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object and each of the entry's `others`, to drag, resize and turn by hand.
-It shows the `outline` line to paste into the entry, in the pixels the plate solve was measured in, with a button to copy it.
+It shows the `outline` line to paste into the entry, in the pixels the plate solve was measured in, with a button to copy it, and says whether it replaces a line the entry has or is added under the object.
+The chosen outline moves when dragged from anywhere inside it, and resizing it keeps the opposite side where it is, so an edge can be matched to the photograph without the others moving.
+Its card can move to the other side of the photograph, since it covers the handles of an outline in its corner.
 
 To label a new image's photograph:
 

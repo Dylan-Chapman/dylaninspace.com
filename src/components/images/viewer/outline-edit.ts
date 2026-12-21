@@ -54,21 +54,34 @@ export const movedBy = (ellipse: Ellipse, dx: number, dy: number) => ({
   y: ellipse.y + dy,
 });
 
-/** The outline with its width or height reaching `point`, measured along it. */
+/**
+ * The outline with the end of its width or height pulled to `point`,
+ * measured along it. The opposite end stays where it is, so the middle
+ * moves half as far as the pulled end.
+ */
 export function resizedTo(
   ellipse: Ellipse,
   side: "width" | "height",
   point: Point,
 ): Ellipse {
   const turn = radians(ellipse.rotation);
-  const dx = point.x - ellipse.x;
-  const dy = point.y - ellipse.y;
-  const reach =
+  const along =
     side === "width"
-      ? dx * Math.cos(turn) + dy * Math.sin(turn)
-      : -dx * Math.sin(turn) + dy * Math.cos(turn);
-  const half = Math.max(SMALLEST, Math.abs(reach));
-  return side === "width" ? { ...ellipse, rx: half } : { ...ellipse, ry: half };
+      ? { x: Math.cos(turn), y: Math.sin(turn) }
+      : { x: -Math.sin(turn), y: Math.cos(turn) };
+  const half = side === "width" ? ellipse.rx : ellipse.ry;
+  const fixed = {
+    x: ellipse.x - half * along.x,
+    y: ellipse.y - half * along.y,
+  };
+  const reach = (point.x - fixed.x) * along.x + (point.y - fixed.y) * along.y;
+  const resized = Math.max(SMALLEST, reach / 2);
+  return {
+    ...ellipse,
+    x: fixed.x + resized * along.x,
+    y: fixed.y + resized * along.y,
+    ...(side === "width" ? { rx: resized } : { ry: resized }),
+  };
 }
 
 /** The outline turned so its top points at `point`. */

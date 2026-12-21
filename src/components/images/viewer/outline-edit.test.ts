@@ -33,14 +33,29 @@ describe("an outline in the editor", () => {
 
   it("resizes only along the side whose handle is pulled", () => {
     const pulled = resizedTo(ic410, "width", { x: 12_000, y: 9000 });
-    expect(pulled).toMatchObject({ rx: 2560, ry: 3460 });
+    expect(pulled).toMatchObject({ rx: 2825, ry: 3460, y: 3080 });
+  });
+
+  it("keeps the opposite side where it is, so only the pulled side moves", () => {
+    const pulled = resizedTo(ic410, "width", { x: 12_000, y: 3080 });
+    expect(pulled.x - pulled.rx).toBe(ic410.x - ic410.rx);
+    expect(pulled.x + pulled.rx).toBe(12_000);
   });
 
   it("resizes along its own turned sides", () => {
     const turned = { ...ic410, rotation: 90 };
-    const pulled = resizedTo(turned, "height", { x: 9440 - 1000, y: 3080 });
+    // Turned a quarter turn clockwise, its height runs from right to left.
+    const top = 9440 + 3460;
+    const pulled = resizedTo(turned, "height", { x: top - 2000, y: 3080 });
     expect(pulled.ry).toBeCloseTo(1000);
+    expect(pulled.x).toBeCloseTo(top - 1000);
     expect(pulled.rx).toBe(3090);
+  });
+
+  it("stops at its smallest when pulled past the opposite side", () => {
+    const pulled = resizedTo(ic410, "width", { x: 0, y: 3080 });
+    expect(pulled.rx).toBe(2);
+    expect(pulled.x - pulled.rx).toBe(ic410.x - ic410.rx);
   });
 
   it("turns so its top points at the pointer", () => {
