@@ -7,7 +7,8 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { finderHills } from "@/components/images/finder-chart/hills";
 import config from "@/config.mjs";
-import { hasTripSky, images, type ImageEntry } from "@/entries";
+import { images, type ImageEntry } from "@/entries";
+import { hasTripSky } from "@/astronomy";
 import { tripSkyFor } from "@/utils/sky/trip-sky";
 
 export const getStaticPaths = (async () => {

@@ -15,14 +15,19 @@ export interface Group {
   stars?: SkyPoint[];
 }
 
-/** Whether a group takes in one of the photograph's objects. */
-export const groupHas = (
+const groupHas = (
   group: Group | undefined,
   { simbad, behind }: Pick<ObjectInView, "simbad" | "behind">,
 ) =>
   Boolean(
     group && ((group.behind && behind) || group.objects?.includes(simbad)),
   );
+
+/** Which of the photograph's objects a group takes in, by their places in the list. */
+export const objectsIn = (
+  group: Group | undefined,
+  objects: Pick<ObjectInView, "simbad" | "behind">[],
+) => objects.flatMap((object, i) => (groupHas(group, object) ? [i] : []));
 
 /**
  * What N chooses after `from` among `order`, or with `step` -1 the one

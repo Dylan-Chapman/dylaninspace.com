@@ -31,8 +31,7 @@ src/components/pieces/     a piece's article (its header and the column its text
                            mdx-components.ts lists the ones an entry can use without importing them
 src/components/images/     an image's page: the image card, the list of images (the newest image, then
                            the grid of the older ones and its tiles), "In the sky" and
-                           the observation log, object labels, and what the viewer and the 3D view
-                           share for pointing at and choosing things.
+                           the observation log.
                            finder-chart/ holds the finder chart's two panels and what they share.
                            viewer/ holds the viewer a photograph opens in, and switches to the 3D
                            view, which loads only when it's opened.
@@ -40,8 +39,11 @@ src/components/images/     an image's page: the image card, the list of images (
                            part's markup in a component beside its script.
                            panel/ holds the panel that describes a chosen star or object.
                            side-view/ holds the viewer's side view, which the reader can turn.
-                           depth/star-description/ writes the panel's sentences and details about a
-                           star, one module for each thing it describes
+                           shared/ holds what more than one of these folders uses: the viewer's
+                           address and hints, the numbering and finding of what the reader can
+                           choose, rings and names, the stars and how they're drawn, and
+                           star-description/, which writes the panel's sentences and details about
+                           a star, one module for each thing it describes
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, and the
                            line a list shows when it's empty
@@ -94,8 +96,11 @@ samples/                   sample entries that use every page and feature, inclu
                            which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
-                           links, glyphs, tags and reading times, and an image's star data and
-                           object sizes. Drafts are shown by the dev server only
+                           links, glyphs, tags and reading times. Drafts are shown by the dev
+                           server only
+src/astronomy.ts           what an astrophotography image's page shows from the files the scripts
+                           saved in its folder: its star data, its object sizes and the layers of its
+                           side view
 design/                    reference material that is not built: the concept images and the Markdown
                            style guide
 public/                    files served as they are
@@ -137,7 +142,13 @@ pages  →  layouts  →  site, general  →  home, entries, pieces, images  →
 
 Each name between `layouts` and `utils` is a folder in `components/`.
 Folders listed together don't import from each other.
-`src/entries.ts` is used by pages only.
+`src/entries.ts` and `src/astronomy.ts` are used by pages only.
+Inside `components/images/`, the same rule goes for the folders the viewer is made of:
+
+```text
+viewer  →  depth, side-view  →  panel  →  shared
+```
+
 `utils` imports nothing else from the site and nothing from Astro, and it reaches its other folders with `@/utils/` rather than `../`.
 The lint checks all of these rules, so a new folder or a change to the order goes in `oxlint.config.ts` as well as here.
 Files that a browser script imports, such as `moon.ts`, must not import Node modules either; the reference card helpers read and write their cache with Node, and glyph images are drawn with sharp, so they run only at build time.
@@ -275,7 +286,7 @@ A copy of another shape stops the build, since it was cropped and needs measurin
 `stars.bin` places stars in the file's pixels too, and saves the size of the file they were placed on, so after uploading a copy of another size, run `npm run stars` again; the build stops until then.
 
 In the dev server, the viewer's outline editor (`components/images/viewer/outline-editor.ts`) turns the file's pixels back into measured ones for the line it gives to paste.
-The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it, or of the sky lookup in `sky-lookup.ts`, reaches the built site.
+The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it, or of the sky lookup in `shared/sky-lookup.ts`, reaches the built site.
 
 ## The side view
 

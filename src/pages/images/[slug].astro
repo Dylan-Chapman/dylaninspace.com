@@ -7,13 +7,11 @@ import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
 import { starFinderByName } from "@/components/images/photograph-link";
+import { imageHref, images, neighborsOf, type ImageEntry } from "@/entries";
 import {
   catalogOf,
   hasTripSky,
-  imageHref,
   labelChoicesOf,
-  images,
-  neighborsOf,
   outlinesToEditOf,
   photographedName,
   photographedObjectOf,
@@ -24,8 +22,7 @@ import {
   starsHref,
   starsWithDetails,
   tripSkyHref,
-  type ImageEntry,
-} from "@/entries";
+} from "@/astronomy";
 
 export async function getStaticPaths() {
   const all = await images();

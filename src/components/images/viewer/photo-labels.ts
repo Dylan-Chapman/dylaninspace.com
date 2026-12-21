@@ -1,11 +1,13 @@
 /** Choosing a labeled object, or a star or object a link shows, on the viewer's photograph, to read about it in the panel. */
 import type { ObjectInView } from "@/utils/other-objects";
-import type { View } from "../depth/depth-view";
-import { canPointInside, ringAround, smallestAt } from "../depth/outline";
-import { stepThrough, type SkyPoint } from "../group";
+import { choiceNumbers } from "../shared/choice-numbers";
+import { choiceNamedAt } from "../shared/name-under";
+import type { View } from "../shared/view";
+import { canPointInside, ringAround, smallestAt } from "../shared/outline";
+import { stepThrough, type SkyPoint } from "../shared/group";
 import { labelChoices } from "../panel/label-choices";
-import { pointOn } from "../point-on";
-import { reachOf } from "../pointer-reach";
+import { pointOn } from "../shared/point-on";
+import { reachOf } from "../shared/pointer-reach";
 import { photoGroup } from "./photo-group";
 import { outlineName, placeNamesOnPhoto, type PlacedName } from "./photo-names";
 import { photoPanel } from "./photo-panel";
@@ -43,13 +45,7 @@ export function photoLabels(
   });
   const panel = photoPanel(dialog, () => choose(-1));
 
-  // A choice is an object, by its place in the list of objects, or after
-  // them a star, numbered on from the number of objects; -1 is nothing.
-  const ofStar = (star: number) => (star < 0 ? -1 : objects.length + star);
-  const starOf = (choice: number) =>
-    choice >= objects.length ? choice - objects.length : -1;
-  const objectOf = (choice: number) =>
-    choice >= 0 && choice < objects.length ? choice : -1;
+  const { ofStar, starOf, objectOf } = choiceNumbers(objects.length);
   let chosen = -1;
   let hovered = -1;
   // A star the address chose that's still being found, and a count of the
@@ -99,19 +95,6 @@ export function photoLabels(
     });
   }
 
-  const isOn = (event: PointerEvent, label?: HTMLElement) => {
-    const name = label
-      ?.querySelector("[data-object-name]")
-      ?.getBoundingClientRect();
-    return (
-      name !== undefined &&
-      event.clientX >= name.left &&
-      event.clientX <= name.right &&
-      event.clientY >= name.top &&
-      event.clientY <= name.bottom
-    );
-  };
-
   /**
    * What's at a point on the stage, or -1: the first whose name is under the
    * pointer, or else a star whose ring is, or else an object whose ring is.
@@ -120,16 +103,26 @@ export function photoLabels(
   function at(point: { x: number; y: number }, event: PointerEvent) {
     const { scale, x, y } = zoom.placement;
     const reach = reachOf(event.pointerType);
-    const onName = names.findIndex(
-      (label, object) =>
-        objectShown(object) && named(object) && isOn(event, label),
+    const starsShown = stars ? shownStars() : [];
+    const onName = choiceNamedAt(
+      [
+        ...names.flatMap((label, object) =>
+          objectShown(object) && named(object)
+            ? [[object, label] as const]
+            : [],
+        ),
+        ...starsShown.map(
+          (star) => [ofStar(star), stars!.placeOf(star).label] as const,
+        ),
+      ],
+      event.clientX,
+      event.clientY,
     );
     if (onName >= 0) return onName;
     let star = -1;
     let best = Infinity;
-    for (const shown of stars ? shownStars() : []) {
+    for (const shown of starsShown) {
       const place = stars!.placeOf(shown);
-      if (isOn(event, place.label)) return ofStar(shown);
       const off =
         Math.hypot(
           x + place.x * scale - point.x,

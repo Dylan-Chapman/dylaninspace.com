@@ -1,17 +1,16 @@
 /** Group the panel summaries for one photograph by the observation chosen. */
 import type { APIRoute, GetStaticPaths } from "astro";
+import { images, type ImageEntry } from "@/entries";
 import {
-  images,
   photographedName,
   starDetailsFileOf,
   starsWithDetails,
-  type ImageEntry,
-} from "@/entries";
-import { starAt } from "@/components/images/depth/star-description/chosen-star";
+} from "@/astronomy";
+import { starAt } from "@/components/images/shared/star-description/chosen-star";
 import {
   describeStar,
   starTag,
-} from "@/components/images/depth/star-description/summary";
+} from "@/components/images/shared/star-description/summary";
 
 export const getStaticPaths = (async () => {
   if (!import.meta.env.DEV) return [];

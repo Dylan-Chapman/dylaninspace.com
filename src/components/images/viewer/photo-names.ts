@@ -1,7 +1,7 @@
 /** Placing the names of objects and stars over the viewer's photograph, and over the page's, so none covers another. */
 import { halfHeightOf, halfWidthOf, ringRadius } from "@/utils/object-labels";
 import type { ObjectInView } from "@/utils/other-objects";
-import { placeObjectNames, type ShownName } from "../place-object-names";
+import { placeObjectNames, type ShownName } from "../shared/place-object-names";
 
 /** A name on the photograph, by where its ring is: its middle in pixels of the photograph, and how far it reaches each way from that in pixels of the screen. */
 export type PlacedName = ShownName & { size: number };

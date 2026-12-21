@@ -1,6 +1,6 @@
 /** Scrolling, dragging, pinching and double-tapping the photograph, and clicking on it or beside it. */
-import { pointOn } from "../point-on";
-import { DRAG_PX } from "../pointer-reach";
+import { pointOn } from "../shared/point-on";
+import { DRAG_PX } from "../shared/pointer-reach";
 import type { Placement, Point } from "./photo-placement";
 import type { PhotoZoom } from "./photo-zoom";
 

@@ -6,8 +6,8 @@
 // shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
 // The side view's address keeps what the photograph showed and chose, as in
 // #side?object=NGC%205474&labels.
-import type { View } from "../depth/depth-view";
-import type { Group, SkyPoint } from "../group";
+import type { View } from "./view";
+import type { Group, SkyPoint } from "./group";
 
 /** The viewer's id, which its address names. */
 export const VIEWER_ID = "photograph";

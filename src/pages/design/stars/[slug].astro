@@ -9,13 +9,8 @@
  * `astro dev --mode samples`).
  */
 import { getImage } from "astro:assets";
-import {
-  images,
-  starDetailsFileOf,
-  starFileOf,
-  starsHref,
-  type ImageEntry,
-} from "@/entries";
+import { images, type ImageEntry } from "@/entries";
+import { starDetailsFileOf, starFileOf, starsHref } from "@/astronomy";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";

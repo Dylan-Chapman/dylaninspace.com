@@ -1,6 +1,6 @@
 /** The scale under the stage, its slider, and a chosen star's range. */
 import { scaleSpacing } from "./scale-spacing";
-import { roughly, LIGHT_YEARS } from "./star-description/distance";
+import { roughly, LIGHT_YEARS } from "../shared/star-description/distance";
 import { NEAR_EARTH, type Travel } from "./travel";
 
 // A range that goes on past the scale's end is drawn at least this long, so it

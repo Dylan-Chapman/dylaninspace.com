@@ -1,8 +1,8 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
 import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
-import type { View } from "../depth/depth-view";
-import { offersTrip } from "../offers-trip";
+import type { View } from "../shared/view";
+import { offersTrip } from "../shared/offers-trip";
 import { depthSwitch } from "./depth-switch";
 import { fitToScreen } from "./fit-to-screen";
 import { photoGestures } from "./photo-gestures";
@@ -25,7 +25,7 @@ import {
   viewIn,
   withLabels,
   type ViewerView,
-} from "./viewer-address";
+} from "../shared/viewer-address";
 import {
   addViewerStep,
   leaveViewerSteps,
@@ -100,7 +100,7 @@ function setUp(
   // Imported only in the dev server, so readers don't download it.
   let lookUp: ((event: PointerEvent) => boolean) | undefined;
   if (import.meta.env.DEV)
-    void import("../sky-lookup").then(({ skyLookup }) => {
+    void import("../shared/sky-lookup").then(({ skyLookup }) => {
       const photoPixelAt = (point: { x: number; y: number }) => {
         const { scale, x, y } = zoom.placement;
         return [(point.x - x) / scale, (point.y - y) / scale];

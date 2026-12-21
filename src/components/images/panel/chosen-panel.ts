@@ -1,18 +1,18 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
 import { wikipediaLink } from "@/utils/wikipedia-link";
-import { DRAG_PX } from "../pointer-reach";
-import type { ChosenStar } from "../depth/star-description/chosen-star";
-import type { Photographed } from "../depth/star-description/distance";
+import { DRAG_PX } from "../shared/pointer-reach";
+import type { ChosenStar } from "../shared/star-description/chosen-star";
+import type { Photographed } from "../shared/star-description/distance";
 import {
   lookUp,
   measurementsOf,
   MEASUREMENTS,
   type Measurement,
-} from "../depth/star-description/measurements";
-import { nameOf } from "../depth/star-description/simbad";
-import { describeStar } from "../depth/star-description/summary";
-import { depthAddressOf } from "../viewer/viewer-address";
+} from "../shared/star-description/measurements";
+import { nameOf } from "../shared/star-description/simbad";
+import { describeStar } from "../shared/star-description/summary";
+import { depthAddressOf } from "../shared/viewer-address";
 import { panelHeights } from "./panel-height";
 
 // Letting go of the bar below this much of the summary's height closes the panel.

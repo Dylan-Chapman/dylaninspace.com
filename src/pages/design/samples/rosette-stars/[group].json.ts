@@ -4,7 +4,7 @@
  * themselves.
  */
 import type { APIRoute, GetStaticPaths } from "astro";
-import { starDetailGroups } from "@/entries";
+import { starDetailGroups } from "@/astronomy";
 
 export const getStaticPaths = (() =>
   import.meta.env.DEV

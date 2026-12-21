@@ -1,6 +1,6 @@
 /** What a link from an image's text shows together on the viewer's photograph: its objects, and its stars once they're found. */
 import type { ObjectInView } from "@/utils/other-objects";
-import { groupHas, type Group } from "../group";
+import { objectsIn, type Group } from "../shared/group";
 import type { photoStars } from "./photo-stars";
 
 export function photoGroup(
@@ -18,7 +18,7 @@ export function photoGroup(
   },
 ) {
   let group: Group | undefined;
-  let objectsIn: number[] = [];
+  let groupObjects: number[] = [];
   let starsIn: number[] = [];
   // Counts the groups shown, so stars found for one that has since been
   // replaced are dropped.
@@ -30,7 +30,7 @@ export function photoGroup(
     },
     /** The objects in the group, in the entry's order, then the galaxies behind. */
     get objects() {
-      return objectsIn;
+      return groupObjects;
     },
     /** The group's stars that have been found. */
     get stars() {
@@ -41,12 +41,13 @@ export function photoGroup(
     async show(next: Group | undefined) {
       const showing = ++shown;
       group = next;
-      objectsIn = objects.flatMap((object, i) =>
-        groupHas(group, object) ? [i] : [],
-      );
+      groupObjects = objectsIn(group, objects);
       objects.forEach((_, object) =>
         marksOf(object).forEach((element) =>
-          element.toggleAttribute("data-grouped", objectsIn.includes(object)),
+          element.toggleAttribute(
+            "data-grouped",
+            groupObjects.includes(object),
+          ),
         ),
       );
       starsIn = [];

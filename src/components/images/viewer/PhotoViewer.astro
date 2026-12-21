@@ -7,11 +7,12 @@
 import type { PlateSolve } from "@/utils/stars";
 import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
-import ObjectLabels from "../ObjectLabels.astro";
-import SkyLookupNote from "../SkyLookupNote.astro";
+import ObjectLabels from "./ObjectLabels.astro";
+import SkyLookupNote from "./SkyLookupNote.astro";
 import DistanceScale from "../depth/DistanceScale.astro";
 import SideView from "../side-view/SideView.astro";
 import type { SideViewData } from "../side-view/side-view";
+import type { DepthData } from "../shared/depth-data";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import AboutDepthView from "./AboutDepthView.astro";
@@ -19,12 +20,16 @@ import type { OutlinesToEdit } from "./outline-edit";
 import ControlsButton from "./ControlsButton.astro";
 import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
-import StageHint from "./StageHint.astro";
+import StageHint from "../shared/StageHint.astro";
 import SwitchMark from "./SwitchMark.astro";
 import ViewChoice from "./ViewChoice.astro";
 import ViewerControls from "./ViewerControls.astro";
-import { VIEWER_ID } from "./viewer-address";
-import { choosable, hintActions, viewerGestures } from "./viewer-gestures";
+import { VIEWER_ID } from "../shared/viewer-address";
+import {
+  choosable,
+  hintActions,
+  viewerGestures,
+} from "../shared/viewer-gestures";
 
 interface Props {
   /** The photograph's size in pixels. */
@@ -36,23 +41,11 @@ interface Props {
   /** The image's title, shown at the top of the viewer. */
   title: string;
   /**
-   * What the 3D view needs, for an image with star data: the starless
-   * photograph's files, listed like the photograph's, where to fetch the
-   * stars and any star details, how far away the photographed object is in
-   * light-years, whether it's another galaxy, the plate solve, and where to
-   * fetch the sky its trip in from the ground starts from, if it has one.
-   * Without it the viewer has no 3D view.
+   * What the 3D view needs, for an image with star data, with the starless
+   * photograph's files, listed like the photograph's. Without it the viewer
+   * has no 3D view.
    */
-  depth?: {
-    starless: PhotoFile[];
-    stars: string;
-    details?: string;
-    sky?: string;
-    distance: number;
-    name: string;
-    galaxy?: boolean;
-    plateSolve: PlateSolve;
-  };
+  depth?: DepthData & { starless: PhotoFile[] };
   /** For an image with a side view, what it draws. */
   side?: SideViewData;
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */

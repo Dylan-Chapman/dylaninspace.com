@@ -9,7 +9,7 @@ import {
   STAR_ATTRIBUTES,
   STAR_FRAGMENT,
   STAR_VERTEX,
-} from "./star-light";
+} from "../shared/star-light";
 
 /** The canvas's WebGL2 context, or an error the viewer shows the reader. */
 export function webgl2On(canvas: HTMLCanvasElement) {

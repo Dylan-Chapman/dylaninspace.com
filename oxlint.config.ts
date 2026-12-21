@@ -16,6 +16,14 @@ const IMPORT_ORDER = [
   ["utils"],
 ];
 
+/** The order for the folders inside `components/images/`, by the same rule. */
+const IMAGES_ORDER = [
+  ["viewer"],
+  ["depth", "side-view"],
+  ["panel"],
+  ["shared"],
+];
+
 const TOP_LEVEL = ["pages", "layouts"];
 
 const pathOf = (folder: string) =>
@@ -24,34 +32,45 @@ const pathOf = (folder: string) =>
 const listed = (folders: string[]) =>
   new Intl.ListFormat("en", { type: "conjunction" }).format(folders);
 
+const mayImportOnly = (folder: string, later: string[]) =>
+  `Code in ${folder} may import only from its own folder${
+    later.length > 0 ? ` and ${listed(later)}` : ""
+  }.`;
+
+/** Every folder in an order from its first level through `level`, other than `folder`. */
+const notAfter = (order: string[][], level: number, folder: string) =>
+  order
+    .slice(0, level + 1)
+    .flat()
+    .filter((other) => other !== folder);
+
 /**
  * Rules that stop code in each folder of a level from importing the
  * folders before it or beside it, whether the import starts with `@/` or
  * `../`. A relative import is judged by the folder name after its `../`s,
  * so a folder inside one of these must not share a name with another.
- * Only pages may import `src/entries.ts`; its pattern matches `entries`
- * with nothing or `.ts` after it, so imports from `components/entries`
- * still pass.
+ * Only pages may import `src/entries.ts` and `src/astronomy.ts`; their
+ * pattern matches the name with nothing or `.ts` after it, so imports from
+ * `components/entries` still pass.
  */
+function importPatternsFor(folder: string, level: number) {
+  const others = notAfter(IMPORT_ORDER, level, folder);
+  const message = mayImportOnly(folder, IMPORT_ORDER.slice(level + 1).flat());
+  return [
+    others.length > 0 && {
+      regex: String.raw`^(@/|(\.\./)+)(components/)?(${others.join("|")})/`,
+      message,
+    },
+    folder !== "pages" && {
+      regex: String.raw`^(@/|(\.\./)+)(entries|astronomy)(\.ts)?$`,
+      message,
+    },
+  ].filter((pattern) => pattern !== false);
+}
+
 function importRulesFor(level: number): OxlintOverride[] {
-  const later = IMPORT_ORDER.slice(level + 1).flat();
   return IMPORT_ORDER[level].flatMap((folder) => {
-    const others = IMPORT_ORDER.slice(0, level + 1)
-      .flat()
-      .filter((other) => other !== folder);
-    const message = `Code in ${folder} may import only from its own folder${
-      later.length > 0 ? ` and ${listed(later)}` : ""
-    }.`;
-    const patterns = [
-      others.length > 0 && {
-        regex: String.raw`^(@/|(\.\./)+)(components/)?(${others.join("|")})/`,
-        message,
-      },
-      folder !== "pages" && {
-        regex: String.raw`^(@/|(\.\./)+)entries(\.ts)?$`,
-        message,
-      },
-    ].filter((pattern) => pattern !== false);
+    const patterns = importPatternsFor(folder, level);
     return patterns.length > 0
       ? [
           {
@@ -60,6 +79,33 @@ function importRulesFor(level: number): OxlintOverride[] {
           },
         ]
       : [];
+  });
+}
+
+/**
+ * The same for the folders inside `components/images/`. The last rule that
+ * matches a file replaces the ones before it, so each repeats the rules for
+ * `images` as a whole.
+ */
+function imagesImportRulesFor(level: number): OxlintOverride[] {
+  const imagesLevel = IMPORT_ORDER.findIndex((it) => it.includes("images"));
+  return IMAGES_ORDER[level].map((folder) => {
+    const others = notAfter(IMAGES_ORDER, level, folder);
+    const pattern = {
+      regex: String.raw`^(@/components/images/|(\.\./)+)(${others.join("|")})/`,
+      message: mayImportOnly(
+        `images/${folder}`,
+        IMAGES_ORDER.slice(level + 1).flat(),
+      ),
+    };
+    const patterns = [
+      ...importPatternsFor("images", imagesLevel),
+      ...(others.length > 0 ? [pattern] : []),
+    ];
+    return {
+      files: [`src/components/images/${folder}/**`],
+      rules: { "no-restricted-imports": ["error", { patterns }] },
+    };
   });
 }
 
@@ -73,6 +119,7 @@ export default defineConfig({
   overrides: [
     // Every folder but utils, which comes last and has its own rule below.
     ...IMPORT_ORDER.slice(0, -1).flatMap((_, level) => importRulesFor(level)),
+    ...IMAGES_ORDER.flatMap((_, level) => imagesImportRulesFor(level)),
     {
       // Code in utils runs in tests and build scripts without Astro, so it
       // imports nothing else from the site and nothing from Astro. It reaches

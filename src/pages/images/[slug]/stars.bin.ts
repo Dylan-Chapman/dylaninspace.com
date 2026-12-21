@@ -5,7 +5,8 @@
  */
 import fs from "node:fs";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { images, starFileOf } from "@/entries";
+import { images } from "@/entries";
+import { starFileOf } from "@/astronomy";
 
 export const getStaticPaths = (async () => {
   const all = await images();

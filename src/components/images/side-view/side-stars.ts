@@ -1,5 +1,5 @@
 /** Draws the side view's stars with WebGL2. */
-import { coreAndHalo, lightOf, tint } from "../depth/star-light";
+import { coreAndHalo, lightOf, tint } from "../shared/star-light";
 import { AREA } from "./side-data";
 import { readSideStars } from "./side-stars-file";
 

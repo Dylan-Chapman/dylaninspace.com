@@ -7,7 +7,8 @@ import {
   sideImage,
   sideImageNames,
 } from "@/components/images/side-view/side-images";
-import { images, sideViewOf } from "@/entries";
+import { images } from "@/entries";
+import { sideViewOf } from "@/astronomy";
 
 export const getStaticPaths = (async () => {
   const all = await images();

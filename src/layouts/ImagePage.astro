@@ -25,6 +25,7 @@ import PageHeading from "@/components/common/PageHeading.astro";
 import InTheSky from "@/components/images/InTheSky.astro";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/viewer/PhotoViewer.astro";
+import type { DepthData } from "@/components/images/shared/depth-data";
 import type { SideViewData } from "@/components/images/side-view/side-view";
 import type { OutlinesToEdit } from "@/components/images/viewer/outline-edit";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
@@ -92,20 +93,9 @@ interface Props {
   choicesFolder?: string;
   /**
    * For an image with star data and a plate solve, what else its 3D view
-   * needs: the starless photograph, where to fetch the stars and any star
-   * details, how far away the photographed object is in light-years, and
-   * whether it's another galaxy, and where to fetch the sky its trip in from
-   * the ground starts from, if it has one.
+   * needs, with the starless photograph.
    */
-  depth?: {
-    starless: ImageMetadata;
-    stars: string;
-    details?: string;
-    sky?: string;
-    distance: number;
-    name: string;
-    galaxy?: boolean;
-  };
+  depth?: Omit<DepthData, "plateSolve"> & { starless: ImageMetadata };
   /** For an image with a side view, what it draws. */
   sideView?: SideViewData;
   /** In the dev server, the objects' outlines, for setting them by hand in the viewer. */

@@ -7,16 +7,17 @@ import type { Box } from "@/utils/boxes";
 import { halfHeightOf, halfWidthOf } from "@/utils/object-labels";
 import type { Stars } from "@/utils/stars";
 import type { Choices } from "./choices";
+import { choiceNamedAt } from "../shared/name-under";
 import type { ObjectFinder } from "./find-object";
 import {
   forgetPlace,
   placeObjectNames,
   type ShownName,
-} from "../place-object-names";
+} from "../shared/place-object-names";
 import { lineNearStar } from "./line-near-star";
-import { canPointInside, outlinePath } from "./outline";
-import { starRingRadius } from "./star-light";
-import type { ChosenStar } from "./star-description/chosen-star";
+import { canPointInside, outlinePath } from "../shared/outline";
+import { starRingRadius } from "../shared/star-light";
+import type { ChosenStar } from "../shared/star-description/chosen-star";
 import {
   NEAREST_MARK,
   shareAheadOfReader,
@@ -381,33 +382,22 @@ export function starMarks(
   return {
     /**
      * The star or object whose name shows at a point of the stage, in pixels
-     * from its top left corner, or -1. Names lie over the stage without
-     * catching the pointer, so the stage asks here before looking for a star.
+     * from its top left corner, or -1.
      */
     namedAt({ x, y }: Point) {
       const box = marks.getBoundingClientRect();
       const scale = box.width / marks.clientWidth || 1;
-      const isOn = (label: HTMLElement) => {
-        const name = label.querySelector("[data-object-name]")!;
-        if (label.hidden || !name.checkVisibility({ visibilityProperty: true }))
-          return false;
-        const r = name.getBoundingClientRect();
-        const [left, top] = [
-          (r.left - box.left) / scale,
-          (r.top - box.top) / scale,
-        ];
-        return (
-          x >= left &&
-          x <= left + r.width / scale &&
-          y >= top &&
-          y <= top + r.height / scale
-        );
-      };
-      if (tagged >= 0 && isOn(tag)) return tagged;
-      const object = labels.findIndex(isOn);
-      if (object >= 0) return choices.ofObject(object);
-      for (const [star, label] of groupStars) if (isOn(label)) return star;
-      return -1;
+      return choiceNamedAt(
+        [
+          [tagged, tag],
+          ...labels.map((label, object) => [object, label] as const),
+          ...[...groupStars].map(
+            ([star, label]) => [choices.ofStar(star), label] as const,
+          ),
+        ],
+        box.left + x * scale,
+        box.top + y * scale,
+      );
     },
 
     /** Labels the other objects, or takes their labels away. */
@@ -435,8 +425,7 @@ export function starMarks(
 
     /** Tags a star with its name, where it's chosen or a link shows it. */
     nameStar(star: number, name: string) {
-      // Choices number the stars first, so a star's number is also its choice's.
-      if (star === tagged) tagText.textContent = name;
+      if (choices.ofStar(star) === tagged) tagText.textContent = name;
       const label = groupStars.get(star)?.querySelector("[data-object-name]");
       if (label) label.textContent = name;
     },
@@ -461,34 +450,36 @@ export function starMarks(
     ) {
       let hoverPath = "";
       const hoveredObject = choices.objectOf(hovered);
+      const hoveredStar = choices.starOf(hovered);
       if (hoveredObject >= 0 && hovered !== chosen) {
         hoverPath = outlinePath(outlineOn(hoveredObject, aim, along));
-      } else if (hovered >= 0 && hovered !== chosen) {
+      } else if (hoveredStar >= 0 && hovered !== chosen) {
         const { x, y, ahead } = onLine(
-          hovered,
-          stars.distance[hovered],
+          hoveredStar,
+          stars.distance[hoveredStar],
           eye,
           aim,
           along,
         );
         if (ahead >= NEAREST_MARK)
-          hoverPath = circle(x, y, ringAround(hovered, eye));
+          hoverPath = circle(x, y, ringAround(hoveredStar, eye));
       }
       hoverRings.forEach((ring) => ring.setAttribute("d", hoverPath));
       const chosenObject = choices.objectOf(chosen);
+      const chosenStar = choices.starOf(chosen);
       const chosenMark =
         chosen < 0
           ? undefined
           : chosenObject >= 0
             ? markObject(chosenObject, aim, along)
-            : markStar(chosen, eye, aim, along, range);
+            : markStar(chosenStar, eye, aim, along, range);
       drawNames(
         aim,
         along,
         chosenMark,
         chosenObject,
         hoveredObject,
-        groupStarMarks(chosen, hovered, eye, aim, along),
+        groupStarMarks(chosenStar, hoveredStar, eye, aim, along),
       );
     },
   };

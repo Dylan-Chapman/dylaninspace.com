@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { View } from "../depth/depth-view";
+import type { View } from "./view";
 import {
   depthAddressOf,
   isDepthAddress,

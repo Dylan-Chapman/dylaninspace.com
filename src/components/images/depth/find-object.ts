@@ -1,6 +1,6 @@
 /** Finds the other objects the entry lists by where they are on the stage, as stars are found. */
 import type { ObjectInView } from "@/utils/other-objects";
-import { ringAround, smallestAt, type Outline } from "./outline";
+import { ringAround, smallestAt, type Outline } from "../shared/outline";
 import type { Projection, Spot } from "./projection";
 
 export type ObjectFinder = ReturnType<typeof objectFinder>;

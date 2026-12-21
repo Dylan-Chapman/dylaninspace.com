@@ -6,8 +6,8 @@ import {
   readProgress,
   withDone,
   withVisit,
-} from "./hint-progress";
-import { DRAG_PX } from "../pointer-reach";
+} from "../shared/hint-progress";
+import { DRAG_PX } from "../shared/pointer-reach";
 
 const STORED = "viewer-hints";
 

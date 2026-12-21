@@ -1,7 +1,8 @@
 /** Opens and closes the viewer's 3D view, which the viewer shows in its stage. */
 import { markName } from "@/utils/depth-scale";
 import type { PhotoFile } from "@/utils/photo-files";
-import type { Controls, Scene, View } from "../depth/depth-view";
+import type { Controls, Scene } from "../depth/depth-view";
+import type { View } from "../shared/view";
 import { destinationsOf, sceneForTrip } from "../depth/object-trip";
 import { partsOf } from "./viewer-parts";
 

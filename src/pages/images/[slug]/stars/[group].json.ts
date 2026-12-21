@@ -5,7 +5,8 @@
  * and so on. Only images with star details get these.
  */
 import type { APIRoute, GetStaticPaths } from "astro";
-import { images, starDetailGroups, starDetailsFileOf } from "@/entries";
+import { images } from "@/entries";
+import { starDetailGroups, starDetailsFileOf } from "@/astronomy";
 
 export const getStaticPaths = (async () => {
   const all = await images();

@@ -46,7 +46,11 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **3D view:** A second way to look at an astrophotography image in its viewer: travel from Earth toward the photographed object, past the real stars in front of it, each placed at its distance from the Gaia catalog.
   Instead of: depth view, flythrough, star field.
 - **Trip in from the ground:** The start of the 3D view, for an image with a finder chart: the first panel's sky at night, which the reader travels into until they reach the photograph from Earth.
+  "Trip" on its own can also mean a trip to one object, so say which one when both could be meant.
   Instead of: flyover, zoom-in, intro animation.
+- **Trip to one object:** A way through the 3D view to one of the other objects in the photograph, at that object's own distance, such as the trip to the Tadpoles.
+  The entry gives an object one with `trip-in-3d`, and the reader chooses it under "Traveling to".
+  Instead of: object flight, destination view.
 - **Plate solve:** Where a photograph points on the sky and how much of it each pixel spans, found by matching the photograph's stars to a catalog.
   "In the sky" and the observation log work out where the photograph is in the sky from it, and the 3D view uses it to place each star on the photograph.
   Instead of: astrometry, WCS (in page text).

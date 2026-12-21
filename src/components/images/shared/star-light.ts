@@ -26,6 +26,11 @@ const GLOW = 2; // the size of the glow's middle, in pixels of the screen
 const GLOW_SHARE = 0.003; // the glow's share of the light the star has gained
 const GLOW_FALLOFF = 1; // how quickly the glow fades away from the star
 
+// Only stars drawn at least this bright (0 to 1) can be chosen, and the edge
+// of a star's light is where it becomes fainter. With fainter stars, a field
+// as crowded as the Milky Way would leave no empty sky to drag from.
+export const NOTICEABLE = 0.1;
+
 /**
  * Each star's vertex holds where it is, how bright its middle is from Earth,
  * how wide its light is drawn compared with the Rosette's stars, and its tint.

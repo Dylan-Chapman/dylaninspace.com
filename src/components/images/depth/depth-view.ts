@@ -2,15 +2,12 @@
 import config from "@/config.mjs";
 import type { ObjectInView } from "@/utils/other-objects";
 import { fileFor, type PhotoFile } from "@/utils/photo-files";
-import {
-  readStars,
-  pixelToSky,
-  skyToPixel,
-  type PlateSolve,
-  type Stars,
-} from "@/utils/stars";
-import { offersTrip } from "../offers-trip";
-import { pointOn } from "../point-on";
+import { pixelToSky, skyToPixel } from "@/utils/stars";
+import type { DepthData } from "../shared/depth-data";
+import { starsFrom } from "../shared/stars-from";
+import type { View } from "../shared/view";
+import { offersTrip } from "../shared/offers-trip";
+import { pointOn } from "../shared/point-on";
 import { distanceScale } from "./distance-scale";
 import { fadedToward } from "./fade";
 import { choicesOf } from "./choices";
@@ -22,8 +19,8 @@ import { createMotion } from "./motion";
 import { magnifiedAtEarth, starsIn, type Crop } from "./object-trip";
 import { projectionFor } from "./projection";
 import { createRenderer, loadTexture, webgl2On } from "./renderer";
-import { starDetailsFrom } from "./star-details";
-import { starVertices } from "./star-light";
+import { starDetailsFrom } from "../shared/star-details";
+import { starVertices } from "../shared/star-light";
 import { stageOnCanvas } from "./stage-on-canvas";
 import { starMarks } from "./star-marks";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
@@ -31,38 +28,23 @@ import { tripDrawing } from "./trip-drawing";
 import type { SkyData } from "./trip-moment";
 import { tripView } from "./trip-view";
 import { chosenPanel } from "../panel/chosen-panel";
-import { groupHas, stepThrough, type Group, type SkyPoint } from "../group";
-import { starAt, type ChosenStar } from "./star-description/chosen-star";
-import { starTag, stellarRange } from "./star-description/summary";
+import { objectsIn, stepThrough, type Group } from "../shared/group";
+import {
+  starAt,
+  type ChosenStar,
+} from "../shared/star-description/chosen-star";
+import { starTag, stellarRange } from "../shared/star-description/summary";
 import { labelChoices } from "../panel/label-choices";
 
-export interface Scene {
+export interface Scene extends DepthData {
   /**
    * The photograph's files and the starless one's, each going from its
-   * smallest copy to its full size, and the stars.
+   * smallest copy to its full size.
    */
   photograph: PhotoFile[];
   starless: PhotoFile[];
-  stars: string;
-  /**
-   * The folder of star details, if the image has them; without them, a star
-   * is described by its distance alone.
-   */
-  details?: string;
-  /** How far away the photographed object is, in light-years. */
-  distance: number;
-  /** What to call the photographed object, such as "the Rosette Nebula". */
-  name: string;
-  /** Whether the photographed object is another galaxy. */
-  galaxy?: boolean;
-  plateSolve: PlateSolve;
   width: number;
   height: number;
-  /**
-   * The sky the trip in from the ground starts from, if the photograph
-   * climbs high enough for one.
-   */
-  sky?: string;
   /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
   others?: ObjectInView[];
   /**
@@ -90,60 +72,9 @@ export interface Controls {
   range: HTMLElement;
 }
 
-/**
- * Where the reader is, in terms that stay true if the photograph is cropped
- * or saved at another size: how far from Earth, in light-years, and the
- * right ascension and declination, in degrees, of the point of the sky in
- * the middle of the view.
- */
-interface Place {
-  lightYears: number;
-  ra: number;
-  dec: number;
-}
-
-/**
- * What the reader is looking at: where they are, or nothing at Earth, and
- * the star they've chosen, if any, by its right ascension and declination in
- * degrees, or the object they've chosen, by the name the entry lists it
- * under. On the trip in from the ground, before Earth, `sky` says how far
- * through it they are, from 0 on the ground to 1 at Earth. `group` is what a
- * link in the image's text shows together. `to` names the object that a trip
- * to one of the other objects goes to, by the name the entry lists it under.
- */
-export interface View {
-  to?: string;
-  place?: Place;
-  star?: SkyPoint;
-  object?: string;
-  sky?: number;
-  group?: Group;
-}
-
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
-
-// The stars, by the file they're read from. They're kept once read, since
-// every trip of a photograph uses the same stars, and reading them again
-// would hold up a switch from one trip to another.
-const starsRead = new Map<string, Promise<Stars>>();
-
-function starsFrom(file: string) {
-  let read = starsRead.get(file);
-  if (!read) {
-    read = fetch(file)
-      .then((response) => {
-        if (!response.ok) throw new Error(`No stars at ${file}`);
-        return response.arrayBuffer();
-      })
-      .then(readStars);
-    // A failed read is tried again the next time the view opens.
-    read.catch(() => starsRead.delete(file));
-    starsRead.set(file, read);
-  }
-  return read;
-}
 
 /**
  * Opens the 3D view on the stage, once the photographs and stars have
@@ -292,7 +223,7 @@ export async function openDepthView(
     stage: area,
     shown: motion.shown,
   });
-  const choices = choicesOf(finder, stars.count, objects);
+  const choices = choicesOf(finder, objects);
   const labeling = labelChoices(controls.about.closest("dialog")!);
   labeling.listen(() => motion.redraw(), signal);
   // Stars' main names in SIMBAD, once their details arrive, so a star's name
@@ -324,7 +255,7 @@ export async function openDepthView(
   // Imported only in the dev server, so readers don't download it.
   let lookUp: ((event: PointerEvent) => boolean) | undefined;
   if (import.meta.env.DEV)
-    void import("../sky-lookup").then(({ skyLookup }) => {
+    void import("../shared/sky-lookup").then(({ skyLookup }) => {
       const photoPixelAt = (point: { x: number; y: number }) =>
         projection.onPhotograph(motion.shown, projection.fromMiddle(point));
       lookUp = skyLookup(stage, photoPixelAt, signal).tap;
@@ -337,7 +268,8 @@ export async function openDepthView(
     finder: choices,
     choose,
     prefetch: (choice) => {
-      if (choices.isStar(choice)) detailsOf(choice);
+      const star = choices.starOf(choice);
+      if (star >= 0) detailsOf(star);
     },
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
@@ -355,8 +287,8 @@ export async function openDepthView(
       group && !labeled
         ? stepThrough(
             [
-              ...groupObjects.filter(objects.onStage).map(choices.ofObject),
-              ...groupStars.filter(finder.onStage),
+              ...groupObjects.filter(objects.onStage),
+              ...groupStars.filter(finder.onStage).map(choices.ofStar),
             ],
             chosen,
             step,
@@ -386,7 +318,7 @@ export async function openDepthView(
       tanHalf: projection.halfHeightOfView(),
       pixelsPerPixel: projection.canvasPixelsPerPhotoPixel(),
       edges: projection.photographOnStage(aim, along),
-      chosen: choices.isStar(chosen) ? chosen : -1,
+      chosen: choices.starOf(chosen),
       screen: onTrip?.photoOnStage,
       stage: area,
     });
@@ -450,10 +382,10 @@ export async function openDepthView(
       motion.redraw();
       return;
     }
-    const star = choice;
+    const star = choices.starOf(choice);
     panel.wait();
     detailsOf(star).then((details) => {
-      if (chosen !== star) return;
+      if (chosen !== choice) return;
       const source = starAt(stars, star, details);
       showRange(stellarRange(source));
       panel.show(source, photographed);
@@ -478,11 +410,8 @@ export async function openDepthView(
       const { x, y } = others[object].outline;
       return projection.place(x, y, nebula);
     }
-    return projection.place(
-      stars.x[choice],
-      stars.y[choice],
-      stars.distance[choice],
-    );
+    const star = choices.starOf(choice);
+    return projection.place(stars.x[star], stars.y[star], stars.distance[star]);
   }
 
   let resting = 0;
@@ -505,8 +434,9 @@ export async function openDepthView(
     if (group) view.group = group;
     const object = choices.objectOf(chosen);
     if (object >= 0) view.object = others[object].simbad;
-    else if (chosen >= 0) {
-      const [ra, dec] = pixelToSky(solve, stars.x[chosen], stars.y[chosen]);
+    const star = choices.starOf(chosen);
+    if (star >= 0) {
+      const [ra, dec] = pixelToSky(solve, stars.x[star], stars.y[star]);
       view.star = { ra, dec };
     }
     return view;
@@ -514,9 +444,7 @@ export async function openDepthView(
 
   function showGroup(shown: Group | undefined) {
     group = shown;
-    groupObjects = others.flatMap((object, i) =>
-      groupHas(group, object) ? [i] : [],
-    );
+    groupObjects = objectsIn(group, others);
     groupStars = (group?.stars ?? [])
       .map(finder.on)
       .filter((star) => star >= 0);
@@ -534,8 +462,8 @@ export async function openDepthView(
     showGroup(group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
-    if (object) choose(choices.ofObject(objects.named(object)));
-    else choose(star ? finder.on(star) : -1);
+    if (object) choose(objects.named(object));
+    else choose(star ? choices.ofStar(finder.on(star)) : -1);
     if (place) {
       const lightYears = Math.min(
         travel.closest,

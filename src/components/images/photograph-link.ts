@@ -5,13 +5,13 @@ import {
   type StarDetails,
   type Stars,
 } from "@/utils/stars";
-import { withGreekLetters } from "./depth/star-description/simbad";
-import type { Group, SkyPoint } from "./group";
+import { withGreekLetters } from "./shared/star-description/simbad";
+import type { Group, SkyPoint } from "./shared/group";
 import {
   LABELED_PHOTO_ADDRESS,
   photoAddressOf,
   SIDE_ADDRESS,
-} from "./viewer/viewer-address";
+} from "./shared/viewer-address";
 
 /** What an image's photograph can show, for checking the links in its text. */
 export interface InPhotograph {

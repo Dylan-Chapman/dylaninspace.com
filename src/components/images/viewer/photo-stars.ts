@@ -1,17 +1,17 @@
 /** The stars on the viewer's photograph: finding one by where it is on the sky, its ring and name, and what the panel says about it. */
-import { pixelToSky, readStars, type Stars } from "@/utils/stars";
-import type { Scene } from "../depth/depth-view";
-import { NOTICEABLE, starOnSky } from "../depth/find-star";
-import { starAt } from "../depth/star-description/chosen-star";
-import { starTag } from "../depth/star-description/summary";
-import { starDetailsFrom } from "../depth/star-details";
-import { reachOnPhotograph, starRingRadius } from "../depth/star-light";
-import type { SkyPoint } from "../group";
-
-type StarScene = Pick<
-  Scene,
-  "stars" | "details" | "distance" | "name" | "galaxy" | "plateSolve"
->;
+import { pixelToSky, type Stars } from "@/utils/stars";
+import type { DepthData } from "../shared/depth-data";
+import { starOnSky } from "../shared/star-on-sky";
+import { starsFrom } from "../shared/stars-from";
+import { starAt } from "../shared/star-description/chosen-star";
+import { starTag } from "../shared/star-description/summary";
+import { starDetailsFrom } from "../shared/star-details";
+import {
+  NOTICEABLE,
+  reachOnPhotograph,
+  starRingRadius,
+} from "../shared/star-light";
+import type { SkyPoint } from "../shared/group";
 
 interface StarMark {
   ring: SVGGElement;
@@ -35,33 +35,22 @@ export function photoStars(
 ) {
   const layer = dialog.querySelector<HTMLElement>("[data-photo-stars]");
   if (!layer || !dialog.dataset.depth) return undefined;
-  const scene: StarScene = JSON.parse(dialog.dataset.depth);
+  const scene: DepthData = JSON.parse(dialog.dataset.depth);
   const rings = layer.querySelector<SVGSVGElement>("[data-star-rings]")!;
   const template =
     layer.querySelector<HTMLTemplateElement>("[data-star-mark]")!;
   const detailsOf = starDetailsFrom(scene.details);
   const marks = new Map<number, StarMark>();
   let stars: Stars | undefined;
-  let loading: Promise<Stars | undefined> | undefined;
   let scale = 1;
 
   // The stars are fetched only once a star is asked for, since most readers
-  // never choose one on the photograph. A fetch that fails is tried again
-  // the next time.
-  function load() {
-    loading ??= fetch(scene.stars)
-      .then((response) => {
-        if (!response.ok) throw new Error(`No stars at ${scene.stars}`);
-        return response.arrayBuffer();
-      })
-      .then((buffer) => (stars = readStars(buffer)))
-      .catch((error) => {
-        console.error(error);
-        loading = undefined;
-        return undefined;
-      });
-    return loading;
-  }
+  // never choose one on the photograph.
+  const load = () =>
+    starsFrom(scene.stars).then(
+      (read) => (stars = read),
+      (error) => void console.error(error),
+    );
 
   const radiusOf = (star: number) =>
     starRingRadius(reachOnPhotograph(stars!, star, scale, NOTICEABLE));

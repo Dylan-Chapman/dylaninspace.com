@@ -1,8 +1,8 @@
 /** The panel describing what's chosen on the viewer's photograph, which it shares with the 3D view. */
 import type { ObjectInView } from "@/utils/other-objects";
-import type { ChosenStar } from "../depth/star-description/chosen-star";
-import type { Photographed } from "../depth/star-description/distance";
-import { pointOn } from "../point-on";
+import type { ChosenStar } from "../shared/star-description/chosen-star";
+import type { Photographed } from "../shared/star-description/distance";
+import { pointOn } from "../shared/point-on";
 import { partsOf } from "./viewer-parts";
 
 type PanelControls = ReturnType<

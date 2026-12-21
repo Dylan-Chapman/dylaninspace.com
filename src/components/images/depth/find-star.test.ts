@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { pixelToSky, type PlateSolve, type Stars } from "@/utils/stars";
 import { starFinder } from "./find-star";
 import { projectionFor, type Spot, type StageSize } from "./projection";
-import { FLOATS_PER_STAR, ROSETTE_STAR, starVertices } from "./star-light";
+import {
+  FLOATS_PER_STAR,
+  ROSETTE_STAR,
+  starVertices,
+} from "../shared/star-light";
 import { travelFor } from "./travel";
 
 // A photograph 3,000 by 2,000 pixels at 2 arcseconds a pixel, of a nebula
