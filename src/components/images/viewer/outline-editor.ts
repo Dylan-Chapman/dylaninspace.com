@@ -2,13 +2,13 @@
 import {
   frontMatterOf,
   handlesOf,
-  isInside,
   movedBy,
   resizedTo,
   turnedTo,
   type Ellipse,
   type OutlinesToEdit,
 } from "./outline-edit";
+import { inRadians, isInside } from "../shared/outline";
 
 const SVG = "http://www.w3.org/2000/svg";
 // In pixels of the screen, so the handles are as easy to grab at any zoom.
@@ -243,7 +243,8 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
       if (!on || !outline || !event.shiftKey || event.button !== 0) return;
       if (!(target instanceof Element) || card.contains(target)) return;
       if (!target.closest("[data-stage]")) return;
-      if (!isInside(outline, pixelAt(event))) return;
+      const { x, y } = pixelAt(event);
+      if (!isInside(inRadians(outline), [x, y])) return;
       event.stopImmediatePropagation();
       startDrag(event, chosen, "move");
     },

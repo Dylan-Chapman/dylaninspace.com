@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   frontMatterOf,
   handlesOf,
-  isInside,
   movedBy,
   resizedTo,
   turnedTo,
@@ -26,15 +25,6 @@ describe("an outline in the editor", () => {
     expect(width.y).toBeCloseTo(3080 + 3090);
     expect(height.x).toBeCloseTo(9440 - 3460);
     expect(height.y).toBeCloseTo(3080);
-  });
-
-  it("knows what's inside it, along its own turned sides", () => {
-    expect(isInside(ic410, { x: 9440, y: 3080 })).toBe(true);
-    expect(isInside(ic410, { x: 9440 + 3000, y: 3080 })).toBe(true);
-    expect(isInside(ic410, { x: 9440 + 3200, y: 3080 })).toBe(false);
-    const turned = { ...ic410, rotation: 90 };
-    expect(isInside(turned, { x: 9440 + 3200, y: 3080 })).toBe(true);
-    expect(isInside(turned, { x: 9440, y: 3080 + 3200 })).toBe(false);
   });
 
   it("moves by as far as the pointer does", () => {

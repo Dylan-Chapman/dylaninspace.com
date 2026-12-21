@@ -15,6 +15,12 @@ export interface Outline {
   rotation: number;
 }
 
+/** An outline on the photograph, turned by degrees, with its turn in radians. */
+export const inRadians = (outline: ObjectInView["outline"]): Outline => ({
+  ...outline,
+  rotation: (outline.rotation * Math.PI) / 180,
+});
+
 /** A point relative to an outline's middle, turned to line up with its axes. */
 function alongAxes({ x, y, rotation }: Outline, point: number[]) {
   const [dx, dy] = [point[0] - x, point[1] - y];
@@ -33,16 +39,17 @@ export function isInside(outline: Outline, point: number[], reach = 0) {
  * stage, where the photograph is shown `scale` times its own size.
  */
 export function ringAround(
-  { rx, ry, rotation }: ObjectInView["outline"],
+  outline: ObjectInView["outline"],
   { x, y }: { x: number; y: number },
   scale: number,
 ): Outline {
+  const { rx, ry, rotation } = inRadians(outline);
   return {
     x,
     y,
     rx: ringRadius(rx * scale),
     ry: ringRadius(ry * scale),
-    rotation: (rotation * Math.PI) / 180,
+    rotation,
   };
 }
 

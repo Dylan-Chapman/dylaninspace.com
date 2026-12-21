@@ -48,7 +48,6 @@ import {
   type Pattern,
 } from "@/utils/sky/landmarks";
 
-/** The view's width, in the SVG's units; it's as tall as the square panels. */
 /**
  * The patterns a chart of a photograph in `constellation` draws as patterns:
  * all but one that is that constellation's own figure, which the chart
@@ -57,6 +56,7 @@ import {
 export const patternsBeside = (constellation: string) =>
   patterns.filter((pattern) => pattern.constellation !== constellation);
 
+/** The view's width, in the SVG's units; it's as tall as the square panels. */
 export const WIDE = 200;
 /** How far down the view the horizon is, leaving room for the ground. */
 export const HORIZON = 84;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canPointInside,
+  inRadians,
   isInside,
   outlinePath,
   radiusToward,
@@ -23,6 +24,12 @@ describe("pointing inside an outline", () => {
   it("follows the outline's turn", () => {
     expect(isInside(standing, [100, 68])).toBe(true);
     expect(isInside(standing, [118, 50])).toBe(false);
+  });
+
+  it("follows the turn of an outline on the photograph, which is in degrees", () => {
+    const turned = inRadians({ ...lying, rotation: 90 });
+    expect(isInside(turned, [100, 68])).toBe(true);
+    expect(isInside(turned, [118, 50])).toBe(false);
   });
 
   it("reaches a few pixels past the edge when asked", () => {

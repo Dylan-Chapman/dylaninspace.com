@@ -1,4 +1,5 @@
 /** Chooses which objects the side view prints: those large enough to show, and not mostly inside a larger one's outline. */
+import { inRadians, isInside } from "../shared/outline";
 import type { Outline } from "./turned-view";
 
 // An outline narrower than this share of the photograph's width shows little
@@ -10,20 +11,10 @@ const MOSTLY_INSIDE = 0.5;
 // How many points across each way the share inside is counted from.
 const SAMPLES = 9;
 
-const isInside = (
-  { x, y, rx, ry, rotation }: Outline,
-  px: number,
-  py: number,
-) => {
-  const turn = (rotation * Math.PI) / 180;
-  const along = (px - x) * Math.cos(turn) + (py - y) * Math.sin(turn);
-  const across = -(px - x) * Math.sin(turn) + (py - y) * Math.cos(turn);
-  return (along / rx) ** 2 + (across / ry) ** 2 <= 1;
-};
-
 /** The share of `outline` that lies inside `other`, counted at points spread evenly across it. */
 export function shareInside(outline: Outline, other: Outline) {
   const turn = (outline.rotation * Math.PI) / 180;
+  const otherInRadians = inRadians(other);
   let points = 0;
   let inside = 0;
   for (let i = 0; i < SAMPLES; i++) {
@@ -34,7 +25,7 @@ export function shareInside(outline: Outline, other: Outline) {
       points++;
       const px = outline.x + along * Math.cos(turn) - across * Math.sin(turn);
       const py = outline.y + along * Math.sin(turn) + across * Math.cos(turn);
-      if (isInside(other, px, py)) inside++;
+      if (isInside(otherInRadians, [px, py])) inside++;
     }
   }
   return inside / points;
