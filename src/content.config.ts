@@ -282,6 +282,11 @@ const images = defineCollection({
         message:
           "An image that lists other objects needs its object's type too, since the viewer labels it among them.",
         path: ["object", "type"],
+      })
+      .refine((data) => !data.object?.others?.length || data.object.simbad, {
+        message:
+          "An image that lists other objects needs its object's simbad name too, or the viewer labels none of them.",
+        path: ["object", "simbad"],
       }),
 });
 

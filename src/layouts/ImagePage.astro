@@ -159,11 +159,13 @@ const objectsInView =
         ),
       ]
     : [];
-const othersInView = inView && {
-  objects: inView.objects,
-  behind: inView.behind,
-  main: inView.main,
-};
+function withoutPhotographed({
+  photographed: _,
+  ...others
+}: NonNullable<typeof inView>) {
+  return others;
+}
+const othersInView = inView && withoutPhotographed(inView);
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,
