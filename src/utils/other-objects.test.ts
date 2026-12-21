@@ -5,6 +5,7 @@ import {
   farComparedWith,
   alsoInView,
   objectInView,
+  photographedInView,
   outlineOnPhotograph,
   placeOnPhotograph,
   type MainObject,
@@ -297,5 +298,33 @@ describe("what the 3D view's panel says about an object", () => {
         northUp,
       ).details,
     ).toEqual({ onSky: "6′ by 3′" });
+  });
+});
+
+describe("what the panel says about the photographed object", () => {
+  const m101: CatalogObject = {
+    ...ngc5474,
+    wikipedia: "Pinwheel Galaxy",
+    major: 21.88,
+    minor: 20.89,
+    object: "M 101",
+  };
+  const shown = photographedInView(
+    {
+      simbad: "M 101",
+      type: "Spiral galaxy",
+      catalog: m101,
+      distance: pinwheel.distance,
+    },
+    pinwheel,
+    northUp,
+  );
+
+  it("calls it by its own name, as a label starts it", () => {
+    expect(shown.name).toBe("Pinwheel Galaxy");
+  });
+
+  it("gives its distance rather than comparing it with itself", () => {
+    expect(shown.text).toBe("About 21 million light-years away.");
   });
 });

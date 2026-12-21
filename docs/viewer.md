@@ -54,6 +54,9 @@ Phones don't show the button, since they rarely have keys.
 
 An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line to its name.
 The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
+They label the photographed object too, first and by the name the page's text calls it, such as "Flaming Star Nebula", so the reader can tell where it ends and the others begin.
+An image that lists no other objects doesn't label it, since the photograph shows nothing else to tell it apart from.
+Its panel gives its own distance, rather than comparing it with itself as the others' panels do.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen.

@@ -34,7 +34,11 @@ import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
 import { galaxyBehindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
-import { objectInView } from "@/utils/other-objects";
+import {
+  objectInView,
+  photographedInView,
+  type OtherObject,
+} from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
 import {
   SMALLEST_COPY,
@@ -79,6 +83,8 @@ interface Props {
    * viewer and its 3D view mark them and let the reader choose them.
    */
   inView?: ComponentProps<typeof InTheSky>["inView"];
+  /** The photographed object, which the viewer labels first among the others, when the entry lists any. */
+  photographed?: OtherObject;
   /** The objects and stars, by their main names in SIMBAD, whose names go below their rings when there's room. */
   namesBelow?: string[];
   /** In the dev server, the entry's folder, where what's chosen in the viewer about the labels is saved. */
@@ -124,6 +130,7 @@ const {
   size,
   distance,
   inView,
+  photographed,
   namesBelow,
   choicesFolder,
   depth: depthOnly,
@@ -141,6 +148,9 @@ const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
 const objectsInView =
   plateSolve && inView
     ? [
+        ...(photographed
+          ? [photographedInView(photographed, inView.main, plateSolve)]
+          : []),
         ...inView.objects.map((object) =>
           objectInView(object, inView.main, plateSolve),
         ),

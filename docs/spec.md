@@ -120,7 +120,7 @@ Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer
 When there's only one, the scrap reads "Show it on the photograph" and opens the viewer with that object chosen instead, so its name and panel show: a galaxy behind gets a ring but no name among the labels, and a lone ring is easy to miss on a large photograph.
 It's rose rather than night paper because it's a lesser thing to do than the trip in from the ground, and the page keeps one atmospheric moment.
 
-Pointing at the page's photograph labels the same objects on it, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line to its name.
+Pointing at the page's photograph labels the same objects on it, and the photographed object among them, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line to its name.
 Touch screens have no pointing, so on a phone the link and the viewer's "Labels" button are the way to the labels.
 The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
 Where they are, how large and how far away is fetched from SIMBAD, so no distance is typed by hand.

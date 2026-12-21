@@ -16,6 +16,7 @@ import {
   neighborsOf,
   outlinesToEditOf,
   photographedName,
+  photographedObjectOf,
   sideViewOf,
   starDetailsFileOf,
   starDetailsHref,
@@ -57,12 +58,15 @@ const {
 const { Content } = await render(entry);
 const { size: catalogSize, others, behind } = catalogOf(entry);
 const distance = object?.distance;
+const photographed = photographedObjectOf(entry);
 // Set before the text is drawn, so each <PhotographLink> in it can check
 // what it names. The dev server still draws the galaxies behind that are
 // hidden, but the built site doesn't, so a link to one fails here too.
 const detailsFile = distance && starDetailsFileOf(entry);
 Astro.locals.inPhotograph = {
-  objects: others.map(({ simbad }) => simbad),
+  objects: [...(photographed ? [photographed] : []), ...others].map(
+    ({ simbad }) => simbad,
+  ),
   behind: shownBehind(behind).map(({ simbad }) => simbad),
   starNamed:
     detailsFile && plateSolve
@@ -103,6 +107,7 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
         }
       : undefined
   }
+  photographed={photographed}
   namesBelow={labelChoicesOf(entry).namesBelow}
   choicesFolder={
     import.meta.env.DEV ? path.dirname(entry.filePath!) : undefined

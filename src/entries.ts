@@ -35,6 +35,7 @@ import {
 import { LABEL_CHOICES_FILE, type LabelChoices } from "@/utils/label-choices";
 import {
   outlineOnPhotograph,
+  photographedLabel,
   tracedOutline,
   type OtherObject,
   type TracedOutline,
@@ -236,6 +237,27 @@ export function catalogOf(image: ImageEntry): {
 }
 
 /**
+ * The photographed object, for the viewer to label first among the other
+ * objects its entry lists. An image whose entry lists none gets no labels
+ * for it either, since the photograph shows nothing else to tell it apart
+ * from.
+ */
+export function photographedObjectOf(
+  image: ImageEntry,
+): OtherObject | undefined {
+  const {
+    simbad,
+    type,
+    distance,
+    outline,
+    others = [],
+  } = image.data.object ?? {};
+  const { size } = catalogOf(image);
+  if (!others.length || !simbad || !type || !size) return undefined;
+  return { simbad, type, catalog: size, distance, outline };
+}
+
+/**
  * What an image's side view places along the line from Earth, for an
  * image with a plate solve and its object's distance. Each object's outline
  * and distance come from the entry when it gives them, and otherwise from
@@ -257,7 +279,7 @@ export function depthLayersOf(image: ImageEntry) {
     (worked ??= depthLayers({
       objects: [
         {
-          name: capitalized(photographedName(image).replace(/^the /, "")),
+          name: photographedLabel(photographedName(image)),
           distance,
           outline,
           catalog: catalog.size,
@@ -309,7 +331,7 @@ export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
     scale: image.measuredScale,
     objects: [
       {
-        name: capitalized(photographedName(image).replace(/^the /, "")),
+        name: photographedLabel(photographedName(image)),
         under: "object:",
         ...start(outline, catalog.size),
       },
@@ -329,8 +351,6 @@ export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
  */
 export const photographedName = (image: ImageEntry) =>
   (image.data.object?.name ?? image.data.title).replace(/^The /, "the ");
-
-const capitalized = (name: string) => name[0].toUpperCase() + name.slice(1);
 
 /**
  * What an image's side view shows, if its entry has one. An entry with a

@@ -339,6 +339,26 @@ export function objectInView(
   };
 }
 
+/** What a label calls the photographed object, from what running text calls it: "Flaming Star Nebula" for "the Flaming Star Nebula". */
+export const photographedLabel = (name: string) =>
+  capitalized(name.replace(/^the /, ""));
+
+/**
+ * The photographed object as the viewer labels it among the others. Its
+ * panel gives its own distance, since comparing it with itself says nothing.
+ */
+export function photographedInView(
+  object: OtherObject,
+  main: MainObject,
+  solve: PlateSolve,
+): ObjectInView {
+  return {
+    ...objectInView(object, main, solve),
+    name: photographedLabel(main.name),
+    text: distanceText(distanceOf(object), { name: main.name }),
+  };
+}
+
 /**
  * How far away an object is, compared with the photographed one when the
  * entry gives that one's distance: "About four times as far away as the
