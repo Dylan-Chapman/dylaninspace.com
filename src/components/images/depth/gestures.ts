@@ -41,7 +41,7 @@ export function stageGestures(
     projection: Projection;
     /** Finds what a click chooses: a star, another object, or -1 for nothing. */
     finder: { at: (point: number[], reach: number) => number };
-    /** The choice of the object whose name shows at a point on the stage, or -1. */
+    /** The choice of the star or object whose name shows at a point on the stage, or -1. */
     nameAt: (point: { x: number; y: number }) => number;
     choose: (choice: number) => void;
     /** Starts fetching what's needed to describe a choice, before it's made. */
@@ -74,7 +74,7 @@ export function stageGestures(
   let looking = 0;
   // The trip in from the ground, before Earth, has no stars to choose.
   const pastTrip = () => wanted.along >= 0 && motion.shown.along >= 0;
-  // A name names its object, even over a star.
+  // A name chooses what it names, even over another star.
   const choiceAt = (point: { x: number; y: number }, reach: number) => {
     const named = nameAt(point);
     return named >= 0 ? named : finder.at(fromMiddle(point), reach);

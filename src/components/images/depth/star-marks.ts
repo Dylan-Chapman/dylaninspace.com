@@ -166,6 +166,7 @@ export function starMarks(
   // Rings and tags the stars a link shows, other than the chosen one.
   function groupStarMarks(
     chosen: number,
+    hovered: number,
     eye: number[],
     aim: number[],
     along: number,
@@ -190,6 +191,7 @@ export function starMarks(
         y >= 0 &&
         y <= h;
       label.hidden = !shown;
+      label.toggleAttribute("data-hovered", star === hovered);
       if (!shown) continue;
       const ring = ringAround(star, eye);
       path += circle(x, y, ring);
@@ -378,14 +380,14 @@ export function starMarks(
 
   return {
     /**
-     * The object whose name shows at a point of the stage, in pixels from its
-     * top left corner, or -1. Names lie over the stage without catching the
-     * pointer, so the stage asks here before looking for a star.
+     * The star or object whose name shows at a point of the stage, in pixels
+     * from its top left corner, or -1. Names lie over the stage without
+     * catching the pointer, so the stage asks here before looking for a star.
      */
-    objectNamedAt({ x, y }: { x: number; y: number }) {
+    namedAt({ x, y }: Point) {
       const box = marks.getBoundingClientRect();
       const scale = box.width / marks.clientWidth || 1;
-      return labels.findIndex((label) => {
+      const isOn = (label: HTMLElement) => {
         const name = label.querySelector("[data-object-name]")!;
         if (label.hidden || !name.checkVisibility({ visibilityProperty: true }))
           return false;
@@ -400,7 +402,12 @@ export function starMarks(
           y >= top &&
           y <= top + r.height / scale
         );
-      });
+      };
+      if (tagged >= 0 && isOn(tag)) return tagged;
+      const object = labels.findIndex(isOn);
+      if (object >= 0) return choices.ofObject(object);
+      for (const [star, label] of groupStars) if (isOn(label)) return star;
+      return -1;
     },
 
     /** Labels the other objects, or takes their labels away. */
@@ -481,7 +488,7 @@ export function starMarks(
         chosenMark,
         chosenObject,
         hoveredObject,
-        groupStarMarks(chosen, eye, aim, along),
+        groupStarMarks(chosen, hovered, eye, aim, along),
       );
     },
   };

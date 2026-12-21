@@ -29,10 +29,14 @@ import {
 } from "./viewer-address";
 import {
   addViewerStep,
-  leaveViewerStep,
+  leaveViewerSteps,
   replaceAddress,
 } from "./viewer-history";
 import { partsOf } from "./viewer-parts";
+
+/** Whether a click follows a link here, rather than in a new tab or window. */
+const isPlainClick = (event: MouseEvent) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey;
 
 function setUp(
   link: HTMLAnchorElement,
@@ -142,6 +146,7 @@ function setUp(
       .forEach((part) => part.remove());
   }
   const has = { depth: has3d, side: offers("side") };
+  const opensViewer = (hash: string) => viewerViewIn(hash, has) !== undefined;
   const sideStage = dialog.querySelector<HTMLElement>("[data-side-stage]");
   const starsButton = dialog.querySelector<HTMLButtonElement>(
     "[data-stars-toggle]",
@@ -159,11 +164,14 @@ function setUp(
   showStars(starsAtOpen);
   if (!has.depth && !has.side) viewChoice?.remove();
   const depth = has3d
-    ? depthSwitch(dialog, photograph, (view) => {
+    ? depthSwitch(dialog, photograph, {
         // Whenever the reader stops moving or chooses a star, the address
         // says where they are, so copying it shares the same view.
-        if (isDepthAddress(location.hash))
-          replaceAddress(withLabels(depthAddressOf(view), labeled));
+        onRest(view) {
+          if (isDepthAddress(location.hash))
+            replaceAddress(withLabels(depthAddressOf(view), labeled));
+        },
+        onDestination: (to) => goWithin(depthAddressOf({ to })),
       })
     : undefined;
 
@@ -231,7 +239,7 @@ function setUp(
     labels.leave();
     showLabels(false);
     showStars(starsAtOpen);
-    if (viewerViewIn(location.hash, has)) leaveViewerStep();
+    if (opensViewer(location.hash)) leaveViewerSteps(opensViewer);
   });
 
   const openFrom = (
@@ -241,13 +249,7 @@ function setUp(
     labeled = false,
   ) =>
     opener.addEventListener("click", (event) => {
-      if (
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey
-      )
-        return;
+      if (!isPlainClick(event)) return;
       event.preventDefault();
       open();
       showLabels(labeled);
@@ -311,15 +313,26 @@ function setUp(
   };
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });
-  // A link within the viewer, such as one to another trip, keeps the labels
-  // as they are, since following an address shows or hides them.
+  // Goes to another of the viewer's addresses while it's open, such as a trip
+  // to another object. It adds a step, so Back returns to the last one, and
+  // keeps the labels as they are.
+  function goWithin(address: string) {
+    addViewerStep(withLabels(address, labeled));
+    showView(viewerViewIn(address, has)!, viewIn(address));
+  }
   dialog.addEventListener(
     "click",
     (event) => {
       const target = event.target as Element;
       const viewLink = target.closest<HTMLAnchorElement>("a[href^='#']");
-      if (viewLink && viewerViewIn(viewLink.hash, has))
+      if (!viewLink || !opensViewer(viewLink.hash)) return;
+      // A link opened in a new tab keeps the labels too.
+      if (!isPlainClick(event)) {
         viewLink.hash = withLabels(viewLink.hash, labeled);
+        return;
+      }
+      event.preventDefault();
+      goWithin(viewLink.hash);
     },
     { signal: leavingPage },
   );

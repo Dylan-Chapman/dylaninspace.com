@@ -3,7 +3,6 @@ import { markName } from "@/utils/depth-scale";
 import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Scene, View } from "../depth/depth-view";
 import { destinationsOf, sceneForTrip } from "../depth/object-trip";
-import { depthAddressOf, withLabels } from "./viewer-address";
 import { partsOf } from "./viewer-parts";
 
 type OpenView = {
@@ -15,7 +14,15 @@ type OpenView = {
 export function depthSwitch(
   dialog: HTMLDialogElement,
   photograph: { files: PhotoFile[]; width: number; height: number },
-  onRest: (view: View) => void,
+  {
+    onRest,
+    onDestination,
+  }: {
+    /** Called with what the reader is looking at, whenever they stop moving or choose something. */
+    onRest: (view: View) => void;
+    /** Called when the reader chooses another trip, with the object it goes to, or nothing for the photographed one. */
+    onDestination: (to: string | undefined) => void;
+  },
 ) {
   const part = partsOf(dialog);
   const loadingLine = part("depth-loading");
@@ -56,12 +63,9 @@ export function depthSwitch(
     distanceText.textContent = `, ${away(distance)}`;
     destinationShown.replaceChildren(name, distanceText);
   }
-  // Through the address, so Back returns to the last trip and it can be shared.
-  destinationChoice.addEventListener("change", () => {
-    showDestination();
-    const to = destinationChoice.value || undefined;
-    location.hash = withLabels(depthAddressOf({ to }), labeled);
-  });
+  destinationChoice.addEventListener("change", () =>
+    onDestination(destinationChoice.value || undefined),
+  );
 
   let shown = false;
   let labeled = false;

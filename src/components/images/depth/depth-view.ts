@@ -333,10 +333,7 @@ export async function openDepthView(
     },
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
-    nameAt: (point) => {
-      const object = marks.objectNamedAt(point);
-      return object < 0 ? -1 : choices.ofObject(object);
-    },
+    nameAt: marks.namedAt,
     lookUp: skyLookup(
       stage,
       (point) =>
