@@ -40,6 +40,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss(), savingLabelChoices()],
+    // Thousands of saved answers that nothing imports, so watching them is wasted work.
+    server: { watch: { ignored: ["**/fetched/**"] } },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
