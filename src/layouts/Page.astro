@@ -25,14 +25,22 @@ interface Props {
   share?: ShareImage;
   /** When an entry was published. */
   published?: Date;
+  /** Gray instead of the night blue, for pages that show photographs. */
+  "neutral-sky"?: boolean;
 }
 
-const { title, description, share, published } = Astro.props;
+const {
+  title,
+  description,
+  share,
+  published,
+  "neutral-sky": neutralSky,
+} = Astro.props;
 const hasBackdrop = Astro.slots.has("backdrop");
 const hasHeading = Astro.slots.has("heading");
 ---
 
-<Base {...{ title, description, share, published }}>
+<Base {...{ title, description, share, published }} neutral-sky={neutralSky}>
   <!--
     The page is a grid of four rows: header, heading, what the page holds, and
     footer. The main area spans the heading and content rows and shares them

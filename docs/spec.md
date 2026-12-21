@@ -48,6 +48,7 @@ The concept images in `design/concepts/` were made with an image generator while
 - **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece.
   It's written on a sheet of paper on the sky.
 - **Images:** every image, newest first by when it was shared, on the sky, with its title and the date it was shared.
+  The sky in the Images section, the list and each image's page, is neutral gray rather than night blue, the same gray as the viewer, since a tint around a photograph changes how its colors look.
   The newest image is shown as wide as the page; the older ones follow in rows of smaller photographs, each its own shape and none cropped, so the page stays quick to look through as it grows.
   It shows the date each image was shared rather than when its photograph was taken, so the dates follow the order; when a photograph was taken is on its own page.
   An image's date is when its photograph was first shared anywhere, so photographs shared elsewhere before the site existed keep their own dates rather than all taking the site's first weeks.

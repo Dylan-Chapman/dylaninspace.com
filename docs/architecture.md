@@ -170,6 +170,7 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
   The sky and the paper have the same scanned grain, so they look like one paper stock in two colors.
   The grain is not blended in the browser, because Firefox redoes blends on every frame while a page scrolls: `npm run grain` works out how the scanned grain looks over the sky and over the paper and saves each as a transparent image.
   The sky's haze is drawn by noise filters in `sky.svg`, but the page shows `sky.webp`, which the same command saves from it: phones take several seconds to draw the filters again after every zoom.
+  It also saves `sky-neutral.webp`, the same haze in gray, for the gray sky of the Images section.
   The deckled edge is a CSS mask drawn once in every page's head, and each piece of paper starts it at a different point from its seed, so neighbors differ.
   Nothing here is redrawn while scrolling, and a tall sheet costs no more than a short card.
   A piece's callouts are drawn the same way from CSS, since they come from Markdown.

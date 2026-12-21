@@ -24,7 +24,8 @@
  * The sky's haze is drawn from noise filters in sky.svg. A browser draws those
  * filters again at every zoom level, and on a phone that takes several
  * seconds, during which the screen doesn't update and taps land on whatever
- * has moved under them. So the haze is saved as an image too.
+ * has moved under them. So the haze is saved as an image too, and again in
+ * gray for the neutral sky behind photographs.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -164,3 +165,12 @@ const haze = await sharp(hazeImage, {
   .toBuffer();
 writeFileSync(new URL("sky.webp", textures), haze);
 console.log(`sky.webp: ${Math.round(haze.length / 1024)} KB`);
+
+const neutralHaze = await sharp(hazeImage, {
+  raw: { width: tile, height: tile, channels: 4 },
+})
+  .grayscale()
+  .webp({ lossless: true, effort: 6 })
+  .toBuffer();
+writeFileSync(new URL("sky-neutral.webp", textures), neutralHaze);
+console.log(`sky-neutral.webp: ${Math.round(neutralHaze.length / 1024)} KB`);

@@ -10,11 +10,15 @@ interface Props {
   description?: string;
   share?: ShareImage;
   published?: Date;
+  /** Gray instead of the night blue, for pages that show photographs. */
+  "neutral-sky"?: boolean;
 }
+
+const { "neutral-sky": neutralSky, ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={[neutralSky && "night-neutral"]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +32,7 @@ interface Props {
     <Font cssVariable="--font-plex-mono" />
     <PaperEdges />
     <slot name="head" />
-    <SeoHead {...Astro.props} />
+    <SeoHead {...seo} />
     <ClientRouter />
   </head>
 

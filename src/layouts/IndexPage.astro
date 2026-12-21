@@ -10,12 +10,14 @@ interface Props {
   title: string;
   lede?: string;
   description?: string;
+  /** Gray instead of the night blue, for pages that show photographs. */
+  "neutral-sky"?: boolean;
 }
 
-const { title, lede, description } = Astro.props;
+const { title, lede, description, "neutral-sky": neutralSky } = Astro.props;
 ---
 
-<Page title={title} description={description ?? lede}>
+<Page title={title} description={description ?? lede} neutral-sky={neutralSky}>
   <PageHeading slot="heading" title={title} lede={lede} />
   <div class="page-width">
     <slot />

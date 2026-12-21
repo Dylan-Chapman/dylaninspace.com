@@ -28,7 +28,7 @@ Below the `sm` breakpoint, where the bar has no room for them, the choice become
 The viewer's bars and the panel about a chosen star or object are slightly see-through, and both views go on behind them, so the photograph doesn't look boxed in.
 The views fit the photograph and keep names and chosen stars on the stage between them, though, so nothing the reader needs starts out behind a bar.
 The About and Controls cards stay solid, since they open over the panel and text showing through text is hard to read.
-The viewer, its cards and the trip in from the ground are neutral gray rather than the site's night blue, since a tint around a photograph changes how its colors look.
+The viewer, its cards and the trip in from the ground are neutral gray rather than the site's night blue, like the rest of the Images section, since a tint around a photograph changes how its colors look.
 The 3D view's space around the photograph is the same gray as the plain viewer's, so switching between them at Earth changes nothing.
 
 ## Hints and keys

@@ -105,8 +105,9 @@
     --accent: var(--color-clay-700);
   }
 
-  /* Grays as light as the night colors they replace, for the viewer, so no
-     tint around a photograph shifts how its colors look. */
+  /* Grays as light as the night colors they replace, for the viewer and the
+     Images section, so no tint around a photograph shifts how its colors
+     look. */
   .night-neutral {
     --color-night-950: #161616;
     --color-night-900: #1f1f1f;
@@ -136,6 +137,13 @@
     font-family: var(--font-serif);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+  /* A shade darker than the blue sky, the same gray as the viewer, so
+     opening a photograph doesn't change the color around it. */
+  html.night-neutral {
+    background:
+      url("../assets/textures/grain-dark.webp"),
+      url("../assets/textures/sky-neutral.webp"), var(--color-night-950);
   }
 
   /* Tailwind gives buttons the arrow cursor, as browsers do, so a button
