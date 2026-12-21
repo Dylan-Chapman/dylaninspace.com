@@ -313,9 +313,8 @@ They get both panels of the still finder chart instead.
 ## The side view
 
 The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
-It opens at the entry's turn, and the reader can turn it to the side by dragging it, by scrolling over it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
-Swiping left on a trackpad turns it toward edge-on, as dragging left does, and so does scrolling down, a notch of the wheel as far as an arrow key.
-On a screen too short for the drawing and its caption, scrolling up and down moves the stage instead, so the reader can reach the caption without losing the turn they chose.
+It opens at the entry's turn, and the reader can turn it to the side by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
+Scrolling doesn't turn it, since scrolling zooms the photograph and travels in the 3D view, and over the drawing it would also fight with scrolling the stage down to the caption on a short screen.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 It rises and falls a little as it turns instead, staying centered on its own height, since sizing it to fit everywhere it would reach at any turn leaves it smaller at every one.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
@@ -327,7 +326,7 @@ A name moves only when its place runs out of room, and comes back once there's r
 Names fade in and out as they appear, move or are left out, rather than pop.
 Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
-Its hint says the reader can scroll or drag it, and its Controls card lists those and the arrow keys; it has no zoom.
+Its hint says the reader can drag it, and its Controls card lists that and the arrow keys; it has no zoom.
 The page draws it once it's opened, fitted to the stage, and again for each turn; the build gives only what it shows, since a drawing made in advance would be replaced before the reader saw it.
 The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.

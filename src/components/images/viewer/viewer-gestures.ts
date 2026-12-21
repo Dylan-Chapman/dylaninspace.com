@@ -83,9 +83,9 @@ export function viewerGestures(objects: boolean) {
   ];
   const side: Gesture[] = [
     {
-      mouse: "Scroll or drag",
+      mouse: "Drag",
       does: "Turn the drawing",
-      hint: { name: "turn", to: "turn", touch: "Drag" },
+      hint: { name: "turn", to: "turn" },
     },
   ];
   return { photograph, depth, side };
