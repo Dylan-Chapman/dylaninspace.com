@@ -27,10 +27,11 @@ const stars: FetchedStar[] = [
 ];
 
 const photographed = { peak: 1.25, spread: 36.5 };
+const placedOn = { width: 4585, height: 3475 };
 
 describe("stars.bin", () => {
   it("saves distances in light-years, and brightness and color in thousandths", () => {
-    const saved = readStars(starsBin(stars, photographed).buffer);
+    const saved = readStars(starsBin(stars, photographed, placedOn).buffer);
     expect(Array.from(saved.distance)).toEqual([5180, 61_002]);
     expect(Array.from(saved.nearest)).toEqual([4871, 39_999]);
     expect(Array.from(saved.farthest)).toEqual([5530, 1_000_000]);
@@ -39,8 +40,13 @@ describe("stars.bin", () => {
   });
 
   it("saves how the photograph shows a star of magnitude 13", () => {
-    const saved = readStars(starsBin(stars, photographed).buffer);
+    const saved = readStars(starsBin(stars, photographed, placedOn).buffer);
     expect(saved.photographed).toEqual(photographed);
+  });
+
+  it("saves the size of the photograph the stars were placed on, so a resized copy can be caught", () => {
+    const saved = readStars(starsBin(stars, photographed, placedOn).buffer);
+    expect(saved.placedOn).toEqual(placedOn);
   });
 });
 

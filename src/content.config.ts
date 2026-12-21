@@ -104,8 +104,9 @@ const images = defineCollection({
             type: z.string().optional(),
             /**
              * What running text calls it, such as `the Rosette Nebula`, when
-             * the title names more than the object. The labels, the side view
-             * and the 3D view name it so. Without it, they use the title.
+             * the title names more than the object. The labels, "In the sky",
+             * the side view and the 3D view name it so. Without it, they use
+             * the title.
              */
             name: z.string().optional(),
             /**
@@ -208,8 +209,8 @@ const images = defineCollection({
          */
         "plate-solve": z
           .object({
-            NAXIS1: z.number().int().positive().optional(),
-            NAXIS2: z.number().int().positive().optional(),
+            NAXIS1: z.number().int().positive(),
+            NAXIS2: z.number().int().positive(),
             CRPIX1: z.number(),
             CRPIX2: z.number(),
             CRVAL1: z.number(),
@@ -218,9 +219,6 @@ const images = defineCollection({
             CD1_2: z.number(),
             CD2_1: z.number(),
             CD2_2: z.number(),
-          })
-          .refine((solve) => !solve.NAXIS1 === !solve.NAXIS2, {
-            message: "Give both NAXIS1 and NAXIS2, or neither.",
           })
           .optional(),
         /**

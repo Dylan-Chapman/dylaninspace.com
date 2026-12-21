@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { images, starFileOf, type ImageEntry } from "@/entries";
-import { placedOn, readStars } from "@/utils/stars";
+import { readStars } from "@/utils/stars";
 
 export const getStaticPaths = (async () => {
   const all = await images();
@@ -22,9 +22,10 @@ export const GET: APIRoute = ({ props }) => {
   const file = props.file as string;
   const { width, height } = (props.image as ImageEntry).data.image;
   const bytes = fs.readFileSync(file);
-  if (!placedOn(readStars(new Uint8Array(bytes).buffer), width, height)) {
+  const { placedOn } = readStars(new Uint8Array(bytes).buffer);
+  if (placedOn.width !== width || placedOn.height !== height) {
     throw new Error(
-      `${file} was fetched for a photograph of another size than the ${width}×${height} one the entry has now. Run npm run stars again for this image.`,
+      `${file} was fetched for a ${placedOn.width}×${placedOn.height} photograph, but the entry's is ${width}×${height} now. Run npm run stars again for this image.`,
     );
   }
   return new Response(bytes, {

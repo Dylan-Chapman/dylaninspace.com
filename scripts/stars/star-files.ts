@@ -3,16 +3,19 @@ import {
   NO_COLOR,
   writeStars,
   type PhotographedStar,
+  type Stars,
 } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
 
 export function starsBin(
   stars: FetchedStar[],
   photographed: PhotographedStar,
+  placedOn: Stars["placedOn"],
 ): Uint8Array<ArrayBuffer> {
   return writeStars({
     count: stars.length,
     photographed,
+    placedOn,
     x: Float32Array.from(stars, (star) => star.x),
     y: Float32Array.from(stars, (star) => star.y),
     distance: Float32Array.from(stars, (star) => star.distance),

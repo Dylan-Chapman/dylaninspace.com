@@ -20,6 +20,7 @@ function starsOf(...measured: { magnitude: number; color: number }[]): Stars {
   return {
     count,
     photographed: rosette,
+    placedOn: { width: 4585, height: 3475 },
     x: new Float32Array(count),
     y: new Float32Array(count),
     distance: new Float32Array(count).fill(1000),

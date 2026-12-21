@@ -27,7 +27,9 @@ const editorLeaks = fs
   .readdirSync(built, { recursive: true, encoding: "utf-8" })
   .filter((file) => /\.(html|js)$/.test(file))
   .filter((file) =>
-    fs.readFileSync(path.join(built, file), "utf-8").includes("data-outline"),
+    fs
+      .readFileSync(path.join(built, file), "utf-8")
+      .includes("data-outline-editor"),
   );
 
 if (editorLeaks.length > 0) {

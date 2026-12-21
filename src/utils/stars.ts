@@ -102,6 +102,8 @@ export const STRETCH = 0.59;
 export interface Stars {
   count: number;
   photographed: PhotographedStar;
+  /** The size of the photograph file the stars were placed on, in pixels. */
+  placedOn: { width: number; height: number };
   /** Where each star falls on the photograph, in pixels, counted as in the plate solve. */
   x: Float32Array;
   y: Float32Array;
@@ -124,30 +126,6 @@ export interface Stars {
 
 export const NO_COLOR = -32768;
 
-/**
- * How far past each edge of the photograph stars.bin reaches, as a share of
- * its width or height, since stars just outside it come into view as the 3D
- * view moves.
- */
-export const STARS_PAST_EDGES = 0.05;
-
-/**
- * Whether stars were placed on a photograph of this size: their farthest
- * reach just past its right and bottom edges. On a larger or smaller copy of
- * the photograph, they'd cover only part of it or reach far past it.
- */
-export function placedOn(
-  { x, y }: Pick<Stars, "x" | "y">,
-  width: number,
-  height: number,
-) {
-  const reachesJustPast = (positions: Float32Array, size: number) => {
-    const farthest = positions.reduce((most, at) => Math.max(most, at), 0);
-    return farthest > size && farthest < (1 + 2 * STARS_PAST_EDGES) * size;
-  };
-  return reachesJustPast(x, width) && reachesJustPast(y, height);
-}
-
 /** Anything farther than this many light-years is saved as this far. */
 export const FARTHEST_SAVED = 1_000_000;
 
@@ -168,13 +146,14 @@ const readDistance = (saved: number) =>
  * Bumped whenever the file's layout changes, so an old file is refused
  * rather than misread.
  */
-const VERSION = 3;
+const VERSION = 4;
 
 /*
  * stars.bin is little-endian: the version and the number of stars as two
  * 32-bit integers, the photographed star's peak and spread as two 32-bit
- * floats, then each array of Stars in the order listed there, distances
- * as savedDistance gives them. The 32-bit arrays come first so that every
+ * floats, the photograph's width and height as two 32-bit integers, then
+ * each array of Stars in the order listed there, distances as savedDistance
+ * gives them. The 32-bit arrays come first so that every
  * array starts on a multiple of its own size, which typed arrays need.
  */
 const columns = [
@@ -188,7 +167,7 @@ const columns = [
 ] as const;
 type Listed = (typeof columns)[number][0];
 
-const HEADER = 16;
+const HEADER = 24;
 
 /** The contents of a stars.bin file. */
 export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
@@ -202,6 +181,8 @@ export function writeStars(stars: Stars): Uint8Array<ArrayBuffer> {
   header.setUint32(4, stars.count, true);
   header.setFloat32(8, stars.photographed.peak, true);
   header.setFloat32(12, stars.photographed.spread, true);
+  header.setUint32(16, stars.placedOn.width, true);
+  header.setUint32(20, stars.placedOn.height, true);
   let offset = HEADER;
   for (const [name, Type, kind] of columns) {
     if (stars[name].length !== stars.count) {
@@ -235,11 +216,15 @@ export function readStars(buffer: ArrayBuffer): Stars {
     peak: header.getFloat32(8, true),
     spread: header.getFloat32(12, true),
   };
+  const placedOn = {
+    width: header.getUint32(16, true),
+    height: header.getUint32(20, true),
+  };
   // Typed by the list of columns, so returning it as Stars fails to compile
   // if Stars has a column the list leaves out.
-  const stars = { count, photographed } as Pick<
+  const stars = { count, photographed, placedOn } as Pick<
     Stars,
-    "count" | "photographed"
+    "count" | "photographed" | "placedOn"
   > & {
     [Name in Listed]: Stars[Name];
   };

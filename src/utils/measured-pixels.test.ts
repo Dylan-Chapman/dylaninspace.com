@@ -3,7 +3,8 @@ import { inFilePixels, scaleOf, scaledSolve } from "./measured-pixels";
 import { outlineOnPhotograph } from "./other-objects";
 import { pixelToSky, skyToPixel } from "./stars";
 
-// The Flaming Star's solve, measured on a photograph 4294 by 3204 pixels.
+// The Flaming Star's solve, as it would be on a copy of the photograph half
+// as large, 4294 by 3204 pixels.
 const measured = { width: 4294, height: 3204 };
 const solve = {
   CRPIX1: 2147.03,
@@ -84,14 +85,14 @@ describe("a photograph uploaded at another size than it was measured at", () => 
     expect(inFilePixels(once)).toEqual({ data: once, scale: 1 });
   });
 
-  it("is left alone when its solve doesn't say what size it was measured at", () => {
+  it("is refused when its solve doesn't say what size it was measured at, since a resized copy would then move everything", () => {
     const {
       NAXIS1: _,
       NAXIS2: __,
       ...unsized
     } = entry(twiceAsLarge)["plate-solve"];
     const data = { ...entry(twiceAsLarge), "plate-solve": unsized };
-    expect(inFilePixels(data)).toEqual({ data, scale: 1 });
+    expect(() => inFilePixels(data as never)).toThrow(/NAXIS1 and NAXIS2/);
   });
 
   it("allows the pixel a resize rounds each side by", () => {

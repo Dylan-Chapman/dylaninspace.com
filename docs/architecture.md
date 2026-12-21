@@ -262,9 +262,10 @@ The page works out light-years from the size when it's built, so changing the di
 
 An image's plate solve and the outlines its entry gives are in the pixels of the photograph they were measured on.
 `NAXIS1` and `NAXIS2` under `plate-solve` give that photograph's width and height, so a larger or smaller copy can be uploaded later without measuring again.
+The schema requires them, since without them a resized copy would move the labels, outlines and finder chart without any error.
 When `entries.ts` reads the images, `utils/measured-pixels.ts` scales the solve and the outlines to the photograph file's size, so everything else on the site counts in the file's pixels.
 A copy of another shape stops the build, since it was cropped and needs measuring again.
-`stars.bin` places stars in the file's pixels too, so after uploading a copy of another size, run `npm run stars` again; the build stops until then.
+`stars.bin` places stars in the file's pixels too, and saves the size of the file they were placed on, so after uploading a copy of another size, run `npm run stars` again; the build stops until then.
 
 In the dev server, the viewer's outline editor (`components/images/viewer/outline-editor.ts`) turns the file's pixels back into measured ones for the line it gives to paste.
 The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it reaches the built site.

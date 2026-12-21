@@ -12,7 +12,7 @@ export interface Size {
 }
 
 /** A plate solve with the size of the photograph it was measured on, in FITS's names. */
-export type MeasuredSolve = PlateSolve & { NAXIS1?: number; NAXIS2?: number };
+export type MeasuredSolve = PlateSolve & { NAXIS1: number; NAXIS2: number };
 
 // Resizing rounds each side to a whole pixel, which changes the shape by a
 // pixel or so; a crop changes it by far more.
@@ -33,11 +33,20 @@ export function scaleOf(measured: Size, file: Size): number {
   return across;
 }
 
-/** The size a plate solve was measured at, or the file's own when it doesn't say. */
-const measuredSize = (solve: MeasuredSolve | undefined, file: Size) =>
-  solve?.NAXIS1 && solve.NAXIS2
-    ? { width: solve.NAXIS1, height: solve.NAXIS2 }
-    : file;
+/**
+ * The size the plate solve and outlines were measured at. Outlines without a
+ * plate solve are taken as measured on the file itself.
+ */
+function measuredSize(solve: MeasuredSolve | undefined, file: Size): Size {
+  if (!solve) return file;
+  // The scripts read the frontmatter without the schema that requires these.
+  if (!solve.NAXIS1 || !solve.NAXIS2) {
+    throw new Error(
+      "The plate solve needs NAXIS1 and NAXIS2, the width and height of the photograph it was measured on.",
+    );
+  }
+  return { width: solve.NAXIS1, height: solve.NAXIS2 };
+}
 
 /**
  * A plate solve on a photograph `scale` times as large. Pixels are counted

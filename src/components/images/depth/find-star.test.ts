@@ -56,6 +56,7 @@ const stars: Stars = {
   count: measured.length,
   // As the Rosette's photograph shows its stars.
   photographed: ROSETTE_STAR,
+  placedOn: { width: 4585, height: 3475 },
   x: Float32Array.from(measured, (s) => s.x),
   y: Float32Array.from(measured, (s) => s.y),
   distance: Float32Array.from(measured, (s) => s.distance),

@@ -45,6 +45,7 @@ const behind: GalaxyBehind = {
 const stars: Stars = {
   count: 3,
   photographed: { peak: 1, spread: 30 },
+  placedOn: { width: 3000, height: 2000 },
   x: new Float32Array([500, 900, 2400]),
   y: new Float32Array([400, 600, 700]),
   distance: new Float32Array([800, 5000, 3000]),

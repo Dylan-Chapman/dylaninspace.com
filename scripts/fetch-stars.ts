@@ -188,7 +188,7 @@ await addSolarEstimates(
   patch,
   refresh,
 );
-const file = starsBin(stars, photographed);
+const file = starsBin(stars, photographed, { width, height });
 const saved = path.join(folder, "stars.bin");
 fs.writeFileSync(saved, file);
 fs.writeFileSync(
