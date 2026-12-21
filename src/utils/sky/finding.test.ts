@@ -30,13 +30,21 @@ describe("howToFind", () => {
     );
   });
 
-  it("has an answer or none, without failing, everywhere in the northern sky", () => {
-    for (let ra = 0; ra < 360; ra += 2) {
-      for (let dec = -50; dec <= 90; dec += 2) {
-        expect(() => howToFind([ra, dec], 35)).not.toThrow();
+  // About 2 seconds on its own, but it can run several times longer while
+  // the machine is busy, as during a full build.
+  it(
+    "has an answer or none, without failing, everywhere in the northern sky",
+    {
+      timeout: 30_000,
+    },
+    () => {
+      for (let ra = 0; ra < 360; ra += 2) {
+        for (let dec = -50; dec <= 90; dec += 2) {
+          expect(() => howToFind([ra, dec], 35)).not.toThrow();
+        }
       }
-    }
-  });
+    },
+  );
 
   it("finds a point from a star in a pattern, saying where it is in the pattern", () => {
     // The Veil Nebula.
