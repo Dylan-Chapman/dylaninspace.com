@@ -92,10 +92,9 @@ const copy = await getImage({
         {href && (
           <a
             href={href}
-            aria-label={`Travel to ${name} in 3D`}
             class="mt-1 block font-mono text-xs text-ink underline decoration-rule underline-offset-2 hover:text-accent"
           >
-            Travel there in 3D
+            Travel there in 3D<span class="sr-only">: {name}</span>
           </a>
         )}
       </li>

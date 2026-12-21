@@ -1,4 +1,5 @@
 /** Opens and closes the viewer's 3D view, which the viewer shows in its stage. */
+import { markName } from "@/utils/depth-scale";
 import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Scene, View } from "../depth/depth-view";
 import { destinationsOf, sceneForTrip } from "../depth/object-trip";
@@ -39,7 +40,7 @@ export function depthSwitch(
   part("depth-destinations").hidden = !destinations.length;
   const destinationShown = part("depth-destination-shown");
   const away = (distance: number) =>
-    `${distance.toLocaleString("en-US")} light-years`;
+    `${markName(Number(distance.toPrecision(2)))} light-years`;
   destinationChoice.append(
     ...destinations.map(
       ({ to, name, distance }) =>

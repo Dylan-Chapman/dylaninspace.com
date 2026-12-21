@@ -125,13 +125,6 @@ export interface View {
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
 
-/**
- * Opens the 3D view on the stage, once the photographs and stars have
- * loaded, and returns how to change the view and how to close it again. It
- * opens at Earth, or at `opening` if there is one. Whenever the reader stops
- * moving or chooses a star or an object, `onRest` is called with what they're
- * looking at. Aborting `cancel` before it has loaded stops it opening at all.
- */
 // The stars, by the file they're read from. They're kept once read, since
 // every trip of a photograph uses the same stars, and reading them again
 // would hold up a switch from one trip to another.
@@ -153,6 +146,13 @@ function starsFrom(file: string) {
   return read;
 }
 
+/**
+ * Opens the 3D view on the stage, once the photographs and stars have
+ * loaded, and returns how to change the view and how to close it again. It
+ * opens at Earth, or at `opening` if there is one. Whenever the reader stops
+ * moving or chooses a star or an object, `onRest` is called with what they're
+ * looking at. Aborting `cancel` before it has loaded stops it opening at all.
+ */
 export async function openDepthView(
   scene: Scene,
   controls: Controls,
