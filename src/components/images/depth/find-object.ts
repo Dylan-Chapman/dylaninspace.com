@@ -44,13 +44,15 @@ export function objectFinder({
     /**
      * The object whose outline holds a point of the stage, in pixels from
      * its middle, or comes within `reach` pixels of it, or -1. Where outlines
-     * overlap, the smallest is found, as it would be hard to point at otherwise.
+     * overlap, the smallest is found, as it would be hard to point at
+     * otherwise. The photographed object is found only near its ring.
      */
     at(point: number[], reach: number) {
       return smallestAt(
         objects.map((_, object) => shownOutline(object)),
         point,
         reach,
+        (object) => objects[object].photographed === true,
       );
     },
 

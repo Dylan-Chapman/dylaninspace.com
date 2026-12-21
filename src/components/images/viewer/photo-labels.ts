@@ -132,7 +132,12 @@ export function photoLabels(
           )
         : undefined,
     );
-    return smallestAt(outlines, [point.x, point.y], reach);
+    return smallestAt(
+      outlines,
+      [point.x, point.y],
+      reach,
+      (object) => objects[object].photographed === true,
+    );
   }
 
   function mark(choice: number, attribute: string, on: boolean) {

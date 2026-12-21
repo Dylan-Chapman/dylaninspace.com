@@ -28,6 +28,13 @@ export function isInside(outline: Outline, point: number[], reach = 0) {
   return (u / (outline.rx + reach)) ** 2 + (v / (outline.ry + reach)) ** 2 <= 1;
 }
 
+/** Whether a point is within `reach` pixels of an outline's edge, on either side of it. */
+function isNearEdge(outline: Outline, point: number[], reach: number) {
+  if (!isInside(outline, point, reach)) return false;
+  const inner = { ...outline, rx: outline.rx - reach, ry: outline.ry - reach };
+  return inner.rx <= 0 || inner.ry <= 0 || !isInside(inner, point);
+}
+
 /**
  * The ring drawn around an object, with its middle at `x` and `y` on the
  * stage, where the photograph is shown `scale` times its own size.
@@ -49,17 +56,23 @@ export function ringAround(
 /**
  * Which outline holds a point, or comes within `reach` pixels of it, or -1.
  * Where outlines overlap, the smallest is found, as it would be hard to point
- * at otherwise. An outline left out as undefined can't be found.
+ * at otherwise. An outline left out as undefined can't be found, and one
+ * that `byEdgeOnly` picks is found only near its edge.
  */
 export function smallestAt(
   outlines: (Outline | undefined)[],
   point: number[],
   reach: number,
+  byEdgeOnly: (outline: number) => boolean = () => false,
 ) {
   let found = -1;
   let smallest = Infinity;
   outlines.forEach((outline, i) => {
-    if (!outline || !isInside(outline, point, reach)) return;
+    if (!outline) return;
+    const hit = byEdgeOnly(i)
+      ? isNearEdge(outline, point, reach)
+      : isInside(outline, point, reach);
+    if (!hit) return;
     const area = outline.rx * outline.ry;
     if (area < smallest) [found, smallest] = [i, area];
   });

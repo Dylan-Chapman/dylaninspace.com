@@ -339,11 +339,11 @@ describe("what the panel says about the photographed object", () => {
   const shown = photographedInView(
     {
       simbad: "M 101",
+      name: pinwheel.name,
       type: "Spiral galaxy",
       catalog: m101,
       distance: pinwheel.distance,
     },
-    pinwheel,
     northUp,
   );
 
@@ -353,5 +353,9 @@ describe("what the panel says about the photographed object", () => {
 
   it("gives its distance rather than comparing it with itself", () => {
     expect(shown.text).toBe("About 21 million light-years away.");
+  });
+
+  it("is marked, so the viewer chooses it only by its name or its ring", () => {
+    expect(shown.photographed).toBe(true);
   });
 });

@@ -99,7 +99,8 @@ const images = defineCollection({
           .object({
             /**
              * The kind of object, such as `Spiral galaxy`, shown on a line
-             * under the title with its names.
+             * under the title with its names. An image that lists `others`
+             * needs it, since the viewer's panel for the object gives it.
              */
             type: z.string().optional(),
             /**
@@ -276,6 +277,11 @@ const images = defineCollection({
       .refine((data) => !data.depth || data.object?.distance, {
         message: "An image with depth needs the object's distance too.",
         path: ["object", "distance"],
+      })
+      .refine((data) => !data.object?.others?.length || data.object.type, {
+        message:
+          "An image that lists other objects needs its object's type too, since the viewer labels it among them.",
+        path: ["object", "type"],
       }),
 });
 

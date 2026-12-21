@@ -85,6 +85,17 @@ describe("finding the outline at a point", () => {
     expect(smallestAt([lying], [123, 50], 2)).toBe(-1);
   });
 
+  it("finds an outline found only by its edge near its edge, not inside it", () => {
+    const byEdge = () => true;
+    expect(smallestAt([lying], [122, 50], 4, byEdge)).toBe(0);
+    expect(smallestAt([lying], [118, 50], 4, byEdge)).toBe(0);
+    expect(smallestAt([lying], [100, 50], 4, byEdge)).toBe(-1);
+  });
+
+  it("finds all of an outline found by its edge when it's too small to have an inside", () => {
+    expect(smallestAt([{ ...lying, ry: 3 }], [100, 50], 4, () => true)).toBe(0);
+  });
+
   it("skips outlines left out", () => {
     expect(smallestAt([lying, undefined], [100, 50], 0)).toBe(0);
     expect(smallestAt([undefined, lying], [100, 50], 0)).toBe(1);

@@ -80,11 +80,12 @@ interface Props {
    * The other objects in the photograph worth pointing out, the galaxies far
    * behind the photographed object that show in it, and the photographed
    * object they're compared with. "In the sky" says where they are, and the
-   * viewer and its 3D view mark them and let the reader choose them.
+   * viewer and its 3D view mark them and let the reader choose them. The
+   * viewer labels the photographed object first, when it's given.
    */
-  inView?: ComponentProps<typeof InTheSky>["inView"];
-  /** The photographed object, which the viewer labels first among the others, when the entry lists any. */
-  photographed?: OtherObject;
+  inView?: ComponentProps<typeof InTheSky>["inView"] & {
+    photographed?: OtherObject;
+  };
   /** The objects and stars, by their main names in SIMBAD, whose names go below their rings when there's room. */
   namesBelow?: string[];
   /** In the dev server, the entry's folder, where what's chosen in the viewer about the labels is saved. */
@@ -130,7 +131,6 @@ const {
   size,
   distance,
   inView,
-  photographed,
   namesBelow,
   choicesFolder,
   depth: depthOnly,
@@ -148,8 +148,8 @@ const depth = depthOnly && plateSolve && { ...depthOnly, plateSolve };
 const objectsInView =
   plateSolve && inView
     ? [
-        ...(photographed
-          ? [photographedInView(photographed, inView.main, plateSolve)]
+        ...(inView.photographed
+          ? [photographedInView(inView.photographed, plateSolve)]
           : []),
         ...inView.objects.map((object) =>
           objectInView(object, inView.main, plateSolve),
@@ -159,6 +159,11 @@ const objectsInView =
         ),
       ]
     : [];
+const othersInView = inView && {
+  objects: inView.objects,
+  behind: inView.behind,
+  main: inView.main,
+};
 const sky = plateSolve && {
   solve: plateSolve,
   photo: image.src,
@@ -329,7 +334,7 @@ const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
                     : undefined
                 }
                 sizeNoteMark={sizeNoteMark}
-                inView={inView}
+                inView={othersInView}
                 travelsIn={Boolean(depth?.sky)}
                 class:list={[hasText && "mt-16"]}
               />

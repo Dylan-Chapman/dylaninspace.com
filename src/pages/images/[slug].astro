@@ -104,10 +104,10 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
             distance,
             major: catalogSize?.major,
           },
+          photographed,
         }
       : undefined
   }
-  photographed={photographed}
   namesBelow={labelChoicesOf(entry).namesBelow}
   choicesFolder={
     import.meta.env.DEV ? path.dirname(entry.filePath!) : undefined

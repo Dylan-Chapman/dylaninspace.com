@@ -251,7 +251,14 @@ export function photographedObjectOf(
   } = image.data.object ?? {};
   const { size } = catalogOf(image);
   if (!others.length || !simbad || !type || !size) return undefined;
-  return { simbad, type, catalog: size, distance, outline };
+  return {
+    simbad,
+    name: photographedName(image),
+    type,
+    catalog: size,
+    distance,
+    outline,
+  };
 }
 
 /**
