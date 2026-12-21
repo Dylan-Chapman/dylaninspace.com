@@ -35,7 +35,6 @@ import { groupHas, stepThrough, type Group, type SkyPoint } from "../group";
 import { starAt, type ChosenStar } from "./star-description/chosen-star";
 import { starTag, stellarRange } from "./star-description/summary";
 import { labelChoices } from "../panel/label-choices";
-import { skyLookup } from "../sky-lookup";
 
 export interface Scene {
   /**
@@ -322,6 +321,15 @@ export async function openDepthView(
     signal,
   });
 
+  // Imported only in the dev server, so readers don't download it.
+  let lookUp: ((event: PointerEvent) => boolean) | undefined;
+  if (import.meta.env.DEV)
+    void import("../sky-lookup").then(({ skyLookup }) => {
+      const photoPixelAt = (point: { x: number; y: number }) =>
+        projection.onPhotograph(motion.shown, projection.fromMiddle(point));
+      lookUp = skyLookup(stage, photoPixelAt, signal).tap;
+    });
+
   const gestures = stageGestures(stage, {
     motion,
     travel,
@@ -334,12 +342,7 @@ export async function openDepthView(
     onTravel: () => panel.showDetails(false),
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     nameAt: marks.namedAt,
-    lookUp: skyLookup(
-      stage,
-      (point) =>
-        projection.onPhotograph(motion.shown, projection.fromMiddle(point)),
-      signal,
-    ).tap,
+    lookUp: (event) => lookUp?.(event) ?? false,
     signal,
   });
   viewKeys(viewer, controls.slider, area, {

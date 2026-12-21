@@ -35,13 +35,20 @@ const turnWithin = (turn: number) =>
   Math.min(Math.max(turn, TURNS.least), TURNS.most);
 
 /**
- * Sets up turning in the side view on `stage`, once it's first shown, and
- * calls `starsMissing` if the page can't draw the stars.
+ * Draws the side view on `stage` and lets the reader turn it. It calls
+ * `starsMissing` if the page can't draw the stars.
  */
 export function sideTurn(
   stage: HTMLElement,
-  signal: AbortSignal,
-  starsMissing: () => void,
+  {
+    starsShown,
+    starsMissing,
+    signal,
+  }: {
+    starsShown: boolean;
+    starsMissing: () => void;
+    signal: AbortSignal;
+  },
 ) {
   const holder = stage.querySelector<HTMLElement>("[data-side-drawing]")!;
   const part = <T extends Element>(name: string) =>
@@ -60,7 +67,6 @@ export function sideTurn(
   };
   let turn = data.turn;
   let drawStars: Awaited<ReturnType<typeof sideStars>> | undefined;
-  let starsShown = true;
   let names: ReturnType<typeof sideDrawing>["names"] = [];
   const fadeNames = nameFades(front);
   const canDrawStars =
@@ -204,13 +210,12 @@ export function sideTurn(
     signal.addEventListener("abort", () => resized.disconnect());
   }
 
-  // The images load only once the side view is first shown, and the stars
-  // only once they're shown too, so a reader who never opens it, or never
-  // turns its stars on, doesn't download them. The drawing fits the stage
-  // and turns without waiting for them.
+  // The stars load only once they're first shown, so a reader who never
+  // turns them on doesn't download them. The drawing fits the stage and
+  // turns without waiting for them.
   let loadingStars = false;
   async function loadStars() {
-    if (loadingStars) return;
+    if (loadingStars || !canDrawStars) return;
     loadingStars = true;
     try {
       drawStars = await sideStars(canvas, holder.dataset.stars!, data.width);
@@ -224,29 +229,23 @@ export function sideTurn(
     canvas.hidden = false;
   }
 
-  let started = false;
-  function start() {
-    if (started) return;
-    started = true;
-    layers.forEach(load);
-    const keys = stage.querySelector("[data-side-keys]");
-    if (keys) svg.setAttribute("aria-describedby", keys.id);
-    listen();
-    draw();
-    if (starsShown && canDrawStars) void loadStars();
+  /** Shows or hides the stars, loading them the first time they're shown. */
+  function showStars(on: boolean) {
+    canvas.classList.toggle("invisible", !on);
+    if (on) void loadStars();
   }
 
+  layers.forEach(load);
+  const keys = stage.querySelector("[data-side-keys]");
+  if (keys) svg.setAttribute("aria-describedby", keys.id);
+  listen();
+  draw();
+  showStars(starsShown);
+
   return {
-    show: start,
-    /** Shows or hides the stars, loading them the first time they're shown. */
-    showStars(on: boolean) {
-      starsShown = on;
-      canvas.classList.toggle("invisible", !on);
-      if (on && started && canDrawStars) void loadStars();
-    },
+    showStars,
     /** Turns the drawing for an arrow key, and says whether `key` was one. */
     pressKey(key: string) {
-      if (!started) return false;
       if (key === "ArrowLeft") turnTo(turn + DEGREES_PER_KEY);
       else if (key === "ArrowRight") turnTo(turn - DEGREES_PER_KEY);
       else return false;

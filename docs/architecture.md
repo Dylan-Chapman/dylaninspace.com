@@ -275,7 +275,7 @@ A copy of another shape stops the build, since it was cropped and needs measurin
 `stars.bin` places stars in the file's pixels too, and saves the size of the file they were placed on, so after uploading a copy of another size, run `npm run stars` again; the build stops until then.
 
 In the dev server, the viewer's outline editor (`components/images/viewer/outline-editor.ts`) turns the file's pixels back into measured ones for the line it gives to paste.
-The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it reaches the built site.
+The image page passes it the outlines only in the dev server, and `npm run build:samples` checks that none of it, or of the sky lookup in `sky-lookup.ts`, reaches the built site.
 
 ## The side view
 
@@ -293,6 +293,7 @@ An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-t
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.
+The side view's script loads the first time it's opened, through `viewer/side-switch.ts`.
 `side-view/side-drawing.ts` draws it in the page from a given turn, with `side-view/side-axis.ts` drawing the axis and its numbers and `side-view/side-names.ts` placing the names.
 The build gives the drawing's SVG with its parts empty, which the page fills in, and each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline and at the photograph's edges.
 `side-view/side-images.ts` makes these images, which the build writes beside the page in `side/`, and the page loads them only once the side view is first opened, so readers who never open it don't download them.

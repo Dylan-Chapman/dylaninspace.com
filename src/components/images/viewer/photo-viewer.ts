@@ -5,7 +5,6 @@ import type { View } from "../depth/depth-view";
 import { offersTrip } from "../offers-trip";
 import { depthSwitch } from "./depth-switch";
 import { fitToScreen } from "./fit-to-screen";
-import { skyLookup } from "../sky-lookup";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels } from "./photo-labels";
@@ -13,7 +12,7 @@ import { labelChoices } from "../panel/label-choices";
 import { placeLabels } from "./photo-names";
 import { photoZoom } from "./photo-zoom";
 import { sharperPhoto } from "./sharper-photo";
-import { sideTurn } from "../side-view/side-turn";
+import { sideSwitch } from "./side-switch";
 import { viewerHints } from "./viewer-hints";
 import {
   depthAddressOf,
@@ -98,16 +97,18 @@ function setUp(
     if (isPhotoAddress(location.hash))
       replaceAddress(withLabels(photoAddressOf(labels.view()), labeled));
   });
-  const lookup = skyLookup(
-    stage,
-    (point) => {
-      const { scale, x, y } = zoom.placement;
-      return [(point.x - x) / scale, (point.y - y) / scale];
-    },
-    leavingPage,
-  );
+  // Imported only in the dev server, so readers don't download it.
+  let lookUp: ((event: PointerEvent) => boolean) | undefined;
+  if (import.meta.env.DEV)
+    void import("../sky-lookup").then(({ skyLookup }) => {
+      const photoPixelAt = (point: { x: number; y: number }) => {
+        const { scale, x, y } = zoom.placement;
+        return [(point.x - x) / scale, (point.y - y) / scale];
+      };
+      lookUp = skyLookup(stage, photoPixelAt, leavingPage).tap;
+    });
   photoGestures(stage, photo, zoom, {
-    onTap: (event) => lookup.tap(event) || labels.tap(event),
+    onTap: (event) => lookUp?.(event) || labels.tap(event),
     onTapBeside: () => dialog.close(),
   });
   const pressKey = photoKeys(stage, zoom);
@@ -155,7 +156,7 @@ function setUp(
   const starsAtOpen = starsButton?.getAttribute("aria-pressed") === "true";
   const side =
     has.side && sideStage
-      ? sideTurn(sideStage, leavingPage, () => starsButton?.remove())
+      ? sideSwitch(sideStage, () => starsButton?.remove(), leavingPage)
       : undefined;
   function showStars(on: boolean) {
     starsButton?.setAttribute("aria-pressed", String(on));
