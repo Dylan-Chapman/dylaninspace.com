@@ -1,7 +1,8 @@
-# The viewer and its 3D view
+# The viewer and its views
 
 What an image's photograph does once the reader opens it, and why.
-Where the code lives is in [`architecture.md`](architecture.md), and the words it uses are in [`glossary.md`](glossary.md).
+It covers the photograph, the 3D view and the side view, which readers see called "Distances".
+Why the site has each of them is in [`spec.md`](spec.md), where the code lives is in [`architecture.md`](architecture.md), and the words it uses are in [`glossary.md`](glossary.md).
 
 ## Opening the viewer
 
@@ -15,7 +16,7 @@ The rest of the site can still be zoomed as usual.
 On a page that was already zoomed in, the viewer looks the same as on a page that isn't zoomed; its scripts measure pointers in the stage's own pixels for this reason.
 
 An image with star data adds a 3D view to the viewer, and a "Travel there in 3D" bar under the photograph, inside its outline, that opens the viewer straight into it.
-Browsers without WebGL2 don't offer the 3D view.
+The bar is hidden without JavaScript, and in browsers without WebGL2, which don't offer the 3D view.
 An image with a side view adds it in the same way, with a "See how far apart they are" bar beside "Travel there in 3D".
 The two bars sit side by side when the photograph is wide enough for each label to fit on one line, and are stacked otherwise, so they always look alike.
 Each bar says what the reader gets rather than how the view is drawn, since both views are in depth: the side view shows at a glance how far apart things are, and the 3D view travels among them.
@@ -57,6 +58,7 @@ Phones don't show the button, since they rarely have keys.
 An image whose entry lists other objects in the photograph adds a "Labels" button to the viewer, which labels them in both views, in the same style as on the page: a ring around each at the size and angle SIMBAD lists, with a short line to its name.
 The objects are harder to spot than stars, and less obviously something to click, so the labels show what's there and what can be chosen.
 They label the photographed object too, first and by the name the page's text calls it, such as "Flaming Star Nebula", so the reader can tell where it ends and the others begin.
+On the page, where pointing at the photograph previews them, they're rings and names without buttons; touch screens have no pointing, so on a phone "Labels" and the page's link to the labeled photograph are the ways to them.
 An image that lists no other objects doesn't label it, since the photograph shows nothing else to tell it apart from.
 Its panel gives its own distance, rather than comparing it with itself as the others' panels do.
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
@@ -127,8 +129,26 @@ To label a new image's photograph:
    Where an outline from the catalog is missing or doesn't match the photograph, set it with "Outlines" and paste its line into the entry.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
-A link in the image's text can open the viewer with one of the objects chosen, or with all of them labeled, as [`spec.md`](spec.md) describes.
-It opens the viewer as the page's other links to it do, so the back button or closing the viewer returns the reader to the text.
+## Links from an image's text
+
+A `<PhotographLink>` around a few words of an image's text opens the viewer.
+What it shows depends on what it's given:
+
+- `<PhotographLink object="NGC 5474">` chooses one object, with its panel open.
+- `<PhotographLink object="NGC 5474, NGC 5477">` shows several together with none chosen, so the reader sees them side by side and can click one to read about it.
+- `<PhotographLink behind>` shows the galaxies far behind the photographed object in the same way, as rings without names.
+- `<PhotographLink star="HD 46150, HD 46223">` points at stars, by the names SIMBAD gives them, on an image whose stars have details.
+- `<PhotographLink trip="IC 410">` opens the 3D view on the trip to one object, for text about how far away it is.
+  In a browser that can't show the 3D view, it opens the photograph instead.
+- `<PhotographLink side>` opens the side view.
+- With none of these, it opens the photograph with every object labeled, for text about all of them at once.
+
+The labels stay off for a link to one or more things, so their rings and names are the only marks on the photograph, and the "Labels" button shows the rest.
+The back button or closing the viewer returns the reader to the text.
+Without JavaScript there's no viewer to open, so the words read as plain text.
+
+A sentence can't start with the link, since Prettier puts a blank line before a line that starts with a component and so splits the paragraph in two.
+The build stops if a link would open the viewer with nothing to show: if `object` names something the photograph doesn't label, `star` a star its details don't list, or `trip` an object with no trip of its own, or if `behind` or `side` is used on an image without them.
 
 ## What the 3D view shows
 
@@ -196,7 +216,6 @@ The About card says it in a sentence too, only on an image with more than one tr
 Choosing one changes the address, so Back returns to the last one, and the labels stay as they were.
 Closing the viewer goes back over all of them at once, so Back then leaves the page rather than opening the viewer again.
 The Distances view, which shows how far apart they are, links to each trip under its print, and an object's panel, in either view, links to its trip as "Travel to the Tadpoles Nebula in 3D".
-A link in the image's text can open a trip too, as [`spec.md`](spec.md) describes.
 
 ## Choosing a star
 
@@ -303,7 +322,7 @@ Each credit links to its license, since Gaia's and SIMBAD's licenses ask for tha
 
 For an image whose "In the sky" section has a first panel, the 3D view can start a little before Earth, on the ground, looking at the sky that panel shows: the same facing, latitude and way up, with the same hills, patterns, names and compass points, but on the night sky rather than paper.
 A scrap of night paper beside that panel's caption, "Travel there in 3D", opens the viewer there.
-The trip takes the second panel's place, so that panel shows only when the trip can't: for readers who prefer reduced motion, without JavaScript, or in a browser that can't show the 3D view.
+What the page shows readers who can't have the trip is in [`spec.md`](spec.md), with the finder chart.
 From the ground the reader travels in as they travel anywhere else, by scrolling, pinching or the keys, and the trip closes in on the photograph's frame and ends exactly at the view from Earth, where the travel through the stars continues.
 The whole trip happens at Earth: the view only narrows, from the open sky down to what the telescope saw.
 So the slider gives the trip its own stretch at the start, drawn as a wedge narrowing to a telescope, rather than a stretch of distance, and the distances start at the telescope.
@@ -344,17 +363,26 @@ Dragging doesn't move the trip, and its hint says what the reader can do there i
 On the way to another galaxy, the scale's "Milky Way" and "Intergalactic space" labels wait until Earth, since the trip comes before any of the distance they label.
 
 The trip is all motion, so a reader who prefers reduced motion doesn't get one: the scrap isn't shown, and the 3D view starts at Earth, as it does without a trip.
-They get both panels of the still finder chart instead.
 
 ## The side view
 
-The side view pulls the photograph apart along the line from Earth, seen from a little to the side, with each object at its distance.
-It opens at the entry's turn, and the reader can turn it to the side by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
+The side view pulls the photograph apart along the line from Earth, seen from a little to the side.
+Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, and the stars are drawn at theirs.
+It's drawn in color, since an ink negative of faint gas barely shows and a crowded field of ink stars turns into a solid patch.
+The clouds and the stars add their light, as they do in the photograph, so a field crowded with stars, such as one in the Milky Way, builds up into a glow.
+Each star is tinted by its Gaia color and drawn as bright as it looks in the photograph shown at the drawing's width, the way the 3D view draws it from Earth.
+
+When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
+A photograph's view is often too narrow to draw at its true angle, so the side view widens it until the farthest layer is about half as wide as it is deep.
+Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
+
+It opens seen from 35° to the side, where the layers stand apart while each one still faces the reader, unless the entry gives another turn.
+The reader can turn it by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
 Scrolling doesn't turn it, since scrolling zooms the photograph and travels in the 3D view, and over the drawing it would also fight with scrolling the stage down to the caption on a short screen.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 It rises and falls a little as it turns instead, staying centered on its own height, since sizing it to fit everywhere it would reach at any turn leaves it smaller at every one.
 Straight on, it shows the layers nested at their own sizes rather than the photograph, since it's drawn without perspective.
-Each galaxy behind is drawn as a ring the shape of its outline on its layer, so it flattens as the layer turns, like the objects cut out of the photograph.
+The rings of the galaxies behind have the shape of their outlines on their layer, so they flatten as the layer turns, like the objects cut out of the photograph.
 A dashed line runs from each object down to the bottom of its layer and along it to the axis, where a dot marks its distance, so the reader can see where it is in depth as well as on the photograph.
 Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
 Each name has one place beside its object, chosen as the one with room at the most turns, off the frame where it can be, so the names stay put as the drawing turns.
@@ -364,14 +392,18 @@ Names never cover the axis's numbers, and they keep off the photographed object'
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 Its hint says the reader can drag it, and its Controls card lists that and the arrow keys; it has no zoom.
 The page draws it once it's opened, fitted to the stage, and again for each turn; the build gives only what it shows, since a drawing made in advance would be replaced before the reader saw it.
+A line under the hint says it's loading until the drawing and every cut-out are there, and says so if they didn't load.
+If the whole drawing failed, opening the view again tries again.
 The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
 Its caption is always under it, as wide as a long line of text, so it takes few lines from the drawing.
-When it cuts out more than one object, a small print of each, nearest first, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one row that scrolls sideways.
+Since nearer objects are drawn smaller, a nearby cloud can be too small to make out in the drawing.
+So when it cuts out more than one object, a small print of each, nearest first, with its name and distance, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one row that scrolls sideways.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 The entry can leave an object out of the side view altogether when it's part of another, such as NGC 1893, the cluster inside IC 410, which the labels still name on the photograph.
+Its layer would only repeat the other's, a little in front of it or behind it.
 On a narrow screen it fits the screen's width and draws its names and numbers larger, so they stay readable, and on a wide screen it draws them smaller than its own scale would, so they don't crowd it.
 The room it keeps around the drawing for its names and numbers follows their size, so a wide screen, with smaller names for its scale, leaves less of the stage empty.
 The labels don't change it, since it names every object already, but they stay on for when the reader goes back to the photograph.

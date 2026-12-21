@@ -4,6 +4,9 @@
 The old site is kept at the git tag `archive/blog-v1`; none of its entries are brought over, so the new site starts empty.  
 **Design principle:** A quiet place to read Dylan's writing and look at Dylan's photographs, with the smallest site that does so.
 
+This document says what the site has, why, and what it leaves out.
+How the viewer and its views behave is in [`viewer.md`](viewer.md), and how the code is arranged is in [`architecture.md`](architecture.md).
+
 ## 1. Context
 
 The old site was organized as a blog with posts, notes and series.
@@ -61,17 +64,8 @@ Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
 An astrophotography image's viewer can also have a side view, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
 It's another way of looking at the photograph, so it's in the viewer beside the photograph and the 3D view, rather than on the paper, where a drawing made of light would clash with the ink.
-A bar under the photograph, "See how far apart they are", opens it, and so can a link in the text, on the sentence it backs up.
-The reader sees it called "Distances" in the viewer's choice of view, since what it shows is how far apart things are, not the angle it's seen from.
-Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, the stars are drawn at theirs, and it opens seen from 35° to the side, where the layers stand apart while each one still faces the reader.
-An entry can open it turned more or less than that, and the reader can turn it themselves by dragging it, since no single turn suits every photograph.
-It's drawn in color, since an ink negative of faint gas barely shows and a crowded field of ink stars turns into a solid patch.
-The clouds and the stars add their light, as they do in the photograph, so a field crowded with stars, such as one in the Milky Way, builds up into a glow.
-Each star is tinted by its Gaia color and drawn as bright as it looks in the photograph shown at the drawing's width, the way the 3D view draws it from Earth.
-Since nearer objects are drawn smaller, a side view that cuts out more than one object shows a small print of each beside or under the drawing, nearest first, with its name and distance, so a nearby cloud drawn small by Earth can still be seen.
-When the objects are within twenty times each other's distance, the axis counts light-years from Earth and the layers grow with distance, as the view from Earth does.
-A photograph's view is often too narrow to draw at its true angle, so the side view widens it until the farthest layer is about half as wide as it is deep.
-Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
+A link in the text can open it, on the sentence it backs up.
+Readers see it called "Distances".
 The entry decides whether to show one, since it only helps a photograph whose objects lie at very different distances.
 An image's heading is centered at the top of the paper under the photograph, like a title page, and an image with no text still gets a small sheet with its heading, like the label under a print.
 Every heading puts the title first and the details, such as dates, under it; on phones the details go one per line.
@@ -121,26 +115,16 @@ Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer
 When there's only one, the scrap reads "Show it on the photograph" and opens the viewer with that object chosen instead, so its name and panel show: a galaxy behind gets a ring but no name among the labels, and a lone ring is easy to miss on a large photograph.
 It's rose rather than night paper because it's a lesser thing to do than the trip in from the ground, and the page keeps one atmospheric moment.
 
-Pointing at the page's photograph labels the same objects on it, and the photographed object among them, as a preview of what the viewer shows: a ring around each at the size SIMBAD lists, with a short line to its name.
+Pointing at the page's photograph labels the same objects on it, and the photographed object among them, as a preview of what the viewer shows.
 Touch screens have no pointing, so on a phone the link and the viewer's "Labels" button are the way to the labels.
 The entry lists the objects by their SIMBAD names, with their kind as it should read, since SIMBAD's kinds are written for astronomers.
 Where they are, how large and how far away is fetched from SIMBAD, so no distance is typed by hand.
 
-An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer with one object chosen and its panel open, such as `<PhotographLink object="NGC 5474">NGC 5474</PhotographLink>`.
-The labels stay off, so the chosen object's ring and name are the only marks on the photograph, and the reader sees just what the sentence mentions; the "Labels" button shows the rest.
-A link can name several objects, separated by commas, such as `<PhotographLink object="NGC 5474, NGC 5477">NGC 5474 and NGC 5477</PhotographLink>`, for a sentence about more than one.
-It opens the viewer showing them together with none chosen, so the reader sees them side by side and can click one to read about it.
-`<PhotographLink behind>` shows the galaxies far behind the photographed object in the same way, as rings without names.
-A link can point at stars too, by the name SIMBAD gives them, such as `<PhotographLink star="HD 46150, HD 46223">two very massive O-type stars</PhotographLink>`, for an image whose photograph has its stars' details for the 3D view.
-`<PhotographLink trip="IC 410">` opens the 3D view on the trip to one object, for text about how far away it is.
-In a browser that can't show the 3D view, it opens the photograph instead.
-Without any of these, the link opens the viewer with every object labeled instead, for text about all of them at once.
+An image's text can point the reader at what it describes: a `<PhotographLink>` around a few words opens the viewer showing just what the sentence mentions, such as one object, some stars, or a trip to an object.
 The reader can look, close the viewer and keep reading where they were.
 Use it only where the text describes something the reader can find in the photograph, a few times in an entry at most and once for each thing, so the text doesn't turn into a tour.
 The link's words say what it shows, as any link's do.
-A sentence can't start with the link, since Prettier puts a blank line before a line that starts with a component and so splits the paragraph in two.
-The build stops if `object` names something the photograph doesn't label, if `star` names a star its details don't list, if `behind` is used where no galaxy behind is labeled, or if `trip` names an object with no trip of its own, since the link would open the viewer with nothing to show.
-Without JavaScript there's no viewer to open, so the words read as plain text.
+What a link can show, and how to write it, is under "Links from an image's text" in [`viewer.md`](viewer.md).
 
 ### The finder chart
 
@@ -175,12 +159,8 @@ An image has a subtitle only when there's something to say that the line on what
 An astrophotography image can also have a 3D view: from the viewer, the reader travels from Earth toward the photographed object through the real stars in front of and behind it, placed at their distances from Gaia.
 It is an addition on top of a page that works without it.
 The photograph, its text and the plain viewer stay as they are, and the 3D view's code loads only when it is opened.
-Because the 3D view is easy to miss behind the viewer's button, a bar under the photograph, inside its outline, says "Travel there in 3D", as the scrap by the first panel's caption does, and opens the viewer straight into it.
-The bar belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph, and it doesn't cover any of the picture.
-Without JavaScript or WebGL2 the bar is hidden, since the 3D view can't work.
-
-Choosing a star in the 3D view opens a panel that never covers the star, describing it only as far as Gaia's measurements and SIMBAD support, with a link to each catalog and its credit where the data are shown.
-What the viewer and the 3D view do is in [`viewer.md`](viewer.md).
+A bar under the photograph opens the viewer straight into it, since the 3D view is easy to miss behind the viewer's button.
+The bar belongs to the photograph rather than the heading, since the 3D view is a way of looking at the photograph.
 
 The 3D view shows only the sky in the photograph and a little way past its edges.
 On a screen of a different shape, such as a phone held upright, the photograph fits the width and leaves dark sky above and below it, with no nebula and no stars.

@@ -1,7 +1,7 @@
 # Architecture
 
 How the code is arranged and which rules keep it that way.
-What the site is for is in [`spec.md`](spec.md); the words it uses are in [`glossary.md`](glossary.md).
+What the site has and why is in [`spec.md`](spec.md), how the viewer and its views behave is in [`viewer.md`](viewer.md), and the words it uses are in [`glossary.md`](glossary.md).
 
 The site is static: Astro builds every page to HTML at build time, and the browser runs only small scripts that a page can't work without, such as updating the moon phase.
 Notes open without a script.
@@ -257,7 +257,7 @@ The site serves each image's `stars.bin`, and only images that have one get the 
 A reader needs the details of only the stars they choose, so the site serves them in groups of 1,024, and the 3D view fetches a star's group when the reader points at or chooses it, so loading them doesn't slow down the page or the 3D view.
 
 The 3D view (`components/images/depth/`) draws with WebGL2 and no library.
-It is the one place the site draws in 3D, so its code loads only when a reader opens it.
+Its code loads only when a reader opens it.
 
 ## Object sizes
 
@@ -293,21 +293,20 @@ The image page passes it the outlines only in the dev server, and `npm run build
 
 ## The side view
 
+What the side view shows and how the reader turns it is in [`viewer.md`](viewer.md).
+
 An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt` and its `caption`.
-Its `turn` sets how many degrees to the side it's seen from, 35 unless the entry gives another.
-Its `hide-stars` opens it with the stars hidden, for an image whose clouds the stars would veil; the reader can turn them on.
-When it cuts out more than one object, it shows a small print of each, since the perspective draws the nearer ones too small to make out.
-A `<PhotographLink side>` in the text opens it.
+Its `turn` sets how many degrees to the side it opens at, and its `hide-stars` opens it with the stars hidden.
 It needs the image's plate solve and its object's `distance`, and an image without them stops the build; the stars come from `stars.bin` when the image has one.
 Each object's place on the photograph is its catalog outline from the `catalog.json` that `npm run catalog` fetches, unless the entry gives an `outline`, which it should when the catalog's size is missing or wrong.
 The viewer's labels and 3D view outline the other objects the same way.
 Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
-An entry leaves out one that's part of another it lists with `hide-in-side-view`, such as the cluster that lights a nebula from inside, since its layer would repeat the nebula's a little in front of it.
+An entry leaves out one that's part of another it lists with `hide-in-side-view`.
 An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-trip.ts` crops the 3D view's scene around it and lists the places the 3D view can travel to, and the side view's prints link to each.
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.
-The side view's script loads the first time it's opened, through `viewer/side-switch.ts`.
+The side view's script loads the first time it's opened, through `viewer/side-switch.ts`, which also says when it's loading or didn't load.
 `side-view/side-drawing.ts` draws it in the page from a given turn, with `side-view/side-axis.ts` drawing the axis and its numbers and `side-view/side-names.ts` placing the names.
 The build gives the drawing's SVG with its parts empty, which the page fills in, and each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline and at the photograph's edges.
 `side-view/side-images.ts` makes these images, which the build writes beside the page in `side/`, and the page loads them only once the side view is first opened, so readers who never open it don't download them.
