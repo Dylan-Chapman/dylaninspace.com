@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cameraFor,
+  closestTo,
   frontEdge,
   onScreen,
   frequencyNear,
@@ -85,3 +86,12 @@ it.each(["front", "side", "above"] as const)(
     }
   },
 );
+
+it("goes the short way to a view, however many times it was turned around", () => {
+  const degrees = (turn: number) => ({ turn: (turn * Math.PI) / 180, tilt: 1 });
+  const from = (turn: number) =>
+    (closestTo(degrees(0), degrees(turn)).turn * 180) / Math.PI;
+  expect(from(100)).toBeCloseTo(100);
+  expect(from(3 * 360 + 20)).toBeCloseTo(20);
+  expect(from(-350)).toBeCloseTo(10);
+});

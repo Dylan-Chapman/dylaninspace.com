@@ -1,7 +1,7 @@
 /** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its frequencies. */
 import { isRecordingAddress, type Listening } from "../recording-address";
 import { addressInStep } from "./address-in-step";
-import { cameraFor, sizeFor, VIEWS, type Angles } from "./camera";
+import { cameraFor, closestTo, sizeFor, VIEWS, type Angles } from "./camera";
 import { followLinks } from "./follow-links";
 import { landscapeNames } from "./names";
 import { frequencyFilter } from "./frequency-filter";
@@ -55,6 +55,7 @@ async function startLandscape(recording: HTMLElement) {
   let angles = goal;
   const lookFrom = viewChoice(recording, view, (next) => {
     goal = next;
+    angles = closestTo(goal, angles);
     address.changed();
     drawSoon();
   });

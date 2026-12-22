@@ -28,6 +28,14 @@ export const turnedBy = ({ turn, tilt }: Angles, by: Angles): Angles => ({
   tilt: Math.min(OVERHEAD, Math.max(LOWEST_TILT, tilt + by.tilt)),
 });
 
+const FULL_TURN = 2 * Math.PI;
+
+/** The same view as `angles`, counted in the full turns that put it closest to `goal`. */
+export const closestTo = (goal: Angles, { turn, tilt }: Angles): Angles => ({
+  turn: turn + FULL_TURN * Math.round((goal.turn - turn) / FULL_TURN),
+  tilt,
+});
+
 /** Wide enough for the front edge to fill a view of this shape. */
 export const sizeFor = (aspect: number): HalfSize => [
   Math.min(3.6, Math.max(1.1, aspect * 1.2)),
