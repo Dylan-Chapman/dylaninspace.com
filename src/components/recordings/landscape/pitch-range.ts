@@ -1,4 +1,4 @@
-/** The pitches the reader has chosen to see and hear. */
+/** The pitches the reader has chosen to hear. */
 
 /** The lowest and highest pitch, as shares of the way across the landscape. */
 export interface PitchRange {

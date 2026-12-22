@@ -1,7 +1,7 @@
 /** Names a recording's moments in the sky above the landscape, each with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
 import { isInRange } from "./pitch-range";
-import { heightOf, type Moment } from "./renderer";
+import { heightOf, LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { stackedNames } from "./stacked-names";
 
 // In pixels.
@@ -39,8 +39,9 @@ export function landscapeNames(
     const shown = names.flatMap((name) => {
       const { peak, element, text } = name;
       const age = (edge - peak.time) / span;
-      const seen = age >= 0 && age <= 1 && isInRange(pitches, peak.pitch);
-      const opacity = seen ? 1 - running * fadeAt(age) : 0;
+      const light = isInRange(pitches, peak.pitch) ? 1 : LEFT_OUT_LIGHT;
+      const opacity =
+        age < 0 || age > 1 ? 0 : light * (1 - running * fadeAt(age));
       element.style.opacity = String(opacity);
       if (opacity === 0) {
         name.lift = undefined;

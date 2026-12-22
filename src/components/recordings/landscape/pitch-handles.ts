@@ -1,4 +1,4 @@
-/** Two handles on the landscape's front edge, which the reader slides to choose the pitches to see and hear. */
+/** Two handles on the landscape's front edge, which the reader slides to choose the pitches to hear. */
 import { formatPitch } from "@/utils/format";
 import { pitchAtHeight } from "@/utils/pitch-scale";
 import { frontEdge, pitchNear } from "./camera";
