@@ -21,6 +21,8 @@ What Dylan has said is under "Agreed".
   It replaced a flat close view, which mostly repeated the small drawing at a larger size.
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
+- Playing and movement belong in a viewer, as photographs have, with a still preview on the page.
+  It isn't built yet; the plan is under "After the first version is merged".
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -70,19 +72,22 @@ What follows from that:
 Before merging, the page needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
 Then, in this order:
 
-1. **Full screen.**
-   A button makes the player already on the page fill the screen, rather than opening a separate viewer.
-   - There's no page to scroll there, so on a phone one finger can turn and tilt the landscape.
-     On the page, swiping up or down has to scroll, so a phone can only turn it sideways.
-   - The play button and the timeline go along the bottom, where the 3D view of a photograph has its distance line.
-   - The recording keeps playing on the way in and out, and Back and Escape close it, as they do a photograph.
-   - The landscape stays on the page too, since seeing it there is what invites a reader in.
+1. **A viewer, as photographs have.**
+   The page shows a still preview, and all playing and movement happens in the viewer.
+   - On the page: a shorter, still landscape with the moments' names and a play button on it, and no handles, view buttons or timeline.
+     The title should then fit on the first screen of a laptop or a phone, which it doesn't now.
+   - Choosing the preview opens the viewer and starts playing at once, so hearing a recording takes no more taps than before.
+   - In the viewer: the landscape with everything the page's player has now, and the play button and timeline along the bottom, where the 3D view of a photograph has its distance line.
+     There's no page to scroll there, so on a phone one finger can turn and tilt the landscape.
+   - Links in the text and the list of moments open the viewer at that spot.
+     Back and Escape close it, as they do a photograph, and return the reader to their place in the text.
+   - Closing it stops the sound, so nothing plays without a visible way to stop it.
+   - Without JavaScript the page keeps the still spectrogram and the browser's own player.
    - Take care with keyboard focus, and with fitting the controls on a phone held sideways.
-   - Decide with it, since full screen changes the answers:
-     - The title is below the first screen on a laptop or a phone.
-       The landscape on the page could be shorter once it can fill the screen.
-     - From above, a minute of sound takes up little of a wide screen, while the small drawing shows the same thing much wider.
-       Either stretch time to fill the width, or drop the view.
+   - Decide whether to keep the view from above.
+     A minute of sound takes up little of a wide screen there, while the small drawing shows the same thing much wider, so either stretch time to fill the width or drop the view.
+   - Reading while listening gives a reader only half of each, so the page doesn't support it.
+     If it's wanted later, the text could also be in a panel in the viewer, beside the landscape on a wide screen and pulled up from the bottom on a phone, as the panel about a star or an object is.
 2. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
    It's part of zooming through timescales above, and it helps with both ideas below.
 3. **Finding repeated sounds.**
