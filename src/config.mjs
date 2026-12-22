@@ -16,7 +16,8 @@ export default {
   // Choose one in the glyph explorer and copy its form, seed and settings here.
   glyph: /** @type {import("./utils/glyphs/glyph").GlyphChoice} */ ({
     form: "phase-attractor",
-    seed: "4ocb",
+    seed: "ugc9",
     wide: true,
+    "hide-orbit": true,
   }),
 };
