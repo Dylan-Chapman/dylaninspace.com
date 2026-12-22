@@ -1,12 +1,8 @@
 /** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its frequencies. */
-import {
-  isRecordingAddress,
-  listeningIn,
-  type Listening,
-} from "../recording-address";
-import { scrollToPlayer } from "../scroll-to-player";
+import { isRecordingAddress, type Listening } from "../recording-address";
 import { addressInStep } from "./address-in-step";
-import { cameraFor, sizeFor, turnedBy, VIEWS, type Angles } from "./camera";
+import { cameraFor, sizeFor, VIEWS, type Angles } from "./camera";
+import { followLinks } from "./follow-links";
 import { landscapeNames } from "./names";
 import { frequencyFilter } from "./frequency-filter";
 import { frequencyHandles } from "./frequency-handles";
@@ -16,12 +12,12 @@ import {
   type FrequencyRange,
 } from "./frequency-range";
 import { createRenderer, type Moment } from "./renderer";
+import { viewChoice } from "./view-choice";
 
 const RUNNING_SPAN = 9;
 const GLIDE_MS = 260;
 const LONGEST_FRAME_MS = 100;
 const ARRIVED = 0.001;
-const RADIANS_PER_PIXEL = 0.006;
 
 const mix = (from: number, to: number, share: number) =>
   from + (to - from) * share;
@@ -57,6 +53,11 @@ async function startLandscape(recording: HTMLElement) {
   let frequencies = ALL_FREQUENCIES;
   let goal: Angles = VIEWS.front;
   let angles = goal;
+  const lookFrom = viewChoice(recording, view, (next) => {
+    goal = next;
+    address.changed();
+    drawSoon();
+  });
   // From 0, the whole recording, to 1, the last few seconds played.
   let running = 0;
   let drawnAt = 0;
@@ -161,40 +162,6 @@ async function startLandscape(recording: HTMLElement) {
     chooseFrequencies(ALL_FREQUENCIES),
   );
 
-  const viewButtons = [
-    ...recording.querySelectorAll<HTMLElement>("[data-view]"),
-  ].map((button) => ({
-    button,
-    angles: VIEWS[button.dataset.view as keyof typeof VIEWS],
-  }));
-
-  /** Turns to these angles, and marks the button for them if they have one. */
-  function lookFrom(next: Angles) {
-    goal = next;
-    for (const { button, angles } of viewButtons) {
-      button.setAttribute("aria-pressed", String(angles === goal));
-    }
-    address.changed();
-    drawSoon();
-  }
-
-  for (const { button, angles } of viewButtons) {
-    button.addEventListener("click", () => lookFrom(angles));
-  }
-  view.addEventListener("pointerdown", (event) => {
-    if (event.button === 0) view.setPointerCapture(event.pointerId);
-  });
-  view.addEventListener("pointermove", (event) => {
-    if (!view.hasPointerCapture(event.pointerId)) return;
-    if (!event.movementX && !event.movementY) return;
-    lookFrom(
-      turnedBy(goal, {
-        turn: -event.movementX * RADIANS_PER_PIXEL,
-        tilt: event.movementY * RADIANS_PER_PIXEL,
-      }),
-    );
-  });
-
   function show({ frequencies, angles, at }: Listening) {
     chooseFrequencies(frequencies);
     lookFrom(angles);
@@ -207,19 +174,7 @@ async function startLandscape(recording: HTMLElement) {
     audio.addEventListener(event, () => address.changed());
   if (isRecordingAddress(location.hash)) address.follow(location.hash);
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    "a[data-recording-link]",
-  )) {
-    link.href = link.dataset.recordingLink!;
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      // The browser still goes to the address, so Back returns to the text.
-      address.follow(link.hash);
-      const { frequencies, at } = listeningIn(link.hash);
-      if (at !== undefined || !isAllFrequencies(frequencies)) void audio.play();
-      scrollToPlayer(recording);
-    });
-  }
+  followLinks(recording, audio, address.follow);
 
   new ResizeObserver(drawSoon).observe(view);
   // The recording may have started while the drawing loaded.

@@ -1,0 +1,68 @@
+---
+/**
+ * A recording drawn as a landscape, with its marked moments named over it and
+ * two handles on its front edge that choose which frequencies to hear.
+ */
+interface Props {
+  /** The address of the spectrogram, whose opacity is the loudness of each sound. */
+  spectrogram: string;
+  /** The moments worth pointing out, in order, each at a time in seconds. */
+  moments: { at: number; label: string }[];
+}
+
+const { spectrogram, moments } = Astro.props;
+const handles = [
+  { end: "low", label: "Lowest frequency", value: 0 },
+  { end: "high", label: "Highest frequency", value: 1 },
+];
+---
+
+<div
+  class="relative h-[clamp(18rem,min(62dvh,120vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
+  data-landscape={spectrogram}
+>
+  <canvas
+    class="absolute inset-0 size-full"
+    role="img"
+    aria-label="The recording drawn as a landscape, with its frequencies from left to right and louder sounds as higher ridges"
+  ></canvas>
+  {/* The list of moments on the page repeats these, so screen readers skip them. */}
+  <div class="pointer-events-none" aria-hidden="true">
+    {moments.map(({ at, label }) => (
+      <div class="group/name absolute w-0 opacity-0" data-at={at}>
+        {/* The line down to the sound, with a dot on it. */}
+        <span class="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink/60 ring-1 ring-night-950/50"></span>
+        <span class="absolute bottom-0 left-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink ring-1 ring-night-950/50"></span>
+        <p
+          class="absolute top-0 left-0 w-max max-w-40 max-sm:max-w-28 text-balance pl-2 font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
+          data-name
+        >
+          {label}
+        </p>
+      </div>
+    ))}
+    <p class="caption absolute whitespace-nowrap" data-frequency="low">
+      Low
+    </p>
+    <p class="caption absolute whitespace-nowrap" data-frequency="high">
+      High frequency
+    </p>
+  </div>
+  {handles.map(({ end, label, value }) => (
+    <label
+      class="group/handle absolute grid size-11 -translate-1/2 cursor-grab touch-none place-items-center active:cursor-grabbing"
+      data-handle={end}
+    >
+      <input
+        type="range"
+        class="sr-only"
+        min="0"
+        max="1"
+        step="0.01"
+        value={value}
+        aria-label={label}
+      />
+      <span class="size-3 rounded-full border border-accent bg-night-950 transition-colors group-hover/handle:bg-accent group-active/handle:bg-accent group-has-focus-visible/handle:outline-2 group-has-focus-visible/handle:outline-offset-3 group-has-focus-visible/handle:outline-accent"></span>
+    </label>
+  ))}
+</div>

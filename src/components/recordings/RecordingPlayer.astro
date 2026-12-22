@@ -9,11 +9,9 @@
  * JavaScript, or in a browser that can't draw the landscape, the whole
  * spectrogram stands still in its place.
  */
-import Pause from "@lucide/astro/icons/pause";
-import Play from "@lucide/astro/icons/play";
-import Volume from "@lucide/astro/icons/volume-2";
-import { clockTime } from "@/utils/format";
-import AboutLandscape from "./AboutLandscape.astro";
+import Landscape from "./landscape/Landscape.astro";
+import LandscapeChoices from "./landscape/LandscapeChoices.astro";
+import PlayerControls from "./PlayerControls.astro";
 
 interface Props {
   /** The address of the audio file. */
@@ -28,18 +26,6 @@ interface Props {
 }
 
 const { audio, spectrogram, overview, seconds, moments } = Astro.props;
-const views = [
-  { view: "front", label: "Front" },
-  { view: "side", label: "Side" },
-  { view: "above", label: "Above" },
-];
-const handles = [
-  { end: "low", label: "Lowest frequency", value: 0 },
-  { end: "high", label: "Highest frequency", value: 1 },
-];
-const about = "about-landscape";
-const choice =
-  "cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent aria-pressed:text-ink aria-pressed:underline has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent";
 ---
 
 <section
@@ -48,92 +34,8 @@ const choice =
   data-recording
   data-seconds={seconds}
 >
-  <div
-    class="relative h-[clamp(18rem,min(62dvh,120vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
-    data-landscape={spectrogram}
-  >
-    <canvas
-      class="absolute inset-0 size-full"
-      role="img"
-      aria-label="The recording drawn as a landscape, with its frequencies from left to right and louder sounds as higher ridges"
-    ></canvas>
-    {/* The list of moments on the page repeats these, so screen readers skip them. */}
-    <div class="pointer-events-none" aria-hidden="true">
-      {moments.map(({ at, label }) => (
-        <div class="group/name absolute w-0 opacity-0" data-at={at}>
-          {/* The line down to the sound, with a dot on it. */}
-          <span class="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink/60 ring-1 ring-night-950/50"></span>
-          <span class="absolute bottom-0 left-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink ring-1 ring-night-950/50"></span>
-          <p
-            class="absolute top-0 left-0 w-max max-w-40 max-sm:max-w-28 text-balance pl-2 font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
-            data-name
-          >
-            {label}
-          </p>
-        </div>
-      ))}
-      <p class="caption absolute whitespace-nowrap" data-frequency="low">
-        Low
-      </p>
-      <p class="caption absolute whitespace-nowrap" data-frequency="high">
-        High frequency
-      </p>
-    </div>
-    {handles.map(({ end, label, value }) => (
-      <label
-        class="group/handle absolute grid size-11 -translate-1/2 cursor-grab touch-none place-items-center active:cursor-grabbing"
-        data-handle={end}
-      >
-        <input
-          type="range"
-          class="sr-only"
-          min="0"
-          max="1"
-          step="0.01"
-          value={value}
-          aria-label={label}
-        />
-        <span class="size-3 rounded-full border border-accent bg-night-950 transition-colors group-hover/handle:bg-accent group-active/handle:bg-accent group-has-focus-visible/handle:outline-2 group-has-focus-visible/handle:outline-offset-3 group-has-focus-visible/handle:outline-accent"></span>
-      </label>
-    ))}
-  </div>
-
-  <div class="caption page-width mt-3 mb-8 flex flex-wrap justify-center gap-x-8 gap-y-3 group-data-flat/recording:hidden noscript:hidden">
-    <p class="flex gap-4" role="group" aria-label="See the landscape from">
-      {views.map(({ view, label }) => (
-        <button
-          type="button"
-          class={choice}
-          aria-pressed={view === "front" ? "true" : "false"}
-          data-view={view}
-        >
-          {label}
-        </button>
-      ))}
-    </p>
-    <div class="flex gap-6">
-      <label class={choice}>
-        <input type="checkbox" class="sr-only" checked data-whole />
-        Whole recording
-      </label>
-      <button
-        type="button"
-        class={choice}
-        aria-pressed="true"
-        data-all-frequencies
-      >
-        All frequencies
-      </button>
-    </div>
-    <button
-      type="button"
-      popovertarget={about}
-      class:list={[choice, "[anchor-name:--about-landscape]"]}
-    >
-      About
-    </button>
-  </div>
-  <AboutLandscape id={about} />
+  <Landscape spectrogram={spectrogram} moments={moments} />
+  <LandscapeChoices />
 
   <div
     class="hidden h-80 bg-ink mask-size-[100%_100%] group-data-flat/recording:block noscript:block"
@@ -149,64 +51,7 @@ const choice =
     aria-describedby="sound"
   ></audio>
 
-  <div class="page-width mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 noscript:hidden">
-    <button
-      type="button"
-      class="group grid size-12 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent"
-      aria-label="Play"
-      aria-describedby="sound"
-      data-play
-    >
-      {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
-      <Play
-        class="size-5 translate-x-0.5 fill-current group-data-playing:hidden"
-        aria-hidden="true"
-      />
-      <Pause
-        class="hidden size-5 fill-current group-data-playing:block"
-        aria-hidden="true"
-      />
-    </button>
-    <div class="relative h-12 max-md:col-span-3 max-md:row-start-2 md:col-span-2">
-      <div
-        class="absolute inset-0 bg-ink-muted mask-size-[100%_100%]"
-        style={`mask-image: url("${overview}")`}
-      ></div>
-      <div
-        class="absolute inset-y-0 border border-accent group-data-flat/recording:hidden"
-        data-frame
-      ></div>
-      <input
-        type="range"
-        class="time-slider"
-        min="0"
-        max={seconds}
-        step="any"
-        value="0"
-        aria-label="Time in the recording"
-        data-seek
-      />
-    </div>
-    <p class="caption md:col-span-2" aria-hidden="true">
-      <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
-    </p>
-    <label
-      class="col-start-3 flex items-center gap-2 text-ink-muted"
-      data-volume
-      hidden
-    >
-      <Volume class="size-4" aria-hidden="true" />
-      <input
-        type="range"
-        class="volume-slider w-20"
-        min="0"
-        max="1"
-        step="0.05"
-        value="1"
-        aria-label="Volume"
-      />
-    </label>
-  </div>
+  <PlayerControls overview={overview} seconds={seconds} />
   <div class="caption page-width mt-4 text-center text-balance">
     <p class="group-data-flat/recording:hidden noscript:hidden">
       Louder sounds stand taller, and new ones come in at the front. Drag the

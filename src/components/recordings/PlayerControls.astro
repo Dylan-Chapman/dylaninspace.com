@@ -1,0 +1,79 @@
+---
+/**
+ * A recording's play button, time and volume, with a small drawing of the
+ * whole recording, which is also a slider and frames the part the landscape
+ * shows.
+ */
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import Volume from "@lucide/astro/icons/volume-2";
+import { clockTime } from "@/utils/format";
+
+interface Props {
+  /** The address of the small copy of the spectrogram. */
+  overview: string;
+  /** How long the recording is. */
+  seconds: number;
+}
+
+const { overview, seconds } = Astro.props;
+---
+
+<div class="page-width mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 noscript:hidden">
+  <button
+    type="button"
+    class="group grid size-12 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent"
+    aria-label="Play"
+    aria-describedby="sound"
+    data-play
+  >
+    {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
+    <Play
+      class="size-5 translate-x-0.5 fill-current group-data-playing:hidden"
+      aria-hidden="true"
+    />
+    <Pause
+      class="hidden size-5 fill-current group-data-playing:block"
+      aria-hidden="true"
+    />
+  </button>
+  <div class="relative h-12 max-md:col-span-3 max-md:row-start-2 md:col-span-2">
+    <div
+      class="absolute inset-0 bg-ink-muted mask-size-[100%_100%]"
+      style={`mask-image: url("${overview}")`}
+    ></div>
+    <div
+      class="absolute inset-y-0 border border-accent group-data-flat/recording:hidden"
+      data-frame
+    ></div>
+    <input
+      type="range"
+      class="time-slider"
+      min="0"
+      max={seconds}
+      step="any"
+      value="0"
+      aria-label="Time in the recording"
+      data-seek
+    />
+  </div>
+  <p class="caption md:col-span-2" aria-hidden="true">
+    <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
+  </p>
+  <label
+    class="col-start-3 flex items-center gap-2 text-ink-muted"
+    data-volume
+    hidden
+  >
+    <Volume class="size-4" aria-hidden="true" />
+    <input
+      type="range"
+      class="volume-slider w-20"
+      min="0"
+      max="1"
+      step="0.05"
+      value="1"
+      aria-label="Volume"
+    />
+  </label>
+</div>

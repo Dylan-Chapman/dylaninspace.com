@@ -48,8 +48,8 @@ src/components/images/     an image's page: the image card, the list of images (
 src/components/recordings/ a recording's player, with its moments, and in landscape/ the recording drawn
                            in 3D
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
-                           an entry's details line, links with arrows, lists of details, notes, and the
-                           line a list shows when it's empty
+                           an entry's details line, links with arrows, lists of details, notes, a
+                           card that opens from a button, and the line a list shows when it's empty
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds,
                            the moon. Each is drawn from a seed or a date and imports only from utils,
                            with its drawing in a module beside the component, so it can be tested.
@@ -278,7 +278,7 @@ Full ink is set by the loudest sounds above 300 Hz, since wind across a micropho
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
-It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, `frequency-filter.ts` filters the sound to that range with the browser's Web Audio, `address-in-step.ts` keeps the page's address up to date and follows links to others, and `landscape.ts` moves it with the recording and the reader.
+It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, `frequency-filter.ts` filters the sound to that range with the browser's Web Audio, `view-choice.ts` turns the landscape by its buttons and by dragging, `address-in-step.ts` keeps the page's address up to date, `follow-links.ts` runs the links in the recording's text, and `landscape.ts` moves it with the recording and the reader.
 Beside that folder, `recording-address.ts` reads and writes the address, and `recording-link.ts` checks the links in a recording's text.
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
