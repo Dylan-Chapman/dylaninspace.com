@@ -1,4 +1,4 @@
-/** A small copy of a recording's spectrogram, for the drawing of the whole recording under the close view. */
+/** A small copy of a recording's spectrogram, for the drawing of the whole recording under the landscape. */
 import type { APIRoute, GetStaticPaths } from "astro";
 import sharp from "sharp";
 import { recordings } from "@/entries";

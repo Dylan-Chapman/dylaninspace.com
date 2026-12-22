@@ -1,4 +1,5 @@
 /** Draws a recording as a landscape with WebGL2: pitch across, time away from the reader, loudness as height. */
+import { program, rgbOf } from "@/utils/webgl";
 import type { HalfSize } from "./camera";
 
 export interface Moment {
@@ -17,6 +18,8 @@ export interface Moment {
 const SECONDS_PER_LINE = 0.05;
 const MOST_LINES = 180;
 const POINTS_ACROSS = 360;
+// Keeps faint sounds near the ground.
+const HEIGHT_CURVE = 1.3;
 const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * 6;
 const LINE_SOFTNESS = 0.6;
 
@@ -50,7 +53,7 @@ float endsAt(float pitch) {
 
 vec4 placeOf(float pitch, float time, float loudHere) {
   float rise = mix(1.0, smoothstep(0.0, 0.25, edge - time), running);
-  float height = pow(loudHere, 1.3) * rise * endsAt(pitch);
+  float height = pow(loudHere, ${HEIGHT_CURVE}) * rise * endsAt(pitch);
   float age = (edge - time) / span;
   return camera * vec4((pitch * 2.0 - 1.0) * size.x, height * size.y,
     size.z * (1.0 - 2.0 * age), 1.0);
@@ -111,36 +114,22 @@ void main() {
   result = vec4(color * alpha, alpha);
 }`;
 
-const UNIFORMS = [
-  "camera",
-  "size",
-  "seconds",
-  "edge",
-  "span",
-  "running",
-  "lineStep",
-  "fading",
-  "firstLine",
-  "playing",
-  "kind",
-  "pixels",
-  "reach",
-  "softness",
-  "color",
-] as const;
+/** How high a sound stands, from its loudness, both from 0 to 1. */
+export const heightOf = (loudness: number) => loudness ** HEIGHT_CURVE;
 
+/** Returns how to draw a moment, or nothing if the browser has no WebGL2. */
 export function createRenderer(
   canvas: HTMLCanvasElement,
   spectrogram: ImageBitmap,
   seconds: number,
+  colors: { ink: string; accent: string },
 ) {
   const gl = canvas.getContext("webgl2", { antialias: true });
   if (!gl) return undefined;
-  const program = programFrom(gl);
-  gl.useProgram(program);
-  const at = Object.fromEntries(
-    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
-  ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation>;
+  const { program: landscape, uniforms: at } = program(gl, VERTEX, FRAGMENT);
+  gl.useProgram(landscape);
+  const ink = rgbOf(colors.ink);
+  const accent = rgbOf(colors.accent);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(
     gl.TEXTURE_2D,
@@ -153,14 +142,14 @@ export function createRenderer(
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.uniform1f(at.seconds, seconds);
+  gl.uniform1f(at("seconds"), seconds);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthFunc(gl.LEQUAL);
   // Keeps each line in front of the ground it's drawn on.
   gl.polygonOffset(4, 4);
 
-  return function draw(moment: Moment, ink: string, accent: string) {
+  return function draw(moment: Moment) {
     const { span, edge } = moment;
     const width = Math.round(canvas.clientWidth * devicePixelRatio);
     const height = Math.round(canvas.clientHeight * devicePixelRatio);
@@ -174,20 +163,20 @@ export function createRenderer(
     const firstLine = Math.max(0, Math.floor((edge - span) / lineStep));
     const lines = Math.ceil(Math.min(edge, seconds) / lineStep) - firstLine;
 
-    gl.uniformMatrix4fv(at.camera, false, moment.camera);
-    gl.uniform3fv(at.size, moment.size);
-    gl.uniform1f(at.edge, edge);
-    gl.uniform1f(at.span, span);
-    gl.uniform1f(at.running, moment.running);
-    gl.uniform1f(at.lineStep, lineStep);
-    gl.uniform1f(at.fading, level % 1);
-    gl.uniform1f(at.firstLine, firstLine);
-    gl.uniform1f(at.playing, moment.playing);
-    gl.uniform3fv(at.color, rgbOf(ink));
+    gl.uniformMatrix4fv(at("camera"), false, moment.camera);
+    gl.uniform3fv(at("size"), moment.size);
+    gl.uniform1f(at("edge"), edge);
+    gl.uniform1f(at("span"), span);
+    gl.uniform1f(at("running"), moment.running);
+    gl.uniform1f(at("lineStep"), lineStep);
+    gl.uniform1f(at("fading"), level % 1);
+    gl.uniform1f(at("firstLine"), firstLine);
+    gl.uniform1f(at("playing"), moment.playing);
+    gl.uniform3fv(at("color"), ink);
     const softness = LINE_SOFTNESS * Math.max(1, devicePixelRatio);
-    gl.uniform2f(at.pixels, width, height);
-    gl.uniform1f(at.softness, softness);
-    gl.uniform1f(at.reach, softness * 3);
+    gl.uniform2f(at("pixels"), width, height);
+    gl.uniform1f(at("softness"), softness);
+    gl.uniform1f(at("reach"), softness * 3);
 
     if (lines > 0) {
       // The ground is drawn only as depth, so ridges hide what's behind them
@@ -195,7 +184,7 @@ export function createRenderer(
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.colorMask(false, false, false, false);
-      gl.uniform1i(at.kind, 0);
+      gl.uniform1i(at("kind"), 0);
       gl.drawArraysInstanced(
         gl.TRIANGLE_STRIP,
         0,
@@ -204,39 +193,14 @@ export function createRenderer(
       );
       gl.colorMask(true, true, true, true);
       gl.depthMask(false);
-      gl.uniform1i(at.kind, 1);
+      gl.uniform1i(at("kind"), 1);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, CORNERS_PER_LINE, lines);
     }
 
-    gl.uniform3fv(at.color, rgbOf(accent));
-    gl.uniform1i(at.kind, 2);
+    gl.uniform3fv(at("color"), accent);
+    gl.uniform1i(at("kind"), 2);
     gl.drawArrays(gl.TRIANGLES, 0, CORNERS_PER_LINE);
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(true);
   };
 }
-
-function programFrom(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader) ?? "A shader is broken.");
-    }
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(program) ?? "The shaders don't fit.");
-  }
-  return program;
-}
-
-/** The red, green and blue, from 0 to 1, of a color written as the site's theme writes it, such as #eee3d0. */
-const rgbOf = (hex: string) =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);

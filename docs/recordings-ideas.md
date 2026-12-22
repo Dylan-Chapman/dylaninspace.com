@@ -15,11 +15,11 @@ What Dylan has said is under "Agreed".
 - The first pass is rough: a page to react to.
 - The page shouldn't look like scientific instrumentation by default.
   The depth is there for anyone curious.
-- The spectrogram and its controls are in the sky, and the reading is on paper.
+- The drawing of the recording and its controls are in the sky, and the reading is on paper.
   A drawing that moves feels natural in the sky and odd on paper.
-- A close view pans as the recording plays, over a small drawing of the whole recording.
-  The whole recording doesn't have to fit in the close view.
-- The spectrogram stays in plain starlight for now.
+- The recording is drawn as a 3D landscape by default, over a small, flat drawing of the whole recording.
+  It replaced a flat close view, which mostly repeated the small drawing at a larger size.
+- The drawing stays in plain starlight for now.
   Color waits for a sweep of the whole site's colors, rather than being settled here first.
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
@@ -53,7 +53,7 @@ What follows from that:
    - The math is in `scripts/spectrogram/`, since only a script uses it now.
      It needs no Node modules, so it can move to `src/utils/` when the browser needs it.
 3. **A spectrogram landscape in 3D**, of time, pitch and loudness.
-   A trial of this is built, at `/design/landscape/<slug>` on the dev server, for every recording.
+   A first version of this is built, and is what a recording's page shows.
    - Dylan likes it seen straight on from the front: low to high pitch runs across nearly the full width, and new sounds come in at the near edge and drift away.
      It's drawn in lines only; a version in points added nothing.
    - Side and Above stay as shortcuts, since each shows something different.
@@ -61,7 +61,9 @@ What follows from that:
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
    - The lowest pitches slope down to the ground, since wind stood as a bright wall along the edge.
      Very low sounds therefore look quieter than they are.
-   - Still to find out: how it looks with real hiss, wind and insects, whether it's fast enough on a phone, and whether it replaces the flat close view on a recording's page or sits beside it.
+   - Still to find out: how it looks with real hiss, wind and insects, and whether it's fast enough on a phone.
+   - The flat close view let the reader choose a sound to hear it from there.
+     Choosing a ridge in the landscape could do the same.
 
 Also liked, with no place in the order yet:
 

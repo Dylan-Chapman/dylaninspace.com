@@ -1,11 +1,11 @@
 ---
 /**
- * A recording's player, in light on the sky. A close view of its spectrogram
- * moves past as the recording plays, with the marked moments named over it.
- * Under it are the play button, the volume, and a small drawing of the whole
- * recording, which is also a slider and frames the part the close view shows.
- * Without JavaScript the whole spectrogram stands still over the browser's
- * own player.
+ * A recording's player, in light on the sky. The recording is drawn as a
+ * landscape, with new sounds rising at its front edge as it plays, and the
+ * marked moments named over it. Under it are the play button, the volume, and
+ * a small drawing of the whole recording, which is also a slider and frames
+ * the part the landscape shows. Without JavaScript, or in a browser that can't
+ * draw the landscape, the whole spectrogram stands still in its place.
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -25,52 +25,49 @@ interface Props {
 }
 
 const { audio, spectrogram, overview, seconds, moments } = Astro.props;
-const TICK_SECONDS = 5;
-const ticks = Array.from(
-  { length: Math.ceil(seconds / TICK_SECONDS) },
-  (_, i) => i * TICK_SECONDS,
-);
+const views = [
+  { view: "front", label: "Front" },
+  { view: "side", label: "Side" },
+  { view: "above", label: "Above" },
+];
 ---
 
-<section aria-label="Recording" data-recording data-seconds={seconds}>
+<section
+  class="group/recording"
+  aria-label="Recording"
+  data-recording
+  data-seconds={seconds}
+>
   <div
-    class="relative h-[clamp(16rem,45dvh,26rem)] cursor-grab touch-pan-y overflow-hidden border-y border-rule select-none active:cursor-grabbing noscript:hidden"
-    data-close-view={spectrogram}
+    class="relative h-[clamp(20rem,62dvh,40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
+    data-landscape={spectrogram}
   >
     <canvas
-      class="absolute top-8 left-0 h-[calc(100%-3.5rem)] w-full"
+      class="absolute inset-0 size-full"
       role="img"
-      aria-label="The recording’s spectrogram, a drawing of its pitches over time"
+      aria-label="The recording drawn as a landscape, with its pitches from left to right and louder sounds as higher ridges"
     ></canvas>
     {/* The list of moments on the page repeats these, so screen readers skip them. */}
-    <div class="absolute inset-y-0 left-0" data-marks aria-hidden="true">
-      {moments.map(({ at, label }, i) => (
+    <div class="pointer-events-none" aria-hidden="true">
+      {moments.map(({ at, label }) => (
         <p
-          class="over-time top-0 truncate border-l border-accent pt-1 pl-2 font-serif italic"
-          style={`--at: ${at}; --until: ${moments[i + 1]?.at ?? seconds}`}
+          class="absolute max-w-44 -translate-x-1/2 -translate-y-[calc(100%+1.5rem)] text-center font-serif text-sm leading-tight text-balance italic opacity-0"
+          data-at={at}
         >
-          <span class="caption mr-1 text-accent not-italic">{i + 1}</span>
           {label}
         </p>
       ))}
-      {ticks.map((at) => (
-        <p
-          class="caption over-time bottom-0 border-l border-rule pl-1.5"
-          style={`--at: ${at}`}
-        >
-          {clockTime(at)}
-        </p>
-      ))}
-      <div
-        class="over-time inset-y-0 w-px bg-accent"
-        style="--at: 0"
-        data-line
-      ></div>
+      <p class="caption absolute" data-low>
+        Low
+      </p>
+      <p class="caption absolute whitespace-nowrap" data-high>
+        High pitch
+      </p>
     </div>
   </div>
 
   <div
-    class="hidden h-80 bg-ink mask-size-[100%_100%] noscript:block"
+    class="hidden h-80 bg-ink mask-size-[100%_100%] group-data-flat/recording:block noscript:block"
     style={`mask-image: url("${spectrogram}")`}
     role="img"
     aria-label="The recording’s spectrogram, a drawing of its pitches over time"
@@ -106,7 +103,10 @@ const ticks = Array.from(
         class="absolute inset-0 bg-ink-muted mask-size-[100%_100%]"
         style={`mask-image: url("${overview}")`}
       ></div>
-      <div class="absolute inset-y-0 border border-accent" data-frame></div>
+      <div
+        class="absolute inset-y-0 border border-accent group-data-flat/recording:hidden"
+        data-frame
+      ></div>
       <input
         type="range"
         class="time-slider"
@@ -138,18 +138,37 @@ const ticks = Array.from(
       />
     </label>
   </div>
+  <div class="caption page-width mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 group-data-flat/recording:hidden noscript:hidden">
+    <p class="flex gap-4" role="group" aria-label="See the landscape from">
+      {views.map(({ view, label }) => (
+        <button
+          type="button"
+          class="transition-colors hover:text-accent"
+          data-view={view}
+        >
+          {label}
+        </button>
+      ))}
+    </p>
+    <label class="cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent">
+      <input type="checkbox" class="sr-only" checked data-whole />
+      Whole recording
+    </label>
+  </div>
   <div class="caption page-width mt-4 text-center text-balance">
-    <p>
+    <p class="group-data-flat/recording:hidden noscript:hidden">
+      Louder sounds stand taller, and new ones come in at the front. Drag the
+      landscape to turn it, or choose a point in the small drawing to hear it
+      from there.
+    </p>
+    <p class="hidden group-data-flat/recording:block noscript:block">
       Time runs from left to right and pitch from low to high, and brighter is
       louder.
-    </p>
-    <p class="mt-1 noscript:hidden">
-      Drag the drawing to look around, or choose a point to hear it from there.
     </p>
   </div>
 </section>
 
 <script>
   import "./recording-player";
-  import "./close-view";
+  import "./landscape/landscape";
 </script>

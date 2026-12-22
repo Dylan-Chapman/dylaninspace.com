@@ -11,6 +11,30 @@ export interface Angles {
 /** Half the landscape's width, its height and half its length. */
 export type HalfSize = Point;
 
+const OVERHEAD = Math.PI / 2;
+const LOWEST_TILT = 0.12;
+
+/** The views the reader can go straight to. */
+export const VIEWS = {
+  front: { turn: 0, tilt: 0.38 },
+  side: { turn: -OVERHEAD, tilt: 0.42 },
+  // Time runs left to right and pitch upward, as in the flat spectrogram.
+  above: { turn: -OVERHEAD, tilt: OVERHEAD },
+} satisfies Record<string, Angles>;
+
+/** The angles after turning and tilting by some more, never below the ground nor past overhead. */
+export const turnedBy = ({ turn, tilt }: Angles, by: Angles): Angles => ({
+  turn: turn + by.turn,
+  tilt: Math.min(OVERHEAD, Math.max(LOWEST_TILT, tilt + by.tilt)),
+});
+
+/** Wide enough for the front edge to fill a view of this shape. */
+export const sizeFor = (aspect: number): HalfSize => [
+  Math.min(3.6, Math.max(1.1, aspect * 1.2)),
+  0.8,
+  1.7,
+];
+
 const LENS = 1 / Math.tan((32 * Math.PI) / 360);
 const NEAR = 0.1;
 const FAR = 60;

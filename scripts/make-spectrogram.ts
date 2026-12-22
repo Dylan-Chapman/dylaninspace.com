@@ -25,7 +25,7 @@ import { inkFor } from "./spectrogram/ink.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
 const SAMPLE_RATE = 44_100;
-// Wide enough to stay sharp in the page's close view on most screens.
+// Finer than the lines of the page's landscape, so they miss no short sound.
 const COLUMNS_PER_SECOND = 100;
 const WIDEST_WEBP = 16_383;
 const ROWS = 400;

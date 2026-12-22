@@ -15,10 +15,8 @@ src/pages/                 one file per route: the home page, writing/, photogra
                            spectrogram, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
-                           check, the trial of recordings as 3D landscapes and the glyph explorer are
-                           built only by the dev server (npm run dev →
-                           /design, /design/home, /design/stars/<slug>, /design/landscape/<slug>,
-                           /glyphs/explore)
+                           check and the glyph explorer are built only by the dev server (npm run dev →
+                           /design, /design/home, /design/stars/<slug>, /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
@@ -47,8 +45,8 @@ src/components/images/     an image's page: the image card, the list of images (
                            choose, rings and names, the stars and how they're drawn, and
                            star-description/, which writes the panel's sentences and details about
                            a star, one module for each thing it describes
-src/components/recordings/ a recording's player, with its spectrogram and moments, and in landscape-trial/
-                           the recording drawn as a 3D landscape
+src/components/recordings/ a recording's player, with its moments, and in landscape/ the recording drawn
+                           in 3D
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, and the
                            line a list shows when it's empty
@@ -176,7 +174,7 @@ Every page is built on one of five shells in `src/layouts/`, so pages share the 
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen, then a sheet of paper with the heading, the text and, for astrophotography, "In the sky" and the observation log.
   The photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
   What the viewer and its 3D view do is in [`viewer.md`](viewer.md).
-- `RecordingPage`: the player with its spectrogram on the sky, as wide as the screen, then a sheet of paper with the heading, the text, the moments and how it was recorded.
+- `RecordingPage`: the player with its landscape on the sky, as wide as the screen, then a sheet of paper with the heading, the text, the moments and how it was recorded.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a grid.
 Everything lines up with the edges of the header's rule (`page-width`).
@@ -276,8 +274,9 @@ Its code loads only when a reader opens it.
 It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
 The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, `pitch-scale.ts` spaces pitches about as far apart as they sound, and `ink.ts` turns loudness into how dark to print.
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
-The image has 100 columns for each second, so the close view stays sharp, and the build makes a small copy for the drawing of the whole recording.
-`src/utils/close-view.ts` works out which part of the recording the close view shows.
+The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
+The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
+It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` keeps the moments' names over their sounds, and `landscape.ts` moves it with the recording and the reader.
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 

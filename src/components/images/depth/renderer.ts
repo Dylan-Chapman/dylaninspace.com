@@ -2,6 +2,7 @@
 import type { Crop } from "@/utils/crop";
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
+import { program, rgbOf } from "@/utils/webgl";
 import type { Edges } from "./projection";
 import { placedOnCanvas, type StageOnCanvas } from "./stage-on-canvas";
 import {
@@ -19,16 +20,6 @@ export function webgl2On(canvas: HTMLCanvasElement) {
   const unsupported = new Error("This browser can’t show the 3D view.");
   unsupported.name = "UnsupportedError";
   throw unsupported;
-}
-
-// A CSS color's red, green and blue from 0 to 1, as WebGL takes them. A
-// canvas works them out from any color the page can use, such as oklch.
-function rgbOf(color: string) {
-  const context = document.createElement("canvas").getContext("2d")!;
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return [r / 255, g / 255, b / 255];
 }
 
 /**
@@ -256,34 +247,6 @@ export function createRenderer(
     /** Frees the view's memory on the GPU. */
     close() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
-    },
-  };
-}
-
-function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-  const made = gl.createProgram()!;
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader) ?? "A shader didn’t compile");
-    }
-    gl.attachShader(made, shader);
-  }
-  gl.linkProgram(made);
-  if (!gl.getProgramParameter(made, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(made) ?? "The shaders didn’t link");
-  }
-  const found = new Map<string, WebGLUniformLocation | null>();
-  return {
-    program: made,
-    uniforms(name: string) {
-      if (!found.has(name)) found.set(name, gl.getUniformLocation(made, name));
-      return found.get(name)!;
     },
   };
 }

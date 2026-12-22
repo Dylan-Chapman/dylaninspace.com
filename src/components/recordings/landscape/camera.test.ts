@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { cameraFor, onScreen, sizeFor, turnedBy, VIEWS } from "./camera";
+import type { Point } from "./camera";
+
+const PHONE = 375 / 500;
+const DESKTOP = 1000 / 670;
+const WIDE = 1920 / 620;
+
+function look(view: keyof typeof VIEWS, aspect: number) {
+  const size = sizeFor(aspect);
+  const camera = cameraFor(VIEWS[view], aspect, size);
+  return ([x, y, z]: Point) =>
+    onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
+}
+
+describe.each([
+  ["a phone", PHONE],
+  ["a desktop", DESKTOP],
+  ["a wide screen", WIDE],
+])("the landscape on %s", (_, aspect) => {
+  it.each(["front", "side", "above"] as const)(
+    "is all in view from the %s",
+    (view) => {
+      const place = look(view, aspect);
+      for (const x of [-1, 1]) {
+        for (const y of [0, 1]) {
+          for (const z of [-1, 1]) {
+            const { left, top } = place([x, y, z]);
+            expect(left).toBeGreaterThan(0);
+            expect(left).toBeLessThan(1);
+            expect(top).toBeGreaterThan(0);
+            expect(top).toBeLessThan(1);
+          }
+        }
+      }
+    },
+  );
+
+  it("has a level front edge that nearly fills the width", () => {
+    const place = look("front", aspect);
+    const low = place([-1, 0, 1]);
+    const high = place([1, 0, 1]);
+    expect(high.left - low.left).toBeGreaterThan(0.85);
+    expect(high.top).toBeCloseTo(low.top);
+  });
+});
+
+it("reads like a flat spectrogram from above, with later to the right and higher pitches up", () => {
+  const place = look("above", DESKTOP);
+  expect(place([0, 0, 1]).left).toBeGreaterThan(place([0, 0, -1]).left);
+  expect(place([1, 0, 0]).top).toBeLessThan(place([-1, 0, 0]).top);
+});
+
+it("can't be tilted past overhead or below the ground", () => {
+  expect(turnedBy(VIEWS.front, { turn: 0, tilt: 9 }).tilt).toBe(
+    VIEWS.above.tilt,
+  );
+  expect(turnedBy(VIEWS.front, { turn: 0, tilt: -9 }).tilt).toBeGreaterThan(0);
+});

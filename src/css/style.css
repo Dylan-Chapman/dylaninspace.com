@@ -511,19 +511,6 @@
 }
 
 /*
- * Something drawn over a recording's close view at its time in seconds, --at,
- * and no wider than the space before --until, when that's given.
- */
-@layer components {
-  .over-time {
-    position: absolute;
-    left: calc(var(--at) * var(--second, 4rem));
-    max-width: calc((var(--until) - var(--at)) * var(--second, 4rem));
-    white-space: nowrap;
-  }
-}
-
-/*
  * The slider laid over a recording's overview. Only its handle shows, as a
  * line as tall as the drawing. Each browser needs its own rule for the
  * handle, since one that doesn't know a selector drops the whole rule.

@@ -90,21 +90,27 @@ When the photographed object has an article on English Wikipedia, a link on its 
 
 This is a first, rough version, and the ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
-The spectrogram is drawn in light on the sky, as wide as the screen, with time from left to right, pitch from low to high, and brighter light for louder sound.
-It moves past as the recording plays, which looks natural in the sky and odd on paper, so nothing on the paper moves.
-The close view shows several seconds at a time, enough to tell a bird's notes apart, and the reader can drag it to look elsewhere without changing what's playing.
-A recording short enough to fit is spread over the whole width and stays still.
-It has no numbers for pitch, so it reads as a drawing of the sound rather than an instrument's screen.
-The recording's steady background is left as bare sky, so what stands out to the ear stands out in the drawing.
+The recording is drawn on the sky as a landscape of fine lines, as wide as the screen, with pitch from low on the left to high on the right, and louder sounds as taller, brighter ridges.
+It opens on the whole recording.
+As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
+It returns to the whole recording at the end, and the reader can switch between the two at any time.
+Movement looks natural in the sky and odd on paper, so nothing on the paper moves.
+For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
-Under the close view, a small drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the close view.
+The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
+Only the ends of the front edge are labeled, "Low" and "High pitch", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
+The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
+The lowest pitches slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
+
+Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape.
 It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
-The only other controls are a play button, the time and the volume.
+The other controls are a play button, the time, the volume, and which view of the landscape to show.
 
-A few moments, chosen by hand, are named over the spectrogram and listed on the paper with a few words each.
-Choosing one, or any point on either drawing, plays the recording from there.
+A few moments, chosen by hand, are named over the landscape and listed on the paper with a few words each.
+Choosing one from the list, or any point on the small drawing, plays the recording from there.
 The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
 Without JavaScript the whole spectrogram stands still over the browser's own player, and each moment opens the audio file at its time.
+A browser that can't draw the landscape shows the same still spectrogram, with the page's own controls.
 
 After the text, a sentence or two says what the recording sounds like, for someone who can't hear it.
 The heading says when and where it was recorded, and the place is only as exact as the photographs', such as "Oklahoma".
