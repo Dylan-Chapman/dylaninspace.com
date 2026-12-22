@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heightOfPitch } from "./pitch-scale";
+import { heightOfPitch } from "../../src/utils/pitch-scale";
 import { spectrogram, type Grid } from "./spectrogram";
 
 const RATE = 44_100;

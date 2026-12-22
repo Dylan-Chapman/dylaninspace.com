@@ -109,3 +109,28 @@ export function onScreen(camera: Float32Array, [x, y, z]: Point) {
     camera[i] * x + camera[4 + i] * y + camera[8 + i] * z + camera[12 + i];
   return { left: 0.5 + row(0) / row(3) / 2, top: 0.5 - row(1) / row(3) / 2 };
 }
+
+/** Where a pitch, from 0 to 1, is on the landscape's front edge, in shares of the view. */
+export const frontEdge = (
+  camera: Float32Array,
+  size: HalfSize,
+  pitch: number,
+) => onScreen(camera, [(pitch * 2 - 1) * size[0], 0, size[2]]);
+
+const PITCHES_TRIED = 1000;
+
+/** The pitch on the front edge closest to a place in the view, both in pixels. */
+export function pitchNear(
+  camera: Float32Array,
+  size: HalfSize,
+  { x, y, width, height }: Record<"x" | "y" | "width" | "height", number>,
+) {
+  let nearest = { pitch: 0, distance: Infinity };
+  for (let i = 0; i <= PITCHES_TRIED; i++) {
+    const pitch = i / PITCHES_TRIED;
+    const { left, top } = frontEdge(camera, size, pitch);
+    const distance = Math.hypot(left * width - x, top * height - y);
+    if (distance < nearest.distance) nearest = { pitch, distance };
+  }
+  return nearest.pitch;
+}

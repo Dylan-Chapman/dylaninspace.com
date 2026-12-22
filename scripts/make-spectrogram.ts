@@ -22,7 +22,7 @@ import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { run } from "./shared/ffmpeg.ts";
 import { inkFor } from "./spectrogram/ink.ts";
-import { heightOfPitch } from "./spectrogram/pitch-scale.ts";
+import { heightOfPitch } from "../src/utils/pitch-scale.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
 const SAMPLE_RATE = 44_100;

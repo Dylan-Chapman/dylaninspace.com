@@ -67,7 +67,8 @@ What follows from that:
 
 Also liked, with no place in the order yet:
 
-- Playing only a chosen band of pitch and stretch of time, looped and slowed.
+- Playing only a chosen stretch of time, looped and slowed.
+  The other half of this idea, playing only a chosen band of pitch, is built as the two handles on the landscape's front edge.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their pitch.
 
@@ -123,6 +124,5 @@ What to borrow from each is a suggestion, not a decision.
   Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
   If so, the script could also make the compressed copy, so both come from the same file.
 - Should the published copy be made louder, and by how much?
-- Should the pitch scale have numbers, and if so, only when the reader asks for them?
 - Does a recording belong on the home page, beside recent writing and the newest photograph?
 - What should happen between marked moments and links in the text: are both needed?

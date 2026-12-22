@@ -24,6 +24,14 @@ export function clockTime(seconds: number) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
+/** A pitch, such as "850 Hz" or "2.4 kHz". */
+export function formatPitch(hertz: number) {
+  const tens = Math.round(hertz / 10) * 10;
+  if (tens < 1000) return `${tens} Hz`;
+  const kilohertz = hertz / 1000;
+  return `${kilohertz.toFixed(kilohertz < 9.95 ? 1 : 0)} kHz`;
+}
+
 /**
  * The span from the first date to the last, written as briefly as reads
  * clearly: "Jan 3–10, 2023", "Dec 28, 2022 – Jan 4, 2023".

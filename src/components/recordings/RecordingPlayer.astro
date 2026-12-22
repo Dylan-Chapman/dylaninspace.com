@@ -4,7 +4,8 @@
  * landscape, with new sounds rising at its front edge as it plays, and the
  * marked moments named over it. Under it are the ways to look at it, then the
  * play button, the volume, and a small drawing of the whole recording, which
- * is also a slider and frames the part the landscape shows. Without
+ * is also a slider and frames the part the landscape shows. Two handles on
+ * the landscape's front edge choose which pitches to see and hear. Without
  * JavaScript, or in a browser that can't draw the landscape, the whole
  * spectrogram stands still in its place.
  */
@@ -30,6 +31,10 @@ const views = [
   { view: "front", label: "Front" },
   { view: "side", label: "Side" },
   { view: "above", label: "Above" },
+];
+const handles = [
+  { end: "low", label: "Lowest pitch", value: 0 },
+  { end: "high", label: "Highest pitch", value: 1 },
 ];
 const choice =
   "cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent aria-pressed:text-ink aria-pressed:underline has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent";
@@ -65,13 +70,30 @@ const choice =
           </p>
         </div>
       ))}
-      <p class="caption absolute" data-low>
+      <p class="caption absolute whitespace-nowrap" data-pitch="low">
         Low
       </p>
-      <p class="caption absolute whitespace-nowrap" data-high>
+      <p class="caption absolute whitespace-nowrap" data-pitch="high">
         High pitch
       </p>
     </div>
+    {handles.map(({ end, label, value }) => (
+      <label
+        class="group/handle absolute grid size-11 -translate-1/2 cursor-grab touch-none place-items-center active:cursor-grabbing"
+        data-handle={end}
+      >
+        <input
+          type="range"
+          class="sr-only"
+          min="0"
+          max="1"
+          step="0.01"
+          value={value}
+          aria-label={label}
+        />
+        <span class="size-3 rounded-full border border-accent bg-night-950 transition-colors group-hover/handle:bg-accent group-active/handle:bg-accent group-has-focus-visible/handle:outline-2 group-has-focus-visible/handle:outline-offset-3 group-has-focus-visible/handle:outline-accent"></span>
+      </label>
+    ))}
   </div>
 
   <div class="caption page-width mt-3 mb-8 flex flex-wrap justify-center gap-x-8 gap-y-3 group-data-flat/recording:hidden noscript:hidden">
@@ -87,10 +109,15 @@ const choice =
         </button>
       ))}
     </p>
-    <label class={choice}>
-      <input type="checkbox" class="sr-only" checked data-whole />
-      Whole recording
-    </label>
+    <div class="flex gap-6">
+      <label class={choice}>
+        <input type="checkbox" class="sr-only" checked data-whole />
+        Whole recording
+      </label>
+      <button type="button" class={choice} aria-pressed="true" data-all-pitches>
+        All pitches
+      </button>
+    </div>
   </div>
 
   <div
@@ -169,7 +196,8 @@ const choice =
     <p class="group-data-flat/recording:hidden noscript:hidden">
       Louder sounds stand taller, and new ones come in at the front. Drag the
       landscape to turn it, or choose a point in the small drawing to hear it
-      from there.
+      from there. Slide the two handles at the front to see and hear only some
+      pitches.
     </p>
     <p class="hidden group-data-flat/recording:block noscript:block">
       Time runs from left to right and pitch from low to high, and brighter is

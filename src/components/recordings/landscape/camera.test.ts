@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cameraFor, onScreen, sizeFor, turnedBy, VIEWS } from "./camera";
+import {
+  cameraFor,
+  frontEdge,
+  onScreen,
+  pitchNear,
+  sizeFor,
+  turnedBy,
+  VIEWS,
+} from "./camera";
 import type { Point } from "./camera";
 
 const PHONE = 375 / 500;
@@ -63,3 +71,17 @@ it("can't be tilted past overhead or below the ground", () => {
   );
   expect(turnedBy(VIEWS.front, { turn: 0, tilt: -9 }).tilt).toBeGreaterThan(0);
 });
+
+it.each(["front", "side", "above"] as const)(
+  "finds the pitch under a place on the front edge, seen from the %s",
+  (view) => {
+    const [width, height] = [1000, 640];
+    const size = sizeFor(width / height);
+    const camera = cameraFor(VIEWS[view], width / height, size);
+    for (const pitch of [0, 0.3, 1]) {
+      const { left, top } = frontEdge(camera, size, pitch);
+      const place = { x: left * width, y: top * height, width, height };
+      expect(pitchNear(camera, size, place)).toBeCloseTo(pitch, 2);
+    }
+  },
+);

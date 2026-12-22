@@ -1,5 +1,5 @@
 /** Measures how strong each pitch is through a recording, as a grid of time across and pitch up. */
-import { pitchAtHeight } from "./pitch-scale.ts";
+import { pitchAtHeight } from "../../src/utils/pitch-scale.ts";
 import { powerSpectrum } from "./power-spectrum.ts";
 
 // How many samples each measurement takes in. At 44.1 kHz that's about a

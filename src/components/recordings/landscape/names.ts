@@ -1,5 +1,6 @@
-/** Names a recording's moments in the sky above the landscape, each with a line down to its sound, and labels the pitches at the front edge. */
+/** Names a recording's moments in the sky above the landscape, each with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
+import { isInRange } from "./pitch-range";
 import { heightOf, type Moment } from "./renderer";
 import { stackedNames } from "./stacked-names";
 
@@ -9,7 +10,7 @@ const ABOVE_PEAKS = 14;
 // How far a name moves in each frame toward a new place in the stack.
 const GLIDE_SHARE = 0.12;
 
-/** Finds the names and labels in the view, and returns how to place them. That says whether a name has farther to go. */
+/** Finds the names in the view, and returns how to place them. That says whether a name has farther to go. */
 export function landscapeNames(
   view: HTMLElement,
   spectrogram: ImageBitmap,
@@ -26,11 +27,9 @@ export function landscapeNames(
     }),
   );
   const tallest = Math.max(0, ...names.map(({ peak }) => peak.height));
-  const low = view.querySelector<HTMLElement>("[data-low]")!;
-  const high = view.querySelector<HTMLElement>("[data-high]")!;
 
-  return function place(moment: Moment, turn: number, glides: boolean) {
-    const { camera, size, edge, span, running } = moment;
+  return function place(moment: Moment, glides: boolean) {
+    const { camera, size, edge, span, running, pitches } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
       const at = onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
@@ -40,7 +39,8 @@ export function landscapeNames(
     const shown = names.flatMap((name) => {
       const { peak, element, text } = name;
       const age = (edge - peak.time) / span;
-      const opacity = age < 0 || age > 1 ? 0 : 1 - running * fadeAt(age);
+      const seen = age >= 0 && age <= 1 && isInRange(pitches, peak.pitch);
+      const opacity = seen ? 1 - running * fadeAt(age) : 0;
       element.style.opacity = String(opacity);
       if (opacity === 0) {
         name.lift = undefined;
@@ -94,34 +94,12 @@ export function landscapeNames(
       name.element.style.height = `${Math.max(flag.height, tip.y - top)}px`;
     });
 
-    for (const [label, x] of [
-      [low, -1],
-      [high, 1],
-    ] as const) {
-      const at = pixelsAt([x, 0, 1.06]);
-      label.style.left = `${at.x}px`;
-      label.style.top = `${at.y}px`;
-    }
-    // Seen from the front, the high end's label stops where the edge does. Seen
-    // from the side, it starts there, clear of the drawing.
-    keepInside(low, 0);
-    keepInside(high, Math.max(0, Math.cos(turn)));
     return moving;
   };
 }
 
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */
 const fadeAt = (age: number) => Math.min(1, Math.max(0, (age - 0.6) / 0.3));
-
-/** Moves a label left by a share of its own width, or by more if it would be cut off at the view's right edge. */
-function keepInside(label: HTMLElement, share: number) {
-  const past =
-    label.offsetLeft +
-    label.offsetWidth +
-    EDGE_ROOM -
-    label.offsetParent!.clientWidth;
-  label.style.translate = `${-Math.max(share * label.offsetWidth, past)}px`;
-}
 
 const SEARCHED_SECONDS = 1.2;
 // Leaves out the wind at the bottom.

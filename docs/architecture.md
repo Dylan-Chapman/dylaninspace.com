@@ -272,12 +272,13 @@ Its code loads only when a reader opens it.
 
 `npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
 It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
-The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, `pitch-scale.ts` spaces pitches about as far apart as they sound, and `ink.ts` turns loudness into how dark to print.
+The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, and `ink.ts` turns loudness into how dark to print.
 Full ink is set by the loudest sounds above 300 Hz, since wind across a microphone rumbles below that and can be much louder than everything else.
+`src/utils/pitch-scale.ts` spaces pitches about as far apart as they sound, for both the script and the landscape's pitch handles.
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
-It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, and `landscape.ts` moves it with the recording and the reader.
+It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, `pitch-handles.ts` places the two handles and follows the reader's drags, `pitch-range.ts` holds the rules for the range between them, `pitch-filter.ts` filters the sound to that range with the browser's Web Audio, and `landscape.ts` moves it with the recording and the reader.
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 

@@ -1,6 +1,9 @@
-/** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it. */
+/** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its pitches. */
 import { cameraFor, sizeFor, turnedBy, VIEWS, type Angles } from "./camera";
 import { landscapeNames } from "./names";
+import { pitchFilter } from "./pitch-filter";
+import { pitchHandles } from "./pitch-handles";
+import { ALL_PITCHES, isAllPitches, type PitchRange } from "./pitch-range";
 import { createRenderer, type Moment } from "./renderer";
 
 const RUNNING_SPAN = 9;
@@ -34,7 +37,12 @@ async function startLandscape(recording: HTMLElement) {
     return;
   }
   const placeNames = landscapeNames(view, spectrogram, seconds);
+  const placeHandles = pitchHandles(view, choosePitches);
+  const hearPitches = pitchFilter(audio);
+  const allPitches =
+    recording.querySelector<HTMLElement>("[data-all-pitches]")!;
 
+  let pitches = ALL_PITCHES;
   let goal: Angles = VIEWS.front;
   let angles = goal;
   // From 0, the whole recording, to 1, the last few seconds played.
@@ -75,6 +83,7 @@ async function startLandscape(recording: HTMLElement) {
       span: seconds * (closest / seconds) ** running,
       playing: audio.currentTime,
       running,
+      pitches,
     };
   }
 
@@ -84,10 +93,13 @@ async function startLandscape(recording: HTMLElement) {
     const gliding = glide();
     const moment = momentNow();
     render!(moment);
-    const settling = placeNames(moment, angles.turn, !reducedMotion.matches);
+    const settling = placeNames(moment, !reducedMotion.matches);
+    placeHandles(moment, angles.turn);
     const start = Math.max(0, moment.edge - moment.span);
     frame.style.left = `${(start / seconds) * 100}%`;
     frame.style.width = `${((moment.edge - start) / seconds) * 100}%`;
+    frame.style.top = `${(1 - pitches.high) * 100}%`;
+    frame.style.bottom = `${pitches.low * 100}%`;
     if (gliding || settling || !audio.paused) drawSoon();
   }
 
@@ -115,6 +127,14 @@ async function startLandscape(recording: HTMLElement) {
     drawSoon();
   });
   audio.addEventListener("seeking", drawSoon);
+
+  function choosePitches(next: PitchRange) {
+    pitches = next;
+    allPitches.setAttribute("aria-pressed", String(isAllPitches(next)));
+    hearPitches(next);
+    drawSoon();
+  }
+  allPitches.addEventListener("click", () => choosePitches(ALL_PITCHES));
 
   const viewButtons = [
     ...recording.querySelectorAll<HTMLElement>("[data-view]"),

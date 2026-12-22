@@ -100,10 +100,13 @@ For a reader who prefers less motion, the landscape stays on the whole recording
 The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
 The buttons for these are right under the landscape, apart from the play button, and the one in use is underlined until the reader turns the landscape by hand.
 Only the ends of the front edge are labeled, "Low" and "High pitch", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
+At each end is a handle, which the reader can slide along the edge to choose a range of pitches, such as the birds without the wind.
+The pitches outside the range lie flat and are filtered out of the sound, so the reader hears what the landscape shows.
+Once a handle has moved, its label says its pitch in hertz, and "All pitches" puts both handles back.
 The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
 The lowest pitches slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
-Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape.
+Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its pitches.
 It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
 The other controls are a play button, the time, the volume, and which view of the landscape to show.
 
