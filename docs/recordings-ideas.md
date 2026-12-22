@@ -141,6 +141,7 @@ What to borrow from each is a suggestion, not a decision.
   If so, the script could also make the compressed copy, so both come from the same file.
 - Should the published copy be made louder, and by how much?
   Raising the whole recording by one amount, once, before compressing it, does no harm as long as the loudest peak stays under full volume.
-  It raises the hiss and wind by the same amount, and wind gusts can leave little room: the windy test clip already peaks at -1.5 dBFS.
+  It raises the hiss and wind by the same amount, and wind gusts can leave little room.
+  The windy test clip already peaks at -1.5 dBFS, but it's a worst case, not an example of how Dylan sets levels, so decide this with a more typical recording.
 - Does a recording belong on the home page, beside recent writing and the newest photograph?
 - What should happen between marked moments and links in the text: are both needed?
