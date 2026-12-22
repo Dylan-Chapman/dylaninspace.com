@@ -15,8 +15,12 @@ What Dylan has said is under "Agreed".
 - The first pass is rough: a page to react to.
 - The page shouldn't look like scientific instrumentation by default.
   The depth is there for anyone curious.
-- The whole recording, what has played and what is still to come, is visible at once.
-
+- The spectrogram and its controls are in the sky, and the reading is on paper.
+  A drawing that moves feels natural in the sky and odd on paper.
+- A close view pans as the recording plays, over a small drawing of the whole recording.
+  The whole recording doesn't have to fit in the close view.
+- Try color for how clear or noisy a sound is: whistles warm, wind and rustling pale.
+  Brightness keeps meaning loudness, and blues are left out because the sky is blue.
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -32,14 +36,14 @@ What follows from that:
 
 - Two minutes in stereo is about 35 MB, too large to publish or commit, so the page needs a compressed copy.
 - The LS-10 records in stereo through its own two microphones, and the spectrogram mixes them into one channel.
-- With the low-cut filter off, wind and rumble stay in the recording, so expect dark ink along the bottom of the spectrogram.
+- With the low-cut filter off, wind and rumble stay in the recording, so expect bright haze along the bottom of the spectrogram.
 - Peaks at -12 dBFS will sound quiet beside other things on the web.
   The spectrogram isn't affected, since its ink is measured against the recording's own loudest sounds.
 
 ## Order of work
 
 1. **The page.**
-   A short personal text, a play button, a flat spectrogram printed in ink on the paper, and a few moments Dylan has marked by hand.
+   A flat spectrogram on the sky with a play button, a short personal text on paper, and a few moments Dylan has marked by hand.
    A first version of this is built.
    - Later, a link in the text could play a moment, the way `<PhotographLink>` opens something in a photograph.
 2. **Zooming through timescales**, with slowed playback: the whole recording, then one chirp, then the pulses inside it, and perhaps the waveform.
@@ -57,6 +61,26 @@ Also liked, with no place in the order yet:
 - Playing only a chosen band of pitch and stretch of time, looped and slowed.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their pitch.
+
+## References Dylan shared
+
+What to borrow from each is a suggestion, not a decision.
+
+- **[Dawn Chorus, "Bird songs to read along"](https://dawn-chorus.org/spectograms/)**: one short song at a time, printed in grainy dark ink with the fainter sounds in a warm second color.
+  - Its second color is an idea to borrow, though in the sky the color can say how clear a sound is instead.
+- **[Dawn Chorus Score](https://dawn-chorus.org/dawn-chorus-score/)**: a video in which the sun rises along a curve while each species has a row showing when it sings.
+  - Borrow the rows: under the spectrogram, a line for each voice Dylan can name, showing when it's heard.
+    Moments would then need an end as well as a start.
+  - The sun hardly moves in two minutes, but a small mark could show where the recording falls in the morning or evening.
+    That needs the time of day, and entries only have a date.
+- **[The Cry Wolf Project, 3D spectrograms](https://www.thecrywolfproject.com/3d-spectrograms/)**: a howl as a landscape that can be turned, with time, pitch and height for loudness.
+  - Borrow the ridges for the 3D step.
+    Leave its rainbow colors and its long row of settings.
+  - It draws only while playing, and its page says to use a larger screen than a phone.
+    Ours should show the whole recording before it plays, and work on a phone.
+- **[Chrome Music Lab, Spectrogram](https://musiclab.chromeexperiments.com/Spectrogram/)**: draws sound as it happens, from samples or the reader's microphone.
+  - Borrow how directly the picture follows the sound, perhaps as ink that darkens as it's played.
+    Leave the microphone, since the page is about Dylan's recordings.
 
 ## Left for last, or left out
 
@@ -77,10 +101,9 @@ Also liked, with no place in the order yet:
 ## Open questions
 
 - Should the spectrogram be drawn from the original WAV rather than from the compressed copy?
-  Compression removes some of the highest and quietest sounds.
+  Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
   If so, the script could also make the compressed copy, so both come from the same file.
 - Should the published copy be made louder, and by how much?
-- Is the text before the player the right order when the text is long?
 - Should the pitch scale have numbers, and if so, only when the reader asks for them?
 - Does a recording belong on the home page, beside recent writing and the newest photograph?
 - What should happen between marked moments and links in the text: are both needed?

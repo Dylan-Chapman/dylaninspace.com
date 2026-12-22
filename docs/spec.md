@@ -63,7 +63,7 @@ The concept images in `design/concepts/` were made with an image generator while
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
 - **Recordings:** every recording, newest first by when it was shared, in a list on paper over the sky, with its length.
   The section joins the navigation and the sitemap with the first published recording, so the site never shows an empty section.
-- **A recording:** on a sheet of paper, its heading, a short text, the player, the spectrogram, the moments and how it was recorded, then any related entries and links to the newer and older recording.
+- **A recording:** the player with its spectrogram on the sky, then a sheet of paper with its heading, a short text, what it sounds like, the moments and how it was recorded, then any related entries and links to the newer and older recording.
 - **Archive:** every entry under the year it was published, or for an image or a recording, the year it was first shared, on a sheet of paper for each year, with its date, whether it is writing, a photograph or a recording, a line of text and its glyph.
 
 Entries of any kind can be related, such as an essay about something noticed in a photograph.
@@ -90,19 +90,23 @@ When the photographed object has an article on English Wikipedia, a link on its 
 
 This is a first, rough version, and the ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
-A recording is a couple of minutes long at most, so its spectrogram shows all of it at once, both what has played and what is still to come.
-The spectrogram is printed in the text's ink on the paper, with time from left to right, pitch from low to high, and darker ink for louder sound.
-It has no numbers for pitch, and only the start and end for time, so it reads as a drawing of the sound rather than an instrument's screen.
-The recording's steady background is left as bare paper, so what stands out to the ear stands out in the drawing.
+The spectrogram is drawn in light on the sky, as wide as the screen, with time from left to right, pitch from low to high, and brighter light for louder sound.
+It moves past as the recording plays, which looks natural in the sky and odd on paper, so nothing on the paper moves.
+The close view shows several seconds at a time, enough to tell a bird's notes apart, and the reader can drag it to look elsewhere without changing what's playing.
+A recording short enough to fit is spread over the whole width and stays still.
+It has no numbers for pitch, so it reads as a drawing of the sound rather than an instrument's screen.
+The recording's steady background is left as bare sky, so what stands out to the ear stands out in the drawing.
 
-A few moments, chosen by hand, are numbered over the spectrogram and listed under it with a few words each.
-Choosing one, or any point on the spectrogram, plays the recording from there, and a line crosses the drawing as it plays.
-The spectrogram takes the place of a player's progress bar, so the only other controls are a play button, the time and the volume.
-The arrow keys move the line once it has focus.
+Under the close view, a small drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the close view.
+It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
+The only other controls are a play button, the time and the volume.
+
+A few moments, chosen by hand, are named over the spectrogram and listed on the paper with a few words each.
+Choosing one, or any point on either drawing, plays the recording from there.
 The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
-Without JavaScript the browser's own player plays the recording, and each moment opens the audio file at its time.
+Without JavaScript the whole spectrogram stands still over the browser's own player, and each moment opens the audio file at its time.
 
-Under the spectrogram, a sentence or two says what the recording sounds like, for someone who can't hear it.
+After the text, a sentence or two says what the recording sounds like, for someone who can't hear it.
 The heading says when and where it was recorded, and the place is only as exact as the photographs', such as "Oklahoma".
 The recorder, the microphones and other details come last, since they matter to the fewest readers.
 
@@ -209,7 +213,8 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
 **Drawings on the sky and on paper:** the sky is the world, and paper is where things about it are written down.
 
 - Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as filled shapes and silhouettes, without outlines or shading lines.
-- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation, such as the sound in a spectrogram.
+- A recording's spectrogram is on the sky too, in light, because sounds belong to the world and it moves as they play.
+- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation, such as where a photograph is in the sky.
   Glyphs are made things, so they can also be shown on the sky, as on the home page.
 - A drawing that is neither part of the world nor a record of something is decoration, and is left out.
 

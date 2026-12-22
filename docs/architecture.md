@@ -173,7 +173,7 @@ Every page is built on one of five shells in `src/layouts/`, so pages share the 
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen, then a sheet of paper with the heading, the text and, for astrophotography, "In the sky" and the observation log.
   The photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
   What the viewer and its 3D view do is in [`viewer.md`](viewer.md).
-- `RecordingPage`: a sheet of paper with the heading and the text, then the player with the spectrogram as wide as the paper, the moments and how it was recorded.
+- `RecordingPage`: the player with its spectrogram on the sky, as wide as the screen, then a sheet of paper with the heading, the text, the moments and how it was recorded.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a grid.
 Everything lines up with the edges of the header's rule (`page-width`).
@@ -272,7 +272,9 @@ Its code loads only when a reader opens it.
 `npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
 It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
 The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, `pitch-scale.ts` spaces pitches about as far apart as they sound, and `ink.ts` turns loudness into how dark to print.
-The ink is the image's opacity, and the page uses it as a mask over its text color, so the drawing always matches the text.
+The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
+The image has 100 columns for each second, so the close view stays sharp, and the build makes a small copy for the drawing of the whole recording.
+`src/utils/close-view.ts` works out which part of the recording the close view shows.
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 

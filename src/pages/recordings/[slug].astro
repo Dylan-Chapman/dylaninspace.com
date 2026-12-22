@@ -52,10 +52,11 @@ const href = recordingHref(recording);
       ? `/${audio.replaceAll("\\", "/")}`
       : `${href}/recording.${format}`,
     spectrogram: `${href}/spectrogram.webp`,
+    overview: `${href}/overview.webp`,
     seconds,
-    sound,
     moments,
   }}
+  sound={sound}
   log={Object.entries(log).map(([label, value]) => ({ label, value }))}
   newer={newer}
   older={older}

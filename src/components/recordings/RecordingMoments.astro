@@ -1,0 +1,48 @@
+---
+/**
+ * What a recording sounds like, for someone who can't hear it, and the list of
+ * its marked moments. Choosing a moment plays the recording from there, or
+ * without JavaScript opens the audio file at its time.
+ */
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import { clockTime } from "@/utils/format";
+
+interface Props {
+  /** The address of the audio file. */
+  audio: string;
+  sound: string;
+  /** The moments worth pointing out, in order, each at a time in seconds. */
+  moments: { at: number; label: string }[];
+  class?: string;
+}
+
+const { audio, sound, moments, class: className } = Astro.props;
+---
+
+<div class={className}>
+  <p class="font-serif text-lg leading-snug text-ink-muted italic" id="sound">
+    {sound}
+  </p>
+  {moments.length > 0 && (
+    <section class="mt-12">
+      <SectionLabel>Moments</SectionLabel>
+      <ol>
+        {moments.map(({ at, label }, i) => (
+          <li class="border-b border-rule last:border-b-0">
+            <a
+              href={`${audio}#t=${at}`}
+              class="group grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2 py-3"
+              data-play-from={at}
+            >
+              <span class="caption text-accent">{i + 1}</span>
+              <span class="font-serif text-lg leading-snug group-hover:text-accent">
+                {label}
+              </span>
+              <span class="caption">{clockTime(at)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+</div>

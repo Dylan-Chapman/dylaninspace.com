@@ -1,9 +1,10 @@
 ---
 /**
- * The shell for a recording: a sheet of paper on the sky with the heading
- * centered at its top, the text in a column under it, then the player with
- * the spectrogram as wide as the paper, and how it was recorded. The page
- * ends with any related entries, then links to the newer and older recording.
+ * The shell for a recording: the player on the sky, as wide as the screen,
+ * then a sheet of paper with the heading centered at its top and, in a column
+ * under it, the text, what the recording sounds like, its moments and how it
+ * was recorded. The page ends with any related entries, then links to the
+ * newer and older recording.
  */
 import Page from "@/layouts/Page.astro";
 import DetailList from "@/components/common/DetailList.astro";
@@ -12,6 +13,7 @@ import Paper from "@/components/common/Paper.astro";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import RelatedEntries from "@/components/entries/RelatedEntries.astro";
+import RecordingMoments from "@/components/recordings/RecordingMoments.astro";
 import RecordingPlayer from "@/components/recordings/RecordingPlayer.astro";
 import type { ShareImage } from "@/components/general/SeoHead.astro";
 import type { ComponentProps } from "astro/types";
@@ -25,6 +27,8 @@ interface Props {
   description?: string;
   details: { recorded: Date; place: string; date: Date; length: string };
   recording: ComponentProps<typeof RecordingPlayer>;
+  /** What the recording sounds like, for someone who can't hear it. */
+  sound: string;
   /** How it was recorded, such as the recorder and the microphones. */
   log: { label: string; value: string }[];
   share?: ShareImage;
@@ -42,6 +46,7 @@ const {
   description,
   details,
   recording,
+  sound,
   log,
   share,
   newer,
@@ -58,11 +63,12 @@ const text = (await Astro.slots.render("default")).trim();
   share={share}
   published={details.date}
 >
+  <RecordingPlayer {...recording} />
   <div class="page-width">
     <Paper
       as="article"
       seed={slug}
-      class="-mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:pt-12 md:pb-14"
+      class="mt-12 -mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:pt-12 md:pb-14"
     >
       <PageHeading
         size="entry"
@@ -76,7 +82,12 @@ const text = (await Astro.slots.render("default")).trim();
           <Fragment set:html={text} />
         </div>
       )}
-      <RecordingPlayer {...recording} />
+      <RecordingMoments
+        audio={recording.audio}
+        sound={sound}
+        moments={recording.moments}
+        class="reading-width mx-auto mt-12"
+      />
       {log.length > 0 && (
         <section class="reading-width mx-auto mt-16">
           <SectionLabel>How it was recorded</SectionLabel>

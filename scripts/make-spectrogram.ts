@@ -25,8 +25,10 @@ import { inkFor } from "./spectrogram/ink.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
 const SAMPLE_RATE = 44_100;
-// Wide enough to stay sharp at the page's full width on most screens.
-const SIZE = { columns: 1600, rows: 400 };
+// Wide enough to stay sharp in the page's close view on most screens.
+const COLUMNS_PER_SECOND = 100;
+const WIDEST_WEBP = 16_383;
+const ROWS = 400;
 
 const { folder, frontmatter } = entryFromArguments(
   "spectrogram",
@@ -49,15 +51,17 @@ const decoded = run("ffmpeg", [
 ]);
 const samples = new Float32Array(new Uint8Array(decoded).buffer);
 
-const grid = spectrogram(samples, SAMPLE_RATE, SIZE);
+const seconds = samples.length / SAMPLE_RATE;
+const columns = Math.min(WIDEST_WEBP, Math.round(seconds * COLUMNS_PER_SECOND));
+const grid = spectrogram(samples, SAMPLE_RATE, { columns, rows: ROWS });
 await sharp(transparentImage(inkFor(grid.power)), {
-  raw: { width: SIZE.columns, height: SIZE.rows, channels: 4 },
+  raw: { width: columns, height: ROWS, channels: 4 },
 })
   .webp({ quality: 1, alphaQuality: 60, effort: 6 })
   .toFile(path.join(folder, SPECTROGRAM_FILE));
 
 const details: SpectrogramDetails = {
-  seconds: Math.round((samples.length / SAMPLE_RATE) * 1000) / 1000,
+  seconds: Math.round(seconds * 1000) / 1000,
   audio: audioFingerprint(fs.readFileSync(audio)),
 };
 fs.writeFileSync(

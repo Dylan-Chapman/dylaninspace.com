@@ -1,6 +1,6 @@
 /**
- * Makes the sample recording: made-up chirps, a three-note call and a trill
- * over low wind noise, so the recording's page can be checked before the
+ * Makes the sample recording: made-up chirps, a three-note call, a trill and
+ * a low coo over wind noise, so the recording's page can be checked before the
  * site has a real one. Nothing in it was recorded. Run it with
  * `npm run sample-recording`, then draw its spectrogram again with
  * `npm run spectrogram -- samples/recordings/a-made-up-recording`.
@@ -14,16 +14,19 @@ const FILE = path.join(
   "made-up-recording.mp3",
 );
 const SAMPLE_RATE = 44_100;
-const SECONDS = 20;
+const SECONDS = 60;
 
 const sound = new Float32Array(SAMPLE_RATE * SECONDS);
 const noise = random(7);
 
 addWind();
-for (const start of [1.8, 9.4, 10.6, 17.2]) addChirps(start);
-addThreeNoteCall(5, 0.3);
-addThreeNoteCall(13, 0.12);
-addTrill(15);
+for (const start of [1.8, 9.4, 10.6, 17.2, 27, 35.5, 36.7, 49, 55.2]) {
+  addChirps(start);
+}
+for (const start of [5, 22, 33, 52]) addThreeNoteCall(start, 0.3);
+for (const start of [13, 43]) addThreeNoteCall(start, 0.12);
+for (const start of [18.6, 46]) addTrill(start);
+for (const start of [29, 30.4, 32]) addCoo(start);
 
 run(
   "ffmpeg",
@@ -37,7 +40,7 @@ run(
     "-i",
     "-",
     "-b:a",
-    "80k",
+    "56k",
     "-metadata",
     "title=Synthetic test sound",
     "-y",
@@ -93,6 +96,11 @@ function addTrill(start: number) {
       (part) => 7200 - 1800 * part,
     );
   }
+}
+
+/** One low, soft note that rises a little and falls back. */
+function addCoo(start: number) {
+  addNote(start, 0.7, 0.2, (part) => 480 + 90 * Math.sin(part * Math.PI));
 }
 
 /** One note that fades in and out, its pitch given at each part of it from 0 to 1. */

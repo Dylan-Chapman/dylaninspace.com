@@ -1,4 +1,4 @@
-/** Runs a recording's play button and the slider over its spectrogram, and plays from the moment or the point the reader chooses. */
+/** Runs a recording's play button, its volume and the slider over the whole recording, and plays from the moment the reader chooses. */
 import { clockTime } from "@/utils/format";
 
 function startPlayer(recording: HTMLElement) {
@@ -56,13 +56,20 @@ function startPlayer(recording: HTMLElement) {
     audio.volume = volumeSlider.valueAsNumber;
   });
 
-  for (const moment of recording.querySelectorAll<HTMLElement>(
+  for (const moment of document.querySelectorAll<HTMLElement>(
     "[data-play-from]",
   )) {
     moment.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       playFrom(Number(moment.dataset.playFrom));
+      // The list of moments is below the player, often too far to see both.
+      recording.scrollIntoView({
+        block: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
     });
   }
 
