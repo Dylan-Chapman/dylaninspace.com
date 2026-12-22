@@ -1,11 +1,13 @@
 /**
- * The site's entries as pages and lists show them: the published pieces and
- * images, newest first, with their links, glyphs, tags and reading times.
+ * The site's entries as pages and lists show them: the published pieces,
+ * images and recordings, newest first, with their links, glyphs, tags and
+ * reading times.
  */
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import { inFilePixels } from "@/utils/measured-pixels";
+import { lengthOf } from "@/recording-files";
 import { relatedTo } from "@/utils/related";
 
 export type Piece = CollectionEntry<"writing">;
@@ -15,7 +17,8 @@ export type Piece = CollectionEntry<"writing">;
  * spans.
  */
 export type ImageEntry = CollectionEntry<"images"> & { measuredScale: number };
-type Entry = Piece | CollectionEntry<"images">;
+export type Recording = CollectionEntry<"recordings">;
+type Entry = Piece | CollectionEntry<"images"> | Recording;
 
 // Drafts are shown by the dev server only, so they can be read in place
 // before they're published.
@@ -33,6 +36,11 @@ export async function images(): Promise<ImageEntry[]> {
   return all.map(inFilePixelsOf).sort((a, b) => newestFirst(a.data, b.data));
 }
 
+export async function recordings(): Promise<Recording[]> {
+  const all = await getCollection("recordings", published);
+  return all.sort((a, b) => newestFirst(a.data, b.data));
+}
+
 function inFilePixelsOf(image: CollectionEntry<"images">): ImageEntry {
   try {
     const { data, scale } = inFilePixels(image.data);
@@ -47,9 +55,19 @@ function inFilePixelsOf(image: CollectionEntry<"images">): ImageEntry {
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
 export const imageHref = (image: CollectionEntry<"images">) =>
   `/photography/${image.id}`;
+export const recordingHref = (recording: Recording) =>
+  `/recordings/${recording.id}`;
 
-const hrefOf = (entry: Entry) =>
-  entry.collection === "writing" ? pieceHref(entry) : imageHref(entry);
+function hrefOf(entry: Entry) {
+  switch (entry.collection) {
+    case "writing":
+      return pieceHref(entry);
+    case "images":
+      return imageHref(entry);
+    case "recordings":
+      return recordingHref(entry);
+  }
+}
 
 /** The published entries related to one, newest first, for the list at the end of its page. */
 export async function relatedEntries(entry: Entry) {
@@ -63,6 +81,7 @@ export async function relatedEntries(entry: Entry) {
   const all = [
     ...(await getCollection("writing")),
     ...(await getCollection("images")),
+    ...(await getCollection("recordings")),
   ].map(relatable);
   return relatedTo(relatable(entry), all)
     .map((related) => related.entry)
@@ -92,8 +111,12 @@ export function neighborsOf<T extends Entry>(
   return { newer: link(list[i - 1]), older: link(list[i + 1]) };
 }
 
-const kindOf = (entry: Entry) =>
-  entry.collection === "writing" ? "Writing" : "Photograph";
+const KINDS = {
+  writing: "Writing",
+  images: "Photograph",
+  recordings: "Recording",
+};
+const kindOf = (entry: Entry) => KINDS[entry.collection];
 
 /** The glyph chosen for an entry in the glyph explorer, or else one drawn from its slug. */
 export const glyphOf = (entry: Entry): GlyphChoice =>
@@ -135,6 +158,16 @@ export async function archive() {
       length: undefined,
       excerpt: image.data.description,
       glyph: glyphOf(image),
+    })),
+    ...(await recordings()).map((recording) => ({
+      slug: recording.id,
+      title: recording.data.title,
+      href: recordingHref(recording),
+      date: recording.data.date,
+      kind: kindOf(recording),
+      length: lengthOf(recording),
+      excerpt: recording.data.description,
+      glyph: glyphOf(recording),
     })),
   ];
   return rows.sort(newestFirst);

@@ -9,9 +9,10 @@ Notes open without a script.
 ## Folders
 
 ```text
-src/pages/                 one file per route: the home page, writing/ and photography/ (each a list and a
-                           page per entry), the archive and the 404 page, and files made when the site is
-                           built: the favicons, the share images, an image's stars and star details for its
+src/pages/                 one file per route: the home page, writing/, photography/ and recordings/ (each a
+                           list and a page per entry), the archive and the 404 page, and files made when
+                           the site is built: the favicons, the share images, a recording's audio and
+                           spectrogram, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
                            check and the glyph explorer are built only by the dev server (npm run dev →
@@ -19,7 +20,7 @@ src/pages/                 one file per route: the home page, writing/ and photo
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
-                           archive or the 404 page), PiecePage and ImagePage
+                           archive or the 404 page), PiecePage, ImagePage and RecordingPage
 src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
@@ -44,6 +45,7 @@ src/components/images/     an image's page: the image card, the list of images (
                            choose, rings and names, the stars and how they're drawn, and
                            star-description/, which writes the panel's sentences and details about
                            a star, one module for each thing it describes
+src/components/recordings/ a recording's player, with its spectrogram and moments
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, and the
                            line a list shows when it's empty
@@ -56,7 +58,8 @@ src/utils/                 plain functions with no Astro imports: seeded random 
                            the moon's phase, reference card text, the sizes and distances of
                            photographed objects and the others in view, the part of a
                            photograph a trip shows, where labels go, where the archives are
-                           served, and reading and writing an image's star data.
+                           served, reading and writing an image's star data, and the names of the files a
+                           recording's spectrogram is saved in.
                            sky/ works out where a photograph is in the sky from its plate solve,
                            how to find it, and the finder chart's views; its JSON files hold the
                            bright stars and the constellations' figures, fetched by
@@ -74,24 +77,27 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            the images made from them by npm run grain
 scripts/                   tools that aren't part of the site: make-grain.mjs (npm run grain),
                            fetch-stars.ts (npm run stars), fetch-catalog.ts (npm run catalog),
-                           fetch-sky-charts.ts (npm run sky-charts), astro-beside-dev.ts, which runs
+                           fetch-sky-charts.ts (npm run sky-charts), make-spectrogram.ts (npm run
+                           spectrogram), make-sample-recording.ts (npm run sample-recording), which makes
+                           the sample recording's sounds, astro-beside-dev.ts, which runs
                            the builds' Astro steps in a copy of the project while the dev server is
                            running, check-samples.mjs, which checks the Pinwheel's Wikipedia link and
                            that the draft stays out of the samples, and check-comments.ts, which finds
                            lines of wrapped comments wider than Prettier wraps code.
-                           shared/ holds what they share, such as asking the archives and saving
-                           their answers; stars/ and catalog/ hold the parts of the two fetching
-                           scripts, grain/ the part of make-grain.mjs that makes the sky's haze
-                           repeat without a line, and comments/ the part of check-comments.ts that
-                           finds the lines
+                           shared/ holds what they share, such as asking the archives and saving their
+                           answers; stars/ and catalog/ hold the parts of the two fetching scripts, grain/
+                           the part of make-grain.mjs that makes the sky's haze repeat without a line,
+                           spectrogram/ the math of make-spectrogram.ts, and comments/ the part of
+                           check-comments.ts that finds the lines
 src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
                            sky), and the site's glyph
-src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
-                           per piece, images/ a folder per image in Photography, holding its index.mdx,
-                           photographs, what the scripts fetched for it and labels.json, what's chosen
-                           about its labels in the dev server's viewer, and site/ the Lately passage,
-                           when there is one. Each entry folder has a _template.mdx to copy; files
-                           starting with an underscore are left out
+src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file per
+                           piece, images/ a folder per image in Photography, holding its index.mdx,
+                           photographs, what the scripts fetched for it and labels.json, what's chosen about
+                           its labels in the dev server's viewer, recordings/ a folder per recording, holding
+                           its index.mdx, audio file and spectrogram, and site/ the Lately passage, when
+                           there is one. Each entry folder has a _template.mdx to copy; files starting with
+                           an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
                            long title, built in place of the site's own entries by npm run build:samples,
                            which the GitHub workflow runs on every push. They are never part of the site
@@ -102,6 +108,7 @@ src/entries.ts             reading the collections for pages: published entries 
 src/astronomy.ts           what an astrophotography image's page shows from the files the scripts
                            saved in its folder: its star data, its object sizes and the layers of its
                            side view
+src/recording-files.ts     what a recording's page plays and draws, from the files in its folder
 design/                    reference material that is not built: the concept images and the Markdown
                            style guide
 public/                    files served as they are
@@ -138,12 +145,12 @@ A test that shows a bug the code still has is marked with `it.fails` and a one-l
 Code may import only from its own folder and the folders listed after it:
 
 ```text
-pages  →  layouts  →  site, general  →  home, entries, pieces, images  →  common  →  art  →  utils
+pages  →  layouts  →  site, general  →  home, entries, pieces, images, recordings  →  common  →  art  →  utils
 ```
 
 Each name between `layouts` and `utils` is a folder in `components/`.
 Folders listed together don't import from each other.
-`src/entries.ts` and `src/astronomy.ts` are used by pages only.
+`src/entries.ts`, `src/astronomy.ts` and `src/recording-files.ts` are used by pages only, except that the header reads the entries to leave Recordings out of the navigation while there are none.
 Inside `components/images/`, the same rule goes for the folders the viewer is made of:
 
 ```text
@@ -157,7 +164,7 @@ Art components import only from `utils`, so they can be used on any surface and 
 
 ## Page shells
 
-Every page is built on one of four shells in `src/layouts/`, so pages share the same edges and spacing and a new page only supplies its content:
+Every page is built on one of five shells in `src/layouts/`, so pages share the same edges and spacing and a new page only supplies its content:
 
 - `HomePage`: the introduction and the site's glyph on the dusk sky, then the content, which overlaps the hills.
 - `IndexPage`: a heading on the sky, then a list, for a section page or the archive, or links elsewhere for the 404 page.
@@ -166,6 +173,7 @@ Every page is built on one of four shells in `src/layouts/`, so pages share the 
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen, then a sheet of paper with the heading, the text and, for astrophotography, "In the sky" and the observation log.
   The photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
   What the viewer and its 3D view do is in [`viewer.md`](viewer.md).
+- `RecordingPage`: a sheet of paper with the heading and the text, then the player with the spectrogram as wide as the paper, the moments and how it was recorded.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a grid.
 Everything lines up with the edges of the header's rule (`page-width`).
@@ -258,6 +266,15 @@ A reader needs the details of only the stars they choose, so the site serves the
 
 The 3D view (`components/images/depth/`) draws with WebGL2 and no library.
 Its code loads only when a reader opens it.
+
+## Spectrograms
+
+`npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
+It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
+The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, `pitch-scale.ts` spaces pitches about as far apart as they sound, and `ink.ts` turns loudness into how dark to print.
+The ink is the image's opacity, and the page uses it as a mask over its text color, so the drawing always matches the text.
+`spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
+The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 
 ## Object sizes
 

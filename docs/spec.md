@@ -2,7 +2,7 @@
 
 **Status:** The redesign is merged, and nothing is deployed yet.
 The old site is kept at the git tag `archive/blog-v1`; none of its entries are brought over, so the new site starts empty.  
-**Design principle:** A quiet place to read Dylan's writing and look at Dylan's photographs, with the smallest site that does so.
+**Design principle:** A quiet place to read Dylan's writing, look at Dylan's photographs and hear Dylan's recordings, with the smallest site that does so.
 
 This document says what the site has, why, and what it leaves out.
 How the viewer and its views behave is in [`viewer.md`](viewer.md), and how the code is arranged is in [`architecture.md`](architecture.md).
@@ -19,15 +19,14 @@ The concept images in `design/concepts/` were made with an image generator while
 
 1. **Writing:** pieces that are comfortable to read at any length, with notes beside the text on wide screens.
 2. **Photography:** photographs shown large and sharp, with an observation log for astrophotography.
-3. **An introduction:** who Dylan is, briefly, at the top of the home page.
-4. An **archive** of every entry, newest first.
-5. A look that is recognizably this site's own: the sky and paper surfaces, generated glyphs, and the moon phase.
-6. Fast pages that work without JavaScript, with fonts and images served from the site itself.
+3. **Recordings:** short field recordings, each with a drawing of its sound.
+4. **An introduction:** who Dylan is, briefly, at the top of the home page.
+5. An **archive** of every entry, newest first.
+6. A look that is recognizably this site's own: the sky and paper surfaces, generated glyphs, and the moon phase.
+7. Fast pages that work without JavaScript, with fonts and images served from the site itself.
 
 ### Explicit non-goals for now
 
-- A Recordings section, for field recordings.
-  It's planned, and joins the navigation with the first recording, so there's never an empty section.
 - Projects and Notes sections.
   They may come back later; ask before adding them.
 - An About page.
@@ -62,13 +61,16 @@ The concept images in `design/concepts/` were made with an image generator while
   An image's date is when its photograph was first shared anywhere, so photographs shared elsewhere before the site existed keep their own dates rather than all taking the site's first weeks.
   New photographs appear at the top, but an older one added to the site later takes its place by its old date, farther down, where a returning reader may not notice it.
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
-- **Archive:** every entry under the year it was published, or for an image, the year its photograph was first shared, on a sheet of paper for each year, with its date, whether it is writing or a photograph, a line of text and its glyph.
+- **Recordings:** every recording, newest first by when it was shared, in a list on paper over the sky, with its length.
+  The section joins the navigation and the sitemap with the first published recording, so the site never shows an empty section.
+- **A recording:** on a sheet of paper, its heading, a short text, the player, the spectrogram, the moments and how it was recorded, then any related entries and links to the newer and older recording.
+- **Archive:** every entry under the year it was published, or for an image or a recording, the year it was first shared, on a sheet of paper for each year, with its date, whether it is writing, a photograph or a recording, a line of text and its glyph.
 
 Entries of any kind can be related, such as an essay about something noticed in a photograph.
 Only one of the two has to name the other, and each page then lists the other under "Related", so a reader who starts at either finds both.
 An entry belongs to the section of its main part, so a photograph with a long text is still in Photography; two things that each stand on their own are two related entries.
 
-Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
+Entries have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
 An astrophotography image's viewer can also have a side view, which pulls the photograph apart along the line from Earth, to show that what looks close together on the sky can be very far apart.
 It's another way of looking at the photograph, so it's in the viewer beside the photograph and the 3D view, rather than on the paper, where a drawing made of light would clash with the ink.
@@ -83,6 +85,23 @@ It goes in the heading because a reader wants to know what they're looking at be
 It isn't in small capitals like the dates, since two lines of them under the title would read like a form, and the names read better as words than as codes.
 
 When the photographed object has an article on English Wikipedia, a link on its own line after the text gives the article's title, such as "Rosette Nebula on Wikipedia ↗".
+
+### A recording's page
+
+This is a first, rough version, and the ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
+
+A recording is a couple of minutes long at most, so its spectrogram shows all of it at once, both what has played and what is still to come.
+The spectrogram is printed in the text's ink on the paper, with time from left to right, pitch from low to high, and darker ink for louder sound.
+It has no numbers for pitch, and only the start and end for time, so it reads as a drawing of the sound rather than an instrument's screen.
+The recording's steady background is left as bare paper, so what stands out to the ear stands out in the drawing.
+
+A few moments, chosen by hand, are numbered over the spectrogram and listed under it with a few words each.
+Choosing one, or any point on the spectrogram, plays the recording from there, and a line crosses the drawing as it plays.
+Without JavaScript the browser's own player still plays the recording, and each moment opens the audio file at its time.
+
+Under the spectrogram, a sentence or two says what the recording sounds like, for someone who can't hear it.
+The heading says when and where it was recorded, and the place is only as exact as the photographs', such as "Oklahoma".
+The recorder, the microphones and other details come last, since they matter to the fewest readers.
 
 ### In the sky
 
@@ -178,7 +197,7 @@ Fetching stars farther out would put stars in that dark sky, but the image's sta
 
 ### Every page
 
-Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
+Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels, and RECORDINGS once there is one) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 
 ## 4. Visual rules
 
@@ -187,7 +206,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels)
 **Drawings on the sky and on paper:** the sky is the world, and paper is where things about it are written down.
 
 - Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as filled shapes and silhouettes, without outlines or shading lines.
-- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation.
+- Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation, such as the sound in a spectrogram.
   Glyphs are made things, so they can also be shown on the sky, as on the home page.
 - A drawing that is neither part of the world nor a record of something is decoration, and is left out.
 

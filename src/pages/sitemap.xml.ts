@@ -1,16 +1,29 @@
 // Every page a search engine should find, with the date each piece was
-// published. Images leave the date out, since theirs is when the photograph
-// was first shared anywhere, which can be years before its page existed.
+// published. Images and recordings leave the date out, since theirs is when
+// they were first shared anywhere, which can be years before the page existed.
 import type { APIRoute } from "astro";
-import { imageHref, images, pieceHref, pieces } from "@/entries";
+import {
+  imageHref,
+  images,
+  pieceHref,
+  pieces,
+  recordingHref,
+  recordings,
+} from "@/entries";
 
 const SECTIONS = ["/", "/writing", "/photography", "/archive"];
 
 export const GET: APIRoute = async ({ site }) => {
+  const allRecordings = await recordings();
+  const sections = [
+    ...SECTIONS,
+    ...(allRecordings.length > 0 ? ["/recordings"] : []),
+  ];
   const pages = [
-    ...SECTIONS.map((path) => ({ path, date: undefined })),
+    ...sections.map((path) => ({ path, date: undefined })),
     ...(await pieces()).map((p) => ({ path: pieceHref(p), date: p.data.date })),
     ...(await images()).map((i) => ({ path: imageHref(i), date: undefined })),
+    ...allRecordings.map((r) => ({ path: recordingHref(r), date: undefined })),
   ];
   const urls = pages.map(
     ({ path, date }) =>

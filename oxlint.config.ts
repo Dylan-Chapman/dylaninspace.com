@@ -10,7 +10,7 @@ const IMPORT_ORDER = [
   ["pages"],
   ["layouts"],
   ["site", "general"],
-  ["home", "entries", "pieces", "images"],
+  ["home", "entries", "pieces", "images", "recordings"],
   ["common"],
   ["art"],
   ["utils"],
@@ -23,6 +23,9 @@ const IMAGES_ORDER = [
   ["panel"],
   ["shared"],
 ];
+
+/** The modules in `src/` that prepare entries for pages. */
+const PAGE_MODULES = ["entries", "astronomy", "recording-files"];
 
 const TOP_LEVEL = ["pages", "layouts"];
 
@@ -49,7 +52,8 @@ const notAfter = (order: string[][], level: number, folder: string) =>
  * folders before it or beside it, whether the import starts with `@/` or
  * `../`. A relative import is judged by the folder name after its `../`s,
  * so a folder inside one of these must not share a name with another.
- * Only pages may import `src/entries.ts` and `src/astronomy.ts`; their
+ * Only pages may import the modules in `PAGE_MODULES`, except that the header
+ * reads the entries to leave a section with none out of the navigation. The
  * pattern matches the name with nothing or `.ts` after it, so imports from
  * `components/entries` still pass.
  */
@@ -62,7 +66,9 @@ function importPatternsFor(folder: string, level: number) {
       message,
     },
     folder !== "pages" && {
-      regex: String.raw`^(@/|(\.\./)+)(entries|astronomy)(\.ts)?$`,
+      regex: String.raw`^(@/|(\.\./)+)(${PAGE_MODULES.filter(
+        (module) => !(folder === "site" && module === "entries"),
+      ).join("|")})(\.ts)?$`,
       message,
     },
   ].filter((pattern) => pattern !== false);

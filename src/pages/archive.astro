@@ -5,12 +5,12 @@ import Archive from "@/components/entries/Archive.astro";
 import { archive } from "@/entries";
 
 const entries = await archive();
+const lede = entries.some(({ kind }) => kind === "Recording")
+  ? "Everything I’ve written, photographed and recorded, newest first."
+  : "Everything I’ve written and photographed, newest first.";
 ---
 
-<IndexPage
-  title="Archive"
-  lede="Everything I’ve written and photographed, newest first."
->
+<IndexPage title="Archive" lede={lede}>
   {entries.length > 0 ? (
     <Archive entries={entries} />
   ) : (

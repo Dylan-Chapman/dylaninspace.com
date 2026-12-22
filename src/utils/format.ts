@@ -18,6 +18,12 @@ export function formatDate(date: Date) {
   return `${month} ${day}, ${year}`;
 }
 
+/** A length of time, or a moment in a recording, as minutes and seconds, such as "1:05". */
+export function clockTime(seconds: number) {
+  const whole = Math.floor(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
 /**
  * The span from the first date to the last, written as briefly as reads
  * clearly: "Jan 3–10, 2023", "Dec 28, 2022 – Jan 4, 2023".

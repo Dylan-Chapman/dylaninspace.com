@@ -1,0 +1,117 @@
+---
+/**
+ * A recording's audio player, its spectrogram printed in ink on the paper,
+ * what it sounds like, and its marked moments. Without JavaScript the
+ * browser's own player still plays it, and each moment links to the audio
+ * file at its time. With JavaScript, a line crosses the spectrogram as the
+ * recording plays, and choosing a moment or a point on the spectrogram plays
+ * from there.
+ */
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import { clockTime } from "@/utils/format";
+
+interface Props {
+  /** The address of the audio file. */
+  audio: string;
+  /** The address of the spectrogram, whose ink is its opacity. */
+  spectrogram: string;
+  /** How long the recording is. */
+  seconds: number;
+  /** What the recording sounds like, for someone who can't hear it. */
+  sound: string;
+  /** The moments worth pointing out, in order, each at a time in seconds. */
+  moments: { at: number; label: string }[];
+}
+
+const { audio, spectrogram, seconds, sound, moments } = Astro.props;
+const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
+---
+
+<section
+  class="mt-12"
+  aria-label="Recording"
+  data-recording
+  data-seconds={seconds}
+>
+  <audio
+    class="mx-auto w-full max-w-160"
+    controls
+    preload="metadata"
+    src={audio}
+    aria-describedby="sound"
+  ></audio>
+
+  {/* The numbers over the drawing repeat the list of moments under it, so screen readers skip them. */}
+  <ol class="relative mt-10 h-6" aria-hidden="true">
+    {moments.map(({ at }, i) => (
+      <li
+        class="caption absolute bottom-1 -translate-x-1/2 text-accent"
+        style={`left: ${across(at)}`}
+      >
+        {i + 1}
+      </li>
+    ))}
+  </ol>
+  <div class="relative border-y border-rule" data-spectrogram>
+    <div
+      role="img"
+      aria-label="The recording’s spectrogram, a drawing of its pitches over time"
+      class="h-56 bg-ink mask-size-[100%_100%] mask-no-repeat md:h-80"
+      style={`mask-image: url("${spectrogram}")`}
+    ></div>
+    {moments.map(({ at }) => (
+      <div
+        class="absolute top-0 h-2 w-px bg-accent"
+        style={`left: ${across(at)}`}
+      ></div>
+    ))}
+    <div
+      class="pointer-events-none absolute inset-y-0 left-0 w-px bg-accent"
+      data-playhead
+      hidden
+    ></div>
+  </div>
+  <div class="caption mt-2 flex justify-between" aria-hidden="true">
+    <span>{clockTime(0)}</span>
+    <span>{clockTime(seconds)}</span>
+  </div>
+
+  <div class="reading-width mx-auto mt-6">
+    <p class="font-serif text-lg leading-snug text-ink-muted italic" id="sound">
+      {sound}
+    </p>
+    <p class="caption mt-4">
+      Time runs from left to right and pitch from low to high, and darker ink is
+      a louder sound.
+    </p>
+    <p class="caption mt-1" data-spectrogram-hint hidden>
+      Choose any point on the drawing to hear it from there.
+    </p>
+    {moments.length > 0 && (
+      <div class="mt-12">
+        <SectionLabel>Moments</SectionLabel>
+        <ol>
+          {moments.map(({ at, label }, i) => (
+            <li class="border-b border-rule last:border-b-0">
+              <a
+                href={`${audio}#t=${at}`}
+                class="group grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2 py-3"
+                data-play-from={at}
+              >
+                <span class="caption text-accent">{i + 1}</span>
+                <span class="font-serif text-lg leading-snug group-hover:text-accent">
+                  {label}
+                </span>
+                <span class="caption">{clockTime(at)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  import "./recording-player";
+</script>

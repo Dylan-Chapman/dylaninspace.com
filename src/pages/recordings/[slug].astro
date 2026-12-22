@@ -1,0 +1,71 @@
+---
+import { render } from "astro:content";
+import RecordingPage from "@/layouts/RecordingPage.astro";
+import { mdxComponents } from "@/components/pieces/mdx-components";
+import { shareImageAlt } from "@/utils/glyphs/glyph-images";
+import {
+  glyphOf,
+  neighborsOf,
+  recordingHref,
+  recordings,
+  relatedEntries,
+  type Recording,
+} from "@/entries";
+import { filesOf, lengthOf } from "@/recording-files";
+
+export async function getStaticPaths() {
+  const all = await recordings();
+  return all.map((recording) => ({
+    params: { slug: recording.id },
+    props: { recording, ...neighborsOf(all, recording, recordingHref) },
+  }));
+}
+
+const { recording, newer, older } = Astro.props as {
+  recording: Recording;
+} & ReturnType<typeof neighborsOf>;
+const {
+  title,
+  subtitle,
+  description,
+  date,
+  recorded,
+  place,
+  sound,
+  moments,
+  log = {},
+} = recording.data;
+const { audio, format, seconds } = filesOf(recording);
+const { Content } = await render(recording);
+const href = recordingHref(recording);
+---
+
+<RecordingPage
+  slug={recording.id}
+  title={title}
+  lede={subtitle}
+  description={description}
+  details={{ recorded, place, date, length: lengthOf(recording) }}
+  recording={{
+    // The dev server can't play a page's file from the middle, so it plays the file in the entry's folder.
+    audio: import.meta.env.DEV
+      ? `/${audio.replaceAll("\\", "/")}`
+      : `${href}/recording.${format}`,
+    spectrogram: `${href}/spectrogram.webp`,
+    seconds,
+    sound,
+    moments,
+  }}
+  log={Object.entries(log).map(([label, value]) => ({ label, value }))}
+  newer={newer}
+  older={older}
+  related={await relatedEntries(recording)}
+  share={{
+    src: `/share/recordings/${recording.id}.png`,
+    alt: shareImageAlt(glyphOf(recording), "The recording’s glyph"),
+    width: 1200,
+    height: 630,
+  }}
+>
+  <Content components={mdxComponents} />
+</RecordingPage>

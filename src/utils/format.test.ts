@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateRange, formatDate } from "./format";
+import { clockTime, dateRange, formatDate } from "./format";
 
 const dates = (...days: string[]) => days.map((day) => new Date(day));
 
@@ -12,6 +12,15 @@ describe("a date", () => {
     expect(formatDate(new Date("2026-12-02T23:30Z"))).toBe("Dec 2, 2026");
     expect(formatDate(new Date("2026-12-02T00:30Z"))).toBe("Dec 2, 2026");
   });
+});
+
+it.each([
+  [0, "0:00"],
+  [4.9, "0:04"],
+  [65, "1:05"],
+  [600, "10:00"],
+])("%d seconds is %s on a clock", (seconds, clock) => {
+  expect(clockTime(seconds)).toBe(clock);
 });
 
 describe("a range of dates", () => {

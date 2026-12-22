@@ -7,12 +7,14 @@ Older code identifiers that use a word listed under "Instead of" are renamed whe
 ## How the terms fit together
 
 ```
-Site               Writing · Photography, plus the archive
+Site               Writing · Photography · Recordings, plus the archive
 ├ Entry            anything with its own page and date
 │ ├ Piece          an entry under Writing
 │ │   notes, figures, callouts, reference cards
-│ └ Image          an entry under Photography
-│     In the sky, observation log, 3D view (astrophotography only)
+│ ├ Image          an entry under Photography
+│ │   In the sky, observation log, 3D view (astrophotography only)
+│ └ Recording      an entry under Recordings
+│     spectrogram, moments
 └ Archive          every entry, newest first
 
 Surface            the sky every page is, and the paper laid on it
@@ -21,9 +23,9 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 
 ## Terms
 
-- **Section:** One of the top-level parts of the site in the main navigation: Writing and Photography.
+- **Section:** One of the top-level parts of the site in the main navigation: Writing, Photography and Recordings.
   Instead of: category, area.
-- **Entry:** Anything with its own page and a date that appears in the archive: a piece or an image.
+- **Entry:** Anything with its own page and a date that appears in the archive: a piece, an image or a recording.
   Instead of: post, item, content (except in the skip link's "Skip to content", which screen reader users expect).
 - **Piece:** An entry under Writing.
   Its **tags** (essay, reflection and so on) are shown with it; there is no separate section for each.
@@ -32,10 +34,17 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Page text calls it a photograph, as in "All photographs"; "image" is the name in the docs and code.
   The text can go on to show how the photograph was made, with figures.
   Instead of: photo post, gallery, shot.
+- **Recording:** An entry under Recordings: one short field recording with a title, a spectrogram and text.
+  Instead of: track, clip, audio post.
+- **Spectrogram:** The drawing of a recording on its page, with time from left to right, pitch from low to high, and darker ink for louder sound.
+  Instead of: sonogram, waveform (which draws something else), visualizer.
+- **Moment:** A point in a recording that Dylan has marked, with a time and a few words on what is heard there.
+  Choosing it plays the recording from there.
+  Instead of: marker, cue, annotation, chapter.
 - **Astrophotography:** An image of the night sky.
   Its page adds where it is in the sky, under "In the sky", and an observation log.
   Instead of: astro, deep-sky post.
-- **Tag:** A word shown with a piece or an image that says what it is or what it is about, such as essay or nebula.
+- **Tag:** A word shown with an entry that says what it is or what it is about, such as essay or nebula.
   Instead of: category, kind (for this).
 - **In the sky:** The section between an astrophotography image's text and its observation log that shows anyone where the photograph is in the sky, as seen from the site, ending in the finder chart.
   It needs a plate solve.
@@ -60,7 +69,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: star map, sky map.
 - **Starless:** A version of a photograph with its stars removed, used by the 3D view so the stars can be drawn at their own distances.
   Instead of: star-removed, nebula-only.
-- **Archive:** The list of every entry, newest first and grouped by year, with its date, whether it is writing or a photograph, and its glyph.
+- **Archive:** The list of every entry, newest first and grouped by year, with its date, whether it is writing, a photograph or a recording, and its glyph.
   Instead of: index, feed, blog.
 - **Related:** Two entries that link to each other at the end of their pages, because one names the other in its frontmatter.
   Instead of: see also, linked, connected.
@@ -103,7 +112,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: moon widget.
 - **Page heading:** The top of every page: a label, the title, a line under it, an entry's details and a short accent rule.
   Instead of: page title, header (for this).
-- **Page shell:** The layout a page is built on: home, section page, piece or image.
+- **Page shell:** The layout a page is built on: home, section page, piece, image or recording.
   It places the header, the page heading, what the page holds and the footer.
   Instead of: template, wrapper.
 - **Label:** Small uppercase mono text for dates, kinds, navigation and other details.
@@ -120,8 +129,8 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 
 ## Words to keep out of page text
 
-- **"Post" and "blog".** The site is a collection of pieces and images, not a blog.
+- **"Post" and "blog".** The site is a collection of pieces, images and recordings, not a blog.
   Use "entry" when it doesn't matter which.
 - **"Series".** The old site had series; this one doesn't.
 - **"Note" for anything but a note.** The home page's short rose passage is labeled "Lately", not "A note".
-- **"Content".** Name what it is: a piece, an image, the text.
+- **"Content".** Name what it is: a piece, an image, a recording, the text.

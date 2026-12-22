@@ -1,0 +1,30 @@
+---
+import IndexPage from "@/layouts/IndexPage.astro";
+import Paper from "@/components/common/Paper.astro";
+import EmptyState from "@/components/common/EmptyState.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+import { recordingHref, recordings, tagsOf } from "@/entries";
+import { lengthOf } from "@/recording-files";
+
+const entries = (await recordings()).map((recording) => ({
+  title: recording.data.title,
+  href: recordingHref(recording),
+  kind: tagsOf(recording),
+  date: recording.data.date,
+  length: lengthOf(recording),
+  description: recording.data.description,
+}));
+---
+
+<IndexPage
+  title="Recordings"
+  lede="Short recordings of the world outside, newest first."
+>
+  {entries.length > 0 ? (
+    <Paper seed="all-recordings" class="max-w-4xl">
+      <EntryList entries={entries} />
+    </Paper>
+  ) : (
+    <EmptyState>No recordings here yet.</EmptyState>
+  )}
+</IndexPage>

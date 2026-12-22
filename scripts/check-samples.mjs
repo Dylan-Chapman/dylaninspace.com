@@ -60,10 +60,12 @@ if (
   process.exit(1);
 }
 
-// Only the essay names the photograph, so the photograph's link shows that naming works both ways.
+// Only the essay and the recording name the photographs, so the photographs' links show that naming works both ways.
 const related = {
   "photography/the-rosette-nebula": "/writing/a-sample-essay",
   "writing/a-sample-essay": "/photography/the-rosette-nebula",
+  "photography/orion-over-the-barn": "/recordings/a-made-up-recording",
+  "recordings/a-made-up-recording": "/photography/orion-over-the-barn",
 };
 for (const [page, link] of Object.entries(related)) {
   const html = fs.readFileSync(path.join(built, page, "index.html"), "utf-8");

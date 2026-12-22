@@ -1,0 +1,95 @@
+---
+/**
+ * The shell for a recording: a sheet of paper on the sky with the heading
+ * centered at its top, the text in a column under it, then the player with
+ * the spectrogram as wide as the paper, and how it was recorded. The page
+ * ends with any related entries, then links to the newer and older recording.
+ */
+import Page from "@/layouts/Page.astro";
+import DetailList from "@/components/common/DetailList.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
+import Paper from "@/components/common/Paper.astro";
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
+import RelatedEntries from "@/components/entries/RelatedEntries.astro";
+import RecordingPlayer from "@/components/recordings/RecordingPlayer.astro";
+import type { ShareImage } from "@/components/general/SeoHead.astro";
+import type { ComponentProps } from "astro/types";
+import type { EntryLink } from "@/utils/links";
+
+interface Props {
+  title: string;
+  lede?: string;
+  /** The entry's slug, which decides how its paper's deckled edges fall. */
+  slug: string;
+  description?: string;
+  details: { recorded: Date; place: string; date: Date; length: string };
+  recording: ComponentProps<typeof RecordingPlayer>;
+  /** How it was recorded, such as the recorder and the microphones. */
+  log: { label: string; value: string }[];
+  share?: ShareImage;
+  /** The newer and older recording, linked at the end of the page. */
+  newer?: EntryLink;
+  older?: EntryLink;
+  /** The entries related to this one, listed before the newer and older ones. */
+  related?: ComponentProps<typeof RelatedEntries>["entries"];
+}
+
+const {
+  title,
+  lede,
+  slug,
+  description,
+  details,
+  recording,
+  log,
+  share,
+  newer,
+  older,
+  related = [],
+} = Astro.props;
+// Rendered first so that a recording with no text gets no space for it.
+const text = (await Astro.slots.render("default")).trim();
+---
+
+<Page
+  title={title}
+  description={description ?? lede}
+  share={share}
+  published={details.date}
+>
+  <div class="page-width">
+    <Paper
+      as="article"
+      seed={slug}
+      class="-mx-3 px-5 py-10 sm:mx-0 sm:px-10 md:px-14 md:pt-12 md:pb-14"
+    >
+      <PageHeading
+        size="entry"
+        centered
+        title={title}
+        lede={lede}
+        details={details}
+      />
+      {text && (
+        <div class="reading-width piece-body mx-auto mt-12">
+          <Fragment set:html={text} />
+        </div>
+      )}
+      <RecordingPlayer {...recording} />
+      {log.length > 0 && (
+        <section class="reading-width mx-auto mt-16">
+          <SectionLabel>How it was recorded</SectionLabel>
+          <DetailList items={log} class="mt-5" />
+        </section>
+      )}
+    </Paper>
+    <RelatedEntries entries={related} />
+    <EntryNeighbors
+      label="More recordings"
+      newer={newer}
+      older={older}
+      all={{ href: "/recordings", label: "All recordings" }}
+    />
+  </div>
+</Page>

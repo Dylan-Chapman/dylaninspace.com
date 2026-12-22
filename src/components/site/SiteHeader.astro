@@ -1,7 +1,11 @@
 ---
+import { recordings } from "@/entries";
+
+const hasRecordings = (await recordings()).length > 0;
 const nav = [
   { href: "/writing", label: "Writing" },
   { href: "/photography", label: "Photography" },
+  ...(hasRecordings ? [{ href: "/recordings", label: "Recordings" }] : []),
 ];
 // Built pages are folders, so their paths can end in a slash.
 const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
@@ -16,9 +20,9 @@ const current = (href: string) =>
     Dylan Chapman
   </a>
   <nav aria-label="Main">
-    <ul class="label flex items-center gap-3 text-ink-muted">
+    <ul class="label flex flex-wrap items-center gap-1.5 text-ink-muted sm:gap-3">
       {nav.map((item, i) => (
-        <li class="flex items-center gap-3">
+        <li class="flex items-center gap-1.5 sm:gap-3">
           {i > 0 && <span aria-hidden="true">/</span>}
           <a
             href={item.href}

@@ -1,9 +1,10 @@
 ---
 /**
  * An entry's kind, date and length in a label, such as
- * "Essay · Dec 2, 2026 · 9 min read". Leaves out whichever isn't given. For an
- * image, when its photograph was taken comes before the date, and the date is
- * then called the date it was shared, so the two can't be confused.
+ * "Essay · Dec 2, 2026 · 9 min read". Leaves out whichever isn't given. When
+ * a photograph was taken, or when and where a recording was made, comes before
+ * the date, and the date is then called the date it was shared, so the two
+ * can't be confused.
  * Each date stays on one line, so a narrow screen never breaks one in the
  * middle; a range of dates can break only after its dash.
  * With "stack-on-phones", each part gets a line of its own on phones and the
@@ -18,7 +19,11 @@ interface Props {
   date?: Date;
   /** The nights a photograph was taken. */
   taken?: Date[];
-  /** How long the entry is, such as "9 min read". */
+  /** The day a recording was made. */
+  recorded?: Date;
+  /** Where a recording was made. */
+  place?: string;
+  /** How long the entry is, such as "9 min read" or "1:05". */
   length?: string;
   /** On phones, put each part on a line of its own. */
   "stack-on-phones"?: boolean;
@@ -29,16 +34,24 @@ const {
   kind,
   date,
   taken = [],
+  recorded,
+  place,
   length,
   "stack-on-phones": stack = false,
   class: className,
 } = Astro.props;
 const dateText = date && formatDate(date);
+const wasShared = taken.length > 0 || recorded;
 const parts = [
   kind && { text: kind },
   taken.length > 0 && { text: `Taken ${dateRange(taken)}`, range: true },
+  recorded && {
+    text: `Recorded ${formatDate(recorded)}`,
+    datetime: recorded.toISOString().slice(0, 10),
+  },
+  place && { text: place },
   date && {
-    text: taken.length > 0 ? `Shared ${dateText}` : dateText,
+    text: wasShared ? `Shared ${dateText}` : dateText,
     datetime: date.toISOString().slice(0, 10),
   },
   length && { text: length },

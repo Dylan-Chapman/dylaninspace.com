@@ -1,0 +1,43 @@
+---
+# A template for a new recording. Each recording gets its own folder named for
+# its slug, holding an index.mdx copied from this file and the audio file, such
+# as the-creek-at-dawn/index.mdx and the-creek-at-dawn/creek.mp3. Files whose
+# names start with an underscore never become recordings.
+title: The creek at dawn
+subtitle: Two minutes beside the water, before the wind picked up.
+# When the recording was first shared anywhere, here or elsewhere. It decides
+# where the recording appears in lists.
+date: 2026-12-20
+# The day it was recorded.
+recorded: 2026-12-19
+# Where it was recorded, no more exactly than the state.
+place: Oklahoma
+description: A cardinal, a few chickadees and a slow creek.
+tags: [birdsong, water]
+# Entries to link at the end of the page, by their addresses. They link back,
+# so only one of the two needs to name the other.
+# related: [photography/the-rosette-nebula]
+# The audio file, as an .mp3 or .m4a. Listen to it for voices first. It's
+# published as it is, and phones can write the exact place inside it, so check
+# the details that npm run spectrogram lists. Run that on this folder after
+# adding the file, and again after changing it:
+#   npm run spectrogram -- src/content/recordings/the-creek-at-dawn
+audio: ./creek.mp3
+# What the recording sounds like, for someone who can't hear it.
+sound: >-
+  Water runs quietly over stones throughout.
+  A cardinal whistles from the left, and a few chickadees answer it.
+# A few moments worth pointing out, each at its time in seconds.
+moments:
+  - at: 12.5
+    label: The cardinal’s first whistle
+# How it was recorded, in this order. Any label works.
+log:
+  Recorder: The recorder’s name
+  Microphones: The microphones’ names
+  Time of day: Just after dawn
+# Shown only by the dev server until this line is removed.
+draft: true
+---
+
+A few lines about where I was and what I was hearing.

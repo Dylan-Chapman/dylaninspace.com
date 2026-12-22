@@ -46,13 +46,13 @@ const outline = z.object({
  */
 const sharpless = z.number().int().positive().optional();
 
-/** What every entry has, whether it's a piece or an image. */
+/** What every entry has, whether it's a piece, an image or a recording. */
 const entry = {
   title: z.string(),
   /** A line under the title saying more. */
   subtitle: z.string().optional(),
   /**
-   * When it was published, or for an image, when its photograph was first
+   * When it was published, or for an image or a recording, when it was first
    * shared anywhere.
    */
   date: z.coerce.date(),
@@ -321,9 +321,37 @@ const images = defineCollection({
       }),
 });
 
+const recordings = defineCollection({
+  loader: glob({ base: `${entries}/recordings`, pattern: "**/[^_]*.mdx" }),
+  schema: z.object({
+    ...entry,
+    /**
+     * The audio file in the entry's folder, such as `./creek.mp3`. The page
+     * needs its spectrogram, which `npm run spectrogram -- <the entry's
+     * folder>` draws. MP3 and M4A are the formats every browser plays.
+     */
+    audio: z.string().regex(/\.(mp3|m4a)$/, {
+      message: "Give the recording as an .mp3 or .m4a file.",
+    }),
+    /** The day it was recorded. */
+    recorded: z.coerce.date(),
+    /** Where it was recorded, no more exactly than a state, such as `Oklahoma`. */
+    place: z.string(),
+    /** What the recording sounds like, for someone who can't hear it. */
+    sound: z.string(),
+    /** A few moments worth pointing out, each by its time in seconds and what is heard. */
+    moments: z
+      .array(z.object({ at: z.number().nonnegative(), label: z.string() }))
+      .default([])
+      .transform((moments) => moments.toSorted((a, b) => a.at - b.at)),
+    /** How it was recorded, in the order to show it, such as `Microphones: A stereo pair`. */
+    log: z.record(z.string(), z.string()).optional(),
+  }),
+});
+
 /** The site's own text: the Lately passage on the home page. */
 const site = defineCollection({
   loader: glob({ base: "./src/content/site", pattern: "[^_]*.{md,mdx}" }),
 });
 
-export const collections = { writing, images, site };
+export const collections = { writing, images, recordings, site };
