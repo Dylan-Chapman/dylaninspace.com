@@ -19,8 +19,8 @@ What Dylan has said is under "Agreed".
   A drawing that moves feels natural in the sky and odd on paper.
 - The recording is drawn as a 3D landscape by default, over a small, flat drawing of the whole recording.
   It replaced a flat close view, which mostly repeated the small drawing at a larger size.
-- The drawing stays in plain starlight for now.
-  Color waits for a sweep of the whole site's colors, rather than being settled here first.
+- The drawing stays in plain starlight.
+  Color was tried on a real recording, and it took away from the drawing's elegance.
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -72,22 +72,20 @@ Also liked, with no place in the order yet:
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their pitch.
 
-### Color, for the site's color sweep
+### Color, tried and left out
 
-A trial drew clear sounds, such as whistles, in gold and noisy ones, such as wind, in cool gray, with brightness still showing loudness.
-
-- It worked well on the made-up recording: low coos that nearly blend into the wind in plain starlight stood out.
-- A sound counted as clear when it was 9 to 20 decibels stronger than the middle of the pitches around it, turning from gray to gold over that range.
-- Fast, rising chirps came out gray where they moved quickest, so that has to be fixed first, perhaps by measuring shorter stretches of sound.
-- Blues and violets would sink into the sky, and clay already marks the playing line and the moments.
-- Try it on a real recording before deciding.
+- The first trial drew clear sounds, such as whistles, in gold and noisy ones, such as wind, in cool gray, on the made-up recording.
+- The second colored a real, windy recording by how well the recorder's two microphones matched, first in sage, then ochre, then clay, with the rest in starlight.
+  The measurement worked: loud wind barely matched, and most loud bird calls did.
+  But distant birds matched badly too, so it didn't separate birds from wind, and it isn't something a visitor would wonder about.
+- Splitting the sound the same way removed nearly all the wind, but cut the ends off chirps, which sounded robotic.
+  The pitch handles let the reader leave out most of the wind more simply.
 
 ## References Dylan shared
 
 What to borrow from each is a suggestion, not a decision.
 
 - **[Dawn Chorus, "Bird songs to read along"](https://dawn-chorus.org/spectograms/)**: one short song at a time, printed in grainy dark ink with the fainter sounds in a warm second color.
-  - Its second color is an idea to borrow, though in the sky the color can say how clear a sound is instead.
 - **[Dawn Chorus Score](https://dawn-chorus.org/dawn-chorus-score/)**: a video in which the sun rises along a curve while each species has a row showing when it sings.
   - Borrow the rows: under the spectrogram, a line for each voice Dylan can name, showing when it's heard.
     Moments would then need an end as well as a start.
@@ -104,7 +102,7 @@ What to borrow from each is a suggestion, not a decision.
 
 ## Left for last, or left out
 
-- **Stereo position as a color**, for last and optional.
+- **Stereo position as a color**, left out along with the other colors.
   Two channels mostly give only left and right, and the difference in phase is ambiguous at high pitches when the microphones are spaced apart.
 - **Selecting and removing regions of any shape**, left out.
   It leaves artifacts that can be heard, and it feels like an editor rather than a page.
