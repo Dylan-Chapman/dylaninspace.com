@@ -28,6 +28,14 @@ describe("the ink", () => {
     quieter.forEach((value, i) => expect(value).toBeCloseTo(ink[i]));
   });
 
+  it("still reaches full for the loudest call when wind rumbles louder", () => {
+    const calls = Float32Array.from([...background, ...call]);
+    const withRumble = Float32Array.from([...calls, 1, 1]);
+    const aboveRumble = withRumble.subarray(0, calls.length);
+    expect(inkFor(withRumble)[calls.length - 1]).toBeLessThan(1);
+    expect(inkFor(withRumble, aboveRumble)[calls.length - 1]).toBe(1);
+  });
+
   it("is none at all for silence", () => {
     expect([...inkFor(new Float32Array(10))]).toEqual(new Array(10).fill(0));
   });

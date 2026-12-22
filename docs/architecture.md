@@ -273,6 +273,7 @@ Its code loads only when a reader opens it.
 `npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
 It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
 The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each pitch in a short stretch of sound, `spectrogram.ts` does that across the recording, `pitch-scale.ts` spaces pitches about as far apart as they sound, and `ink.ts` turns loudness into how dark to print.
+Full ink is set by the loudest sounds above 300 Hz, since wind across a microphone rumbles below that and can be much louder than everything else.
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.

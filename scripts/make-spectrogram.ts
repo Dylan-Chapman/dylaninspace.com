@@ -22,6 +22,7 @@ import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { run } from "./shared/ffmpeg.ts";
 import { inkFor } from "./spectrogram/ink.ts";
+import { heightOfPitch } from "./spectrogram/pitch-scale.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
 const SAMPLE_RATE = 44_100;
@@ -29,6 +30,9 @@ const SAMPLE_RATE = 44_100;
 const COLUMNS_PER_SECOND = 100;
 const WIDEST_WEBP = 16_383;
 const ROWS = 400;
+// Wind across a microphone is mostly below this, and can be far louder than
+// anything else in a recording.
+const RUMBLE_HERTZ = 300;
 
 const { folder, frontmatter } = entryFromArguments(
   "spectrogram",
@@ -54,7 +58,9 @@ const samples = new Float32Array(new Uint8Array(decoded).buffer);
 const seconds = samples.length / SAMPLE_RATE;
 const columns = Math.min(WIDEST_WEBP, Math.round(seconds * COLUMNS_PER_SECOND));
 const grid = spectrogram(samples, SAMPLE_RATE, { columns, rows: ROWS });
-await sharp(transparentImage(inkFor(grid.power)), {
+const rowsAboveRumble = Math.round(ROWS * (1 - heightOfPitch(RUMBLE_HERTZ)));
+const aboveRumble = grid.power.subarray(0, rowsAboveRumble * columns);
+await sharp(transparentImage(inkFor(grid.power, aboveRumble)), {
   raw: { width: columns, height: ROWS, channels: 4 },
 })
   .webp({ quality: 1, alphaQuality: 60, effort: 6 })
