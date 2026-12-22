@@ -81,14 +81,14 @@ async function startLandscape(recording: HTMLElement) {
   function draw() {
     frameAsked = false;
     if (!view.isConnected) return;
-    const moving = glide();
+    const gliding = glide();
     const moment = momentNow();
     render!(moment);
-    placeNames(moment, angles.turn);
+    const settling = placeNames(moment, angles.turn, !reducedMotion.matches);
     const start = Math.max(0, moment.edge - moment.span);
     frame.style.left = `${(start / seconds) * 100}%`;
     frame.style.width = `${((moment.edge - start) / seconds) * 100}%`;
-    if (moving || !audio.paused) drawSoon();
+    if (gliding || settling || !audio.paused) drawSoon();
   }
 
   function drawSoon() {

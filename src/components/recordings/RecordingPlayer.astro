@@ -42,7 +42,7 @@ const choice =
   data-seconds={seconds}
 >
   <div
-    class="relative h-[clamp(18rem,min(62dvh,100vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
+    class="relative h-[clamp(18rem,min(62dvh,120vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
     data-landscape={spectrogram}
   >
     <canvas
@@ -53,12 +53,17 @@ const choice =
     {/* The list of moments on the page repeats these, so screen readers skip them. */}
     <div class="pointer-events-none" aria-hidden="true">
       {moments.map(({ at, label }) => (
-        <p
-          class="absolute max-w-44 -translate-x-1/2 -translate-y-[calc(100%+1.5rem)] text-center font-serif text-sm leading-tight text-balance italic opacity-0"
-          data-at={at}
-        >
-          {label}
-        </p>
+        <div class="group/name absolute w-0 opacity-0" data-at={at}>
+          {/* The line down to the sound, with a dot on it. */}
+          <span class="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink/60 ring-1 ring-night-950/50"></span>
+          <span class="absolute bottom-0 left-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink ring-1 ring-night-950/50"></span>
+          <p
+            class="absolute top-0 left-0 w-max max-w-40 max-sm:max-w-28 text-balance pl-2 font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
+            data-name
+          >
+            {label}
+          </p>
+        </div>
       ))}
       <p class="caption absolute" data-low>
         Low

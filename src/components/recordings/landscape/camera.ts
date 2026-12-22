@@ -38,9 +38,9 @@ export const sizeFor = (aspect: number): HalfSize => [
 const LENS = 1 / Math.tan((32 * Math.PI) / 360);
 const NEAR = 0.1;
 const FAR = 60;
-// Room left beside the landscape, and above and below it.
+// Room left beside the landscape, and above it for the names.
 const SIDE_ROOM = 1.03;
-const UPRIGHT_ROOM = 1.12;
+const UPRIGHT_ROOM = 1.3;
 // Where the landscape's lowest corner rests, from -1 at the bottom of the view
 // to 1 at the top. It leaves room for the labels under the front edge.
 const RESTS_AT = -0.86;

@@ -276,7 +276,7 @@ The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
-It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` keeps the moments' names over their sounds, and `landscape.ts` moves it with the recording and the reader.
+It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, and `landscape.ts` moves it with the recording and the reader.
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 

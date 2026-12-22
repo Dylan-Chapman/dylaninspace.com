@@ -108,6 +108,7 @@ It takes the place of a player's progress bar, and the arrow keys move its line 
 The other controls are a play button, the time, the volume, and which view of the landscape to show.
 
 A few moments, chosen by hand, are named over the landscape and listed on the paper with a few words each.
+Each name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers neither the drawing nor another name.
 Choosing one from the list, or any point on the small drawing, plays the recording from there.
 The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
 Without JavaScript the whole spectrogram stands still over the browser's own player, and each moment opens the audio file at its time.
