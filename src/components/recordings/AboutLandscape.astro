@@ -1,0 +1,47 @@
+---
+/**
+ * A card that says what a recording's landscape measures, and where it
+ * differs from what the reader hears.
+ */
+import PopoverCard from "@/components/common/PopoverCard.astro";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<PopoverCard id={id} heading="About this drawing" class="about-landscape">
+  <div class="space-y-3 text-sm/relaxed">
+    <p>
+      Seen from the front, low frequencies are on the left and high ones on the
+      right, from 50 to 16,000 Hz. They’re spaced by the mel scale, which
+      approximates how far apart in pitch they sound to us. Spaced evenly,
+      everything above 8,000 Hz would take up half the width instead of a fifth.
+    </p>
+    <p>
+      Height shows how strong a sound is beside the strongest ones in the same
+      recording, so it can’t be compared between recordings. It doesn’t allow
+      for our ears being more sensitive to some frequencies than others.
+    </p>
+    <p>
+      The steady background is drawn flat, so other sounds stand out. The lowest
+      frequencies, where wind rumbles, slope down to the edge however strong
+      they are.
+    </p>
+  </div>
+</PopoverCard>
+
+<style>
+  /* Opens beside its button, above or below, wherever there's room. Without anchors, the browser centers it. */
+  @supports (position-area: bottom) {
+    .about-landscape {
+      inset: auto;
+      margin: 0.75rem 1rem;
+      position-anchor: --about-landscape;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+    }
+  }
+</style>

@@ -106,6 +106,11 @@ Once a handle has moved, its label says its frequency in hertz, and "All frequen
 The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
+An "About" button beside the views opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
+Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
+Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
+The card also says that the steady background and the lowest frequencies are drawn lower than they were measured.
+
 The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
 Frequencies are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.
 A page opened at such an address shows it but waits for the reader to press play.

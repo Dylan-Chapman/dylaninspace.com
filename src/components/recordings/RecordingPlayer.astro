@@ -13,6 +13,7 @@ import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
 import Volume from "@lucide/astro/icons/volume-2";
 import { clockTime } from "@/utils/format";
+import AboutLandscape from "./AboutLandscape.astro";
 
 interface Props {
   /** The address of the audio file. */
@@ -36,6 +37,7 @@ const handles = [
   { end: "low", label: "Lowest frequency", value: 0 },
   { end: "high", label: "Highest frequency", value: 1 },
 ];
+const about = "about-landscape";
 const choice =
   "cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent aria-pressed:text-ink aria-pressed:underline has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent";
 ---
@@ -123,7 +125,15 @@ const choice =
         All frequencies
       </button>
     </div>
+    <button
+      type="button"
+      popovertarget={about}
+      class:list={[choice, "[anchor-name:--about-landscape]"]}
+    >
+      About
+    </button>
   </div>
+  <AboutLandscape id={about} />
 
   <div
     class="hidden h-80 bg-ink mask-size-[100%_100%] group-data-flat/recording:block noscript:block"

@@ -1,0 +1,46 @@
+---
+/**
+ * A small card that opens over the page from a button whose `popovertarget`
+ * is its id, with a heading and a close button. Escape or clicking elsewhere
+ * closes it. Whatever uses it says where it opens.
+ */
+import Close from "@lucide/astro/icons/x";
+
+interface Props {
+  id: string;
+  /** The card's name, for a screen reader, if it's not the heading. */
+  label?: string;
+  /** The label at the top of the card, beside the close button. */
+  heading: string;
+  class?: string;
+  /** Marks the card for a script to find. */
+  [data: `data-${string}`]: boolean;
+}
+
+const { id, heading, label = heading, class: className, ...rest } = Astro.props;
+---
+
+<div
+  id={id}
+  popover
+  aria-label={label}
+  class:list={[
+    "w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink",
+    className,
+  ]}
+  {...rest}
+>
+  <div class="mb-3 flex items-center justify-between">
+    <p class="label text-ink-muted">{heading}</p>
+    <button
+      type="button"
+      popovertarget={id}
+      popovertargetaction="hide"
+      aria-label="Close"
+      class="-my-1.5 -mr-2.5 px-2.5 py-1.5 transition-colors hover:text-accent"
+    >
+      <Close size={16} stroke-width={1.5} aria-hidden="true" />
+    </button>
+  </div>
+  <slot />
+</div>

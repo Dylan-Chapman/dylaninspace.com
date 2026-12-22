@@ -1,45 +1,14 @@
 ---
-/**
- * A small card that opens under the right end of the viewer's bar from a
- * button in it, with a heading and a close button. Escape or clicking
- * elsewhere closes it.
- */
-import Close from "@lucide/astro/icons/x";
+/** A card that opens under the right end of the viewer's bar from a button in it. */
+import PopoverCard from "@/components/common/PopoverCard.astro";
+import type { ComponentProps } from "astro/types";
 
-interface Props {
-  id: string;
-  /** The card's name, for a screen reader, if it's not the heading. */
-  label?: string;
-  /** The label at the top of the card, beside the close button. */
-  heading: string;
-  /** Marks the card for the viewer's script to find. */
-  [data: `data-${string}`]: boolean;
-}
-
-const { id, heading, label = heading, ...rest } = Astro.props;
+type Props = ComponentProps<typeof PopoverCard>;
 ---
 
-<div
-  id={id}
-  popover
-  aria-label={label}
-  class="viewer-card inset-auto right-4 m-0 w-88 max-w-[calc(100vw-2rem)] border border-rule bg-night-900 p-4 text-ink"
-  {...rest}
->
-  <div class="mb-3 flex items-center justify-between">
-    <p class="label text-ink-muted">{heading}</p>
-    <button
-      type="button"
-      popovertarget={id}
-      popovertargetaction="hide"
-      aria-label="Close"
-      class="viewer-button -my-1.5 -mr-2.5"
-    >
-      <Close size={16} stroke-width={1.5} aria-hidden="true" />
-    </button>
-  </div>
+<PopoverCard {...Astro.props} class="viewer-card inset-auto right-4 m-0">
   <slot />
-</div>
+</PopoverCard>
 
 <style>
   /* The bar wraps onto more rows on a narrow screen, so the card opens under wherever it ends. */
