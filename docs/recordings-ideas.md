@@ -45,7 +45,7 @@ What follows from that:
 1. **The page.**
    A flat spectrogram on the sky with a play button, a short personal text on paper, and a few moments Dylan has marked by hand.
    A first version of this is built.
-   - Later, a link in the text could play a moment, the way `<PhotographLink>` opens something in a photograph.
+   - A `<RecordingLink>` in the text can play from a time, choose pitches or turn the landscape, the way `<PhotographLink>` opens something in a photograph.
 2. **Zooming through timescales**, with slowed playback: the whole recording, then one chirp, then the pulses inside it, and perhaps the waveform.
    - Two minutes across 1,000 pixels is about 0.12 seconds per pixel, so working out the spectrogram in the browser while zooming seems feasible.
      It's untested, so try it on a phone early.

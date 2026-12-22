@@ -1,0 +1,21 @@
+---
+/**
+ * A link in a recording's text that shows and plays what its sentence
+ * mentions: a range of pitches, a view of the landscape, a time, or several
+ * of these. Without the landscape's script it reads as plain text, since it
+ * has nowhere to go.
+ */
+import {
+  recordingLinkAddress,
+  type RecordingLinkProps,
+} from "./recording-link";
+
+type Props = RecordingLinkProps;
+
+const address = recordingLinkAddress(Astro.props, Astro.locals.inRecording);
+---
+
+{/* The landscape's script gives it its href. */}
+<a data-recording-link={address}>
+  <slot />
+</a>

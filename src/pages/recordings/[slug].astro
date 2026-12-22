@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import RecordingPage from "@/layouts/RecordingPage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
+import RecordingLink from "@/components/recordings/RecordingLink.astro";
 import { shareImageAlt } from "@/utils/glyphs/glyph-images";
 import {
   glyphOf,
@@ -38,6 +39,7 @@ const {
 const { audio, format, seconds } = filesOf(recording);
 const { Content } = await render(recording);
 const href = recordingHref(recording);
+Astro.locals.inRecording = { seconds };
 ---
 
 <RecordingPage
@@ -68,5 +70,5 @@ const href = recordingHref(recording);
     height: 630,
   }}
 >
-  <Content components={mdxComponents} />
+  <Content components={{ ...mdxComponents, RecordingLink }} />
 </RecordingPage>

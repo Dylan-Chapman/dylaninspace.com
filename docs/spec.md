@@ -106,6 +106,17 @@ Once a handle has moved, its label says its pitch in hertz, and "All pitches" pu
 The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
 The lowest pitches slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
+The page's address keeps the pitches, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
+Pitches are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.
+A page opened at such an address shows it but waits for the reader to press play.
+
+A recording's text can link to these too, with a `<RecordingLink>` around a few words, such as `<RecordingLink low={1200} from="side" at={18.5}>`.
+Choosing it brings the player into view and sets it up that way, with anything the link leaves out as the page opens, apart from the time.
+It also starts playing, unless the link gives only a view.
+The back button returns the reader to the text.
+Without JavaScript, or in a browser that can't draw the landscape, the words read as plain text.
+The build stops if a link asks for a time or a pitch the recording's page can't show.
+
 Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its pitches.
 It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
 The other controls are a play button, the time, the volume, and which view of the landscape to show.

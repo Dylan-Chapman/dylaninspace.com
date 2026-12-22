@@ -1,4 +1,11 @@
 /** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its pitches. */
+import {
+  isRecordingAddress,
+  listeningIn,
+  type Listening,
+} from "../recording-address";
+import { scrollToPlayer } from "../scroll-to-player";
+import { addressInStep } from "./address-in-step";
 import { cameraFor, sizeFor, turnedBy, VIEWS, type Angles } from "./camera";
 import { landscapeNames } from "./names";
 import { pitchFilter } from "./pitch-filter";
@@ -128,10 +135,21 @@ async function startLandscape(recording: HTMLElement) {
   });
   audio.addEventListener("seeking", drawSoon);
 
+  const address = addressInStep(
+    () => ({
+      pitches,
+      angles: goal,
+      // While it plays the time keeps changing, so only a stopped one counts.
+      at: audio.paused && !audio.ended ? audio.currentTime : undefined,
+    }),
+    show,
+  );
+
   function choosePitches(next: PitchRange) {
     pitches = next;
     allPitches.setAttribute("aria-pressed", String(isAllPitches(next)));
     hearPitches(next);
+    address.changed();
     drawSoon();
   }
   allPitches.addEventListener("click", () => choosePitches(ALL_PITCHES));
@@ -149,6 +167,7 @@ async function startLandscape(recording: HTMLElement) {
     for (const { button, angles } of viewButtons) {
       button.setAttribute("aria-pressed", String(angles === goal));
     }
+    address.changed();
     drawSoon();
   }
 
@@ -168,6 +187,32 @@ async function startLandscape(recording: HTMLElement) {
       }),
     );
   });
+
+  function show({ pitches, angles, at }: Listening) {
+    choosePitches(pitches);
+    lookFrom(angles);
+    if (at === undefined) return;
+    audio.currentTime = at;
+    if (!chosen) whole.checked = false;
+  }
+
+  for (const event of ["play", "pause", "seeked"])
+    audio.addEventListener(event, () => address.changed());
+  if (isRecordingAddress(location.hash)) address.follow(location.hash);
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "a[data-recording-link]",
+  )) {
+    link.href = link.dataset.recordingLink!;
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // The browser still goes to the address, so Back returns to the text.
+      address.follow(link.hash);
+      const { pitches, at } = listeningIn(link.hash);
+      if (at !== undefined || !isAllPitches(pitches)) void audio.play();
+      scrollToPlayer(recording);
+    });
+  }
 
   new ResizeObserver(drawSoon).observe(view);
   // The recording may have started while the drawing loaded.

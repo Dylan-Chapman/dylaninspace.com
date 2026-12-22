@@ -1,5 +1,6 @@
 /** Runs a recording's play button, its volume and the slider over the whole recording, and plays from the moment the reader chooses. */
 import { clockTime } from "@/utils/format";
+import { scrollToPlayer } from "./scroll-to-player";
 
 function startPlayer(recording: HTMLElement) {
   const audio = recording.querySelector("audio")!;
@@ -64,12 +65,7 @@ function startPlayer(recording: HTMLElement) {
       event.preventDefault();
       playFrom(Number(moment.dataset.playFrom));
       // The list of moments is below the player, often too far to see both.
-      recording.scrollIntoView({
-        block: "nearest",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
+      scrollToPlayer(recording);
     });
   }
 
