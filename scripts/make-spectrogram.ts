@@ -21,7 +21,7 @@ import {
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { run } from "./shared/ffmpeg.ts";
-import { inkFor } from "./spectrogram/ink.ts";
+import { loudnessFrom } from "./spectrogram/loudness.ts";
 import { heightOfFrequency } from "../src/utils/frequency-scale.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
@@ -63,7 +63,7 @@ const rowsAboveRumble = Math.round(
   ROWS * (1 - heightOfFrequency(RUMBLE_HERTZ)),
 );
 const aboveRumble = grid.power.subarray(0, rowsAboveRumble * columns);
-await sharp(transparentImage(inkFor(grid.power, aboveRumble)), {
+await sharp(transparentImage(loudnessFrom(grid.power, aboveRumble)), {
   raw: { width: columns, height: ROWS, channels: 4 },
 })
   .webp({ quality: 1, alphaQuality: 60, effort: 6 })
@@ -82,10 +82,12 @@ console.log(`Saved the spectrogram of ${details.seconds} s of sound.`);
 listTags();
 console.log("Before publishing, listen for voices.");
 
-/** The ink as the image's opacity, so the page can print it in its text color. */
-function transparentImage(ink: Float32Array) {
-  const pixels = new Uint8Array(ink.length * 4);
-  ink.forEach((amount, i) => (pixels[i * 4 + 3] = Math.round(amount * 255)));
+/** The loudness as the image's opacity, so the page can fill it with any color and the landscape can read its heights from it. */
+function transparentImage(loudness: Float32Array) {
+  const pixels = new Uint8Array(loudness.length * 4);
+  loudness.forEach(
+    (amount, i) => (pixels[i * 4 + 3] = Math.round(amount * 255)),
+  );
   return pixels;
 }
 

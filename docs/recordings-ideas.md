@@ -40,7 +40,7 @@ What follows from that:
 - The LS-10 records in stereo through its own two microphones, and the spectrogram mixes them into one channel.
 - With the low-cut filter off, wind and rumble stay in the recording, so expect bright haze along the bottom of the spectrogram.
 - Recorded with that much room, it will sound quiet beside other things on the web.
-  The spectrogram isn't affected, since its ink is measured against the recording's own loudest sounds.
+  The spectrogram isn't affected, since loudness in it is measured against the recording's own loudest sounds.
 
 ## Order of work
 
