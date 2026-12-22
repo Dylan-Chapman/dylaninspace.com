@@ -19,8 +19,8 @@ What Dylan has said is under "Agreed".
   A drawing that moves feels natural in the sky and odd on paper.
 - A close view pans as the recording plays, over a small drawing of the whole recording.
   The whole recording doesn't have to fit in the close view.
-- Try color for how clear or noisy a sound is: whistles warm, wind and rustling pale.
-  Brightness keeps meaning loudness, and blues are left out because the sky is blue.
+- The spectrogram stays in plain starlight for now.
+  Color waits for a sweep of the whole site's colors, rather than being settled here first.
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -61,6 +61,16 @@ Also liked, with no place in the order yet:
 - Playing only a chosen band of pitch and stretch of time, looped and slowed.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their pitch.
+
+### Color, for the site's color sweep
+
+A trial drew clear sounds, such as whistles, in gold and noisy ones, such as wind, in cool gray, with brightness still showing loudness.
+
+- It worked well on the made-up recording: low coos that nearly blend into the wind in plain starlight stood out.
+- A sound counted as clear when it was 9 to 20 decibels stronger than the middle of the pitches around it, turning from gray to gold over that range.
+- Fast, rising chirps came out gray where they moved quickest, so that has to be fixed first, perhaps by measuring shorter stretches of sound.
+- Blues and violets would sink into the sky, and clay already marks the playing line and the moments.
+- Try it on a real recording before deciding.
 
 ## References Dylan shared
 
