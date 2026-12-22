@@ -17,6 +17,25 @@ What Dylan has said is under "Agreed".
   The depth is there for anyone curious.
 - The whole recording, what has played and what is still to come, is visible at once.
 
+- The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
+
+## The recorder
+
+Dylan's recorder is an Olympus LS-10, most likely set up like this:
+
+- PCM WAV at 48 kHz and 24 bits.
+- The recording level set by hand, with peaks around -12 dBFS, so there's room for a sudden loud sound with the limiter off.
+- Zoom Mic off, and the low-cut filter off when conditions permit.
+- Wind protection whenever it's outdoors.
+
+What follows from that:
+
+- Two minutes in stereo is about 35 MB, too large to publish or commit, so the page needs a compressed copy.
+- The LS-10 records in stereo through its own two microphones, and the spectrogram mixes them into one channel.
+- With the low-cut filter off, wind and rumble stay in the recording, so expect dark ink along the bottom of the spectrogram.
+- Peaks at -12 dBFS will sound quiet beside other things on the web.
+  The spectrogram isn't affected, since its ink is measured against the recording's own loudest sounds.
+
 ## Order of work
 
 1. **The page.**
@@ -57,11 +76,11 @@ Also liked, with no place in the order yet:
 
 ## Open questions
 
-- Which recorder and microphones will be used, and so which sample rate and how many channels?
-- Should the audio file published be a compressed copy, with the spectrogram drawn from the uncompressed original?
+- Should the spectrogram be drawn from the original WAV rather than from the compressed copy?
   Compression removes some of the highest and quietest sounds.
+  If so, the script could also make the compressed copy, so both come from the same file.
+- Should the published copy be made louder, and by how much?
 - Is the text before the player the right order when the text is long?
-- Should the browser's own audio controls be replaced with a play button in the site's style?
 - Should the pitch scale have numbers, and if so, only when the reader asks for them?
 - Does a recording belong on the home page, beside recent writing and the newest photograph?
 - What should happen between marked moments and links in the text: are both needed?

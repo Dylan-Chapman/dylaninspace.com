@@ -1,12 +1,14 @@
 ---
 /**
- * A recording's audio player, its spectrogram printed in ink on the paper,
- * what it sounds like, and its marked moments. Without JavaScript the
- * browser's own player still plays it, and each moment links to the audio
- * file at its time. With JavaScript, a line crosses the spectrogram as the
- * recording plays, and choosing a moment or a point on the spectrogram plays
- * from there.
+ * A recording's play button, its spectrogram printed in ink on the paper,
+ * what it sounds like, and its marked moments. The spectrogram is also a
+ * slider: its handle is a line that crosses the drawing as the recording
+ * plays, and choosing a moment or a point on the drawing plays from there.
+ * Without JavaScript the browser's own player takes the button's place, and
+ * each moment links to the audio file at its time.
  */
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import { clockTime } from "@/utils/format";
 
@@ -34,12 +36,34 @@ const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
   data-seconds={seconds}
 >
   <audio
-    class="mx-auto w-full max-w-160"
+    class="mx-auto hidden w-full max-w-160 noscript:block"
     controls
     preload="metadata"
     src={audio}
     aria-describedby="sound"
   ></audio>
+  <div class="flex items-center justify-center gap-4 noscript:hidden">
+    <button
+      type="button"
+      class="group grid size-14 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent"
+      aria-label="Play"
+      aria-describedby="sound"
+      data-play
+    >
+      {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
+      <Play
+        class="size-6 translate-x-0.5 fill-current group-data-playing:hidden"
+        aria-hidden="true"
+      />
+      <Pause
+        class="hidden size-6 fill-current group-data-playing:block"
+        aria-hidden="true"
+      />
+    </button>
+    <p class="caption" aria-hidden="true">
+      <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
+    </p>
+  </div>
 
   {/* The numbers over the drawing repeat the list of moments under it, so screen readers skip them. */}
   <ol class="relative mt-10 h-6" aria-hidden="true">
@@ -52,7 +76,7 @@ const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
       </li>
     ))}
   </ol>
-  <div class="relative border-y border-rule" data-spectrogram>
+  <div class="relative border-y border-rule">
     <div
       role="img"
       aria-label="The recording’s spectrogram, a drawing of its pitches over time"
@@ -65,11 +89,16 @@ const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
         style={`left: ${across(at)}`}
       ></div>
     ))}
-    <div
-      class="pointer-events-none absolute inset-y-0 left-0 w-px bg-accent"
-      data-playhead
-      hidden
-    ></div>
+    <input
+      type="range"
+      class="time-slider noscript:hidden"
+      min="0"
+      max={seconds}
+      step="any"
+      value="0"
+      aria-label="Time in the recording"
+      data-seek
+    />
   </div>
   <div class="caption mt-2 flex justify-between" aria-hidden="true">
     <span>{clockTime(0)}</span>
@@ -84,7 +113,7 @@ const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
       Time runs from left to right and pitch from low to high, and darker ink is
       a louder sound.
     </p>
-    <p class="caption mt-1" data-spectrogram-hint hidden>
+    <p class="caption mt-1 noscript:hidden">
       Choose any point on the drawing to hear it from there.
     </p>
     {moments.length > 0 && (

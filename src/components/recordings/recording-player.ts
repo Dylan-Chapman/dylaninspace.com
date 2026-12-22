@@ -1,39 +1,53 @@
-/** Moves a line across a recording's spectrogram as it plays, and plays from the moment or the point the reader chooses. */
+/** Runs a recording's play button and the slider over its spectrogram, and plays from the moment or the point the reader chooses. */
+import { clockTime } from "@/utils/format";
 
 function startPlayer(recording: HTMLElement) {
   const audio = recording.querySelector("audio")!;
-  const drawing = recording.querySelector<HTMLElement>("[data-spectrogram]")!;
-  const playhead = recording.querySelector<HTMLElement>("[data-playhead]")!;
-  const hint = recording.querySelector<HTMLElement>("[data-spectrogram-hint]")!;
-  const seconds = Number(recording.dataset.seconds);
+  const button = recording.querySelector<HTMLElement>("[data-play]")!;
+  const slider = recording.querySelector<HTMLInputElement>("[data-seek]")!;
+  const elapsed = recording.querySelector<HTMLElement>("[data-time]")!;
+  const length = clockTime(Number(recording.dataset.seconds));
 
   function playFrom(time: number) {
     audio.currentTime = time;
     void audio.play();
   }
 
-  function movePlayhead() {
-    playhead.hidden = false;
-    playhead.style.left = `${Math.min(1, audio.currentTime / seconds) * 100}%`;
+  function showTime() {
+    const time = clockTime(audio.currentTime);
+    slider.value = String(audio.currentTime);
+    slider.setAttribute("aria-valuetext", `${time} of ${length}`);
+    elapsed.textContent = time;
   }
 
   // The browser reports the time only a few times a second, too seldom for the line to move smoothly.
   function followPlaying() {
-    movePlayhead();
+    showTime();
     if (!audio.paused && audio.isConnected) {
       requestAnimationFrame(followPlaying);
     }
   }
 
-  audio.addEventListener("play", followPlaying);
-  audio.addEventListener("seeking", movePlayhead);
+  function showPlaying() {
+    button.toggleAttribute("data-playing", !audio.paused);
+    button.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+  }
 
-  drawing.classList.add("cursor-pointer");
-  hint.hidden = false;
-  drawing.addEventListener("click", ({ clientX }) => {
-    const { left, width } = drawing.getBoundingClientRect();
-    playFrom(((clientX - left) / width) * seconds);
+  audio.addEventListener("play", showPlaying);
+  audio.addEventListener("play", followPlaying);
+  audio.addEventListener("pause", showPlaying);
+  audio.addEventListener("seeking", showTime);
+
+  button.addEventListener("click", () => {
+    if (audio.paused) void audio.play();
+    else audio.pause();
   });
+
+  slider.addEventListener("input", () => {
+    audio.currentTime = slider.valueAsNumber;
+  });
+  // Only the pointer clicks a slider, so the arrow keys move through a paused recording without playing it.
+  slider.addEventListener("click", () => void audio.play());
 
   for (const moment of recording.querySelectorAll<HTMLElement>(
     "[data-play-from]",
@@ -44,6 +58,9 @@ function startPlayer(recording: HTMLElement) {
       playFrom(Number(moment.dataset.playFrom));
     });
   }
+
+  // A browser can bring back the slider's old place when the page is reloaded.
+  showTime();
 }
 
 document.addEventListener("astro:page-load", () => {
