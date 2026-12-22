@@ -89,8 +89,8 @@ src/config.mjs             the site's title, URL, place, latitude and longitude 
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
                            per piece, images/ a folder per image holding its index.mdx, photographs,
                            what the scripts fetched for it and labels.json, what's chosen about its
-                           labels in the dev server's viewer, and site/ the about page and the
-                           Lately passage. Each entry folder has a _template.mdx to copy; files
+                           labels in the dev server's viewer, and site/ the Lately passage, when
+                           there is one. Each entry folder has a _template.mdx to copy; files
                            starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
                            long title, built in place of the site's own entries by npm run build:samples,

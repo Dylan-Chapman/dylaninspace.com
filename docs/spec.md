@@ -19,7 +19,7 @@ The concept images in `design/concepts/` were made with an image generator while
 
 1. **Writing:** pieces that are comfortable to read at any length, with notes beside the text on wide screens.
 2. **Images:** photographs shown large and sharp, with an observation log for astrophotography.
-3. **About:** who Dylan is, briefly.
+3. **An introduction:** who Dylan is, briefly, at the top of the home page.
 4. An **archive** of every entry, newest first.
 5. A look that is recognizably this site's own: the sky and paper surfaces, generated glyphs, and the moon phase.
 6. Fast pages that work without JavaScript, with fonts and images served from the site itself.
@@ -28,6 +28,9 @@ The concept images in `design/concepts/` were made with an image generator while
 
 - Projects and Notes sections.
   They may come back later; ask before adding them.
+- An About page.
+  The introduction is a few sentences, so it's on the home page, where every page's header links.
+  A page of its own can come back when there's more to show, such as photographs of Dylan's animals.
 - Series, comments, likes, view counts or analytics.
 - Pages that list the entries with a tag.
   Tags are shown with each entry in the lists for now.
@@ -45,7 +48,7 @@ The concept images in `design/concepts/` were made with an image generator while
 
 ## 3. Sections and pages
 
-- **Home:** a short introduction, the most recent pieces, a recent image and a short "Lately" passage.
+- **Home:** a short introduction to who Dylan is, the most recent pieces, a recent image and a short "Lately" passage.
   It's on a dusk sky ending in low hills, with cards of paper overlapping them.
 - **Writing:** every piece, newest first, in a list on paper over the sky.
 - **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece.
@@ -58,7 +61,6 @@ The concept images in `design/concepts/` were made with an image generator while
   New photographs appear at the top, but an older one added to the site later takes its place by its old date, farther down, where a returning reader may not notice it.
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, and links to the newer and older image.
 - **Archive:** every entry under the year it was published, or for an image, the year its photograph was first shared, on a sheet of paper for each year, with its date, whether it is writing or an image, a line of text and its glyph.
-- **About:** who Dylan is, on a sheet of paper on the sky.
 
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
@@ -170,7 +172,7 @@ Fetching stars farther out would put stars in that dark sky, but the image's sta
 
 ### Every page
 
-Every page has the same header (name, then WRITING / IMAGES / ABOUT in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
+Every page has the same header (name, then WRITING / IMAGES in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 
 ## 4. Visual rules
 

@@ -7,7 +7,7 @@ Older code identifiers that use a word listed under "Instead of" are renamed whe
 ## How the terms fit together
 
 ```
-Site               Writing · Images · About, plus the archive
+Site               Writing · Images, plus the archive
 ├ Entry            anything with its own page and date
 │ ├ Piece          an entry under Writing
 │ │   notes, figures, callouts, reference cards
@@ -21,7 +21,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 
 ## Terms
 
-- **Section:** One of the top-level parts of the site in the main navigation: Writing, Images and About.
+- **Section:** One of the top-level parts of the site in the main navigation: Writing and Images.
   Instead of: category, area.
 - **Entry:** Anything with its own page and a date that appears in the archive: a piece or an image.
   Instead of: post, item, content (except in the skip link's "Skip to content", which screen reader users expect).

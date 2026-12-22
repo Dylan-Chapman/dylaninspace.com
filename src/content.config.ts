@@ -315,13 +315,9 @@ const images = defineCollection({
       }),
 });
 
-/** The site's own text: the about page, and the Lately passage on the home page. */
+/** The site's own text: the Lately passage on the home page. */
 const site = defineCollection({
   loader: glob({ base: "./src/content/site", pattern: "[^_]*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string().optional(),
-    description: z.string().optional(),
-  }),
 });
 
 export const collections = { writing, images, site };
