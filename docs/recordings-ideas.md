@@ -28,7 +28,7 @@ What Dylan has said is under "Agreed".
 Dylan's recorder is an Olympus LS-10, most likely set up like this:
 
 - PCM WAV at 48 kHz and 24 bits.
-- The recording level set by hand, with peaks around -12 dBFS, so there's room for a sudden loud sound with the limiter off.
+- The recording level set by hand, with the meter mostly around -12 dBFS, so there's room for a sudden loud sound with the limiter off.
 - Zoom Mic off, and the low-cut filter off when conditions permit.
 - Wind protection whenever it's outdoors.
 
@@ -37,7 +37,7 @@ What follows from that:
 - Two minutes in stereo is about 35 MB, too large to publish or commit, so the page needs a compressed copy.
 - The LS-10 records in stereo through its own two microphones, and the spectrogram mixes them into one channel.
 - With the low-cut filter off, wind and rumble stay in the recording, so expect bright haze along the bottom of the spectrogram.
-- Peaks at -12 dBFS will sound quiet beside other things on the web.
+- Recorded with that much room, it will sound quiet beside other things on the web.
   The spectrogram isn't affected, since its ink is measured against the recording's own loudest sounds.
 
 ## Order of work
@@ -65,10 +65,28 @@ What follows from that:
    - The flat close view let the reader choose a sound to hear it from there.
      Choosing a ridge in the landscape could do the same.
 
+### After the first version is merged
+
+Before merging, the page needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
+Then, in this order:
+
+1. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
+   It's part of zooming through timescales above, and it helps with both ideas below.
+2. **Finding repeated sounds.**
+   Choosing a sound keeps its other occurrences bright and dims the rest, as the frequency handles do.
+   - Start from the moments Dylan has marked: a script looks for close matches to each, and he confirms them by ear before publishing.
+     That leaves out false matches and needs little work in the browser.
+   - Call them similar sounds, not the same bird, since the recording can't show that.
+   - Wind and overlapping birds make matching harder, so try it on a real recording early.
+3. **Rhythm**: how fast a sound pulses, such as a cricket's 4 kHz tone pulsing five times a second.
+   The landscape shows the tone and its interruptions, but not the rate.
+   - It could be another view of the landscape, with frequency still from left to right and pulses per second in place of time.
+     The cricket would be a peak at 4 kHz and 5 pulses a second, probably with fainter ones at 10 and 15.
+   - More simply, choosing a sound could say "pulses about 5 times a second".
+   - Measure it from the audio with a short window, since the drawing blurs pulses faster than about 20 a second.
+
 Also liked, with no place in the order yet:
 
-- Playing only a chosen stretch of time, looped and slowed.
-  The other half of this idea, playing only a chosen band of frequencies, is built as the two handles on the landscape's front edge.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their fundamental frequency.
 
@@ -122,5 +140,7 @@ What to borrow from each is a suggestion, not a decision.
   Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
   If so, the script could also make the compressed copy, so both come from the same file.
 - Should the published copy be made louder, and by how much?
+  Raising the whole recording by one amount, once, before compressing it, does no harm as long as the loudest peak stays under full volume.
+  It raises the hiss and wind by the same amount, and wind gusts can leave little room: the windy test clip already peaks at -1.5 dBFS.
 - Does a recording belong on the home page, beside recent writing and the newest photograph?
 - What should happen between marked moments and links in the text: are both needed?
