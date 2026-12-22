@@ -99,6 +99,7 @@ For a reader who prefers less motion, the landscape stays on the whole recording
 
 The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
 The buttons for these are right under the landscape, apart from the play button, and the one in use is underlined until the reader turns the landscape by hand.
+On a touch screen, swiping up or down on the landscape scrolls the page, since it fills much of a phone's screen, so there the hint says to drag it sideways.
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
 The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.

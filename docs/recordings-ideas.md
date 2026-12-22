@@ -70,15 +70,23 @@ What follows from that:
 Before merging, the page needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
 Then, in this order:
 
-1. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
+1. **Full screen.**
+   A button makes the player already on the page fill the screen, rather than opening a separate viewer.
+   - There's no page to scroll there, so on a phone one finger can turn and tilt the landscape.
+     On the page, swiping up or down has to scroll, so a phone can only turn it sideways.
+   - The play button and the timeline go along the bottom, where the 3D view of a photograph has its distance line.
+   - The recording keeps playing on the way in and out, and Back and Escape close it, as they do a photograph.
+   - The landscape stays on the page too, since seeing it there is what invites a reader in.
+   - Take care with keyboard focus, and with fitting the controls on a phone held sideways.
+2. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
    It's part of zooming through timescales above, and it helps with both ideas below.
-2. **Finding repeated sounds.**
+3. **Finding repeated sounds.**
    Choosing a sound keeps its other occurrences bright and dims the rest, as the frequency handles do.
-   - Start from the moments Dylan has marked: a script looks for close matches to each, and he confirms them by ear before publishing.
+   - Start from the moments Dylan has marked: a script looks for close matches to each, for Dylan to confirm by ear before publishing.
      That leaves out false matches and needs little work in the browser.
    - Call them similar sounds, not the same bird, since the recording can't show that.
    - Wind and overlapping birds make matching harder, so try it on a real recording early.
-3. **Rhythm**: how fast a sound pulses, such as a cricket's 4 kHz tone pulsing five times a second.
+4. **Rhythm**: how fast a sound pulses, such as a cricket's 4 kHz tone pulsing five times a second.
    The landscape shows the tone and its interruptions, but not the rate.
    - It could be another view of the landscape, with frequency still from left to right and pulses per second in place of time.
      The cricket would be a peak at 4 kHz and 5 pulses a second, probably with fainter ones at 10 and 15.
