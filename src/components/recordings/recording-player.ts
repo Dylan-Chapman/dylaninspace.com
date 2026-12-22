@@ -49,6 +49,13 @@ function startPlayer(recording: HTMLElement) {
   // Only the pointer clicks a slider, so the arrow keys move through a paused recording without playing it.
   slider.addEventListener("click", () => void audio.play());
 
+  const volume = recording.querySelector<HTMLElement>("[data-volume]")!;
+  const volumeSlider = volume.querySelector("input")!;
+  volume.hidden = !canSetVolume();
+  volumeSlider.addEventListener("input", () => {
+    audio.volume = volumeSlider.valueAsNumber;
+  });
+
   for (const moment of recording.querySelectorAll<HTMLElement>(
     "[data-play-from]",
   )) {
@@ -59,8 +66,16 @@ function startPlayer(recording: HTMLElement) {
     });
   }
 
-  // A browser can bring back the slider's old place when the page is reloaded.
+  // A browser can bring back the sliders' old places when the page is reloaded.
   showTime();
+  volumeSlider.value = String(audio.volume);
+}
+
+/** Whether a page can set the volume. On iPhones and iPads only the device's own buttons can. */
+function canSetVolume() {
+  const audio = new Audio();
+  audio.volume = 0.5;
+  return audio.volume === 0.5;
 }
 
 document.addEventListener("astro:page-load", () => {

@@ -480,6 +480,36 @@
   }
 }
 
+/* A recording's volume: a thin line with a round handle, in the text's ink. */
+@layer components {
+  .volume-slider {
+    /* Taller than its line, so it's easy to take hold of. */
+    height: 1.5rem;
+    appearance: none;
+    background: linear-gradient(var(--ink-muted) 0 0) center / 100% 1px
+      no-repeat;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    &::-moz-range-thumb {
+      width: 0.75rem;
+      height: 0.75rem;
+      border: 0;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+  }
+}
+
 /*
  * The slider laid over a recording's spectrogram. Only its handle shows, as a
  * line as tall as the drawing. Each browser needs its own rule for the

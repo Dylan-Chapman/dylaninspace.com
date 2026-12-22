@@ -9,6 +9,7 @@
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
+import Volume from "@lucide/astro/icons/volume-2";
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import { clockTime } from "@/utils/format";
 
@@ -63,6 +64,18 @@ const across = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`;
     <p class="caption" aria-hidden="true">
       <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
     </p>
+    <label class="flex items-center gap-2 text-ink-muted" data-volume hidden>
+      <Volume class="size-4" aria-hidden="true" />
+      <input
+        type="range"
+        class="volume-slider w-20"
+        min="0"
+        max="1"
+        step="0.05"
+        value="1"
+        aria-label="Volume"
+      />
+    </label>
   </div>
 
   {/* The numbers over the drawing repeat the list of moments under it, so screen readers skip them. */}

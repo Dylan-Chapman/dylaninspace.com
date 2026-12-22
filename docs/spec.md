@@ -97,9 +97,9 @@ The recording's steady background is left as bare paper, so what stands out to t
 
 A few moments, chosen by hand, are numbered over the spectrogram and listed under it with a few words each.
 Choosing one, or any point on the spectrogram, plays the recording from there, and a line crosses the drawing as it plays.
-The spectrogram takes the place of a player's progress bar, so the only other controls are a play button and the time.
+The spectrogram takes the place of a player's progress bar, so the only other controls are a play button, the time and the volume.
 The arrow keys move the line once it has focus.
-There's no volume control, since every device has its own.
+The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
 Without JavaScript the browser's own player plays the recording, and each moment opens the audio file at its time.
 
 Under the spectrogram, a sentence or two says what the recording sounds like, for someone who can't hear it.
