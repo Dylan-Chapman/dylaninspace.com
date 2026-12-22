@@ -31,7 +31,8 @@ const COLUMNS_PER_SECOND = 100;
 const WIDEST_WEBP = 16_383;
 const ROWS = 400;
 // Wind across a microphone is mostly below this, and can be far louder than
-// anything else in a recording.
+// anything else in a recording. On a very windy one, any cutoff from here to
+// 1,000 Hz gave the same scale to within half a decibel.
 const RUMBLE_HERTZ = 300;
 
 const { folder, frontmatter } = entryFromArguments(

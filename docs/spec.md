@@ -103,13 +103,14 @@ Only the ends of the front edge are labeled, "Low" and "High frequency", with no
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
 The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
 Once a handle has moved, its label says its frequency in hertz, and "All frequencies" puts both handles back.
-The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
+The quieter half of what was measured is left flat, so the stronger sounds stand out.
+The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
 An "About" button beside the views opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
 Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
 Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
-The card also says that the steady background and the lowest frequencies are drawn lower than they were measured.
+The card also says that the quieter half is drawn flat and that the lowest frequencies are drawn lower than they were measured.
 
 The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
 Frequencies are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.

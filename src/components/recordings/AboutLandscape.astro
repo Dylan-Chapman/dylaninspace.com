@@ -22,13 +22,15 @@ const { id } = Astro.props;
     </p>
     <p>
       Height shows how strong a sound is beside the strongest ones in the same
-      recording, so it can’t be compared between recordings. It doesn’t allow
-      for our ears being more sensitive to some frequencies than others.
+      recording, so it can’t be compared between recordings. Only sounds above
+      300 Hz set that scale, since wind is mostly below that and can be far
+      stronger than everything else. Height doesn’t allow for our ears being
+      more sensitive to some frequencies than others.
     </p>
     <p>
-      The steady background is drawn flat, so other sounds stand out. The lowest
-      frequencies, where wind rumbles, slope down to the edge however strong
-      they are.
+      The quieter half of what was measured is drawn flat, so the rest stands
+      out. The lowest frequencies, where wind rumbles, slope down to the edge
+      however strong they are.
     </p>
   </div>
 </PopoverCard>
