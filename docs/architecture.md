@@ -10,7 +10,7 @@ Notes open without a script.
 
 ```text
 src/pages/                 one file per route: the home page, writing/ and photography/ (each a list and a
-                           page per entry), the archive, about and the 404 page, and files made when the site is
+                           page per entry), the archive and the 404 page, and files made when the site is
                            built: the favicons, the share images, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
