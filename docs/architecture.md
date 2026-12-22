@@ -15,8 +15,10 @@ src/pages/                 one file per route: the home page, writing/, photogra
                            spectrogram, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
-                           check and the glyph explorer are built only by the dev server (npm run dev →
-                           /design, /design/home, /design/stars/<slug>, /glyphs/explore)
+                           check, the trial of recordings as 3D landscapes and the glyph explorer are
+                           built only by the dev server (npm run dev →
+                           /design, /design/home, /design/stars/<slug>, /design/landscape/<slug>,
+                           /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the
@@ -45,7 +47,8 @@ src/components/images/     an image's page: the image card, the list of images (
                            choose, rings and names, the stars and how they're drawn, and
                            star-description/, which writes the panel's sentences and details about
                            a star, one module for each thing it describes
-src/components/recordings/ a recording's player, with its spectrogram and moments
+src/components/recordings/ a recording's player, with its spectrogram and moments, and in landscape-trial/
+                           the recording drawn as a 3D landscape
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, and the
                            line a list shows when it's empty

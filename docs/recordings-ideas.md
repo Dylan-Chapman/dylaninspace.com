@@ -53,8 +53,15 @@ What follows from that:
    - The math is in `scripts/spectrogram/`, since only a script uses it now.
      It needs no Node modules, so it can move to `src/utils/` when the browser needs it.
 3. **A spectrogram landscape in 3D**, of time, pitch and loudness.
-   - It starts flat, seen from above as the ordinary spectrogram, and the reader can tilt it.
-     Starting in 3D would hide quiet sounds behind loud ridges and make pitch and time harder to read.
+   A trial of this is built, at `/design/landscape/<slug>` on the dev server, for every recording.
+   - Dylan likes it seen straight on from the front: low to high pitch runs across nearly the full width, and new sounds come in at the near edge and drift away.
+     It's drawn in lines only; a version in points added nothing.
+   - Side and Above stay as shortcuts, since each shows something different.
+     Their angles may still change.
+   - It opens on the whole recording, and closes in on the last nine seconds when it plays.
+   - The lowest pitches slope down to the ground, since wind stood as a bright wall along the edge.
+     Very low sounds therefore look quieter than they are.
+   - Still to find out: how it looks with real hiss, wind and insects, whether it's fast enough on a phone, and whether it replaces the flat close view on a recording's page or sits beside it.
 
 Also liked, with no place in the order yet:
 

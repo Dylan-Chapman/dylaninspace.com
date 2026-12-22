@@ -1,0 +1,135 @@
+---
+/**
+ * A trial of a recording drawn as a landscape in 3D, to compare with the flat
+ * close view on its own page. Built only by the dev server
+ * (npm run dev → /design/landscape/<slug>).
+ */
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import Page from "@/layouts/Page.astro";
+import { recordingHref, recordings, type Recording } from "@/entries";
+import { filesOf } from "@/recording-files";
+import { clockTime } from "@/utils/format";
+
+export async function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return (await recordings()).map((recording) => ({
+    params: { slug: recording.id },
+    props: { recording },
+  }));
+}
+
+const { recording } = Astro.props as { recording: Recording };
+const { title, moments } = recording.data;
+const { audio, seconds } = filesOf(recording);
+const href = recordingHref(recording);
+const choice =
+  "cursor-pointer text-ink-muted hover:text-accent has-checked:text-ink has-checked:underline has-checked:decoration-accent has-checked:underline-offset-4";
+---
+
+<Page title={`${title}, as a landscape`}>
+  <section aria-label="Recording" data-recording data-seconds={seconds}>
+    <div
+      class="relative h-[clamp(20rem,62dvh,40rem)] cursor-grab touch-pan-y overflow-hidden text-ink select-none active:cursor-grabbing"
+      data-landscape={`${href}/spectrogram.webp`}
+    >
+      <canvas
+        class="absolute inset-0 size-full"
+        role="img"
+        aria-label="The recording as a landscape, with louder sounds as higher ridges"
+      ></canvas>
+      <div aria-hidden="true">
+        {moments.map(({ at, label }) => (
+          <p
+            class="pointer-events-none absolute max-w-44 -translate-x-1/2 -translate-y-[calc(100%+1.5rem)] text-center font-serif text-sm leading-tight text-balance italic"
+            style="opacity: 0"
+            data-at={at}
+          >
+            {label}
+          </p>
+        ))}
+        <p class="caption absolute" data-pitch="-1">
+          Low
+        </p>
+        <p class="caption absolute whitespace-nowrap" data-pitch="1">
+          High pitch
+        </p>
+      </div>
+    </div>
+    <audio
+      class="hidden"
+      preload="auto"
+      src={`/${audio.replaceAll("\\", "/")}`}
+    ></audio>
+
+    <div class="page-width mt-4 flex items-center gap-4">
+      <button
+        type="button"
+        class="group grid size-12 shrink-0 place-items-center rounded-full border border-ink hover:border-accent hover:text-accent"
+        aria-label="Play"
+        data-play
+      >
+        <Play
+          class="size-5 translate-x-0.5 fill-current group-data-playing:hidden"
+          aria-hidden="true"
+        />
+        <Pause
+          class="hidden size-5 fill-current group-data-playing:block"
+          aria-hidden="true"
+        />
+      </button>
+      <div class="relative h-12 grow">
+        <div
+          class="absolute inset-0 bg-ink-muted mask-size-[100%_100%]"
+          style={`mask-image: url("${href}/overview.webp")`}
+        ></div>
+        <input
+          type="range"
+          class="time-slider"
+          min="0"
+          max={seconds}
+          step="any"
+          value="0"
+          aria-label="Time in the recording"
+          data-seek
+        />
+      </div>
+    </div>
+    <div class="caption page-width mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <p aria-hidden="true">
+        <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
+      </p>
+      <label data-volume hidden>
+        Volume{" "}
+        <input
+          type="range"
+          class="volume-slider w-20 align-middle"
+          min="0"
+          max="1"
+          step="0.05"
+          value="1"
+        />
+      </label>
+      <p class="flex gap-4">
+        <button type="button" class={choice} data-view="front">
+          Front
+        </button>
+        <button type="button" class={choice} data-view="side">
+          Side
+        </button>
+        <button type="button" class={choice} data-view="above">
+          Above
+        </button>
+      </p>
+      <label class={choice}>
+        <input type="checkbox" class="sr-only" checked data-whole />
+        Whole recording
+      </label>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import "@/components/recordings/recording-player";
+  import "@/components/recordings/landscape-trial/landscape";
+</script>

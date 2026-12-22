@@ -1,0 +1,77 @@
+/** Where the reader looks at the landscape from, and where its points land on the screen. */
+
+export type Point = [x: number, y: number, z: number];
+
+/** Angles in radians: `turn` goes around the landscape and `tilt` rises from level to straight overhead. */
+export interface Angles {
+  turn: number;
+  tilt: number;
+}
+
+/** Half the landscape's width, its height and half its length. */
+export type HalfSize = Point;
+
+const LENS = 1 / Math.tan((32 * Math.PI) / 360);
+const NEAR = 0.1;
+const FAR = 60;
+// Room left beside the landscape, and above and below it.
+const SIDE_ROOM = 1.03;
+const UPRIGHT_ROOM = 1.12;
+const NEAREST = 2;
+const FARTHEST = 40;
+
+const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** The matrix, in WebGL's column order, that fits the whole landscape in a view of this shape. */
+export function cameraFor(
+  { turn, tilt }: Angles,
+  aspect: number,
+  size: HalfSize,
+) {
+  const [sinTurn, cosTurn] = [Math.sin(turn), Math.cos(turn)];
+  const [sinTilt, cosTilt] = [Math.sin(tilt), Math.cos(tilt)];
+  const right: Point = [cosTurn, 0, -sinTurn];
+  const up: Point = [-sinTurn * sinTilt, cosTilt, -cosTurn * sinTilt];
+  const back: Point = [sinTurn * cosTilt, sinTilt, cosTurn * cosTilt];
+  const center: Point = [0, size[1] * 0.35, 0];
+
+  const corners = [-1, 1].flatMap((x) =>
+    [0, 1].flatMap((y) =>
+      [-1, 1].map((z): Point => [
+        x * size[0],
+        y * size[1] - center[1],
+        z * size[2],
+      ]),
+    ),
+  );
+  const distance = corners.reduce((farthest, corner) => {
+    const across = (Math.abs(dot(corner, right)) * LENS * SIDE_ROOM) / aspect;
+    const upward = Math.abs(dot(corner, up)) * LENS * UPRIGHT_ROOM;
+    return Math.max(farthest, dot(corner, back) + Math.max(across, upward));
+  }, NEAREST);
+  const away = Math.min(FARTHEST, distance);
+
+  const depth = (FAR + NEAR) / (NEAR - FAR);
+  const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);
+  const columns = [0, 1, 2].flatMap((axis) => [
+    (right[axis] * LENS) / aspect,
+    up[axis] * LENS,
+    back[axis] * depth,
+    -back[axis],
+  ]);
+  const backShift = -dot(center, back) - away;
+  return new Float32Array([
+    ...columns,
+    (-dot(center, right) * LENS) / aspect,
+    -dot(center, up) * LENS,
+    backShift * depth + depthShift,
+    -backShift,
+  ]);
+}
+
+/** Where a point lands, as shares of the view's width and height from its top left. */
+export function onScreen(camera: Float32Array, [x, y, z]: Point) {
+  const row = (i: number) =>
+    camera[i] * x + camera[4 + i] * y + camera[8 + i] * z + camera[12 + i];
+  return { left: 0.5 + row(0) / row(3) / 2, top: 0.5 - row(1) / row(3) / 2 };
+}

@@ -1,0 +1,242 @@
+/** Draws a recording as a landscape with WebGL2: pitch across, time away from the reader, loudness as height. */
+import type { HalfSize } from "./camera";
+
+export interface Moment {
+  camera: Float32Array;
+  size: HalfSize;
+  /** The time at the landscape's near edge, and how many seconds it reaches back from there. */
+  edge: number;
+  span: number;
+  /** The time being played, marked across the landscape. */
+  playing: number;
+  /** From 0, a landscape with crisp ends, to 1, one that rises at the near edge and fades in the distance. */
+  running: number;
+}
+
+// As close together as the spectrogram tells sounds apart in time.
+const SECONDS_PER_LINE = 0.05;
+const MOST_LINES = 180;
+const POINTS_ACROSS = 360;
+const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * 6;
+const LINE_SOFTNESS = 0.6;
+
+const VERTEX = `#version 300 es
+precision highp float;
+uniform sampler2D loudness;
+uniform mat4 camera;
+uniform vec3 size;
+uniform vec2 pixels;
+uniform float seconds, edge, span, running, lineStep, fading;
+uniform float firstLine, playing, reach;
+uniform highp int kind; // 0 the ground, 1 the lines, 2 the playing line
+out float light;
+out float loud;
+out float fromLine;
+
+float loudnessAt(float pitch, float time) {
+  float most = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float t = time + (float(i) / 4.0 - 0.375) * span / ${MOST_LINES}.0;
+    most = max(most, textureLod(loudness, vec2(t / seconds, 1.0 - pitch), 1.0).a);
+  }
+  return most;
+}
+
+// Slopes to the ground at the lowest pitches, where wind would otherwise
+// stand as a bright wall along the landscape's edge.
+float endsAt(float pitch) {
+  return smoothstep(0.0, 0.14, pitch) * smoothstep(1.0, 0.98, pitch);
+}
+
+vec4 placeOf(float pitch, float time, float loudHere) {
+  float rise = mix(1.0, smoothstep(0.0, 0.25, edge - time), running);
+  float height = pow(loudHere, 1.3) * rise * endsAt(pitch);
+  float age = (edge - time) / span;
+  return camera * vec4((pitch * 2.0 - 1.0) * size.x, height * size.y,
+    size.z * (1.0 - 2.0 * age), 1.0);
+}
+
+void main() {
+  float line = firstLine + float(gl_InstanceID);
+  int across = gl_VertexID / 2;
+  if (kind == 0) line += float(gl_VertexID % 2);
+  // Each piece of a line is two triangles between neighboring points.
+  int corner = gl_VertexID % 6;
+  bool atEnd = corner == 1 || corner == 2 || corner == 4;
+  if (kind != 0) across = gl_VertexID / 6 + (atEnd ? 1 : 0);
+  float pitch = float(across) / ${POINTS_ACROSS - 1}.0;
+  float time = kind == 2 ? playing : line * lineStep;
+  loud = loudnessAt(pitch, time);
+  gl_Position = placeOf(pitch, time, loud);
+
+  fromLine = 0.0;
+  if (kind != 0) {
+    float nextPitch = pitch + (atEnd ? -1.0 : 1.0) / ${POINTS_ACROSS - 1}.0;
+    vec4 next = placeOf(nextPitch, time, loudnessAt(nextPitch, time));
+    vec2 along = (next.xy / next.w - gl_Position.xy / gl_Position.w) * pixels;
+    along = normalize(atEnd ? -along : along);
+    fromLine = corner == 2 || corner == 4 || corner == 5 ? reach : -reach;
+    gl_Position.xy += vec2(-along.y, along.x) * fromLine * 2.0 / pixels
+      * gl_Position.w;
+  }
+
+  float age = (edge - time) / span;
+  bool outside = age < 0.0 || age > 1.0 || time < 0.0 || time > seconds;
+  light = outside ? 0.0 : 1.0;
+  light *= mix(1.0, smoothstep(1.0, 0.55, age), running);
+  if (kind == 1) {
+    light *= mix(0.25, 1.0, endsAt(pitch));
+    // A new line fades in rather than appearing at the near edge.
+    light *= mix(1.0, smoothstep(0.0, 0.15, edge - time), running);
+    // Every other line fades out before the lines are drawn half as densely.
+    if (mod(line, 2.0) > 0.5) light *= 1.0 - fading;
+  }
+}`;
+
+// A line's brightness falls off smoothly to its sides. A hard-edged line this
+// thin would flicker as it drifts from one row of pixels to the next.
+const FRAGMENT = `#version 300 es
+precision highp float;
+uniform vec3 color;
+uniform float softness;
+uniform highp int kind;
+in float light;
+in float loud;
+in float fromLine;
+out vec4 result;
+void main() {
+  float strength = kind == 2 ? 0.9 : 0.08 + 0.9 * loud;
+  float across = fromLine / softness;
+  float alpha = strength * light * exp(-0.5 * across * across);
+  result = vec4(color * alpha, alpha);
+}`;
+
+const UNIFORMS = [
+  "camera",
+  "size",
+  "seconds",
+  "edge",
+  "span",
+  "running",
+  "lineStep",
+  "fading",
+  "firstLine",
+  "playing",
+  "kind",
+  "pixels",
+  "reach",
+  "softness",
+  "color",
+] as const;
+
+export function createRenderer(
+  canvas: HTMLCanvasElement,
+  spectrogram: ImageBitmap,
+  seconds: number,
+) {
+  const gl = canvas.getContext("webgl2", { antialias: true });
+  if (!gl) return undefined;
+  const program = programFrom(gl);
+  gl.useProgram(program);
+  const at = Object.fromEntries(
+    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+  ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation>;
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.ALPHA,
+    gl.ALPHA,
+    gl.UNSIGNED_BYTE,
+    spectrogram,
+  );
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1f(at.seconds, seconds);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthFunc(gl.LEQUAL);
+  // Keeps each line in front of the ground it's drawn on.
+  gl.polygonOffset(4, 4);
+
+  return function draw(moment: Moment, ink: string, accent: string) {
+    const { span, edge } = moment;
+    const width = Math.round(canvas.clientWidth * devicePixelRatio);
+    const height = Math.round(canvas.clientHeight * devicePixelRatio);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    gl.viewport(0, 0, width, height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const level = Math.max(0, Math.log2(span / SECONDS_PER_LINE / MOST_LINES));
+    const lineStep = SECONDS_PER_LINE * 2 ** Math.floor(level);
+    const firstLine = Math.max(0, Math.floor((edge - span) / lineStep));
+    const lines = Math.ceil(Math.min(edge, seconds) / lineStep) - firstLine;
+
+    gl.uniformMatrix4fv(at.camera, false, moment.camera);
+    gl.uniform3fv(at.size, moment.size);
+    gl.uniform1f(at.edge, edge);
+    gl.uniform1f(at.span, span);
+    gl.uniform1f(at.running, moment.running);
+    gl.uniform1f(at.lineStep, lineStep);
+    gl.uniform1f(at.fading, level % 1);
+    gl.uniform1f(at.firstLine, firstLine);
+    gl.uniform1f(at.playing, moment.playing);
+    gl.uniform3fv(at.color, rgbOf(ink));
+    const softness = LINE_SOFTNESS * Math.max(1, devicePixelRatio);
+    gl.uniform2f(at.pixels, width, height);
+    gl.uniform1f(at.softness, softness);
+    gl.uniform1f(at.reach, softness * 3);
+
+    if (lines > 0) {
+      // The ground is drawn only as depth, so ridges hide what's behind them
+      // and the sky still shows through.
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.colorMask(false, false, false, false);
+      gl.uniform1i(at.kind, 0);
+      gl.drawArraysInstanced(
+        gl.TRIANGLE_STRIP,
+        0,
+        POINTS_ACROSS * 2,
+        Math.max(0, lines - 1),
+      );
+      gl.colorMask(true, true, true, true);
+      gl.depthMask(false);
+      gl.uniform1i(at.kind, 1);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, CORNERS_PER_LINE, lines);
+    }
+
+    gl.uniform3fv(at.color, rgbOf(accent));
+    gl.uniform1i(at.kind, 2);
+    gl.drawArrays(gl.TRIANGLES, 0, CORNERS_PER_LINE);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+  };
+}
+
+function programFrom(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(shader) ?? "A shader is broken.");
+    }
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) ?? "The shaders don't fit.");
+  }
+  return program;
+}
+
+/** The red, green and blue, from 0 to 1, of a color written as the site's theme writes it, such as #eee3d0. */
+const rgbOf = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
