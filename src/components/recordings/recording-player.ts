@@ -65,7 +65,7 @@ function startPlayer(recording: HTMLElement) {
       event.preventDefault();
       playFrom(Number(moment.dataset.playFrom));
       // The list of moments is below the player, often too far to see both.
-      scrollToPlayer(recording);
+      if (!recording.contains(moment)) scrollToPlayer(recording);
     });
   }
 

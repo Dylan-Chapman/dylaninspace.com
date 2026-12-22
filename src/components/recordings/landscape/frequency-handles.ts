@@ -9,6 +9,7 @@ import type { Moment } from "./renderer";
 const EDGE_ROOM = 8;
 const LABEL_DROP = 12;
 const LABEL_GAP = 14;
+const HANDLE_RADIUS = 10;
 
 /** Finds the handles in the view, and returns how to place them. Calls `choose` when the reader moves one. */
 export function frequencyHandles(
@@ -85,16 +86,28 @@ export function frequencyHandles(
       const beside = y - label.offsetHeight / 2;
       label.style.left = `${x + LABEL_GAP * (1 - under)}px`;
       label.style.top = `${beside + (y + LABEL_DROP - beside) * under}px`;
-      keepInside(label, shareToLeft[end]);
+      const labelLeft = keepInside(label, shareToLeft[end]);
+      // Seen from above on a phone there's no room beside the handle, so the
+      // labels go over the high one and under the low one.
+      const coversHandle =
+        labelLeft < x + HANDLE_RADIUS &&
+        labelLeft + label.offsetWidth > x - HANDLE_RADIUS &&
+        Math.abs(label.offsetTop + label.offsetHeight / 2 - y) <
+          label.offsetHeight / 2 + HANDLE_RADIUS;
+      if (coversHandle) {
+        const over = end === "high";
+        label.style.top = `${over ? y - LABEL_DROP - label.offsetHeight : y + LABEL_DROP}px`;
+      }
     }
   };
 }
 
-/** Moves a label left by a share of its own width, and keeps it inside the view. */
+/** Moves a label left by a share of its own width, keeping it inside the view. Returns where its left side ends up. */
 function keepInside(label: HTMLElement, share: number) {
   const width = label.offsetWidth;
   const farthest = label.offsetParent!.clientWidth - EDGE_ROOM - width;
   const wanted = label.offsetLeft - share * width;
   const left = Math.max(EDGE_ROOM, Math.min(farthest, wanted));
   label.style.translate = `${left - label.offsetLeft}px`;
+  return left;
 }

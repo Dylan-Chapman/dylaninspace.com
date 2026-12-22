@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { heightOfFrequency } from "@/utils/frequency-scale";
-import { VIEWS } from "./landscape/camera";
-import { ALL_FREQUENCIES } from "./landscape/frequency-range";
+import { VIEWS } from "./camera";
+import { ALL_FREQUENCIES } from "./frequency-range";
 import {
   isRecordingAddress,
   listeningIn,
@@ -36,6 +36,7 @@ describe("a recording's address", () => {
   it.each([
     "#recording?low=1200&high=5000&from=above&at=18.5",
     "#recording?high=900",
+    "#recording?at=0",
     "#recording?turn=-40&tilt=25",
   ])("reads back %s as it was written", (address) => {
     expect(recordingAddress(listeningIn(address))).toBe(address);

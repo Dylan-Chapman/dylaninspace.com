@@ -278,8 +278,18 @@ Full ink is set by the loudest sounds above 300 Hz, since wind across a micropho
 The ink is the image's opacity, and the page fills it with its text color, so the same file would print dark on paper and shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
-It draws with WebGL2 and no library: `camera.ts` holds the views and fits the landscape to the screen, `renderer.ts` draws it, `names.ts` puts the moments' names in the sky with lines down to their sounds, `stacked-names.ts` keeps those names apart, `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, `frequency-filter.ts` filters the sound to that range with the browser's Web Audio, `view-choice.ts` turns the landscape by its buttons and by dragging, `address-in-step.ts` keeps the page's address up to date, `follow-links.ts` runs the links in the recording's text, and `landscape.ts` moves it with the recording and the reader.
-Beside that folder, `recording-address.ts` reads and writes the address, and `recording-link.ts` checks the links in a recording's text.
+It draws with WebGL2 and no library, one file for each job:
+
+- `landscape.ts` starts it and puts the rest together, frame by frame.
+- `loudness.ts` reads the spectrogram and works out the loudest sound around each line, so no short sound falls between two lines and no phone gets an image too large to draw with.
+- `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
+- `glide.ts` moves it smoothly from one view to another.
+- `view-choice.ts` turns it by its buttons and by dragging, and `whole-switch.ts` switches between the whole recording and the last few seconds.
+- `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds, and `stacked-names.ts` keeps the names apart.
+- `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.
+- `recording-address.ts` reads and writes the page's address, and `address-in-step.ts` keeps it up to date.
+- `recording-link.ts` checks the links in a recording's text, and `follow-links.ts` runs them.
+
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
 

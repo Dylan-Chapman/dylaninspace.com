@@ -99,11 +99,12 @@ For a reader who prefers less motion, the landscape stays on the whole recording
 
 The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
 The buttons for these are right under the landscape, apart from the play button, and the one in use is underlined until the reader turns the landscape by hand.
+Under all of these, one sentence says what can be done with the landscape, and the rest is left to the "About" card.
 On a touch screen, swiping up or down on the landscape scrolls the page, since it fills much of a phone's screen, so there the hint says to drag it sideways.
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
 The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
-Once a handle has moved, its label says its frequency in hertz, and "All frequencies" puts both handles back.
+Once a handle has moved, its label says its frequency in hertz, and "All frequencies", which shows only then, puts both handles back.
 The quieter half of what was measured is left flat, so the stronger sounds stand out.
 The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
@@ -122,7 +123,7 @@ Choosing it brings the player into view and sets it up that way, with anything t
 It also starts playing, unless the link gives only a view.
 The back button returns the reader to the text.
 Without JavaScript, or in a browser that can't draw the landscape, the words read as plain text.
-The build stops if a link asks for a time or a frequency the recording's page can't show.
+The build stops if a link asks for a time or a frequency the recording's page can't show, or for a narrower range than the handles allow.
 
 Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its frequencies.
 It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
@@ -130,7 +131,9 @@ The other controls are a play button, the time, the volume, and which view of th
 
 A few moments, chosen by hand, are named over the landscape and listed on the paper with a few words each.
 Each name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers neither the drawing nor another name.
-Choosing one from the list, or any point on the small drawing, plays the recording from there.
+Choosing one, by its name in the sky or from the list, or choosing any point on the small drawing, plays the recording from there.
+A tick over the small drawing marks each moment.
+A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
 Without JavaScript the whole spectrogram stands still over the browser's own player, and each moment opens the audio file at its time.
 A browser that can't draw the landscape shows the same still spectrogram, with the page's own controls.

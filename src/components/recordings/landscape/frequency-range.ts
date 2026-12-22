@@ -14,8 +14,8 @@ export const isAllFrequencies = ({ low, high }: FrequencyRange) =>
 export const isInRange = ({ low, high }: FrequencyRange, frequency: number) =>
   frequency >= low && frequency <= high;
 
-// Keeps the two handles from covering each other.
-const NARROWEST = 0.06;
+/** The narrowest range, which keeps the two handles from covering each other. */
+export const NARROWEST = 0.06;
 
 /** The range after moving one end, which stops short of the other end and at the edge of the landscape. */
 export function movedEnd(

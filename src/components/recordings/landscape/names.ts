@@ -1,34 +1,35 @@
 /** Names a recording's moments in the sky above the landscape, each with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
 import { isInRange } from "./frequency-range";
+import type { Loudness } from "./loudness";
+import { peakAfter } from "./moment-peak";
 import { heightOf, LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { stackedNames } from "./stacked-names";
 
 // In pixels.
 const EDGE_ROOM = 8;
 const ABOVE_PEAKS = 14;
-// How far a name moves in each frame toward a new place in the stack.
-const GLIDE_SHARE = 0.12;
 
 /** Finds the names in the view, and returns how to place them. That says whether a name has farther to go. */
-export function landscapeNames(
-  view: HTMLElement,
-  spectrogram: ImageBitmap,
-  seconds: number,
-) {
+export function landscapeNames(view: HTMLElement, loudness: Loudness) {
   const names = [...view.querySelectorAll<HTMLElement>("[data-at]")].map(
     (element) => ({
       element,
       text: element.querySelector<HTMLElement>("[data-name]")!,
-      peak: peakAfter(spectrogram, seconds, Number(element.dataset.at)),
+      peak: standing(element, loudness),
       // How far the name is above the lowest place for one, once it shows.
       lift: undefined as number | undefined,
       leftward: false,
     }),
   );
+  for (const { text } of names) {
+    // The landscape around the name would turn.
+    text.addEventListener("pointerdown", (event) => event.stopPropagation());
+  }
   const tallest = Math.max(0, ...names.map(({ peak }) => peak.height));
 
-  return function place(moment: Moment, glides: boolean) {
+  /** Moves each name a share of the way toward its new place in the stack. */
+  return function place(moment: Moment, share: number) {
     const { camera, size, edge, span, running, frequencies } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
@@ -43,6 +44,7 @@ export function landscapeNames(
       const opacity =
         age < 0 || age > 1 ? 0 : light * (1 - running * fadeAt(age));
       element.style.opacity = String(opacity);
+      element.style.visibility = opacity === 0 ? "hidden" : "visible";
       if (opacity === 0) {
         name.lift = undefined;
         return [];
@@ -84,9 +86,9 @@ export function landscapeNames(
 
     let moving = false;
     shown.forEach(({ name, tip, flag }, i) => {
-      const from = glides ? (name.lift ?? lifts[i]) : lifts[i];
+      const from = name.lift ?? lifts[i];
       const left = lifts[i] - from;
-      name.lift = Math.abs(left) < 0.5 ? lifts[i] : from + left * GLIDE_SHARE;
+      name.lift = Math.abs(left) < 0.5 ? lifts[i] : from + left * share;
       moving ||= name.lift !== lifts[i];
       const top = lowest - name.lift - flag.height;
       name.element.toggleAttribute("data-leftward", flag.leftward);
@@ -102,37 +104,16 @@ export function landscapeNames(
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */
 const fadeAt = (age: number) => Math.min(1, Math.max(0, (age - 0.6) / 0.3));
 
-const SEARCHED_SECONDS = 1.2;
-// Leaves out the wind at the bottom.
-const SEARCHED_FREQUENCIES = 0.88;
-
-/** When the loudest sound just after a time is, and its frequency and height in the landscape, from 0 to 1. */
-function peakAfter(spectrogram: ImageBitmap, seconds: number, time: number) {
-  // Half as fine as the spectrogram, as the landscape reads it.
-  const perSecond = spectrogram.width / seconds / 2;
-  const columns = Math.ceil(SEARCHED_SECONDS * perSecond);
-  const rows = Math.ceil(spectrogram.height / 2);
-  const pen = new OffscreenCanvas(columns, rows).getContext("2d")!;
-  pen.drawImage(
-    spectrogram,
-    time * perSecond * 2,
-    0,
-    columns * 2,
-    spectrogram.height,
-    0,
-    0,
-    columns,
-    rows,
+/** Where the sound a name points to stands in the landscape, from the time and frequency the name was given. */
+function standing({ dataset }: HTMLElement, loudness: Loudness) {
+  const {
+    time,
+    frequency,
+    loudness: loud,
+  } = peakAfter(
+    loudness,
+    Number(dataset.at),
+    dataset.near ? Number(dataset.near) : undefined,
   );
-  const { data } = pen.getImageData(0, 0, columns, rows);
-  const searched = columns * Math.floor(rows * SEARCHED_FREQUENCIES);
-  let loudest = 0;
-  for (let i = 0; i < searched; i++) {
-    if (data[i * 4 + 3] > data[loudest * 4 + 3]) loudest = i;
-  }
-  return {
-    time: time + (loudest % columns) / perSecond,
-    frequency: 1 - Math.floor(loudest / columns) / rows,
-    height: heightOf(data[loudest * 4 + 3] / 255),
-  };
+  return { time, frequency, height: heightOf(loud) };
 }

@@ -78,6 +78,11 @@ Then, in this order:
    - The recording keeps playing on the way in and out, and Back and Escape close it, as they do a photograph.
    - The landscape stays on the page too, since seeing it there is what invites a reader in.
    - Take care with keyboard focus, and with fitting the controls on a phone held sideways.
+   - Decide with it, since full screen changes the answers:
+     - The title is below the first screen on a laptop or a phone.
+       The landscape on the page could be shorter once it can fill the screen.
+     - From above, a minute of sound takes up little of a wide screen, while the small drawing shows the same thing much wider.
+       Either stretch time to fill the width, or drop the view.
 2. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
    It's part of zooming through timescales above, and it helps with both ideas below.
 3. **Finding repeated sounds.**

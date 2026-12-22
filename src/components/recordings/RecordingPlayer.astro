@@ -21,8 +21,8 @@ interface Props {
   overview: string;
   /** How long the recording is. */
   seconds: number;
-  /** The moments worth pointing out, in order, each at a time in seconds. */
-  moments: { at: number; label: string }[];
+  /** The moments worth pointing out, in order, each at a time in seconds and perhaps near a frequency in hertz. */
+  moments: { at: number; frequency?: number; label: string }[];
 }
 
 const { audio, spectrogram, overview, seconds, moments } = Astro.props;
@@ -51,13 +51,13 @@ const { audio, spectrogram, overview, seconds, moments } = Astro.props;
     aria-describedby="sound"
   ></audio>
 
-  <PlayerControls overview={overview} seconds={seconds} />
+  <PlayerControls overview={overview} seconds={seconds} moments={moments} />
   <div class="caption page-width mt-4 text-center text-balance">
     <p class="group-data-flat/recording:hidden noscript:hidden">
-      Louder sounds stand taller, and new ones come in at the front. Drag the
-      landscape <span class="hidden pointer-coarse:inline">sideways </span>to
-      turn it, or choose a point in the small drawing to hear it from there.
-      Slide the two handles at the front to hear only some frequencies.
+      Drag the landscape{" "}
+      <span class="hidden pointer-coarse:inline">sideways </span>
+      to turn it, or slide the handles at the front to hear only some
+      frequencies.
     </p>
     <p class="hidden group-data-flat/recording:block noscript:block">
       Time runs from left to right and frequency from low to high, and brighter

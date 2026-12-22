@@ -30,12 +30,8 @@ const choice =
       <input type="checkbox" class="sr-only" checked data-whole />
       Whole recording
     </label>
-    <button
-      type="button"
-      class={choice}
-      aria-pressed="true"
-      data-all-frequencies
-    >
+    {/* Shows only while some frequencies are left out. */}
+    <button type="button" class={choice} data-all-frequencies hidden>
       All frequencies
     </button>
   </div>

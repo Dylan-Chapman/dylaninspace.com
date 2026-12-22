@@ -12,10 +12,20 @@ it("goes to the frequencies, view and time it's given", () => {
   ).toBe("#recording?low=1200&from=side&at=18.5");
 });
 
+it("can go back to the start, or to the page's own view", () => {
+  expect(recordingLinkAddress({ at: 0 }, recording)).toBe("#recording?at=0");
+  expect(recordingLinkAddress({ from: "front" }, recording)).toBe("#recording");
+});
+
 it.each<[string, RecordingLinkProps, string]>([
   ["a time past the end", { at: 75 }, "60 s long"],
   ["a frequency the landscape doesn't show", { low: 20 }, "50 to 16000 Hz"],
   ["a backward range", { low: 5000, high: 1200 }, "under its high one"],
+  [
+    "a range too narrow for the handles",
+    { low: 4000, high: 4300 },
+    "wider range",
+  ],
   ["an unknown view", { from: "below" as "side" }, "isn't a view"],
   ["nothing at all", {}, "needs something"],
 ])("stops the build for %s", (_, props, message) => {

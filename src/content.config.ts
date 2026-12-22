@@ -12,6 +12,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { forms, type Form } from "@/utils/glyphs/glyph";
 import { parseExposure } from "@/utils/exposures";
+import { HIGHEST_HERTZ, LOWEST_HERTZ } from "@/utils/frequency-scale";
 
 /** Frames of one length, written as how many times how long, such as 33x10m. */
 const exposure = z
@@ -339,9 +340,19 @@ const recordings = defineCollection({
     place: z.string(),
     /** What the recording sounds like, for someone who can't hear it. */
     sound: z.string(),
-    /** A few moments worth pointing out, each by its time in seconds and what is heard. */
+    /**
+     * A few moments worth pointing out, each by its time in seconds and what
+     * is heard. Its name points to the loudest sound just after that time;
+     * give a frequency in hertz when a different one is meant.
+     */
     moments: z
-      .array(z.object({ at: z.number().nonnegative(), label: z.string() }))
+      .array(
+        z.object({
+          at: z.number().nonnegative(),
+          frequency: z.number().min(LOWEST_HERTZ).max(HIGHEST_HERTZ).optional(),
+          label: z.string(),
+        }),
+      )
       .default([])
       .transform((moments) => moments.toSorted((a, b) => a.at - b.at)),
     /** How it was recorded, in the order to show it, such as `Microphones: A stereo pair`. */

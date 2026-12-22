@@ -1,5 +1,5 @@
 /** Makes the links in a recording's text show and play what their sentences mention. */
-import { listeningIn } from "../recording-address";
+import { listeningIn } from "./recording-address";
 import { scrollToPlayer } from "../scroll-to-player";
 import { isAllFrequencies } from "./frequency-range";
 

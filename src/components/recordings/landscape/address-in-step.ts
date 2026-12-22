@@ -2,9 +2,10 @@
 import {
   isRecordingAddress,
   listeningIn,
+  PLAIN_ADDRESS,
   recordingAddress,
   type Listening,
-} from "../recording-address";
+} from "./recording-address";
 
 // Browsers limit how often a page can change its address, so it waits for a
 // drag to pause.
@@ -12,8 +13,8 @@ const SETTLED_MS = 300;
 
 /**
  * Shows what the page's address asks for whenever it changes.
- * Returns what to call when the reader changes something, and how to follow
- * an address, such as a clicked link's.
+ * Returns what to call when the reader changes something, how to follow an
+ * address, such as a clicked link's, and how to start with the page's own.
  */
 export function addressInStep(
   listeningNow: () => Listening,
@@ -33,9 +34,13 @@ export function addressInStep(
     // Leaving the page stops the sound, which counts as a change too.
     if (leaving.signal.aborted) return;
     waiting = window.setTimeout(() => {
-      known = recordingAddress(listeningNow());
+      const next = recordingAddress(listeningNow());
+      if (!next && !isRecordingAddress(location.hash)) return;
+      // A link's step in the history keeps some address after the #, since
+      // Astro loads the page again on going forward to one without.
+      known = next || PLAIN_ADDRESS;
       // Changed in place, so the back button still leaves the page.
-      history.replaceState(history.state, "", known || location.pathname);
+      history.replaceState(history.state, "", known);
     }, SETTLED_MS);
   }
 
@@ -57,5 +62,9 @@ export function addressInStep(
     { signal: leaving.signal },
   );
 
-  return { changed, follow };
+  function start() {
+    if (isRecordingAddress(location.hash)) follow(location.hash);
+  }
+
+  return { changed, follow, start };
 }

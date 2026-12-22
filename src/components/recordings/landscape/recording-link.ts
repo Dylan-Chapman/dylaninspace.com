@@ -4,8 +4,9 @@ import {
   HIGHEST_HERTZ,
   LOWEST_HERTZ,
 } from "@/utils/frequency-scale";
-import { VIEWS } from "./landscape/camera";
-import { recordingAddress } from "./recording-address";
+import { VIEWS } from "./camera";
+import { NARROWEST } from "./frequency-range";
+import { PLAIN_ADDRESS, recordingAddress } from "./recording-address";
 
 /** What a recording's page can play, for checking the links in its text. */
 export interface InRecording {
@@ -28,12 +29,18 @@ export interface RecordingLinkProps {
  * a recording's text.
  */
 export function recordingLinkAddress(
-  { low, high, from = "front", at }: RecordingLinkProps,
+  props: RecordingLinkProps,
   recording: InRecording | undefined,
 ) {
   if (!recording) {
     throw new Error(
       "<RecordingLink> works only in a recording's text, since it plays that recording.",
+    );
+  }
+  const { low, high, from = "front", at } = props;
+  if ([low, high, props.from, at].every((value) => value === undefined)) {
+    throw new Error(
+      "<RecordingLink> needs something to show or play: low, high, from or at.",
     );
   }
   if (!Object.hasOwn(VIEWS, from)) {
@@ -59,18 +66,16 @@ export function recordingLinkAddress(
       `<RecordingLink low={${low}} high={${high}}> needs its low frequency to be under its high one.`,
     );
   }
-  const address = recordingAddress({
-    frequencies: {
-      low: low === undefined ? 0 : heightOfFrequency(low),
-      high: high === undefined ? 1 : heightOfFrequency(high),
-    },
-    angles: VIEWS[from],
-    at,
-  });
-  if (!address) {
+  const frequencies = {
+    low: low === undefined ? 0 : heightOfFrequency(low),
+    high: high === undefined ? 1 : heightOfFrequency(high),
+  };
+  if (frequencies.high - frequencies.low < NARROWEST) {
     throw new Error(
-      "<RecordingLink> needs something to show or play: low, high, from or at.",
+      `<RecordingLink> asks for ${low ?? LOWEST_HERTZ} to ${high ?? HIGHEST_HERTZ} Hz, but the landscape's handles can't get that close together. Give it a wider range.`,
     );
   }
-  return address;
+  return (
+    recordingAddress({ frequencies, angles: VIEWS[from], at }) || PLAIN_ADDRESS
+  );
 }

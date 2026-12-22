@@ -2,6 +2,7 @@
 import { program, rgbOf } from "@/utils/webgl";
 import type { HalfSize } from "./camera";
 import type { FrequencyRange } from "./frequency-range";
+import { loudestAtLines, type Loudness } from "./loudness";
 
 export interface Moment {
   camera: Float32Array;
@@ -30,7 +31,9 @@ export const LEFT_OUT_LIGHT = 0.2;
 
 const VERTEX = `#version 300 es
 precision highp float;
-uniform sampler2D loudness;
+// The loudest around each line, with lines lineStep apart and twice that.
+uniform sampler2D finer, coarser;
+uniform vec2 columnSeconds; // the time between columns in each
 uniform mat4 camera;
 uniform vec3 size;
 uniform vec2 pixels;
@@ -42,13 +45,15 @@ out float light;
 out float loud;
 out float fromLine;
 
+float loudnessIn(sampler2D lines, float columnTime, float frequency, float time) {
+  float across = (time / columnTime + 0.5) / float(textureSize(lines, 0).x);
+  return texture(lines, vec2(across, 1.0 - frequency)).r;
+}
+
+// Changes from one to the other as every other line fades out.
 float loudnessAt(float frequency, float time) {
-  float most = 0.0;
-  for (int i = 0; i < 4; i++) {
-    float t = time + (float(i) / 4.0 - 0.375) * span / ${MOST_LINES}.0;
-    most = max(most, textureLod(loudness, vec2(t / seconds, 1.0 - frequency), 1.0).a);
-  }
-  return most;
+  return mix(loudnessIn(finer, columnSeconds.x, frequency, time),
+    loudnessIn(coarser, columnSeconds.y, frequency, time), fading);
 }
 
 // Slopes to the ground at the lowest frequencies, where wind would otherwise
@@ -130,10 +135,44 @@ void main() {
 /** How high a sound stands, from its loudness, both from 0 to 1. */
 export const heightOf = (loudness: number) => loudness ** HEIGHT_CURVE;
 
+/** How many times the lines are thinned out to half as many, to show this many seconds. */
+const levelFor = (span: number) =>
+  Math.max(0, Math.log2(span / SECONDS_PER_LINE / MOST_LINES));
+const stepAt = (level: number) => SECONDS_PER_LINE * 2 ** level;
+
+/** The loudest around each line as a texture, with fewer columns if the graphics chip can't hold them all. */
+function lineTexture(
+  gl: WebGL2RenderingContext,
+  loudness: Loudness,
+  step: number,
+): { texture: WebGLTexture; step: number } {
+  const { lines, rows, values } = loudestAtLines(loudness, step);
+  if (lines > gl.getParameter(gl.MAX_TEXTURE_SIZE))
+    return lineTexture(gl, loudness, step * 2);
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R8,
+    lines,
+    rows,
+    0,
+    gl.RED,
+    gl.UNSIGNED_BYTE,
+    values,
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return { texture, step };
+}
+
 /** Returns how to draw a moment, or nothing if the browser has no WebGL2. */
 export function createRenderer(
   canvas: HTMLCanvasElement,
-  spectrogram: ImageBitmap,
+  loudness: Loudness,
   seconds: number,
   colors: { ink: string; accent: string },
 ) {
@@ -143,18 +182,12 @@ export function createRenderer(
   gl.useProgram(landscape);
   const ink = rgbOf(colors.ink);
   const accent = rgbOf(colors.accent);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(
-    gl.TEXTURE_2D,
-    0,
-    gl.ALPHA,
-    gl.ALPHA,
-    gl.UNSIGNED_BYTE,
-    spectrogram,
+  const sparsest = Math.floor(levelFor(seconds)) + 1;
+  const lineTextures = Array.from({ length: sparsest + 1 }, (_, level) =>
+    lineTexture(gl, loudness, stepAt(level)),
   );
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(at("finer"), 0);
+  gl.uniform1i(at("coarser"), 1);
   gl.uniform1f(at("seconds"), seconds);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -171,8 +204,14 @@ export function createRenderer(
     gl.viewport(0, 0, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const level = Math.max(0, Math.log2(span / SECONDS_PER_LINE / MOST_LINES));
-    const lineStep = SECONDS_PER_LINE * 2 ** Math.floor(level);
+    const level = levelFor(span);
+    const lineStep = stepAt(Math.floor(level));
+    const [finer, coarser] = lineTextures.slice(Math.floor(level));
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, finer.texture);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, coarser.texture);
+    gl.uniform2f(at("columnSeconds"), finer.step, coarser.step);
     const firstLine = Math.max(0, Math.floor((edge - span) / lineStep));
     const lines = Math.ceil(Math.min(edge, seconds) / lineStep) - firstLine;
 

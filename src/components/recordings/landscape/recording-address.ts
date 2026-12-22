@@ -3,14 +3,15 @@
 // reader has turned to by hand, #recording?turn=-40&tilt=25. `at` is a time in
 // seconds, as in #recording?at=18.5.
 import { heightOfFrequency, frequencyAtHeight } from "@/utils/frequency-scale";
-import { turnedBy, VIEWS, type Angles } from "./landscape/camera";
+import { turnedBy, VIEWS, type Angles } from "./camera";
 import {
   ALL_FREQUENCIES,
   movedEnd,
   type FrequencyRange,
-} from "./landscape/frequency-range";
+} from "./frequency-range";
 
-const ADDRESS = "#recording";
+/** The address of a recording as its page opens. */
+export const PLAIN_ADDRESS = "#recording";
 
 /** How a recording is being seen and heard. */
 export interface Listening {
@@ -25,7 +26,7 @@ const isViewName = (name: string | null): name is ViewName =>
   name !== null && Object.hasOwn(VIEWS, name);
 
 export const isRecordingAddress = (hash: string) =>
-  hash === ADDRESS || hash.startsWith(`${ADDRESS}?`);
+  hash === PLAIN_ADDRESS || hash.startsWith(`${PLAIN_ADDRESS}?`);
 
 const DEGREES = 180 / Math.PI;
 const wholeDegrees = (radians: number) => Math.round(radians * DEGREES);
@@ -55,15 +56,15 @@ export function recordingAddress({ frequencies, angles, at }: Listening) {
       ? [`high=${hertzAt(frequencies.high)}`]
       : []),
     ...anglesParts(angles),
-    ...(at ? [`at=${Number(at.toFixed(1))}`] : []),
+    ...(at !== undefined ? [`at=${Number(at.toFixed(1))}`] : []),
   ];
-  return parts.length ? `${ADDRESS}?${parts.join("&")}` : "";
+  return parts.length ? `${PLAIN_ADDRESS}?${parts.join("&")}` : "";
 }
 
 /** The way of listening an address asks for. What it leaves out, or gives wrongly, is as the page opens. */
 export function listeningIn(hash: string): Listening {
   const values = new URLSearchParams(
-    isRecordingAddress(hash) ? hash.slice(ADDRESS.length + 1) : "",
+    isRecordingAddress(hash) ? hash.slice(PLAIN_ADDRESS.length + 1) : "",
   );
   // A value left empty counts as missing, where Number would read it as 0.
   const numberIn = (name: string) => {
@@ -87,5 +88,5 @@ export function listeningIn(hash: string): Listening {
   }
 
   const at = numberIn("at");
-  return { frequencies, angles, ...(at !== undefined && at > 0 && { at }) };
+  return { frequencies, angles, ...(at !== undefined && at >= 0 && { at }) };
 }

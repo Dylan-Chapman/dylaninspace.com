@@ -1,8 +1,8 @@
 ---
 /**
  * A recording's play button, time and volume, with a small drawing of the
- * whole recording, which is also a slider and frames the part the landscape
- * shows.
+ * whole recording, which is also a slider, frames the part the landscape
+ * shows and has a tick above it for each moment.
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -14,9 +14,11 @@ interface Props {
   overview: string;
   /** How long the recording is. */
   seconds: number;
+  /** The moments to mark above the drawing, by their times in seconds. */
+  moments: { at: number }[];
 }
 
-const { overview, seconds } = Astro.props;
+const { overview, seconds, moments } = Astro.props;
 ---
 
 <div class="page-width mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 noscript:hidden">
@@ -46,6 +48,12 @@ const { overview, seconds } = Astro.props;
       class="absolute inset-y-0 border border-accent group-data-flat/recording:hidden"
       data-frame
     ></div>
+    {moments.map(({ at }) => (
+      <span
+        class="absolute -top-2 h-1.5 w-px -translate-x-1/2 bg-ink-muted"
+        style={`left: ${(at / seconds) * 100}%`}
+      ></span>
+    ))}
     <input
       type="range"
       class="time-slider"
