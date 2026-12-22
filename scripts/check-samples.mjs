@@ -1,4 +1,4 @@
-// Check the draft and the dev server's tools stay out of the built site, and the Pinwheel's article appears on its page.
+// Check the draft and the dev server's tools stay out of the built site, the Pinwheel's article appears on its page, and related entries link to each other.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -48,7 +48,7 @@ for (const [tool, attribute] of Object.entries(devTools)) {
 }
 
 const pinwheel = fs.readFileSync(
-  path.join(built, "images", "the-pinwheel-galaxy", "index.html"),
+  path.join(built, "photography", "the-pinwheel-galaxy", "index.html"),
   "utf-8",
 );
 if (
@@ -58,4 +58,17 @@ if (
 ) {
   console.error("The Pinwheel Galaxy's page is missing its Wikipedia link.");
   process.exit(1);
+}
+
+// Only the essay names the photograph, so the photograph's link shows that naming works both ways.
+const related = {
+  "photography/the-rosette-nebula": "/writing/a-sample-essay",
+  "writing/a-sample-essay": "/photography/the-rosette-nebula",
+};
+for (const [page, link] of Object.entries(related)) {
+  const html = fs.readFileSync(path.join(built, page, "index.html"), "utf-8");
+  if (!html.includes(`href="${link}"`)) {
+    console.error(`/${page} is missing its link to the related ${link}.`);
+    process.exit(1);
+  }
 }

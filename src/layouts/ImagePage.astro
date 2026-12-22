@@ -13,7 +13,8 @@
  * solve, with how large the photographed object is when a catalog gives its
  * size, then its observation log. An image with no text and no log still
  * gets a sheet holding only its heading, like the label under a print. The
- * page ends with links to the newer and older image.
+ * page ends with any related entries, then links to the newer and older
+ * image.
  */
 import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -29,6 +30,7 @@ import type { DepthData } from "@/components/images/shared/depth-data";
 import type { SideViewData } from "@/components/images/side-view/side-view";
 import type { OutlinesToEdit } from "@/components/images/viewer/outline-edit";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
+import RelatedEntries from "@/components/entries/RelatedEntries.astro";
 import { wikipediaLink } from "@/utils/wikipedia-link";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
@@ -103,6 +105,8 @@ interface Props {
   /** The newer and older image, linked at the end of the page. */
   newer?: EntryLink;
   older?: EntryLink;
+  /** The entries related to this one, listed before the newer and older ones. */
+  related?: ComponentProps<typeof RelatedEntries>["entries"];
 }
 
 const {
@@ -128,6 +132,7 @@ const {
   outlines,
   newer,
   older,
+  related = [],
 } = Astro.props;
 // Rendered first so that an image whose text is empty gets no space for it.
 const text = (await Astro.slots.render("default")).trim();
@@ -345,11 +350,12 @@ const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
         )}
       </Paper>
     </article>
+    <RelatedEntries entries={related} />
     <EntryNeighbors
-      label="More images"
+      label="More photographs"
       newer={newer}
       older={older}
-      all={{ href: "/images", label: "All images" }}
+      all={{ href: "/photography", label: "All photographs" }}
     />
   </div>
 </Page>

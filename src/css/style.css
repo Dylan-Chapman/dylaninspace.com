@@ -4,8 +4,8 @@
  * Design tokens.
  *
  * Two surfaces share one vocabulary: the "sky" (dark indigo, or gray in the
- * Images section) that fills every page, and "paper" (warm cream) laid on top
- * of it in pieces. Components use the semantic tokens
+ * Photography section) that fills every page, and "paper" (warm cream) laid
+ * on top of it in pieces. Components use the semantic tokens
  * (surface / ink / rule / accent) so they work on either.
  */
 @theme static {
@@ -107,7 +107,7 @@
   }
 
   /* Grays as light as the night colors they replace, for the viewer and the
-     Images section, so no tint around a photograph shifts how its colors
+     Photography section, so no tint around a photograph shifts how its colors
      look. */
   .night-neutral {
     --color-night-950: #161616;

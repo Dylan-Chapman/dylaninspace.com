@@ -7,11 +7,11 @@ Older code identifiers that use a word listed under "Instead of" are renamed whe
 ## How the terms fit together
 
 ```
-Site               Writing · Images, plus the archive
+Site               Writing · Photography, plus the archive
 ├ Entry            anything with its own page and date
 │ ├ Piece          an entry under Writing
 │ │   notes, figures, callouts, reference cards
-│ └ Image          an entry under Images
+│ └ Image          an entry under Photography
 │     In the sky, observation log, 3D view (astrophotography only)
 └ Archive          every entry, newest first
 
@@ -21,14 +21,15 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 
 ## Terms
 
-- **Section:** One of the top-level parts of the site in the main navigation: Writing and Images.
+- **Section:** One of the top-level parts of the site in the main navigation: Writing and Photography.
   Instead of: category, area.
 - **Entry:** Anything with its own page and a date that appears in the archive: a piece or an image.
   Instead of: post, item, content (except in the skip link's "Skip to content", which screen reader users expect).
 - **Piece:** An entry under Writing.
   Its **tags** (essay, reflection and so on) are shown with it; there is no separate section for each.
   Instead of: post, article, blog post.
-- **Image:** An entry under Images: one photograph with a title and text.
+- **Image:** An entry under Photography: one photograph with a title and text.
+  Page text calls it a photograph, as in "All photographs"; "image" is the name in the docs and code.
   The text can go on to show how the photograph was made, with figures.
   Instead of: photo post, gallery, shot.
 - **Astrophotography:** An image of the night sky.
@@ -59,8 +60,10 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: star map, sky map.
 - **Starless:** A version of a photograph with its stars removed, used by the 3D view so the stars can be drawn at their own distances.
   Instead of: star-removed, nebula-only.
-- **Archive:** The list of every entry, newest first and grouped by year, with its date, whether it is writing or an image, and its glyph.
+- **Archive:** The list of every entry, newest first and grouped by year, with its date, whether it is writing or a photograph, and its glyph.
   Instead of: index, feed, blog.
+- **Related:** Two entries that link to each other at the end of their pages, because one names the other in its frontmatter.
+  Instead of: see also, linked, connected.
 - **Note:** Extra text attached to a point on a page: a Markdown footnote in a piece's or an image's text, or one an image page adds itself.
   It opens under the line; in a piece on wide screens it is shown in the right margin instead.
   Instead of: footnote, sidenote, inline note, margin note.

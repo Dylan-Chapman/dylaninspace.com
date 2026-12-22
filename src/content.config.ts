@@ -60,6 +60,12 @@ const entry = {
   description: z.string().optional(),
   /** Words that say what the entry is or is about, such as "essay" or "nebula". */
   tags: z.array(z.string()).default([]),
+  /**
+   * Entries to link at the end of the page, by their addresses, such as
+   * `photography/the-rosette-nebula`. Each of them links back, so only one of
+   * the two needs to name the other.
+   */
+  related: z.array(z.string()).default([]),
   /** Shown only by the dev server, so an entry can be written before it's published. */
   draft: z.boolean().default(false),
   /**

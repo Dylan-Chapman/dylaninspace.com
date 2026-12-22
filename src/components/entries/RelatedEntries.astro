@@ -1,0 +1,17 @@
+---
+/** The entries related to a piece or an image, listed after its text. */
+import type { ComponentProps } from "astro/types";
+import SectionLabel from "@/components/common/SectionLabel.astro";
+import EntryList from "@/components/entries/EntryList.astro";
+
+type Props = ComponentProps<typeof EntryList>;
+
+const { entries } = Astro.props;
+---
+
+{entries.length > 0 && (
+  <section class="mt-16 [&_li:last-child]:border-b-0">
+    <SectionLabel>Related</SectionLabel>
+    <EntryList entries={entries} />
+  </section>
+)}

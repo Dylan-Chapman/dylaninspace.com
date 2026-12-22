@@ -9,6 +9,7 @@ import {
   pieceHref,
   pieces,
   readingTime,
+  relatedEntries,
   tagsOf,
   type Piece,
 } from "@/entries";
@@ -37,6 +38,7 @@ const { Content } = await render(piece);
   all={{ href: "/writing", label: "All writing" }}
   newer={newer}
   older={older}
+  related={await relatedEntries(piece)}
   share={{
     src: `/share/writing/${piece.id}.png`,
     alt: shareImageAlt(glyphOf(piece), "The piece’s glyph"),

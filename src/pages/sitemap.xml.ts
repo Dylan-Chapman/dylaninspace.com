@@ -4,7 +4,7 @@
 import type { APIRoute } from "astro";
 import { imageHref, images, pieceHref, pieces } from "@/entries";
 
-const SECTIONS = ["/", "/writing", "/images", "/archive"];
+const SECTIONS = ["/", "/writing", "/photography", "/archive"];
 
 export const GET: APIRoute = async ({ site }) => {
   const pages = [

@@ -9,8 +9,8 @@ Notes open without a script.
 ## Folders
 
 ```text
-src/pages/                 one file per route: the home page, writing/ and images/ (each a list and a page
-                           per entry), the archive, about and the 404 page, and files made when the site is
+src/pages/                 one file per route: the home page, writing/ and photography/ (each a list and a
+                           page per entry), the archive, about and the 404 page, and files made when the site is
                            built: the favicons, the share images, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
@@ -24,8 +24,8 @@ src/components/site/       the header and footer that every page shares
 src/components/home/       parts used only on the home page: the dusk sky with its hills, and the
                            "Lately" passage
 src/components/entries/    lists of entries: the list of pieces with their tags and dates, the
-                           archive with a sheet of paper for each year, and the links at the end of an
-                           entry to the newer and older one
+                           archive with a sheet of paper for each year, and at the end of an entry, the
+                           related entries and the links to the newer and older one
 src/components/pieces/     a piece's article (its header and the column its text and notes sit in),
                            and what an entry's text can hold: figures and reference cards.
                            mdx-components.ts lists the ones an entry can use without importing them
@@ -87,18 +87,18 @@ scripts/                   tools that aren't part of the site: make-grain.mjs (n
 src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
                            sky), and the site's glyph
 src/content/               the entries and the site's own text, as Markdown and MDX: writing/ has a file
-                           per piece, images/ a folder per image holding its index.mdx, photographs,
-                           what the scripts fetched for it and labels.json, what's chosen about its
-                           labels in the dev server's viewer, and site/ the Lately passage, when
-                           there is one. Each entry folder has a _template.mdx to copy; files
+                           per piece, images/ a folder per image in Photography, holding its index.mdx,
+                           photographs, what the scripts fetched for it and labels.json, what's chosen
+                           about its labels in the dev server's viewer, and site/ the Lately passage,
+                           when there is one. Each entry folder has a _template.mdx to copy; files
                            starting with an underscore are left out
 samples/                   sample entries that use every page and feature, including a draft and a very
                            long title, built in place of the site's own entries by npm run build:samples,
                            which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
 src/entries.ts             reading the collections for pages: published entries newest first, their
-                           links, glyphs, tags and reading times. Drafts are shown by the dev
-                           server only
+                           links, related entries, glyphs, tags and reading times. Drafts are shown by
+                           the dev server only
 src/astronomy.ts           what an astrophotography image's page shows from the files the scripts
                            saved in its folder: its star data, its object sizes and the layers of its
                            side view
@@ -161,7 +161,7 @@ Every page is built on one of four shells in `src/layouts/`, so pages share the 
 
 - `HomePage`: the introduction and the site's glyph on the dusk sky, then the content, which overlaps the hills.
 - `IndexPage`: a heading on the sky, then a list, for a section page or the archive, or links elsewhere for the 404 page.
-- `PiecePage`: the piece's sheet of paper, with its heading on the paper, then links to the newer and older piece and to all writing.
+- `PiecePage`: the piece's sheet of paper, with its heading on the paper, then any related entries and links to the newer and older piece and to all writing.
   The menu above links to each section, so pages don't start with a link back to theirs.
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen, then a sheet of paper with the heading, the text and, for astrophotography, "In the sky" and the observation log.
   The photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
@@ -182,14 +182,14 @@ Spacing between those parts belongs to `Page` and the shells, not to the pages.
   The sky and the paper have the same scanned grain, so they look like one paper stock in two colors.
   The grain is not blended in the browser, because Firefox redoes blends on every frame while a page scrolls: `npm run grain` works out how the scanned grain looks over the sky and over the paper and saves each as a transparent image.
   The sky's haze is drawn by noise filters in `sky.svg`, but the page shows `sky.webp`, which the same command saves from it: phones take several seconds to draw the filters again after every zoom.
-  It also saves `sky-neutral.webp`, the same haze in gray, for the gray sky of the Images section.
+  It also saves `sky-neutral.webp`, the same haze in gray, for the gray sky of the Photography section.
   The deckled edge is a CSS mask drawn once in every page's head, and each piece of paper starts it at a different point from its seed, so neighbors differ.
   Nothing here is redrawn while scrolling, and a tall sheet costs no more than a short card.
   A piece's callouts are drawn the same way from CSS, since they come from Markdown.
 - **Repeated class strings become components.** When the same group of classes appears in two places, it becomes a component or an `@utility`.
   `page-width` sets every page's content width and side padding, `reading-width` the widest a column of running text gets, `label` the small mono text, `caption` the mono text under a figure, and `accent-rule` the short line under a title.
 - **Shared parts over hand-built ones.** Text that someone writes and a label shows, such as a tag or a filter's name, goes through `LabelText`, which keeps Greek letters out of the capitals so "Hα" doesn't read as "HA".
-  An entry's kind, date and length go through `Details`, links such as "All writing →" and "← All images" through `ArrowLink`, label-and-value lists through `DetailList`, and every heading over part of a page through `SectionLabel`, which always ends in a rule.
+  An entry's kind, date and length go through `Details`, links such as "All writing →" and "← All photographs" through `ArrowLink`, label-and-value lists through `DetailList`, and every heading over part of a page through `SectionLabel`, which always ends in a rule.
   Paper has its own padding; a padding class on it replaces that, and `p-0` removes it when a link inside should fill the paper.
 - **A piece's text is styled globally.** Pieces are MDX, so their paragraphs, headings, links, quotations (shown as callouts) and figures are styled by `.piece-body` in `style.css` rather than inside a component.
   Notes are styled there too, but outside `.piece-body`, so a page written in Astro, such as the observation log, can use one.

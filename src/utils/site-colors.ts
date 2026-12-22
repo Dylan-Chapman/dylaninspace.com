@@ -8,5 +8,5 @@ export const INK = "#2a2925";
 export const ROSE = "#ecc7b6";
 export const CLAY = "#d98b6f";
 export const SKY = "#1c2030";
-/** The Images section's gray sky, before its haze and grain. */
+/** The Photography section's gray sky, before its haze and grain. */
 export const NEUTRAL_SKY = "#161616";

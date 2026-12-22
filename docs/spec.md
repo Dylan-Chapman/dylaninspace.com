@@ -18,7 +18,7 @@ The concept images in `design/concepts/` were made with an image generator while
 ### Goals
 
 1. **Writing:** pieces that are comfortable to read at any length, with notes beside the text on wide screens.
-2. **Images:** photographs shown large and sharp, with an observation log for astrophotography.
+2. **Photography:** photographs shown large and sharp, with an observation log for astrophotography.
 3. **An introduction:** who Dylan is, briefly, at the top of the home page.
 4. An **archive** of every entry, newest first.
 5. A look that is recognizably this site's own: the sky and paper surfaces, generated glyphs, and the moon phase.
@@ -26,6 +26,8 @@ The concept images in `design/concepts/` were made with an image generator while
 
 ### Explicit non-goals for now
 
+- A Recordings section, for field recordings.
+  It's planned, and joins the navigation with the first recording, so there's never an empty section.
 - Projects and Notes sections.
   They may come back later; ask before adding them.
 - An About page.
@@ -51,16 +53,20 @@ The concept images in `design/concepts/` were made with an image generator while
 - **Home:** a short introduction to who Dylan is, the most recent pieces, a recent image and a short "Lately" passage.
   It's on a dusk sky ending in low hills, with cards of paper overlapping them.
 - **Writing:** every piece, newest first, in a list on paper over the sky.
-- **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then links to the newer and older piece.
+- **A piece:** the title, subtitle, tags, date and length, the text with notes, figures and callouts, then any related entries and links to the newer and older piece.
   It's written on a sheet of paper on the sky.
-- **Images:** every image, newest first by when it was shared, on the sky, with its title and the date it was shared.
-  The sky in the Images section, the list and each image's page, is neutral gray rather than night blue, nearly the same gray as the viewer, since a tint around a photograph changes how its colors look.
+- **Photography:** every image, newest first by when it was shared, on the sky, with its title and the date it was shared.
+  The sky in the Photography section, the list and each image's page, is neutral gray rather than night blue, nearly the same gray as the viewer, since a tint around a photograph changes how its colors look.
   The newest image is shown as wide as the page; the older ones follow in rows of smaller photographs, each its own shape and none cropped, so the page stays quick to look through as it grows.
   It shows the date each image was shared rather than when its photograph was taken, so the dates follow the order; when a photograph was taken is on its own page.
   An image's date is when its photograph was first shared anywhere, so photographs shared elsewhere before the site existed keep their own dates rather than all taking the site's first weeks.
   New photographs appear at the top, but an older one added to the site later takes its place by its old date, farther down, where a returning reader may not notice it.
-- **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, and links to the newer and older image.
-- **Archive:** every entry under the year it was published, or for an image, the year its photograph was first shared, on a sheet of paper for each year, with its date, whether it is writing or an image, a line of text and its glyph.
+- **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
+- **Archive:** every entry under the year it was published, or for an image, the year its photograph was first shared, on a sheet of paper for each year, with its date, whether it is writing or a photograph, a line of text and its glyph.
+
+Entries of any kind can be related, such as an essay about something noticed in a photograph.
+Only one of the two has to name the other, and each page then lists the other under "Related", so a reader who starts at either finds both.
+An entry belongs to the section of its main part, so a photograph with a long text is still in Photography; two things that each stand on their own are two related entries.
 
 Pieces and images have tags, such as "essay" or "nebula", instead of fixed kinds.
 An image has one photograph at the top of its page; its text can go on to show how the photograph was made, with figures such as the separate color channels, the stretch, the curves or an annotated version.
@@ -172,7 +178,7 @@ Fetching stars farther out would put stars in that dark sky, but the image's sta
 
 ### Every page
 
-Every page has the same header (name, then WRITING / IMAGES in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
+Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels) and the same footer: a line broken by the moon's eight phases with today's marked, then the place and a link to the archive.
 
 ## 4. Visual rules
 

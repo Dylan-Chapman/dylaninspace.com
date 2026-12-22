@@ -6,6 +6,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import type { EntryLink } from "@/utils/links";
 import type { GlyphChoice } from "@/utils/glyphs/glyph";
 import { inFilePixels } from "@/utils/measured-pixels";
+import { relatedTo } from "@/utils/related";
 
 export type Piece = CollectionEntry<"writing">;
 /**
@@ -44,7 +45,36 @@ function inFilePixelsOf(image: CollectionEntry<"images">): ImageEntry {
 }
 
 export const pieceHref = (piece: Piece) => `/writing/${piece.id}`;
-export const imageHref = (image: ImageEntry) => `/images/${image.id}`;
+export const imageHref = (image: CollectionEntry<"images">) =>
+  `/photography/${image.id}`;
+
+const hrefOf = (entry: Entry) =>
+  entry.collection === "writing" ? pieceHref(entry) : imageHref(entry);
+
+/** The published entries related to one, newest first, for the list at the end of its page. */
+export async function relatedEntries(entry: Entry) {
+  const relatable = (other: Entry) => ({
+    entry: other,
+    address: hrefOf(other).slice(1),
+    related: other.data.related,
+  });
+  // Drafts are left out only at the end, so that naming one doesn't stop the
+  // build as a misspelled address does.
+  const all = [
+    ...(await getCollection("writing")),
+    ...(await getCollection("images")),
+  ].map(relatable);
+  return relatedTo(relatable(entry), all)
+    .map((related) => related.entry)
+    .filter(published)
+    .sort((a, b) => newestFirst(a.data, b.data))
+    .map((related) => ({
+      title: related.data.title,
+      href: hrefOf(related),
+      kind: kindOf(related),
+      date: related.data.date,
+    }));
+}
 
 /**
  * The entries just before and after one in a list sorted newest first, for the
@@ -61,6 +91,9 @@ export function neighborsOf<T extends Entry>(
     other && { href: href(other), title: other.data.title };
   return { newer: link(list[i - 1]), older: link(list[i + 1]) };
 }
+
+const kindOf = (entry: Entry) =>
+  entry.collection === "writing" ? "Writing" : "Photograph";
 
 /** The glyph chosen for an entry in the glyph explorer, or else one drawn from its slug. */
 export const glyphOf = (entry: Entry): GlyphChoice =>
@@ -88,7 +121,7 @@ export async function archive() {
       title: piece.data.title,
       href: pieceHref(piece),
       date: piece.data.date,
-      kind: "Writing",
+      kind: kindOf(piece),
       length: readingTime(piece),
       excerpt: piece.data.description,
       glyph: glyphOf(piece),
@@ -98,7 +131,7 @@ export async function archive() {
       title: image.data.title,
       href: imageHref(image),
       date: image.data.date,
-      kind: "Image",
+      kind: kindOf(image),
       length: undefined,
       excerpt: image.data.description,
       glyph: glyphOf(image),
