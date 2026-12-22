@@ -10,7 +10,10 @@ import { stackedNames } from "./stacked-names";
 const EDGE_ROOM = 8;
 const ABOVE_PEAKS = 14;
 
-/** Finds the names in the view, and returns how to place them. That says whether a name has farther to go. */
+/**
+ * Finds the names in the view. Returns how to place them, which says whether a
+ * name has farther to go, and how to find the frequency of a moment's sound.
+ */
 export function landscapeNames(view: HTMLElement, loudness: Loudness) {
   const names = [...view.querySelectorAll<HTMLElement>("[data-at]")].map(
     (element) => ({
@@ -28,8 +31,12 @@ export function landscapeNames(view: HTMLElement, loudness: Loudness) {
   }
   const tallest = Math.max(0, ...names.map(({ peak }) => peak.height));
 
+  const frequencyAt = (at: number) =>
+    names.find(({ element }) => Number(element.dataset.at) === at)?.peak
+      .frequency;
+
   /** Moves each name a share of the way toward its new place in the stack. */
-  return function place(moment: Moment, share: number) {
+  function place(moment: Moment, share: number) {
     const { camera, size, edge, span, running, frequencies } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
@@ -98,7 +105,9 @@ export function landscapeNames(view: HTMLElement, loudness: Loudness) {
     });
 
     return moving;
-  };
+  }
+
+  return { place, frequencyAt };
 }
 
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */

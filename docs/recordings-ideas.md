@@ -84,8 +84,13 @@ Then, in this order:
    - Closing it stops the sound, so nothing plays without a visible way to stop it.
    - Without JavaScript the page keeps the still spectrogram and the browser's own player.
    - Take care with keyboard focus, and with fitting the controls on a phone held sideways.
-   - Decide whether to keep the view from above.
-     A minute of sound takes up little of a wide screen there, while the small drawing shows the same thing much wider, so either stretch time to fill the width or drop the view.
+   - Drop the view from above.
+     A minute of sound takes up little of a wide screen there, while the small drawing shows the same thing much wider, and on a phone the names cover the drawing.
+     Its use on a phone was tilting the landscape, which a finger can do in the viewer.
+   - Try making the preview an image, drawn by a script, so the page needs no WebGL and the landscape's code loads only when the viewer opens.
+     The camera and the loudness around each line are worked out without a browser already, but the hiding of ridges behind others is done by WebGL, so the script needs its own way.
+   - Share the Back button handling with the photographs' viewer rather than writing it again.
+     `recordings/` can't import from `images/`, so `viewer-history.ts` moves to `common/` first.
    - Reading while listening gives a reader only half of each, so the page doesn't support it.
      If it's wanted later, the text could also be in a panel in the viewer, beside the landscape on a wide screen and pulled up from the bottom on a phone, as the panel about a star or an object is.
 2. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.

@@ -24,7 +24,7 @@ export function frequencyFilter(audio: HTMLAudioElement) {
       if (isAllFrequencies(chosen)) return;
       context = new AudioContext();
       audio.addEventListener("play", () => void hearChosen());
-      startWithNextTouch(context);
+      startWithTouch(context);
       closeOnLeaving(context);
     }
     // Sound sent through a context the browser hasn't let start is silent,
@@ -69,10 +69,13 @@ function filterFor(context: AudioContext, audio: HTMLAudioElement) {
 }
 
 /** Safari may let sound start only from the end of a tap or a drag, or from a key, and not while a handle is moving. */
-function startWithNextTouch(context: AudioContext) {
+function startWithTouch(context: AudioContext) {
   const events = ["pointerup", "keydown"];
   function start() {
-    if (context.state === "suspended") void context.resume();
+    if (context.state !== "running" && context.state !== "closed") {
+      void context.resume();
+      return;
+    }
     for (const event of events) document.removeEventListener(event, start);
   }
   for (const event of events) document.addEventListener(event, start);

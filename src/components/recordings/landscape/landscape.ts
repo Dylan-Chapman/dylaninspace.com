@@ -7,6 +7,7 @@ import { frequencyHandles } from "./frequency-handles";
 import {
   ALL_FREQUENCIES,
   isAllFrequencies,
+  isInRange,
   type FrequencyRange,
 } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
@@ -31,7 +32,7 @@ async function startLandscape(recording: HTMLElement) {
   const loudness = spectrogram && readLoudness(spectrogram, seconds);
   const render =
     loudness &&
-    createRenderer(view.querySelector("canvas")!, loudness, seconds, {
+    rendererFor(view.querySelector("canvas")!, loudness, seconds, {
       ink: theme.color,
       accent: theme.getPropertyValue("--accent"),
     });
@@ -44,7 +45,7 @@ async function startLandscape(recording: HTMLElement) {
   const frame = recording.querySelector<HTMLElement>("[data-frame]")!;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const drawSoon = drawnWhileInView(recording, draw);
-  const placeNames = landscapeNames(view, loudness);
+  const names = landscapeNames(view, loudness);
   const placeHandles = frequencyHandles(view, chooseFrequencies);
   const hearFrequencies = frequencyFilter(audio);
   const whole = wholeSwitch(recording, audio, reducedMotion.matches, drawSoon);
@@ -82,7 +83,7 @@ async function startLandscape(recording: HTMLElement) {
 
     const moment = momentNow();
     render!(moment);
-    const settling = placeNames(moment, glideShare(elapsed, NAME_GLIDE_MS));
+    const settling = names.place(moment, glideShare(elapsed, NAME_GLIDE_MS));
     placeHandles(moment, pose.angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
@@ -139,6 +140,16 @@ async function startLandscape(recording: HTMLElement) {
     audio.addEventListener(event, () => address.changed());
   address.start();
   followLinks(recording, audio, address.follow);
+  for (const moment of document.querySelectorAll<HTMLElement>(
+    "[data-play-from]",
+  )) {
+    moment.addEventListener("click", () => {
+      // A reader who chooses a moment means to hear it.
+      const frequency = names.frequencyAt(Number(moment.dataset.playFrom));
+      if (frequency !== undefined && !isInRange(frequencies, frequency))
+        chooseFrequencies(ALL_FREQUENCIES);
+    });
+  }
   new ResizeObserver(drawSoon).observe(view);
 }
 
@@ -175,6 +186,16 @@ function placeFrame(
   frame.style.width = `${((edge - start) / seconds) * 100}%`;
   frame.style.top = `${(1 - frequencies.high) * 100}%`;
   frame.style.bottom = `${frequencies.low * 100}%`;
+}
+
+/** How to draw the landscape, or nothing if the browser can't. */
+function rendererFor(...drawing: Parameters<typeof createRenderer>) {
+  try {
+    return createRenderer(...drawing);
+  } catch (error) {
+    console.error(error);
+    return undefined;
+  }
 }
 
 /** The spectrogram, or nothing if it can't be loaded. */

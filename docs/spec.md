@@ -132,6 +132,7 @@ The other controls are a play button, the time, the volume, and which view of th
 A few moments, chosen by hand, are named over the landscape and listed on the paper with a few words each.
 Each name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers neither the drawing nor another name.
 Choosing one, by its name in the sky or from the list, or choosing any point on the small drawing, plays the recording from there.
+If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
 A tick over the small drawing marks each moment.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
