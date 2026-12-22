@@ -1,9 +1,9 @@
-/** How strong each pitch is in a short stretch of sound, from its Fourier transform. */
+/** How strong each frequency is in a short stretch of sound, from its Fourier transform. */
 
 /**
- * The power at evenly spaced pitches, from zero to half the sample rate, in a
- * stretch whose length is a power of two. A sine wave at full volume has a
- * power of 1 at its own pitch.
+ * The power at evenly spaced frequencies, from zero to half the sample rate, in
+ * a stretch whose length is a power of two. A sine wave at full volume has a
+ * power of 1 at its own frequency.
  */
 export function powerSpectrum(samples: Float32Array): Float32Array {
   const size = samples.length;
@@ -14,7 +14,7 @@ export function powerSpectrum(samples: Float32Array): Float32Array {
   const real = samples.map((sample, i) => sample * window[i]);
   const imaginary = new Float32Array(size);
   fourierTransform(real, imaginary);
-  // The window's average is a half, and a sine's strength is split between its pitch and the mirrored half left out here.
+  // The window's average is a half, and a sine's strength is split between its frequency and the mirrored half left out here.
   const fullVolume = (size / 4) ** 2;
   return Float32Array.from(
     { length: size / 2 + 1 },
@@ -24,7 +24,7 @@ export function powerSpectrum(samples: Float32Array): Float32Array {
 
 const windows = new Map<number, Float32Array>();
 
-/** Fades a stretch in and out, so that cutting it from the sound doesn't add pitches that aren't there. */
+/** Fades a stretch in and out, so that cutting it from the sound doesn't add frequencies that aren't there. */
 function hannWindow(size: number) {
   let window = windows.get(size);
   if (!window) {

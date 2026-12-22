@@ -31,7 +31,7 @@ it("keeps a name off the line of a higher name", () => {
   expect(left).toBeGreaterThanOrEqual(raised + 20);
 });
 
-it("puts the later of two sounds at the same pitch lower", () => {
+it("puts the later of two sounds at the same frequency lower", () => {
   const [earlier, later] = stackedNames([flag(0), flag(0)]);
   expect(later).toBeLessThan(earlier);
 });

@@ -78,14 +78,14 @@ function addChirps(start: number) {
 
 /** Three whistled notes, each lower than the one before, with a faint overtone. */
 function addThreeNoteCall(start: number, volume: number) {
-  [2500, 2100, 1750].forEach((pitch, i) => {
-    const slide = (part: number) => pitch * (1 - 0.03 * part);
+  [2500, 2100, 1750].forEach((frequency, i) => {
+    const slide = (part: number) => frequency * (1 - 0.03 * part);
     addNote(start + i * 0.48, 0.38, volume, slide);
     addNote(start + i * 0.48, 0.38, volume / 12, (part) => 2 * slide(part));
   });
 }
 
-/** A run of pulses too quick to count, each falling in pitch. */
+/** A run of pulses too quick to count, each falling in frequency. */
 function addTrill(start: number) {
   for (let pulse = 0; pulse < 26; pulse++) {
     const swell = Math.sin((Math.PI * (pulse + 1)) / 27);
@@ -103,18 +103,18 @@ function addCoo(start: number) {
   addNote(start, 0.7, 0.2, (part) => 480 + 90 * Math.sin(part * Math.PI));
 }
 
-/** One note that fades in and out, its pitch given at each part of it from 0 to 1. */
+/** One note that fades in and out, its frequency given at each part of it from 0 to 1. */
 function addNote(
   start: number,
   length: number,
   volume: number,
-  pitchAt: (part: number) => number,
+  frequencyAt: (part: number) => number,
 ) {
   const count = Math.round(length * SAMPLE_RATE);
   let turn = 0;
   for (let i = 0; i < count; i++) {
     const part = i / count;
-    turn += (2 * Math.PI * pitchAt(part)) / SAMPLE_RATE;
+    turn += (2 * Math.PI * frequencyAt(part)) / SAMPLE_RATE;
     sound[Math.round(start * SAMPLE_RATE) + i] +=
       volume * Math.sin(Math.PI * part) ** 2 * Math.sin(turn);
   }

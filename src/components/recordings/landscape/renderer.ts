@@ -1,7 +1,7 @@
-/** Draws a recording as a landscape with WebGL2: pitch across, time away from the reader, loudness as height. */
+/** Draws a recording as a landscape with WebGL2: frequency across, time away from the reader, loudness as height. */
 import { program, rgbOf } from "@/utils/webgl";
 import type { HalfSize } from "./camera";
-import type { PitchRange } from "./pitch-range";
+import type { FrequencyRange } from "./frequency-range";
 
 export interface Moment {
   camera: Float32Array;
@@ -13,8 +13,8 @@ export interface Moment {
   playing: number;
   /** From 0, a landscape with crisp ends, to 1, one that rises at the near edge and fades in the distance. */
   running: number;
-  /** The pitches the reader has chosen. The rest are dim. */
-  pitches: PitchRange;
+  /** The frequencies the reader has chosen. The rest are dim. */
+  frequencies: FrequencyRange;
 }
 
 // As close together as the spectrogram tells sounds apart in time.
@@ -25,7 +25,7 @@ const POINTS_ACROSS = 360;
 const HEIGHT_CURVE = 1.3;
 const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * 6;
 const LINE_SOFTNESS = 0.6;
-/** How bright the pitches the reader has left out are, beside the rest. */
+/** How bright the frequencies the reader has left out are, beside the rest. */
 export const LEFT_OUT_LIGHT = 0.2;
 
 const VERTEX = `#version 300 es
@@ -34,7 +34,7 @@ uniform sampler2D loudness;
 uniform mat4 camera;
 uniform vec3 size;
 uniform vec2 pixels;
-uniform vec2 pitches; // the lowest and highest chosen
+uniform vec2 frequencies; // the lowest and highest chosen
 uniform float seconds, edge, span, running, lineStep, fading;
 uniform float firstLine, playing, reach;
 uniform highp int kind; // 0 the ground, 1 the lines, 2 the playing line
@@ -42,32 +42,32 @@ out float light;
 out float loud;
 out float fromLine;
 
-float loudnessAt(float pitch, float time) {
+float loudnessAt(float frequency, float time) {
   float most = 0.0;
   for (int i = 0; i < 4; i++) {
     float t = time + (float(i) / 4.0 - 0.375) * span / ${MOST_LINES}.0;
-    most = max(most, textureLod(loudness, vec2(t / seconds, 1.0 - pitch), 1.0).a);
+    most = max(most, textureLod(loudness, vec2(t / seconds, 1.0 - frequency), 1.0).a);
   }
   return most;
 }
 
-// Slopes to the ground at the lowest pitches, where wind would otherwise
+// Slopes to the ground at the lowest frequencies, where wind would otherwise
 // stand as a bright wall along the landscape's edge.
-float endsAt(float pitch) {
-  return smoothstep(0.0, 0.14, pitch) * smoothstep(1.0, 0.98, pitch);
+float endsAt(float frequency) {
+  return smoothstep(0.0, 0.14, frequency) * smoothstep(1.0, 0.98, frequency);
 }
 
-// Pitches the reader has left out are dim, fading over a short way at each end.
-float chosenAt(float pitch) {
-  float below = smoothstep(pitches.x - 0.012, pitches.x, pitch);
-  return below * (1.0 - smoothstep(pitches.y, pitches.y + 0.012, pitch));
+// Frequencies the reader has left out are dim, fading over a short way at each end.
+float chosenAt(float frequency) {
+  float below = smoothstep(frequencies.x - 0.012, frequencies.x, frequency);
+  return below * (1.0 - smoothstep(frequencies.y, frequencies.y + 0.012, frequency));
 }
 
-vec4 placeOf(float pitch, float time, float loudHere) {
+vec4 placeOf(float frequency, float time, float loudHere) {
   float rise = mix(1.0, smoothstep(0.0, 0.25, edge - time), running);
-  float height = pow(loudHere, ${HEIGHT_CURVE}) * rise * endsAt(pitch);
+  float height = pow(loudHere, ${HEIGHT_CURVE}) * rise * endsAt(frequency);
   float age = (edge - time) / span;
-  return camera * vec4((pitch * 2.0 - 1.0) * size.x, height * size.y,
+  return camera * vec4((frequency * 2.0 - 1.0) * size.x, height * size.y,
     size.z * (1.0 - 2.0 * age), 1.0);
 }
 
@@ -79,15 +79,15 @@ void main() {
   int corner = gl_VertexID % 6;
   bool atEnd = corner == 1 || corner == 2 || corner == 4;
   if (kind != 0) across = gl_VertexID / 6 + (atEnd ? 1 : 0);
-  float pitch = float(across) / ${POINTS_ACROSS - 1}.0;
+  float frequency = float(across) / ${POINTS_ACROSS - 1}.0;
   float time = kind == 2 ? playing : line * lineStep;
-  loud = loudnessAt(pitch, time);
-  gl_Position = placeOf(pitch, time, loud);
+  loud = loudnessAt(frequency, time);
+  gl_Position = placeOf(frequency, time, loud);
 
   fromLine = 0.0;
   if (kind != 0) {
-    float nextPitch = pitch + (atEnd ? -1.0 : 1.0) / ${POINTS_ACROSS - 1}.0;
-    vec4 next = placeOf(nextPitch, time, loudnessAt(nextPitch, time));
+    float nextFrequency = frequency + (atEnd ? -1.0 : 1.0) / ${POINTS_ACROSS - 1}.0;
+    vec4 next = placeOf(nextFrequency, time, loudnessAt(nextFrequency, time));
     vec2 along = (next.xy / next.w - gl_Position.xy / gl_Position.w) * pixels;
     along = normalize(atEnd ? -along : along);
     fromLine = corner == 2 || corner == 4 || corner == 5 ? reach : -reach;
@@ -99,9 +99,9 @@ void main() {
   bool outside = age < 0.0 || age > 1.0 || time < 0.0 || time > seconds;
   light = outside ? 0.0 : 1.0;
   light *= mix(1.0, smoothstep(1.0, 0.55, age), running);
-  light *= mix(${LEFT_OUT_LIGHT}, 1.0, chosenAt(pitch));
+  light *= mix(${LEFT_OUT_LIGHT}, 1.0, chosenAt(frequency));
   if (kind == 1) {
-    light *= mix(0.25, 1.0, endsAt(pitch));
+    light *= mix(0.25, 1.0, endsAt(frequency));
     // A new line fades in rather than appearing at the near edge.
     light *= mix(1.0, smoothstep(0.0, 0.15, edge - time), running);
     // Every other line fades out before the lines are drawn half as densely.
@@ -185,7 +185,11 @@ export function createRenderer(
     gl.uniform1f(at("fading"), level % 1);
     gl.uniform1f(at("firstLine"), firstLine);
     gl.uniform1f(at("playing"), moment.playing);
-    gl.uniform2f(at("pitches"), moment.pitches.low, moment.pitches.high);
+    gl.uniform2f(
+      at("frequencies"),
+      moment.frequencies.low,
+      moment.frequencies.high,
+    );
     gl.uniform3fv(at("color"), ink);
     const softness = LINE_SOFTNESS * Math.max(1, devicePixelRatio);
     gl.uniform2f(at("pixels"), width, height);

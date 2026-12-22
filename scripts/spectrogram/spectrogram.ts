@@ -1,10 +1,10 @@
-/** Measures how strong each pitch is through a recording, as a grid of time across and pitch up. */
-import { pitchAtHeight } from "../../src/utils/pitch-scale.ts";
+/** Measures how strong each frequency is through a recording, as a grid of time across and frequency up. */
+import { frequencyAtHeight } from "../../src/utils/frequency-scale.ts";
 import { powerSpectrum } from "./power-spectrum.ts";
 
 // How many samples each measurement takes in. At 44.1 kHz that's about a
 // twentieth of a second, short enough to separate a bird's notes and long
-// enough to separate pitches about 40 Hz apart.
+// enough to separate frequencies about 40 Hz apart.
 const WINDOW = 2048;
 // The most samples between one measurement and the next, so none are missed.
 const LONGEST_STEP = WINDOW / 4;
@@ -12,7 +12,7 @@ const LONGEST_STEP = WINDOW / 4;
 export interface Grid {
   columns: number;
   rows: number;
-  /** The power in each cell, row by row from the highest pitch down. */
+  /** The power in each cell, row by row from the highest frequency down. */
   power: Float32Array;
 }
 
@@ -22,7 +22,7 @@ export function spectrogram(
   { columns, rows }: { columns: number; rows: number },
 ): Grid {
   const power = new Float32Array(columns * rows);
-  const pitches = Array.from({ length: rows }, (_, row) =>
+  const frequencies = Array.from({ length: rows }, (_, row) =>
     binsInRow(row, rows, sampleRate),
   );
   const columnLength = samples.length / columns;
@@ -34,7 +34,7 @@ export function spectrogram(
     );
     for (let row = 0; row < rows; row++) {
       power[row * columns + column] = average(
-        pitches[row].map((bin) => between(spectrum, bin)),
+        frequencies[row].map((bin) => between(spectrum, bin)),
       );
     }
   }
@@ -68,12 +68,12 @@ function stretchAround(samples: Float32Array, middle: number) {
 
 /**
  * The places in a spectrum to average for a row. A row near the bottom is
- * narrower than the space between two measured pitches, so it takes one place
- * between them; a row near the top spans several.
+ * narrower than the space between two measured frequencies, so it takes one
+ * place between them; a row near the top spans several.
  */
 function binsInRow(row: number, rows: number, sampleRate: number) {
   const binAt = (height: number) =>
-    (pitchAtHeight(height) * WINDOW) / sampleRate;
+    (frequencyAtHeight(height) * WINDOW) / sampleRate;
   const low = binAt(1 - (row + 1) / rows);
   const high = binAt(1 - row / rows);
   const count = Math.max(1, Math.ceil(high - low));

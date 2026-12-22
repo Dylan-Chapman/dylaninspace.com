@@ -90,7 +90,7 @@ When the photographed object has an article on English Wikipedia, a link on its 
 
 This is a first, rough version, and the ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
-The recording is drawn on the sky as a landscape of fine lines, as wide as the screen, with pitch from low on the left to high on the right, and louder sounds as taller, brighter ridges.
+The recording is drawn on the sky as a landscape of fine lines, as wide as the screen, with frequency from low on the left to high on the right, and louder sounds as taller, brighter ridges.
 It opens on the whole recording.
 As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
 It returns to the whole recording at the end, and the reader can switch between the two at any time.
@@ -99,15 +99,15 @@ For a reader who prefers less motion, the landscape stays on the whole recording
 
 The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
 The buttons for these are right under the landscape, apart from the play button, and the one in use is underlined until the reader turns the landscape by hand.
-Only the ends of the front edge are labeled, "Low" and "High pitch", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
-At each end is a handle, which the reader can slide along the edge to choose a range of pitches, such as the birds without the wind.
-The pitches outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
-Once a handle has moved, its label says its pitch in hertz, and "All pitches" puts both handles back.
+Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
+At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
+The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
+Once a handle has moved, its label says its frequency in hertz, and "All frequencies" puts both handles back.
 The recording's steady background is left flat, so what stands out to the ear stands out in the drawing.
-The lowest pitches slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
+The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
-The page's address keeps the pitches, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
-Pitches are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.
+The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
+Frequencies are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.
 A page opened at such an address shows it but waits for the reader to press play.
 
 A recording's text can link to these too, with a `<RecordingLink>` around a few words, such as `<RecordingLink low={1200} from="side" at={18.5}>`.
@@ -115,9 +115,9 @@ Choosing it brings the player into view and sets it up that way, with anything t
 It also starts playing, unless the link gives only a view.
 The back button returns the reader to the text.
 Without JavaScript, or in a browser that can't draw the landscape, the words read as plain text.
-The build stops if a link asks for a time or a pitch the recording's page can't show.
+The build stops if a link asks for a time or a frequency the recording's page can't show.
 
-Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its pitches.
+Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its frequencies.
 It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
 The other controls are a play button, the time, the volume, and which view of the landscape to show.
 

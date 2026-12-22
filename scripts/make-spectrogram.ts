@@ -22,7 +22,7 @@ import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { run } from "./shared/ffmpeg.ts";
 import { inkFor } from "./spectrogram/ink.ts";
-import { heightOfPitch } from "../src/utils/pitch-scale.ts";
+import { heightOfFrequency } from "../src/utils/frequency-scale.ts";
 import { spectrogram } from "./spectrogram/spectrogram.ts";
 
 const SAMPLE_RATE = 44_100;
@@ -58,7 +58,9 @@ const samples = new Float32Array(new Uint8Array(decoded).buffer);
 const seconds = samples.length / SAMPLE_RATE;
 const columns = Math.min(WIDEST_WEBP, Math.round(seconds * COLUMNS_PER_SECOND));
 const grid = spectrogram(samples, SAMPLE_RATE, { columns, rows: ROWS });
-const rowsAboveRumble = Math.round(ROWS * (1 - heightOfPitch(RUMBLE_HERTZ)));
+const rowsAboveRumble = Math.round(
+  ROWS * (1 - heightOfFrequency(RUMBLE_HERTZ)),
+);
 const aboveRumble = grid.power.subarray(0, rowsAboveRumble * columns);
 await sharp(transparentImage(inkFor(grid.power, aboveRumble)), {
   raw: { width: columns, height: ROWS, channels: 4 },

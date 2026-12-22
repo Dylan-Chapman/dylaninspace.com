@@ -10,7 +10,7 @@ const sine = (cycles: number, volume = 1) =>
   );
 const strongest = (powers: Float32Array) => powers.indexOf(Math.max(...powers));
 
-describe("the power at each pitch", () => {
+describe("the power at each frequency", () => {
   it("runs from zero to half the sample rate", () => {
     expect(powerSpectrum(sine(10))).toHaveLength(SIZE / 2 + 1);
   });
@@ -27,7 +27,7 @@ describe("the power at each pitch", () => {
     expect(powerSpectrum(sine(64, 0.5))[64]).toBeCloseTo(0.25);
   });
 
-  it("barely spreads from a pitch between two of the measured ones", () => {
+  it("barely spreads from a frequency between two of the measured ones", () => {
     const powers = powerSpectrum(sine(64.5));
     expect(powers[100] / powers[64]).toBeLessThan(1e-6);
   });

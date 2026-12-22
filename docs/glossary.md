@@ -36,10 +36,13 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: photo post, gallery, shot.
 - **Recording:** An entry under Recordings: one short field recording with a title, a spectrogram and text.
   Instead of: track, clip, audio post.
-- **Spectrogram:** The flat drawing of a whole recording, with time from left to right, pitch from low to high, and brighter light for louder sound.
+- **Spectrogram:** The flat drawing of a whole recording, with time from left to right, frequency from low to high, and brighter light for louder sound.
   Instead of: sonogram, waveform (which draws something else), visualizer.
-- **Landscape:** The drawing of a recording in 3D at the top of its page, with pitch from left to right, time going away from the reader, and louder sounds as taller ridges.
+- **Landscape:** The drawing of a recording in 3D at the top of its page, with frequency from left to right, time going away from the reader, and louder sounds as taller ridges.
   Instead of: terrain, 3D spectrogram, waterfall.
+- **Frequency:** How fast a sound vibrates, in hertz, which is what the drawings and the handles measure.
+  The drawings space frequencies on the mel scale, about as far apart as they sound.
+  Instead of: pitch, which is how high or low a sound seems to a listener, and which wind, for one, doesn't clearly have.
 - **Moment:** A point in a recording that Dylan has marked, with a time and a few words on what is heard there.
   Choosing it plays the recording from there.
   Instead of: marker, cue, annotation, chapter.

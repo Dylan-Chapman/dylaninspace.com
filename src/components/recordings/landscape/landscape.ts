@@ -1,4 +1,4 @@
-/** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its pitches. */
+/** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its frequencies. */
 import {
   isRecordingAddress,
   listeningIn,
@@ -8,9 +8,13 @@ import { scrollToPlayer } from "../scroll-to-player";
 import { addressInStep } from "./address-in-step";
 import { cameraFor, sizeFor, turnedBy, VIEWS, type Angles } from "./camera";
 import { landscapeNames } from "./names";
-import { pitchFilter } from "./pitch-filter";
-import { pitchHandles } from "./pitch-handles";
-import { ALL_PITCHES, isAllPitches, type PitchRange } from "./pitch-range";
+import { frequencyFilter } from "./frequency-filter";
+import { frequencyHandles } from "./frequency-handles";
+import {
+  ALL_FREQUENCIES,
+  isAllFrequencies,
+  type FrequencyRange,
+} from "./frequency-range";
 import { createRenderer, type Moment } from "./renderer";
 
 const RUNNING_SPAN = 9;
@@ -44,12 +48,13 @@ async function startLandscape(recording: HTMLElement) {
     return;
   }
   const placeNames = landscapeNames(view, spectrogram, seconds);
-  const placeHandles = pitchHandles(view, choosePitches);
-  const hearPitches = pitchFilter(audio);
-  const allPitches =
-    recording.querySelector<HTMLElement>("[data-all-pitches]")!;
+  const placeHandles = frequencyHandles(view, chooseFrequencies);
+  const hearFrequencies = frequencyFilter(audio);
+  const allFrequencies = recording.querySelector<HTMLElement>(
+    "[data-all-frequencies]",
+  )!;
 
-  let pitches = ALL_PITCHES;
+  let frequencies = ALL_FREQUENCIES;
   let goal: Angles = VIEWS.front;
   let angles = goal;
   // From 0, the whole recording, to 1, the last few seconds played.
@@ -90,7 +95,7 @@ async function startLandscape(recording: HTMLElement) {
       span: seconds * (closest / seconds) ** running,
       playing: audio.currentTime,
       running,
-      pitches,
+      frequencies,
     };
   }
 
@@ -105,8 +110,8 @@ async function startLandscape(recording: HTMLElement) {
     const start = Math.max(0, moment.edge - moment.span);
     frame.style.left = `${(start / seconds) * 100}%`;
     frame.style.width = `${((moment.edge - start) / seconds) * 100}%`;
-    frame.style.top = `${(1 - pitches.high) * 100}%`;
-    frame.style.bottom = `${pitches.low * 100}%`;
+    frame.style.top = `${(1 - frequencies.high) * 100}%`;
+    frame.style.bottom = `${frequencies.low * 100}%`;
     if (gliding || settling || !audio.paused) drawSoon();
   }
 
@@ -137,7 +142,7 @@ async function startLandscape(recording: HTMLElement) {
 
   const address = addressInStep(
     () => ({
-      pitches,
+      frequencies,
       angles: goal,
       // While it plays the time keeps changing, so only a stopped one counts.
       at: audio.paused && !audio.ended ? audio.currentTime : undefined,
@@ -145,14 +150,16 @@ async function startLandscape(recording: HTMLElement) {
     show,
   );
 
-  function choosePitches(next: PitchRange) {
-    pitches = next;
-    allPitches.setAttribute("aria-pressed", String(isAllPitches(next)));
-    hearPitches(next);
+  function chooseFrequencies(next: FrequencyRange) {
+    frequencies = next;
+    allFrequencies.setAttribute("aria-pressed", String(isAllFrequencies(next)));
+    hearFrequencies(next);
     address.changed();
     drawSoon();
   }
-  allPitches.addEventListener("click", () => choosePitches(ALL_PITCHES));
+  allFrequencies.addEventListener("click", () =>
+    chooseFrequencies(ALL_FREQUENCIES),
+  );
 
   const viewButtons = [
     ...recording.querySelectorAll<HTMLElement>("[data-view]"),
@@ -188,8 +195,8 @@ async function startLandscape(recording: HTMLElement) {
     );
   });
 
-  function show({ pitches, angles, at }: Listening) {
-    choosePitches(pitches);
+  function show({ frequencies, angles, at }: Listening) {
+    chooseFrequencies(frequencies);
     lookFrom(angles);
     if (at === undefined) return;
     audio.currentTime = at;
@@ -208,8 +215,8 @@ async function startLandscape(recording: HTMLElement) {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       // The browser still goes to the address, so Back returns to the text.
       address.follow(link.hash);
-      const { pitches, at } = listeningIn(link.hash);
-      if (at !== undefined || !isAllPitches(pitches)) void audio.play();
+      const { frequencies, at } = listeningIn(link.hash);
+      if (at !== undefined || !isAllFrequencies(frequencies)) void audio.play();
       scrollToPlayer(recording);
     });
   }

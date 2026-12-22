@@ -1,27 +1,27 @@
-/** Lets through only the chosen pitches of a recording as it plays. */
-import { pitchAtHeight } from "@/utils/pitch-scale";
-import { isAllPitches, type PitchRange } from "./pitch-range";
+/** Lets through only the chosen frequencies of a recording as it plays. */
+import { frequencyAtHeight } from "@/utils/frequency-scale";
+import { isAllFrequencies, type FrequencyRange } from "./frequency-range";
 
 // Four filters in a row fall off by 48 decibels an octave, since wind can be
 // 20 decibels louder than everything else. These are the resonances, in
-// decibels, that keep the pitches inside the range at an even loudness.
+// decibels, that keep the frequencies inside the range at an even loudness.
 const RESONANCES = [-5.85, -4.42, -0.92, 8.17];
 // Long enough that dragging a handle doesn't click.
 const SMOOTHING_SECONDS = 0.03;
 
 /**
- * Returns how to choose the pitches to hear. The sound goes through the
+ * Returns how to choose the frequencies to hear. The sound goes through the
  * filter only once the reader has chosen some, so nothing changes for a
  * reader who never does.
  */
-export function pitchFilter(audio: HTMLAudioElement) {
-  let chosen: PitchRange;
+export function frequencyFilter(audio: HTMLAudioElement) {
+  let chosen: FrequencyRange;
   let context: AudioContext | undefined;
   let filterTo: ReturnType<typeof filterFor> | undefined;
 
   async function hearChosen() {
     if (!context) {
-      if (isAllPitches(chosen)) return;
+      if (isAllFrequencies(chosen)) return;
       context = new AudioContext();
       audio.addEventListener("play", () => void hearChosen());
       closeOnLeaving(context);
@@ -33,8 +33,8 @@ export function pitchFilter(audio: HTMLAudioElement) {
     filterTo(chosen);
   }
 
-  return (pitches: PitchRange) => {
-    chosen = pitches;
+  return (frequencies: FrequencyRange) => {
+    chosen = frequencies;
     void hearChosen();
   };
 }
@@ -52,7 +52,7 @@ function filterFor(context: AudioContext, audio: HTMLAudioElement) {
     context.createMediaElementSource(audio),
   );
 
-  return ({ low, high }: PitchRange) => {
+  return ({ low, high }: FrequencyRange) => {
     const cutTo = (nodes: BiquadFilterNode[], hertz: number) => {
       for (const { frequency } of nodes) {
         frequency.setTargetAtTime(
@@ -62,8 +62,8 @@ function filterFor(context: AudioContext, audio: HTMLAudioElement) {
         );
       }
     };
-    cutTo(lows, low > 0 ? pitchAtHeight(low) : nothingCut.low);
-    cutTo(highs, high < 1 ? pitchAtHeight(high) : nothingCut.high);
+    cutTo(lows, low > 0 ? frequencyAtHeight(low) : nothingCut.low);
+    cutTo(highs, high < 1 ? frequencyAtHeight(high) : nothingCut.high);
   };
 }
 

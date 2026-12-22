@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heightOfPitch } from "../../src/utils/pitch-scale";
+import { heightOfFrequency } from "../../src/utils/frequency-scale";
 import { spectrogram, type Grid } from "./spectrogram";
 
 const RATE = 44_100;
@@ -24,11 +24,11 @@ function strongestRow(grid: Grid, column: number) {
 }
 
 const rowOf = (hertz: number) =>
-  Math.floor((1 - heightOfPitch(hertz)) * SIZE.rows);
+  Math.floor((1 - heightOfFrequency(hertz)) * SIZE.rows);
 
 describe("a spectrogram", () => {
   it.each([200, 1000, 4000, 12_000])(
-    "puts a tone of %i Hz at that pitch's height",
+    "puts a tone of %i Hz at that frequency's height",
     (hertz) => {
       const grid = spectrogram(tone(hertz), RATE, SIZE);
       expect(Math.abs(strongestRow(grid, 20) - rowOf(hertz))).toBeLessThan(2);
@@ -48,7 +48,7 @@ describe("a spectrogram", () => {
     expect(power.every(Number.isFinite)).toBe(true);
   });
 
-  it("has nothing above the highest pitch a low sample rate can hold", () => {
+  it("has nothing above the highest frequency a low sample rate can hold", () => {
     const grid = spectrogram(tone(1000).slice(0, 16_000), 16_000, SIZE);
     expect(at(grid, 20, rowOf(12_000))).toBe(0);
   });

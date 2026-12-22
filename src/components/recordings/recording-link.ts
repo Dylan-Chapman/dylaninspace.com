@@ -1,9 +1,9 @@
 /** Where a link in a recording's text goes: the recording, seen and heard the way its sentence describes. */
 import {
-  heightOfPitch,
+  heightOfFrequency,
   HIGHEST_HERTZ,
   LOWEST_HERTZ,
-} from "@/utils/pitch-scale";
+} from "@/utils/frequency-scale";
 import { VIEWS } from "./landscape/camera";
 import { recordingAddress } from "./recording-address";
 
@@ -13,7 +13,7 @@ export interface InRecording {
 }
 
 export interface RecordingLinkProps {
-  /** The lowest and highest pitch to hear, in hertz. */
+  /** The lowest and highest frequency to hear, in hertz. */
   low?: number;
   high?: number;
   /** The view to see the landscape from. */
@@ -46,23 +46,23 @@ export function recordingLinkAddress(
       `<RecordingLink at={${at}}> is outside the recording, which is ${recording.seconds} s long.`,
     );
   }
-  for (const pitch of [low, high]) {
-    if (pitch === undefined) continue;
-    if (!(pitch >= LOWEST_HERTZ && pitch <= HIGHEST_HERTZ)) {
+  for (const frequency of [low, high]) {
+    if (frequency === undefined) continue;
+    if (!(frequency >= LOWEST_HERTZ && frequency <= HIGHEST_HERTZ)) {
       throw new Error(
-        `<RecordingLink> gives a pitch of ${pitch} Hz, but the landscape shows ${LOWEST_HERTZ} to ${HIGHEST_HERTZ} Hz.`,
+        `<RecordingLink> gives a frequency of ${frequency} Hz, but the landscape shows ${LOWEST_HERTZ} to ${HIGHEST_HERTZ} Hz.`,
       );
     }
   }
   if (low !== undefined && high !== undefined && low >= high) {
     throw new Error(
-      `<RecordingLink low={${low}} high={${high}}> needs its low pitch to be under its high one.`,
+      `<RecordingLink low={${low}} high={${high}}> needs its low frequency to be under its high one.`,
     );
   }
   const address = recordingAddress({
-    pitches: {
-      low: low === undefined ? 0 : heightOfPitch(low),
-      high: high === undefined ? 1 : heightOfPitch(high),
+    frequencies: {
+      low: low === undefined ? 0 : heightOfFrequency(low),
+      high: high === undefined ? 1 : heightOfFrequency(high),
     },
     angles: VIEWS[from],
     at,

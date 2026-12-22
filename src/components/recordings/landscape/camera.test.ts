@@ -3,7 +3,7 @@ import {
   cameraFor,
   frontEdge,
   onScreen,
-  pitchNear,
+  frequencyNear,
   sizeFor,
   turnedBy,
   VIEWS,
@@ -59,7 +59,7 @@ describe.each([
   });
 });
 
-it("reads like a flat spectrogram from above, with later to the right and higher pitches up", () => {
+it("reads like a flat spectrogram from above, with later to the right and higher frequencies up", () => {
   const place = look("above", DESKTOP);
   expect(place([0, 0, 1]).left).toBeGreaterThan(place([0, 0, -1]).left);
   expect(place([1, 0, 0]).top).toBeLessThan(place([-1, 0, 0]).top);
@@ -73,15 +73,15 @@ it("can't be tilted past overhead or below the ground", () => {
 });
 
 it.each(["front", "side", "above"] as const)(
-  "finds the pitch under a place on the front edge, seen from the %s",
+  "finds the frequency under a place on the front edge, seen from the %s",
   (view) => {
     const [width, height] = [1000, 640];
     const size = sizeFor(width / height);
     const camera = cameraFor(VIEWS[view], width / height, size);
-    for (const pitch of [0, 0.3, 1]) {
-      const { left, top } = frontEdge(camera, size, pitch);
+    for (const frequency of [0, 0.3, 1]) {
+      const { left, top } = frontEdge(camera, size, frequency);
       const place = { x: left * width, y: top * height, width, height };
-      expect(pitchNear(camera, size, place)).toBeCloseTo(pitch, 2);
+      expect(frequencyNear(camera, size, place)).toBeCloseTo(frequency, 2);
     }
   },
 );

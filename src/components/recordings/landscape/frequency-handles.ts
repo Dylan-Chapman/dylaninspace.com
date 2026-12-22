@@ -1,8 +1,8 @@
-/** Two handles on the landscape's front edge, which the reader slides to choose the pitches to hear. */
-import { formatPitch } from "@/utils/format";
-import { pitchAtHeight } from "@/utils/pitch-scale";
-import { frontEdge, pitchNear } from "./camera";
-import { movedEnd, type PitchRange } from "./pitch-range";
+/** Two handles on the landscape's front edge, which the reader slides to choose the frequencies to hear. */
+import { formatFrequency } from "@/utils/format";
+import { frequencyAtHeight } from "@/utils/frequency-scale";
+import { frontEdge, frequencyNear } from "./camera";
+import { movedEnd, type FrequencyRange } from "./frequency-range";
 import type { Moment } from "./renderer";
 
 // In pixels.
@@ -11,9 +11,9 @@ const LABEL_DROP = 12;
 const LABEL_GAP = 14;
 
 /** Finds the handles in the view, and returns how to place them. Calls `choose` when the reader moves one. */
-export function pitchHandles(
+export function frequencyHandles(
   view: HTMLElement,
-  choose: (pitches: PitchRange) => void,
+  choose: (frequencies: FrequencyRange) => void,
 ) {
   let shown: Moment | undefined;
   const handles = (["low", "high"] as const).map((end) => {
@@ -22,18 +22,20 @@ export function pitchHandles(
       end,
       element,
       slider: element.querySelector("input")!,
-      label: view.querySelector<HTMLElement>(`[data-pitch=${end}]`)!,
-      nameAtEdge: view.querySelector(`[data-pitch=${end}]`)!.textContent.trim(),
+      label: view.querySelector<HTMLElement>(`[data-frequency=${end}]`)!,
+      nameAtEdge: view
+        .querySelector(`[data-frequency=${end}]`)!
+        .textContent.trim(),
     };
   });
 
   for (const { end, element, slider } of handles) {
-    const moveTo = (pitch: number) => {
-      if (shown) choose(movedEnd(shown.pitches, end, pitch));
+    const moveTo = (frequency: number) => {
+      if (shown) choose(movedEnd(shown.frequencies, end, frequency));
     };
-    const pitchUnder = (event: PointerEvent) => {
+    const frequencyUnder = (event: PointerEvent) => {
       const box = view.getBoundingClientRect();
-      return pitchNear(shown!.camera, shown!.size, {
+      return frequencyNear(shown!.camera, shown!.size, {
         x: event.clientX - box.left,
         y: event.clientY - box.top,
         width: box.width,
@@ -46,18 +48,18 @@ export function pitchHandles(
       event.stopPropagation();
       if (event.button !== 0 || !shown) return;
       element.setPointerCapture(event.pointerId);
-      grabbedOff = shown.pitches[end] - pitchUnder(event);
+      grabbedOff = shown.frequencies[end] - frequencyUnder(event);
     });
     element.addEventListener("pointermove", (event) => {
       if (!element.hasPointerCapture(event.pointerId)) return;
-      moveTo(pitchUnder(event) + grabbedOff);
+      moveTo(frequencyUnder(event) + grabbedOff);
     });
     slider.addEventListener("input", () => moveTo(slider.valueAsNumber));
   }
 
   return function place(moment: Moment, turn: number) {
     shown = moment;
-    const { camera, size, pitches } = moment;
+    const { camera, size, frequencies } = moment;
     // Each name goes on the side away from the range, so the two stay apart
     // when the handles are close. Seen from the side, both are to the right of
     // the edge, clear of the drawing.
@@ -68,17 +70,17 @@ export function pitchHandles(
       high: Math.max(0, -facing),
     };
     for (const { end, element, slider, label, nameAtEdge } of handles) {
-      const pitch = pitches[end];
-      const { left, top } = frontEdge(camera, size, pitch);
+      const frequency = frequencies[end];
+      const { left, top } = frontEdge(camera, size, frequency);
       const x = left * view.clientWidth;
       const y = top * view.clientHeight;
       element.style.left = `${x}px`;
       element.style.top = `${y}px`;
 
-      const atEdge = pitch === (end === "low" ? 0 : 1);
-      const hertz = formatPitch(pitchAtHeight(pitch));
+      const atEdge = frequency === (end === "low" ? 0 : 1);
+      const hertz = formatFrequency(frequencyAtHeight(frequency));
       label.textContent = atEdge ? nameAtEdge : hertz;
-      slider.value = String(pitch);
+      slider.value = String(frequency);
       slider.setAttribute("aria-valuetext", hertz);
       const beside = y - label.offsetHeight / 2;
       label.style.left = `${x + LABEL_GAP * (1 - under)}px`;

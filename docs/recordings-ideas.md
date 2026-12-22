@@ -45,21 +45,21 @@ What follows from that:
 1. **The page.**
    A flat spectrogram on the sky with a play button, a short personal text on paper, and a few moments Dylan has marked by hand.
    A first version of this is built.
-   - A `<RecordingLink>` in the text can play from a time, choose pitches or turn the landscape, the way `<PhotographLink>` opens something in a photograph.
+   - A `<RecordingLink>` in the text can play from a time, choose frequencies or turn the landscape, the way `<PhotographLink>` opens something in a photograph.
 2. **Zooming through timescales**, with slowed playback: the whole recording, then one chirp, then the pulses inside it, and perhaps the waveform.
    - Two minutes across 1,000 pixels is about 0.12 seconds per pixel, so working out the spectrogram in the browser while zooming seems feasible.
      It's untested, so try it on a phone early.
-   - Pulses need a shorter analysis window than the full view: a short window tells apart sounds close together in time, and a long one tells apart sounds close together in pitch.
+   - Pulses need a shorter analysis window than the full view: a short window tells apart sounds close together in time, and a long one tells apart sounds close together in frequency.
    - The math is in `scripts/spectrogram/`, since only a script uses it now.
      It needs no Node modules, so it can move to `src/utils/` when the browser needs it.
-3. **A spectrogram landscape in 3D**, of time, pitch and loudness.
+3. **A spectrogram landscape in 3D**, of time, frequency and loudness.
    A first version of this is built, and is what a recording's page shows.
-   - Dylan likes it seen straight on from the front: low to high pitch runs across nearly the full width, and new sounds come in at the near edge and drift away.
+   - Dylan likes it seen straight on from the front: low to high frequency runs across nearly the full width, and new sounds come in at the near edge and drift away.
      It's drawn in lines only; a version in points added nothing.
    - Side and Above stay as shortcuts, since each shows something different.
      Their angles may still change.
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
-   - The lowest pitches slope down to the ground, since wind stood as a bright wall along the edge.
+   - The lowest frequencies slope down to the ground, since wind stood as a bright wall along the edge.
      Very low sounds therefore look quieter than they are.
    - Still to find out: how it looks with real hiss, wind and insects, and whether it's fast enough on a phone.
    - The flat close view let the reader choose a sound to hear it from there.
@@ -68,9 +68,9 @@ What follows from that:
 Also liked, with no place in the order yet:
 
 - Playing only a chosen stretch of time, looped and slowed.
-  The other half of this idea, playing only a chosen band of pitch, is built as the two handles on the landscape's front edge.
+  The other half of this idea, playing only a chosen band of frequencies, is built as the two handles on the landscape's front edge.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
-  It suits short, isolated sounds, with the delay tuned to their pitch.
+  It suits short, isolated sounds, with the delay tuned to their fundamental frequency.
 
 ### Color, tried and left out
 
@@ -79,7 +79,7 @@ Also liked, with no place in the order yet:
   The measurement worked: loud wind barely matched, and most loud bird calls did.
   But distant birds matched badly too, so it didn't separate birds from wind, and it isn't something a visitor would wonder about.
 - Splitting the sound the same way removed nearly all the wind, but cut the ends off chirps, which sounded robotic.
-  The pitch handles let the reader leave out most of the wind more simply.
+  The frequency handles let the reader leave out most of the wind more simply.
 
 ## References Dylan shared
 
@@ -91,7 +91,7 @@ What to borrow from each is a suggestion, not a decision.
     Moments would then need an end as well as a start.
   - The sun hardly moves in two minutes, but a small mark could show where the recording falls in the morning or evening.
     That needs the time of day, and entries only have a date.
-- **[The Cry Wolf Project, 3D spectrograms](https://www.thecrywolfproject.com/3d-spectrograms/)**: a howl as a landscape that can be turned, with time, pitch and height for loudness.
+- **[The Cry Wolf Project, 3D spectrograms](https://www.thecrywolfproject.com/3d-spectrograms/)**: a howl as a landscape that can be turned, with time, frequency and height for loudness.
   - Borrow the ridges for the 3D step.
     Leave its rainbow colors and its long row of settings.
   - It draws only while playing, and its page says to use a larger screen than a phone.
@@ -103,7 +103,7 @@ What to borrow from each is a suggestion, not a decision.
 ## Left for last, or left out
 
 - **Stereo position as a color**, left out along with the other colors.
-  Two channels mostly give only left and right, and the difference in phase is ambiguous at high pitches when the microphones are spaced apart.
+  Two channels mostly give only left and right, and the difference in phase is ambiguous at high frequencies when the microphones are spaced apart.
 - **Selecting and removing regions of any shape**, left out.
   It leaves artifacts that can be heard, and it feels like an editor rather than a page.
 

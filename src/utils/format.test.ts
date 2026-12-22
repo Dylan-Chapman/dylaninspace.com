@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockTime, dateRange, formatDate, formatPitch } from "./format";
+import { clockTime, dateRange, formatDate, formatFrequency } from "./format";
 
 const dates = (...days: string[]) => days.map((day) => new Date(day));
 
@@ -30,8 +30,8 @@ it.each([
   [2430, "2.4 kHz"],
   [9960, "10 kHz"],
   [16_000, "16 kHz"],
-])("writes a pitch of %s hertz as %s", (hertz, written) => {
-  expect(formatPitch(hertz)).toBe(written);
+])("writes a frequency of %s hertz as %s", (hertz, written) => {
+  expect(formatFrequency(hertz)).toBe(written);
 });
 
 describe("a range of dates", () => {

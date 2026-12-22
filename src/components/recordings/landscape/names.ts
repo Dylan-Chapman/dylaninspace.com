@@ -1,6 +1,6 @@
 /** Names a recording's moments in the sky above the landscape, each with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
-import { isInRange } from "./pitch-range";
+import { isInRange } from "./frequency-range";
 import { heightOf, LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { stackedNames } from "./stacked-names";
 
@@ -29,7 +29,7 @@ export function landscapeNames(
   const tallest = Math.max(0, ...names.map(({ peak }) => peak.height));
 
   return function place(moment: Moment, glides: boolean) {
-    const { camera, size, edge, span, running, pitches } = moment;
+    const { camera, size, edge, span, running, frequencies } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
       const at = onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
@@ -39,7 +39,7 @@ export function landscapeNames(
     const shown = names.flatMap((name) => {
       const { peak, element, text } = name;
       const age = (edge - peak.time) / span;
-      const light = isInRange(pitches, peak.pitch) ? 1 : LEFT_OUT_LIGHT;
+      const light = isInRange(frequencies, peak.frequency) ? 1 : LEFT_OUT_LIGHT;
       const opacity =
         age < 0 || age > 1 ? 0 : light * (1 - running * fadeAt(age));
       element.style.opacity = String(opacity);
@@ -49,7 +49,7 @@ export function landscapeNames(
       }
       const rise = 1 - running * (1 - Math.min(1, (edge - peak.time) / 0.25));
       const tip = pixelsAt([
-        peak.pitch * 2 - 1,
+        peak.frequency * 2 - 1,
         peak.height * rise,
         1 - 2 * age,
       ]);
@@ -104,9 +104,9 @@ const fadeAt = (age: number) => Math.min(1, Math.max(0, (age - 0.6) / 0.3));
 
 const SEARCHED_SECONDS = 1.2;
 // Leaves out the wind at the bottom.
-const SEARCHED_PITCHES = 0.88;
+const SEARCHED_FREQUENCIES = 0.88;
 
-/** When the loudest sound just after a time is, and its pitch and height in the landscape, from 0 to 1. */
+/** When the loudest sound just after a time is, and its frequency and height in the landscape, from 0 to 1. */
 function peakAfter(spectrogram: ImageBitmap, seconds: number, time: number) {
   // Half as fine as the spectrogram, as the landscape reads it.
   const perSecond = spectrogram.width / seconds / 2;
@@ -125,14 +125,14 @@ function peakAfter(spectrogram: ImageBitmap, seconds: number, time: number) {
     rows,
   );
   const { data } = pen.getImageData(0, 0, columns, rows);
-  const searched = columns * Math.floor(rows * SEARCHED_PITCHES);
+  const searched = columns * Math.floor(rows * SEARCHED_FREQUENCIES);
   let loudest = 0;
   for (let i = 0; i < searched; i++) {
     if (data[i * 4 + 3] > data[loudest * 4 + 3]) loudest = i;
   }
   return {
     time: time + (loudest % columns) / perSecond,
-    pitch: 1 - Math.floor(loudest / columns) / rows,
+    frequency: 1 - Math.floor(loudest / columns) / rows,
     height: heightOf(data[loudest * 4 + 3] / 255),
   };
 }

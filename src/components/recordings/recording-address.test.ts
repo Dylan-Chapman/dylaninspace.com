@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { heightOfPitch } from "@/utils/pitch-scale";
+import { heightOfFrequency } from "@/utils/frequency-scale";
 import { VIEWS } from "./landscape/camera";
-import { ALL_PITCHES } from "./landscape/pitch-range";
+import { ALL_FREQUENCIES } from "./landscape/frequency-range";
 import {
   isRecordingAddress,
   listeningIn,
   recordingAddress,
 } from "./recording-address";
 
-const asOpened = { pitches: ALL_PITCHES, angles: VIEWS.front };
+const asOpened = { frequencies: ALL_FREQUENCIES, angles: VIEWS.front };
 
 describe("a recording's address", () => {
   it("is empty for how the page opens", () => {
@@ -16,9 +16,9 @@ describe("a recording's address", () => {
     expect(listeningIn("")).toEqual(asOpened);
   });
 
-  it("gives the pitches in hertz, and only the ends that moved", () => {
-    const pitches = { low: heightOfPitch(1200), high: 1 };
-    expect(recordingAddress({ ...asOpened, pitches })).toBe(
+  it("gives the frequencies in hertz, and only the ends that moved", () => {
+    const frequencies = { low: heightOfFrequency(1200), high: 1 };
+    expect(recordingAddress({ ...asOpened, frequencies })).toBe(
       "#recording?low=1200",
     );
   });
@@ -56,7 +56,9 @@ describe("a recording's address", () => {
   });
 
   it("keeps the ends of a backward range in order", () => {
-    const { low, high } = listeningIn("#recording?low=5000&high=1200").pitches;
+    const { low, high } = listeningIn(
+      "#recording?low=5000&high=1200",
+    ).frequencies;
     expect(low).toBeLessThan(high);
   });
 

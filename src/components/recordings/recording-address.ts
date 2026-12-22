@@ -2,19 +2,19 @@
 // For example, #recording?low=1200&high=5000&from=side, or, for angles the
 // reader has turned to by hand, #recording?turn=-40&tilt=25. `at` is a time in
 // seconds, as in #recording?at=18.5.
-import { heightOfPitch, pitchAtHeight } from "@/utils/pitch-scale";
+import { heightOfFrequency, frequencyAtHeight } from "@/utils/frequency-scale";
 import { turnedBy, VIEWS, type Angles } from "./landscape/camera";
 import {
-  ALL_PITCHES,
+  ALL_FREQUENCIES,
   movedEnd,
-  type PitchRange,
-} from "./landscape/pitch-range";
+  type FrequencyRange,
+} from "./landscape/frequency-range";
 
 const ADDRESS = "#recording";
 
 /** How a recording is being seen and heard. */
 export interface Listening {
-  pitches: PitchRange;
+  frequencies: FrequencyRange;
   angles: Angles;
   /** The time it's stopped at, in seconds. */
   at?: number;
@@ -42,14 +42,17 @@ function anglesParts(angles: Angles) {
   ];
 }
 
-const hertzAt = (pitch: number) => Math.round(pitchAtHeight(pitch) / 10) * 10;
+const hertzAt = (frequency: number) =>
+  Math.round(frequencyAtHeight(frequency) / 10) * 10;
 
 /** The address for a way of listening, or nothing for how the page opens. */
-export function recordingAddress({ pitches, angles, at }: Listening) {
+export function recordingAddress({ frequencies, angles, at }: Listening) {
   const parts = [
-    ...(pitches.low > ALL_PITCHES.low ? [`low=${hertzAt(pitches.low)}`] : []),
-    ...(pitches.high < ALL_PITCHES.high
-      ? [`high=${hertzAt(pitches.high)}`]
+    ...(frequencies.low > ALL_FREQUENCIES.low
+      ? [`low=${hertzAt(frequencies.low)}`]
+      : []),
+    ...(frequencies.high < ALL_FREQUENCIES.high
+      ? [`high=${hertzAt(frequencies.high)}`]
       : []),
     ...anglesParts(angles),
     ...(at ? [`at=${Number(at.toFixed(1))}`] : []),
@@ -68,12 +71,12 @@ export function listeningIn(hash: string): Listening {
     return text && Number.isFinite(Number(text)) ? Number(text) : undefined;
   };
 
-  let pitches = ALL_PITCHES;
+  let frequencies = ALL_FREQUENCIES;
   const [low, high] = [numberIn("low"), numberIn("high")];
   if (low !== undefined && low > 0)
-    pitches = movedEnd(pitches, "low", heightOfPitch(low));
+    frequencies = movedEnd(frequencies, "low", heightOfFrequency(low));
   if (high !== undefined && high > 0)
-    pitches = movedEnd(pitches, "high", heightOfPitch(high));
+    frequencies = movedEnd(frequencies, "high", heightOfFrequency(high));
 
   const from = values.get("from");
   const [turn, tilt] = [numberIn("turn"), numberIn("tilt")];
@@ -84,5 +87,5 @@ export function listeningIn(hash: string): Listening {
   }
 
   const at = numberIn("at");
-  return { pitches, angles, ...(at !== undefined && at > 0 && { at }) };
+  return { frequencies, angles, ...(at !== undefined && at > 0 && { at }) };
 }
