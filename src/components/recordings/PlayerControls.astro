@@ -1,8 +1,9 @@
 ---
 /**
- * A recording's play button, time and volume, with a small drawing of the
- * whole recording, which is also a slider, frames the part the landscape
- * shows and has a tick above it for each moment.
+ * The controls along the bottom of a recording's viewer: the play button, the
+ * time, the volume, and a small drawing of the whole recording, which is also
+ * a slider, frames the part the landscape shows and has a tick above it for
+ * each moment. On a narrow screen the drawing has a row of its own.
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -21,10 +22,10 @@ interface Props {
 const { overview, seconds, moments } = Astro.props;
 ---
 
-<div class="page-width mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 noscript:hidden">
+<div class="relative z-10 flex items-center gap-x-4 gap-y-4 border-t border-rule see-through px-4 pt-4 pb-3 max-sm:flex-wrap">
   <button
     type="button"
-    class="group grid size-12 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent"
+    class="group grid size-12 shrink-0 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
     aria-label="Play"
     aria-describedby="sound"
     data-play
@@ -39,7 +40,10 @@ const { overview, seconds, moments } = Astro.props;
       aria-hidden="true"
     />
   </button>
-  <div class="relative h-12 max-md:col-span-3 max-md:row-start-2 md:col-span-2">
+  <p class="caption shrink-0" aria-hidden="true">
+    <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
+  </p>
+  <div class="relative h-12 flex-1 max-sm:-order-1 max-sm:basis-full">
     <div
       class="absolute inset-0 bg-ink-muted mask-size-[100%_100%]"
       style={`mask-image: url("${overview}")`}
@@ -65,11 +69,18 @@ const { overview, seconds, moments } = Astro.props;
       data-seek
     />
   </div>
-  <p class="caption md:col-span-2" aria-hidden="true">
-    <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
-  </p>
+  {/* Always here, though it does something only while some are left out, so nothing beside it moves. */}
+  <button
+    type="button"
+    class="caption viewer-button -mx-2.5 shrink-0 max-sm:ml-auto"
+    aria-disabled="true"
+    data-all-frequencies
+  >
+    All frequencies
+  </button>
+  {/* A phone has buttons for it, and no room here. */}
   <label
-    class="col-start-3 flex items-center gap-2 text-ink-muted"
+    class="flex shrink-0 items-center gap-2 text-ink-muted pointer-coarse:hidden [&[hidden]]:hidden"
     data-volume
     hidden
   >

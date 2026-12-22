@@ -38,7 +38,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: track, clip, audio post.
 - **Spectrogram:** The flat drawing of a whole recording, with time from left to right, frequency from low to high, and brighter light for louder sound.
   Instead of: sonogram, waveform (which draws something else), visualizer.
-- **Landscape:** The drawing of a recording in 3D at the top of its page, with frequency from left to right, time going away from the reader, and louder sounds as taller ridges.
+- **Landscape:** The drawing of a recording in 3D, still on its page and moving in its viewer, with frequency from left to right, time going away from the reader, and louder sounds as taller ridges.
   Instead of: terrain, 3D spectrogram, waterfall.
 - **Frequency:** How fast a sound vibrates, in hertz, which is what the drawings and the handles measure.
   The drawings space frequencies on the mel scale, about as far apart as they sound.
@@ -56,7 +56,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: sky position, location.
 - **Observation log:** What's listed under an astrophotography image's text, on the same sheet of paper: how the photograph was made, from the **total exposure** and the **exposures** through each filter to the equipment.
   Instead of: metadata, specs, acquisition details.
-- **Viewer:** Where an image's photograph opens to fill the screen, so it can be zoomed in on and moved around.
+- **Viewer:** Where an image's photograph opens to fill the screen, so it can be zoomed in on and moved around, or where a recording opens to be played and its landscape turned.
   Instead of: lightbox, modal, zoom.
 - **3D view:** A second way to look at an astrophotography image in its viewer: travel from Earth toward the photographed object, past the real stars in front of it, each placed at its distance from the Gaia catalog.
   Instead of: depth view, flythrough, star field.

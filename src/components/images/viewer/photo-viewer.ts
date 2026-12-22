@@ -1,10 +1,16 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
+import { openFullScreen } from "@/components/common/viewer/open-full-screen";
+import { isPlainClick } from "@/components/common/viewer/plain-click";
+import {
+  addViewerStep,
+  leaveViewerSteps,
+  replaceAddress,
+} from "@/components/common/viewer/viewer-history";
 import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
 import type { View } from "../shared/view";
 import { offersTrip } from "../shared/offers-trip";
 import { depthSwitch } from "./depth-switch";
-import { fitToScreen } from "./fit-to-screen";
 import { photoGestures } from "./photo-gestures";
 import { photoKeys } from "./photo-keys";
 import { photoLabels } from "./photo-labels";
@@ -26,16 +32,7 @@ import {
   withLabels,
   type ViewerView,
 } from "../shared/viewer-address";
-import {
-  addViewerStep,
-  leaveViewerSteps,
-  replaceAddress,
-} from "./viewer-history";
 import { partsOf } from "./viewer-parts";
-
-/** Whether a click follows a link here, rather than in a new tab or window. */
-const isPlainClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey;
 
 function setUp(
   link: HTMLAnchorElement,
@@ -220,12 +217,8 @@ function setUp(
     depth?.showLabels(on);
   }
 
-  let whileOpen: AbortController | undefined;
   function open() {
-    document.documentElement.style.overflow = "hidden";
-    dialog.showModal();
-    whileOpen = new AbortController();
-    fitToScreen(dialog, whileOpen.signal);
+    openFullScreen(dialog);
     zoom.start();
     // Focus the viewer itself, so its keys work at once. Its first button,
     // Zoom out, loses focus to the page once it's disabled.
@@ -233,9 +226,7 @@ function setUp(
   }
 
   dialog.addEventListener("close", () => {
-    document.documentElement.style.overflow = "";
     zoom.stop();
-    whileOpen?.abort();
     depth?.hide();
     labels.leave();
     showLabels(false);

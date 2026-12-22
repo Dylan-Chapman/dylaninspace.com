@@ -1,35 +1,35 @@
-/** Turns the landscape by its view buttons or by dragging it. */
+/** Turns the landscape by its view buttons, by dragging it or with the arrow keys. */
 import { turnedBy, VIEWS, type Angles } from "./camera";
 
 const RADIANS_PER_PIXEL = 0.006;
+const RADIANS_PER_KEY = 0.1;
+
+const KEYS: Record<string, Angles> = {
+  ArrowLeft: { turn: RADIANS_PER_KEY, tilt: 0 },
+  ArrowRight: { turn: -RADIANS_PER_KEY, tilt: 0 },
+  ArrowUp: { turn: 0, tilt: -RADIANS_PER_KEY },
+  ArrowDown: { turn: 0, tilt: RADIANS_PER_KEY },
+};
 
 /**
- * Calls `turnTo` with the angles the reader chooses. Returns how to look from
- * given angles, which marks the button for them if they have one.
+ * Calls `turnTo` with the angles the reader chooses, starting from the ones
+ * they see now. Returns how to mark the button for the view they see, if it
+ * has one.
  */
 export function viewChoice(
-  recording: HTMLElement,
+  viewer: HTMLElement,
   view: HTMLElement,
+  anglesNow: () => Angles,
   turnTo: (angles: Angles) => void,
 ) {
-  let chosen: Angles = VIEWS.front;
-  const buttons = [
-    ...recording.querySelectorAll<HTMLElement>("[data-view]"),
-  ].map((button) => ({
-    button,
-    angles: VIEWS[button.dataset.view as keyof typeof VIEWS],
-  }));
-
-  function lookFrom(next: Angles) {
-    chosen = next;
-    for (const { button, angles } of buttons) {
-      button.setAttribute("aria-pressed", String(angles === chosen));
-    }
-    turnTo(chosen);
-  }
-
+  const buttons = [...viewer.querySelectorAll<HTMLElement>("[data-view]")].map(
+    (button) => ({
+      button,
+      angles: VIEWS[button.dataset.view as keyof typeof VIEWS],
+    }),
+  );
   for (const { button, angles } of buttons) {
-    button.addEventListener("click", () => lookFrom(angles));
+    button.addEventListener("click", () => turnTo(angles));
   }
 
   // Where the finger or mouse was last. Phones report how far it moved since
@@ -46,8 +46,8 @@ export function viewChoice(
     const [across, down] = [x - last.x, y - last.y];
     if (!across && !down) return;
     last = { id, x, y };
-    lookFrom(
-      turnedBy(chosen, {
+    turnTo(
+      turnedBy(anglesNow(), {
         turn: -across * RADIANS_PER_PIXEL,
         tilt: down * RADIANS_PER_PIXEL,
       }),
@@ -57,5 +57,19 @@ export function viewChoice(
     if (event.pointerId === last?.id) last = undefined;
   });
 
-  return lookFrom;
+  viewer.addEventListener("keydown", (event) => {
+    const turn = KEYS[event.key];
+    // The arrow keys move a slider, and scroll the card.
+    const isTaken = (event.target as Element).closest("input, [popover]");
+    if (!turn || isTaken || event.altKey || event.ctrlKey || event.metaKey)
+      return;
+    event.preventDefault();
+    turnTo(turnedBy(anglesNow(), turn));
+  });
+
+  return function markView() {
+    for (const { button, angles } of buttons) {
+      button.setAttribute("aria-pressed", String(angles === anglesNow()));
+    }
+  };
 }

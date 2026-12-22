@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CollectionEntry } from "astro:content";
+import sharp from "sharp";
+import type { Loudness } from "@/components/recordings/landscape/loudness";
 import { clockTime } from "@/utils/format";
 import {
   audioFingerprint,
@@ -44,6 +46,20 @@ export function filesOf({ id, data, filePath }: Recording) {
     spectrogram: path.join(folder, SPECTROGRAM_FILE),
     seconds: saved.seconds,
   };
+}
+
+/** How loud each frequency is through time, read from the spectrogram as finely as the browser reads it. */
+export async function loudnessOf(recording: Recording): Promise<Loudness> {
+  const { spectrogram, seconds } = filesOf(recording);
+  const image = sharp(spectrogram);
+  const { width, height } = await image.metadata();
+  const [columns, rows] = [Math.ceil(width / 2), Math.ceil(height / 2)];
+  const values = await image
+    .extractChannel("alpha")
+    .resize(columns, rows, { fit: "fill" })
+    .raw()
+    .toBuffer();
+  return { columns, rows, columnsPerSecond: columns / seconds, values };
 }
 
 /** How long a recording is, such as "1:05". */

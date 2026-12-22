@@ -4,6 +4,8 @@
  * two handles on its front edge that choose which frequencies to hear.
  * Choosing a name plays the recording from there.
  */
+import MomentName from "../MomentName.astro";
+
 interface Props {
   /** The address of the spectrogram, whose opacity is the loudness of each sound. */
   spectrogram: string;
@@ -16,10 +18,12 @@ const handles = [
   { end: "low", label: "Lowest frequency", value: 0 },
   { end: "high", label: "Highest frequency", value: 1 },
 ];
+const endName =
+  "caption pointer-events-none invisible absolute whitespace-nowrap group-data-drawn/landscape:visible";
 ---
 
 <div
-  class="group/landscape relative h-[clamp(18rem,min(62dvh,120vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
+  class="group/landscape relative min-h-0 flex-1 cursor-grab touch-none overflow-clip select-none group-data-flat/recording:hidden active:cursor-grabbing"
   data-landscape={spectrogram}
 >
   <canvas
@@ -27,36 +31,25 @@ const handles = [
     role="img"
     aria-label="The recording drawn as a landscape, with its frequencies from left to right and louder sounds as higher ridges"
   ></canvas>
-  {/* The list of moments on the page repeats these, so screen readers skip them. */}
-  <div class="pointer-events-none" aria-hidden="true">
+  <p class="caption pointer-events-none absolute inset-x-0 bottom-3 text-center transition-opacity delay-500 group-data-drawn/landscape:hidden starting:opacity-0">
+    Drawing the landscape…
+  </p>
+  {/* The hint would cover the names on a screen as short as a phone's held sideways. */}
+  <p
+    class="caption pointer-events-none absolute inset-x-0 top-3 mx-auto max-w-80 text-center text-balance [@media(height<32rem)]:hidden"
+    data-turn-hint
+  >
+    Drag to turn the landscape, or slide the handles at the front to hear only
+    some frequencies.
+  </p>
+  <div aria-hidden="true">
     {moments.map(({ at, frequency, label }) => (
-      <div
-        class="group/name invisible absolute w-0"
-        data-at={at}
-        data-near={frequency}
-      >
-        {/* The line down to the sound, with a dot on it. */}
-        <span class="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink/60 ring-1 ring-night-950/50"></span>
-        <span class="absolute bottom-0 left-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink ring-1 ring-night-950/50"></span>
-        <p
-          class="pointer-events-auto absolute top-0 left-0 w-max max-w-40 cursor-pointer transition-colors hover:text-accent max-sm:max-w-28 text-balance pl-2 font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
-          data-name
-          data-play-from={at}
-        >
-          {label}
-        </p>
-      </div>
+      <MomentName at={at} label={label} data-near={frequency} />
     ))}
-    <p
-      class="caption invisible absolute whitespace-nowrap group-data-drawn/landscape:visible"
-      data-frequency="low"
-    >
+    <p class={endName} data-frequency="low">
       Low
     </p>
-    <p
-      class="caption invisible absolute whitespace-nowrap group-data-drawn/landscape:visible"
-      data-frequency="high"
-    >
+    <p class={endName} data-frequency="high">
       High frequency
     </p>
   </div>

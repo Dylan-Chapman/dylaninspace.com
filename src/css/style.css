@@ -169,6 +169,24 @@
   );
 }
 
+/* A button in a viewer's bar, in its text's color until it's pointed at or pressed. */
+@layer components {
+  .viewer-button {
+    padding: 0.375rem 0.625rem;
+    color: var(--ink);
+    transition: color 150ms;
+
+    &:hover:not(:disabled, [aria-disabled="true"]),
+    &[aria-pressed="true"] {
+      color: var(--accent);
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.35;
+    }
+  }
+}
+
 /* The list a dropdown in the viewer's bars opens, in the bars' colors, for the
    browsers that color the list from the page. */
 @utility bar-options {
@@ -524,8 +542,7 @@
     margin: 0;
     appearance: none;
     background: none;
-    /* Lets a finger that starts on the drawing still scroll the page. */
-    touch-action: pan-y;
+    touch-action: none;
 
     &:focus-visible {
       outline: 2px solid var(--accent);

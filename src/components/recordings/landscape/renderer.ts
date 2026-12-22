@@ -3,6 +3,14 @@ import { program, rgbOf } from "@/utils/webgl";
 import type { HalfSize } from "./camera";
 import type { FrequencyRange } from "./frequency-range";
 import { loudestAtLines, type Loudness } from "./loudness";
+import {
+  FAINTEST_LINE,
+  HEIGHT_CURVE,
+  LIGHT_AT_ENDS,
+  LOUDEST_ADDS,
+  SLOPES_ABOVE,
+  SLOPES_BELOW,
+} from "./surface";
 
 export interface Moment {
   camera: Float32Array;
@@ -22,8 +30,6 @@ export interface Moment {
 const SECONDS_PER_LINE = 0.05;
 const MOST_LINES = 180;
 const POINTS_ACROSS = 360;
-// Keeps faint sounds near the ground.
-const HEIGHT_CURVE = 1.3;
 const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * 6;
 const LINE_SOFTNESS = 0.6;
 /** How bright the frequencies the reader has left out are, beside the rest. */
@@ -56,10 +62,9 @@ float loudnessAt(float frequency, float time) {
     loudnessIn(coarser, columnSeconds.y, frequency, time), fading);
 }
 
-// Slopes to the ground at the lowest frequencies, where wind would otherwise
-// stand as a bright wall along the landscape's edge.
 float endsAt(float frequency) {
-  return smoothstep(0.0, 0.14, frequency) * smoothstep(1.0, 0.98, frequency);
+  return smoothstep(0.0, ${SLOPES_BELOW}, frequency)
+    * smoothstep(1.0, ${SLOPES_ABOVE}, frequency);
 }
 
 // Frequencies the reader has left out are dim, fading over a short way at each end.
@@ -106,7 +111,7 @@ void main() {
   light *= mix(1.0, smoothstep(1.0, 0.55, age), running);
   light *= mix(${LEFT_OUT_LIGHT}, 1.0, chosenAt(frequency));
   if (kind == 1) {
-    light *= mix(0.25, 1.0, endsAt(frequency));
+    light *= mix(${LIGHT_AT_ENDS}, 1.0, endsAt(frequency));
     // A new line fades in rather than appearing at the near edge.
     light *= mix(1.0, smoothstep(0.0, 0.15, edge - time), running);
     // Every other line fades out before the lines are drawn half as densely.
@@ -126,14 +131,11 @@ in float loud;
 in float fromLine;
 out vec4 result;
 void main() {
-  float strength = kind == 2 ? 0.9 : 0.08 + 0.9 * loud;
+  float strength = kind == 2 ? 0.9 : ${FAINTEST_LINE} + ${LOUDEST_ADDS} * loud;
   float across = fromLine / softness;
   float alpha = strength * light * exp(-0.5 * across * across);
   result = vec4(color * alpha, alpha);
 }`;
-
-/** How high a sound stands, from its loudness, both from 0 to 1. */
-export const heightOf = (loudness: number) => loudness ** HEIGHT_CURVE;
 
 /** How many times the lines are thinned out to half as many, to show this many seconds. */
 const levelFor = (span: number) =>

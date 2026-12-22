@@ -1,18 +1,12 @@
-/** Runs a recording's play button, its volume and the slider over the whole recording, and plays from the moment the reader chooses. */
+/** Runs a recording's play button, its volume and the slider over the whole recording. */
 import { clockTime } from "@/utils/format";
-import { scrollToPlayer } from "./scroll-to-player";
 
-function startPlayer(recording: HTMLElement) {
-  const audio = recording.querySelector("audio")!;
-  const button = recording.querySelector<HTMLElement>("[data-play]")!;
-  const slider = recording.querySelector<HTMLInputElement>("[data-seek]")!;
-  const elapsed = recording.querySelector<HTMLElement>("[data-time]")!;
-  const length = clockTime(Number(recording.dataset.seconds));
-
-  function playFrom(time: number) {
-    audio.currentTime = time;
-    void audio.play();
-  }
+/** Finds the controls in a recording's viewer. Returns how to play from a time and how to play or pause. */
+export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
+  const button = viewer.querySelector<HTMLElement>("[data-play]")!;
+  const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
+  const elapsed = viewer.querySelector<HTMLElement>("[data-time]")!;
+  const length = clockTime(Number(viewer.dataset.seconds));
 
   function showTime() {
     const time = clockTime(audio.currentTime);
@@ -39,9 +33,17 @@ function startPlayer(recording: HTMLElement) {
   audio.addEventListener("pause", showPlaying);
   audio.addEventListener("seeking", showTime);
 
-  button.addEventListener("click", () => {
+  function playOrPause() {
     if (audio.paused) void audio.play();
     else audio.pause();
+  }
+  button.addEventListener("click", playOrPause);
+  viewer.addEventListener("keydown", (event) => {
+    // The space bar presses a button that has focus, and scrolls the card.
+    const isTaken = (event.target as Element).closest("button, [popover]");
+    if (event.key !== " " || isTaken) return;
+    event.preventDefault();
+    if (!event.repeat) playOrPause();
   });
 
   slider.addEventListener("input", () => {
@@ -50,24 +52,12 @@ function startPlayer(recording: HTMLElement) {
   // Only the pointer clicks a slider, so the arrow keys move through a paused recording without playing it.
   slider.addEventListener("click", () => void audio.play());
 
-  const volume = recording.querySelector<HTMLElement>("[data-volume]")!;
+  const volume = viewer.querySelector<HTMLElement>("[data-volume]")!;
   const volumeSlider = volume.querySelector("input")!;
   volume.hidden = !canSetVolume();
   volumeSlider.addEventListener("input", () => {
     audio.volume = volumeSlider.valueAsNumber;
   });
-
-  for (const moment of document.querySelectorAll<HTMLElement>(
-    "[data-play-from]",
-  )) {
-    moment.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      playFrom(Number(moment.dataset.playFrom));
-      // The list of moments is below the player, often too far to see both.
-      if (!recording.contains(moment)) scrollToPlayer(recording);
-    });
-  }
 
   // A browser can bring back the sliders' old places when the page is reloaded.
   showTime();
@@ -80,9 +70,3 @@ function canSetVolume() {
   audio.volume = 0.5;
   return audio.volume === 0.5;
 }
-
-document.addEventListener("astro:page-load", () => {
-  document
-    .querySelectorAll<HTMLElement>("[data-recording]")
-    .forEach(startPlayer);
-});

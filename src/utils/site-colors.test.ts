@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CLAY, INK, NEUTRAL_SKY, ROSE, SKY } from "./site-colors";
+import { CLAY, INK, NEUTRAL_SKY, ROSE, SKY, STARLIGHT } from "./site-colors";
 
 const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
 
@@ -15,6 +15,7 @@ const neutralRule = css.match(/\.night-neutral\s*\{[^}]*\}/)?.[0] ?? "";
 describe("the written-out colors match the stylesheet", () => {
   it.each([
     ["ink-900", INK],
+    ["starlight", STARLIGHT],
     ["rose-200", ROSE],
     ["clay-400", CLAY],
     ["night-900", SKY],

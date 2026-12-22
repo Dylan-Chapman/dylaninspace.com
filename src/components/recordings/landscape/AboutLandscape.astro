@@ -3,7 +3,7 @@
  * A card that says what a recording's landscape measures, and where it
  * differs from what the reader hears.
  */
-import PopoverCard from "@/components/common/PopoverCard.astro";
+import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
 
 interface Props {
   id: string;
@@ -12,7 +12,7 @@ interface Props {
 const { id } = Astro.props;
 ---
 
-<PopoverCard id={id} heading="About this drawing" class="about-landscape">
+<ViewerCard id={id} heading="About this drawing">
   <div class="space-y-3 text-sm/relaxed">
     <p>
       Seen from the front, low frequencies are on the left and high ones on the
@@ -33,18 +33,8 @@ const { id } = Astro.props;
       out. The lowest frequencies, where wind rumbles, slope down to the edge
       however strong they are.
     </p>
+    <p class="pointer-coarse:hidden">
+      The arrow keys turn the landscape, and the space bar plays and pauses.
+    </p>
   </div>
-</PopoverCard>
-
-<style>
-  /* Opens beside its button, above or below, wherever there's room. Without anchors, the browser centers it. */
-  @supports (position-area: bottom) {
-    .about-landscape {
-      inset: auto;
-      margin: 0.75rem 1rem;
-      position-anchor: --about-landscape;
-      position-area: bottom;
-      position-try-fallbacks: flip-block;
-    }
-  }
-</style>
+</ViewerCard>

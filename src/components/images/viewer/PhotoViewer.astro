@@ -21,7 +21,9 @@ import ControlsButton from "./ControlsButton.astro";
 import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "../shared/StageHint.astro";
-import SwitchMark from "./SwitchMark.astro";
+import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
+import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
+import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
 import ViewChoice from "./ViewChoice.astro";
 import ViewerControls from "./ViewerControls.astro";
 import { VIEWER_ID } from "../shared/viewer-address";
@@ -115,12 +117,7 @@ const STAGE_FOOT =
   <span class="sr-only">Open the photograph at full size</span>
 </a>
 
-{/*
-  A pinch anywhere in the viewer zooms the photograph or travels through the
-  3D view, never the page, so the browser's own zoom can't leave the viewer's
-  controls off screen. The star panel's details can still be scrolled.
-*/}
-<dialog
+<ViewerDialog
   id={id}
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
@@ -129,206 +126,177 @@ const STAGE_FOOT =
   data-choices-folder={choicesFolder}
   data-lookup-solve={lookupSolve && JSON.stringify(lookupSolve)}
   aria-label={`${title}, at full size`}
-  class="surface-sky night-neutral fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950"
+  class="night-neutral"
 >
-  {/*
-    Both views draw past the stage, under the see-through bars and panel.
-    Clipped rather than hidden: an element with hidden overflow can still be
-    scrolled, which slides the whole viewer sideways after zooming in.
-  */}
-  <div class="flex h-full flex-col overflow-clip">
-    {/*
-      Below the md breakpoint the title gets a row of its own with Close at
-      its end, so the title keeps most of the width and Close stays in the
-      same place in every view.
-      On a zoomed-in page the buttons wrap rather than run off the screen.
-      Phones leave out the zoom buttons and set the others closer together so
-      they fit on one row, since pinching and double-tapping zoom there.
-    */}
-    <div class="label flex flex-wrap items-center gap-x-5 gap-y-2 relative z-10 border-b border-rule see-through px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
-      <p class="min-w-0 flex-1 truncate text-ink">{title}</p>
-      <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-md:order-last max-md:basis-full max-sm:gap-x-1">
-        <div
-          data-photo-only
-          class="flex items-center gap-1 pointer-coarse:max-sm:hidden"
-        >
-          <button
-            type="button"
-            data-zoom-out
-            aria-label="Zoom out"
-            class="viewer-button"
-          >
-            −
-          </button>
-          <output
-            data-zoom-level
-            class="w-12 text-center"
-            aria-live="off"
-          ></output>
-          <button
-            type="button"
-            data-zoom-in
-            aria-label="Zoom in"
-            class="viewer-button"
-          >
-            +
-          </button>
-          <button
-            type="button"
-            data-zoom-toggle
-            class="viewer-button hidden sm:block"
-          >
-            Actual size
-          </button>
-        </div>
-        {depth && (
-          <button
-            type="button"
-            popovertarget={about}
-            data-depth-only
-            hidden
-            class="viewer-button"
-          >
-            About
-          </button>
-        )}
-        <ControlsButton card={controls} />
-        {labels && (
-          <button
-            type="button"
-            data-labels-toggle
-            data-not-side
-            aria-pressed="false"
-            class="viewer-button group inline-flex items-center gap-2"
-          >
-            <SwitchMark />
-            Labels
-          </button>
-        )}
-        {side?.stars && (
-          <button
-            type="button"
-            data-stars-toggle
-            data-side-only
-            hidden
-            aria-pressed={!side.hideStars}
-            class="viewer-button group inline-flex items-center gap-2"
-          >
-            <SwitchMark />
-            Stars
-          </button>
-        )}
-        {(depth || side) && (
-          <ViewChoice
-            depth={Boolean(depth)}
-            side={Boolean(side)}
-            depthKeys={`${id}-depth-keys`}
-          />
-        )}
-      </div>
-      <button type="button" data-close class="viewer-button">
-        Close
+  <ViewerBar title={title}>
+    {/* Phones leave out the zoom buttons, since pinching and double-tapping zoom there. */}
+    <div
+      data-photo-only
+      class="flex items-center gap-1 pointer-coarse:max-sm:hidden"
+    >
+      <button
+        type="button"
+        data-zoom-out
+        aria-label="Zoom out"
+        class="viewer-button"
+      >
+        −
+      </button>
+      <output data-zoom-level class="w-12 text-center" aria-live="off"></output>
+      <button
+        type="button"
+        data-zoom-in
+        aria-label="Zoom in"
+        class="viewer-button"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        data-zoom-toggle
+        class="viewer-button hidden sm:block"
+      >
+        Actual size
       </button>
     </div>
-    {/*
+    {depth && (
+      <button
+        type="button"
+        popovertarget={about}
+        data-depth-only
+        hidden
+        class="viewer-button"
+      >
+        About
+      </button>
+    )}
+    <ControlsButton card={controls} />
+    {labels && (
+      <button
+        type="button"
+        data-labels-toggle
+        data-not-side
+        aria-pressed="false"
+        class="viewer-button group inline-flex items-center gap-2"
+      >
+        <SwitchMark />
+        Labels
+      </button>
+    )}
+    {side?.stars && (
+      <button
+        type="button"
+        data-stars-toggle
+        data-side-only
+        hidden
+        aria-pressed={!side.hideStars}
+        class="viewer-button group inline-flex items-center gap-2"
+      >
+        <SwitchMark />
+        Stars
+      </button>
+    )}
+    {(depth || side) && (
+      <ViewChoice
+        depth={Boolean(depth)}
+        side={Boolean(side)}
+        depthKeys={`${id}-depth-keys`}
+      />
+    )}
+  </ViewerBar>
+  {/*
       The panel about a chosen star or object goes beside the stage on a
       screen held sideways, and under it otherwise, in either view.
     */}
-    <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
-      <div
-        data-stage
-        data-photo-only
-        class="relative min-h-0 flex-1 cursor-zoom-in touch-none select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
-      >
-        <img
-          data-photo
-          alt={alt}
-          draggable="false"
-          class="absolute top-0 left-0 max-w-none origin-top-left"
-        />
-        {(labels || depth || outlines) && (
-          <div
-            data-photo-marks
-            class="pointer-events-none absolute top-0 left-0 origin-top-left"
-            style={`width: ${size.width}px; height: ${size.height}px`}
-          >
-            {labels && (
-              <ObjectLabels
-                objects={objects}
-                width={size.width}
-                height={size.height}
-                choosable
-                data-photo-labels
-                class="absolute inset-0"
-              />
-            )}
-            {depth && (
-              <PhotoStarMarks width={size.width} height={size.height} />
-            )}
-          </div>
-        )}
-        {lookupSolve && <SkyLookupNote />}
-        {OutlineEditor && outlines && (
-          <OutlineEditor
-            {...outlines}
-            width={size.width}
-            height={size.height}
-          />
-        )}
-        <div class={STAGE_FOOT}>
-          <p data-loading hidden class="label text-ink-muted">
-            Loading a sharper photograph…
-          </p>
-          <StageHint
-            name="photograph"
-            actions={hintActions(viewerGestures(labels).photograph)}
-          />
-        </div>
-      </div>
-      {depth && (
+  <div class="flex min-h-0 flex-1 flex-col beside-stage:flex-row">
+    <div
+      data-stage
+      data-photo-only
+      class="relative min-h-0 flex-1 cursor-zoom-in touch-none select-none data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing"
+    >
+      <img
+        data-photo
+        alt={alt}
+        draggable="false"
+        class="absolute top-0 left-0 max-w-none origin-top-left"
+      />
+      {(labels || depth || outlines) && (
         <div
-          data-depth-only
-          hidden
-          data-depth-stage
-          role="img"
-          aria-label={alt}
-          class="relative min-h-0 flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
+          data-photo-marks
+          class="pointer-events-none absolute top-0 left-0 origin-top-left"
+          style={`width: ${size.width}px; height: ${size.height}px`}
         >
-          <p id={`${id}-depth-keys`} class="sr-only">
-            In the 3D view, press + and − to travel, the arrow keys to move
-            sideways, and N or Shift+N to choose the next or previous{" "}
-            {choosable(labels)}.
-          </p>
-          {/*
+          {labels && (
+            <ObjectLabels
+              objects={objects}
+              width={size.width}
+              height={size.height}
+              choosable
+              data-photo-labels
+              class="absolute inset-0"
+            />
+          )}
+          {depth && <PhotoStarMarks width={size.width} height={size.height} />}
+        </div>
+      )}
+      {lookupSolve && <SkyLookupNote />}
+      {OutlineEditor && outlines && (
+        <OutlineEditor {...outlines} width={size.width} height={size.height} />
+      )}
+      <div class={STAGE_FOOT}>
+        <p data-loading hidden class="label text-ink-muted">
+          Loading a sharper photograph…
+        </p>
+        <StageHint
+          name="photograph"
+          actions={hintActions(viewerGestures(labels).photograph)}
+        />
+      </div>
+    </div>
+    {depth && (
+      <div
+        data-depth-only
+        hidden
+        data-depth-stage
+        role="img"
+        aria-label={alt}
+        class="relative min-h-0 flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
+      >
+        <p id={`${id}-depth-keys`} class="sr-only">
+          In the 3D view, press + and − to travel, the arrow keys to move
+          sideways, and N or Shift+N to choose the next or previous{" "}
+          {choosable(labels)}.
+        </p>
+        {/*
             On the trip, the hint goes above the compass points along the
             bottom. The hints hide while a star's details fill the lower part
             of the screen, so they don't cover what's left of the photograph.
           */}
-          <div
-            class:list={[
-              STAGE_FOOT,
-              "in-data-on-trip:bottom-12 under-stage:[dialog:has([data-chosen-panel][data-more])_&]:hidden",
-            ]}
-          >
-            <p data-depth-loading class="label text-ink-muted">
-              Loading the 3D view…
-            </p>
-            <DepthHint objects={labels} />
-          </div>
-          <StarMarks objects={objects} />
-          {lookupSolve && <SkyLookupNote />}
+        <div
+          class:list={[
+            STAGE_FOOT,
+            "in-data-on-trip:bottom-12 under-stage:[dialog:has([data-chosen-panel][data-more])_&]:hidden",
+          ]}
+        >
+          <p data-depth-loading class="label text-ink-muted">
+            Loading the 3D view…
+          </p>
+          <DepthHint objects={labels} />
         </div>
-      )}
-      {side && <SideView {...side} />}
-      {(depth || labels) && <ChosenPanel />}
-    </div>
-    {depth && (
-      <div data-depth-only hidden class="relative z-10 see-through">
-        <DistanceScale />
+        <StarMarks objects={objects} />
+        {lookupSolve && <SkyLookupNote />}
       </div>
     )}
+    {side && <SideView {...side} />}
+    {(depth || labels) && <ChosenPanel />}
   </div>
+  {depth && (
+    <div data-depth-only hidden class="relative z-10 see-through">
+      <DistanceScale />
+    </div>
+  )}
   <ViewerControls
+    slot="cards"
     id={controls}
     depth={Boolean(depth)}
     objects={labels}
@@ -336,30 +304,13 @@ const STAGE_FOOT =
   />
   {depth && (
     <AboutDepthView
+      slot="cards"
       id={about}
       name={depth.name}
       trips={objects.flatMap((object) => object.trip?.name ?? [])}
     />
   )}
-</dialog>
-
-<style>
-  /* Also styles the buttons inside the 3D view's components. */
-  dialog :global(.viewer-button) {
-    padding: 0.375rem 0.625rem;
-    color: var(--ink);
-    transition: color 150ms;
-  }
-  dialog :global(.viewer-button:hover:not(:disabled)) {
-    color: var(--accent);
-  }
-  dialog :global(.viewer-button[aria-pressed="true"]) {
-    color: var(--accent);
-  }
-  dialog :global(.viewer-button:disabled) {
-    opacity: 0.35;
-  }
-</style>
+</ViewerDialog>
 
 <script>
   import "./photo-viewer";

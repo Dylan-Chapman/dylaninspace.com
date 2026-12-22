@@ -1,10 +1,10 @@
 ---
 /**
- * The shell for a recording: the player on the sky, as wide as the screen,
- * then a sheet of paper with the heading centered at its top and, in a column
- * under it, the text, what the recording sounds like, its moments and how it
- * was recorded. The page ends with any related entries, then links to the
- * newer and older recording.
+ * The shell for a recording: a still preview of it on the sky, which opens
+ * the viewer, then a sheet of paper with the heading centered at its top and,
+ * in a column under it, the text, what the recording sounds like, its moments
+ * and how it was recorded. The page ends with any related entries, then links
+ * to the newer and older recording.
  */
 import Page from "@/layouts/Page.astro";
 import DetailList from "@/components/common/DetailList.astro";
@@ -14,7 +14,8 @@ import SectionLabel from "@/components/common/SectionLabel.astro";
 import EntryNeighbors from "@/components/entries/EntryNeighbors.astro";
 import RelatedEntries from "@/components/entries/RelatedEntries.astro";
 import RecordingMoments from "@/components/recordings/RecordingMoments.astro";
-import RecordingPlayer from "@/components/recordings/RecordingPlayer.astro";
+import RecordingPreview from "@/components/recordings/RecordingPreview.astro";
+import RecordingViewer from "@/components/recordings/RecordingViewer.astro";
 import type { ShareImage } from "@/components/general/SeoHead.astro";
 import type { ComponentProps } from "astro/types";
 import type { EntryLink } from "@/utils/links";
@@ -26,7 +27,11 @@ interface Props {
   slug: string;
   description?: string;
   details: { recorded: Date; place: string; date: Date; length: string };
-  recording: ComponentProps<typeof RecordingPlayer>;
+  preview: Omit<
+    ComponentProps<typeof RecordingPreview>,
+    "audio" | "spectrogram"
+  >;
+  recording: Omit<ComponentProps<typeof RecordingViewer>, "title">;
   /** What the recording sounds like, for someone who can't hear it. */
   sound: string;
   /** How it was recorded, such as the recorder and the microphones. */
@@ -45,6 +50,7 @@ const {
   slug,
   description,
   details,
+  preview,
   recording,
   sound,
   log,
@@ -63,7 +69,12 @@ const text = (await Astro.slots.render("default")).trim();
   share={share}
   published={details.date}
 >
-  <RecordingPlayer {...recording} />
+  <RecordingPreview
+    {...preview}
+    audio={recording.audio}
+    spectrogram={recording.spectrogram}
+  />
+  <RecordingViewer {...recording} title={title} />
   <div class="page-width">
     <Paper
       as="article"

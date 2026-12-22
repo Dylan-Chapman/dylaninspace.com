@@ -1,0 +1,30 @@
+---
+/**
+ * What a photograph or a recording opens in, filling the screen: a bar along
+ * the top, then whatever is in the slot. A pinch anywhere in it never zooms
+ * the page, so the browser's own zoom can't leave the controls off screen.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"dialog">;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<dialog
+  {...attributes}
+  class:list={[
+    "surface-sky fixed inset-0 m-0 size-full max-h-none max-w-none touch-none bg-night-950 text-ink backdrop:bg-night-950",
+    className,
+  ]}
+>
+  {/*
+    What's in it can be drawn past its stage, under the see-through bars and
+    panel. Clipped rather than hidden: an element with hidden overflow can
+    still be scrolled, which slides the whole viewer sideways.
+  */}
+  <div class="flex h-full flex-col overflow-clip">
+    <slot />
+  </div>
+  <slot name="cards" />
+</dialog>

@@ -7,33 +7,38 @@
  * may have changed.
  */
 export function wholeSwitch(
-  recording: HTMLElement,
+  viewer: HTMLElement,
   audio: HTMLAudioElement,
   reducedMotion: boolean,
   changed: () => void,
 ) {
-  const box = recording.querySelector<HTMLInputElement>("[data-whole]")!;
+  const button = viewer.querySelector<HTMLElement>("[data-whole]")!;
   let chosen = reducedMotion;
+  let whole = true;
 
-  function showWhole(whole: boolean) {
-    if (!chosen) box.checked = whole;
+  function showWhole(next: boolean) {
+    whole = next;
+    button.setAttribute("aria-pressed", String(whole));
     changed();
   }
 
-  box.addEventListener("change", () => {
+  /** Before anything has played, and once it's all over, closing in would show nothing. */
+  function followPlaying() {
+    const atStart = audio.paused && audio.currentTime === 0;
+    if (!chosen) showWhole(atStart || audio.ended);
+  }
+
+  button.addEventListener("click", () => {
     chosen = true;
-    changed();
+    showWhole(!whole);
   });
-  audio.addEventListener("play", () => showWhole(false));
-  audio.addEventListener("ended", () => showWhole(true));
-  // A browser can bring back the box's old state when the page is reloaded,
-  // and the recording may have started while the drawing loaded.
-  box.checked = chosen || audio.paused;
+  audio.addEventListener("play", followPlaying);
+  audio.addEventListener("ended", followPlaying);
 
   return {
     get showsWhole() {
-      return box.checked;
+      return whole;
     },
-    closeIn: () => showWhole(false),
+    followPlaying,
   };
 }

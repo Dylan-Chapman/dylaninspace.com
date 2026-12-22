@@ -63,7 +63,7 @@ The concept images in `design/concepts/` were made with an image generator while
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
 - **Recordings:** every recording, newest first by when it was shared, in a list on paper over the sky, with its length.
   The section joins the navigation and the sitemap with the first published recording, so the site never shows an empty section.
-- **A recording:** the player with its spectrogram on the sky, then a sheet of paper with its heading, a short text, what it sounds like, the moments and how it was recorded, then any related entries and links to the newer and older recording.
+- **A recording:** a still landscape of it on the sky, which opens in the viewer and plays, then a sheet of paper with its heading, a short text, what it sounds like, the moments and how it was recorded, then any related entries and links to the newer and older recording.
 - **Archive:** every entry under the year it was published, or for an image or a recording, the year it was first shared, on a sheet of paper for each year, with its date, whether it is writing, a photograph or a recording, a line of text and its glyph.
 
 Entries of any kind can be related, such as an essay about something noticed in a photograph.
@@ -88,60 +88,74 @@ When the photographed object has an article on English Wikipedia, a link on its 
 
 ### A recording's page
 
-This is a first, rough version, and the ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
+The ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
-The recording is drawn on the sky as a landscape of fine lines, as wide as the screen, with frequency from low on the left to high on the right, and louder sounds as taller, brighter ridges.
-It opens on the whole recording.
-As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-It returns to the whole recording at the end, and the reader can switch between the two at any time.
-Movement looks natural in the sky and odd on paper, so nothing on the paper moves.
-For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
+The page shows the whole recording as a still landscape on the sky: fine lines with frequency from low on the left to high on the right, time going away from the reader, and louder sounds as taller, brighter ridges.
+A few moments, chosen by hand, are named over it, and a play button is on it.
+It's short enough that the title shows under it on the first screen of a laptop or a phone.
+Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
+The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
-The landscape is seen from the front, and the reader can drag it to turn it, or go straight to a view from the side or from above.
-The buttons for these are right under the landscape, apart from the play button, and the one in use is underlined until the reader turns the landscape by hand.
-Under all of these, one sentence says what can be done with the landscape, and the rest is left to the "About" card.
-On a touch screen, swiping up or down on the landscape scrolls the page, since it fills much of a phone's screen, so there the hint says to drag it sideways.
-Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
-At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
-The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
-Once a handle has moved, its label says its frequency in hertz, and "All frequencies", which shows only then, puts both handles back.
-The quieter half of what was measured is left flat, so the stronger sounds stand out.
-The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
-The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
-
-An "About" button beside the views opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
-Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
-Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
-The card also says that the quieter half is drawn flat and that the lowest frequencies are drawn lower than they were measured.
-
-The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
-Frequencies are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the page opens is left out.
-A page opened at such an address shows it but waits for the reader to press play.
-
-A recording's text can link to these too, with a `<RecordingLink>` around a few words, such as `<RecordingLink low={1200} from="side" at={18.5}>`.
-Choosing it brings the player into view and sets it up that way, with anything the link leaves out as the page opens, apart from the time.
-It also starts playing, unless the link gives only a view.
-The back button returns the reader to the text.
-Without JavaScript, or in a browser that can't draw the landscape, the words read as plain text.
-The build stops if a link asks for a time or a frequency the recording's page can't show, or for a narrower range than the handles allow.
-
-Under the landscape, a small, flat drawing shows the whole recording, both what has played and what is still to come, with a frame around the part in the landscape, both its time and its frequencies.
-It takes the place of a player's progress bar, and the arrow keys move its line once it has focus.
-The other controls are a play button, the time, the volume, and which view of the landscape to show.
-
-A few moments, chosen by hand, are named over the landscape and listed on the paper with a few words each.
-Each name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers neither the drawing nor another name.
-Choosing one, by its name in the sky or from the list, or choosing any point on the small drawing, plays the recording from there.
-If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
-A tick over the small drawing marks each moment.
+Each moment's name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers no other name.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
-The volume slider is left out on iPhones and iPads, which let only their own buttons change it.
-Without JavaScript the whole spectrogram stands still over the browser's own player, and each moment opens the audio file at its time.
-A browser that can't draw the landscape shows the same still spectrogram, with the page's own controls.
+The moments are also listed on the paper with a few words each.
 
 After the text, a sentence or two says what the recording sounds like, for someone who can't hear it.
 The heading says when and where it was recorded, and the place is only as exact as the photographs', such as "Oklahoma".
 The recorder, the microphones and other details come last, since they matter to the fewest readers.
+
+### A recording's viewer
+
+Choosing the preview opens the viewer over the whole screen and starts playing in the same tap, so hearing a recording takes one tap.
+Choosing a moment, by its name on the preview or from the list, opens the viewer and plays from there.
+Back, Escape and "Close" close it, stop the sound and return the reader to their place in the page.
+Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.
+
+It opens on the whole recording.
+As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
+It returns to the whole recording at the end, and "Whole recording" in the bar switches between the two at any time.
+For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
+
+The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use the arrow keys.
+"Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
+There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
+A sentence at the top says what can be done with the landscape until the reader does it, and the rest is left to the "About" card.
+A screen as short as a phone's held sideways leaves the sentence out, since it would cover the names.
+
+Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
+At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
+The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
+Once a handle has moved, its label says its frequency, and "All frequencies", beside the small drawing, puts both handles back.
+That button is always there, and dim while there's nothing to put back, so its coming and going never moves what's beside it.
+The quieter half of what was measured is left flat, so the stronger sounds stand out.
+The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
+The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
+
+"About" opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
+Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
+Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
+The card also says that the quieter half is drawn flat and that the lowest frequencies are drawn lower than they were measured.
+
+The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a small, flat drawing of the whole recording, both what has played and what is still to come.
+A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.
+It takes the place of a player's progress bar: choosing any point on it plays from there, and the arrow keys move its line once it has focus.
+The space bar plays and pauses.
+The names over the landscape play their moments too.
+If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
+The volume slider is left out on touch screens, since phones and tablets have buttons for it and little room.
+
+The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.
+Frequencies are in hertz and times in seconds, a view turned by hand is given in degrees, such as `turn=-40&tilt=25`, and whatever is as the viewer opens is left out.
+A page opened at such an address opens the viewer that way but waits for the reader to press play.
+
+A recording's text can link to these too, with a `<RecordingLink>` around a few words, such as `<RecordingLink low={1200} from="side" at={18.5}>`.
+Choosing it opens the viewer that way, with anything the link leaves out as the viewer opens, apart from the time.
+It also starts playing, unless the link gives only a view.
+Closing the viewer returns the reader to the text.
+The build stops if a link asks for a time or a frequency the recording can't show, or for a narrower range than the handles allow.
+
+Without JavaScript the page shows the whole spectrogram, still, over the browser's own player; each moment opens the audio file at its time, and links in the text read as plain text.
+In a browser that can't draw the landscape, the viewer shows the same still spectrogram, with all its controls but the ones for the landscape.
 
 ### In the sky
 
@@ -246,7 +260,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
 **Drawings on the sky and on paper:** the sky is the world, and paper is where things about it are written down.
 
 - Things in the world, such as the hills, the reeds on them and the moon in the footer, are drawn on the sky as filled shapes and silhouettes, without outlines or shading lines.
-- A recording's spectrogram is on the sky too, in light, because sounds belong to the world and it moves as they play.
+- A recording's landscape is on the sky too, in light, because sounds belong to the world and it moves as they play.
 - Drawings on paper are line work in the text color, shaded in fine diagonal lines like the moon's, and each one records something real: an entry (its glyph), a date (the moon) or an observation, such as where a photograph is in the sky.
   Glyphs are made things, so they can also be shown on the sky, as on the home page.
 - A drawing that is neither part of the world nor a record of something is decoration, and is left out.

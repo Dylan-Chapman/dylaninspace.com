@@ -5,7 +5,7 @@
  * photograph, to drag, resize and turn, and the card gives the chosen one's
  * front matter to copy into the entry.
  */
-import SwitchMark from "./SwitchMark.astro";
+import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
 import type { OutlinesToEdit } from "./outline-edit";
 
 type Props = OutlinesToEdit & {
@@ -42,7 +42,7 @@ const DEV_BUTTON =
       type="button"
       data-outline-side
       hidden
-      class="viewer-button label ml-auto text-ink-muted"
+      class="viewer-button label ml-auto"
     >
       Other side
     </button>

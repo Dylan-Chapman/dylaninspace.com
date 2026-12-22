@@ -11,8 +11,8 @@ Notes open without a script.
 ```text
 src/pages/                 one file per route: the home page, writing/, photography/ and recordings/ (each a
                            list and a page per entry), the archive and the 404 page, and files made when
-                           the site is built: the favicons, the share images, a recording's audio and
-                           spectrogram, an image's stars and star details for its
+                           the site is built: the favicons, the share images, a recording's audio,
+                           spectrogram and still landscapes, an image's stars and star details for its
                            3D view, the sky the trip in from the ground starts from, the sitemap and
                            robots.txt. The design specimen, the page shells with sample content, the star
                            check and the glyph explorer are built only by the dev server (npm run dev →
@@ -45,11 +45,15 @@ src/components/images/     an image's page: the image card, the list of images (
                            choose, rings and names, the stars and how they're drawn, and
                            star-description/, which writes the panel's sentences and details about
                            a star, one module for each thing it describes
-src/components/recordings/ a recording's player, with its moments, and in landscape/ the recording drawn
-                           in 3D
+src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
+                           moments. landscape/ holds the recording drawn in 3D, which loads only
+                           when the viewer opens, and the still drawing for the preview
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, a
-                           card that opens from a button, and the line a list shows when it's empty
+                           card that opens from a button, and the line a list shows when it's empty.
+                           viewer/ holds what the photographs' and the recordings' viewers share:
+                           the dialog and its bar, opening it, its cards and buttons, and keeping
+                           the back button in step with it
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds,
                            the moon. Each is drawn from a seed or a date and imports only from utils,
                            with its drawing in a module beside the component, so it can be tested.
@@ -109,7 +113,8 @@ src/entries.ts             reading the collections for pages: published entries 
 src/astronomy.ts           what an astrophotography image's page shows from the files the scripts
                            saved in its folder: its star data, its object sizes and the layers of its
                            side view
-src/recording-files.ts     what a recording's page plays and draws, from the files in its folder
+src/recording-files.ts     what a recording's page plays and draws, from the files in its folder,
+                           and how loud its sounds are, for the still landscape
 design/                    reference material that is not built: the concept images and the Markdown
                            style guide
 public/                    files served as they are
@@ -174,7 +179,7 @@ Every page is built on one of five shells in `src/layouts/`, so pages share the 
 - `ImagePage`: the photograph on the sky, as large as fits on the first screen, then a sheet of paper with the heading, the text and, for astrophotography, "In the sky" and the observation log.
   The photograph leaves room for the first line of the title, so the title is never cut in half by the bottom of the screen.
   What the viewer and its 3D view do is in [`viewer.md`](viewer.md).
-- `RecordingPage`: the player with its landscape on the sky, as wide as the screen, then a sheet of paper with the heading, the text, the moments and how it was recorded.
+- `RecordingPage`: a still preview of the recording on the sky, which opens the viewer, then a sheet of paper with the heading, the text, the moments and how it was recorded.
 
 Each shell is built on `Page`, which places the header, the heading, the content and the footer in a grid.
 Everything lines up with the edges of the header's rule (`page-width`).
@@ -278,17 +283,27 @@ The loudest sounds above 300 Hz set where 1 is, since wind across a microphone r
 The loudness is the image's opacity, and the page fills it with its text color, so it shows as light on the sky.
 The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
+
+The page shows a still landscape, an image `still-landscape.ts` draws when the site is built, in one shape for wide screens and one for screens held upright.
+It draws the nearest line first and keeps the highest place reached in each column of pixels, so near ridges hide those behind them without WebGL.
+That works only seen from the front, where every line runs straight across.
+`preview-names.ts` stands the moments' names over it.
+
+`recording-viewer.ts` opens the viewer and holds what the reader has chosen, `player.ts` runs the controls, and `viewer-address.ts` keeps the page's address up to date.
+They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
+The moving landscape's code loads when the viewer opens.
 It draws with WebGL2 and no library, one file for each job:
 
 - `landscape.ts` starts it and puts the rest together, frame by frame.
 - `loudness.ts` reads the spectrogram and works out the loudest sound around each line, so no short sound falls between two lines and no phone gets an image too large to draw with.
+- `surface.ts` says how high and how bright a sound stands, for the moving landscape and the still one.
 - `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
 - `glide.ts` moves it smoothly from one view to another.
-- `view-choice.ts` turns it by its buttons and by dragging, and `whole-switch.ts` switches between the whole recording and the last few seconds.
-- `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds, and `stacked-names.ts` keeps the names apart.
+- `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
+- `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds.
+  `standing-names.ts` places names over their sounds, on the page too, and `stacked-names.ts` keeps them apart.
 - `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.
-- `recording-address.ts` reads and writes the page's address, and `address-in-step.ts` keeps it up to date.
-- `recording-link.ts` checks the links in a recording's text, and `follow-links.ts` runs them.
+- `recording-address.ts` reads and writes the page's address, and `recording-link.ts` checks the links in a recording's text.
 
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.

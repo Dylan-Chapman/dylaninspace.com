@@ -87,8 +87,8 @@ export function frequencyHandles(
       label.style.left = `${x + LABEL_GAP * (1 - under)}px`;
       label.style.top = `${beside + (y + LABEL_DROP - beside) * under}px`;
       const labelLeft = keepInside(label, shareToLeft[end]);
-      // Seen from above on a phone there's no room beside the handle, so the
-      // labels go over the high one and under the low one.
+      // Tilted to straight overhead on a phone, there's no room beside the
+      // handle, so the labels go over the high one and under the low one.
       const coversHandle =
         labelLeft < x + HANDLE_RADIUS &&
         labelLeft + label.offsetWidth > x - HANDLE_RADIUS &&

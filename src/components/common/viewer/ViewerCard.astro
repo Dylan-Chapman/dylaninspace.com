@@ -6,7 +6,10 @@ import type { ComponentProps } from "astro/types";
 type Props = ComponentProps<typeof PopoverCard>;
 ---
 
-<PopoverCard {...Astro.props} class="viewer-card inset-auto right-4 m-0">
+<PopoverCard
+  {...Astro.props}
+  class="viewer-card inset-auto right-4 m-0 max-h-[calc(100dvh-5rem)] overflow-y-auto"
+>
   <slot />
 </PopoverCard>
 

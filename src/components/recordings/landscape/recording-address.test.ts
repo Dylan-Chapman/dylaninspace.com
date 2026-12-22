@@ -34,7 +34,7 @@ describe("a recording's address", () => {
   });
 
   it.each([
-    "#recording?low=1200&high=5000&from=above&at=18.5",
+    "#recording?low=1200&high=5000&from=side&at=18.5",
     "#recording?high=900",
     "#recording?at=0",
     "#recording?turn=-40&tilt=25",
@@ -49,7 +49,7 @@ describe("a recording's address", () => {
   it.each([
     "#recording",
     "#recording?low=&at=",
-    "#recording?low=wind&from=below",
+    "#recording?low=wind&from=above",
     "#recording?turn=20",
     "#photograph?low=1200",
   ])("ignores what it can't read in %s", (address) => {

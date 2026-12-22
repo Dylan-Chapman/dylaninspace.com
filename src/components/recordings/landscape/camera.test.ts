@@ -5,6 +5,7 @@ import {
   frontEdge,
   onScreen,
   frequencyNear,
+  restsAbove,
   sizeFor,
   turnedBy,
   VIEWS,
@@ -27,23 +28,20 @@ describe.each([
   ["a desktop", DESKTOP],
   ["a wide screen", WIDE],
 ])("the landscape on %s", (_, aspect) => {
-  it.each(["front", "side", "above"] as const)(
-    "is all in view from the %s",
-    (view) => {
-      const place = look(view, aspect);
-      for (const x of [-1, 1]) {
-        for (const y of [0, 1]) {
-          for (const z of [-1, 1]) {
-            const { left, top } = place([x, y, z]);
-            expect(left).toBeGreaterThan(0);
-            expect(left).toBeLessThan(1);
-            expect(top).toBeGreaterThan(0);
-            expect(top).toBeLessThan(1);
-          }
+  it.each(["front", "side"] as const)("is all in view from the %s", (view) => {
+    const place = look(view, aspect);
+    for (const x of [-1, 1]) {
+      for (const y of [0, 1]) {
+        for (const z of [-1, 1]) {
+          const { left, top } = place([x, y, z]);
+          expect(left).toBeGreaterThan(0);
+          expect(left).toBeLessThan(1);
+          expect(top).toBeGreaterThan(0);
+          expect(top).toBeLessThan(1);
         }
       }
-    },
-  );
+    }
+  });
 
   it("has a level front edge that nearly fills the width", () => {
     const place = look("front", aspect);
@@ -60,20 +58,27 @@ describe.each([
   });
 });
 
-it("reads like a flat spectrogram from above, with later to the right and higher frequencies up", () => {
-  const place = look("above", DESKTOP);
+it("has later sounds to the right, seen from the side", () => {
+  const place = look("side", DESKTOP);
   expect(place([0, 0, 1]).left).toBeGreaterThan(place([0, 0, -1]).left);
-  expect(place([1, 0, 0]).top).toBeLessThan(place([-1, 0, 0]).top);
+});
+
+it("leaves room for the labels under it, even on a phone held sideways", () => {
+  const height = 245;
+  const aspect = 812 / height;
+  const size = sizeFor(aspect);
+  const camera = cameraFor(VIEWS.front, aspect, size, restsAbove(height));
+  const { top } = frontEdge(camera, size, 0);
+  expect((1 - top) * height).toBeGreaterThan(34);
+  expect(restsAbove(700)).toBe(restsAbove(900));
 });
 
 it("can't be tilted past overhead or below the ground", () => {
-  expect(turnedBy(VIEWS.front, { turn: 0, tilt: 9 }).tilt).toBe(
-    VIEWS.above.tilt,
-  );
+  expect(turnedBy(VIEWS.front, { turn: 0, tilt: 9 }).tilt).toBe(Math.PI / 2);
   expect(turnedBy(VIEWS.front, { turn: 0, tilt: -9 }).tilt).toBeGreaterThan(0);
 });
 
-it.each(["front", "side", "above"] as const)(
+it.each(["front", "side"] as const)(
   "finds the frequency under a place on the front edge, seen from the %s",
   (view) => {
     const [width, height] = [1000, 640];

@@ -17,9 +17,7 @@ const LOWEST_TILT = 0.12;
 /** The views the reader can go straight to. */
 export const VIEWS = {
   front: { turn: 0, tilt: 0.38 },
-  side: { turn: -OVERHEAD, tilt: 0.42 },
-  // Time runs left to right and frequency upward, as in the flat spectrogram.
-  above: { turn: -OVERHEAD, tilt: OVERHEAD },
+  side: { turn: -Math.PI / 2, tilt: 0.42 },
 } satisfies Record<string, Angles>;
 
 /** The angles after turning and tilting by some more, never below the ground nor past overhead. */
@@ -49,19 +47,29 @@ const FAR = 60;
 // Room left beside the landscape, and above it for the names.
 const SIDE_ROOM = 1.03;
 const UPRIGHT_ROOM = 1.3;
-// Where the landscape's lowest corner rests, from -1 at the bottom of the view
-// to 1 at the top. It leaves room for the labels under the front edge.
 const RESTS_AT = -0.86;
 const NEAREST = 2;
 const FARTHEST = 40;
 
+// In pixels, for the labels under the front edge.
+const LABEL_ROOM = 38;
+
+/** Where the landscape rests in a view this many pixels high, with room for the labels under it. */
+export const restsAbove = (height: number) =>
+  Math.max(RESTS_AT, (2 * LABEL_ROOM) / height - 1);
+
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** The matrix, in WebGL's column order, that fits the whole landscape in a view of this shape. */
+/**
+ * The matrix, in WebGL's column order, that fits the whole landscape in a view
+ * of this shape. Its lowest corner rests at `restsAt`, from -1 at the bottom of
+ * the view to 1 at the top.
+ */
 export function cameraFor(
   { turn, tilt }: Angles,
   aspect: number,
   size: HalfSize,
+  restsAt = RESTS_AT,
 ) {
   const [sinTurn, cosTurn] = [Math.sin(turn), Math.cos(turn)];
   const [sinTilt, cosTilt] = [Math.sin(tilt), Math.cos(tilt)];
@@ -91,7 +99,7 @@ export function cameraFor(
       (corner) => (dot(corner, up) * LENS) / (away - dot(corner, back)),
     ),
   );
-  const drop = RESTS_AT - lowest;
+  const drop = restsAt - lowest;
 
   const depth = (FAR + NEAR) / (NEAR - FAR);
   const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);

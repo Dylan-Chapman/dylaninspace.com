@@ -1,0 +1,99 @@
+---
+/**
+ * A recording on its page: the whole of it as a still landscape on the sky,
+ * with its moments named and a play button. Choosing it opens the viewer and
+ * plays the recording. Without JavaScript, the spectrogram stands in its
+ * place over the browser's own player.
+ */
+import Play from "@lucide/astro/icons/play";
+import { PREVIEW_SHAPES } from "./landscape/still-landscape";
+import MomentName from "./MomentName.astro";
+
+interface Props {
+  /** The address of the audio file. */
+  audio: string;
+  /** The address of the spectrogram. The loudness of each sound is its opacity. */
+  spectrogram: string;
+  /** The addresses of the still landscape, in a shape for wide screens and one for screens held upright. */
+  drawings: { wide: string; narrow: string };
+  /** The moments to name, each at a time in seconds, with where its sound is in each drawing, in shares of the drawing's width and height. */
+  names: { at: number; label: string; tips: Record<"wide" | "narrow", Tip> }[];
+}
+
+interface Tip {
+  left: number;
+  top: number;
+}
+
+const { audio, spectrogram, drawings, names } = Astro.props;
+const { wide, narrow } = PREVIEW_SHAPES;
+---
+
+<section aria-label="Recording">
+  {/* As wide as the screen, unless that would push the title off the first one. */}
+  <div
+    class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
+    style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
+    data-recording-preview
+  >
+    <button
+      type="button"
+      class="absolute inset-0 grid place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      aria-label="Play the recording"
+      aria-describedby="sound"
+      data-recording-open
+    >
+      <picture>
+        <source
+          media="(orientation: portrait)"
+          srcset={drawings.narrow}
+          width={narrow.width}
+          height={narrow.height}
+        />
+        <img
+          src={drawings.wide}
+          width={wide.width}
+          height={wide.height}
+          alt=""
+          class="absolute inset-0 size-full object-contain"
+        />
+      </picture>
+      <span class="relative grid size-16 place-items-center rounded-full border border-ink bg-night-950/70 transition-colors group-hover:border-accent group-hover:text-accent">
+        {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
+        <Play class="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
+      </span>
+    </button>
+    {/* The list of moments on the page repeats these, so screen readers skip them. */}
+    <div aria-hidden="true">
+      {names.map(({ at, label, tips }) => (
+        <MomentName at={at} label={label} data-tips={JSON.stringify(tips)} />
+      ))}
+    </div>
+  </div>
+
+  <div class="hidden noscript:block">
+    <div
+      class="h-80 bg-ink mask-size-[100%_100%]"
+      style={`mask-image: url("${spectrogram}")`}
+      role="img"
+      aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
+    ></div>
+    <p class="caption page-width mt-4 text-center text-balance">
+      Time runs from left to right and frequency from low to high, and brighter
+      is louder.
+    </p>
+  </div>
+  <noscript>
+    <audio
+      class="mx-auto mt-4 block w-full max-w-160"
+      controls
+      preload="metadata"
+      src={audio}
+      aria-describedby="sound"
+    ></audio>
+  </noscript>
+</section>
+
+<script>
+  import "./preview-names";
+</script>

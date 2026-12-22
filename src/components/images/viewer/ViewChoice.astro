@@ -9,6 +9,7 @@
  * browser can't show it.
  */
 import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 
 interface Props {
   /** Whether the image has a 3D view. */
@@ -23,29 +24,12 @@ const { depth, side, depthKeys } = Astro.props;
 const views = [
   { value: "photograph", name: "Photograph" },
   ...(side ? [{ value: "side", name: "Distances" }] : []),
-  ...(depth ? [{ value: "3d", name: "3D" }] : []),
+  ...(depth ? [{ value: "3d", name: "3D", describedBy: depthKeys }] : []),
 ];
-const keysFor = (value: string) => (value === "3d" ? depthKeys : undefined);
 ---
 
 <div data-view-choice class="contents">
-  <div
-    role="group"
-    aria-label="View"
-    class="hidden divide-x divide-rule border border-rule sm:flex"
-  >
-    {views.map(({ value, name }) => (
-      <button
-        type="button"
-        data-view={value}
-        aria-pressed={value === "photograph" ? "true" : "false"}
-        aria-describedby={keysFor(value)}
-        class="px-2.5 py-1 text-ink transition-colors hover:text-accent aria-pressed:bg-accent aria-pressed:text-night-950"
-      >
-        {name}
-      </button>
-    ))}
-  </div>
+  <ViewButtons label="View" views={views} class="hidden sm:flex" />
   <label class="relative inline-flex items-center border border-rule sm:hidden">
     <span class="sr-only">View</span>
     <select

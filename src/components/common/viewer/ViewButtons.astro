@@ -1,0 +1,33 @@
+---
+/**
+ * A button for each way of looking at what a viewer shows, joined in one
+ * outlined box with the view showing filled in. The first shows at the start.
+ */
+interface Props {
+  /** What the buttons choose, for a screen reader. */
+  label: string;
+  /** Each view, and perhaps the id of text that describes it. */
+  views: { value: string; name: string; describedBy?: string }[];
+  class?: string;
+}
+
+const { label, views, class: className } = Astro.props;
+---
+
+<div
+  role="group"
+  aria-label={label}
+  class:list={["divide-x divide-rule border border-rule", className]}
+>
+  {views.map(({ value, name, describedBy }, i) => (
+    <button
+      type="button"
+      data-view={value}
+      aria-pressed={i === 0 ? "true" : "false"}
+      aria-describedby={describedBy}
+      class="px-2.5 py-1 text-ink transition-colors hover:text-accent aria-pressed:bg-accent aria-pressed:text-night-950"
+    >
+      {name}
+    </button>
+  ))}
+</div>

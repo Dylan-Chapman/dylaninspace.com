@@ -5,6 +5,7 @@
  */
 
 export const INK = "#2a2925";
+export const STARLIGHT = "#eee3d0";
 export const ROSE = "#ecc7b6";
 export const CLAY = "#d98b6f";
 export const SKY = "#1c2030";

@@ -21,8 +21,8 @@ What Dylan has said is under "Agreed".
   It replaced a flat close view, which mostly repeated the small drawing at a larger size.
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
-- Playing and movement belong in a viewer, as photographs have, with a still preview on the page.
-  It isn't built yet; the plan is under "What to build next".
+- Playing and movement are in a viewer, as photographs have, with a still preview on the page.
+  It's built; what it does and why is in [`spec.md`](spec.md).
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -59,7 +59,6 @@ What follows from that:
    - Dylan likes it seen straight on from the front: low to high frequency runs across nearly the full width, and new sounds come in at the near edge and drift away.
      It's drawn in lines only; a version in points added nothing.
    - Side stays as a shortcut, though its angle may still change.
-     Above goes when the viewer is built, for the reasons given in its plan.
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
    - The lowest frequencies slope down to the ground, since wind stood as a bright wall along the edge.
      Very low sounds therefore look quieter than they are.
@@ -69,41 +68,20 @@ What follows from that:
 
 ### What to build next
 
-The viewer comes before the first published recording.
-Publishing also needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
+The viewer is built.
+Publishing the first recording still needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
 
 In this order:
 
-1. **A viewer, as photographs have.**
-   The page shows a still preview, and all playing and movement happens in the viewer.
-   - On the page: a shorter, still landscape with the moments' names and a play button on it, and no handles, view buttons or timeline.
-     The title should then fit on the first screen of a laptop or a phone, which it doesn't now.
-   - Choosing the preview opens the viewer and starts playing at once, so hearing a recording takes no more taps than before.
-   - In the viewer: the landscape with everything the page's player has now, and the play button and timeline along the bottom, where the 3D view of a photograph has its distance line.
-     There's no page to scroll there, so on a phone one finger can turn and tilt the landscape.
-   - Links in the text and the list of moments open the viewer at that spot.
-     Back and Escape close it, as they do a photograph, and return the reader to their place in the text.
-   - Closing it stops the sound, so nothing plays without a visible way to stop it.
-   - Without JavaScript the page keeps the still spectrogram and the browser's own player.
-   - Take care with keyboard focus, and with fitting the controls on a phone held sideways.
-   - Drop the view from above.
-     A minute of sound takes up little of a wide screen there, while the small drawing shows the same thing much wider, and on a phone the names cover the drawing.
-     Its use on a phone was tilting the landscape, which a finger can do in the viewer.
-   - Try making the preview an image, drawn by a script, so the page needs no WebGL and the landscape's code loads only when the viewer opens.
-     The camera and the loudness around each line are worked out without a browser already, but the hiding of ridges behind others is done by WebGL, so the script needs its own way.
-   - Share the Back button handling with the photographs' viewer rather than writing it again.
-     `recordings/` can't import from `images/`, so `viewer-history.ts` moves to `common/` first.
-   - Reading while listening gives a reader only half of each, so the page doesn't support it.
-     If it's wanted later, the text could also be in a panel in the viewer, beside the landscape on a wide screen and pulled up from the bottom on a phone, as the panel about a star or an object is.
-2. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
+1. **Slowed playback of a short stretch**, looped, so a reader can hear a cricket's pulses or the notes inside a trill.
    It's part of zooming through timescales above, and it helps with both ideas below.
-3. **Finding repeated sounds.**
+2. **Finding repeated sounds.**
    Choosing a sound keeps its other occurrences bright and dims the rest, as the frequency handles do.
    - Start from the moments Dylan has marked: a script looks for close matches to each, for Dylan to confirm by ear before publishing.
      That leaves out false matches and needs little work in the browser.
    - Call them similar sounds, not the same bird, since the recording can't show that.
    - Wind and overlapping birds make matching harder, so try it on a real recording early.
-4. **Rhythm**: how fast a sound pulses, such as a cricket's 4 kHz tone pulsing five times a second.
+3. **Rhythm**: how fast a sound pulses, such as a cricket's 4 kHz tone pulsing five times a second.
    The landscape shows the tone and its interruptions, but not the rate.
    - It could be another view of the landscape, with frequency still from left to right and pulses per second in place of time.
      The cricket would be a peak at 4 kHz and 5 pulses a second, probably with fainter ones at 10 and 15.
@@ -112,6 +90,7 @@ In this order:
 
 Also liked, with no place in the order yet:
 
+- The recording's text in a panel in the viewer, for reading while listening: beside the landscape on a wide screen, and pulled up from the bottom on a phone, as the panel about a star or an object is.
 - A time-delay (phase space) drawing of the sound as the recording's glyph, since the site already has a phase-attractor form.
   It suits short, isolated sounds, with the delay tuned to their fundamental frequency.
 

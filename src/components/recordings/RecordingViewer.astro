@@ -1,0 +1,88 @@
+---
+/**
+ * What a recording opens in, filling the screen: the landscape, with new
+ * sounds rising at its front edge as it plays, over the player's controls. In
+ * a browser that can't draw the landscape, the whole spectrogram stands still
+ * in its place.
+ */
+import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
+import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
+import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
+import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
+import AboutLandscape from "./landscape/AboutLandscape.astro";
+import Landscape from "./landscape/Landscape.astro";
+import PlayerControls from "./PlayerControls.astro";
+
+interface Props {
+  title: string;
+  /** The address of the audio file. */
+  audio: string;
+  /** The addresses of the spectrogram and of a small copy of it. The loudness of each sound is its opacity. */
+  spectrogram: string;
+  overview: string;
+  /** How long the recording is. */
+  seconds: number;
+  /** The moments worth pointing out, in order, each at a time in seconds and perhaps near a frequency in hertz. */
+  moments: { at: number; frequency?: number; label: string }[];
+}
+
+const { title, audio, spectrogram, overview, seconds, moments } = Astro.props;
+const about = "about-landscape";
+---
+
+<ViewerDialog
+  data-recording-viewer
+  data-seconds={seconds}
+  aria-label={`${title}, the recording`}
+  class="group/recording"
+>
+  <ViewerBar title={title}>
+    <button
+      type="button"
+      class="viewer-button group inline-flex items-center gap-2 group-data-flat/recording:hidden"
+      aria-pressed="true"
+      data-whole
+    >
+      <SwitchMark />
+      Whole recording
+    </button>
+    <ViewButtons
+      label="See the landscape from"
+      views={[
+        { value: "front", name: "Front" },
+        { value: "side", name: "Side" },
+      ]}
+      class="flex group-data-flat/recording:hidden"
+    />
+    <button
+      type="button"
+      slot="beside-close"
+      popovertarget={about}
+      class="viewer-button group-data-flat/recording:hidden"
+    >
+      About
+    </button>
+  </ViewerBar>
+
+  <Landscape spectrogram={spectrogram} moments={moments} />
+  <div class="hidden min-h-0 flex-1 flex-col gap-3 p-4 group-data-flat/recording:flex">
+    <div
+      class="min-h-0 flex-1 bg-ink mask-size-[100%_100%]"
+      style={`mask-image: url("${spectrogram}")`}
+      role="img"
+      aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
+    ></div>
+    <p class="caption text-center text-balance">
+      Time runs from left to right and frequency from low to high, and brighter
+      is louder.
+    </p>
+  </div>
+
+  <PlayerControls overview={overview} seconds={seconds} moments={moments} />
+  <audio preload="metadata" src={audio}></audio>
+  <AboutLandscape slot="cards" id={about} />
+</ViewerDialog>
+
+<script>
+  import "./recording-viewer";
+</script>
