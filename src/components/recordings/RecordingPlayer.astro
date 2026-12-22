@@ -2,10 +2,11 @@
 /**
  * A recording's player, in light on the sky. The recording is drawn as a
  * landscape, with new sounds rising at its front edge as it plays, and the
- * marked moments named over it. Under it are the play button, the volume, and
- * a small drawing of the whole recording, which is also a slider and frames
- * the part the landscape shows. Without JavaScript, or in a browser that can't
- * draw the landscape, the whole spectrogram stands still in its place.
+ * marked moments named over it. Under it are the ways to look at it, then the
+ * play button, the volume, and a small drawing of the whole recording, which
+ * is also a slider and frames the part the landscape shows. Without
+ * JavaScript, or in a browser that can't draw the landscape, the whole
+ * spectrogram stands still in its place.
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -30,6 +31,8 @@ const views = [
   { view: "side", label: "Side" },
   { view: "above", label: "Above" },
 ];
+const choice =
+  "cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent aria-pressed:text-ink aria-pressed:underline has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent";
 ---
 
 <section
@@ -39,7 +42,7 @@ const views = [
   data-seconds={seconds}
 >
   <div
-    class="relative h-[clamp(20rem,62dvh,40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
+    class="relative h-[clamp(18rem,min(62dvh,100vw),40rem)] cursor-grab touch-pan-y overflow-hidden select-none group-data-flat/recording:hidden active:cursor-grabbing noscript:hidden"
     data-landscape={spectrogram}
   >
     <canvas
@@ -64,6 +67,25 @@ const views = [
         High pitch
       </p>
     </div>
+  </div>
+
+  <div class="caption page-width mt-3 mb-8 flex flex-wrap justify-center gap-x-8 gap-y-3 group-data-flat/recording:hidden noscript:hidden">
+    <p class="flex gap-4" role="group" aria-label="See the landscape from">
+      {views.map(({ view, label }) => (
+        <button
+          type="button"
+          class={choice}
+          aria-pressed={view === "front" ? "true" : "false"}
+          data-view={view}
+        >
+          {label}
+        </button>
+      ))}
+    </p>
+    <label class={choice}>
+      <input type="checkbox" class="sr-only" checked data-whole />
+      Whole recording
+    </label>
   </div>
 
   <div
@@ -136,23 +158,6 @@ const views = [
         value="1"
         aria-label="Volume"
       />
-    </label>
-  </div>
-  <div class="caption page-width mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 group-data-flat/recording:hidden noscript:hidden">
-    <p class="flex gap-4" role="group" aria-label="See the landscape from">
-      {views.map(({ view, label }) => (
-        <button
-          type="button"
-          class="transition-colors hover:text-accent"
-          data-view={view}
-        >
-          {label}
-        </button>
-      ))}
-    </p>
-    <label class="cursor-pointer decoration-accent underline-offset-4 transition-colors hover:text-accent has-checked:text-ink has-checked:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent">
-      <input type="checkbox" class="sr-only" checked data-whole />
-      Whole recording
     </label>
   </div>
   <div class="caption page-width mt-4 text-center text-balance">

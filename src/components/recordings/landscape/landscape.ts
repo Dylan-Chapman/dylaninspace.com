@@ -116,22 +116,37 @@ async function startLandscape(recording: HTMLElement) {
   });
   audio.addEventListener("seeking", drawSoon);
 
-  for (const button of recording.querySelectorAll<HTMLElement>("[data-view]")) {
-    button.addEventListener("click", () => {
-      goal = VIEWS[button.dataset.view as keyof typeof VIEWS];
-      drawSoon();
-    });
+  const viewButtons = [
+    ...recording.querySelectorAll<HTMLElement>("[data-view]"),
+  ].map((button) => ({
+    button,
+    angles: VIEWS[button.dataset.view as keyof typeof VIEWS],
+  }));
+
+  /** Turns to these angles, and marks the button for them if they have one. */
+  function lookFrom(next: Angles) {
+    goal = next;
+    for (const { button, angles } of viewButtons) {
+      button.setAttribute("aria-pressed", String(angles === goal));
+    }
+    drawSoon();
+  }
+
+  for (const { button, angles } of viewButtons) {
+    button.addEventListener("click", () => lookFrom(angles));
   }
   view.addEventListener("pointerdown", (event) => {
     if (event.button === 0) view.setPointerCapture(event.pointerId);
   });
   view.addEventListener("pointermove", (event) => {
     if (!view.hasPointerCapture(event.pointerId)) return;
-    goal = turnedBy(goal, {
-      turn: -event.movementX * RADIANS_PER_PIXEL,
-      tilt: event.movementY * RADIANS_PER_PIXEL,
-    });
-    drawSoon();
+    if (!event.movementX && !event.movementY) return;
+    lookFrom(
+      turnedBy(goal, {
+        turn: -event.movementX * RADIANS_PER_PIXEL,
+        tilt: event.movementY * RADIANS_PER_PIXEL,
+      }),
+    );
   });
 
   new ResizeObserver(drawSoon).observe(view);

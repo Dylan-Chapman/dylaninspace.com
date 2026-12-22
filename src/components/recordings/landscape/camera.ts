@@ -41,6 +41,9 @@ const FAR = 60;
 // Room left beside the landscape, and above and below it.
 const SIDE_ROOM = 1.03;
 const UPRIGHT_ROOM = 1.12;
+// Where the landscape's lowest corner rests, from -1 at the bottom of the view
+// to 1 at the top. It leaves room for the labels under the front edge.
+const RESTS_AT = -0.86;
 const NEAREST = 2;
 const FARTHEST = 40;
 
@@ -75,11 +78,18 @@ export function cameraFor(
   }, NEAREST);
   const away = Math.min(FARTHEST, distance);
 
+  const lowest = Math.min(
+    ...corners.map(
+      (corner) => (dot(corner, up) * LENS) / (away - dot(corner, back)),
+    ),
+  );
+  const drop = RESTS_AT - lowest;
+
   const depth = (FAR + NEAR) / (NEAR - FAR);
   const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);
   const columns = [0, 1, 2].flatMap((axis) => [
     (right[axis] * LENS) / aspect,
-    up[axis] * LENS,
+    up[axis] * LENS - drop * back[axis],
     back[axis] * depth,
     -back[axis],
   ]);
@@ -87,7 +97,7 @@ export function cameraFor(
   return new Float32Array([
     ...columns,
     (-dot(center, right) * LENS) / aspect,
-    -dot(center, up) * LENS,
+    -dot(center, up) * LENS - drop * backShift,
     backShift * depth + depthShift,
     -backShift,
   ]);

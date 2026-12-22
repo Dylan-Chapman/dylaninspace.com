@@ -43,6 +43,12 @@ describe.each([
     expect(high.left - low.left).toBeGreaterThan(0.85);
     expect(high.top).toBeCloseTo(low.top);
   });
+
+  it("rests just above the bottom of the view", () => {
+    const { top } = look("front", aspect)([0, 0, 1]);
+    expect(top).toBeGreaterThan(0.9);
+    expect(top).toBeLessThan(0.95);
+  });
 });
 
 it("reads like a flat spectrogram from above, with later to the right and higher pitches up", () => {

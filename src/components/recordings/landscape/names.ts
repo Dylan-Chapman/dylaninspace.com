@@ -2,6 +2,9 @@
 import { onScreen, type HalfSize } from "./camera";
 import { heightOf, type Moment } from "./renderer";
 
+// In pixels.
+const EDGE_ROOM = 8;
+
 /** Finds the names and labels in the view, and returns how to place them. */
 export function landscapeNames(
   view: HTMLElement,
@@ -32,7 +35,8 @@ export function landscapeNames(
     placeAt(high, camera, size, [1, 0, 1.06]);
     // Seen from the front, the high end's label stops where the edge does. Seen
     // from the side, it starts there, clear of the drawing.
-    high.style.translate = `${-100 * Math.max(0, Math.cos(turn))}%`;
+    keepInside(low, 0);
+    keepInside(high, Math.max(0, Math.cos(turn)));
   };
 }
 
@@ -45,6 +49,16 @@ function placeAt(
   const at = onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
   element.style.left = `${at.left * 100}%`;
   element.style.top = `${at.top * 100}%`;
+}
+
+/** Moves a label left by a share of its own width, or by more if it would be cut off at the view's right edge. */
+function keepInside(label: HTMLElement, share: number) {
+  const past =
+    label.offsetLeft +
+    label.offsetWidth +
+    EDGE_ROOM -
+    label.offsetParent!.clientWidth;
+  label.style.translate = `${-Math.max(share * label.offsetWidth, past)}px`;
 }
 
 /** The pitch and loudness, from 0 to 1, of the loudest sound just after a time, leaving out the wind at the bottom. */
