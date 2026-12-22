@@ -22,7 +22,7 @@ What Dylan has said is under "Agreed".
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
 - Playing and movement belong in a viewer, as photographs have, with a still preview on the page.
-  It isn't built yet; the plan is under "After the first version is merged".
+  It isn't built yet; the plan is under "What to build next".
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -58,8 +58,8 @@ What follows from that:
    A first version of this is built, and is what a recording's page shows.
    - Dylan likes it seen straight on from the front: low to high frequency runs across nearly the full width, and new sounds come in at the near edge and drift away.
      It's drawn in lines only; a version in points added nothing.
-   - Side and Above stay as shortcuts, since each shows something different.
-     Their angles may still change.
+   - Side stays as a shortcut, though its angle may still change.
+     Above goes when the viewer is built, for the reasons given in its plan.
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
    - The lowest frequencies slope down to the ground, since wind stood as a bright wall along the edge.
      Very low sounds therefore look quieter than they are.
@@ -67,10 +67,12 @@ What follows from that:
    - The flat close view let the reader choose a sound to hear it from there.
      Choosing a ridge in the landscape could do the same.
 
-### After the first version is merged
+### What to build next
 
-Before merging, the page needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
-Then, in this order:
+The viewer comes before the first published recording.
+Publishing also needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
+
+In this order:
 
 1. **A viewer, as photographs have.**
    The page shows a still preview, and all playing and movement happens in the viewer.
