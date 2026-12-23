@@ -76,6 +76,26 @@ describe("finding a pair's stars", () => {
     expect(findPair(pair({ sep2: 0.6 }), [first], solve)).toEqual({ first });
   });
 
+  it("finds a nearby star that has moved since the catalog's positions", () => {
+    // HD 35681 moves 0.2 arcseconds a year, so 3.4 from 2000 to 2016.
+    const moved = star(6.3, {}, [0.3, -3.35]);
+    expect(findPair(pair(), [moved], solve)).toBeUndefined();
+    const nearby = { ...moved, motion: { east: 20, north: -210, error: 0.04 } };
+    expect(findPair(pair(), [nearby], solve)).toEqual({ first: nearby });
+  });
+
+  it("doesn't compare a second star's brightness when the catalog's is in the infrared", () => {
+    const red = star(14.3, {}, [10, 0]);
+    const listed = pair({ mag2: 10.3, Notes: "NV K" });
+    expect(findPair(listed, [first, red], solve)).toEqual({
+      first,
+      second: red,
+    });
+    expect(findPair({ ...listed, Notes: "NV" }, [first, red], solve)).toEqual({
+      first,
+    });
+  });
+
   it("finds nothing when no star is where the catalog has the first", () => {
     expect(findPair(pair(), [star(6.4, {}, [60, 0])], solve)).toBeUndefined();
   });
@@ -102,8 +122,19 @@ describe("what's saved about a pair", () => {
 });
 
 describe("whether two stars belong together", () => {
-  const measured = (parallax: number, parallaxError: number) =>
-    star(8, { parallax, parallaxError });
+  const measured = (parallax: number, parallaxError: number, ruwe = 1) => {
+    const distance = 3262 / parallax;
+    return {
+      ...star(8, { parallax, parallaxError, ruwe }),
+      distance,
+      nearest: distance,
+      farthest: distance,
+    };
+  };
+  const moving = (from: FetchedStar, east: number, north: number) => ({
+    ...from,
+    motion: { east, north, error: 0.03 },
+  });
 
   it("takes the catalog's word for a pair Gaia can't check", () => {
     expect(isRelated(pair({ Notes: "NV" }), star(8))).toBe(true);
@@ -158,5 +189,30 @@ describe("whether two stars belong together", () => {
     expect(
       isRelated(pair({ Notes: "V" }), measured(5, 0.03), measured(2, 0.03)),
     ).toBe(false);
+  });
+
+  it("leaves out HD 46150's neighbor, which is in the same cluster but moves too fast to be held", () => {
+    const [one, two] = [measured(0.643, 0.034), measured(0.608, 0.029)];
+    const neighbors = pair({ Notes: "N", sep2: 3.5 });
+    expect(isRelated(neighbors, moving(one, 0, 0), moving(two, 0.1, 0))).toBe(
+      true,
+    );
+    expect(isRelated(neighbors, moving(one, 0, 0), moving(two, 0.8, 0))).toBe(
+      false,
+    );
+  });
+
+  it("leaves out a fast pair even when the catalog says it belongs together", () => {
+    const [one, two] = [measured(17.59, 0.02), measured(17.42, 0.023)];
+    const noted = pair({ Notes: "T", sep2: 52 });
+    expect(isRelated(noted, moving(one, 0, 0), moving(two, 98, 0))).toBe(false);
+  });
+
+  it("takes the catalog's word when a close companion may be what moves one of them", () => {
+    const [one, two] = [measured(6.231, 0.087, 3.67), measured(6.348, 0.024)];
+    const wide = { sep2: 58.8 };
+    const [slow, fast] = [moving(one, 0, 0), moving(two, 2.8, 0)];
+    expect(isRelated(pair({ ...wide, Notes: "NV" }), slow, fast)).toBe(true);
+    expect(isRelated(pair(wide), slow, fast)).toBe(false);
   });
 });

@@ -333,7 +333,8 @@ export interface Companion {
   name?: string;
   /**
    * Its right ascension and declination, in degrees, for one that's among the
-   * image's stars. Gaia sees some companions as one star with the brighter one.
+   * image's stars. Gaia sees some companions as one star with the brighter
+   * one, and has no distance for some others.
    */
   at?: { ra: number; dec: number };
 }

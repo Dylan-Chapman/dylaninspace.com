@@ -8,6 +8,7 @@ import {
 } from "../../src/utils/stars.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
 import {
+  fitsPoorly,
   MEASURED_WELL,
   parallaxStrength,
 } from "../../src/utils/stellar-distance.ts";
@@ -89,61 +90,97 @@ function companionFrom(star: FetchedStar, solve: PlateSolve): Companion {
 const spokenName = ({ details: { alias, simbad } }: FetchedStar) =>
   alias ?? (simbad && isSayable(simbad) ? simbad : undefined);
 
-// The catalog's positions are for the year 2000 and Gaia's for 2016, so a
-// star can have moved a little between them.
+const ARCSECONDS_PER_DEGREE = 3600;
+// How far, in arcseconds, a pair's first star can be from where the catalog
+// has it.
 const FIRST_WITHIN = 3;
 // The catalog's magnitudes are mostly visual, which differ from Gaia's for
-// red stars.
-const MAGNITUDES_WITHIN = 1.5;
+// red stars, and some are only rough.
+const MAGNITUDES_WITHIN = 2;
+// The catalog's note for a magnitude measured in the infrared, where a red
+// star is far brighter than Gaia sees it.
+const INFRARED = /K/;
+
+// The catalog's positions are for the year 2000 and Gaia's for 2016, and
+// nearby stars move noticeably in between.
+const YEARS_SINCE_CATALOG = 16;
+
+/** How far a star has moved since the catalog's positions, in arcseconds east and north. */
+const movedSinceCatalog = ({ motion }: FetchedStar) =>
+  motion
+    ? [motion.east, motion.north].map(
+        (speed) => (speed / 1000) * YEARS_SINCE_CATALOG,
+      )
+    : [0, 0];
+
+/** The point of the sky some arcseconds east and north of another. */
+const offsetFrom = (
+  [ra, dec]: [number, number],
+  [east, north]: number[],
+): [number, number] => [
+  ra + east / ARCSECONDS_PER_DEGREE / Math.cos((dec * Math.PI) / 180),
+  dec + north / ARCSECONDS_PER_DEGREE,
+];
 
 /**
- * The pair's stars among Gaia's. The second is missing when Gaia saw the two
- * as one star or didn't see it at all.
+ * The pair's stars among the image's. The second is missing when Gaia saw the
+ * two as one star, or has no distance for it.
  */
 export function findPair(
-  { _RAJ2000: ra, _DEJ2000: dec, pa2, sep2, mag1, mag2 }: PairRow,
+  { _RAJ2000: ra, _DEJ2000: dec, pa2, sep2, mag1, mag2, Notes }: PairRow,
   stars: FetchedStar[],
   solve: PlateSolve,
 ): { first: FetchedStar; second?: FetchedStar } | undefined {
   if (ra == null || dec == null || mag1 == null) return;
-  const arcsecond = 1 / (degreesPerPixel(solve) * 3600);
-  const near = (
-    x: number,
-    y: number,
-    arcseconds: number,
+  const arcsecond = 1 / (degreesPerPixel(solve) * ARCSECONDS_PER_DEGREE);
+  const nearest = (
+    [x, y]: [number, number],
+    within: number,
     magnitude: number | null,
+    placeOf: (star: FetchedStar) => { x: number; y: number },
   ) =>
     stars
       .filter(
         (star) =>
-          Math.abs(star.x - x) <= arcseconds * arcsecond &&
-          Math.hypot(star.x - x, star.y - y) <= arcseconds * arcsecond &&
-          (magnitude == null ||
-            Math.abs(star.magnitude - magnitude) <= MAGNITUDES_WITHIN),
+          magnitude == null ||
+          Math.abs(star.magnitude - magnitude) <= MAGNITUDES_WITHIN,
       )
-      .sort(
-        (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
-      );
+      .map((star) => {
+        const place = placeOf(star);
+        return { star, away: Math.hypot(place.x - x, place.y - y) };
+      })
+      .filter(({ away }) => away <= within * arcsecond)
+      .sort((one, two) => one.away - two.away)
+      .map(({ star }) => star);
+  const skyOf = (star: FetchedStar) => pixelToSky(solve, star.x, star.y);
+  const whenCataloged = (star: FetchedStar) => {
+    const [east, north] = movedSinceCatalog(star);
+    const [x, y] = skyToPixel(
+      solve,
+      ...offsetFrom(skyOf(star), [-east, -north]),
+    );
+    return { x, y };
+  };
 
-  const firsts = near(...skyToPixel(solve, ra, dec), FIRST_WITHIN, mag1);
+  const firsts = nearest(
+    skyToPixel(solve, ra, dec),
+    FIRST_WITHIN,
+    mag1,
+    whenCataloged,
+  );
   if (pa2 != null && sep2 != null) {
     // The two are measured from each other, so the second is looked for from
     // where Gaia has the first.
     const within = Math.min(Math.max(0.7, 0.1 * sep2), sep2 / 2);
+    const angle = (pa2 * Math.PI) / 180;
+    const apart = [sep2 * Math.sin(angle), sep2 * Math.cos(angle)];
     for (const first of firsts) {
-      const [ra1, dec1] = pixelToSky(solve, first.x, first.y);
-      const angle = (pa2 * Math.PI) / 180;
-      const north = (sep2 / 3600) * Math.cos(angle);
-      const east = (sep2 / 3600) * Math.sin(angle);
-      const [second] = near(
-        ...skyToPixel(
-          solve,
-          ra1 + east / Math.cos((dec1 * Math.PI) / 180),
-          dec1 + north,
-        ),
+      const second = nearest(
+        skyToPixel(solve, ...offsetFrom(skyOf(first), apart)),
         within,
-        mag2,
-      ).filter((star) => star !== first);
+        INFRARED.test(Notes ?? "") ? null : mag2,
+        (star) => star,
+      ).find((star) => star !== first);
       if (second) return { first, second };
     }
   }
@@ -162,13 +199,17 @@ const WIDEST = 10_000;
 // Two stars this close, in arcseconds, blur each other's measurements more
 // than Gaia's uncertainties allow for.
 const CLOSE = 4;
-// How far apart two parallaxes can be, as a share of the larger, before the
-// stars' panels would give distances that plainly disagree.
+// How far apart two stars' distances can be, as a share of the farther one,
+// before their panels would plainly disagree.
 const ALIKE = 0.1;
+// How much mass can hold a pair together, in Suns. It's more than nearly any
+// pair has, to allow for motion that a star's own close companion adds.
+const HEAVIEST = 10;
 
 /**
  * Whether two stars belong together, rather than only lining up as seen from
- * Earth: the catalog's notes say so, or Gaia puts them at the same distance.
+ * Earth: the catalog's notes say so, or Gaia puts them at the same distance,
+ * and they aren't moving apart.
  */
 export function isRelated(
   { Notes, sep2 }: Pick<PairRow, "Notes" | "sep2">,
@@ -189,16 +230,42 @@ export function isRelated(
       second.nearest <= first.farthest
     );
 
+  const farther = Math.max(first.distance, second.distance);
+  if (Math.abs(first.distance - second.distance) > ALIKE * farther)
+    return false;
+  if (noted && (fitsPoorly(first.details) || fitsPoorly(second.details)))
+    return true;
+  if (sep2 == null) return noted;
+
   const { parallax: one = 0, parallaxError: oneError = 0 } = first.details;
   const { parallax: two = 0, parallaxError: twoError = 0 } = second.details;
-  const close = sep2 != null && sep2 <= CLOSE;
-  const difference = Math.abs(one - two);
-  const larger = Math.max(one, two);
-  const withinErrors =
-    difference <= (close ? 6 : 3) * Math.hypot(oneError, twoError);
-  const alike = difference <= ALIKE * larger;
+  const parallax = Math.max(one, two);
   // Arcseconds divided by a parallax in arcseconds give the distance apart in
   // times the Earth's distance from the Sun.
-  const near = sep2 != null && sep2 / (larger / 1000) <= WIDEST;
-  return noted ? withinErrors || alike : withinErrors && alike && near;
+  const apart = sep2 / (parallax / 1000);
+  if (isPartingFast(first, second, parallax, apart)) return false;
+  if (noted) return true;
+  const allowed = (sep2 <= CLOSE ? 6 : 3) * Math.hypot(oneError, twoError);
+  return Math.abs(one - two) <= allowed && apart <= WIDEST;
+}
+
+// The speed, in kilometers a second, that crosses a thousandth of an arcsecond
+// a year at a parallax of a thousandth of an arcsecond.
+const SPEED_ON_SKY = 4.74;
+// The speed that escapes the Sun's pull from the Earth's distance, in
+// kilometers a second.
+const ESCAPE_SPEED = 42.1;
+
+/** Whether two stars move past each other faster than gravity could hold them, beyond what Gaia's uncertainties allow. */
+function isPartingFast(
+  { motion: one }: FetchedStar,
+  { motion: two }: FetchedStar,
+  parallax: number,
+  apart: number,
+) {
+  if (!one || !two) return false;
+  const drift = Math.hypot(one.east - two.east, one.north - two.north);
+  const least = drift - 2 * Math.hypot(one.error, two.error);
+  const speed = (SPEED_ON_SKY * least) / parallax;
+  return speed > ESCAPE_SPEED * Math.sqrt(HEAVIEST / apart);
 }

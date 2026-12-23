@@ -12,6 +12,8 @@ export type GaiaRow = {
   parallax: number | null;
   parallax_error: number | null;
   pm: number | null;
+  pmra: number | null;
+  pmdec: number | null;
   pmra_error: number | null;
   pmdec_error: number | null;
   visibility_periods_used: number | null;
@@ -112,7 +114,7 @@ export function starQuery(patch: SkyPatch): string {
   return `
 SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, phot_bp_rp_excess_factor,
   parallax, parallax_error, ruwe,
-  pm, pmra_error, pmdec_error, visibility_periods_used, ipd_frac_multi_peak,
+  pm, pmra, pmdec, pmra_error, pmdec_error, visibility_periods_used, ipd_frac_multi_peak,
   teff_gspphot, teff_gspphot_lower, teff_gspphot_upper
 FROM gaiadr3.gaia_source
 WHERE 1 = CONTAINS(

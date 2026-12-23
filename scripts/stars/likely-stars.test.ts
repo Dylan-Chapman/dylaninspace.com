@@ -14,6 +14,8 @@ function source(values: Partial<GaiaRow>): GaiaRow {
     parallax: 1.01487,
     parallax_error: 0.013056,
     pm: null,
+    pmra: null,
+    pmdec: null,
     pmra_error: null,
     pmdec_error: null,
     visibility_periods_used: null,

@@ -20,7 +20,16 @@ export interface FetchedStar {
   distance: number;
   nearest: number;
   farthest: number;
+  motion?: Motion;
   details: StarDetails;
+}
+
+/** How fast a star moves across the sky, in thousandths of an arcsecond a year. */
+interface Motion {
+  east: number;
+  north: number;
+  /** The uncertainty along any direction. */
+  error: number;
 }
 
 /** The stars on the patch of sky, brightest first, with what SIMBAD lists about them. */
@@ -67,6 +76,17 @@ export function buildStars(
 
 // The combined error bounds the uncertainty along any direction of motion,
 // even when the two components are correlated.
+function motionOf({
+  pmra: east,
+  pmdec: north,
+  pmra_error: eastError,
+  pmdec_error: northError,
+}: GaiaRow): Motion | undefined {
+  if (east == null || north == null || eastError == null || northError == null)
+    return undefined;
+  return { east, north, error: Math.hypot(eastError, northError) };
+}
+
 function properMotion(row: GaiaRow) {
   const {
     pm,
@@ -138,6 +158,7 @@ function starFrom(
     distance,
     nearest,
     farthest,
+    motion: motionOf(row),
     details: {
       gaia: row.source_id,
       parallax: rounded(row.parallax, 3),

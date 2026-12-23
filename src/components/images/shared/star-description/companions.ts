@@ -18,7 +18,8 @@ export function companionsSentence({
   kind = "",
 }: StarDetails): SentencePart[] | undefined {
   if (!companions) return undefined;
-  // A companion Gaia didn't see may be the one the star's kind already mentions.
+  // A companion that isn't shown may be the one the star's kind already
+  // mentions.
   if (MORE_THAN_ONE.has(kind) && !companions.some(({ at }) => at))
     return undefined;
   const another = TOO_CLOSE_TO_SEE_APART.has(kind);
@@ -40,7 +41,7 @@ export function companionsSentence({
         ? withGreekLetters(name)
         : at
           ? "one without a common name"
-          : "one Gaia didn’t see",
+          : "one not shown here",
       at,
     }));
   const count = countInWords(companions.length);

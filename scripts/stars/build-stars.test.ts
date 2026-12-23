@@ -38,6 +38,8 @@ function gaiaRow(x: number, y: number, values: Partial<GaiaRow> = {}): GaiaRow {
     parallax: 0.6734,
     parallax_error: 0.0213,
     pm: null,
+    pmra: null,
+    pmdec: null,
     pmra_error: null,
     pmdec_error: null,
     visibility_periods_used: null,

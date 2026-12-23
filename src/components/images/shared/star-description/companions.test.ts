@@ -25,7 +25,7 @@ describe("a star's companions in words", () => {
 
   it("lists several companions, the ones with names first", () => {
     expect(inWords([{ at }, { name: "HD 1 B", at }, {}])).toBe(
-      "It has three companion stars: HD 1 B, one without a common name, and one Gaia didn’t see.",
+      "It has three companion stars: HD 1 B, one without a common name, and one not shown here.",
     );
   });
 
@@ -38,7 +38,7 @@ describe("a star's companions in words", () => {
     );
   });
 
-  it("leaves out a companion Gaia didn't see when the star's kind may already mention it", () => {
+  it("leaves out a companion that isn't shown when the star's kind may already mention it", () => {
     expect(inWords([{}], "SB*")).toBeUndefined();
     expect(inWords([{}], "**")).toBeUndefined();
     expect(inWords([{ at }], "SB*")).toBe("It has another companion star.");
@@ -59,7 +59,7 @@ describe("links to a star's companions", () => {
     ]);
   });
 
-  it("links nothing for a companion Gaia didn't see", () => {
+  it("links nothing for a companion that isn't shown", () => {
     expect(links([{}])).toEqual([]);
   });
 });
