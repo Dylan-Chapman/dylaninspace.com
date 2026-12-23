@@ -106,6 +106,29 @@ describe("where a star is", () => {
     );
   });
 
+  describe("when Gaia couldn't measure its distance", () => {
+    const unmeasured = { parallax: 0.07, parallaxError: 0.16 };
+    const between = (nearest: number, farthest: number) =>
+      star(unmeasured, {
+        likely: (nearest + farthest) / 2,
+        nearest,
+        farthest,
+      });
+
+    it("says so first, and gives the estimate's range rather than one distance", () => {
+      const { where } = said(between(11_200, 23_100));
+      expect(where).toMatch(/^Gaia couldn’t measure/);
+      expect(where).toContain("11,000 to 23,000 light-years");
+      expect(where).not.toContain("17,000");
+    });
+
+    it("puts it in front of the object or behind it only when its whole range is", () => {
+      expect(placed(between(11_200, 23_100))).toBe("behind");
+      expect(placed(between(1200, 3100))).toBe("in front");
+      expect(placed(between(3000, 9000))).toBe("as far as the object");
+    });
+  });
+
   it("says it may be as far away as the object when its range includes the object", () => {
     expect(
       placed(star(undefined, { likely: 5000, nearest: 4600, farthest: 5700 })),

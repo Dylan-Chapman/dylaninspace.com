@@ -89,8 +89,37 @@ function besideObject(star: ChosenStar, object: Photographed) {
   return `${roughly(apart, uncertaintyOf(star), objectStep)} ${LIGHT_YEARS} ${side} ${object.name}`;
 }
 
+/** Whether a star's distance is a guess, since its parallax is smaller than its uncertainty. */
+const isEstimated = ({ details }: ChosenStar) =>
+  !!details && parallaxStrength(details) < MEASURED_AT_ALL;
+
+/** The range a star's distance probably lies in, as "11,000 to 23,000 light-years". */
+function rangeInWords(star: ChosenStar) {
+  const { nearest, farthest } = star;
+  const uncertainty = uncertaintyOf(star);
+  // A short dashed line is written to the light-year, so that its two ends
+  // aren't the same number.
+  const finest = farthest - nearest < 20 ? 1 : 10;
+  const from = starDistanceInWords(nearest, uncertainty, finest);
+  const to = starDistanceInWords(farthest, uncertainty, finest);
+  return `${from} to ${to} ${LIGHT_YEARS}`;
+}
+
+/** Where the whole of a star's range is beside the photographed object. */
+function rangeBesideObject(
+  { nearest, farthest }: ChosenStar,
+  object: Photographed,
+) {
+  if (object.galaxy) return "in the Milky Way";
+  if (nearest > object.distance) return `behind ${object.name}`;
+  if (farthest < object.distance) return `in front of ${object.name}`;
+  return `possibly as far away as ${object.name}`;
+}
+
 /** How far away a star is, from Earth and from the photographed object. */
 export function whereIs(star: ChosenStar, object: Photographed) {
+  if (isEstimated(star))
+    return `Gaia couldn’t measure its distance. A rough estimate puts it ${rangeInWords(star)} away, ${rangeBesideObject(star, object)}.`;
   const { likely } = star;
   const distance =
     likely >= FARTHEST_SAVED
@@ -102,39 +131,34 @@ export function whereIs(star: ChosenStar, object: Photographed) {
 /** How well a star's distance is known, and the range its dashed line shows. */
 export function distanceCertainty(star: ChosenStar) {
   const { likely, nearest, farthest, details } = star;
-  const uncertainty = uncertaintyOf(star);
-  // A short dashed line is written to the light-year, so that its two ends
-  // aren't the same number.
-  const finest = farthest - nearest < 20 ? 1 : 10;
-  const from = starDistanceInWords(nearest, uncertainty, finest);
-  const to = `${starDistanceInWords(farthest, uncertainty, finest)} ${LIGHT_YEARS}`;
+  const range = rangeInWords(star);
   // An estimate is said first, since then the dashed line isn't a
   // measurement at all, and a poor fit next, since then even a narrow range
   // can't be trusted.
-  if (details && parallaxStrength(details) < MEASURED_AT_ALL) {
+  if (details && isEstimated(star)) {
     const basis = details.fromParallaxAlone
       ? "how stars are distributed in this direction"
       : "its color and brightness and how stars are distributed in this direction";
     const fit = fitsPoorly(details)
-      ? " Gaia’s measurements also fit a single star poorly, possibly because of a close companion."
+      ? " Gaia’s measurements fit a single star poorly, possibly because of a close companion."
       : "";
-    return `Gaia couldn’t measure the distance directly. The dashed line shows an estimate of ${from} to ${to} based on ${basis}.${fit}`;
+    return `The dashed line shows an estimate of ${range}, based on ${basis}.${fit}`;
   }
   if (details && fitsPoorly(details)) {
-    return `Gaia’s measurements fit a single star poorly. A close companion could make the distance less certain than the dashed line suggests (${from} to ${to}).`;
+    return `Gaia’s measurements fit a single star poorly. A close companion could make the distance less certain than the dashed line suggests (${range}).`;
   }
   if (farthest - nearest < PRECISE * likely) {
-    return `Gaia measured its distance to within about ${roughly(Math.max(10, uncertainty))} ${LIGHT_YEARS}.`;
+    return `Gaia measured its distance to within about ${roughly(Math.max(10, uncertaintyOf(star)))} ${LIGHT_YEARS}.`;
   }
   if (!details) {
-    return `The dashed line shows the uncertainty in distance, from ${from} to ${to}.`;
+    return `The dashed line shows the uncertainty in distance, from ${range}.`;
   }
   const strength = parallaxStrength(details);
   if (strength >= MEASURED_WELL) {
-    return `Gaia measured the distance well. The dashed line spans ${from} to ${to}.`;
+    return `Gaia measured the distance well. The dashed line spans ${range}.`;
   }
   if (strength >= MEASURED_ROUGHLY) {
-    return `Gaia measured the distance roughly. The dashed line spans ${from} to ${to}.`;
+    return `Gaia measured the distance roughly. The dashed line spans ${range}.`;
   }
-  return `Gaia could only just measure the distance. The dashed line spans ${from} to ${to}.`;
+  return `Gaia could only just measure the distance. The dashed line spans ${range}.`;
 }
