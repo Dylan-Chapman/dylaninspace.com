@@ -1,5 +1,6 @@
 /** Leaving out the faintest stars of a photograph that has very many. */
-import { cropAround, outlineAround, type Crop } from "../../src/utils/crop.ts";
+import { outlineAround } from "../../src/utils/outline-around.ts";
+import { cropAround, type Crop } from "./crop.ts";
 import {
   scaledOutline,
   scaleOf,

@@ -12,18 +12,13 @@ import { distanceScale } from "./distance-scale";
 import { smoothstep } from "./ease";
 import { fadedToward } from "./fade";
 import { choicesOf } from "./choices";
+import { chooseTrip, type Distances } from "./choose-trip";
 import { objectFinder } from "./find-object";
 import { starFinder } from "./find-star";
 import { stageGestures, type Heading, type Pressed } from "./gestures";
 import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
 import { createMotion, stoppedAt, type Moment } from "./motion";
-import {
-  aimedAt,
-  headedWhileSettingOff,
-  shownAtAnother,
-  type Destination,
-} from "./object-trip";
 import { projectionFor, type Spot } from "./projection";
 import { starDetailsFrom } from "../shared/star-details";
 import { stageOnCanvas } from "./stage-on-canvas";
@@ -89,23 +84,6 @@ export interface Departure {
   /** How far from Earth the reader was, in light-years, and where the slider's thumb was. */
   lightYears: number;
   thumb: number;
-}
-
-/** The distances the photograph can be set at, for a photograph whose objects lie at very different ones. */
-export interface Distances {
-  destinations: Destination[];
-  current: Destination;
-  /** Whether what the reader travels toward still chooses where they're headed, which a link or a button stops until they've been back to Earth. */
-  choosing: boolean;
-  /**
-   * Called as the reader sets off toward another destination, or comes back
-   * to Earth, with where they're headed now and what they've chosen.
-   */
-  onSetOff: (to: Destination, kept: View) => void;
-  /** Called at Earth with where the reader would go from there, as they point at things. */
-  onPoint: (to: Destination) => void;
-  /** Called when the reader stops at an object shown at another's distance, and with nothing once they move on. */
-  onNotice: (object: Destination | undefined) => void;
 }
 
 /**
@@ -176,6 +154,8 @@ export function openDepthView(
   // Which way the reader last traveled by scrolling, pinching or a key, or
   // nothing once they've moved the view another way.
   let heading: Heading | undefined;
+  // Follows which object the reader is headed to, once the view has opened.
+  let trips: ReturnType<typeof chooseTrip> | undefined;
 
   const motion = createMotion(
     { along: 0, x: scene.width / 2, y: scene.height / 2 },
@@ -187,12 +167,12 @@ export function openDepthView(
         // trip in from the ground lets go of the choice.
         if (chosen >= 0 && motion.wanted.along < 0) choose(-1);
         scale.goingTo(motion.headingTo);
-        if (noticed && !atAnother()) notice(undefined);
+        trips?.onMove();
         report();
       },
       onFrame(elapsed) {
         const fading = draw(elapsed);
-        passEarth();
+        trips?.afterFrame(heading);
         gestures.afterFrame();
         return fading;
       },
@@ -278,7 +258,7 @@ export function openDepthView(
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     nameAt: marks.namedAt,
     lookUp: (event) => lookUp?.(event) ?? false,
-    onPoint: point,
+    onPoint: () => trips?.point(),
     pressed: departure?.pressed,
     signal,
   });
@@ -302,9 +282,6 @@ export function openDepthView(
     onTravel: (next) => (heading = next),
     signal,
   });
-
-  // The object the reader was last told is shown at another's distance.
-  let noticed: Destination | undefined;
 
   // How far the photograph's own stars have faded to the drawn ones. It
   // follows the reader's distance over time rather than at once.
@@ -384,109 +361,6 @@ export function openDepthView(
     }
     marks.show({ eye, aim, along }, chosen, gestures.hovered, range);
     return moving !== undefined || fade !== wantedFade;
-  }
-
-  // Whether the reader has left Earth, and whether where they're headed can
-  // still follow what they point at as they leave. A trip a link chose holds
-  // until they've been out and come back.
-  let away = false;
-  let choosing = distances?.choosing ?? false;
-  // Whether the reader was already on the way back to Earth when a link chose
-  // the trip, so getting there doesn't let go of it.
-  let stillReturning = false;
-
-  const isAway = () =>
-    travel.lightYearsFromEarth(motion.shown.along) >= NEAR_EARTH;
-
-  // Chooses where the reader is headed as they leave Earth, by what they
-  // point at, and lets go of it once they're back. Everything looks the same
-  // from Earth at any distance, so changing it there can't be seen.
-  function passEarth() {
-    if (!distances) return;
-    const wasAway = away;
-    away = isAway();
-    if (away === wasAway) {
-      if (away) headWhileSettingOff();
-      return;
-    }
-    const [photographed] = distances.destinations;
-    if (!away) {
-      if (!stillReturning) {
-        choosing = true;
-        setOff(photographed);
-      }
-      stillReturning = false;
-    } else if (choosing && heading?.forward) {
-      setOff(destinationToward(pointedAt(heading.at)));
-    }
-    point();
-  }
-
-  function headWhileSettingOff() {
-    if (!distances || !choosing || !heading?.forward) return;
-    const { destinations, current } = distances;
-    const next = headedWhileSettingOff(destinations, current, {
-      toward: pointedAt(heading.at),
-      scale: projection.photoPixelsPerPixel(motion.shown.along),
-      grown: grownAt(motion.wanted.along),
-    });
-    setOff(next);
-  }
-
-  // Says where the reader would go from Earth, by what's under the mouse.
-  function point() {
-    if (!distances) return;
-    const free = choosing && !away && motion.shown.along >= 0;
-    distances.onPoint(
-      free ? destinationToward(pointedAt()) : distances.current,
-    );
-  }
-
-  const destinationToward = (pixel: number[]) => {
-    const { destinations } = distances!;
-    const scale = projection.photoPixelsPerPixel(motion.shown.along);
-    return aimedAt(destinations, pixel, scale) ?? destinations[0];
-  };
-
-  // How many times larger the photograph is than from Earth.
-  const grownAt = (along: number) =>
-    projection.photoPixelsPerPixel(0) / projection.photoPixelsPerPixel(along);
-
-  // The photograph's pixel at a point of the stage, or without one, under the
-  // mouse or in the middle.
-  const pointedAt = (at = gestures.pointedAt) =>
-    projection.onPhotograph(
-      motion.shown,
-      at ? projection.fromMiddle(at) : [0, 0],
-    );
-
-  function setOff(to: Destination) {
-    if (!distances || to === distances.current) return;
-    const { group, star, object } = viewOf();
-    // Waits for this frame to end, since this view closes.
-    queueMicrotask(() => {
-      if (!signal.aborted) distances.onSetOff(to, { group, star, object });
-    });
-  }
-
-  // The object the reader is looking at, if the photograph is set at another's
-  // distance.
-  function atAnother() {
-    const { along, x, y } = motion.wanted;
-    if (!distances || along <= 0) return undefined;
-    const scale = projection.photoPixelsPerPixel(along);
-    return shownAtAnother(distances.destinations, distances.current, {
-      middle: [x, y],
-      grown: grownAt(along),
-      shorterSide: Math.min(area.clientWidth, area.clientHeight) * scale,
-    });
-  }
-
-  function notice(object: Destination | undefined) {
-    if (object === noticed) return;
-    noticed = object;
-    scale.markObject(object);
-    distances?.onNotice(object);
   }
 
   // Where the trip in from the ground is at a point along the way, or
@@ -573,7 +447,7 @@ export function openDepthView(
     clearTimeout(resting);
     resting = window.setTimeout(() => {
       reportNow();
-      notice(atAnother());
+      trips?.onRest();
     }, REST_MS);
   }
   function reportNow() {
@@ -673,8 +547,26 @@ export function openDepthView(
     );
     gestures.goOn();
   }
-  away = isAway();
-  stillReturning = !choosing && away && motion.wanted.along <= 0;
+  trips =
+    distances &&
+    chooseTrip(
+      {
+        ...distances,
+        onNotice(object) {
+          scale.markObject(object);
+          distances.onNotice(object);
+        },
+      },
+      {
+        motion,
+        projection,
+        travel,
+        stage: area,
+        mouseAt: () => gestures.pointedAt,
+        viewed: viewOf,
+        signal,
+      },
+    );
   if (departure && arrival) {
     thumbGap = departure.thumb - Number(controls.slider.value);
     scale.trailBy(thumbGap);

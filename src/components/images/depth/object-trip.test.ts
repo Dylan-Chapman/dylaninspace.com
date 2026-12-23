@@ -35,7 +35,6 @@ const tadpoles = objectAt("IC 410", aroundTadpoles, {
   distance: 11_000,
   name: "the Tadpoles Nebula",
   label: "Tadpoles Nebula",
-  several: false,
   outline: aroundTadpoles,
 });
 const flamingStar = objectAt("IC 405", {

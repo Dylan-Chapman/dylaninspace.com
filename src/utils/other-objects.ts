@@ -1,6 +1,6 @@
 /** What an image page says about the other objects in its photograph, and where they are on it. */
 import { simbadPageHref } from "./archive-hosts.ts";
-import { outlineAround } from "./crop.ts";
+import { outlineAround } from "./outline-around.ts";
 import { countInWords } from "./number-words.ts";
 import {
   lightYearsAcross,
@@ -289,13 +289,11 @@ interface ObjectTrip {
   to: string;
   /** How far away it goes, in light-years: with several objects, the middle of their distances. */
   distance: number;
-  /** The nearest and farthest of several objects' distances. */
+  /** The nearest and farthest of several objects' distances, or nothing for one object. */
   between?: [number, number];
   /** What running text and labels call where it goes. */
   name: string;
   label: string;
-  /** Whether it goes to more than one object. */
-  several: boolean;
   outline: ReturnType<typeof outlineOnPhotograph>;
 }
 
@@ -372,7 +370,6 @@ export function objectInView(
           distance: lightYears,
           name: nameInText(object),
           label,
-          several: false,
           outline: shown,
         },
       }),
@@ -409,7 +406,6 @@ export function withSharedTrips(
       between,
       name: listedNames(names),
       label: listedNames(names.map(labelName)),
-      several: true,
       outline: outlineAround(
         objects.flatMap(
           ({ simbad }) =>

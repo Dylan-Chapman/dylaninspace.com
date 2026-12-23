@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { cropAround } from "./crop";
+import { cropAround } from "./crop.ts";
 
 // As on the Flaming Star mosaic, 8,588 by 6,408 pixels.
 const mosaic = { width: 8588, height: 6408 };
-const tadpoles = { x: 5508, y: 2593, rx: 987, ry: 1002, rotation: 0 };
+const tadpoles = { x: 4521, y: 1591, rx: 987, ry: 1002, rotation: 0 };
 
-describe("the part of the photograph a trip to one object shows", () => {
+describe("the part of the photograph where fainter stars are saved", () => {
   it("frames the object with room around it, centered on it", () => {
     const crop = cropAround(tadpoles, mosaic);
     expect(crop.width).toBeGreaterThan(2 * 987);
-    expect(crop.left + crop.width / 2).toBeCloseTo(5508, 0);
-    expect(crop.top + crop.height / 2).toBeCloseTo(2593, 0);
+    expect(crop.left + crop.width / 2).toBeCloseTo(4521, 0);
+    expect(crop.top + crop.height / 2).toBeCloseTo(1591, 0);
   });
 
   it("frames a turned outline by how far it reaches across and down", () => {

@@ -388,7 +388,6 @@ describe("which objects get a 3D trip of their own", () => {
       between: [6500, 7300],
       name: "the Spider and the Fly",
       label: "Spider and Fly",
-      several: true,
       outline: { x: 7400, y: 2800, rx: 800, ry: 500, rotation: 0 },
     });
     expect(second.trip).toEqual(first.trip);

@@ -11,11 +11,9 @@ export interface Destination {
   /** What running text and labels call it, such as "the Tadpoles Nebula" and "Tadpoles Nebula". */
   name: string;
   label: string;
-  /** Whether it's more than one object. */
-  several: boolean;
   /** How far away the photograph is set for it, in light-years: with several objects, the middle of their distances. */
   distance: number;
-  /** The nearest and farthest of several objects' distances. */
+  /** The nearest and farthest of several objects' distances, or nothing for one object. */
   between?: [number, number];
   /** The outline around all of it, and around each object in it. */
   outline?: ObjectInView["outline"];
@@ -44,7 +42,6 @@ export function destinationsOf(scene: Scene): Destination[] {
   const photographed: Destination = {
     name: scene.name,
     label: labelName(scene.name),
-    several: false,
     distance: scene.distance,
     outline,
     each: outline ? [outline] : [],
