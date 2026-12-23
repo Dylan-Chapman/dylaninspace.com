@@ -369,6 +369,7 @@ export function openDepthView(
     marks.choose(choice);
     const object = choices.objectOf(choice);
     if (object >= 0) steering.objectChosen();
+    else steering.noObjectChosen();
     showRange(undefined);
     labeling.offer(others[object]);
     trips?.point();

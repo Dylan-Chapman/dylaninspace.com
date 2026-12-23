@@ -96,13 +96,26 @@ export function chosenPanel(
       else p.append(...paragraph.map(partOfSentence));
       text.append(p);
     }
-    tripLink.hidden = true;
     wikipedia.hidden = !title;
     if (title) {
       const { href, label } = wikipediaLink(title, name);
       articleLink.href = href;
       part(wikipedia, "article").textContent = label;
     }
+  }
+
+  // Offers a trip to an object, or with nothing, takes the offer away.
+  function offerTrip(object?: ObjectInView) {
+    const trip = object?.trip;
+    // Hiding the link while it has the focus would leave the focus outside the
+    // viewer, where its keys don't work, so the viewer takes it first.
+    if (!trip && document.activeElement === tripLink)
+      about.closest("dialog")?.focus();
+    tripLink.hidden = !trip;
+    if (!trip) return;
+    // The object stays chosen, so the panel stays open.
+    tripLink.href = depthAddressOf({ to: trip.to, object: object.simbad });
+    tripLink.textContent = `Travel to ${trip.name} in 3D`;
   }
 
   // Shows the sections with a link to look the star or object up, each with
@@ -134,6 +147,7 @@ export function chosenPanel(
     const { kind, where, notable, companions, context, certainty } =
       describeStar(star, photographed);
     const name = nameOf(star.details);
+    offerTrip();
     heading(
       kind,
       name ?? (certainty ? "This star" : "This object"),
@@ -169,18 +183,7 @@ export function chosenPanel(
     part(about, "companions").hidden = true;
     // Not offered on the trip to the object itself.
     const tripTo = about.closest("dialog")?.dataset.tripTo;
-    if (object.trip && tripTo !== object.trip.to) {
-      tripLink.hidden = false;
-      // The object stays chosen, so the panel stays open.
-      tripLink.href = depthAddressOf({
-        to: object.trip.to,
-        object: object.simbad,
-      });
-      tripLink.textContent = `Travel to ${object.trip.name} in 3D`;
-    }
-    // Following the link hides it, so the viewer's keys need the focus.
-    if (tripLink.hidden && document.activeElement === tripLink)
-      about.closest("dialog")?.focus();
+    offerTrip(object.trip?.to === tripTo ? undefined : object);
     fillSources({ simbad: object.href }, object.details);
   }
 

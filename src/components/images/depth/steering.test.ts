@@ -24,7 +24,11 @@ const near = destinationAt("the near nebula", 1200, 1000, 2700);
 const far = destinationAt("the far nebula", 11_000, 3600, 900);
 
 /** The photograph at the near nebula's distance, seen from Earth. */
-function atEarth(chosen?: Destination) {
+function atEarth(
+  chosenNow?: Destination | (() => Destination | undefined),
+  mouse = { x: 800, y: 400 },
+) {
+  const chosen = typeof chosenNow === "function" ? chosenNow : () => chosenNow;
   vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
   let frame: FrameRequestCallback = () => {};
   vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => {
@@ -69,11 +73,10 @@ function atEarth(chosen?: Destination) {
       },
     },
   );
-  const steering = createSteering(motion, () => chosen?.outline);
-  if (chosen) steering.objectChosen();
+  const steering = createSteering(motion, () => chosen()?.outline);
+  if (chosen()) steering.objectChosen();
   let headed = near;
   let pointed = near;
-  const mouse = { x: 800, y: 400 };
   const trips = chooseTrip(
     {
       destinations: [near, far],
@@ -150,6 +153,15 @@ describe("what traveling forward without a pointer heads for", () => {
 describe("where the reader is told they would go from Earth", () => {
   it("is the chosen object's trip while the mouse rests elsewhere", () => {
     expect(atEarth(far).pointedTo()).toBe(far);
+  });
+
+  it("follows the mouse again once the object is deselected", () => {
+    let chosen: Destination | undefined = near;
+    const view = atEarth(() => chosen, { x: 1080, y: 206 });
+    expect(view.pointedTo()).toBe(near);
+    chosen = undefined;
+    view.steering.noObjectChosen();
+    expect(view.pointedTo()).toBe(far);
   });
 
   it("follows the mouse again once it moves", () => {

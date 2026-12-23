@@ -228,7 +228,7 @@ Followed from partway to another object, the link goes on from there, with the p
 
 The keys and the slider have no pointer to aim with, so going forward they head for the chosen object, or else the object the trip goes to, and bring it to the middle of the view as soon as the photograph's edges allow.
 So a keyboard reader chooses a trip by choosing its object with N and pressing +, and the slider takes the same trip.
-Once the reader has dragged the view, moved it with the arrows or scrolled toward something, the keys and the slider go straight ahead instead, until they choose something or come back to Earth.
+Once the reader has dragged the view, moved it with the arrows or scrolled toward something, the keys and the slider go straight ahead instead, until they choose an object or come back to Earth.
 
 Later on, a reader can still come to look at an object while the photograph is at another's distance.
 Once they stop with it large, and near the middle or where they were scrolling toward, a line at the top says how far away it really is, with a button that shows it there.

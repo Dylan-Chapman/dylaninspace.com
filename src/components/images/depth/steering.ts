@@ -59,6 +59,10 @@ export function createSteering(
       steered = false;
       byMouse = false;
     },
+    /** Lets the mouse say where the reader would go again, once no object is chosen. */
+    noObjectChosen() {
+      byMouse = true;
+    },
     /** Starts over, as when a link moves the reader. */
     reset() {
       heading = undefined;

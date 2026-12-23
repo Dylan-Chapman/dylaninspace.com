@@ -194,7 +194,6 @@ function groupedByDistance(
 export const capitalized = (text: string) =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
-/** Names in running text: "A", "A and B", "A, B and C". */
 /** Several names in running text, as "NGC 5474, NGC 5477 and NGC 5485". */
 export const listedNames = (names: string[]) =>
   names.length < 3
