@@ -13,8 +13,10 @@ export interface Destination {
   label: string;
   /** Whether it's more than one object. */
   several: boolean;
-  /** How far away it is, in light-years. */
+  /** How far away the photograph is set for it, in light-years: with several objects, the middle of their distances. */
   distance: number;
+  /** The nearest and farthest of several objects' distances. */
+  between?: [number, number];
   /** The outline around all of it, and around each object in it. */
   outline?: ObjectInView["outline"];
   each: ObjectInView["outline"][];
@@ -53,12 +55,21 @@ export function destinationsOf(scene: Scene): Destination[] {
 /** The scene with the photograph set at a destination's distance. */
 export const sceneSetAt = (
   scene: Scene,
-  { name, distance }: Destination,
-): Scene => ({ ...scene, name, distance });
+  { name, distance, between }: Destination,
+): Scene => ({ ...scene, name, distance, between });
 
-/** How far away a destination is, in words, as "11,000 light-years". */
-export const lightYearsTo = ({ distance }: Destination) =>
-  `${markName(Number(distance.toPrecision(2)))} light-years`;
+const toTwoFigures = (lightYears: number) =>
+  markName(Number(lightYears.toPrecision(2)));
+
+/** How far away a destination is, in words, as "11,000 light-years", or for several objects, "6,500–7,300 light-years". */
+export function lightYearsTo({ distance, between }: Destination) {
+  const ends = (between ?? [distance]).map(toTwoFigures);
+  return `${[...new Set(ends)].join("–")} light-years`;
+}
+
+/** How far away the photograph is when it's set for a destination, in words. */
+export const lightYearsSetAt = ({ distance }: Destination) =>
+  `${toTwoFigures(distance)} light-years`;
 
 // An outline goes around an object's faint edge, so the reader aims at the
 // object within this share of it. Chosen by eye.

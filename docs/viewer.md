@@ -208,6 +208,7 @@ So an entry can give an object it lists a trip of its own with `trip-in-3d`, suc
 The entry chooses, rather than every object far enough apart getting one, since a cluster inside a nebula would get a trip nearly the same as the nebula's, and only a few parts of a photograph are worth the trip.
 Objects close together can share a trip, as the Spider and the Fly do, with `trip-in-3d-with` on the others.
 It goes to the middle of their distances, since the reader would otherwise drift from one's trip to the other's.
+The text gives both ends, as "6,500–7,300 light-years", so it agrees with the Distances view, and names the middle only to say where the photograph is.
 
 A flat photograph can only be at one distance at a time, so a trip to one object sets the whole photograph at that object's distance.
 Placing each object at its own distance instead would show the stars and the clouds moving apart in ways the photograph can't back up.

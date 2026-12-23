@@ -40,6 +40,27 @@ describe("where a star is", () => {
     );
   });
 
+  it("measures from the nearer or farther of several objects, not from between them", () => {
+    const pair = {
+      distance: 6900,
+      between: [6500, 7300] as [number, number],
+      name: "the Spider and the Fly",
+      galaxy: false,
+    };
+    const at = (likely: number) =>
+      whereIs(
+        star(undefined, {
+          likely,
+          nearest: likely - 10,
+          farthest: likely + 10,
+        }),
+        pair,
+      );
+    expect(at(6000)).toContain("500 light-\u2060years in front of");
+    expect(at(7800)).toContain("500 light-\u2060years behind");
+    expect(at(6800)).toContain("possibly as far away as");
+  });
+
   it("rounds both distances as coarsely as the star's distance is uncertain", () => {
     const far = star(undefined, {
       likely: 7900,

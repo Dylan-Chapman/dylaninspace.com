@@ -51,6 +51,8 @@ export interface Scene extends DepthData {
   height: number;
   /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
   others?: ObjectInView[];
+  /** With the photograph set for several objects, the nearest and farthest of their distances. */
+  between?: [number, number];
 }
 
 /** The parts of the viewer the 3D view fills. Each part's script finds what it needs inside it. */
@@ -240,6 +242,7 @@ export function openDepthView(
   });
   const photographed = {
     distance: nebula,
+    between: scene.between,
     name: scene.name,
     galaxy: scene.galaxy ?? false,
   };

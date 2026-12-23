@@ -6,6 +6,7 @@ import type { LoadedDepth } from "../depth/load-depth";
 import type { View } from "../shared/view";
 import {
   destinationsOf,
+  lightYearsSetAt,
   lightYearsTo,
   sceneSetAt,
   type Destination,
@@ -138,8 +139,8 @@ export function depthSwitch(
     setAt?.(offered, { staying: true });
     offer(
       from,
-      `Now shown at ${lightYearsTo(current)}.`,
-      `Back to ${lightYearsTo(from)}`,
+      `Now shown at ${lightYearsSetAt(current)}${current.between ? ", midway between them" : ""}.`,
+      `Back to ${lightYearsSetAt(from)}`,
     );
     before = place;
     offerTimer = window.setTimeout(hideOffer, WAY_BACK_MS);

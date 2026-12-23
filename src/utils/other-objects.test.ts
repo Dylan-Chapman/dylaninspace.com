@@ -385,6 +385,7 @@ describe("which objects get a 3D trip of their own", () => {
     expect(first.trip).toEqual({
       to: "IC 417",
       distance: 6900,
+      between: [6500, 7300],
       name: "the Spider and the Fly",
       label: "Spider and Fly",
       several: true,

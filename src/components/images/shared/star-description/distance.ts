@@ -11,6 +11,8 @@ import type { ChosenStar } from "./chosen-star";
 /** The photographed object, which the star is placed in front of or behind. */
 export interface Photographed {
   distance: number;
+  /** For several objects, the nearest and farthest of their distances. */
+  between?: [number, number];
   name: string;
   galaxy: boolean;
 }
@@ -72,6 +74,10 @@ export function distanceTag(star: ChosenStar) {
     : `${from}–${to} ly`;
 }
 
+/** The nearest and farthest the object is, which differ only for several objects. */
+const endsOf = ({ distance, between = [distance, distance] }: Photographed) =>
+  between;
+
 /** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
 function besideObject(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
@@ -82,12 +88,14 @@ function besideObject(star: ChosenStar, object: Photographed) {
   if (likely >= FARTHEST_SAVED) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
   // object's distance is known, taken as to two significant figures.
-  const objectStep = 10 ** Math.floor(Math.log10(object.distance)) / 10;
-  const apart = Math.abs(object.distance - likely);
-  const inRange = nearest <= object.distance && object.distance <= farthest;
+  const [front, back] = endsOf(object);
+  const objectDistance = Math.min(back, Math.max(front, likely));
+  const objectStep = 10 ** Math.floor(Math.log10(objectDistance)) / 10;
+  const apart = Math.abs(objectDistance - likely);
+  const inRange = nearest <= back && front <= farthest;
   if (inRange || apart < objectStep / 2)
     return `possibly as far away as ${object.name}`;
-  const side = likely < object.distance ? "in front of" : "behind";
+  const side = likely < objectDistance ? "in front of" : "behind";
   return `${roughly(apart, uncertaintyOf(star), objectStep)} ${LIGHT_YEARS} ${side} ${object.name}`;
 }
 
@@ -133,8 +141,9 @@ function rangeInWords(star: ChosenStar) {
 function rangeBesideObject(star: ChosenStar, object: Photographed) {
   if (object.galaxy) return "in the Milky Way";
   const [from, to] = rangeEnds(star);
-  if (from > object.distance) return `behind ${object.name}`;
-  if (to < object.distance) return `in front of ${object.name}`;
+  const [front, back] = endsOf(object);
+  if (from > back) return `behind ${object.name}`;
+  if (to < front) return `in front of ${object.name}`;
   return `possibly as far away as ${object.name}`;
 }
 

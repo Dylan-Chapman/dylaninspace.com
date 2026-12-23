@@ -289,6 +289,8 @@ interface ObjectTrip {
   to: string;
   /** How far away it goes, in light-years: with several objects, the middle of their distances. */
   distance: number;
+  /** The nearest and farthest of several objects' distances. */
+  between?: [number, number];
   /** What running text and labels call where it goes. */
   name: string;
   label: string;
@@ -397,9 +399,14 @@ export function withSharedTrips(
     const objects = [first, ...others];
     const names = objects.map(nameInText);
     const distances = objects.flatMap((object) => distanceOf(object) ?? []);
+    const between: [number, number] = [
+      Math.min(...distances),
+      Math.max(...distances),
+    ];
     const trip = {
       to,
-      distance: (Math.min(...distances) + Math.max(...distances)) / 2,
+      distance: (between[0] + between[1]) / 2,
+      between,
       name: listedNames(names),
       label: listedNames(names.map(labelName)),
       several: true,

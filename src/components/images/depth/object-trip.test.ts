@@ -5,6 +5,7 @@ import {
   aimedAt,
   destinationsOf,
   headedWhileSettingOff,
+  lightYearsSetAt,
   lightYearsTo,
   sceneSetAt,
   shownAtAnother,
@@ -140,6 +141,19 @@ describe("what the reader sets off toward", () => {
 it("rounds how far away a destination is to two figures", () => {
   expect(lightYearsTo({ ...toTadpoles, distance: 10_960 })).toBe(
     "11,000 light-years",
+  );
+});
+
+it("gives the distances of several objects, and the middle where the photograph is set", () => {
+  const pair = {
+    ...toTadpoles,
+    distance: 6900,
+    between: [6500, 7300] as [number, number],
+  };
+  expect(lightYearsTo(pair)).toBe("6,500–7,300 light-years");
+  expect(lightYearsSetAt(pair)).toBe("6,900 light-years");
+  expect(lightYearsTo({ ...pair, between: [6500, 6510] })).toBe(
+    "6,500 light-years",
   );
 });
 
