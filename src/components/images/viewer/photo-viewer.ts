@@ -172,10 +172,6 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
           if (isDepthAddress(location.hash))
             viewer.changeAddress(withLabels(depthAddressOf(view), labeled));
         },
-        onDestination(to) {
-          depth?.reportNow();
-          viewer.goTo(withLabels(depthAddressOf({ to }), labeled));
-        },
       })
     : undefined;
 

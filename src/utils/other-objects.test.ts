@@ -5,6 +5,7 @@ import {
   farComparedWith,
   alsoInView,
   objectInView,
+  withSharedTrips,
   photographedInView,
   outlineOnPhotograph,
   placeOnPhotograph,
@@ -345,14 +346,51 @@ describe("which objects get a 3D trip of their own", () => {
     );
 
   it("goes to one the entry gives a trip, at its own distance", () => {
-    expect(tadpoles(true).trip).toEqual({
+    expect(tadpoles(true).trip).toMatchObject({
+      to: "IC 410",
       distance: 11_000,
       name: "the Tadpoles Nebula",
+      label: "Tadpoles Nebula",
     });
   });
 
   it("leaves out the others, however far apart they are", () => {
     expect(tadpoles().trip).toBeUndefined();
+  });
+
+  it("gives two that share a trip the same one, around both and midway between their distances", () => {
+    const spider = {
+      simbad: "IC 417",
+      name: "the Spider",
+      type: "Emission nebula",
+      catalog: ngc5474,
+      distance: 6500,
+      outline: { x: 7000, y: 3000, width: 800, height: 600 },
+      "trip-in-3d": true,
+    };
+    const fly = {
+      ...spider,
+      simbad: "NGC 1931",
+      name: "the Fly",
+      distance: 7300,
+      outline: { x: 8000, y: 2500, width: 400, height: 400 },
+      "trip-in-3d": undefined,
+      "trip-in-3d-with": "IC 417",
+    };
+    const listed = [spider, fly];
+    const [first, second] = withSharedTrips(
+      listed.map((object) => objectInView(object, flamingStar, northUp)),
+      listed,
+    );
+    expect(first.trip).toEqual({
+      to: "IC 417",
+      distance: 6900,
+      name: "the Spider and the Fly",
+      label: "Spider and Fly",
+      several: true,
+      outline: { x: 7400, y: 2800, rx: 800, ry: 500, rotation: 0 },
+    });
+    expect(second.trip).toEqual(first.trip);
   });
 });
 

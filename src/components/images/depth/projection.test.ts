@@ -138,13 +138,16 @@ describe("moving sideways", () => {
       right: middleX + halfWidth,
       top: middleY - halfHeight,
       bottom: middleY + halfHeight,
-      middleY,
       halfHeight,
     };
   }
 
-  it("keeps the photograph covering the stage wherever the reader asks to go", () => {
-    for (const along of [0.2, 0.5, 0.8, 1]) {
+  it("never shows more past the photograph's edges than from Earth", () => {
+    const { halfHeight, top } = stageCorners(0, width / 2, height / 2);
+    // From Earth this photograph is as wide as the stage, but not as tall.
+    const besideAtEarth = -top / halfHeight;
+    expect(besideAtEarth).toBeGreaterThan(0);
+    for (const along of [0.1, 0.2, 0.5, 0.8, 1]) {
       for (const [x, y] of [
         [-4000, -4000],
         [0, 0],
@@ -153,29 +156,21 @@ describe("moving sideways", () => {
         [9000, height / 2],
         [700, 1300],
       ]) {
-        const { left, right, top, bottom, halfHeight } = stageCorners(
-          along,
-          x,
-          y,
-        );
-        expect(left).toBeGreaterThanOrEqual(-1e-9);
-        expect(right).toBeLessThanOrEqual(width + 1e-9);
-        if (halfHeight * 2 <= height) {
-          expect(top).toBeGreaterThanOrEqual(-1e-9);
-          expect(bottom).toBeLessThanOrEqual(height + 1e-9);
-        }
+        const seen = stageCorners(along, x, y);
+        expect(seen.left).toBeGreaterThanOrEqual(-1e-9);
+        expect(seen.right).toBeLessThanOrEqual(width + 1e-9);
+        const most = besideAtEarth * seen.halfHeight + 1e-9;
+        expect(-seen.top).toBeLessThanOrEqual(most);
+        expect(seen.bottom - height).toBeLessThanOrEqual(most);
       }
     }
   });
 
-  it("keeps the photograph centered in a direction where it's smaller than the stage", () => {
-    const along = 0.1;
-    const { halfHeight, middleY } = stageCorners(along, width / 2, 0);
-    expect(halfHeight * 2).toBeGreaterThan(height);
-    expect(middleY).toBe(height / 2);
+  it("shows the photograph as it was taken from Earth", () => {
+    expect(projection.within(0, 0, 0)).toEqual([width / 2, height / 2]);
   });
 
-  it("goes where the reader asks when that keeps the photograph covering the stage", () => {
+  it("goes where the reader asks inside the photograph's edges", () => {
     expect(projection.within(0.9, 1300, 900)).toEqual([1300, 900]);
   });
 });

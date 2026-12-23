@@ -2,24 +2,23 @@
 /**
  * A card that says what the 3D view shows and what it can't, so the
  * photograph laid flat among the stars isn't mistaken for a model of the
- * object in depth. When other objects have trips of their own, it says why.
+ * object in depth. When other objects lie at very different distances, it says
+ * how the view chooses among them.
  */
-import { capitalized } from "@/utils/other-objects";
 import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
 
 interface Props {
   id: string;
   /** What running text calls the photographed object, such as "the Flaming Star Nebula". */
   name: string;
-  /** What running text calls each object with a trip of its own. */
+  /** What running text calls where each other trip goes. */
   trips: string[];
 }
 
 const { id, name, trips } = Astro.props;
-const one = trips.length === 1;
 const why =
   trips.length > 0 &&
-  `${capitalized(new Intl.ListFormat("en-US").format(trips))} ${one ? "lies at a very different distance" : "lie at very different distances"} from ${name}, so ${one ? "it gets a trip" : "each gets a trip"} of its own: just the part of the photograph around it, set at its own distance. Choose where to travel under “Traveling to.”`;
+  `The photograph can be at only one distance at a time, so everything in it is placed at the distance of what you’re traveling to. That’s ${name}, unless you leave Earth pointing at something much nearer or farther: ${trips.join("; ")}. On the way there, the rest of the photograph is dimmed, since it isn’t really at that distance.`;
 ---
 
 <ViewerCard id={id} heading="About this view">

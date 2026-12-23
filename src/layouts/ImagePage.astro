@@ -40,6 +40,7 @@ import type { CatalogSize } from "@/utils/object-size";
 import {
   objectInView,
   photographedInView,
+  withSharedTrips,
   type OtherObject,
 } from "@/utils/other-objects";
 import type { PlateSolve } from "@/utils/stars";
@@ -146,8 +147,11 @@ const objectsInView =
         ...(inView.photographed
           ? [photographedInView(inView.photographed, plateSolve)]
           : []),
-        ...inView.objects.map((object) =>
-          objectInView(object, inView.main, plateSolve),
+        ...withSharedTrips(
+          inView.objects.map((object) =>
+            objectInView(object, inView.main, plateSolve),
+          ),
+          inView.objects,
         ),
         ...inView.behind.map((galaxy) =>
           galaxyBehindInView(galaxy, inView.main, plateSolve),

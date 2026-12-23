@@ -71,6 +71,11 @@ export function distanceScale(
   const telescope = scale.querySelector<HTMLElement>("[data-scale-telescope]")!;
   const starsLabel = scale.querySelector<HTMLElement>("[data-scale-stars]")!;
   const spaceLabel = scale.querySelector<HTMLElement>("[data-scale-space]")!;
+  const objectMark = scale.querySelector<HTMLElement>("[data-scale-object]")!;
+  const objectName = scale.querySelector<HTMLElement>(
+    "[data-scale-object-name]",
+  )!;
+  objectMark.hidden = true;
   const band = range.querySelector<HTMLElement>("[data-star-band]")!;
   const likelyRing = range.querySelector<HTMLElement>("[data-star-likely]")!;
   // Only on the way to another galaxy is the space past the stars
@@ -82,6 +87,8 @@ export function distanceScale(
   let wanted = at(0);
   let star: Range | undefined;
   let onGround = false;
+  // How far the thumb still is from its place, as a share of the slider.
+  let behind = 0;
 
   scale.style.setProperty("--reach", String(reach));
   scale.style.setProperty("--photograph", String(photograph));
@@ -91,7 +98,7 @@ export function distanceScale(
   slider.style.setProperty("--trip-value", String(tripEnd / reach));
 
   function placeThumb() {
-    slider.value = String(wanted / reach);
+    slider.value = String(wanted / reach + behind);
     slider.style.setProperty("--value", slider.value);
     placeBreak();
   }
@@ -152,6 +159,12 @@ export function distanceScale(
       placeThumb();
     },
 
+    /** Draws the thumb this share of the slider away from its place, while it moves there from where it was on another scale. */
+    trailBy(share: number) {
+      behind = share;
+      placeThumb();
+    },
+
     /**
      * Says where the reader is on the trip in from the ground, such as "From
      * Oklahoma, facing south on February evenings". Narrow screens leave out
@@ -187,6 +200,16 @@ export function distanceScale(
             ? ", among the Milky Way’s stars"
             : ", in intergalactic space";
       slider.setAttribute("aria-valuetext", label.textContent + part);
+    },
+
+    /** Marks where an object really is, or with nothing, clears the mark. */
+    markObject(object: { label: string; distance: number } | undefined) {
+      objectMark.hidden = !object;
+      if (!object) return;
+      const position = at(object.distance);
+      objectMark.toggleAttribute("data-past-end", position > 1);
+      objectMark.style.setProperty("--at", String(Math.min(position, 1)));
+      objectName.textContent = object.label;
     },
 
     /** Shows the range a star probably lies in, or hides it. */

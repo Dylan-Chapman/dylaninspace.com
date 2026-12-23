@@ -21,6 +21,15 @@ const PIXELS_PER_LINE = 16;
 const SPEED_MS = 100;
 const STILL_MS = 60;
 
+/** Which way the reader travels, and the point of the stage they travel toward, or its middle without one. */
+export interface Heading {
+  forward: boolean;
+  at?: { x: number; y: number };
+}
+
+/** Where each pressed pointer is on the stage, by its id. */
+export type Pressed = [number, { x: number; y: number }][];
+
 export function stageGestures(
   stage: HTMLElement,
   {
@@ -34,6 +43,8 @@ export function stageGestures(
     tripPairAt,
     lookUp,
     nameAt,
+    onPoint,
+    pressed = [],
     signal,
   }: {
     motion: Motion;
@@ -46,12 +57,16 @@ export function stageGestures(
     choose: (choice: number) => void;
     /** Starts fetching what's needed to describe a choice, before it's made. */
     prefetch: (choice: number) => void;
-    /** Called when the reader scrolls, drags or pinches the view. */
-    onTravel: () => void;
+    /** Called when the reader scrolls, drags or pinches the view, with which way they travel, if they do, and the point of the stage they travel toward. */
+    onTravel: (heading?: Heading) => void;
     /** The key of the name, star or lines of the trip's sky at a point on the stage. */
     tripPairAt: (point: { x: number; y: number }) => string | undefined;
     /** Looks up what's at an Alt-clicked spot in the dev server, and says whether it did. */
     lookUp?: (event: PointerEvent) => boolean;
+    /** Called when the mouse moves over the stage or leaves it, or the view moves under it. */
+    onPoint: () => void;
+    /** The fingers or mouse already pressed on the stage when the last view closed, which this one goes on following. */
+    pressed?: Pressed;
     signal: AbortSignal;
   },
 ) {
@@ -60,7 +75,7 @@ export function stageGestures(
   const { fromMiddle, photoPixelsPerPixel } = projection;
   const stagePoint = (event: { clientX: number; clientY: number }) =>
     pointOn(stage, event);
-  const pointers = new Map<number, { x: number; y: number }>();
+  const pointers = new Map(pressed);
 
   // What a click would choose, or -1. Over a star or an object, the cursor
   // becomes a crosshair, which shows where a click lands without covering it.
@@ -81,6 +96,7 @@ export function stageGestures(
   };
   function lookUnder() {
     looking = 0;
+    onPoint();
     const still = pointedAt && pointers.size === 0 ? pointedAt : undefined;
     const choice = still && pastTrip() ? choiceAt(still, reachOf("mouse")) : -1;
     const pair = still && !pastTrip() ? tripPairAt(still) : undefined;
@@ -104,7 +120,8 @@ export function stageGestures(
     "wheel",
     (event) => {
       event.preventDefault();
-      onTravel();
+      if (event.deltaY)
+        onTravel({ forward: event.deltaY < 0, at: stagePoint(event) });
       const unit = [1, PIXELS_PER_LINE, stage.clientHeight][event.deltaMode];
       // As in the plain viewer, scrolling up goes closer.
       const sensitivity = event.ctrlKey ? TRACKPAD_PINCH : 1;
@@ -136,6 +153,13 @@ export function stageGestures(
       aimY: wanted.y,
     };
   };
+
+  /** Follows the pointers that were already pressed, once the view is where they left it. */
+  function goOn() {
+    if (!pointers.size) return;
+    motion.held = true;
+    begin();
+  }
 
   // Where the view was over the last SPEED_MS, to measure a flick's speed.
   const recent: { time: number; pinches: number; x: number; y: number }[] = [];
@@ -170,13 +194,13 @@ export function stageGestures(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= DRAG_PX)
         tapping = false;
       if (tapping) return;
-      onTravel();
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.
         const along = alongAfterPinches(
           pinchesAt(start.along) + Math.log2(spreadOf() / start.spread),
         );
+        onTravel({ forward: along > start.along, at: now });
         const [fromX, fromY] = fromMiddle(start);
         const [toX, toY] = fromMiddle(now);
         const before = photoPixelsPerPixel(start.along);
@@ -193,6 +217,7 @@ export function stageGestures(
         remember(event.timeStamp);
         return;
       }
+      onTravel();
       const scale = photoPixelsPerPixel(wanted.along);
       const speed = dragSpeed(wanted.along);
       const x = start.aimX - (now.x - start.x) * scale * speed;
@@ -257,6 +282,10 @@ export function stageGestures(
     get hovered() {
       return hovered;
     },
+    /** The point of the stage under the mouse, if it's there and not pressed. */
+    get pointedAt() {
+      return pointedAt;
+    },
     /** The key of the name highlighted on the trip, with what it names. */
     get highlighted() {
       return tripHovered ?? tripTapped;
@@ -265,8 +294,11 @@ export function stageGestures(
     afterFrame() {
       if (pointedAt) lookAgain();
     },
-    stop() {
+    goOn,
+    /** Stops, and says which pointers are still pressed. */
+    stop(): Pressed {
       cancelAnimationFrame(looking);
+      return [...pointers];
     },
   };
 }

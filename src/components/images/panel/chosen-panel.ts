@@ -169,11 +169,14 @@ export function chosenPanel(
     part(about, "companions").hidden = true;
     // Not offered on the trip to the object itself.
     const tripTo = about.closest("dialog")?.dataset.tripTo;
-    if (object.trip && tripTo !== object.simbad) {
+    if (object.trip && tripTo !== object.trip.to) {
       tripLink.hidden = false;
-      tripLink.href = depthAddressOf({ to: object.simbad });
+      tripLink.href = depthAddressOf({ to: object.trip.to });
       tripLink.textContent = `Travel to ${object.trip.name} in 3D`;
     }
+    // Following the link hides it, so the viewer's keys need the focus.
+    if (tripLink.hidden && document.activeElement === tripLink)
+      about.closest("dialog")?.focus();
     fillSources({ simbad: object.href }, object.details);
   }
 
@@ -266,8 +269,13 @@ export function chosenPanel(
   part(about, "deselect").addEventListener("click", onClose, { signal });
   addEventListener("resize", fit, { signal });
 
+  // A panel already open was left by a view that this one goes on from, so it
+  // stays scrolled to where the reader is.
+  let leftOpen = about.hasAttribute("data-open");
+
   const open = () => {
-    scroll.scrollTop = 0;
+    if (!leftOpen) scroll.scrollTop = 0;
+    leftOpen = false;
     about.removeAttribute("data-loading");
     fit();
     about.setAttribute("data-open", "");
@@ -281,6 +289,7 @@ export function chosenPanel(
      * hiding it, so the stage doesn't change size and the panel keeps its height.
      */
     wait() {
+      if (leftOpen) return;
       about.setAttribute("data-loading", "");
       scroll.scrollTop = 0;
     },

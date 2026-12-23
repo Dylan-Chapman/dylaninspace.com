@@ -60,6 +60,25 @@ export interface StageSize {
   height: number;
 }
 
+// How much sky one pixel of the photograph spans, in radians.
+const radiansPerPixel = (solve: PlateSolve) =>
+  degreesPerPixel(solve) * RADIANS_PER_DEGREE;
+
+/** A function that says where a pixel of the photograph lies at a distance. */
+export function placeOnSky(solve: PlateSolve) {
+  const pixel = radiansPerPixel(solve);
+  return (x: number, y: number, distance: number) => {
+    const dx = (x - solve.CRPIX1) * pixel;
+    const dy = (y - solve.CRPIX2) * pixel;
+    const length = Math.hypot(dx, dy, 1);
+    return [
+      (dx / length) * distance,
+      (dy / length) * distance,
+      distance / length,
+    ];
+  };
+}
+
 export type Projection = ReturnType<typeof projectionFor>;
 
 /**
@@ -83,20 +102,8 @@ export function projectionFor(
   { lightYearsFromEarth, starsPassed }: Travel,
 ) {
   const { plateSolve: solve, width, height, distance: nebula } = photographed;
-  // How much sky one pixel of the photograph spans, in radians.
-  const pixel = degreesPerPixel(solve) * RADIANS_PER_DEGREE;
-
-  // Where a pixel of the photograph lies at a distance.
-  const place = (x: number, y: number, distance: number) => {
-    const dx = (x - solve.CRPIX1) * pixel;
-    const dy = (y - solve.CRPIX2) * pixel;
-    const length = Math.hypot(dx, dy, 1);
-    return [
-      (dx / length) * distance,
-      (dy / length) * distance,
-      distance / length,
-    ];
-  };
+  const pixel = radiansPerPixel(solve);
+  const place = placeOnSky(solve);
   // A flat plane at the object's distance is what the plate solve maps
   // evenly onto pixels, so the photograph's corners are a rectangle there.
   const onPlane = (x: number, y: number) => [
@@ -160,9 +167,10 @@ export function projectionFor(
     return keeping ? [clamp(x, keeping[0]), clamp(y, keeping[1])] : [x, y];
   }
 
-  // The reader never turns, and moves sideways only as far as keeps the
-  // photograph covering the stage, so back at Earth it's exactly as taken.
-  // Where the photograph is smaller than the stage, it stays centered.
+  // The reader never turns, and moves sideways only until an edge of the
+  // photograph is where it was from Earth, or at the stage's edge if the
+  // photograph covered the stage. So from Earth they can close in on anything
+  // under the pointer, and back at Earth the photograph is exactly as taken.
   // Away from Earth, the view goes past the edges only as far as keeping the
   // `kept` point on the stage needs.
   //
@@ -177,12 +185,12 @@ export function projectionFor(
   ): [number, number] {
     const scale = photoPixelsPerPixel(along);
     const keeping = kept && along > 0 ? middlesKeeping(kept, along) : undefined;
-    const amongStars = lightYearsFromEarth(along) < starsPassed;
+    const fromEarth = lightYearsFromEarth(along);
+    const amongStars = fromEarth < starsPassed;
     const fit = (at: number, half: number, size: number, axis: 0 | 1) => {
-      let [low, high] =
-        half >= size / 2 || amongStars
-          ? [size / 2, size / 2]
-          : [half, size - half];
+      const edgeAsFromEarth = (size / 2) * (1 - fromEarth / nebula);
+      const margin = amongStars ? size / 2 : Math.min(half, edgeAsFromEarth);
+      let [low, high] = [margin, size - margin];
       if (keeping) {
         const [lowest, highest] = keeping[axis];
         high = Math.max(high, lowest);

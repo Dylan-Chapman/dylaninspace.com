@@ -1,5 +1,6 @@
 /** What an image page says about the other objects in its photograph, and where they are on it. */
 import { simbadPageHref } from "./archive-hosts.ts";
+import { outlineAround } from "./crop.ts";
 import { countInWords } from "./number-words.ts";
 import {
   lightYearsAcross,
@@ -28,6 +29,8 @@ export interface OtherObject {
   outline?: TracedOutline;
   /** Whether the 3D view can travel to it alone, at its own distance. */
   "trip-in-3d"?: boolean;
+  /** The object whose trip in 3D takes this one in too, by the name SIMBAD knows it by. */
+  "trip-in-3d-with"?: string;
 }
 
 /** The photographed object, which the others are compared with. */
@@ -192,7 +195,7 @@ export const capitalized = (text: string) =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** Names in running text: "A", "A and B", "A, B and C". */
-const listed = (names: string[]) =>
+const listedNames = (names: string[]) =>
   names.length < 3
     ? names.join(" and ")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -206,7 +209,7 @@ const listed = (names: string[]) =>
  */
 export function alsoInView(objects: OtherObject[], main: MainObject) {
   const clauses = groupedByDistance(objects, main).map(({ objects, text }) => {
-    const names = listed(objects.map(nameInText));
+    const names = listedNames(objects.map(nameInText));
     const one = objects.length === 1;
     return text
       ? `${names} ${one ? "lies" : "lie"} ${text}`
@@ -280,6 +283,20 @@ export const tracedOutline = ({
   rotation: angle ?? 0,
 });
 
+/** A trip in 3D to one object, or to several that are close together. */
+interface ObjectTrip {
+  /** The object the trip is listed under, which its address gives. */
+  to: string;
+  /** How far away it goes, in light-years: with several objects, the middle of their distances. */
+  distance: number;
+  /** What running text and labels call where it goes. */
+  name: string;
+  label: string;
+  /** Whether it goes to more than one object. */
+  several: boolean;
+  outline: ReturnType<typeof outlineOnPhotograph>;
+}
+
 /** What the 3D view needs to show an object and describe it in the star panel. */
 export interface ObjectInView {
   wikipedia?: string;
@@ -300,17 +317,16 @@ export interface ObjectInView {
   /** Its page in SIMBAD. */
   href: string;
   outline: ReturnType<typeof outlineOnPhotograph>;
-  /**
-   * The 3D view's trip to this object alone, when the entry gives it one:
-   * how far away it is, in light-years, and what running text calls it.
-   */
-  trip?: { distance: number; name: string };
+  /** The 3D view's trip to this object, alone or with others near it, when the entry gives it one. */
+  trip?: ObjectTrip;
   /**
    * Marks a galaxy far behind the photographed object, which the entry
    * doesn't list. There can be dozens, so each is named only while it's
    * pointed at or chosen.
    */
   behind?: boolean;
+  /** Marks the photographed object itself. */
+  photographed?: boolean;
   /** Marks a galaxy behind that's hidden, which only the dev server shows, so it can be shown again. */
   hidden?: boolean;
 }
@@ -323,12 +339,16 @@ export function objectInView(
 ): ObjectInView {
   const { simbad, type, catalog, outline } = object;
   const lightYears = distanceOf(object);
+  const label = labelName(nameInText(object));
+  const shown = outline
+    ? tracedOutline(outline)
+    : outlineOnPhotograph(catalog, solve);
   // The details give what SIMBAD lists, so they leave out its distance when
   // the entry gives a different one.
   const measured = object.distance === undefined && catalog.distance;
   return {
     simbad,
-    name: labelName(nameInText(object)),
+    name: label,
     wikipedia: catalog.wikipedia,
     kind: type,
     text: distanceText(lightYears, main, catalog),
@@ -342,14 +362,60 @@ export function objectInView(
       }),
     },
     href: simbadPageHref(simbad),
-    outline: outline
-      ? tracedOutline(outline)
-      : outlineOnPhotograph(catalog, solve),
+    outline: shown,
     ...(object["trip-in-3d"] &&
       lightYears && {
-        trip: { distance: lightYears, name: nameInText(object) },
+        trip: {
+          to: simbad,
+          distance: lightYears,
+          name: nameInText(object),
+          label,
+          several: false,
+          outline: shown,
+        },
       }),
   };
+}
+
+/**
+ * The objects with each trip widened to take in the ones the entry says share
+ * it, for objects so close together that the reader would drift from one's
+ * trip to the other's.
+ */
+export function withSharedTrips(
+  inView: ObjectInView[],
+  listed: OtherObject[],
+): ObjectInView[] {
+  const sharing = Map.groupBy(
+    listed.filter((object) => object["trip-in-3d-with"]),
+    (object) => object["trip-in-3d-with"]!,
+  );
+  const shared = new Map<string, ObjectTrip>();
+  for (const [to, others] of sharing) {
+    const first = listed.find((object) => object.simbad === to);
+    if (!first) continue;
+    const objects = [first, ...others];
+    const names = objects.map(nameInText);
+    const distances = objects.flatMap((object) => distanceOf(object) ?? []);
+    const trip = {
+      to,
+      distance: (Math.min(...distances) + Math.max(...distances)) / 2,
+      name: listedNames(names),
+      label: listedNames(names.map(labelName)),
+      several: true,
+      outline: outlineAround(
+        objects.flatMap(
+          ({ simbad }) =>
+            inView.find((object) => object.simbad === simbad)?.outline ?? [],
+        ),
+      ),
+    };
+    for (const { simbad } of objects) shared.set(simbad, trip);
+  }
+  return inView.map((object) => {
+    const trip = shared.get(object.simbad);
+    return trip ? { ...object, trip } : object;
+  });
 }
 
 /** What running text calls another object: the entry's name for it, or else its catalog name, such as "NGC 5474". */
@@ -369,7 +435,10 @@ export const labelName = (name: string) =>
 export const photographedInView = (
   object: OtherObject,
   solve: PlateSolve,
-): ObjectInView => objectInView(object, { name: nameInText(object) }, solve);
+): ObjectInView => ({
+  ...objectInView(object, { name: nameInText(object) }, solve),
+  photographed: true,
+});
 
 /**
  * How far away an object is, compared with the photographed one when the

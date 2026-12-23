@@ -1,4 +1,4 @@
-/** How the view lets go of a star when the reader moves. */
+/** How the view lets go of a star when the reader moves, and what stays under the pointer. */
 import { afterEach, expect, it, vi } from "vitest";
 import { createMotion } from "./motion";
 import { projectionFor } from "./projection";
@@ -39,25 +39,34 @@ function besideStar() {
     { along: travel.alongAt(650), x: 2300, y: 1750 },
     { travel, projection, onMove() {}, onFrame: () => false },
   );
-  const star = projection.place(200, 1750, 1452);
+  const star = projection.place(-1200, 1750, 1452);
   motion.keepOnStage(star);
   motion.keepInView();
   motion.jump();
-  return { motion, travel, star, step: () => frame(16) };
+  // The leftmost the middle of the view can be without a star to keep.
+  const farthestLeft = (along: number) =>
+    projection.within(along, -Infinity, 1750)[0];
+  return {
+    motion,
+    travel,
+    projection,
+    farthestLeft,
+    star,
+    step: () => frame(16),
+  };
 }
 
 it("lets the star leave the stage as soon as the reader scrolls toward the left edge", () => {
-  const { motion, travel, star, step } = besideStar();
+  const { motion, travel, farthestLeft, star, step } = besideStar();
   const start = motion.shown.x;
-  expect(start).toBeLessThan(2300);
+  expect(start).toBeLessThan(farthestLeft(motion.shown.along));
   for (const distance of [725, 1378, 1466]) {
     motion.travelTo(travel.alongAt(distance), { anchor: { x: 1, y: 400 } });
     motion.keepInView();
-    expect(motion.wanted.x).toBe(2300);
+    expect(motion.wanted.x).toBeCloseTo(farthestLeft(motion.wanted.along));
   }
   step();
-  expect(motion.shown.x).toBeGreaterThan(start);
-  expect(motion.shown.x).toBeLessThan(2300);
+  expect(motion.shown.x).toBeLessThan(farthestLeft(motion.shown.along));
   motion.travelTo(travel.alongAt(650));
   motion.keepOnStage(star);
   motion.keepInView();
@@ -65,11 +74,36 @@ it("lets the star leave the stage as soon as the reader scrolls toward the left 
 });
 
 it("returns inside the edges when the reader drags or uses the slider", () => {
-  const { motion } = besideStar();
+  const { motion, farthestLeft } = besideStar();
   motion.navigate(motion.wanted.along, 0, 1750);
-  expect(motion.wanted.x).toBe(2300);
+  expect(motion.wanted.x).toBe(farthestLeft(motion.wanted.along));
   const { motion: sliding } = besideStar();
   sliding.glideTo(1);
   sliding.keepInView();
-  expect(sliding.wanted.x).toBe(2300);
+  expect(sliding.wanted.x).toBe(farthestLeft(sliding.wanted.along));
+});
+
+it("keeps what the reader points at under the pointer all the way from Earth", () => {
+  const { motion, projection } = besideStar();
+  const anchor = { x: 1200, y: 400 };
+  motion.position(0, 2300, 1750);
+  const underPointer = () =>
+    motion.wanted.x + 400 * projection.photoPixelsPerPixel(motion.wanted.along);
+  const pointedAt = underPointer();
+  for (let share = 0.05; share <= 1; share += 0.05) {
+    motion.travelTo(share, { anchor });
+    expect(underPointer()).toBeCloseTo(pointedAt);
+  }
+});
+
+it("goes on moving the same way when the photograph is set at another distance", () => {
+  const { motion, step } = besideStar();
+  motion.travelTo(0.4, { anchor: { x: 1200, y: 400 } });
+  step();
+  const { moment } = motion;
+  const next = besideStar();
+  next.motion.resume(moment);
+  expect(next.motion.shown.x).toBeCloseTo(motion.shown.x);
+  expect(next.motion.shown.along).toBeCloseTo(motion.shown.along);
+  expect(next.motion.wanted.along).toBeCloseTo(0.4);
 });

@@ -244,37 +244,58 @@ const STAGE_FOOT =
       </div>
     </div>
     {depth && (
-      <div
-        data-depth-only
-        hidden
-        data-depth-stage
-        role="img"
-        aria-label={alt}
-        class="relative min-h-0 flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
-      >
-        <p id={`${id}-depth-keys`} class="sr-only">
-          In the 3D view, press + and − to travel, the arrow keys to move
-          sideways, and N or Shift+N to choose the next or previous{" "}
-          {choosable(labels)}.
-        </p>
-        {/*
-            On the trip, the hint goes above the compass points along the
-            bottom. The hints hide while a star's details fill the lower part
-            of the screen, so they don't cover what's left of the photograph.
-          */}
+      <div data-depth-only hidden class="relative flex min-h-0 flex-1 flex-col">
         <div
-          class:list={[
-            STAGE_FOOT,
-            "in-data-on-trip:bottom-12 under-stage:[dialog:has([data-chosen-panel][data-more])_&]:hidden",
-          ]}
+          data-depth-stage
+          role="img"
+          aria-label={alt}
+          class="relative min-h-0 flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
         >
-          <p data-depth-loading class="label text-ink-muted">
-            Loading the 3D view…
+          <p id={`${id}-depth-keys`} class="sr-only">
+            In the 3D view, press + and − to travel, the arrow keys to move
+            sideways, and N or Shift+N to choose the next or previous{" "}
+            {choosable(labels)}.
           </p>
-          <DepthHint objects={labels} />
+          {/*
+              On the trip, the hint goes above the compass points along the
+              bottom. The hints hide while a star's details fill the lower part
+              of the screen, so they don't cover what's left of the photograph.
+            */}
+          <div
+            class:list={[
+              STAGE_FOOT,
+              "in-data-on-trip:bottom-12 under-stage:[dialog:has([data-chosen-panel][data-more])_&]:hidden",
+            ]}
+          >
+            <p data-depth-loading class="label text-ink-muted">
+              Loading the 3D view…
+            </p>
+            <DepthHint objects={labels} />
+          </div>
+          <StarMarks objects={objects} />
+          {lookupSolve && <SkyLookupNote />}
         </div>
-        <StarMarks objects={objects} />
-        {lookupSolve && <SkyLookupNote />}
+        {/* Outside the stage, which screen readers take for one image and don't look inside. */}
+        <p
+          data-headed-note
+          role="status"
+          class="label pointer-events-none absolute top-4 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 over-photograph px-2 py-1 text-center text-balance text-ink opacity-0 transition-opacity duration-500 data-shown:opacity-100"
+        ></p>
+        <div
+          data-set-distance
+          class="pointer-events-none invisible absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1 max-sm:flex-col max-sm:gap-0 over-photograph px-3 py-1 text-center opacity-0 transition-[opacity,visibility] duration-500 data-shown:visible data-shown:opacity-100"
+        >
+          <p
+            data-set-distance-text
+            role="status"
+            class="caption text-balance text-ink max-sm:max-w-64"
+          />
+          <button
+            type="button"
+            data-set-distance-button
+            class="label viewer-button pointer-events-auto underline"
+          />
+        </div>
       </div>
     )}
     {side && <SideView {...side} />}
@@ -297,7 +318,9 @@ const STAGE_FOOT =
       slot="cards"
       id={about}
       name={depth.name}
-      trips={objects.flatMap((object) => object.trip?.name ?? [])}
+      trips={objects.flatMap(({ simbad, trip }) =>
+        trip?.to === simbad ? trip.name : [],
+      )}
     />
   )}
 </ViewerDialog>

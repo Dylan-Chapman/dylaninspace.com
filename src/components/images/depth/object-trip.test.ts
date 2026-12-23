@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ObjectInView } from "@/utils/other-objects";
-import type { Stars } from "@/utils/stars";
 import type { Scene } from "./depth-view";
 import {
+  destinationAt,
   destinationsOf,
-  magnifiedAtEarth,
-  sceneForTrip,
-  solveIn,
-  starsIn,
+  headedWhileSettingOff,
+  lightYearsTo,
+  sceneSetAt,
+  shownAtAnother,
 } from "./object-trip";
 
 // As on the Flaming Star mosaic, 8,588 by 6,408 pixels.
@@ -28,11 +28,15 @@ const objectAt = (
   trip,
 });
 
-const tadpoles = objectAt(
-  "IC 410",
-  { x: 5508, y: 2593, rx: 987, ry: 1002, rotation: 0 },
-  { distance: 11_000, name: "the Tadpoles Nebula" },
-);
+const aroundTadpoles = { x: 5508, y: 2593, rx: 987, ry: 1002, rotation: 0 };
+const tadpoles = objectAt("IC 410", aroundTadpoles, {
+  to: "IC 410",
+  distance: 11_000,
+  name: "the Tadpoles Nebula",
+  label: "Tadpoles Nebula",
+  several: false,
+  outline: aroundTadpoles,
+});
 const flamingStar = objectAt("IC 405", {
   x: 3627,
   y: 5239,
@@ -40,6 +44,7 @@ const flamingStar = objectAt("IC 405", {
   ry: 1069,
   rotation: 0,
 });
+flamingStar.photographed = true;
 const cluster = objectAt("NGC 1893", {
   x: 5038,
   y: 2057,
@@ -69,82 +74,14 @@ const scene: Scene = {
   others: [flamingStar, tadpoles, cluster],
 };
 
-describe("how magnified a crop starts out", () => {
-  const crop = {
-    left: 0,
-    top: 0,
-    width: 2000,
-    height: 2000,
-    photograph: { width: 8000, height: 4000 },
-  };
-
-  it("compares how large each shows when it fits the stage", () => {
-    // The photograph fits at 5 of its pixels to the stage's 1, and the
-    // square crop, by its height, at 2.5.
-    expect(magnifiedAtEarth(crop, { width: 1600, height: 800 })).toBe(2);
-  });
-
-  it("depends on the stage's shape", () => {
-    expect(magnifiedAtEarth(crop, { width: 800, height: 800 })).toBe(4);
-  });
-});
-
-describe("the scene for a trip to one object", () => {
-  const trip = sceneForTrip(scene, "IC 410")!;
-
-  it("travels to the object at its own distance, by its name in the text", () => {
-    expect(trip.distance).toBe(11_000);
-    expect(trip.name).toBe("the Tadpoles Nebula");
-  });
-
-  it("counts the plate solve and outlines from the crop's corner", () => {
-    const crop = trip.crop!;
-    expect(trip.plateSolve.CRPIX1).toBe(4294 - crop.left);
-    expect(trip.others![1].outline.x).toBe(5508 - crop.left);
-    expect([trip.width, trip.height]).toEqual([crop.width, crop.height]);
-  });
-
-  it("keeps every object in the entry's order", () => {
-    expect(trip.others!.map((object) => object.simbad)).toEqual([
-      "IC 405",
-      "IC 410",
-      "NGC 1893",
-    ]);
-  });
-
-  it("leaves out the trip in from the ground", () => {
-    expect(trip.sky).toBeUndefined();
-  });
-
-  it("isn't offered for an object without a trip of its own, or one not in the photograph", () => {
-    expect(sceneForTrip(scene, "IC 405")).toBeUndefined();
-    expect(sceneForTrip(scene, "IC 999")).toBeUndefined();
-  });
-});
-
-it("moves the solve and the stars by the crop's corner, so a star stays on its pixel", () => {
-  const crop = {
-    left: 4000,
-    top: 1000,
-    width: 3000,
-    height: 3000,
-    photograph: mosaic,
-  };
-  const stars = {
-    x: Float32Array.of(5000),
-    y: Float32Array.of(1500),
-  } as Stars;
-  const moved = starsIn(stars, crop);
-  const solve = solveIn(scene.plateSolve, crop);
-  expect([moved.x[0], moved.y[0]]).toEqual([1000, 500]);
-  expect(moved.x[0] - solve.CRPIX1).toBe(5000 - scene.plateSolve.CRPIX1);
-});
+const destinations = destinationsOf(scene);
+const [toFlamingStar, toTadpoles] = destinations;
 
 describe("where the 3D view can travel", () => {
   it("lists the photographed object, then each object with a trip", () => {
-    expect(destinationsOf(scene)).toEqual([
-      { name: "Flaming Star Nebula", distance: 1500 },
-      { to: "IC 410", name: "IC 410", distance: 11_000 },
+    expect(destinations.map(({ to, name }) => [to, name])).toEqual([
+      [undefined, "the Flaming Star Nebula"],
+      ["IC 410", "the Tadpoles Nebula"],
     ]);
   });
 
@@ -152,5 +89,75 @@ describe("where the 3D view can travel", () => {
     expect(
       destinationsOf({ ...scene, others: [flamingStar, cluster] }),
     ).toEqual([]);
+  });
+});
+
+it("sets the whole photograph at the object's distance", () => {
+  const set = sceneSetAt(scene, toTadpoles);
+  expect(set.distance).toBe(11_000);
+  expect(set.name).toBe("the Tadpoles Nebula");
+  expect(set.plateSolve).toBe(scene.plateSolve);
+  expect(set.sky).toBe("sky.json");
+});
+
+describe("what the reader sets off toward", () => {
+  it("is the object under the pointer, or near it", () => {
+    expect(destinationAt(destinations, [5000, 2500], 0)).toBe(toTadpoles);
+    expect(destinationAt(destinations, [4400, 2593], 0)).toBeUndefined();
+    expect(destinationAt(destinations, [4400, 2593], 400)).toBe(toTadpoles);
+  });
+
+  it("is nothing over the rest of the photograph", () => {
+    expect(destinationAt(destinations, [500, 500], 400)).toBeUndefined();
+  });
+});
+
+it("rounds how far away a destination is to two figures", () => {
+  expect(lightYearsTo({ ...toTadpoles, distance: 10_960 })).toBe(
+    "11,000 light-years",
+  );
+});
+
+describe("where the reader is headed while setting off", () => {
+  const headed = (current: typeof toTadpoles, toward: number[], grown = 1.02) =>
+    headedWhileSettingOff(destinations, current, { toward, reach: 0, grown });
+
+  it("changes to another object they travel toward", () => {
+    expect(headed(toFlamingStar, [5508, 2593])).toBe(toTadpoles);
+    expect(headed(toTadpoles, [3627, 5239])).toBe(toFlamingStar);
+  });
+
+  it("stays the same over the rest of the photograph", () => {
+    expect(headed(toTadpoles, [500, 500])).toBe(toTadpoles);
+  });
+
+  it("no longer changes once the photograph has grown", () => {
+    expect(headed(toFlamingStar, [5508, 2593], 1.1)).toBe(toFlamingStar);
+  });
+});
+
+describe("an object shown at another's distance", () => {
+  const view = { middle: [5400, 2600], grown: 3, shorterSide: 2100 };
+
+  it("is noticed once the reader has come to look at it", () => {
+    expect(shownAtAnother(destinations, toFlamingStar, view)).toBe(toTadpoles);
+    expect(
+      shownAtAnother(destinations, toTadpoles, {
+        ...view,
+        middle: [3627, 5239],
+      }),
+    ).toBe(toFlamingStar);
+  });
+
+  it("isn't noticed at its own distance", () => {
+    expect(shownAtAnother(destinations, toTadpoles, view)).toBeUndefined();
+  });
+
+  it("isn't noticed from Earth, off to the side, or while it's small", () => {
+    const shown = (change: Partial<typeof view>) =>
+      shownAtAnother(destinations, toFlamingStar, { ...view, ...change });
+    expect(shown({ grown: 1 })).toBeUndefined();
+    expect(shown({ middle: [5508, 3400] })).toBeUndefined();
+    expect(shown({ shorterSide: 6400 })).toBeUndefined();
   });
 });

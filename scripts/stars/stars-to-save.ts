@@ -1,5 +1,5 @@
 /** Leaving out the faintest stars of a photograph that has very many. */
-import { cropAround, type Crop } from "../../src/utils/crop.ts";
+import { cropAround, outlineAround, type Crop } from "../../src/utils/crop.ts";
 import {
   scaledOutline,
   scaleOf,
@@ -24,6 +24,7 @@ interface Entry {
       simbad: string;
       outline?: TracedOutline;
       "trip-in-3d"?: boolean;
+      "trip-in-3d-with"?: string;
     }[];
   };
 }
@@ -32,14 +33,26 @@ interface Entry {
 export function cropsWithTrips(entry: Entry, file: Size): Crop[] {
   const { NAXIS1: width, NAXIS2: height } = entry["plate-solve"];
   const scale = scaleOf({ width, height }, file);
-  return (entry.object?.others ?? [])
+  const others = entry.object?.others ?? [];
+  const outlineOf = ({ simbad, outline }: (typeof others)[number]) => {
+    if (!outline)
+      throw new Error(
+        `${simbad} has a trip in 3D, so it needs an outline for the script to keep the faint stars around it.`,
+      );
+    return tracedOutline(scaledOutline(outline, scale));
+  };
+  return others
     .filter((other) => other["trip-in-3d"])
-    .map(({ simbad, outline }) => {
-      if (!outline)
-        throw new Error(
-          `${simbad} has a trip in 3D, so it needs an outline for the script to keep the faint stars around it.`,
-        );
-      return cropAround(tracedOutline(scaledOutline(outline, scale)), file);
+    .map((first) => {
+      const sharing = others.filter(
+        (other) => other["trip-in-3d-with"] === first.simbad,
+      );
+      return cropAround(
+        sharing.length
+          ? outlineAround([first, ...sharing].map(outlineOf))
+          : outlineOf(first),
+        file,
+      );
     });
 }
 

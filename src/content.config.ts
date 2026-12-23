@@ -175,6 +175,13 @@ const images = defineCollection({
                    * one. It needs the object's `distance`.
                    */
                   "trip-in-3d": z.boolean().optional(),
+                  /**
+                   * Shares the trip of another object, given by its `simbad`
+                   * name, for two so close together on the photograph that
+                   * the reader would drift from one's trip to the other's.
+                   * The trip goes midway between their distances.
+                   */
+                  "trip-in-3d-with": z.string().optional(),
                 }),
               )
               .optional(),
@@ -307,11 +314,28 @@ const images = defineCollection({
       .refine(
         (data) =>
           !data.object?.others?.some(
-            (other) => other["trip-in-3d"] && !other.distance,
+            (other) =>
+              (other["trip-in-3d"] || other["trip-in-3d-with"]) &&
+              !other.distance,
           ),
         {
           message:
             "An object with a trip in 3D needs its distance, since the trip is placed there.",
+          path: ["object", "others"],
+        },
+      )
+      .refine(
+        ({ object }) =>
+          (object?.others ?? []).every(
+            ({ "trip-in-3d-with": shared }) =>
+              !shared ||
+              object?.others?.some(
+                (other) => other.simbad === shared && other["trip-in-3d"],
+              ),
+          ),
+        {
+          message:
+            "An object's trip-in-3d-with needs the simbad name of another object listed with trip-in-3d.",
           path: ["object", "others"],
         },
       )

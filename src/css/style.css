@@ -169,6 +169,12 @@
   );
 }
 
+/* The dark backing of words over a photograph. */
+@utility over-photograph {
+  background-color: --alpha(var(--color-night-950) / 70%);
+  border-radius: var(--radius-md);
+}
+
 /* A button in a viewer's bar, in its text's color until it's pointed at or pressed. */
 @layer components {
   .viewer-button {

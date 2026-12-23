@@ -64,7 +64,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   "Trip" on its own can also mean a trip to one object, so say which one when both could be meant.
   Instead of: flyover, zoom-in, intro animation.
 - **Trip to one object:** A way through the 3D view to one of the other objects in the photograph, at that object's own distance, such as the trip to the Tadpoles.
-  The entry gives an object one with `trip-in-3d`, and the reader chooses it under "Traveling to".
+  The entry gives an object one with `trip-in-3d`, and the reader chooses it by traveling toward the object from Earth.
   Instead of: object flight, destination view.
 - **Plate solve:** Where a photograph points on the sky and how much of it each pixel spans, found by matching the photograph's stars to a catalog.
   "In the sky" and the observation log work out where the photograph is in the sky from it, and the 3D view uses it to place each star on the photograph.

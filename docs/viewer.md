@@ -182,6 +182,7 @@ The slider under the stage covers distance from Earth in even steps of light-yea
 Clicking the slider, pressing Home or End, or dragging the thumb glides there at a steady pace, as if the reader scrolled there quickly, rather than cutting to it, so a long jump still shows the way it covers.
 A glide goes more slowly on the trip in from the ground, where the view turns and narrows at once.
 Dragging moves stars a short way ahead of the reader as far as the pointer moves, and stops at the photograph's edges.
+Where the photograph doesn't fill the stage, the view can still move toward its sides, until an edge is where it was from Earth, so the reader can close in on something near the edge from the first scroll without seeing more of the dark beside the photograph than they did from Earth.
 Pinching travels the same number of light-years each time the fingers spread twice as far apart, and less near the photograph, so the photograph grows by the same modest amount each time rather than suddenly.
 After a quick drag or pinch, the view keeps moving at the speed the fingers left it and slows to a stop, as a flicked page does; touching it again stops it.
 The slider stops as close as the reader can come, and the scale it sits on runs a little farther, past a mark at the photograph's true distance, so the reader can see how far short of the photograph they stop.
@@ -205,20 +206,34 @@ Among the stars, the reader can't drag the view sideways: a pixel of the photogr
 The 3D view places the whole photograph at the photographed object's distance, so in a photograph whose clouds lie at very different distances, such as the Flaming Star mosaic, the trip ends long before the farther ones.
 So an entry can give an object it lists a trip of its own with `trip-in-3d`, such as the Tadpoles, far behind the Flaming Star.
 The entry chooses, rather than every object far enough apart getting one, since a cluster inside a nebula would get a trip nearly the same as the nebula's, and only a few parts of a photograph are worth the trip.
-That trip crops the photograph around the object, with room around it, and places the crop at the object's own distance, so the reader travels through the stars in front of it all the way to it.
-The crop leaves out the rest of the photograph, which lies at other distances, rather than showing it at the wrong one.
-It's at least a third of the photograph's shorter side, so a small object's trip still has room to travel among its stars.
-Since the crop already starts out magnified, its trip stops where it's as magnified as the whole photograph at the end of its own trip, so it's no blurrier, though it always grows at least twice as large.
-The trip in from the ground ends at the whole photograph, so a trip to one object starts at Earth.
-Its address names the object, as `#3d?to=IC%20410`, so it can be shared.
+Objects close together can share a trip, as the Spider and the Fly do, with `trip-in-3d-with` on the others.
+It goes to the middle of their distances, since the reader would otherwise drift from one's trip to the other's.
 
-The 3D view presents these as one view with more than one place to travel to, not as separate views.
-A choice beside the distance, "Traveling to", lists the photographed object first and then each object with a trip.
-Each gives its distance too, such as "Tadpoles Nebula, 11,000 light-years", so the reader sees why each is a trip of its own.
-On a phone the choice shows the name only and goes on a line of its own, where it's shortened to "To" on the narrowest screens and a name too long is cut short, but its list, which opens in the phone's own picker, still gives each distance.
-The About card says it in a sentence too, only on an image with more than one trip: the object lies at a very different distance from the photographed one, so it gets a trip of its own, through the part of the photograph around it.
-Choosing one changes the address, so Back returns to the last one, and the labels stay as they were.
-Closing the viewer goes back over all of them at once, so Back then leaves the page rather than opening the viewer again.
+A flat photograph can only be at one distance at a time, so a trip to one object sets the whole photograph at that object's distance.
+Placing each object at its own distance instead would show the stars and the clouds moving apart in ways the photograph can't back up.
+The rest of the photograph dims around the object with a wide, soft edge, since it isn't really at that distance, while the stars stay bright.
+
+The reader chooses a trip by traveling toward it, with no list to pick from.
+From Earth the photograph looks the same at any distance, so leaving Earth with the pointer on an object, or near it, sets the photograph at that object's distance without a visible change.
+Anywhere else, the photograph is at the photographed object's distance.
+At Earth, "Traveling to" beside the distance names where the reader would go from where the mouse is, and a brief note names an object with a trip as they set off.
+For about the first four turns of a mouse wheel, traveling toward another object still changes the choice, since a first scroll often comes before the reader has decided where to go.
+The photograph keeps its size then, so the reader ends up where they'd be if they had aimed there from the start.
+Empty sky doesn't change it.
+Coming back to Earth lets go of the choice.
+A trip chosen by a link holds until the reader has left Earth and come back.
+
+Later on, a reader can still come to look at an object while the photograph is at another's distance.
+Once they stop with it large and near the middle, a line at the top says how far away it really is, with a button that shows it there.
+It's one short line, since it covers the photograph just as the reader looks closely at it.
+Meanwhile a mark on the scale shows where the object really is, after a break if that's past the scale's end.
+The button leaves the reader where they are and moves the photograph back, so they still travel through the stars in between.
+If they're already past the object, the photograph keeps its size and they move back instead.
+For ten seconds afterward, the same place offers the way back to the last distance, at the spot the reader left.
+A chosen star's or object's panel stays open through all of this, and only its text changes.
+
+A trip's address names the object, as `#3d?to=IC%20410`, so it can be shared.
+The About card explains the trips too, only on an image with more than one.
 The Distances view, which shows how far apart they are, links to each trip under its print, and an object's panel, in either view, links to its trip as "Travel to the Tadpoles Nebula in 3D".
 
 ## Choosing a star
@@ -345,6 +360,8 @@ The whole trip happens at Earth: the view only narrows, from the open sky down t
 So the slider gives the trip its own stretch at the start, drawn as a wedge narrowing to a telescope, rather than a stretch of distance, and the distances start at the telescope.
 The slider moves evenly through the trip, and Home goes back to the ground.
 Traveling in pauses at Earth, so the photograph exactly as it was taken registers before the stars start passing; only a link to a view past Earth goes straight there.
+Scrolling back out stops there too, and a little longer when it's all one scroll, since the reader often only wants the whole photograph back, and the turn to the horizon would take them by surprise.
+It never waits more than about a second, so a reader who keeps scrolling always gets to the ground.
 The photograph shows inside its frame the whole way, however small, so the reader always sees what they're closing in on rather than an empty outline.
 So the reader sees where the photograph is in their own sky before seeing it up close, and the first panel and the 3D view become one movement rather than two separate pictures.
 

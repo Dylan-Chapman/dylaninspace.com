@@ -63,7 +63,7 @@ src/components/general/    the SEO head tags
 src/utils/                 plain functions with no Astro imports: seeded random numbers, glyph forms,
                            the moon's phase, reference card text, the sizes and distances of
                            photographed objects and the others in view, the part of a
-                           photograph a trip shows, where labels go, where the archives are
+                           photograph around an object with a trip, where labels go, where the archives are
                            served, reading and writing an image's star data, and the names of the files a
                            recording's spectrogram is saved in.
                            sky/ works out where a photograph is in the sky from its plate solve,
@@ -357,7 +357,7 @@ Each object's place on the photograph is its catalog outline from the `catalog.j
 The viewer's labels and 3D view outline the other objects the same way.
 Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
 An entry leaves out one that's part of another it lists with `hide-in-side-view`.
-An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-trip.ts` crops the 3D view's scene around it and lists the places the 3D view can travel to, and the side view's prints link to each.
+An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-trip.ts` lists the objects whose distance the 3D view can set the photograph at and works out which one the reader is headed to, and the side view's prints link to each.
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.

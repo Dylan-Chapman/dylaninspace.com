@@ -1,9 +1,9 @@
 /** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
-import type { Crop } from "@/utils/crop";
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
 import { program, rgbOf } from "@/utils/webgl";
-import type { Edges } from "./projection";
+import { inRadians } from "../shared/outline";
+import type { Shot } from "./arrival";
 import { placedOnCanvas, type StageOnCanvas } from "./stage-on-canvas";
 import {
   FLOATS_PER_STAR,
@@ -64,17 +64,12 @@ export async function loadTexture(
   return texture;
 }
 
-/** What a frame is drawn from: where the reader is and how large things are. */
-export interface Frame {
-  /** How far the photograph with its stars has faded to the starless one with the drawn stars, from 0 to 1. */
-  fade: number;
-  eye: number[];
-  aim: number[];
+/** What a frame is drawn from: what the view shows and how large things are. */
+export interface Frame extends Shot {
   /** How far the view reaches above and below its middle, per unit of distance. */
   tanHalf: number;
   /** How many pixels of the canvas one pixel of the photograph spans, at the photograph's distance from Earth. */
   pixelsPerPixel: number;
-  edges: Edges;
   /** The chosen star's place in the list of stars, or -1. */
   chosen: number;
   /**
@@ -93,49 +88,35 @@ export function createRenderer(
     starless,
     width,
     height,
-    onPlane,
-    crop,
     stars,
     background,
   }: {
     /** The photograph with its stars, and the starless one. */
     photograph: WebGLTexture;
     starless: WebGLTexture;
-    /** The photograph's size in pixels, and where a pixel of it lies in space. */
+    /** The photograph's size in pixels. */
     width: number;
     height: number;
-    onPlane: (x: number, y: number) => number[];
-    /** The part of the photographs to draw, when it's cut from larger ones. */
-    crop?: Crop;
     /** The stars' vertices. */
     stars: Float32Array;
     /** The color around the photograph, as a CSS color. */
     background: string;
   },
 ) {
-  const corners = [
-    [0, 0],
-    [width, 0],
-    [0, height],
-    [width, height],
-  ];
-  const { left = 0, top = 0 } = crop ?? {};
-  const whole = crop?.photograph ?? { width, height };
-  const photoVertices = new Float32Array(
-    corners.flatMap(([x, y]) => [
-      ...onPlane(x, y),
-      (left + x) / whole.width,
-      (top + y) / whole.height,
-    ]),
-  );
+  // prettier-ignore
+  const photoVertices = new Float32Array([
+    0, 0,
+    width, 0,
+    0, height,
+    width, height,
+  ]);
   const starCount = stars.length / FLOATS_PER_STAR;
   const [red, green, blue] = rgbOf(background);
 
   const photoProgram = program(gl, PHOTO_VERTEX, PHOTO_FRAGMENT);
   const starProgram = program(gl, STAR_VERTEX, STAR_FRAGMENT);
   const photoShape = shape(gl, photoProgram.program, photoVertices, [
-    ["position", 3],
-    ["corner", 2],
+    ["pixel", 2],
   ]);
   const starShape = shape(gl, starProgram.program, stars, STAR_ATTRIBUTES);
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
@@ -143,43 +124,59 @@ export function createRenderer(
   function draw({
     fade,
     eye,
-    aim,
+    toward,
     tanHalf,
+    photo,
+    headed,
     pixelsPerPixel,
-    edges,
     chosen,
     screen,
     stage,
   }: Frame) {
     const canvas = gl.canvas as HTMLCanvasElement;
-    const { width, height } = canvas;
-    const fromEarth = multiply(
-      perspective(tanHalf, stage.width / stage.height, eye, aim),
-      lookingFrom(eye),
+    const placed = placedOnCanvas(
+      stage,
+      canvas.clientWidth,
+      canvas.clientHeight,
     );
-    const onStage = screen
+    const onCanvas = screen
       ? multiply(
+          placed,
           movedOnStage(screen, stage.clientWidth, stage.clientHeight),
-          fromEarth,
         )
-      : fromEarth;
+      : placed;
     const viewProjection = multiply(
-      placedOnCanvas(stage, canvas.clientWidth, canvas.clientHeight),
-      onStage,
+      onCanvas,
+      multiply(
+        perspective(tanHalf, stage.width / stage.height, toward),
+        lookingFrom(eye),
+      ),
     );
+    const photoProjection = multiply(onCanvas, flatOnStage(photo, stage));
 
-    gl.viewport(0, 0, width, height);
+    gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(red, green, blue, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.disable(gl.BLEND);
     gl.useProgram(photoProgram.program);
     gl.uniformMatrix4fv(
-      photoProgram.uniforms("viewProjection"),
+      photoProgram.uniforms("onCanvas"),
       false,
-      viewProjection,
+      photoProjection,
     );
+    gl.uniform2f(photoProgram.uniforms("size"), width, height);
     gl.uniform1f(photoProgram.uniforms("fade"), fade);
+    gl.uniform1f(photoProgram.uniforms("dim"), headed?.dim ?? 0);
+    if (headed) {
+      const { x, y, rx, ry, rotation } = inRadians(headed.outline);
+      gl.uniform4f(photoProgram.uniforms("outline"), x, y, rx, ry);
+      gl.uniform2f(
+        photoProgram.uniforms("turn"),
+        Math.cos(rotation),
+        Math.sin(rotation),
+      );
+    }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, photograph);
     gl.activeTexture(gl.TEXTURE1);
@@ -189,50 +186,61 @@ export function createRenderer(
     gl.bindVertexArray(photoShape);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    if (!(fade > 0)) return;
     gl.enable(gl.BLEND);
-    // Each star brightens what's behind it by its share of the room left
-    // before white, as the measured stars on the photograph do.
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
-    gl.useProgram(starProgram.program);
-    gl.uniformMatrix4fv(
-      starProgram.uniforms("viewProjection"),
-      false,
-      viewProjection,
-    );
-    gl.uniform3fv(starProgram.uniforms("eye"), eye);
-    gl.uniform1f(starProgram.uniforms("fade"), fade);
-    gl.uniform1f(starProgram.uniforms("pixelsPerPixel"), pixelsPerPixel);
-    gl.uniform1f(starProgram.uniforms("screenPixel"), window.devicePixelRatio);
-    gl.uniform1f(starProgram.uniforms("largestPoint"), largestPoint);
-    gl.bindVertexArray(starShape);
-    // Stars are drawn only over the photograph, since the dark past its edges
-    // is sky that wasn't photographed. The chosen star is drawn wherever it
-    // is, so its ring never circles nothing.
-    gl.enable(gl.SCISSOR_TEST);
-    scissorTo(edges, stage);
-    if (chosen >= 0 && chosen < starCount) {
-      gl.drawArrays(gl.POINTS, 0, chosen);
-      gl.drawArrays(gl.POINTS, chosen + 1, starCount - chosen - 1);
-      gl.disable(gl.SCISSOR_TEST);
+    if (fade > 0) drawStars();
+    // The chosen star is drawn wherever it is, so its ring never circles
+    // nothing.
+    if (fade > 0 && chosen >= 0 && chosen < starCount) {
+      useStars();
       gl.drawArrays(gl.POINTS, chosen, 1);
-    } else {
-      gl.drawArrays(gl.POINTS, 0, starCount);
     }
-    gl.disable(gl.SCISSOR_TEST);
+
+    function useStars() {
+      // Each star brightens what's behind it by its share of the room left
+      // before white, as the measured stars on the photograph do.
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+      gl.useProgram(starProgram.program);
+      gl.uniformMatrix4fv(
+        starProgram.uniforms("viewProjection"),
+        false,
+        viewProjection,
+      );
+      gl.uniform3fv(starProgram.uniforms("eye"), eye);
+      gl.uniform1f(starProgram.uniforms("fade"), fade);
+      gl.uniform1f(starProgram.uniforms("pixelsPerPixel"), pixelsPerPixel);
+      gl.uniform1f(
+        starProgram.uniforms("screenPixel"),
+        window.devicePixelRatio,
+      );
+      gl.uniform1f(starProgram.uniforms("largestPoint"), largestPoint);
+      gl.bindVertexArray(starShape);
+    }
+
+    // Stars are drawn only over the photograph, since the dark past its edges
+    // is sky that wasn't photographed.
+    function drawStars() {
+      useStars();
+      gl.enable(gl.SCISSOR_TEST);
+      scissorTo(photo, stage);
+      const split = chosen >= 0 && chosen < starCount ? chosen : starCount;
+      gl.drawArrays(gl.POINTS, 0, split);
+      if (split < starCount)
+        gl.drawArrays(gl.POINTS, split + 1, starCount - split - 1);
+      gl.disable(gl.SCISSOR_TEST);
+    }
   }
 
-  function scissorTo(edges: Edges, stage: StageOnCanvas) {
+  function scissorTo({ x, y, scale }: Shot["photo"], stage: StageOnCanvas) {
     const canvas = gl.canvas as HTMLCanvasElement;
     const ratio = canvas.width / canvas.clientWidth;
     const across = (at: number) =>
-      (at + stage.left + stage.clientWidth / 2) * ratio;
+      ((at - x) / scale + stage.left + stage.clientWidth / 2) * ratio;
     const down = (at: number) =>
-      (at + stage.top + stage.clientHeight / 2) * ratio;
-    const left = Math.max(0, Math.floor(across(edges.left)));
-    const right = Math.min(canvas.width, Math.ceil(across(edges.right)));
-    const top = Math.max(0, Math.floor(down(edges.top)));
-    const bottom = Math.min(canvas.height, Math.ceil(down(edges.bottom)));
+      ((at - y) / scale + stage.top + stage.clientHeight / 2) * ratio;
+    const left = Math.max(0, Math.floor(across(0)));
+    const right = Math.min(canvas.width, Math.ceil(across(width)));
+    const top = Math.max(0, Math.floor(down(0)));
+    const bottom = Math.min(canvas.height, Math.ceil(down(height)));
     // WebGL counts rows up from the bottom of the canvas.
     gl.scissor(
       left,
@@ -242,13 +250,7 @@ export function createRenderer(
     );
   }
 
-  return {
-    draw,
-    /** Frees the view's memory on the GPU. */
-    close() {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    },
-  };
+  return { draw };
 }
 
 /** Vertices interleaved as named attributes of the given sizes. */
@@ -291,30 +293,38 @@ function lookingFrom(eye: number[]) {
 
 /**
  * A perspective projection showing `tanHalf` above and below the middle of
- * the view, per unit of distance, shifted rather than turned so that
- * `center` stays in the middle and the photograph stays a flat rectangle
+ * the view, per unit of distance, shifted rather than turned so that what's
+ * `toward` stays in the middle and the photograph stays a flat rectangle
  * facing the reader. Nothing nearer than a tenth of a light-year is shown.
  */
-function perspective(
-  tanHalf: number,
-  aspect: number,
-  eye: number[],
-  center: number[],
-) {
+function perspective(tanHalf: number, aspect: number, toward: number[]) {
   const near = 0.1;
-  // Far enough for every star and for the photograph, however far it is:
-  // `center` is on it.
-  const far = Math.max(FARTHEST_SAVED, 2 * center[2]);
+  const far = 2 * FARTHEST_SAVED;
   const f = 1 / tanHalf;
-  const ahead = center[2] - eye[2];
-  const shiftX = ((f / aspect) * (center[0] - eye[0])) / ahead;
-  const shiftY = (-f * (center[1] - eye[1])) / ahead;
+  const shiftX = (f / aspect) * toward[0];
+  const shiftY = -f * toward[1];
   // prettier-ignore
   return [
     f / aspect, 0, 0, 0,
     0, f, 0, 0,
     shiftX, shiftY, (far + near) / (near - far), -1,
     0, 0, (2 * far * near) / (near - far), 0,
+  ];
+}
+
+/** The matrix that lays the photograph flat on the stage, from its own pixels. */
+function flatOnStage(
+  { x, y, scale }: Shot["photo"],
+  { clientWidth, clientHeight }: StageOnCanvas,
+) {
+  const across = 2 / scale / clientWidth;
+  const down = -2 / scale / clientHeight;
+  // prettier-ignore
+  return [
+    across, 0, 0, 0,
+    0, down, 0, 0,
+    0, 0, 1, 0,
+    -x * across, -y * down, 0, 1,
   ];
 }
 
@@ -351,19 +361,29 @@ function multiply(a: ArrayLike<number>, b: ArrayLike<number>) {
 }
 
 const PHOTO_VERTEX = `#version 300 es
-uniform mat4 viewProjection;
-in vec3 position;
-in vec2 corner;
+uniform mat4 onCanvas;
+uniform vec2 size;
+in vec2 pixel;
 out vec2 at;
 void main() {
-  at = corner;
-  gl_Position = viewProjection * vec4(position, 1.0);
+  at = pixel / size;
+  gl_Position = onCanvas * vec4(pixel, 0.0, 1.0);
 }`;
 
-// The photograph with its stars, fading to the starless one as the drawn
-// stars fade in.
+// Away from the object the reader is headed to, the photograph dims to this
+// share of its brightness, starting inside the object's outline and reaching
+// it this many times as far out. Chosen by eye on IC 410, whose clouds run on
+// into the rest of the photograph.
+const DIMMED = 0.3;
+const DIM_FROM = 0.8;
+const DIM_TO = 2.2;
+
 const PHOTO_FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float;
+uniform vec2 size;
+uniform vec4 outline;
+uniform vec2 turn;
+uniform float dim;
 uniform sampler2D photograph;
 uniform sampler2D starless;
 uniform float fade;
@@ -371,4 +391,11 @@ in vec2 at;
 out vec4 color;
 void main() {
   color = mix(texture(photograph, at), texture(starless, at), fade);
+  if (dim > 0.0) {
+    vec2 off = at * size - outline.xy;
+    vec2 along = vec2(dot(off, turn), dot(off, vec2(-turn.y, turn.x)));
+    float farOut = length(along / outline.zw);
+    float dimmed = dim * smoothstep(${DIM_FROM.toFixed(2)}, ${DIM_TO.toFixed(2)}, farOut);
+    color.rgb *= mix(1.0, ${DIMMED.toFixed(2)}, dimmed);
+  }
 }`;

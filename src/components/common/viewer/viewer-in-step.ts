@@ -24,8 +24,11 @@ export function viewerInStep(
 ) {
   // The address of what the viewer shows, as the browser writes it.
   let shown = "";
-  function showAddress(address: string) {
+  const willShow = (address: string) => {
     shown = new URL(address, location.href).hash;
+  };
+  function showAddress(address: string) {
+    willShow(address);
     if (!dialog.open) {
       openFullScreen(dialog);
       onOpen();
@@ -60,7 +63,12 @@ export function viewerInStep(
       // While it's open, the step comes first, so a change of address as the
       // new view shows can't replace the one the reader is leaving.
       const wasOpen = dialog.open;
-      if (wasOpen) addViewerStep(address);
+      if (wasOpen) {
+        // Adding the step reports a change of address at once, which would
+        // otherwise show it a first time here and again below.
+        willShow(address);
+        addViewerStep(address);
+      }
       showAddress(address);
       if (!wasOpen) addViewerStep(address);
     },

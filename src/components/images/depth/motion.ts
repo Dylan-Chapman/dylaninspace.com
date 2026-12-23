@@ -1,5 +1,5 @@
 /** Moves the reader, easing toward where they want to be and drawing only while something moves. */
-import { earthPause } from "./earth-pause";
+import { earthPause, type EarthPause } from "./earth-pause";
 import { easedToward } from "./ease";
 import { glideStep } from "./glide";
 import type { Projection, Spot } from "./projection";
@@ -29,6 +29,28 @@ export interface Coast {
   x: number;
   y: number;
 }
+
+/** How the reader is moving, for another view to go on from. Shares are of the way to the photograph. */
+export interface Moment {
+  shown: { share: number; x: number; y: number };
+  wanted: { share: number; x: number; y: number };
+  glide?: { to: number; pace: number; moving: number };
+  coast?: Coast;
+  /** Whether a chosen star or object is kept on the stage. */
+  keeping: boolean;
+  pause: EarthPause;
+}
+
+/** The moment, stopped `share` of the way to the photograph instead. */
+export const stoppedAt = (
+  { shown, wanted, keeping, pause }: Moment,
+  share: number,
+): Moment => ({
+  shown: { ...shown, share },
+  wanted: { ...wanted, share },
+  keeping,
+  pause,
+});
 
 export type Motion = ReturnType<typeof createMotion>;
 
@@ -60,7 +82,7 @@ export function createMotion(
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const pause = earthPause(-wayStart);
+  let pause = earthPause(-wayStart);
   const tripPace = -pinchesAt(wayStart) / WHOLE_TRIP_GLIDE_MS;
 
   let frame = 0;
@@ -164,7 +186,12 @@ export function createMotion(
     if (withoutPause) pause.end();
     const allowed = withoutPause
       ? along
-      : pause.limit(wanted.along, along, performance.now());
+      : pause.limit(
+          wanted.along,
+          along,
+          performance.now(),
+          glide !== undefined,
+        );
     wanted.along = Math.min(1, Math.max(wayStart, allowed));
     [wanted.x, wanted.y] = projection.within(wanted.along, x, y, kept);
     onMove();
@@ -183,6 +210,41 @@ export function createMotion(
     /** Where the reader is headed along the way, at the end of a glide. */
     get headingTo() {
       return glide?.to ?? wanted.along;
+    },
+    /** How the reader is moving now. */
+    get moment(): Moment {
+      const at = ({ along, x, y }: Spot) => ({
+        share: travel.shareAt(along),
+        x,
+        y,
+      });
+      return {
+        shown: at(shown),
+        wanted: at(wanted),
+        glide: glide && { ...glide, to: travel.shareAt(glide.to) },
+        coast,
+        keeping: kept !== undefined,
+        pause,
+      };
+    },
+    /** Goes on from how the reader was moving in a view with the photograph set at another distance. */
+    resume(moment: Moment) {
+      const { alongAtShare } = travel;
+      const spotOf = ({ share, x, y }: Moment["shown"]) => ({
+        along: alongAtShare(share),
+        x,
+        y,
+      });
+      if (!moment.keeping) kept = undefined;
+      const { along, x, y } = spotOf(moment.wanted);
+      motion.position(along, x, y, true);
+      Object.assign(shown, spotOf(moment.shown));
+      glide = moment.glide && {
+        ...moment.glide,
+        to: alongAtShare(moment.glide.to),
+      };
+      ({ coast, pause } = moment);
+      onMove();
     },
     redraw,
     moveTo,
@@ -209,8 +271,8 @@ export function createMotion(
      * Moves the reader to a point along the way, with the middle of the view
      * at a point of the photograph, as near it as the photograph's edges
      * allow. Moving the view any other way stops it coasting or gliding.
-     * Travel in from the ground pauses at Earth, unless `withoutPause` says
-     * the reader came from a link to a view past it.
+     * Travel through Earth pauses there, unless `withoutPause` says the
+     * reader came from a link to a view on its other side.
      */
     position(along: number, x: number, y: number, withoutPause = false) {
       coast = undefined;
@@ -239,7 +301,7 @@ export function createMotion(
     },
     /**
      * Travels to a point along the way at a steady pace, as if the reader
-     * scrolled there, pausing at Earth on the way in from the ground.
+     * scrolled there, pausing at Earth on the way through.
      */
     glideTo(along: number) {
       if (reducedMotion.matches) return motion.travelTo(along);
