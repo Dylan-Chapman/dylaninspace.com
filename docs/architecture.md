@@ -277,6 +277,7 @@ Its code loads only when a reader opens it.
 
 `npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
 It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
+The recordings' `_template.mdx` has the steps for adding one, from the recorder's WAV on.
 The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each frequency in a short stretch of sound, `spectrogram.ts` does that across the recording, and `loudness.ts` turns those strengths into loudness from 0 to 1.
 The loudest sounds above 300 Hz set where 1 is, since wind across a microphone rumbles below that and can be much louder than everything else.
 `src/utils/frequency-scale.ts` spaces frequencies about as far apart as they sound, for both the script and the landscape's frequency handles.
@@ -285,6 +286,7 @@ The image has 100 columns for each second, finer than the landscape's lines, and
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
 
 The page shows a still landscape, an image `still-landscape.ts` draws when the site is built, in one shape for wide screens and one for screens held upright.
+It's about twice as many pixels across as the page is wide, so it stays sharp on high-density screens.
 It draws the nearest line first and keeps the highest place reached in each column of pixels, so near ridges hide those behind them without WebGL.
 That works only seen from the front, where every line runs straight across.
 `preview-names.ts` stands the moments' names over it.

@@ -3,7 +3,7 @@ import type { Loudness } from "./loudness";
 import { momentTip, stillLandscape } from "./still-landscape";
 
 const SECONDS = 10;
-const SHAPE = { width: 400, height: 110, softness: 1 };
+const SHAPE = { width: 200, height: 160, softness: 0.6, nameRoom: 0.25 };
 const [COLUMNS, ROWS] = [100, 100];
 
 interface Sound {
@@ -55,9 +55,9 @@ const later = { at: 6, frequency: 0.5, reach: 0.15, loud: 1 };
 it("draws a sound as a bright ridge, where its moment's name points", () => {
   const recording = recordingOf([early]);
   const tip = momentTip(recording, SECONDS, { at: 4.8 }, SHAPE);
-  const ridge = lightNear(stillLandscape(recording, SECONDS, SHAPE), tip);
+  const ridge = lightNear(stillLandscape(recording, SECONDS, SHAPE, true), tip);
   const silence = lightNear(
-    stillLandscape(recordingOf([]), SECONDS, SHAPE),
+    stillLandscape(recordingOf([]), SECONDS, SHAPE, true),
     tip,
   );
   expect(ridge).toBeGreaterThan(2 * silence);
@@ -65,12 +65,17 @@ it("draws a sound as a bright ridge, where its moment's name points", () => {
 
 it("hides a ridge behind a taller one nearer the front", () => {
   const tip = momentTip(recordingOf([early]), SECONDS, { at: 4.8 }, SHAPE);
-  const shown = stillLandscape(recordingOf([early]), SECONDS, SHAPE);
-  const hidden = stillLandscape(recordingOf([early, later]), SECONDS, SHAPE);
+  const shown = stillLandscape(recordingOf([early]), SECONDS, SHAPE, true);
+  const hidden = stillLandscape(
+    recordingOf([early, later]),
+    SECONDS,
+    SHAPE,
+    true,
+  );
   expect(lightNear(hidden, tip)).toBeLessThan(lightNear(shown, tip) / 2);
 });
 
 it("leaves the sky above the landscape empty", () => {
-  const light = stillLandscape(recordingOf([early]), SECONDS, SHAPE);
+  const light = stillLandscape(recordingOf([early]), SECONDS, SHAPE, true);
   expect(Math.max(...light.subarray(0, SHAPE.width * 5))).toBe(0);
 });

@@ -2,7 +2,7 @@
 import {
   cameraFor,
   closestTo,
-  restsAbove,
+  roomIn,
   sizeFor,
   VIEWS,
   type Angles,
@@ -75,10 +75,11 @@ export async function startLandscape(
   function momentNow(): Moment {
     const { angles, running } = pose;
     const aspect = view.clientWidth / view.clientHeight;
-    const size = sizeFor(aspect);
+    const room = roomIn(view.clientHeight, names.any);
+    const size = sizeFor(aspect, angles.turn, room);
     const closest = Math.min(RUNNING_SPAN, seconds);
     return {
-      camera: cameraFor(angles, aspect, size, restsAbove(view.clientHeight)),
+      camera: cameraFor(angles, aspect, size, room),
       size,
       edge: mix(seconds, audio.currentTime, running),
       span: seconds * (closest / seconds) ** running,

@@ -1,4 +1,5 @@
 /** Where the reader looks at the landscape from, and where its points land on the screen. */
+import { SLOPES_BELOW } from "./surface";
 
 export type Point = [x: number, y: number, z: number];
 
@@ -10,6 +11,10 @@ export interface Angles {
 
 /** Half the landscape's width, its height and half its length. */
 export type HalfSize = Point;
+
+// The landscape slopes to the ground toward its lowest and highest
+// frequencies, so nothing stands tall outside this share of its width.
+const TALL_WITHIN = 1 - 2 * SLOPES_BELOW;
 
 const OVERHEAD = Math.PI / 2;
 const LOWEST_TILT = 0.12;
@@ -34,88 +39,125 @@ export const closestTo = (goal: Angles, { turn, tilt }: Angles): Angles => ({
   tilt,
 });
 
-/** Wide enough for the front edge to fill a view of this shape. */
-export const sizeFor = (aspect: number): HalfSize => [
-  Math.min(3.6, Math.max(1.1, aspect * 1.2)),
-  0.8,
-  1.7,
-];
+/**
+ * The landscape's size in a view of this shape. Whichever way runs across the
+ * view is stretched or narrowed until the landscape fills both the width and
+ * the height it has, so the size changes as the landscape turns.
+ */
+export function sizeFor(aspect: number, turn: number, room: Room): HalfSize {
+  const wideness = aspect / (1 - room.above - room.below);
+  const across = Math.min(3.6, Math.max(0.6, WIDTH_TO_FILL * wideness));
+  const away = 1.7;
+  const turned = Math.sin(turn) ** 2;
+  return [
+    across + (away - across) * turned,
+    0.8,
+    away + (across - away) * turned,
+  ];
+}
 
 const LENS = 1 / Math.tan((32 * Math.PI) / 360);
 const NEAR = 0.1;
 const FAR = 60;
-// Room left beside the landscape, and above it for the names.
-const SIDE_ROOM = 1.03;
-const UPRIGHT_ROOM = 1.3;
-const RESTS_AT = -0.86;
-const NEAREST = 2;
+// Found by trying values until the front view filled both ways.
+const WIDTH_TO_FILL = 0.68;
+const SIDE_ROOM = 0.03;
+const RESTS_AT = 0.07;
+const ROOM_ABOVE = 0.04;
+const CLOSEST = 0.5;
 const FARTHEST = 40;
 
-// In pixels, for the labels under the front edge.
+// In pixels, for the labels under the front edge, and for the names above.
 const LABEL_ROOM = 38;
+const NAME_ROOM = 104;
+const MOST_NAME_ROOM = 0.3;
 
-/** Where the landscape rests in a view this many pixels high, with room for the labels under it. */
-export const restsAbove = (height: number) =>
-  Math.max(RESTS_AT, (2 * LABEL_ROOM) / height - 1);
+/** The space kept clear above and below the landscape, in shares of the view's height. */
+export interface Room {
+  above: number;
+  below: number;
+}
+
+/** The space to keep clear in a view this many pixels high, for the labels under the landscape and any names above it. */
+export const roomIn = (height: number, named: boolean): Room => ({
+  above: named ? Math.min(MOST_NAME_ROOM, NAME_ROOM / height) : ROOM_ABOVE,
+  below: Math.max(RESTS_AT, LABEL_ROOM / height),
+});
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /**
- * The matrix, in WebGL's column order, that fits the whole landscape in a view
- * of this shape. Its lowest corner rests at `restsAt`, from -1 at the bottom of
- * the view to 1 at the top.
+ * The matrix, in WebGL's column order, that shows the whole landscape as large
+ * as it can be in a view of this shape. It's centered across the view, and its
+ * lowest corner rests just above the room kept below it.
  */
 export function cameraFor(
   { turn, tilt }: Angles,
   aspect: number,
   size: HalfSize,
-  restsAt = RESTS_AT,
+  room: Room,
 ) {
   const [sinTurn, cosTurn] = [Math.sin(turn), Math.cos(turn)];
   const [sinTilt, cosTilt] = [Math.sin(tilt), Math.cos(tilt)];
   const right: Point = [cosTurn, 0, -sinTurn];
   const up: Point = [-sinTurn * sinTilt, cosTilt, -cosTurn * sinTilt];
   const back: Point = [sinTurn * cosTilt, sinTilt, cosTurn * cosTilt];
-  const center: Point = [0, size[1] * 0.35, 0];
-
   const corners = [-1, 1].flatMap((x) =>
     [0, 1].flatMap((y) =>
-      [-1, 1].map((z): Point => [
-        x * size[0],
-        y * size[1] - center[1],
-        z * size[2],
-      ]),
+      [-1, 1].map((z) => {
+        const within = y === 0 ? 1 : TALL_WITHIN;
+        const corner: Point = [x * within * size[0], y * size[1], z * size[2]];
+        return {
+          across: (dot(corner, right) * LENS) / aspect,
+          upward: dot(corner, up) * LENS,
+          nearer: dot(corner, back),
+        };
+      }),
     ),
   );
-  const distance = corners.reduce((farthest, corner) => {
-    const across = (Math.abs(dot(corner, right)) * LENS * SIDE_ROOM) / aspect;
-    const upward = Math.abs(dot(corner, up)) * LENS * UPRIGHT_ROOM;
-    return Math.max(farthest, dot(corner, back) + Math.max(across, upward));
-  }, NEAREST);
-  const away = Math.min(FARTHEST, distance);
+  /** Where the landscape's edges are in the view, seen from this far away. */
+  const edgesFrom = (away: number) => {
+    const lefts = corners.map((c) => c.across / (away - c.nearer));
+    const heights = corners.map((c) => c.upward / (away - c.nearer));
+    return {
+      left: Math.min(...lefts),
+      right: Math.max(...lefts),
+      bottom: Math.min(...heights),
+      top: Math.max(...heights),
+    };
+  };
 
-  const lowest = Math.min(
-    ...corners.map(
-      (corner) => (dot(corner, up) * LENS) / (away - dot(corner, back)),
-    ),
-  );
-  const drop = restsAt - lowest;
+  // The view is 2 across and 2 high. Halving the distances left to try each
+  // time finds the closest that fits.
+  let near = Math.max(...corners.map((c) => c.nearer)) + CLOSEST;
+  let away = FARTHEST;
+  for (let i = 0; i < 24; i++) {
+    const middle = (near + away) / 2;
+    const { left, right, bottom, top } = edgesFrom(middle);
+    const fits =
+      right - left <= 2 - 2 * SIDE_ROOM &&
+      top - bottom <= 2 - 2 * (room.above + room.below);
+    if (fits) away = middle;
+    else near = middle;
+  }
+  const edges = edgesFrom(away);
+  const shift = -(edges.left + edges.right) / 2;
+  const drop = 2 * room.below - 1 - edges.bottom;
 
   const depth = (FAR + NEAR) / (NEAR - FAR);
   const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);
   const columns = [0, 1, 2].flatMap((axis) => [
-    (right[axis] * LENS) / aspect,
+    (right[axis] * LENS) / aspect - shift * back[axis],
     up[axis] * LENS - drop * back[axis],
     back[axis] * depth,
     -back[axis],
   ]);
-  const backShift = -dot(center, back) - away;
   return new Float32Array([
     ...columns,
-    (-dot(center, right) * LENS) / aspect,
-    -dot(center, up) * LENS - drop * backShift,
-    backShift * depth + depthShift,
-    -backShift,
+    shift * away,
+    drop * away,
+    depthShift - away * depth,
+    away,
   ]);
 }
 

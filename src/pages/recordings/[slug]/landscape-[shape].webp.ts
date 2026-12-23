@@ -26,6 +26,7 @@ export const GET: APIRoute = async ({ props }) => {
     await loudnessOf(props.recording),
     seconds,
     shape,
+    props.recording.data.moments.length > 0,
   );
   const drawing = await sharp({
     create: { width, height, channels: 3, background: STARLIGHT },

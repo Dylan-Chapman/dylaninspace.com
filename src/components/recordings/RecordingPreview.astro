@@ -29,8 +29,8 @@ const { audio, spectrogram, drawings, names } = Astro.props;
 const { wide, narrow } = PREVIEW_SHAPES;
 ---
 
-<section aria-label="Recording">
-  {/* As wide as the screen, unless that would push the title off the first one. */}
+<section class="landscape:page-width" aria-label="Recording">
+  {/* As wide as the page, or as a screen held upright, unless that would push the title off the first screen. */}
   <div
     class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
     style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
@@ -78,7 +78,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
       role="img"
       aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
     ></div>
-    <p class="caption page-width mt-4 text-center text-balance">
+    <p class="caption mt-4 px-6 text-center text-balance">
       Time runs from left to right and frequency from low to high, and brighter
       is louder.
     </p>

@@ -65,7 +65,7 @@ export function landscapeNames(view: HTMLElement, loudness: Loudness) {
     return standNames(shown, { width, peaksEnd, share });
   }
 
-  return { place, frequencyAt };
+  return { any: names.length > 0, place, frequencyAt };
 }
 
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */

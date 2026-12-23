@@ -5,7 +5,7 @@ import {
   frontEdge,
   onScreen,
   frequencyNear,
-  restsAbove,
+  roomIn,
   sizeFor,
   turnedBy,
   VIEWS,
@@ -15,10 +15,12 @@ import type { Point } from "./camera";
 const PHONE = 375 / 500;
 const DESKTOP = 1000 / 670;
 const WIDE = 1920 / 620;
+const HEIGHT = 620;
+const ROOM = roomIn(HEIGHT, true);
 
 function look(view: keyof typeof VIEWS, aspect: number) {
-  const size = sizeFor(aspect);
-  const camera = cameraFor(VIEWS[view], aspect, size);
+  const size = sizeFor(aspect, VIEWS[view].turn, ROOM);
+  const camera = cameraFor(VIEWS[view], aspect, size, ROOM);
   return ([x, y, z]: Point) =>
     onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
 }
@@ -30,18 +32,41 @@ describe.each([
 ])("the landscape on %s", (_, aspect) => {
   it.each(["front", "side"] as const)("is all in view from the %s", (view) => {
     const place = look(view, aspect);
-    for (const x of [-1, 1]) {
-      for (const y of [0, 1]) {
-        for (const z of [-1, 1]) {
-          const { left, top } = place([x, y, z]);
-          expect(left).toBeGreaterThan(0);
-          expect(left).toBeLessThan(1);
-          expect(top).toBeGreaterThan(0);
-          expect(top).toBeLessThan(1);
-        }
+    // Sounds stand lower toward the ends, so none is this tall there.
+    for (const [x, y] of [
+      [-1, 0],
+      [1, 0],
+      [-0.72, 1],
+      [0.72, 1],
+    ]) {
+      for (const z of [-1, 1]) {
+        const { left, top } = place([x, y, z]);
+        expect(left).toBeGreaterThan(0);
+        expect(left).toBeLessThan(1);
+        expect(top).toBeGreaterThan(0);
+        expect(top).toBeLessThan(1);
       }
     }
   });
+
+  it.each(["front", "side"] as const)(
+    "nearly fills the width or the height it's given from the %s",
+    (view) => {
+      const place = look(view, aspect);
+      const corners = [-1, 1].flatMap((x) =>
+        [-1, 1].flatMap((z) => [place([x, 0, z]), place([x * 0.72, 1, z])]),
+      );
+      const reach = (side: "left" | "top") => {
+        const places = corners.map((corner) => corner[side]);
+        return Math.max(...places) - Math.min(...places);
+      };
+      const heightGiven = 1 - ROOM.above - ROOM.below;
+      expect(
+        Math.max(reach("left"), reach("top") / heightGiven),
+      ).toBeGreaterThan(0.95);
+      expect(reach("left")).toBeGreaterThan(0.85);
+    },
+  );
 
   it("has a level front edge that nearly fills the width", () => {
     const place = look("front", aspect);
@@ -66,11 +91,12 @@ it("has later sounds to the right, seen from the side", () => {
 it("leaves room for the labels under it, even on a phone held sideways", () => {
   const height = 245;
   const aspect = 812 / height;
-  const size = sizeFor(aspect);
-  const camera = cameraFor(VIEWS.front, aspect, size, restsAbove(height));
+  const room = roomIn(height, true);
+  const size = sizeFor(aspect, 0, room);
+  const camera = cameraFor(VIEWS.front, aspect, size, room);
   const { top } = frontEdge(camera, size, 0);
   expect((1 - top) * height).toBeGreaterThan(34);
-  expect(restsAbove(700)).toBe(restsAbove(900));
+  expect(roomIn(700, true).below).toBe(roomIn(900, true).below);
 });
 
 it("can't be tilted past overhead or below the ground", () => {
@@ -82,8 +108,8 @@ it.each(["front", "side"] as const)(
   "finds the frequency under a place on the front edge, seen from the %s",
   (view) => {
     const [width, height] = [1000, 640];
-    const size = sizeFor(width / height);
-    const camera = cameraFor(VIEWS[view], width / height, size);
+    const size = sizeFor(width / height, VIEWS[view].turn, ROOM);
+    const camera = cameraFor(VIEWS[view], width / height, size, ROOM);
     for (const frequency of [0, 0.3, 1]) {
       const { left, top } = frontEdge(camera, size, frequency);
       const place = { x: left * width, y: top * height, width, height };

@@ -117,6 +117,7 @@ It returns to the whole recording at the end, and "Whole recording" in the bar s
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use the arrow keys.
+It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
 A sentence at the top says what can be done with the landscape until the reader does it, and the rest is left to the "About" card.

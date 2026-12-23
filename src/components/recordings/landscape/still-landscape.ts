@@ -5,18 +5,17 @@ import { peakAfter } from "./moment-peak";
 import { endsAt, heightOf, lightOf } from "./surface";
 
 const LINES = 150;
-const POINTS_ACROSS = 720;
+const MOST_POINTS_ACROSS = 720;
 // Lower than in the viewer, since nothing is under its front edge.
-const RESTS_AT = -0.97;
+const ROOM_BELOW = 0.015;
+const ROOM_ABOVE = 0.04;
 
-interface Size {
+/** A drawing's size in pixels, how quickly its lines fade to their sides, and the share of its height to keep clear for any names. */
+export interface Shape {
   width: number;
   height: number;
-}
-
-/** A drawing's size in pixels, and how quickly its lines fade to their sides. */
-export interface Shape extends Size {
   softness: number;
+  nameRoom: number;
 }
 
 /**
@@ -25,17 +24,18 @@ export interface Shape extends Size {
  * are softer, since a phone shows it smaller.
  */
 export const PREVIEW_SHAPES = {
-  wide: { width: 2400, height: 660, softness: 1 },
-  narrow: { width: 1200, height: 1200, softness: 1.6 },
+  wide: { width: 2400, height: 940, softness: 1, nameRoom: 0.25 },
+  narrow: { width: 1200, height: 1200, softness: 1.6, nameRoom: 0.35 },
 } satisfies Record<string, Shape>;
 
 export type PreviewShape = keyof typeof PREVIEW_SHAPES;
 
 /** Where a sound lands in the drawing, as shares of its width and height from the top left. */
-function placeIn({ width, height }: Size) {
+function placeIn({ width, height, nameRoom }: Shape, named: boolean) {
   const aspect = width / height;
-  const size = sizeFor(aspect);
-  const camera = cameraFor(VIEWS.front, aspect, size, RESTS_AT);
+  const room = { above: named ? nameRoom : ROOM_ABOVE, below: ROOM_BELOW };
+  const size = sizeFor(aspect, VIEWS.front.turn, room);
+  const camera = cameraFor(VIEWS.front, aspect, size, room);
   return ([x, y, z]: Point) =>
     onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
 }
@@ -50,10 +50,12 @@ export function stillLandscape(
   loudness: Loudness,
   seconds: number,
   shape: Shape,
+  named: boolean,
 ) {
   const { width, height, softness } = shape;
   const reach = softness * 3;
-  const place = placeIn(shape);
+  const pointsAcross = Math.min(MOST_POINTS_ACROSS, width);
+  const place = placeIn(shape, named);
   const { lines, rows, values } = loudestAtLines(loudness, seconds / LINES);
   const light = new Float32Array(width * height);
   const horizon = new Float32Array(width).fill(height);
@@ -67,8 +69,8 @@ export function stillLandscape(
   };
 
   for (let line = LINES; line >= 0; line--) {
-    const points = Array.from({ length: POINTS_ACROSS }, (_, i) => {
-      const frequency = i / (POINTS_ACROSS - 1);
+    const points = Array.from({ length: pointsAcross }, (_, i) => {
+      const frequency = i / (pointsAcross - 1);
       const loud = loudAt(line, frequency);
       const { left, top } = place([
         frequency * 2 - 1,
@@ -133,10 +135,13 @@ export function momentTip(
   loudness: Loudness,
   seconds: number,
   { at, frequency: near }: { at: number; frequency?: number },
-  size: Size,
+  shape: Shape,
 ) {
   const { time, frequency, loudness: loud } = peakAfter(loudness, at, near);
-  return placeIn(size)([
+  return placeIn(
+    shape,
+    true,
+  )([
     frequency * 2 - 1,
     heightOf(loud) * endsAt(frequency),
     (time / seconds) * 2 - 1,
