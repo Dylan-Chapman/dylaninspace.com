@@ -18,6 +18,7 @@ import { goingOnFrom, type Keeping } from "./going-on";
 import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
 import { createMotion, type Moment } from "./motion";
+import { isAimedAt } from "./object-trip";
 import { projectionFor } from "./projection";
 import { starDetailsFrom } from "../shared/star-details";
 import { createSteering } from "./steering";
@@ -175,10 +176,23 @@ export function openDepthView(
       },
     },
   );
-  const steering = createSteering(
-    motion,
-    () => others[choices.objectOf(chosen)]?.outline ?? headed,
-  );
+  // The keys and the slider head for one object of a trip to several, since
+  // up close there may be nothing to see midway between them.
+  const targets = () => {
+    const outline = others[choices.objectOf(chosen)]?.outline;
+    return outline ? [outline] : headed ? distances!.current.each : [];
+  };
+  const steering = createSteering(motion, {
+    targets,
+    targetAt(at) {
+      const pixel = projection.onPhotograph(
+        motion.wanted,
+        projection.fromMiddle(at),
+      );
+      const scale = projection.photoPixelsPerPixel(motion.wanted.along);
+      return targets().find((outline) => isAimedAt(outline, pixel, scale));
+    },
+  });
   const scale = distanceScale(controls, nebula, travel, {
     galaxy: scene.galaxy ?? false,
     onSlide: (along) => {

@@ -89,6 +89,23 @@ const BRIGHT = 0.75;
 const FINGERTIP = 28;
 
 /**
+ * Whether a pixel of the photograph is on the object inside an outline, where
+ * a pixel of the stage spans `scale` of the photograph's.
+ */
+export function isAimedAt(
+  { rx, ry, ...outline }: ObjectInView["outline"],
+  pixel: number[],
+  scale: number,
+) {
+  const large = (radius: number) =>
+    Math.max(radius * BRIGHT, FINGERTIP * scale);
+  return isInside(
+    inRadians({ ...outline, rx: large(rx), ry: large(ry) }),
+    pixel,
+  );
+}
+
+/**
  * The destination the reader aims at with a pixel of the photograph, where a
  * pixel of the stage spans `scale` of the photograph's.
  */
@@ -97,17 +114,10 @@ export function aimedAt(
   [x, y]: number[],
   scale: number,
 ): Destination | undefined {
-  const large = (radius: number) =>
-    Math.max(radius * BRIGHT, FINGERTIP * scale);
   return destinations
     .flatMap((destination) =>
       destination.each
-        .filter(({ rx, ry, ...outline }) =>
-          isInside(inRadians({ ...outline, rx: large(rx), ry: large(ry) }), [
-            x,
-            y,
-          ]),
-        )
+        .filter((outline) => isAimedAt(outline, [x, y], scale))
         .map((at) => ({ destination, off: Math.hypot(at.x - x, at.y - y) })),
     )
     .toSorted((a, b) => a.off - b.off)[0]?.destination;

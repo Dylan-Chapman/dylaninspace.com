@@ -227,8 +227,9 @@ A trip chosen by a link holds until the reader has left Earth and come back.
 Followed from partway to another object, the link goes on from there, with the photograph the same size, rather than sending the reader back to Earth first.
 
 The keys and the slider have no pointer to aim with, so going forward they head for the chosen object, or else the object the trip goes to, and bring it to the middle of the view as soon as the photograph's edges allow.
+On a trip to several objects, they head for the one the reader last scrolled or pinched toward, or else the first, since up close there may be nothing to see midway between them.
 So a keyboard reader chooses a trip by choosing its object with N and pressing +, and the slider takes the same trip.
-Once the reader has dragged the view, moved it with the arrows or scrolled toward something, the keys and the slider go straight ahead instead, until they choose an object or come back to Earth.
+Once the reader has dragged the view, moved it with the arrows or scrolled or pinched toward something else, the keys and the slider go straight ahead instead, until they choose an object or come back to Earth.
 
 Later on, a reader can still come to look at an object while the photograph is at another's distance.
 Once they stop with it large, and near the middle or where they were scrolling toward, a line at the top says how far away it really is, with a button that shows it there.

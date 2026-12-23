@@ -2,22 +2,40 @@
 import type { Heading } from "./gestures";
 import type { Motion } from "./motion";
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 export type Steering = ReturnType<typeof createSteering>;
 
 export function createSteering(
   motion: Motion,
-  /** The middle of the chosen object, in the photograph's pixels, or else of the one a trip goes to, if there is either. */
-  target: () => { x: number; y: number } | undefined,
+  {
+    targets,
+    targetAt,
+  }: {
+    /** The middles of the chosen object, in the photograph's pixels, or else of the ones a trip goes to, if there are any. */
+    targets: () => Point[];
+    /** The one of those at a point of the stage, if any. */
+    targetAt: (at: Point) => Point | undefined;
+  },
 ) {
   let heading: Heading | undefined;
   // Whether the reader has moved the view sideways themselves, or toward
-  // something under the pointer, since leaving Earth or choosing an object.
+  // something else under the pointer, since leaving Earth or choosing an object.
   let steered = false;
+  // Which of the targets the reader last traveled toward.
+  let aimed: Point | undefined;
   // Whether the mouse says where the reader would go, rather than the object
   // they've chosen since they last moved it.
   let byMouse = true;
 
-  const headingFor = () => (steered ? undefined : target());
+  function headingFor() {
+    if (steered) return undefined;
+    const now = targets();
+    return now.find((target) => target === aimed) ?? now[0];
+  }
 
   // Heads for `along` without a pointer, and says what for.
   function headTo(along: number) {
@@ -25,6 +43,11 @@ export function createSteering(
     heading = { forward };
     byMouse = false;
     return forward ? headingFor() : undefined;
+  }
+
+  function straighten() {
+    steered = false;
+    aimed = undefined;
   }
 
   return {
@@ -48,7 +71,8 @@ export function createSteering(
     /** Follows the reader as they scroll or pinch toward a point, or without one, move the view sideways. */
     steer(toward?: Heading) {
       heading = toward;
-      steered = true;
+      aimed = toward?.at && targetAt(toward.at);
+      steered = !aimed;
       byMouse = true;
     },
     mouseMoved() {
@@ -56,7 +80,7 @@ export function createSteering(
     },
     /** Heads for an object the reader has just chosen. */
     objectChosen() {
-      steered = false;
+      straighten();
       byMouse = false;
     },
     /** Lets the mouse say where the reader would go again, once no object is chosen. */
@@ -66,11 +90,9 @@ export function createSteering(
     /** Starts over, as when a link moves the reader. */
     reset() {
       heading = undefined;
-      steered = false;
+      straighten();
     },
     /** Lets the keys head for the target again, as at Earth, where the view is always the whole photograph. */
-    straighten() {
-      steered = false;
-    },
+    straighten,
   };
 }

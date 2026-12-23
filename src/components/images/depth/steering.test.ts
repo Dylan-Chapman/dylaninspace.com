@@ -73,7 +73,10 @@ function atEarth(
       },
     },
   );
-  const steering = createSteering(motion, () => chosen()?.outline);
+  const steering = createSteering(motion, {
+    targets: () => chosen()?.each ?? [],
+    targetAt: ({ x }) => chosen()?.each.find((outline) => outline.x === x),
+  });
   if (chosen()) steering.objectChosen();
   let headed = near;
   let pointed = near;
@@ -147,6 +150,26 @@ describe("what traveling forward without a pointer heads for", () => {
     expect(steering.headingFor()).toBeUndefined();
     steering.objectChosen();
     expect(steering.headingFor()).toBe(far.outline);
+  });
+
+  it("is still that object after a scroll or pinch toward it, but not toward something else", () => {
+    const { steering } = atEarth(far);
+    steering.steer({ forward: true, at: { x: 3600, y: 900 } });
+    expect(steering.headingFor()).toBe(far.outline);
+    steering.steer({ forward: true, at: { x: 300, y: 600 } });
+    expect(steering.headingFor()).toBeUndefined();
+  });
+});
+
+describe("what a trip to several objects heads for", () => {
+  const [first, second] = [near.outline!, far.outline!];
+  const pair = { ...far, each: [first, second] };
+
+  it("is the first of them, or the one the reader last traveled toward", () => {
+    const { steering } = atEarth(pair);
+    expect(steering.headingFor()).toBe(first);
+    steering.steer({ forward: true, at: { x: second.x, y: second.y } });
+    expect(steering.headingFor()).toBe(second);
   });
 });
 
