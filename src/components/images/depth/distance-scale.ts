@@ -187,10 +187,15 @@ export function distanceScale(
         onGround = false;
         placeBreak();
       }
-      label.textContent =
+      const where =
         lightYears < NEAR_EARTH
-          ? "You’re at Earth"
-          : `You’re ${lightYearsInWords(lightYears)} ${LIGHT_YEARS} from Earth`;
+          ? "at Earth"
+          : `${lightYearsInWords(lightYears)} ${LIGHT_YEARS} from Earth`;
+      // Left out on narrow screens, so five digits still fit on one line.
+      const wide = document.createElement("span");
+      wide.className = "max-sm:hidden";
+      wide.textContent = "You’re ";
+      label.replaceChildren(wide, where);
       // The labels under the scale are hidden from screen readers, so the
       // slider's value says which part of the scale the reader is in.
       const part =
@@ -199,7 +204,7 @@ export function distanceScale(
           : lightYears < starsPassed
             ? ", among the Milky Way’s stars"
             : ", in intergalactic space";
-      slider.setAttribute("aria-valuetext", label.textContent + part);
+      slider.setAttribute("aria-valuetext", `You’re ${where}${part}`);
     },
 
     /** Marks where an object really is, or with nothing, clears the mark. */

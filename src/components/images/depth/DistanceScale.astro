@@ -19,7 +19,7 @@ import Telescope from "@lucide/astro/icons/telescope";
 <label class="label flex flex-col gap-2 border-t border-rule px-4 pt-3 pb-4 text-ink-muted data-labeled:pb-5 has-[[data-depth-destination]:not([hidden])]:pb-5">
   <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <output data-depth-distance class="text-ink" aria-live="off">
-      You’re at Earth
+      <span class="max-sm:hidden">You’re </span>at Earth
     </output>
     {/*
       For a photograph whose objects lie at very different distances, where

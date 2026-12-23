@@ -8,7 +8,7 @@ import {
 } from "./arrival";
 
 // The Tadpoles, as large at the Flaming Star's distance as at their own.
-const photo = { x: 5508, y: 2593, scale: 0.9 };
+const photo = { x: 4521, y: 1591, scale: 0.9 };
 const toward = [0.01, -0.005];
 const atFlamingStar: Shot = { eye: [2, -4, 1060], toward, photo, fade: 1 };
 const atTadpoles: Shot = { eye: [20, -40, 9716], toward, photo, fade: 1 };
@@ -24,7 +24,7 @@ describe("the view partway to another distance", () => {
     expect(shotBetween(elsewhere, atTadpoles, 0)).toEqual(elsewhere);
     const end = shotBetween(elsewhere, atTadpoles, 1);
     expect(end.eye).toEqual(atTadpoles.eye);
-    expect(end.photo.x).toBeCloseTo(5508);
+    expect(end.photo.x).toBeCloseTo(4521);
     expect(end.photo.scale).toBeCloseTo(0.9);
   });
 
@@ -70,7 +70,7 @@ describe("a move to another distance", () => {
 });
 
 describe("the dimming around the object the reader is headed to", () => {
-  const outline = { x: 5508, y: 2593, rx: 987, ry: 1002, rotation: 0 };
+  const outline = { x: 4521, y: 1591, rx: 987, ry: 1002, rotation: 0 };
   const tadpoles = { outline, dim: 1 };
   const spider = { outline: { ...outline, x: 7000 }, dim: 1 };
 

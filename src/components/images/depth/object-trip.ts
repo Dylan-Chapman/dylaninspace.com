@@ -15,7 +15,9 @@ export interface Destination {
   several: boolean;
   /** How far away it is, in light-years. */
   distance: number;
+  /** The outline around all of it, and around each object in it. */
   outline?: ObjectInView["outline"];
+  each: ObjectInView["outline"][];
 }
 
 /**
@@ -26,15 +28,24 @@ export interface Destination {
 export function destinationsOf(scene: Scene): Destination[] {
   const others = scene.others ?? [];
   const trips = others.flatMap(({ simbad, trip }) =>
-    trip?.to === simbad ? [trip] : [],
+    trip?.to === simbad
+      ? {
+          ...trip,
+          each: others
+            .filter((object) => object.trip?.to === trip.to)
+            .map(({ outline }) => outline),
+        }
+      : [],
   );
   if (!trips.length) return [];
+  const outline = others.find((object) => object.photographed)?.outline;
   const photographed: Destination = {
     name: scene.name,
     label: labelName(scene.name),
     several: false,
     distance: scene.distance,
-    outline: others.find((object) => object.photographed)?.outline,
+    outline,
+    each: outline ? [outline] : [],
   };
   return [photographed, ...trips];
 }
@@ -49,19 +60,36 @@ export const sceneSetAt = (
 export const lightYearsTo = ({ distance }: Destination) =>
   `${markName(Number(distance.toPrecision(2)))} light-years`;
 
-/** The destination at a pixel of the photograph, or within `reach` pixels of it, whose middle is nearest. */
-export function destinationAt(
+// An outline goes around an object's faint edge, so the reader aims at the
+// object within this share of it. Chosen by eye.
+const BRIGHT = 0.75;
+// The radius of the smallest area to aim at, in pixels of the stage, so a
+// fingertip can hit a small object.
+const FINGERTIP = 28;
+
+/**
+ * The destination the reader aims at with a pixel of the photograph, where a
+ * pixel of the stage spans `scale` of the photograph's.
+ */
+export function aimedAt(
   destinations: Destination[],
   [x, y]: number[],
-  reach: number,
+  scale: number,
 ): Destination | undefined {
-  const off = ({ outline }: Destination) =>
-    outline ? Math.hypot(outline.x - x, outline.y - y) : Infinity;
+  const large = (radius: number) =>
+    Math.max(radius * BRIGHT, FINGERTIP * scale);
   return destinations
-    .filter(
-      ({ outline }) => outline && isInside(inRadians(outline), [x, y], reach),
+    .flatMap((destination) =>
+      destination.each
+        .filter(({ rx, ry, ...outline }) =>
+          isInside(inRadians({ ...outline, rx: large(rx), ry: large(ry) }), [
+            x,
+            y,
+          ]),
+        )
+        .map((at) => ({ destination, off: Math.hypot(at.x - x, at.y - y) })),
     )
-    .toSorted((a, b) => off(a) - off(b))[0];
+    .toSorted((a, b) => a.off - b.off)[0]?.destination;
 }
 
 // Until the photograph has grown this many times, about four turns of a mouse
@@ -78,18 +106,18 @@ export function headedWhileSettingOff(
   current: Destination,
   {
     toward,
-    reach,
+    scale,
     grown,
   }: {
-    /** The photograph's pixel the reader travels toward, and how near it an object counts. */
+    /** The photograph's pixel the reader travels toward, and how many of its pixels a pixel of the stage spans. */
     toward: number[];
-    reach: number;
+    scale: number;
     /** How many times larger the photograph is than from Earth. */
     grown: number;
   },
 ): Destination {
   if (grown >= SETTING_OFF) return current;
-  return destinationAt(destinations, toward, reach) ?? current;
+  return aimedAt(destinations, toward, scale) ?? current;
 }
 
 // Before the reader seems to have come to look at an object, it fills at least
@@ -121,14 +149,13 @@ export function shownAtAnother(
     shorterSide: number;
   },
 ): Destination | undefined {
-  const at = destinationAt(destinations, middle, 0);
-  if (!at?.outline || at.distance === current.distance) return undefined;
-  const { rx, ry } = at.outline;
-  const central = inRadians({
-    ...at.outline,
-    rx: rx * CENTERED,
-    ry: ry * CENTERED,
+  if (grown < GROWN) return undefined;
+  const at = destinations.find(({ outline }) => {
+    if (!outline) return false;
+    const { rx, ry } = outline;
+    const central = { ...outline, rx: rx * CENTERED, ry: ry * CENTERED };
+    const large = 2 * Math.sqrt(rx * ry) >= FILLS * shorterSide;
+    return large && isInside(inRadians(central), middle);
   });
-  const large = 2 * Math.sqrt(rx * ry) >= FILLS * shorterSide;
-  return grown >= GROWN && large && isInside(central, middle) ? at : undefined;
+  return at?.distance === current.distance ? undefined : at;
 }

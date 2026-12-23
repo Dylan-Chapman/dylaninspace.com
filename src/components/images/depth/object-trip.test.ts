@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ObjectInView } from "@/utils/other-objects";
 import type { Scene } from "./depth-view";
 import {
-  destinationAt,
+  aimedAt,
   destinationsOf,
   headedWhileSettingOff,
   lightYearsTo,
@@ -28,7 +28,7 @@ const objectAt = (
   trip,
 });
 
-const aroundTadpoles = { x: 5508, y: 2593, rx: 987, ry: 1002, rotation: 0 };
+const aroundTadpoles = { x: 4521, y: 1591, rx: 987, ry: 1002, rotation: 0 };
 const tadpoles = objectAt("IC 410", aroundTadpoles, {
   to: "IC 410",
   distance: 11_000,
@@ -38,16 +38,16 @@ const tadpoles = objectAt("IC 410", aroundTadpoles, {
   outline: aroundTadpoles,
 });
 const flamingStar = objectAt("IC 405", {
-  x: 3627,
-  y: 5239,
+  x: 2184,
+  y: 4170,
   rx: 1443,
   ry: 1069,
   rotation: 0,
 });
 flamingStar.photographed = true;
 const cluster = objectAt("NGC 1893", {
-  x: 5038,
-  y: 2057,
+  x: 4490,
+  y: 1545,
   rx: 548,
   ry: 512,
   rotation: 0,
@@ -101,14 +101,39 @@ it("sets the whole photograph at the object's distance", () => {
 });
 
 describe("what the reader sets off toward", () => {
-  it("is the object under the pointer, or near it", () => {
-    expect(destinationAt(destinations, [5000, 2500], 0)).toBe(toTadpoles);
-    expect(destinationAt(destinations, [4400, 2593], 0)).toBeUndefined();
-    expect(destinationAt(destinations, [4400, 2593], 400)).toBe(toTadpoles);
+  // How many of the mosaic's pixels one of the stage's spans, from Earth.
+  const onPhone = mosaic.width / 375;
+  const onDesktop = mosaic.height / 736;
+
+  it("is the object they aim at", () => {
+    for (const scale of [onPhone, onDesktop])
+      expect(aimedAt(destinations, [4200, 1500], scale)).toBe(toTadpoles);
   });
 
-  it("is nothing over the rest of the photograph", () => {
-    expect(destinationAt(destinations, [500, 500], 400)).toBeUndefined();
+  it("isn't an object beside the middle of the photograph when they zoom in there", () => {
+    const middle = [mosaic.width / 2, mosaic.height / 2];
+    for (const scale of [onPhone, onDesktop]) {
+      expect(aimedAt(destinations, middle, scale)).toBeUndefined();
+      // Fingers aren't exact.
+      const near = [middle[0] + 15 * scale, middle[1] - 10 * scale];
+      expect(aimedAt(destinations, near, scale)).toBeUndefined();
+    }
+  });
+
+  it("is a small object within a fingertip of it", () => {
+    const small = { x: 2000, y: 1000, rx: 200, ry: 200, rotation: 0 };
+    const toSmall = { ...toTadpoles, outline: small, each: [small] };
+    const beside = [2000 + 20 * onPhone, 1000];
+    expect(aimedAt([toSmall], beside, onPhone)).toBe(toSmall);
+    expect(aimedAt([toSmall], beside, 1)).toBeUndefined();
+  });
+
+  it("is a shared trip at any of its objects, but not between them", () => {
+    const spider = { x: 2000, y: 1000, rx: 400, ry: 400, rotation: 0 };
+    const fly = { ...spider, x: 4000 };
+    const shared = { ...toTadpoles, each: [spider, fly] };
+    expect(aimedAt([shared], [4000, 1000], 5)).toBe(shared);
+    expect(aimedAt([shared], [3000, 1000], 5)).toBeUndefined();
   });
 });
 
@@ -120,11 +145,11 @@ it("rounds how far away a destination is to two figures", () => {
 
 describe("where the reader is headed while setting off", () => {
   const headed = (current: typeof toTadpoles, toward: number[], grown = 1.02) =>
-    headedWhileSettingOff(destinations, current, { toward, reach: 0, grown });
+    headedWhileSettingOff(destinations, current, { toward, scale: 1, grown });
 
   it("changes to another object they travel toward", () => {
-    expect(headed(toFlamingStar, [5508, 2593])).toBe(toTadpoles);
-    expect(headed(toTadpoles, [3627, 5239])).toBe(toFlamingStar);
+    expect(headed(toFlamingStar, [4521, 1591])).toBe(toTadpoles);
+    expect(headed(toTadpoles, [2184, 4170])).toBe(toFlamingStar);
   });
 
   it("stays the same over the rest of the photograph", () => {
@@ -132,19 +157,19 @@ describe("where the reader is headed while setting off", () => {
   });
 
   it("no longer changes once the photograph has grown", () => {
-    expect(headed(toFlamingStar, [5508, 2593], 1.1)).toBe(toFlamingStar);
+    expect(headed(toFlamingStar, [4521, 1591], 1.1)).toBe(toFlamingStar);
   });
 });
 
 describe("an object shown at another's distance", () => {
-  const view = { middle: [5400, 2600], grown: 3, shorterSide: 2100 };
+  const view = { middle: [4450, 1600], grown: 3, shorterSide: 2100 };
 
   it("is noticed once the reader has come to look at it", () => {
     expect(shownAtAnother(destinations, toFlamingStar, view)).toBe(toTadpoles);
     expect(
       shownAtAnother(destinations, toTadpoles, {
         ...view,
-        middle: [3627, 5239],
+        middle: [2184, 4170],
       }),
     ).toBe(toFlamingStar);
   });
@@ -157,7 +182,7 @@ describe("an object shown at another's distance", () => {
     const shown = (change: Partial<typeof view>) =>
       shownAtAnother(destinations, toFlamingStar, { ...view, ...change });
     expect(shown({ grown: 1 })).toBeUndefined();
-    expect(shown({ middle: [5508, 3400] })).toBeUndefined();
+    expect(shown({ middle: [4521, 2400] })).toBeUndefined();
     expect(shown({ shorterSide: 6400 })).toBeUndefined();
   });
 });

@@ -19,7 +19,7 @@ import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
 import { createMotion, stoppedAt, type Moment } from "./motion";
 import {
-  destinationAt,
+  aimedAt,
   headedWhileSettingOff,
   shownAtAnother,
   type Destination,
@@ -74,8 +74,6 @@ export interface Controls {
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
-// How near an object, in pixels of the stage, counts as traveling toward it.
-const REACH = 60;
 // The rest of the photograph has dimmed this share of the way to the object the
 // reader is headed to, a few turns of the wheel from Earth.
 const DIMMED_BY = 0.025;
@@ -416,7 +414,7 @@ export function openDepthView(
       }
       stillReturning = false;
     } else if (choosing && heading?.forward) {
-      setOff(destinationNear(pointedAt(heading.at)));
+      setOff(destinationToward(pointedAt(heading.at)));
     }
     point();
   }
@@ -426,7 +424,7 @@ export function openDepthView(
     const { destinations, current } = distances;
     const next = headedWhileSettingOff(destinations, current, {
       toward: pointedAt(heading.at),
-      reach: reachOnPhotograph(),
+      scale: projection.photoPixelsPerPixel(motion.shown.along),
       grown: grownAt(motion.wanted.along),
     });
     setOff(next);
@@ -436,18 +434,16 @@ export function openDepthView(
   function point() {
     if (!distances) return;
     const free = choosing && !away && motion.shown.along >= 0;
-    distances.onPoint(free ? destinationNear(pointedAt()) : distances.current);
+    distances.onPoint(
+      free ? destinationToward(pointedAt()) : distances.current,
+    );
   }
 
-  const destinationNear = (pixel: number[]) => {
+  const destinationToward = (pixel: number[]) => {
     const { destinations } = distances!;
-    return (
-      destinationAt(destinations, pixel, reachOnPhotograph()) ?? destinations[0]
-    );
+    const scale = projection.photoPixelsPerPixel(motion.shown.along);
+    return aimedAt(destinations, pixel, scale) ?? destinations[0];
   };
-
-  const reachOnPhotograph = () =>
-    REACH * projection.photoPixelsPerPixel(motion.shown.along);
 
   // How many times larger the photograph is than from Earth.
   const grownAt = (along: number) =>

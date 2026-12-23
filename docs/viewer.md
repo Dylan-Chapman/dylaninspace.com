@@ -214,7 +214,8 @@ Placing each object at its own distance instead would show the stars and the clo
 The rest of the photograph dims around the object with a wide, soft edge, since it isn't really at that distance, while the stars stay bright.
 
 The reader chooses a trip by traveling toward it, with no list to pick from.
-From Earth the photograph looks the same at any distance, so leaving Earth with the pointer on an object, or near it, sets the photograph at that object's distance without a visible change.
+From Earth the photograph looks the same at any distance, so leaving Earth with the pointer on an object sets the photograph at that object's distance without a visible change.
+A small object has room around it for a fingertip, but the pointer has to be on the bright part of a larger one, so zooming in on the middle of the photograph doesn't choose a neighbor.
 Anywhere else, the photograph is at the photographed object's distance.
 At Earth, "Traveling to" beside the distance names where the reader would go from where the mouse is, and a brief note names an object with a trip as they set off.
 For about the first four turns of a mouse wheel, traveling toward another object still changes the choice, since a first scroll often comes before the reader has decided where to go.
