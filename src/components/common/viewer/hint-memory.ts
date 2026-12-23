@@ -40,7 +40,8 @@ export function hintMemory() {
 
     /** Remembers that the reader used a view while its hint showed, and which of the hint's actions they did. */
     used(hint: string, done: string[]) {
-      if (visited.has(hint) && done.length === 0) return;
+      const isNews = done.some((action) => !progress.done.includes(action));
+      if (visited.has(hint) && !isNews) return;
       if (!visited.has(hint)) progress = withVisit(progress, hint);
       visited.add(hint);
       progress = withDone(progress, done);

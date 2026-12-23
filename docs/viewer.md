@@ -54,6 +54,7 @@ Shift and ? opens it too; the card names Shift, so the reader doesn't have to wo
 Escape or clicking elsewhere closes the card.
 A key held with Ctrl, Alt or Cmd is left to the browser, so Alt and the left arrow still go back, and Ctrl and 0 still resets the page's zoom.
 A dropdown or a slider that has focus keeps the keys it uses, such as the arrows.
+Picking from a dropdown with a mouse or a finger gives the keys back to the view, so the arrows move it at once.
 Phones don't show the button, since they rarely have keys.
 
 ## Labeling the objects in the photograph

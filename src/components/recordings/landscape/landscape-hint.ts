@@ -34,7 +34,7 @@ export function landscapeHint(viewer: HTMLElement) {
   });
 
   return function markDone(action: LandscapeAction) {
-    if (hint.inert || memory.isDone(action)) return;
+    if (hint.inert || !hint.checkVisibility()) return;
     memory.used(HINT, [action]);
     show();
   };

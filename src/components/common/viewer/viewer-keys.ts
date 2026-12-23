@@ -14,6 +14,23 @@ export const isViewerKey = (event: KeyPress) =>
   isPlainKey(event) &&
   !(event.target as Element).closest("input, select, [popover]");
 
+/**
+ * Gives the viewer its keys back once the reader picks from a dropdown with the
+ * pointer. One used from the keyboard keeps the focus, since the arrow keys may
+ * still be stepping through its choices.
+ */
+export function leaveDropdownsOnceChosen(dialog: HTMLDialogElement) {
+  let withPointer = false;
+  const listen = (type: string, listener: (event: Event) => void) =>
+    dialog.addEventListener(type, listener, { capture: true });
+  listen("pointerdown", () => (withPointer = true));
+  listen("keydown", () => (withPointer = false));
+  dialog.addEventListener("change", (event) => {
+    if (withPointer && (event.target as Element).matches("select"))
+      dialog.focus();
+  });
+}
+
 /** Opens and closes the card that lists the viewer's keys when the reader presses ?. */
 export function openKeysCard(dialog: HTMLDialogElement) {
   const card = dialog.querySelector<HTMLElement>("[data-keys-card]")!;

@@ -7,6 +7,7 @@ import { setUpViewers } from "@/components/common/viewer/set-up-viewers";
 import { viewerInStep } from "@/components/common/viewer/viewer-in-step";
 import {
   isViewerKey,
+  leaveDropdownsOnceChosen,
   openKeysCard,
 } from "@/components/common/viewer/viewer-keys";
 import type { ObjectInView } from "@/utils/other-objects";
@@ -114,6 +115,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   const pressKey = photoKeys(stage, zoom);
   viewerHints(dialog, leavingPage);
   openKeysCard(dialog);
+  leaveDropdownsOnceChosen(dialog);
   const loadSharper = sharperPhoto(photo, part("loading"), shown, photograph);
   const longest = Math.max(photograph.width, photograph.height);
   let needed = 0;
