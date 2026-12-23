@@ -21,6 +21,10 @@ What Dylan has said is under "Agreed".
   It replaced a flat close view, which mostly repeated the small drawing at a larger size.
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
+- The spectrogram should be drawn from the recorder's WAV rather than from the compressed copy.
+  Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
+  It isn't built yet.
+  One script should make the compressed copy and draw the spectrogram, so both come from the same part of the same file.
 - Playing and movement are in a viewer, as photographs have, with a still preview on the page.
   It's built; what it does and why is in [`spec.md`](spec.md).
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
@@ -140,9 +144,6 @@ What to borrow from each is a suggestion, not a decision.
 
 ## Open questions
 
-- Should the spectrogram be drawn from the original WAV rather than from the compressed copy?
-  Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
-  If so, the script could also make the compressed copy, so both come from the same file.
 - Should the published copy be made louder, and by how much?
   Raising the whole recording by one amount, once, before compressing it, does no harm as long as the loudest peak stays under full volume.
   It raises the hiss and wind by the same amount, and wind gusts can leave little room.
