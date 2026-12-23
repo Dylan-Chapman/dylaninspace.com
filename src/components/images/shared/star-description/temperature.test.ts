@@ -30,6 +30,12 @@ it.each([3800, 5850, 12_000])(
   },
 );
 
+it("doesn't compare a nova's surface with the Sun's, since its light isn't from one star", () => {
+  const nova = star({ kind: "No*", temperature: 5670 });
+  expect(said(nova).notable).toBeUndefined();
+  expect(temperatureIn(nova)).toContain("5,670");
+});
+
 it("keeps missing bounds with the selected fit when both temperatures are identical", () => {
   const fits = {
     temperature: 5800,

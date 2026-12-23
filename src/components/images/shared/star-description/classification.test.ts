@@ -14,6 +14,7 @@ it("keeps independent context and skips repeated explanations", () => {
 
 it("explains confirmed kinds and leaves candidates and unknown kinds alone", () => {
   expect(explainKind("EB*")).toContain("passes");
+  expect(explainKind("No*")).toContain("white dwarf");
   for (const kind of ["EB?", "WD?", "*", undefined])
     expect(explainKind(kind)).toBeUndefined();
 });

@@ -93,7 +93,9 @@ export function howHotForType(spectralType?: string) {
 /** Compare surface temperatures only when the fits support the comparison. */
 export function howHotByGaia(details?: StarDetails) {
   const gaia = details && gaiaTemperature(details);
-  if (!gaia) return undefined;
+  // A nova's light comes from two stars and the gas between them, so a fit to
+  // one star's surface doesn't describe it.
+  if (!gaia || details.kind === "No*") return undefined;
   if ("either" in gaia) {
     return gaia.either[1] >= HOT
       ? {

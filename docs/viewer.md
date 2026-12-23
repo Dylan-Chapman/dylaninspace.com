@@ -295,6 +295,7 @@ It can also point out a star among the ten brightest by Gaia's measurements that
 The comparisons allow for the ranges of likely distances, so overlapping ranges never decide which star is nearer.
 The site makes these comparisons before splitting the details into groups, so the reader only needs to fetch one group.
 When Gaia omits either bound of a temperature estimate, the details still give the estimate but the summary leaves out the comparison with the Sun.
+The summary never compares a nova with the Sun, since its light comes from two stars and the gas between them.
 For a temperature close to the Sun's or much cooler, the panel compares the star's surface with the Sun's only when Gaia gives a narrow estimate and there's no hot-star fit or O, B or A classification.
 
 A star with a name in the IAU's catalog of star names, the list the sky charts name stars from, is called by that name, so Menkib is called Menkib in the 3D view as on the charts, even though SIMBAD's main name for it is ξ Per.

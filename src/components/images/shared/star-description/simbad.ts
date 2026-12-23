@@ -41,6 +41,7 @@ const KINDS: Record<string, string> = {
   "Mi*": "a cool giant that swells and shrinks",
   "C*": "a carbon star",
   "C*?": "possibly a carbon star",
+  "No*": "a pair of stars that erupted as a nova",
   "WD*": "a white dwarf",
   "WD?": "possibly a white dwarf",
   "HS*": "a hot subdwarf",

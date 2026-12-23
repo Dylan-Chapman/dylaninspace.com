@@ -12,6 +12,8 @@ const explanations: Record<string, string> = {
   "Ro*": "The star dims as dark spots rotate into view.",
   "Pu*": "Its brightness changes as it swells and shrinks.",
   "SB*": "Shifts in the stars’ spectra reveal their orbit around each other.",
+  "No*":
+    "A white dwarf pulled gas from its companion until the gas exploded, and for a while the pair shone thousands of times brighter.",
   "Ce*":
     "The longer a Cepheid takes to brighten and fade, the more light it generally gives off.",
 };
