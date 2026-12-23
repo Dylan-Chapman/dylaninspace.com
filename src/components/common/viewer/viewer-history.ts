@@ -7,6 +7,9 @@ import { navigate } from "astro:transitions/client";
  * so closing can go back over all of them at once.
  */
 export function addViewerStep(address: string) {
+  // Going to the address the page is already at adds nothing to the history,
+  // as when the viewer is opened again before it has finished closing.
+  if (new URL(address, location.href).href === location.href) return;
   const viewerSteps = (history.state?.viewerSteps ?? 0) + 1;
   // Only the part after the # changes, because Astro's page transitions load
   // the page again on any other step back.

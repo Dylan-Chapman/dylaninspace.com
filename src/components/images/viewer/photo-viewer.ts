@@ -226,6 +226,8 @@ function setUp(
   }
 
   dialog.addEventListener("close", () => {
+    // Browsers report closing a moment late, when it may be open again.
+    if (dialog.open) return;
     zoom.stop();
     depth?.hide();
     labels.leave();
