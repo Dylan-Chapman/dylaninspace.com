@@ -97,6 +97,7 @@ Nothing on the page moves; all playing and movement is in the viewer, as it is f
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
 Each moment's name is in the sky above the highest peak, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers no other name.
+Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The moments are also listed on the paper with a few words each.
 

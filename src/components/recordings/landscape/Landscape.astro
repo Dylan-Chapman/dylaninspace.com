@@ -68,9 +68,9 @@ const endName =
   ))}
 </div>
 
-{/* Below the landscape rather than over it, so it covers no names. The landscape grows into its place once it's done. */}
+{/* Below the landscape rather than over it, so it covers no names. A screen as short as a phone's held sideways has no room to spare for it. */}
 <div
-  class="grid grid-rows-[1fr] group-data-flat/recording:hidden inert:grid-rows-[0fr] inert:opacity-0 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300"
+  class="grid grid-rows-[1fr] group-data-flat/recording:hidden inert:grid-rows-[0fr] inert:opacity-0 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300 [@media(height<32rem)]:hidden"
   data-turn-hint
 >
   <p class="caption overflow-hidden px-4 text-center text-balance">

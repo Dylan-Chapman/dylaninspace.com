@@ -13,6 +13,7 @@ import { glided, glideShare, mix, type Pose } from "./glide";
 import { readLoudness } from "./loudness";
 import { landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
+import { turnHint } from "./turn-hint";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
 
@@ -55,9 +56,9 @@ export async function startLandscape(
   const names = landscapeNames(view, loudness, () =>
     viewer.querySelector<HTMLElement>("[data-play]")!.focus(),
   );
-  const hint = viewer.querySelector<HTMLElement>("[data-turn-hint]")!;
+  const markHintDone = turnHint(viewer, view);
   const placeHandles = frequencyHandles(view, (frequencies) => {
-    hint.inert = true;
+    markHintDone();
     choices.hearOnly(frequencies);
   });
   const markView = viewChoice(
@@ -65,7 +66,7 @@ export async function startLandscape(
     view,
     () => choices.angles,
     (angles) => {
-      hint.inert = true;
+      markHintDone();
       choices.turnTo(angles);
     },
   );

@@ -303,6 +303,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
 - `glide.ts` moves it smoothly from one view to another.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
+- `turn-hint.ts` puts the hint under the landscape away once the reader has turned it or moved a handle.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds.
   `standing-names.ts` places names over their sounds, on the page too, and `stacked-names.ts` keeps them apart.
 - `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.
