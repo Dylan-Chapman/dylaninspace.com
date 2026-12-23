@@ -118,7 +118,7 @@ describe("where a star is", () => {
     it("says so first, and gives the estimate's range rather than one distance", () => {
       const { where } = said(between(11_200, 23_100));
       expect(where).toMatch(/^Gaia couldn’t measure/);
-      expect(where).toContain("11,000 to 23,000 light-years");
+      expect(where).toContain("11,000 to 24,000 light-years");
       expect(where).not.toContain("17,000");
     });
 
@@ -128,12 +128,14 @@ describe("where a star is", () => {
       expect(placed(between(3000, 9000))).toBe("as far as the object");
     });
 
-    it("places it by the rounded range, so the sentence agrees with its own numbers", () => {
-      // Written as 5,000 to 16,000, beside a nebula at 5,200.
-      expect(placed(between(5300, 16_000))).toBe("as far as the object");
+    it("rounds its range outward, so it isn't said to be behind an object the range includes", () => {
       const near = { distance: 4600, name: "the nebula", galaxy: false };
-      expect(whereIs(between(4550, 16_000), near)).toContain("5,000 to 16,000");
-      expect(whereIs(between(4550, 16_000), near)).toContain("behind");
+      const { where } = said(between(4566, 9270));
+      expect(where).toContain("4,500 to 9,300");
+      expect(whereIs(between(4566, 9270), near)).toContain("possibly as far");
+      expect(whereIs(between(1250, 4540), near)).toContain("1,200 to 4,600");
+      expect(whereIs(between(1250, 4540), near)).toContain("possibly as far");
+      expect(whereIs(between(4710, 9270), near)).toContain("behind");
     });
 
     it("gives the range once, in the summary", () => {
@@ -281,7 +283,7 @@ describe("a star's tag", () => {
   it("gives the range of an estimate, as the panel does", () => {
     const unmeasured = { parallax: 0.07, parallaxError: 0.16 };
     const estimate = { likely: 17_000, nearest: 11_200, farthest: 23_100 };
-    expect(distanceTag(star(unmeasured, estimate))).toBe("11,000–23,000 ly");
+    expect(distanceTag(star(unmeasured, estimate))).toBe("11,000–24,000 ly");
     expect(
       distanceTag(
         star(unmeasured, {
@@ -290,6 +292,6 @@ describe("a star's tag", () => {
           farthest: 1_000_000,
         }),
       ),
-    ).toBe("more than 50,000 ly");
+    ).toBe("more than 48,000 ly");
   });
 });

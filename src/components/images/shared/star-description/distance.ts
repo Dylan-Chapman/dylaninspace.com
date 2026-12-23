@@ -45,14 +45,10 @@ export const roughly = (lightYears: number, uncertainty = 0, finest = 10) =>
  * 1,000,000" when it was saved as the farthest a distance can be, since it
  * may then be any distance farther.
  */
-const starDistanceInWords = (
-  lightYears: number,
-  uncertainty = 0,
-  finest = 10,
-) =>
+const starDistanceInWords = (lightYears: number, uncertainty: number) =>
   lightYears >= FARTHEST_SAVED
     ? `more than ${roughly(FARTHEST_SAVED)}`
-    : roughly(lightYears, uncertainty, finest);
+    : roughly(lightYears, uncertainty);
 
 /** How far a star's distance could be off either way: half its range, in light-years. */
 const uncertaintyOf = ({
@@ -102,6 +98,16 @@ const isEstimated = ({ details }: ChosenStar) =>
 /** The two ends of the range a star's distance probably lies in, rounded as they're written. */
 function rangeEnds(star: ChosenStar) {
   const { nearest, farthest } = star;
+  // An estimate's ends are rounded outward to two figures, so what's said to
+  // be outside the written range is outside the estimate too.
+  if (isEstimated(star)) {
+    const step = (end: number) =>
+      10 ** Math.max(1, Math.floor(Math.log10(end)) - 1);
+    return [
+      Math.floor(nearest / step(nearest)) * step(nearest),
+      Math.ceil(farthest / step(farthest)) * step(farthest),
+    ];
+  }
   // A short dashed line is written to the light-year, so that its two ends
   // aren't the same number.
   const finest = farthest - nearest < 20 ? 1 : 10;
