@@ -84,16 +84,21 @@ describe("finding a pair's stars", () => {
     expect(findPair(pair(), [nearby], solve)).toEqual({ first: nearby });
   });
 
-  it("doesn't compare a second star's brightness when the catalog's is in the infrared", () => {
-    const red = star(14.3, {}, [10, 0]);
-    const listed = pair({ mag2: 10.3, Notes: "NV K" });
-    expect(findPair(listed, [first, red], solve)).toEqual({
-      first,
-      second: red,
+  it("finds a pair whose listed brightness is wrong when its stars share a distance and motion", () => {
+    // LSPM J1401+5346E is listed at 16.5, but Gaia has it at 13.5.
+    const together = {
+      motion: { east: 20, north: -30, error: 0.03 },
+      details: { gaia: "1", parallax: 17.5, parallaxError: 0.02 },
+    };
+    const one = { ...star(13.5), ...together };
+    const two = { ...star(14.3, {}, [10, 0]), ...together };
+    const listed = pair({ mag1: 16.5, mag2: 14.3 });
+    expect(findPair(listed, [one, two], solve)).toEqual({
+      first: one,
+      second: two,
     });
-    expect(findPair({ ...listed, Notes: "NV" }, [first, red], solve)).toEqual({
-      first,
-    });
+    const passing = { ...two, motion: { east: 90, north: 0, error: 0.03 } };
+    expect(findPair(listed, [one, passing], solve)).toBeUndefined();
   });
 
   it("finds nothing when no star is where the catalog has the first", () => {
@@ -208,11 +213,15 @@ describe("whether two stars belong together", () => {
     expect(isRelated(noted, moving(one, 0, 0), moving(two, 98, 0))).toBe(false);
   });
 
-  it("takes the catalog's word when a close companion may be what moves one of them", () => {
+  it("allows more speed when a close companion may be what moves one of them, but not any speed", () => {
     const [one, two] = [measured(6.231, 0.087, 3.67), measured(6.348, 0.024)];
     const wide = { sep2: 58.8 };
     const [slow, fast] = [moving(one, 0, 0), moving(two, 2.8, 0)];
     expect(isRelated(pair({ ...wide, Notes: "NV" }), slow, fast)).toBe(true);
     expect(isRelated(pair(wide), slow, fast)).toBe(false);
+    const tooFast = moving(two, 35, 0);
+    expect(isRelated(pair({ ...wide, Notes: "NV" }), slow, tooFast)).toBe(
+      false,
+    );
   });
 });

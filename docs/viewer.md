@@ -277,7 +277,7 @@ The kind of star SIMBAD lists appears in italics just below the name.
 When the star has companions, the final paragraph starts with them, by name when they have names people would say, and the details credit the Washington Double Star Catalog.
 The catalog also lists stars that only line up as seen from Earth, so a companion counts only when the catalog says the two belong together, or, when it doesn't say, when Gaia measured both well and puts them at the same distance and close to each other.
 Many stars of a cluster are at the same distance without being pairs, so two stars that move past each other faster than gravity could hold them are left out, even when the catalog says they belong together.
-The one exception is a pair the catalog vouches for where Gaia's measurements fit one of the stars poorly, since a close companion of its own may be what moves it.
+A pair the catalog vouches for can move up to three times as fast when Gaia's measurements fit one of the stars poorly, since a close companion of its own may be what moves it.
 A pair whose distances in the panel would plainly disagree, by more than a tenth, is left out too.
 Each companion that Gaia sees as a star of its own is a link that chooses it and leaves the reader where they are, in either view, and Back returns to the star they came from.
 Its own panel links back, and when a star has no name people would say, the link is on words such as "a companion star" instead, so there's always a way back.
@@ -291,6 +291,7 @@ In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not 
 When Gaia's parallax of a star is smaller than its own uncertainty, its distance is an estimate from how stars are usually spread in that direction, so the summary starts by saying Gaia couldn't measure it and gives the estimate's range instead of one distance.
 Its tag gives the same range when the star has no name.
 The summary then says the star is in front of the photographed object or behind it only when the whole range is, going by the range as it's written, so the sentence never disagrees with its own numbers.
+The range is rounded outward for the same reason, so a star is never said to be behind an object that its estimate includes.
 The details don't repeat the range; they say what the estimate is based on, and only then that Gaia's measurements fit a single star poorly, if they do.
 When Gaia's estimates agree across releases, the summary compares the star's width and light output with the Sun's.
 The Gaia DR4 number links to that release's record of the star, since its number can change between releases.
