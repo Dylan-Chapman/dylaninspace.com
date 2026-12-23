@@ -1,0 +1,71 @@
+---
+/**
+ * A card listing what the mouse and the keys do in a viewer, opened by the
+ * Controls button in its bar or by pressing ?. The `mouse` and `keyboard`
+ * slots take the viewer's own, each a dt and a dd. `escape` is for a viewer
+ * where Escape does more than close it.
+ */
+import ViewerCard from "./ViewerCard.astro";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<ViewerCard id={id} label="Controls" heading="Mouse" data-keys-card>
+  <div class="sections">
+    <dl class="controls mouse">
+      <slot name="mouse" />
+    </dl>
+    <p class="label col-span-full mt-4 mb-3 border-t border-rule pt-4 text-ink-muted">
+      Keyboard
+    </p>
+    <dl class="controls">
+      <slot name="keyboard" />
+      <dt>
+        <kbd>Esc</kbd>
+      </dt>
+      <dd>
+        <slot name="escape">Close the viewer</slot>
+      </dd>
+      <dt>
+        <kbd>Shift</kbd> <kbd>?</kbd>
+      </dt>
+      <dd>Show these controls</dd>
+    </dl>
+  </div>
+</ViewerCard>
+
+<style>
+  /* Both lists share the columns, so their descriptions line up. */
+  .sections {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+  }
+  .controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    row-gap: 0.5rem;
+  }
+  .controls :global(dt) {
+    white-space: nowrap;
+  }
+  .mouse :global(dt) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .controls :global(kbd) {
+    display: inline-block;
+    min-width: 1.6em;
+    border: 1px solid var(--rule);
+    padding: 0.1em 0.35em;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

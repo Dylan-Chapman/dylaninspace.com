@@ -5,6 +5,7 @@
  * a browser that can't draw the landscape, the whole spectrogram stands still
  * in its place.
  */
+import ControlsButton from "@/components/common/viewer/ControlsButton.astro";
 import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
@@ -13,6 +14,7 @@ import FlatSpectrogram from "./FlatSpectrogram.astro";
 import AboutLandscape from "./landscape/AboutLandscape.astro";
 import Landscape from "./landscape/Landscape.astro";
 import PlayerControls from "./PlayerControls.astro";
+import RecordingControls from "./RecordingControls.astro";
 
 interface Props {
   title: string;
@@ -29,6 +31,7 @@ interface Props {
 
 const { title, audio, spectrogram, overview, seconds, moments } = Astro.props;
 const about = "about-landscape";
+const controls = "recording-controls";
 ---
 
 <ViewerDialog
@@ -38,6 +41,7 @@ const about = "about-landscape";
   class="group/recording"
 >
   <ViewerBar title={title}>
+    <ControlsButton card={controls} />
     <SwitchButton pressed data-whole class="group-data-flat/recording:hidden">
       Whole recording
     </SwitchButton>
@@ -68,6 +72,7 @@ const about = "about-landscape";
   <PlayerControls overview={overview} seconds={seconds} moments={moments} />
   <audio preload="metadata" src={audio}></audio>
   <AboutLandscape slot="cards" id={about} />
+  <RecordingControls slot="cards" id={controls} moments={moments.length > 0} />
 </ViewerDialog>
 
 <script>

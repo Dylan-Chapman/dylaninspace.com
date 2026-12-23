@@ -123,7 +123,7 @@ It's stretched to fill the screen from the front and from the side, so its propo
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
 A hint under it says that the reader can drag the landscape and slide its handles, and leaves each out once the reader has done it, then makes room for the landscape.
-Like the photographs' hints, it's remembered on later visits and shows on a few at most; the "About" card says the same for a returning reader.
+Like the photographs' hints, it's remembered on later visits and shows on a few at most; the "Controls" card says the same for a returning reader.
 A phone held sideways has no room for the hint, so it's left out there.
 
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
@@ -135,10 +135,12 @@ The quieter half of what was measured is left flat, so the stronger sounds stand
 The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
 
-"About", or Shift and ?, opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
+"About" opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
 Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
 Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
 The card also says that the quieter half is drawn flat and that the lowest frequencies are drawn lower than they were measured.
+On a screen with a mouse or trackpad, "Controls", or Shift and ?, opens a card that lists what the mouse and the keys do, like the photographs'.
+In a browser that can't draw the landscape, it leaves out the landscape's.
 
 The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a small, flat drawing of the whole recording, both what has played and what is still to come.
 A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.

@@ -21,6 +21,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   )!;
   const filterTo = frequencyFilter(audio);
   startPlayer(dialog, audio);
+  openKeysCard(dialog);
   const markDone = landscapeHint(dialog);
 
   let frequencies = ALL_FREQUENCIES;
@@ -73,7 +74,6 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     try {
       const { startLandscape } = await import("./landscape/landscape");
       landscape = await startLandscape(dialog, audio, choices, markDone);
-      if (landscape) openKeysCard(dialog);
     } catch (error) {
       console.error(error);
     }

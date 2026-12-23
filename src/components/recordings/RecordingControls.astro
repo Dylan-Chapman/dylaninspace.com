@@ -1,0 +1,45 @@
+---
+/** A card listing what the mouse and the keys do in a recording's viewer. */
+import ControlsCard from "@/components/common/viewer/ControlsCard.astro";
+
+interface Props {
+  id: string;
+  /** Whether the landscape names any moments. */
+  moments?: boolean;
+}
+
+const { id, moments = false } = Astro.props;
+// Leaves out what the landscape does where the browser can't draw it.
+const LANDSCAPE_ONLY = "contents group-data-flat/recording:hidden";
+---
+
+<ControlsCard id={id}>
+  <Fragment slot="mouse">
+    <div class={LANDSCAPE_ONLY}>
+      <dt>Drag</dt>
+      <dd>Turn the landscape</dd>
+      <dt>Drag a handle</dt>
+      <dd>Hear only some frequencies</dd>
+      {moments && (
+        <>
+          <dt>Click a name</dt>
+          <dd>Play that moment</dd>
+        </>
+      )}
+    </div>
+    <dt>Click the small drawing</dt>
+    <dd>Play from there</dd>
+  </Fragment>
+  <Fragment slot="keyboard">
+    <div class={LANDSCAPE_ONLY}>
+      <dt>
+        <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
+      </dt>
+      <dd>Turn the landscape</dd>
+    </div>
+    <dt>
+      <kbd>Space</kbd>
+    </dt>
+    <dd>Play or pause</dd>
+  </Fragment>
+</ControlsCard>
