@@ -1,19 +1,16 @@
 /**
  * Makes the sample recording: made-up chirps, a three-note call, a trill and
  * a low coo over wind noise, so the recording's page can be checked before the
- * site has a real one. Nothing in it was recorded. Run it with
- * `npm run sample-recording`, then draw its spectrogram again with
- * `npm run spectrogram -- samples/recordings/a-made-up-recording`.
+ * site has a real one. Nothing in it was recorded. It draws the spectrogram
+ * too. Run it with `npm run sample-recording`.
  */
 import path from "node:path";
 import { random } from "../src/utils/random.ts";
+import { saveSpectrogram, SAMPLE_RATE } from "./recording/save-spectrogram.ts";
 import { run } from "./shared/ffmpeg.ts";
 
-const FILE = path.join(
-  "samples/recordings/a-made-up-recording",
-  "made-up-recording.mp3",
-);
-const SAMPLE_RATE = 44_100;
+const FOLDER = "samples/recordings/a-made-up-recording";
+const FILE = path.join(FOLDER, "made-up-recording.mp3");
 const SECONDS = 60;
 
 const sound = new Float32Array(SAMPLE_RATE * SECONDS);
@@ -48,7 +45,8 @@ run(
   ],
   new Uint8Array(sound.buffer),
 );
-console.log(`Saved ${FILE}.`);
+await saveSpectrogram(FOLDER, sound, FILE);
+console.log(`Saved ${FILE} and its spectrogram.`);
 
 /** Low noise that swells and fades like gusts, over a faint steady hiss. */
 function addWind() {

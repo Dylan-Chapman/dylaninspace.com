@@ -328,8 +328,8 @@ const recordings = defineCollection({
     ...entry,
     /**
      * The audio file in the entry's folder, such as `./creek.mp3`. The page
-     * needs its spectrogram, which `npm run spectrogram -- <the entry's
-     * folder>` draws. MP3 and M4A are the formats every browser plays.
+     * needs its spectrogram too, and `npm run recording` makes both from the
+     * recorder's WAV. MP3 and M4A are the formats every browser plays.
      */
     audio: z.string().regex(/\.(mp3|m4a)$/, {
       message: "Give the recording as an .mp3 or .m4a file.",

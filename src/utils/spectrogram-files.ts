@@ -1,4 +1,4 @@
-/** What `npm run spectrogram` saves in a recording's folder. */
+/** The spectrogram and its details, which `npm run recording` saves in a recording's folder. */
 import { createHash } from "node:crypto";
 
 export const SPECTROGRAM_FILE = "spectrogram.webp";
@@ -7,7 +7,7 @@ export const SPECTROGRAM_DETAILS_FILE = "spectrogram.json";
 export interface SpectrogramDetails {
   /** How long the recording is. */
   seconds: number;
-  /** The fingerprint of the audio file it was drawn from. */
+  /** The fingerprint of the audio file it goes with. */
   audio: string;
 }
 

@@ -16,7 +16,7 @@
     "grain": "node scripts/make-grain.mjs",
     "stars": "node scripts/fetch-stars.ts",
     "catalog": "node scripts/fetch-catalog.ts",
-    "spectrogram": "node scripts/make-spectrogram.ts",
+    "recording": "node scripts/make-recording.ts",
     "sample-recording": "node scripts/make-sample-recording.ts",
     "sky-charts": "node scripts/fetch-sky-charts.ts"
   },

@@ -1,4 +1,4 @@
-/** A recording's spectrogram: the drawing `npm run spectrogram` saved in the entry's folder. */
+/** A recording's spectrogram: the drawing `npm run recording` saved in the entry's folder. */
 import fs from "node:fs";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { recordings } from "@/entries";

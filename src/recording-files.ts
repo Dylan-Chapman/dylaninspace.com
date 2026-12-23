@@ -16,7 +16,7 @@ type Recording = CollectionEntry<"recordings">;
 
 /**
  * Where a recording's audio and spectrogram are, and how long it is. A
- * missing spectrogram, or one drawn from another version of the audio, stops
+ * missing spectrogram, or one drawn for another version of the audio, stops
  * the build.
  */
 export function filesOf({ id, data, filePath }: Recording) {
@@ -31,7 +31,7 @@ export function filesOf({ id, data, filePath }: Recording) {
     : undefined;
   if (saved?.audio !== audioFingerprint(fs.readFileSync(audio))) {
     throw new Error(
-      `${id}: its spectrogram ${saved ? "was drawn from another audio file" : "hasn't been drawn"}. Run npm run spectrogram -- ${folder}`,
+      `${id}: its spectrogram ${saved ? "was drawn for another audio file" : "hasn't been drawn"}. Make both again from the original: npm run recording -- <the WAV> ${folder}`,
     );
   }
   const late = data.moments.find(({ at }) => at >= saved.seconds);

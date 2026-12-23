@@ -21,10 +21,9 @@ What Dylan has said is under "Agreed".
   It replaced a flat close view, which mostly repeated the small drawing at a larger size.
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
-- The spectrogram should be drawn from the recorder's WAV rather than from the compressed copy.
+- The spectrogram is drawn from the recorder's WAV rather than from the compressed copy.
   Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
-  It isn't built yet.
-  One script should make the compressed copy and draw the spectrogram, so both come from the same part of the same file.
+  One script makes the compressed copy and draws the spectrogram, so both come from the same part of the same file.
 - Playing and movement are in a viewer, as photographs have, with a still preview on the page.
   It's built; what it does and why is in [`spec.md`](spec.md).
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
@@ -56,7 +55,7 @@ What follows from that:
    - Two minutes across 1,000 pixels is about 0.12 seconds per pixel, so working out the spectrogram in the browser while zooming seems feasible.
      It's untested, so try it on a phone early.
    - Pulses need a shorter analysis window than the full view: a short window tells apart sounds close together in time, and a long one tells apart sounds close together in frequency.
-   - The math is in `scripts/spectrogram/`, since only a script uses it now.
+   - The math is in `scripts/recording/`, since only a script uses it now.
      It needs no Node modules, so it can move to `src/utils/` when the browser needs it.
 3. **A spectrogram landscape in 3D**, of time, frequency and loudness.
    A first version of this is built, and is what a recording's page shows.

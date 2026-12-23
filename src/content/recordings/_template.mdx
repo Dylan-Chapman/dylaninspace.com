@@ -17,13 +17,11 @@ tags: [birdsong, water]
 # Entries to link at the end of the page, by their addresses. They link back,
 # so only one of the two needs to name the other.
 # related: [photography/the-rosette-nebula]
-# The audio file, as an .mp3 or .m4a. Listen to it for voices first. To make
-# one from the recorder's WAV, here 90 seconds starting 3 minutes in, without
-# the details a recorder or phone can write inside, such as the exact place:
-#   ffmpeg -ss 180 -t 90 -i walk.wav -map_metadata -1 -ar 48000 -b:a 160k src/content/recordings/the-creek-at-dawn/creek.mp3
-# Then draw its spectrogram, and again whenever the file changes. The file is
-# published as it is, so check the details this lists:
-#   npm run spectrogram -- src/content/recordings/the-creek-at-dawn
+# The audio file, as an .mp3. Listen to it for voices before publishing it.
+# This makes it from the recorder's WAV under the name given here, and draws
+# its spectrogram, using the 90 seconds that start 3 minutes in:
+#   npm run recording -- walk.wav src/content/recordings/the-creek-at-dawn --from 3:00 --for 1:30
+# Leave out --from and --for to use all of the WAV.
 audio: ./creek.mp3
 # What the recording sounds like, for someone who can't hear it.
 sound: >-

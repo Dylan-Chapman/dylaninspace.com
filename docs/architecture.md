@@ -82,8 +82,8 @@ src/assets/                images processed by astro:assets. Placeholders by oth
                            the images made from them by npm run grain
 scripts/                   tools that aren't part of the site: make-grain.mjs (npm run grain),
                            fetch-stars.ts (npm run stars), fetch-catalog.ts (npm run catalog),
-                           fetch-sky-charts.ts (npm run sky-charts), make-spectrogram.ts (npm run
-                           spectrogram), make-sample-recording.ts (npm run sample-recording), which makes
+                           fetch-sky-charts.ts (npm run sky-charts), make-recording.ts (npm run
+                           recording), make-sample-recording.ts (npm run sample-recording), which makes
                            the sample recording's sounds, astro-beside-dev.ts, which runs
                            the builds' Astro steps in a copy of the project while the dev server is
                            running, check-samples.mjs, which checks the Pinwheel's Wikipedia link and
@@ -92,7 +92,7 @@ scripts/                   tools that aren't part of the site: make-grain.mjs (n
                            shared/ holds what they share, such as asking the archives and saving their
                            answers; stars/ and catalog/ hold the parts of the two fetching scripts, grain/
                            the part of make-grain.mjs that makes the sky's haze repeat without a line,
-                           spectrogram/ the math of make-spectrogram.ts, and comments/ the part of
+                           recording/ how the two recording scripts draw a spectrogram, and comments/ the part of
                            check-comments.ts that finds the lines
 src/config.mjs             the site's title, URL, place, latitude and longitude (for the moon and the
                            sky), and the site's glyph
@@ -275,10 +275,11 @@ Its code loads only when a reader opens it.
 
 ## Spectrograms
 
-`npm run spectrogram -- <the entry's folder>` draws a recording's spectrogram and saves it in the entry's folder as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
-It decodes the audio with ffmpeg, which has to be installed; building the site needs only the saved files.
-The recordings' `_template.mdx` has the steps for adding one, from the recorder's WAV on.
-The math is in `scripts/spectrogram/`: `power-spectrum.ts` finds the strength of each frequency in a short stretch of sound, `spectrogram.ts` does that across the recording, and `loudness.ts` turns those strengths into loudness from 0 to 1.
+`npm run recording -- <the WAV> <the entry's folder> --from 3:00 --for 1:30` makes a recording's files from that part of the recorder's WAV, or from all of it without the times.
+It saves the compressed copy the site plays, and draws the spectrogram as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
+The spectrogram comes from the WAV, since compression removes some of the highest and quietest sounds.
+The script needs ffmpeg installed; building the site needs only the saved files.
+The math is in `scripts/recording/`: `power-spectrum.ts` finds the strength of each frequency in a short stretch of sound, `spectrogram.ts` does that across the recording, and `loudness.ts` turns those strengths into loudness from 0 to 1.
 The loudest sounds above 300 Hz set where 1 is, since wind across a microphone rumbles below that and can be much louder than everything else.
 `src/utils/frequency-scale.ts` spaces frequencies about as far apart as they sound, for both the script and the landscape's frequency handles.
 The loudness is the image's opacity, and the page fills it with its text color, so it shows as light on the sky.
@@ -308,7 +309,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `recording-address.ts` reads and writes the page's address, and `recording-link.ts` checks the links in a recording's text.
 
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
-The audio file is published as it is, so the script lists the details written inside it, which can include the exact place.
+Recorders and phones can write details inside a file, such as the exact place, so the script copies none of them to the file the site plays.
 
 ## Object sizes
 
