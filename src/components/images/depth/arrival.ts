@@ -77,6 +77,15 @@ export function shotBetween(from: Shot, to: Shot, share: number): Shot {
   };
 }
 
+/**
+ * Whether two shots show the photograph in the same place at the same size,
+ * to within half a pixel of the stage or so, however far away it is.
+ */
+export function samePicture({ photo: a }: Shot, { photo: b }: Shot) {
+  const apart = Math.hypot(a.x - b.x, a.y - b.y) / b.scale;
+  return apart < 0.5 && Math.abs(a.scale / b.scale - 1) < 0.002;
+}
+
 /** The shot, moved on by as much as the view has gone on from `first` to `now`. */
 const movedOn = (shot: Shot, first: Shot, now: Shot): Shot => ({
   ...shot,

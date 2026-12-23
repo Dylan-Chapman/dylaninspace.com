@@ -52,7 +52,7 @@ function besideStar() {
     projection,
     farthestLeft,
     star,
-    step: () => frame(16),
+    step: (now = 16) => frame(now),
   };
 }
 
@@ -106,4 +106,21 @@ it("goes on moving the same way when the photograph is set at another distance",
   expect(next.motion.shown.x).toBeCloseTo(motion.shown.x);
   expect(next.motion.shown.along).toBeCloseTo(motion.shown.along);
   expect(next.motion.wanted.along).toBeCloseTo(0.4);
+});
+
+it("brings what the keys head for to the middle of the view on the way there", () => {
+  const { motion, step } = besideStar();
+  const object = { x: 3600, y: 900 };
+  motion.position(0, 2300, 1750);
+  motion.travelTo(0.05, { toward: object });
+  expect(motion.wanted.x).toBeGreaterThan(2300);
+  expect(motion.wanted.x).toBeLessThan(3600);
+  for (let along = 0.1; along <= 1; along += 0.1)
+    motion.travelTo(along, { toward: object });
+  expect(motion.wanted).toMatchObject(object);
+
+  motion.position(0, 2300, 1750);
+  motion.glideTo(1, object);
+  for (let now = 16; now < 8000; now += 16) step(now);
+  expect(motion.wanted).toMatchObject({ along: 1, ...object });
 });

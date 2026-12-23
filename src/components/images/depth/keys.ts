@@ -25,6 +25,7 @@ export function viewKeys(
     choose,
     next,
     onTravel,
+    headingFor,
     signal,
   }: {
     motion: Motion;
@@ -36,6 +37,8 @@ export function viewKeys(
     next: (step: 1 | -1) => number;
     /** Called when a key moves the view, with which way it travels, if it does. */
     onTravel: (heading?: Heading) => void;
+    /** The photograph's pixel that traveling forward heads for, if not the middle of the view. */
+    headingFor: () => { x: number; y: number } | undefined;
     signal: AbortSignal;
   },
 ) {
@@ -77,9 +80,11 @@ export function viewKeys(
         });
       }
       if (event.key in travelBy) {
-        onTravel({ forward: travelBy[event.key] > 0 });
+        const forward = travelBy[event.key] > 0;
+        onTravel({ forward });
         motion.travelTo(
           wanted.along + (travelBy[event.key] * KEY_ZOOM) / travel.wholeWay,
+          { toward: forward ? headingFor() : undefined },
         );
       } else if (event.key in across) {
         onTravel();
@@ -98,7 +103,7 @@ export function viewKeys(
         motion.glideTo(travel.start);
       } else if (event.key === "End") {
         onTravel({ forward: true });
-        motion.glideTo(1);
+        motion.glideTo(1, headingFor());
       } else if (event.key.toLowerCase() === "n") {
         choose(next(event.shiftKey ? -1 : 1));
       } else return;

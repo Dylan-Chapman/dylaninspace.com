@@ -307,7 +307,15 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
       // The address only follows the reader once they stop moving, so it's
       // brought up to date first, for the link and for Back.
       depth?.reportNow();
-      const { star } = viewIn(viewLink.hash);
+      const linked = viewIn(viewLink.hash);
+      // Following a link to a trip on the way to another object goes on from
+      // there, rather than back to Earth.
+      if (showing === "3d" && linked.to && !linked.place)
+        viewLink.hash = withLabels(
+          depthAddressOf({ ...linked, place: depth?.placeOnTrip(linked.to) }),
+          labeled,
+        );
+      const { star } = linked;
       if (viewLink.dataset.companion === undefined || !star)
         return viewer.goTo(viewLink.hash);
       const address =

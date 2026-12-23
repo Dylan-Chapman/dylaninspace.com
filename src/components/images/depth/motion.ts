@@ -30,27 +30,26 @@ export interface Coast {
   y: number;
 }
 
+interface Glide {
+  /** How far along the way it goes, and how fast. */
+  to: number;
+  pace: number;
+  /** How long it has been moving, in milliseconds. */
+  moving: number;
+  /** The photograph's pixel it brings to the middle of the view, if any. */
+  toward?: { x: number; y: number };
+}
+
 /** How the reader is moving, for another view to go on from. Shares are of the way to the photograph. */
 export interface Moment {
   shown: { share: number; x: number; y: number };
   wanted: { share: number; x: number; y: number };
-  glide?: { to: number; pace: number; moving: number };
+  glide?: Glide;
   coast?: Coast;
   /** Whether a chosen star or object is kept on the stage. */
   keeping: boolean;
   pause: EarthPause;
 }
-
-/** The moment, stopped `share` of the way to the photograph instead. */
-export const stoppedAt = (
-  { shown, wanted, keeping, pause }: Moment,
-  share: number,
-): Moment => ({
-  shown: { ...shown, share },
-  wanted: { ...wanted, share },
-  keeping,
-  pause,
-});
 
 export type Motion = ReturnType<typeof createMotion>;
 
@@ -78,7 +77,7 @@ export function createMotion(
   const wanted = { ...start };
   const shown = { ...start };
   let coast: Coast | undefined;
-  let glide: { to: number; pace: number; moving: number } | undefined;
+  let glide: Glide | undefined;
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -148,11 +147,8 @@ export function createMotion(
 
   // Earth is a stop between the trip's pace and the one past it, where on the
   // way in the pause also holds the reader.
-  function glideFor(
-    current: { to: number; pace: number; moving: number },
-    elapsed: number,
-  ) {
-    const { to } = current;
+  function glideFor(current: Glide, elapsed: number) {
+    const { to, toward = wanted } = current;
     const crossesEarth = wanted.along * to < 0;
     const stop = crossesEarth ? 0 : to;
     // The stretch to the next stop lies on one side of Earth.
@@ -169,8 +165,8 @@ export function createMotion(
     const before = wanted.along;
     moveTo(
       from + step === pinchesAt(stop) ? stop : alongAfterPinches(from + step),
-      wanted.x,
-      wanted.y,
+      toward.x,
+      toward.y,
     );
     if (wanted.along === to) glide = undefined;
     else if (wanted.along === before || wanted.along === stop)
@@ -282,11 +278,18 @@ export function createMotion(
     /**
      * Travels to a point along the way, pausing at Earth. The
      * point of the photograph under `anchor`, a point on the stage, stays
-     * where it is; without one, the middle of the view does.
+     * where it is; without one, the middle of the view does, or goes
+     * `toward` a point of the photograph as far as its edges allow.
      */
     travelTo(
       along: number,
-      { anchor }: { anchor?: { x: number; y: number } } = {},
+      {
+        anchor,
+        toward = wanted,
+      }: {
+        anchor?: { x: number; y: number };
+        toward?: { x: number; y: number };
+      } = {},
     ) {
       const [dx, dy] = anchor ? projection.fromMiddle(anchor) : [0, 0];
       const before = projection.photoPixelsPerPixel(wanted.along);
@@ -295,16 +298,17 @@ export function createMotion(
       );
       motion.navigate(
         along,
-        wanted.x + dx * (before - after),
-        wanted.y + dy * (before - after),
+        toward.x + dx * (before - after),
+        toward.y + dy * (before - after),
       );
     },
     /**
      * Travels to a point along the way at a steady pace, as if the reader
-     * scrolled there, pausing at Earth on the way through.
+     * scrolled there, pausing at Earth on the way through. The middle of the
+     * view goes `toward` a point of the photograph, if it's given.
      */
-    glideTo(along: number) {
-      if (reducedMotion.matches) return motion.travelTo(along);
+    glideTo(along: number, toward?: { x: number; y: number }) {
+      if (reducedMotion.matches) return motion.travelTo(along, { toward });
       coast = undefined;
       if (kept) motion.navigate(wanted.along, wanted.x, wanted.y);
       const to = Math.min(1, Math.max(wayStart, along));
@@ -314,6 +318,7 @@ export function createMotion(
         to,
         pace: Math.max(GLIDE_PACE, pinches / LONGEST_GLIDE_MS),
         moving: glide?.moving ?? 0,
+        toward,
       };
       onMove();
       redraw();

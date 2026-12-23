@@ -7,6 +7,7 @@ import {
   headedWhileSettingOff,
   lightYearsSetAt,
   lightYearsTo,
+  placeOnWayTo,
   sceneSetAt,
   shownAtAnother,
 } from "./object-trip";
@@ -156,6 +157,14 @@ it("gives the distances of several objects, and the middle where the photograph 
   );
 });
 
+it("places the reader where the photograph looks the same size on another trip", () => {
+  const place = { lightYears: 750, ra: 80, dec: 34 };
+  expect(placeOnWayTo(place, toFlamingStar, toTadpoles)).toEqual({
+    ...place,
+    lightYears: 5500,
+  });
+});
+
 describe("where the reader is headed while setting off", () => {
   const headed = (current: typeof toTadpoles, toward: number[], grown = 1.02) =>
     headedWhileSettingOff(destinations, current, { toward, scale: 1, grown });
@@ -185,6 +194,14 @@ describe("an object shown at another's distance", () => {
         middle: [2184, 4170],
       }),
     ).toBe(toFlamingStar);
+  });
+
+  it("is noticed off to the side when the reader traveled toward it", () => {
+    const aside = { ...view, middle: [4521, 3000], toward: [4600, 1700] };
+    expect(shownAtAnother(destinations, toFlamingStar, aside)).toBe(toTadpoles);
+    expect(
+      shownAtAnother(destinations, toFlamingStar, { ...aside, grown: 1 }),
+    ).toBeUndefined();
   });
 
   it("isn't noticed at its own distance", () => {

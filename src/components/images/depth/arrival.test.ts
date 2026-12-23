@@ -3,8 +3,9 @@ import {
   arrivalFrom,
   headedBetween,
   panShare,
-  shotBetween,
+  samePicture,
   type Shot,
+  shotBetween,
 } from "./arrival";
 
 // The Tadpoles, as large at the Flaming Star's distance as at their own.
@@ -90,4 +91,14 @@ describe("the dimming around the object the reader is headed to", () => {
       dim: 0.5,
     });
   });
+});
+
+it("knows the photograph keeps still when only its distance changes", () => {
+  const near = { eye: [0, 0, 10], toward: [0, 0], photo, fade: 0 };
+  const far = { ...near, eye: [0, 0, 90] };
+  expect(samePicture(near, far)).toBe(true);
+  const moved = { ...far, photo: { ...photo, x: photo.x + 20 } };
+  expect(samePicture(near, moved)).toBe(false);
+  const larger = { ...far, photo: { ...photo, scale: photo.scale * 0.9 } };
+  expect(samePicture(near, larger)).toBe(false);
 });

@@ -1,0 +1,34 @@
+---
+/**
+ * The 3D view's messages about its trips, at the top of its stage: where the
+ * reader is headed, and when an object is shown at another's distance, with a
+ * button that shows it at its own. They go outside the stage itself, which
+ * screen readers take for one image and don't look inside.
+ */
+const PLACE =
+  "pointer-events-none absolute top-4 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 over-photograph py-1 text-center opacity-0 duration-500 data-shown:opacity-100";
+---
+
+<p
+  data-headed-note
+  role="status"
+  class:list={[PLACE, "label px-2 text-balance text-ink transition-opacity"]}
+></p>
+<div
+  data-set-distance
+  class:list={[
+    PLACE,
+    "invisible flex items-center gap-1 px-3 transition-[opacity,visibility] data-shown:visible max-sm:flex-col max-sm:gap-0",
+  ]}
+>
+  <p
+    data-set-distance-text
+    role="status"
+    class="caption text-balance text-ink max-sm:max-w-64"
+  ></p>
+  <button
+    type="button"
+    data-set-distance-button
+    class="label viewer-button pointer-events-auto underline"
+  ></button>
+</div>

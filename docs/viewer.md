@@ -224,15 +224,22 @@ The photograph keeps its size then, so the reader ends up where they'd be if the
 Empty sky doesn't change it.
 Coming back to Earth lets go of the choice.
 A trip chosen by a link holds until the reader has left Earth and come back.
+Followed from partway to another object, the link goes on from there, with the photograph the same size, rather than sending the reader back to Earth first.
+
+The keys and the slider have no pointer to aim with, so going forward they head for the chosen object, or else the object the trip goes to, and bring it to the middle of the view as soon as the photograph's edges allow.
+So a keyboard reader chooses a trip by choosing its object with N and pressing +.
+Once the reader has dragged the view, moved it with the arrows or scrolled toward something, the keys and the slider go straight ahead instead, until they choose something or come back to Earth.
 
 Later on, a reader can still come to look at an object while the photograph is at another's distance.
-Once they stop with it large and near the middle, a line at the top says how far away it really is, with a button that shows it there.
+Once they stop with it large, and near the middle or where they were scrolling toward, a line at the top says how far away it really is, with a button that shows it there.
 It's one short line, since it covers the photograph just as the reader looks closely at it.
 Meanwhile a mark on the scale shows where the object really is, after a break if that's past the scale's end.
 The button leaves the reader where they are and moves the photograph back, so they still travel through the stars in between.
+The object usually moves away from the middle then, since so far from the photograph its edges leave little room to move sideways.
 If they're already past the object, the photograph keeps its size and they move back instead.
 For ten seconds afterward, the same place offers the way back to the last distance, at the spot the reader left.
 A chosen star's or object's panel stays open through all of this, and only its text changes.
+Names and rings hide only while the photograph itself moves, or while a chosen star moves over it.
 
 A trip's address names the object, as `#3d?to=IC%20410`, so it can be shared.
 The About card explains the trips too, only on an image with more than one.

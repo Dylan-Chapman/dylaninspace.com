@@ -21,6 +21,7 @@ import ControlsButton from "@/components/common/viewer/ControlsButton.astro";
 import PhotoStarMarks from "./PhotoStarMarks.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "../shared/StageHint.astro";
+import TripMessages from "./TripMessages.astro";
 import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
 import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
@@ -255,6 +256,7 @@ const STAGE_FOOT =
             In the 3D view, press + and − to travel, the arrow keys to move
             sideways, and N or Shift+N to choose the next or previous{" "}
             {choosable(labels)}.
+            {labels && " With an object chosen, + travels toward it."}
           </p>
           {/*
               On the trip, the hint goes above the compass points along the
@@ -275,27 +277,7 @@ const STAGE_FOOT =
           <StarMarks objects={objects} />
           {lookupSolve && <SkyLookupNote />}
         </div>
-        {/* Outside the stage, which screen readers take for one image and don't look inside. */}
-        <p
-          data-headed-note
-          role="status"
-          class="label pointer-events-none absolute top-4 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 over-photograph px-2 py-1 text-center text-balance text-ink opacity-0 transition-opacity duration-500 data-shown:opacity-100"
-        ></p>
-        <div
-          data-set-distance
-          class="pointer-events-none invisible absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1 max-sm:flex-col max-sm:gap-0 over-photograph px-3 py-1 text-center opacity-0 transition-[opacity,visibility] duration-500 data-shown:visible data-shown:opacity-100"
-        >
-          <p
-            data-set-distance-text
-            role="status"
-            class="caption text-balance text-ink max-sm:max-w-64"
-          />
-          <button
-            type="button"
-            data-set-distance-button
-            class="label viewer-button pointer-events-auto underline"
-          />
-        </div>
+        <TripMessages />
       </div>
     )}
     {side && <SideView {...side} />}

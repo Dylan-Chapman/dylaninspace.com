@@ -55,6 +55,19 @@ export const sceneSetAt = (
   { name, distance, between }: Destination,
 ): Scene => ({ ...scene, name, distance, between });
 
+/**
+ * The place on the way to another destination where the photograph looks as
+ * it does from `place`: the same share of the way there.
+ */
+export const placeOnWayTo = <Place extends { lightYears: number }>(
+  place: Place,
+  from: Destination,
+  to: Destination,
+): Place => ({
+  ...place,
+  lightYears: Math.round((place.lightYears * to.distance) / from.distance),
+});
+
 const toTwoFigures = (lightYears: number) =>
   markName(Number(lightYears.toPrecision(2)));
 
@@ -130,27 +143,31 @@ export function headedWhileSettingOff(
 
 // Before the reader seems to have come to look at an object, it fills at least
 // this share of the stage's shorter side, the photograph has grown this many
-// times, and the middle of the view is within this share of the way from the
-// object's middle to its edge. Chosen by eye.
+// times, and the middle of the view, or the point they travel toward, is within
+// this share of the way from the object's middle to its edge. Chosen by eye.
 const FILLS = 0.4;
 const GROWN = 1.3;
 const CENTERED = 0.6;
 
 /**
  * The object the reader has come to look at while the photograph is set at
- * another's distance, if there is one: large and near the middle of
- * the stage.
+ * another's distance, if there is one: large, and what they traveled toward
+ * or near the middle of the stage. Scrolling keeps an object under the
+ * pointer, so it may never come near the middle.
  */
 export function shownAtAnother(
   destinations: Destination[],
   current: Destination,
   {
     middle,
+    toward,
     grown,
     shorterSide,
   }: {
     /** The photograph's pixel in the middle of the view. */
     middle: number[];
+    /** The one the reader traveled toward, if they traveled forward last. */
+    toward?: number[];
     /** How many times larger the photograph is than from Earth. */
     grown: number;
     /** How many of the photograph's pixels the stage's shorter side spans. */
@@ -158,12 +175,16 @@ export function shownAtAnother(
   },
 ): Destination | undefined {
   if (grown < GROWN) return undefined;
-  const at = destinations.find(({ outline }) => {
+  const lookedAt = (point: number[]) => (destination: Destination) => {
+    const { outline } = destination;
     if (!outline) return false;
     const { rx, ry } = outline;
     const central = { ...outline, rx: rx * CENTERED, ry: ry * CENTERED };
     const large = 2 * Math.sqrt(rx * ry) >= FILLS * shorterSide;
-    return large && isInside(inRadians(central), middle);
-  });
+    return large && isInside(inRadians(central), point);
+  };
+  const at =
+    (toward && destinations.find(lookedAt(toward))) ??
+    destinations.find(lookedAt(middle));
   return at?.distance === current.distance ? undefined : at;
 }

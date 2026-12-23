@@ -2,10 +2,12 @@
 import type { PhotoFile } from "@/utils/photo-files";
 import type { Controls, Departure, Scene } from "../depth/depth-view";
 import type { LoadedDepth } from "../depth/load-depth";
+import type { Keeping } from "../depth/going-on";
 import type { View } from "../shared/view";
 import {
   destinationsOf,
   lightYearsTo,
+  placeOnWayTo,
   sceneSetAt,
   type Destination,
 } from "../depth/object-trip";
@@ -76,7 +78,7 @@ export function depthSwitch(
     onShowThere(object) {
       if (!showing) return undefined;
       const last = { from: current, place: showing.open.view().place };
-      setAt?.(object, { staying: true });
+      setAt?.(object, { keeping: "distance" });
       return last;
     },
     onGoBack: (to, place) => setAt?.(to, { place }),
@@ -101,9 +103,9 @@ export function depthSwitch(
     loaded: LoadedDepth,
     {
       departure,
-      staying,
+      keeping,
       choosing = current?.to === undefined,
-    }: { departure?: Departure; staying?: boolean; choosing?: boolean } = {},
+    }: { departure?: Departure; keeping?: Keeping; choosing?: boolean } = {},
   ) {
     const { to } = current ?? {};
     const view = openDepthView(
@@ -113,13 +115,17 @@ export function depthSwitch(
       {
         opening,
         departure,
-        staying,
+        keeping,
         distances: current && {
           destinations,
           current,
           choosing,
           onSetOff(to, kept) {
-            setAt?.(to, { opening: kept, choosing: true });
+            setAt?.(to, {
+              opening: kept,
+              keeping: "size",
+              choosing: true,
+            });
             noteHeaded();
           },
           onPoint: sayHeaded,
@@ -146,13 +152,13 @@ export function depthSwitch(
       const loaded = await loadDepth(whole, controls.stage, cancel);
       loadingLine.hidden = true;
       const opened = { loaded, open: open(view, loaded) };
-      setAt = (to, { opening: next, place, staying, choosing }) => {
+      setAt = (to, { opening: next, place, keeping, choosing }) => {
         const { group, star, object } = opened.open.view();
         opening = next ?? { group, star, object, place };
         messages.hideOffer();
         const departure = opened.open.leave({ panelStays: true });
         head(to);
-        opened.open = open(view, loaded, { departure, staying, choosing });
+        opened.open = open(view, loaded, { departure, keeping, choosing });
       };
       showing = opened;
     } catch (error) {
@@ -166,17 +172,18 @@ export function depthSwitch(
       }
     }
   }
-  // Sets the photograph at another distance, once the view has loaded, with
-  // the reader where the photograph looks the same size, or `staying` where
-  // they are, or at `place`. `opening` also changes what's chosen. While
-  // they're `choosing`, traveling toward another object still changes it.
+  // Sets the photograph at another distance, once the view has loaded,
+  // `keeping` its size or the reader's distance from Earth, or with the
+  // reader at `place`, or at Earth without one. `opening` also changes what's
+  // chosen. While they're `choosing`, traveling toward another object still
+  // changes the distance.
   let setAt:
     | ((
         to: Destination,
         how: {
           opening?: View;
           place?: View["place"];
-          staying?: boolean;
+          keeping?: Keeping;
           choosing?: boolean;
         },
       ) => void)
@@ -214,6 +221,8 @@ export function depthSwitch(
     showing?.loaded.close();
     showing = undefined;
     setAt = undefined;
+    // The photograph's panel offers every trip.
+    delete dialog.dataset.tripTo;
   }
 
   return {
@@ -226,6 +235,15 @@ export function depthSwitch(
     },
     /** Reports what the reader is looking at now, even while they're moving. */
     reportNow: () => showing?.open.reportNow(),
+    /**
+     * Where the reader would be if they went on toward another object from
+     * here, or nothing at Earth.
+     */
+    placeOnTrip(to: string) {
+      const place = showing?.open.view().place;
+      const next = destinations.find((destination) => destination.to === to);
+      return place && next && placeOnWayTo(place, current, next);
+    },
     show,
     hide,
   };

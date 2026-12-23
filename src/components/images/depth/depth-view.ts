@@ -7,25 +7,25 @@ import type { DepthData } from "../shared/depth-data";
 import type { View } from "../shared/view";
 import { offersTrip } from "../shared/offers-trip";
 import { pointOn } from "../shared/point-on";
-import { arrivalFrom, type Shot } from "./arrival";
+import type { Shot } from "./arrival";
 import { distanceScale } from "./distance-scale";
-import { smoothstep } from "./ease";
-import { fadedToward } from "./fade";
 import { choicesOf } from "./choices";
 import { chooseTrip, type Distances } from "./choose-trip";
 import { objectFinder } from "./find-object";
 import { starFinder } from "./find-star";
 import { stageGestures, type Heading, type Pressed } from "./gestures";
+import { goingOnFrom, type Keeping } from "./going-on";
 import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
-import { createMotion, stoppedAt, type Moment } from "./motion";
-import { projectionFor, type Spot } from "./projection";
+import { createMotion, type Moment } from "./motion";
+import { projectionFor } from "./projection";
 import { starDetailsFrom } from "../shared/star-details";
 import { stageOnCanvas } from "./stage-on-canvas";
 import { starMarks } from "./star-marks";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
 import { tripDrawing } from "./trip-drawing";
 import { tripView } from "./trip-view";
+import { viewShots } from "./view-shots";
 import { chosenPanel } from "../panel/chosen-panel";
 import { objectsIn, stepThrough, type Group } from "../shared/group";
 import {
@@ -71,10 +71,6 @@ export interface Controls {
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
-// The rest of the photograph has dimmed this share of the way to the object the
-// reader is headed to, a few turns of the wheel from Earth.
-const DIMMED_BY = 0.025;
-
 /** What a view leaves for the next, when the photograph is set at another distance. */
 export interface Departure {
   /** What it showed last, or nothing on the trip in from the ground. */
@@ -90,11 +86,10 @@ export interface Departure {
  * Opens the 3D view of a scene on the stage, drawing what `loaded` holds, and
  * returns how to change the view and how to close it again. It opens at
  * Earth, or at `opening` if there is one. After another view's `departure`,
- * it goes on from there if `opening` names no place: where the photograph
- * looks the same size, or if it's `staying`, as far from Earth, unless that's
- * past what they're now headed to. Whenever the reader
- * stops moving or chooses a star or an object, `onRest` is called with what
- * they're looking at.
+ * it moves there from what that view showed, or goes on from there,
+ * `keeping` the photograph's size or the reader's distance from Earth.
+ * Whenever the reader stops moving or chooses a star or an object, `onRest`
+ * is called with what they're looking at.
  */
 export function openDepthView(
   scene: Scene,
@@ -103,13 +98,13 @@ export function openDepthView(
   {
     opening,
     departure,
-    staying = false,
+    keeping,
     distances,
     onRest,
   }: {
     opening?: View;
     departure?: Departure;
-    staying?: boolean;
+    keeping?: Keeping;
     distances?: Distances;
     onRest?: (view: View) => void;
   } = {},
@@ -154,8 +149,22 @@ export function openDepthView(
   // Which way the reader last traveled by scrolling, pinching or a key, or
   // nothing once they've moved the view another way.
   let heading: Heading | undefined;
+  // Whether the reader has moved the view sideways themselves, or toward
+  // something under the pointer, since leaving Earth or choosing something.
+  let steered = false;
   // Follows which object the reader is headed to, once the view has opened.
   let trips: ReturnType<typeof chooseTrip> | undefined;
+
+  // The photographed object's own trip shows the whole photograph as it is.
+  const headed = distances?.current.to ? distances.current.outline : undefined;
+  // What the keys and the slider bring to the middle of the view as they
+  // travel forward: the chosen object, or else the one the trip goes to.
+  const headingFor = () =>
+    steered ? undefined : (others[choices.objectOf(chosen)]?.outline ?? headed);
+  function onTravel(next?: Heading) {
+    heading = next;
+    if (!next || next.at) steered = true;
+  }
 
   const motion = createMotion(
     { along: 0, x: scene.width / 2, y: scene.height / 2 },
@@ -166,13 +175,14 @@ export function openDepthView(
         // Stars and objects are chosen past Earth, so heading back onto the
         // trip in from the ground lets go of the choice.
         if (chosen >= 0 && motion.wanted.along < 0) choose(-1);
+        if (motion.wanted.along <= 0) steered = false;
         scale.goingTo(motion.headingTo);
         trips?.onMove();
         report();
       },
       onFrame(elapsed) {
         const fading = draw(elapsed);
-        trips?.afterFrame(heading);
+        trips?.afterFrame();
         gestures.afterFrame();
         return fading;
       },
@@ -183,7 +193,10 @@ export function openDepthView(
     onSlide: (along) => {
       heading = undefined;
       thumbGap = 0;
-      motion.glideTo(along);
+      motion.glideTo(
+        along,
+        along > motion.wanted.along ? headingFor() : undefined,
+      );
     },
     signal,
   });
@@ -252,7 +265,7 @@ export function openDepthView(
       if (star >= 0) detailsOf(star);
     },
     onTravel: (next) => {
-      heading = next;
+      onTravel(next);
       panel.showDetails(false);
     },
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
@@ -279,65 +292,35 @@ export function openDepthView(
             step,
           )
         : choices.next(chosen, step),
-    onTravel: (next) => (heading = next),
+    onTravel,
+    headingFor,
     signal,
   });
 
-  // How far the photograph's own stars have faded to the drawn ones. It
-  // follows the reader's distance over time rather than at once.
-  let fade = departure?.shot?.fade;
-  let arrival = departure?.shot && arrivalFrom(departure.shot);
   let lastShot: Shot | undefined;
-  // How far the slider's thumb was from its place when the view opened.
+  // How far the slider's thumb was from its place when the view opened, and
+  // whether the names and rings, placed for where the view is going, hide
+  // until it's there.
   let thumbGap = 0;
-  // The names and rings are placed for where the view is going.
-  controls.marks.style.opacity = arrival ? "0" : "";
-
-  function arrived() {
-    arrival = undefined;
-    scale.trailBy(0);
-    controls.marks.style.opacity = "";
-  }
-
-  // The photographed object's own trip shows the whole photograph as it is.
-  const headed = distances?.current.to ? distances.current.outline : undefined;
-
-  // What the view shows at a spot, before any move from another distance.
-  function shotAt(spot: Spot, fade: number): Shot {
-    const { eye, aim } = projection.camera(spot);
-    return {
-      eye,
-      toward: [0, 1].map((axis) => (aim[axis] - eye[axis]) / (nebula - eye[2])),
-      photo: {
-        x: spot.x,
-        y: spot.y,
-        scale: projection.photoPixelsPerPixel(spot.along),
-      },
-      fade,
-      headed: headed && {
-        outline: headed,
-        dim: smoothstep(0, DIMMED_BY, eye[2] / nebula),
-      },
-    };
-  }
+  let marksWait = false;
+  const shots = viewShots(departure?.shot, {
+    projection,
+    typicalStarDistance,
+    headed,
+    onArriving(left) {
+      scale.trailBy(thumbGap * left);
+      controls.marks.style.opacity = marksWait && left > 0 ? "0" : "";
+    },
+  });
 
   // Draws the view, fading by as much as `elapsed` milliseconds allow, and
-  // says whether the fade has further to go.
+  // says whether it has further to change on its own.
   function draw(elapsed = 0) {
     if (!canvas.width || !canvas.height) return false;
     const { eye, aim } = projection.camera(motion.shown);
     const along = motion.shown.along;
     const onTrip = tripFrame(along);
-    const wantedFade = projection.starsDrawn(along, typicalStarDistance);
-    const moving = arrival?.next(shotAt(motion.shown, wantedFade), elapsed);
-    if (arrival && !moving) arrived();
-    if (arrival) scale.trailBy(thumbGap * arrival.left);
-    fade = moving
-      ? fadedToward(fade ?? moving.fade, moving.fade, elapsed)
-      : fade === undefined
-        ? wantedFade
-        : fadedToward(fade, wantedFade, elapsed);
-    const shot = { ...(moving ?? shotAt(motion.shown, fade)), fade };
+    const { shot, changing } = shots.next(motion.shown, elapsed);
     lastShot = onTrip ? undefined : shot;
     renderer.draw({
       ...shot,
@@ -360,7 +343,7 @@ export function openDepthView(
       scale.showDistance(shot.eye[2]);
     }
     marks.show({ eye, aim, along }, chosen, gestures.hovered, range);
-    return moving !== undefined || fade !== wantedFade;
+    return changing;
   }
 
   // Where the trip in from the ground is at a point along the way, or
@@ -395,11 +378,13 @@ export function openDepthView(
       motion.position(0, motion.wanted.x, motion.wanted.y);
     }
     chosen = choice;
+    if (choice >= 0) steered = false;
     motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
     marks.choose(choice);
     const object = choices.objectOf(choice);
     showRange(undefined);
     labeling.offer(others[object]);
+    trips?.point();
     if (choice < 0) {
       if (!panelStays) panel.close();
       return;
@@ -495,6 +480,7 @@ export function openDepthView(
 
   function goTo({ place, star, object, sky, group }: View, jump = false) {
     heading = undefined;
+    steered = false;
     showGroup(group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
@@ -538,13 +524,16 @@ export function openDepthView(
 
   motion.travelTo(0);
   if (opening) goTo(opening, true);
-  if (departure && !opening?.place && opening?.sky === undefined) {
-    const share = departure.lightYears / nebula;
-    motion.resume(
-      staying && departure.lightYears <= travel.closest
-        ? stoppedAt(departure.moment, share)
-        : departure.moment,
-    );
+  const goingOn =
+    departure &&
+    goingOnFrom(departure, {
+      keeping,
+      view: opening,
+      nebula,
+      closest: travel.closest,
+    });
+  if (goingOn) {
+    motion.resume(goingOn);
     gestures.goOn();
   }
   trips =
@@ -562,14 +551,22 @@ export function openDepthView(
         projection,
         travel,
         stage: area,
+        heading: () => heading,
+        headingFor,
         mouseAt: () => gestures.pointedAt,
         viewed: viewOf,
         signal,
       },
     );
-  if (departure && arrival) {
+  if (departure?.shot) {
     thumbGap = departure.thumb - Number(controls.slider.value);
     scale.trailBy(thumbGap);
+    // A star moves over the photograph even while that keeps still.
+    marksWait =
+      shots.movesPhotographTo(motion.shown) ||
+      choices.starOf(chosen) >= 0 ||
+      groupStars.length > 0;
+    if (marksWait) controls.marks.style.opacity = "0";
   }
 
   return {
