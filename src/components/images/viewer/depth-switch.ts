@@ -8,6 +8,7 @@ import { partsOf } from "./viewer-parts";
 
 type OpenView = {
   goTo(view: View): void;
+  reportNow(): void;
   showLabels(on: boolean): void;
   close(): void;
 };
@@ -71,6 +72,8 @@ export function depthSwitch(
   let shown = false;
   let labeled = false;
   let opened: Promise<OpenView | undefined> | undefined;
+  // The view itself, once it has loaded.
+  let current: OpenView | undefined;
   let loading: AbortController | undefined;
   let loads = 0;
   // The object the trip that's showing goes to, if it goes to one alone.
@@ -96,7 +99,10 @@ export function depthSwitch(
         },
         cancel,
       );
-      if (isLatest()) loadingLine.hidden = true;
+      if (isLatest()) {
+        loadingLine.hidden = true;
+        if (shown) current = open;
+      }
       open.showLabels(labeled);
       return open;
     } catch (error) {
@@ -137,6 +143,7 @@ export function depthSwitch(
   function hide() {
     if (!shown) return;
     shown = false;
+    current = undefined;
     // A view still loading stops, and one that has opened closes.
     loading?.abort();
     opened?.then((open) => open?.close());
@@ -151,6 +158,8 @@ export function depthSwitch(
       labeled = on;
       opened?.then((open) => open?.showLabels(on));
     },
+    /** Reports what the reader is looking at now, even while they're moving. */
+    reportNow: () => current?.reportNow(),
     show,
     hide,
   };

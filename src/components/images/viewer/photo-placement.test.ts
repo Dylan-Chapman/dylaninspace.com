@@ -4,6 +4,7 @@ import {
   isClosest,
   isWhole,
   keptInView,
+  scaleAfterResize,
   switchedScale,
   zoomedAround,
   zoomLimits,
@@ -61,6 +62,32 @@ describe("how far the photograph can zoom", () => {
     expect(isWhole(limits.fit * 1.01, limits)).toBe(false);
     expect(isClosest(limits.closest * 0.9995, limits)).toBe(true);
     expect(isClosest(limits.closest * 0.99, limits)).toBe(false);
+  });
+});
+
+describe("the zoom after the stage changes size", () => {
+  const limits = zoomLimits(photo, stage, 2);
+
+  it("keeps a photograph shown whole fitted to the stage", () => {
+    expect(scaleAfterResize({ scale: 0.1, whole: true }, stage, limits)).toBe(
+      limits.fit,
+    );
+  });
+
+  it("keeps a closer look as it is, as far as the new size allows", () => {
+    const closeUp = { scale: 0.4, whole: false };
+    expect(scaleAfterResize(closeUp, stage, limits)).toBe(0.4);
+    const barely = { scale: 0.05, whole: false };
+    expect(scaleAfterResize(barely, stage, limits)).toBe(limits.fit);
+  });
+
+  it("changes nothing while another view hides the stage", () => {
+    const hidden = { width: 0, height: 0 };
+    const none = zoomLimits(photo, hidden, 2);
+    for (const whole of [true, false])
+      expect(
+        scaleAfterResize({ scale: 0.4, whole }, hidden, none),
+      ).toBeUndefined();
   });
 });
 

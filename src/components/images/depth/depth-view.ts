@@ -418,7 +418,11 @@ export async function openDepthView(
   let resting = 0;
   function report() {
     clearTimeout(resting);
-    resting = window.setTimeout(() => onRest?.(viewOf()), REST_MS);
+    resting = window.setTimeout(reportNow, REST_MS);
+  }
+  function reportNow() {
+    clearTimeout(resting);
+    onRest?.(viewOf());
   }
 
   function viewOf(): View {
@@ -508,6 +512,8 @@ export async function openDepthView(
     goTo(view: View) {
       goTo(view);
     },
+    /** Calls `onRest` without waiting for the reader to stop moving. */
+    reportNow,
     /** Labels the other objects in the photograph, over what a link shows, or takes their labels away. */
     showLabels(on: boolean) {
       labeled = on;

@@ -170,7 +170,10 @@ function setUp(
           if (isDepthAddress(location.hash))
             replaceAddress(withLabels(depthAddressOf(view), labeled));
         },
-        onDestination: (to) => goWithin(depthAddressOf({ to })),
+        onDestination(to) {
+          depth?.reportNow();
+          goWithin(depthAddressOf({ to }));
+        },
       })
     : undefined;
 
@@ -327,6 +330,9 @@ function setUp(
         return;
       }
       event.preventDefault();
+      // The address only follows the reader once they stop moving, so it's
+      // brought up to date first, for the link and for Back.
+      depth?.reportNow();
       const { star } = viewIn(viewLink.hash);
       if (viewLink.dataset.companion === undefined || !star)
         return goWithin(viewLink.hash);
@@ -349,6 +355,7 @@ function setUp(
   // the reader goes back.
   function choose(name: ViewerView) {
     if (name === showing) return;
+    depth?.reportNow();
     const { group, star, object } =
       showing === "photograph" ? labels.view() : viewIn(location.hash);
     const kept = { group, star, object };

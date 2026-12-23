@@ -57,6 +57,20 @@ export const isWhole = (scale: number, { fit }: ZoomLimits) =>
 export const isClosest = (scale: number, { closest }: ZoomLimits) =>
   scale >= closest * 0.999;
 
+/**
+ * The scale after the stage changes size: a photograph shown whole stays
+ * whole, and otherwise it keeps its zoom, as far as the new size allows. It's
+ * undefined while another view hides the stage, which then has no size to fit.
+ */
+export function scaleAfterResize(
+  { scale, whole }: { scale: number; whole: boolean },
+  stage: Size,
+  limits: ZoomLimits,
+) {
+  if (!stage.width || !stage.height) return undefined;
+  return whole ? limits.fit : clampScale(scale, limits);
+}
+
 /** The scale that switching the zoom goes to: the whole photograph, or a closer look at it. */
 export function switchedScale(scale: number, limits: ZoomLimits) {
   if (!isWhole(scale, limits)) return limits.fit;
