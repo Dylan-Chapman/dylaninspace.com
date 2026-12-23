@@ -184,7 +184,6 @@ await addSolarEstimates(
   patch,
   refresh,
 );
-await addCompanions(everyStar, solve, patch, refresh);
 const faintest: number | undefined = depth["faintest-star"];
 const stars =
   faintest === undefined
@@ -199,6 +198,8 @@ if (faintest !== undefined) {
     `Left out ${everyStar.length - stars.length} stars fainter than magnitude ${faintest}.`,
   );
 }
+
+await addCompanions(stars, solve, patch, refresh);
 
 const tooFar = stars.filter((star) => star.farthest >= FARTHEST_SAVED).length;
 if (tooFar) {

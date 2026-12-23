@@ -75,6 +75,21 @@ export const photoAddressOf = (view: View) =>
 export const sideAddressOf = (view: View) =>
   addressOf(SIDE_ADDRESS, shownParts(view));
 
+/**
+ * The address for another star from where the reader is, which changes only
+ * what's chosen, so going to it doesn't move them.
+ */
+export const addressForStar = (
+  viewer: "photograph" | "3d",
+  now: View,
+  star: SkyPoint,
+) =>
+  (viewer === "3d" ? depthAddressOf : photoAddressOf)({
+    ...now,
+    object: undefined,
+    star,
+  });
+
 /** An address of the viewer's, with the objects labeled or not. */
 export function withLabels(address: string, labels: boolean) {
   const [view, values = ""] = address.split("?");

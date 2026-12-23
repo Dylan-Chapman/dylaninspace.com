@@ -10,9 +10,10 @@ import {
   MEASUREMENTS,
   type Measurement,
 } from "../shared/star-description/measurements";
+import { type SentencePart } from "../shared/star-description/companions";
 import { nameOf } from "../shared/star-description/simbad";
 import { describeStar } from "../shared/star-description/summary";
-import { depthAddressOf } from "../shared/viewer-address";
+import { depthAddressOf, photoAddressOf } from "../shared/viewer-address";
 import { panelHeights } from "./panel-height";
 
 // Letting go of the bar below this much of the summary's height closes the panel.
@@ -64,10 +65,23 @@ export function chosenPanel(
     fit();
   };
 
+  // A link opened in a new tab shows the star on the photograph. A plain click
+  // keeps the reader in the view they're in.
+  function partOfSentence({ text, at }: SentencePart) {
+    if (!at) return text;
+    const link = document.createElement("a");
+    link.textContent = text;
+    link.href = photoAddressOf({ star: at });
+    link.dataset.companion = "";
+    link.className =
+      "text-ink underline decoration-rule underline-offset-2 hover:text-accent";
+    return link;
+  }
+
   function heading(
     kind: string | undefined,
     name: string,
-    paragraphs: (string | undefined)[],
+    paragraphs: (string | SentencePart[] | undefined)[],
     title?: string,
   ) {
     part(about, "kind").hidden = !kind;
@@ -78,7 +92,8 @@ export function chosenPanel(
     for (const paragraph of paragraphs) {
       if (!paragraph) continue;
       const p = document.createElement("p");
-      p.textContent = paragraph;
+      if (typeof paragraph === "string") p.textContent = paragraph;
+      else p.append(...paragraph.map(partOfSentence));
       text.append(p);
     }
     tripLink.hidden = true;
@@ -116,13 +131,19 @@ export function chosenPanel(
   }
 
   function describe(star: ChosenStar, photographed: Photographed) {
-    const { kind, where, notable, context, certainty, hasCompanions } =
+    const { kind, where, notable, companions, context, certainty } =
       describeStar(star, photographed);
     const name = nameOf(star.details);
     heading(
       kind,
       name ?? (certainty ? "This star" : "This object"),
-      [where, notable, context],
+      [
+        where,
+        notable,
+        companions && context
+          ? [...companions, { text: ` ${context}` }]
+          : (companions ?? context),
+      ],
       star.details?.wikipedia,
     );
     part(about, "deselect").ariaLabel = name
@@ -132,7 +153,7 @@ export function chosenPanel(
         : "Deselect the object";
     part(about, "distance").hidden = !certainty;
     part(about, "certainty").textContent = certainty ?? "";
-    part(about, "companions").hidden = !hasCompanions;
+    part(about, "companions").hidden = !companions;
     fillSources(
       (star.details && lookUp(star.details)) ?? {},
       measurementsOf(star),
@@ -167,11 +188,7 @@ export function chosenPanel(
       }
     | undefined;
   const startDrag = (event: PointerEvent) => {
-    if (
-      drag ||
-      event.button !== 0 ||
-      articleLink.contains(event.target as Node)
-    )
+    if (drag || event.button !== 0 || (event.target as Element).closest("a"))
       return;
     const target = event.currentTarget as HTMLElement;
     if (

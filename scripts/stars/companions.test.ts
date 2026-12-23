@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { skyToPixel } from "../../src/utils/stars.ts";
 import type { FetchedStar } from "./build-stars.ts";
-import { findPair, isRelated, type PairRow } from "./companions.ts";
+import {
+  findPair,
+  isRelated,
+  recordCompanions,
+  type PairRow,
+} from "./companions.ts";
 
 // Two arcseconds to a pixel, with north up and east to the left.
 const solve = {
@@ -73,6 +78,26 @@ describe("finding a pair's stars", () => {
 
   it("finds nothing when no star is where the catalog has the first", () => {
     expect(findPair(pair(), [star(6.4, {}, [60, 0])], solve)).toBeUndefined();
+  });
+});
+
+describe("what's saved about a pair", () => {
+  it("saves each star as the other's companion, by name and where it is", () => {
+    const first = star(6.4, { simbad: "18 Aur" });
+    const second = star(12, { simbad: "TYC 2394-2036-1" }, [10, 0]);
+    recordCompanions([pair({ Notes: "V" })], [first, second], solve);
+    expect(first.details.companions).toEqual([
+      { at: { ra: 80.00335, dec: 34 } },
+    ]);
+    expect(second.details.companions).toEqual([
+      { name: "18 Aur", at: { ra: 80, dec: 34 } },
+    ]);
+  });
+
+  it("saves only that there's a companion when Gaia saw the two as one star", () => {
+    const first = star(6.4);
+    recordCompanions([pair({ Notes: "V", sep2: 0.6 })], [first], solve);
+    expect(first.details.companions).toEqual([{}]);
   });
 });
 

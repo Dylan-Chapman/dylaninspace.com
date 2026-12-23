@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { View } from "./view";
 import {
+  addressForStar,
   depthAddressOf,
   isDepthAddress,
   labelsIn,
@@ -297,6 +298,22 @@ describe("a group that a link shows", () => {
     expect(withLabels("#3d?show=behind&object=NGC%205474&labels", false)).toBe(
       "#3d?show=behind&object=NGC%205474",
     );
+  });
+});
+
+describe("the address for another star", () => {
+  const companion = { ra: 98.2, dec: 4.8 };
+
+  it("keeps the reader where they are in the 3D view", () => {
+    expect(
+      viewIn(addressForStar("3d", { to: "IC 410", place, star }, companion)),
+    ).toEqual({ to: "IC 410", place, star: companion });
+  });
+
+  it("chooses the star instead of an object", () => {
+    expect(
+      viewIn(addressForStar("photograph", { object: "NGC 5474" }, companion)),
+    ).toEqual({ star: companion });
   });
 });
 

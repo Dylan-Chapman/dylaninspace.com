@@ -323,11 +323,19 @@ export interface StarDetails {
   spectralType?: string;
   /** How many papers SIMBAD lists that mention it. */
   papers?: number;
+  /** The stars that belong with this one in the Washington Double Star Catalog. */
+  companions?: Companion[];
+}
+
+/** A star that belongs with another. */
+export interface Companion {
+  /** The name to call it by, if it has one people would say. */
+  name?: string;
   /**
-   * The stars that belong with this one in the Washington Double Star Catalog,
-   * by the name to call each by, or null for one with no such name.
+   * Its right ascension and declination, in degrees, for one that's among the
+   * image's stars. Gaia sees some companions as one star with the brighter one.
    */
-  companions?: (string | null)[];
+  at?: { ra: number; dec: number };
 }
 
 /**

@@ -1,43 +1,65 @@
-import { expect, it } from "vitest";
-import { companionsInWords } from "./companions";
-import { said, star } from "./test-helpers";
+import { describe, expect, it } from "vitest";
+import type { Companion } from "@/utils/stars";
+import { companionsSentence, textOf } from "./companions";
 
-const inWords = (companions?: (string | null)[], kind?: string) =>
-  companionsInWords({ gaia: "1", companions, kind });
+const at = { ra: 79.85, dec: 33.98 };
+const sentence = (companions?: Companion[], kind?: string) =>
+  companionsSentence({ gaia: "1", companions, kind });
+const inWords = (companions?: Companion[], kind?: string) => {
+  const parts = sentence(companions, kind);
+  return parts && textOf(parts);
+};
+const links = (companions: Companion[], kind?: string) =>
+  sentence(companions, kind)
+    ?.filter((part) => part.at)
+    .map((part) => part.text);
 
-it("names a star's companion, or only says it has one", () => {
-  expect(inWords(["18 Aur B"])).toBe("It has a companion star, 18 Aur B.");
-  expect(inWords([null])).toBe("It has a companion star.");
-  expect(inWords()).toBeUndefined();
+describe("a star's companions in words", () => {
+  it("names a star's companion, or only says it has one", () => {
+    expect(inWords([{ name: "18 Aur B", at }])).toBe(
+      "It has a companion star, 18 Aur B.",
+    );
+    expect(inWords([{ at }])).toBe("It has a companion star.");
+    expect(inWords()).toBeUndefined();
+  });
+
+  it("lists several companions, the ones with names first", () => {
+    expect(inWords([{ at }, { name: "HD 1 B", at }, {}])).toBe(
+      "It has three companion stars: HD 1 B, one without a common name, and one Gaia didn’t see.",
+    );
+  });
+
+  it("tells a companion apart from the pair that the star's kind describes", () => {
+    expect(inWords([{ name: "16 Aur B", at }], "SB*")).toBe(
+      "It has another companion star, 16 Aur B.",
+    );
+    expect(inWords([{ name: "HD 1 B", at }], "**")).toBe(
+      "It has a companion star, HD 1 B.",
+    );
+  });
+
+  it("leaves out a companion Gaia didn't see when the star's kind may already mention it", () => {
+    expect(inWords([{}], "SB*")).toBeUndefined();
+    expect(inWords([{}], "**")).toBeUndefined();
+    expect(inWords([{ at }], "SB*")).toBe("It has another companion star.");
+  });
+
+  it("writes a companion's Greek letter in Greek", () => {
+    expect(inWords([{ name: "ksi Per", at }])).toContain("ξ Per");
+  });
 });
 
-it("names several companions, and says when some have no name", () => {
-  expect(inWords(["HD 1 B", "HD 1 C"])).toBe(
-    "It has companion stars: HD 1 B and HD 1 C.",
-  );
-  expect(inWords(["HD 1 B", null])).toBe(
-    "It has companion stars, including HD 1 B.",
-  );
-});
+describe("links to a star's companions", () => {
+  it("links a companion's name, or the words for one without a name", () => {
+    expect(links([{ name: "18 Aur B", at }])).toEqual(["18 Aur B"]);
+    expect(links([{ at }])).toEqual(["a companion star"]);
+    expect(links([{ name: "HD 1 B", at }, { at }])).toEqual([
+      "HD 1 B",
+      "one without a common name",
+    ]);
+  });
 
-it("tells a companion apart from the pair that the star's kind describes", () => {
-  expect(inWords(["16 Aur B"], "SB*")).toBe(
-    "It has another companion star, 16 Aur B.",
-  );
-  expect(inWords(["HD 1 B"], "**")).toBe("It has a companion star, HD 1 B.");
-});
-
-it("leaves out an unnamed companion that the star's kind may already mention", () => {
-  expect(inWords([null], "SB*")).toBeUndefined();
-  expect(inWords([null], "**")).toBeUndefined();
-});
-
-it("writes a companion's Greek letter in Greek", () => {
-  expect(inWords(["ksi Per"])).toContain("ξ Per");
-});
-
-it("puts the companion before what the star's kind means", () => {
-  expect(said(star({ kind: "RG*", companions: ["HD 1 B"] })).context).toMatch(
-    /^It has a companion star, HD 1 B\. .*red giant/,
-  );
+  it("links nothing for a companion Gaia didn't see", () => {
+    expect(links([{}])).toEqual([]);
+  });
 });

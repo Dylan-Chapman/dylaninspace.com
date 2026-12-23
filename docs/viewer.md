@@ -277,6 +277,9 @@ The kind of star SIMBAD lists appears in italics just below the name.
 When the star has companions, the final paragraph starts with them, by name when they have names people would say, and the details credit the Washington Double Star Catalog.
 The catalog also lists stars that only line up as seen from Earth, so a companion counts only when the catalog says the two belong together, or, when it doesn't say, when Gaia measured both well and puts them at the same distance and close to each other.
 A pair whose distances in the panel would plainly disagree is left out.
+Each companion that Gaia sees as a star of its own is a link that chooses it and leaves the reader where they are, in either view, and Back returns to the star they came from.
+Its own panel links back, and when a star has no name people would say, the link is on words such as "a companion star" instead, so there's always a way back.
+A companion that Gaia sees as one star with the brighter one has nowhere to go, so it's plain text.
 The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
 A second paragraph can describe both its temperature and changes in brightness.
 A final paragraph can explain what its kind means, skipping explanations that repeat the observation.

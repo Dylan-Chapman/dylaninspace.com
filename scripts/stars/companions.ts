@@ -3,6 +3,7 @@ import {
   degreesPerPixel,
   pixelToSky,
   skyToPixel,
+  type Companion,
   type PlateSolve,
 } from "../../src/utils/stars.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
@@ -11,7 +12,7 @@ import {
   parallaxStrength,
 } from "../../src/utils/stellar-distance.ts";
 import { askVizier } from "../shared/archive.ts";
-import type { FetchedStar } from "./build-stars.ts";
+import { rounded, type FetchedStar } from "./build-stars.ts";
 import type { SkyPatch } from "./sky-patch.ts";
 
 /** A pair of stars in the catalog, with how far apart they are in arcseconds. */
@@ -40,27 +41,49 @@ function pairQuery({
   ].join("&");
 }
 
-/** Saves the companions of each star that has any in the star's details. */
+/**
+ * Saves the companions of each star that has any in the star's details. The
+ * stars are the ones to save, so every companion with a position is a star the
+ * reader can go to.
+ */
 export async function addCompanions(
   stars: FetchedStar[],
   solve: PlateSolve,
   patch: SkyPatch,
   refresh: boolean,
 ) {
-  const pairs = await askVizier<PairRow>(pairQuery(patch), { refresh });
+  recordCompanions(
+    await askVizier<PairRow>(pairQuery(patch), { refresh }),
+    stars,
+    solve,
+  );
+}
+
+/** Saves both stars of each pair that belongs together as the other's companion. */
+export function recordCompanions(
+  pairs: PairRow[],
+  stars: FetchedStar[],
+  solve: PlateSolve,
+) {
   for (const pair of pairs) {
     const found = findPair(pair, stars, solve);
     if (!found) continue;
     const { first, second } = found;
     if (!isRelated(pair, first, second)) continue;
-    addCompanion(first, second);
-    if (second) addCompanion(second, first);
+    addTo(first, second ? companionFrom(second, solve) : {});
+    if (second) addTo(second, companionFrom(first, solve));
   }
 }
 
-function addCompanion({ details }: FetchedStar, companion?: FetchedStar) {
-  const name = companion && spokenName(companion);
-  details.companions = [...(details.companions ?? []), name ?? null];
+const addTo = ({ details }: FetchedStar, companion: Companion) =>
+  void (details.companions ??= []).push(companion);
+
+function companionFrom(star: FetchedStar, solve: PlateSolve): Companion {
+  const [ra, dec] = pixelToSky(solve, star.x, star.y);
+  return {
+    name: spokenName(star),
+    at: { ra: rounded(ra, 5)!, dec: rounded(dec, 5)! },
+  };
 }
 
 const spokenName = ({ details: { alias, simbad } }: FetchedStar) =>

@@ -7,6 +7,7 @@ import {
   starsWithDetails,
 } from "@/astronomy";
 import { starAt } from "@/components/images/shared/star-description/chosen-star";
+import { textOf } from "@/components/images/shared/star-description/companions";
 import {
   describeStar,
   starTag,
@@ -30,11 +31,22 @@ export const GET: APIRoute = ({ props }) => {
   const groups = new Map<string, string[]>();
   details.forEach((detail, i) => {
     const star = starAt(stars, i, detail);
-    const { kind, where, notable, context, rule } = describeStar(star, main);
+    const { kind, where, notable, companions, context, rule } = describeStar(
+      star,
+      main,
+    );
     const key = rule ?? kind ?? "Distance only";
     const lines = groups.get(key) ?? [];
     lines.push(
-      [detail.gaia, starTag(star), kind, where, notable, context]
+      [
+        detail.gaia,
+        starTag(star),
+        kind,
+        where,
+        notable,
+        companions && textOf(companions),
+        context,
+      ]
         .filter(Boolean)
         .join("  "),
     );

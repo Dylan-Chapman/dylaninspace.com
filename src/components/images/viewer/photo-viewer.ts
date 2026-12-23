@@ -21,6 +21,7 @@ import { sharperPhoto } from "./sharper-photo";
 import { sideSwitch } from "./side-switch";
 import { viewerHints } from "./viewer-hints";
 import {
+  addressForStar,
   depthAddressOf,
   isDepthAddress,
   isPhotoAddress,
@@ -326,7 +327,17 @@ function setUp(
         return;
       }
       event.preventDefault();
-      goWithin(viewLink.hash);
+      const { star } = viewIn(viewLink.hash);
+      if (viewLink.dataset.companion === undefined || !star)
+        return goWithin(viewLink.hash);
+      goWithin(
+        showing === "3d"
+          ? addressForStar("3d", viewIn(location.hash), star)
+          : addressForStar("photograph", labels.view(), star),
+      );
+      // The link is gone once the panel describes the companion, so the
+      // viewer's keys need the focus.
+      dialog.focus();
     },
     { signal: leavingPage },
   );
