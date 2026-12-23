@@ -218,7 +218,7 @@ The reader chooses a trip by traveling toward it, with no list to pick from.
 From Earth the photograph looks the same at any distance, so leaving Earth with the pointer on an object sets the photograph at that object's distance without a visible change.
 A small object has room around it for a fingertip, but the pointer has to be on the bright part of a larger one, so zooming in on the middle of the photograph doesn't choose a neighbor.
 Anywhere else, the photograph is at the photographed object's distance.
-At Earth, "Traveling to" beside the distance names where the reader would go from where the mouse is, and a brief note names an object with a trip as they set off.
+At Earth, "Traveling to" beside the distance names where the reader would go from where the mouse is, or from the object they've chosen since they last moved it, and a brief note names an object with a trip as they set off.
 For about the first four turns of a mouse wheel, traveling toward another object still changes the choice, since a first scroll often comes before the reader has decided where to go.
 The photograph keeps its size then, so the reader ends up where they'd be if they had aimed there from the start.
 Empty sky doesn't change it.
@@ -227,7 +227,7 @@ A trip chosen by a link holds until the reader has left Earth and come back.
 Followed from partway to another object, the link goes on from there, with the photograph the same size, rather than sending the reader back to Earth first.
 
 The keys and the slider have no pointer to aim with, so going forward they head for the chosen object, or else the object the trip goes to, and bring it to the middle of the view as soon as the photograph's edges allow.
-So a keyboard reader chooses a trip by choosing its object with N and pressing +.
+So a keyboard reader chooses a trip by choosing its object with N and pressing +, and the slider takes the same trip.
 Once the reader has dragged the view, moved it with the arrows or scrolled toward something, the keys and the slider go straight ahead instead, until they choose something or come back to Earth.
 
 Later on, a reader can still come to look at an object while the photograph is at another's distance.

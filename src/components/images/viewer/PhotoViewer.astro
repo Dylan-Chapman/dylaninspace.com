@@ -301,7 +301,7 @@ const STAGE_FOOT =
       id={about}
       name={depth.name}
       trips={objects.flatMap(({ simbad, trip }) =>
-        trip?.to === simbad ? trip.name : [],
+        trip?.to === simbad ? trip.names : [],
       )}
     />
   )}

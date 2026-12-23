@@ -163,11 +163,15 @@ export function createMotion(
       elapsed,
     );
     const before = wanted.along;
-    moveTo(
-      from + step === pinchesAt(stop) ? stop : alongAfterPinches(from + step),
-      toward.x,
-      toward.y,
-    );
+    const next =
+      from + step === pinchesAt(stop) ? stop : alongAfterPinches(from + step);
+    // The view follows a glide closely, so what it heads for is eased toward
+    // the middle here. What's left at the end is eased as after a scroll.
+    const sideways = (key: "x" | "y") =>
+      next === to
+        ? toward[key]
+        : easedToward(wanted[key], toward[key], elapsed, EASE_MS, 1);
+    moveTo(next, sideways("x"), sideways("y"));
     if (wanted.along === to) glide = undefined;
     else if (wanted.along === before || wanted.along === stop)
       current.moving = 0;

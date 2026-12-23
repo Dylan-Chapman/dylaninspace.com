@@ -34,6 +34,7 @@ const aroundTadpoles = { x: 4521, y: 1591, rx: 987, ry: 1002, rotation: 0 };
 const tadpoles = objectAt("IC 410", aroundTadpoles, {
   to: "IC 410",
   distance: 11_000,
+  names: ["the Tadpoles Nebula"],
   name: "the Tadpoles Nebula",
   label: "Tadpoles Nebula",
   outline: aroundTadpoles,

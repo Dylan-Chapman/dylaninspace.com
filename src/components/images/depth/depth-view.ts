@@ -13,13 +13,14 @@ import { choicesOf } from "./choices";
 import { chooseTrip, type Distances } from "./choose-trip";
 import { objectFinder } from "./find-object";
 import { starFinder } from "./find-star";
-import { stageGestures, type Heading, type Pressed } from "./gestures";
+import { stageGestures, type Pressed } from "./gestures";
 import { goingOnFrom, type Keeping } from "./going-on";
 import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
 import { createMotion, type Moment } from "./motion";
 import { projectionFor } from "./projection";
 import { starDetailsFrom } from "../shared/star-details";
+import { createSteering } from "./steering";
 import { stageOnCanvas } from "./stage-on-canvas";
 import { starMarks } from "./star-marks";
 import { NEAR_EARTH, travelFor, whereStarsEnd } from "./travel";
@@ -71,6 +72,7 @@ export interface Controls {
 // How long the reader has to stop moving, in milliseconds, before the view
 // reports where they are, well before the glide itself finishes.
 const REST_MS = 300;
+
 /** What a view leaves for the next, when the photograph is set at another distance. */
 export interface Departure {
   /** What it showed last, or nothing on the trip in from the ground. */
@@ -146,26 +148,11 @@ export function openDepthView(
   let groupObjects: number[] = [];
   let groupStars: number[] = [];
   let labeled = false;
-  // Which way the reader last traveled by scrolling, pinching or a key, or
-  // nothing once they've moved the view another way.
-  let heading: Heading | undefined;
-  // Whether the reader has moved the view sideways themselves, or toward
-  // something under the pointer, since leaving Earth or choosing something.
-  let steered = false;
   // Follows which object the reader is headed to, once the view has opened.
   let trips: ReturnType<typeof chooseTrip> | undefined;
 
   // The photographed object's own trip shows the whole photograph as it is.
   const headed = distances?.current.to ? distances.current.outline : undefined;
-  // What the keys and the slider bring to the middle of the view as they
-  // travel forward: the chosen object, or else the one the trip goes to.
-  const headingFor = () =>
-    steered ? undefined : (others[choices.objectOf(chosen)]?.outline ?? headed);
-  function onTravel(next?: Heading) {
-    heading = next;
-    if (!next || next.at) steered = true;
-  }
-
   const motion = createMotion(
     { along: 0, x: scene.width / 2, y: scene.height / 2 },
     {
@@ -175,7 +162,7 @@ export function openDepthView(
         // Stars and objects are chosen past Earth, so heading back onto the
         // trip in from the ground lets go of the choice.
         if (chosen >= 0 && motion.wanted.along < 0) choose(-1);
-        if (motion.wanted.along <= 0) steered = false;
+        if (motion.wanted.along <= 0) steering.straighten();
         scale.goingTo(motion.headingTo);
         trips?.onMove();
         report();
@@ -188,15 +175,15 @@ export function openDepthView(
       },
     },
   );
+  const steering = createSteering(
+    motion,
+    () => others[choices.objectOf(chosen)]?.outline ?? headed,
+  );
   const scale = distanceScale(controls, nebula, travel, {
     galaxy: scene.galaxy ?? false,
     onSlide: (along) => {
-      heading = undefined;
       thumbGap = 0;
-      motion.glideTo(
-        along,
-        along > motion.wanted.along ? headingFor() : undefined,
-      );
+      steering.glideTo(along);
     },
     signal,
   });
@@ -265,13 +252,14 @@ export function openDepthView(
       if (star >= 0) detailsOf(star);
     },
     onTravel: (next) => {
-      onTravel(next);
+      steering.steer(next);
       panel.showDetails(false);
     },
     tripPairAt: ({ x, y }) => tripDrawn?.pairAt([x, y]),
     nameAt: marks.namedAt,
     lookUp: (event) => lookUp?.(event) ?? false,
     onPoint: () => trips?.point(),
+    onMouseMove: steering.mouseMoved,
     pressed: departure?.pressed,
     signal,
   });
@@ -292,8 +280,7 @@ export function openDepthView(
             step,
           )
         : choices.next(chosen, step),
-    onTravel,
-    headingFor,
+    steering,
     signal,
   });
 
@@ -378,10 +365,10 @@ export function openDepthView(
       motion.position(0, motion.wanted.x, motion.wanted.y);
     }
     chosen = choice;
-    if (choice >= 0) steered = false;
     motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
     marks.choose(choice);
     const object = choices.objectOf(choice);
+    if (object >= 0) steering.objectChosen();
     showRange(undefined);
     labeling.offer(others[object]);
     trips?.point();
@@ -479,8 +466,7 @@ export function openDepthView(
   }
 
   function goTo({ place, star, object, sky, group }: View, jump = false) {
-    heading = undefined;
-    steered = false;
+    steering.reset();
     showGroup(group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
@@ -551,13 +537,13 @@ export function openDepthView(
         projection,
         travel,
         stage: area,
-        heading: () => heading,
-        headingFor,
+        steering,
         mouseAt: () => gestures.pointedAt,
         viewed: viewOf,
         signal,
       },
     );
+  trips?.point();
   if (departure?.shot) {
     thumbGap = departure.thumb - Number(controls.slider.value);
     scale.trailBy(thumbGap);

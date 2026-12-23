@@ -5,23 +5,22 @@
  * object in depth. When other objects lie at very different distances, it says
  * how the view chooses among them.
  */
+import { capitalized, listedNames } from "@/utils/other-objects";
 import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
 
 interface Props {
   id: string;
   /** What running text calls the photographed object, such as "the Flaming Star Nebula". */
   name: string;
-  /** What running text calls where each other trip goes. */
+  /** What running text calls each object with a trip. */
   trips: string[];
 }
 
 const { id, name, trips } = Astro.props;
-const others = new Intl.ListFormat("en-US", { type: "disjunction" }).format(
-  trips.map((trip) => `to ${trip}`),
-);
+const one = trips.length === 1;
 const why =
   trips.length > 0 &&
-  `The photograph can be at only one distance at a time, so everything in it is placed as far away as what you’re traveling to. Usually that’s ${name}. To travel ${others} instead, start at Earth and scroll or pinch toward it. The rest of the photograph dims on the way, since it isn’t really at that distance.`;
+  `The photograph can be at only one distance at a time, so everything in it is placed as far away as what you’re traveling to. Usually that’s ${name}. ${capitalized(listedNames(trips))} ${one ? "is at a very different distance" : "are at very different distances"}. To travel to ${one ? "it" : "one of them"}, start at Earth and scroll or pinch toward it. The rest of the photograph dims on the way, since it isn’t really at that distance.`;
 ---
 
 <ViewerCard id={id} heading="About this view">

@@ -3,9 +3,9 @@ import {
   isPlainKey,
   isViewerKey,
 } from "@/components/common/viewer/viewer-keys";
-import type { Heading } from "./gestures";
 import type { Motion } from "./motion";
 import type { Projection, StageSize } from "./projection";
+import type { Steering } from "./steering";
 import type { Travel } from "./travel";
 
 // How far one press of a key travels, in the steps scrolling travels by, and
@@ -24,8 +24,7 @@ export function viewKeys(
     chosen,
     choose,
     next,
-    onTravel,
-    headingFor,
+    steering,
     signal,
   }: {
     motion: Motion;
@@ -35,10 +34,7 @@ export function viewKeys(
     choose: (choice: number) => void;
     /** The star or object after the chosen one, or before it with -1. */
     next: (step: 1 | -1) => number;
-    /** Called when a key moves the view, with which way it travels, if it does. */
-    onTravel: (heading?: Heading) => void;
-    /** The photograph's pixel that traveling forward heads for, if not the middle of the view. */
-    headingFor: () => { x: number; y: number } | undefined;
+    steering: Steering;
     signal: AbortSignal;
   },
 ) {
@@ -80,14 +76,11 @@ export function viewKeys(
         });
       }
       if (event.key in travelBy) {
-        const forward = travelBy[event.key] > 0;
-        onTravel({ forward });
-        motion.travelTo(
+        steering.stepTo(
           wanted.along + (travelBy[event.key] * KEY_ZOOM) / travel.wholeWay,
-          { toward: forward ? headingFor() : undefined },
         );
       } else if (event.key in across) {
-        onTravel();
+        steering.steer();
         const [right, down] = across[event.key];
         const step =
           KEY_PAN *
@@ -99,11 +92,9 @@ export function viewKeys(
           wanted.y + down * step,
         );
       } else if (event.key === "Home" || event.key === "0") {
-        onTravel({ forward: false });
-        motion.glideTo(travel.start);
+        steering.glideTo(travel.start);
       } else if (event.key === "End") {
-        onTravel({ forward: true });
-        motion.glideTo(1, headingFor());
+        steering.glideTo(1);
       } else if (event.key.toLowerCase() === "n") {
         choose(next(event.shiftKey ? -1 : 1));
       } else return;

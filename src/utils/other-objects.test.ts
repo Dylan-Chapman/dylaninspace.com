@@ -386,6 +386,7 @@ describe("which objects get a 3D trip of their own", () => {
       to: "IC 417",
       distance: 6900,
       between: [6500, 7300],
+      names: ["the Spider", "the Fly"],
       name: "the Spider and the Fly",
       label: "Spider and Fly",
       outline: { x: 7400, y: 2800, rx: 800, ry: 500, rotation: 0 },

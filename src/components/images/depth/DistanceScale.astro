@@ -104,7 +104,7 @@ import Telescope from "@lucide/astro/icons/telescope";
         <span
           data-scale-break
           hidden
-          class="scale-break h-4 w-2.5 -translate-x-1/2 transition-opacity duration-150"
+          class="scale-break h-4 w-2.5 transition-opacity duration-150"
         ></span>
         <span
           data-scale-stars
@@ -139,7 +139,7 @@ import Telescope from "@lucide/astro/icons/telescope";
           aria-hidden="true"
           class="absolute top-1/2 left-[calc(var(--at)*100%)] size-2.5 -translate-1/2 rounded-full border-[1.5px] border-accent bg-night-950"
         >
-          <span class="scale-break right-3.5 h-3 w-1.5 not-in-data-past-end:hidden"></span>
+          <span class="scale-break right-2.75 h-3 w-1.5 not-in-data-past-end:hidden"></span>
           <span
             data-scale-object-name
             class="absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap leading-none text-accent in-data-past-end:right-0 in-data-past-end:left-auto in-data-past-end:translate-x-0"
@@ -165,7 +165,7 @@ import Telescope from "@lucide/astro/icons/telescope";
   .scale-break {
     position: absolute;
     top: 50%;
-    translate: var(--tw-translate-x, 0) -50%;
+    translate: -50% -50%;
     transform: skewX(-20deg);
     border-inline: 1.5px solid var(--ink);
     background: var(--color-night-950);

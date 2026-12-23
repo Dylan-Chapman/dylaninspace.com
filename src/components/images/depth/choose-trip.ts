@@ -4,6 +4,7 @@ import type { Heading } from "./gestures";
 import type { Motion } from "./motion";
 import { shownAtAnother, type Destination } from "./object-trip";
 import type { Projection, Spot } from "./projection";
+import type { Steering } from "./steering";
 import { NEAR_EARTH, type Travel } from "./travel";
 import { tripChoice, type Aim } from "./trip-choice";
 
@@ -31,8 +32,7 @@ export function chooseTrip(
     projection,
     travel,
     stage,
-    heading,
-    headingFor,
+    steering,
     mouseAt,
     viewed,
     signal,
@@ -41,10 +41,7 @@ export function chooseTrip(
     projection: Projection;
     travel: Travel;
     stage: { clientWidth: number; clientHeight: number };
-    /** Which way the reader last traveled, or nothing once they've moved the view another way. */
-    heading: () => Heading | undefined;
-    /** The photograph's pixel that traveling forward without a pointer heads for, if not the middle of the view. */
-    headingFor: () => { x: number; y: number } | undefined;
+    steering: Pick<Steering, "heading" | "headingFor" | "byMouse">;
     /** The point of the stage under the mouse, if it's there. */
     mouseAt: () => Heading["at"];
     /** What the reader is looking at. */
@@ -62,7 +59,7 @@ export function chooseTrip(
   // The photograph's pixel at a point of the stage, or without one, where
   // traveling forward heads.
   function pixelAt(at: Heading["at"], spot: Spot) {
-    const target = headingFor();
+    const target = steering.headingFor();
     if (!at && target) return [target.x, target.y];
     return projection.onPhotograph(
       spot,
@@ -94,10 +91,11 @@ export function chooseTrip(
     });
   }
 
-  /** Says where the reader would go from Earth, by what's under the mouse or chosen. */
+  /** Says where the reader would go from Earth, by what's under the mouse or the object chosen, whichever was last. */
   function point() {
     const pastTrip = motion.shown.along >= 0;
-    onPoint(pastTrip ? choice.pointingAt(aimAt(mouseAt())) : current);
+    const aim = aimAt(steering.byMouse ? mouseAt() : undefined);
+    onPoint(pastTrip ? choice.pointingAt(aim) : current);
   }
 
   // The object the reader is looking at, if the photograph is set at another's
@@ -106,7 +104,7 @@ export function chooseTrip(
     const { along, x, y } = motion.wanted;
     if (along <= 0) return undefined;
     const scale = projection.photoPixelsPerPixel(along);
-    const last = heading();
+    const last = steering.heading;
     return shownAtAnother(destinations, current, {
       middle: [x, y],
       toward: last?.forward ? pixelAt(last.at, motion.wanted) : undefined,
@@ -127,7 +125,7 @@ export function chooseTrip(
     point,
     /** Follows the reader once a frame is drawn, by which way they last traveled. */
     afterFrame() {
-      const last = heading();
+      const last = steering.heading;
       const wasAway = away;
       away = isAway();
       setOff(choice.next(away, last?.forward ? aimAt(last.at) : undefined));

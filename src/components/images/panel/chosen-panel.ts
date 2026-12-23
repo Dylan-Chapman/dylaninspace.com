@@ -171,7 +171,11 @@ export function chosenPanel(
     const tripTo = about.closest("dialog")?.dataset.tripTo;
     if (object.trip && tripTo !== object.trip.to) {
       tripLink.hidden = false;
-      tripLink.href = depthAddressOf({ to: object.trip.to });
+      // The object stays chosen, so the panel stays open.
+      tripLink.href = depthAddressOf({
+        to: object.trip.to,
+        object: object.simbad,
+      });
       tripLink.textContent = `Travel to ${object.trip.name} in 3D`;
     }
     // Following the link hides it, so the viewer's keys need the focus.

@@ -124,3 +124,20 @@ it("brings what the keys head for to the middle of the view on the way there", (
   for (let now = 16; now < 8000; now += 16) step(now);
   expect(motion.wanted).toMatchObject({ along: 1, ...object });
 });
+
+it("moves sideways gradually as it glides, even away from the edges", () => {
+  const { motion, travel, step } = besideStar();
+  motion.position(travel.alongAt(2300), 2300, 1750);
+  motion.jump();
+  motion.glideTo(1, { x: 3300, y: 1750 });
+  step(16);
+  let before = motion.shown.x;
+  let farthest = 0;
+  for (let now = 32; now < 8000; now += 16) {
+    step(now);
+    farthest = Math.max(farthest, motion.shown.x - before);
+    before = motion.shown.x;
+  }
+  expect(farthest).toBeLessThan(60);
+  expect(motion.shown.x).toBeCloseTo(3300);
+});

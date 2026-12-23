@@ -44,6 +44,7 @@ export function stageGestures(
     lookUp,
     nameAt,
     onPoint,
+    onMouseMove,
     pressed = [],
     signal,
   }: {
@@ -65,6 +66,8 @@ export function stageGestures(
     lookUp?: (event: PointerEvent) => boolean;
     /** Called when the mouse moves over the stage or leaves it, or the view moves under it. */
     onPoint: () => void;
+    /** Called when the reader moves the mouse over the stage. */
+    onMouseMove: () => void;
     /** The fingers or mouse already pressed on the stage when the last view closed, which this one goes on following. */
     pressed?: Pressed;
     signal: AbortSignal;
@@ -186,8 +189,12 @@ export function stageGestures(
   stage.addEventListener(
     "pointermove",
     (event) => {
-      if (pointers.size === 0 && event.pointerType !== "touch")
+      if (pointers.size === 0 && event.pointerType !== "touch") {
+        // The browser also sends one for a still mouse when the page under
+        // it changes.
+        if (event.movementX || event.movementY) onMouseMove();
         hover(stagePoint(event));
+      }
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, stagePoint(event));
       const now = middleOf();

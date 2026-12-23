@@ -195,7 +195,8 @@ export const capitalized = (text: string) =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** Names in running text: "A", "A and B", "A, B and C". */
-const listedNames = (names: string[]) =>
+/** Several names in running text, as "NGC 5474, NGC 5477 and NGC 5485". */
+export const listedNames = (names: string[]) =>
   names.length < 3
     ? names.join(" and ")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -291,6 +292,8 @@ interface ObjectTrip {
   distance: number;
   /** The nearest and farthest of several objects' distances, or nothing for one object. */
   between?: [number, number];
+  /** What running text calls each object it goes to. */
+  names: string[];
   /** What running text and labels call where it goes. */
   name: string;
   label: string;
@@ -368,6 +371,7 @@ export function objectInView(
         trip: {
           to: simbad,
           distance: lightYears,
+          names: [nameInText(object)],
           name: nameInText(object),
           label,
           outline: shown,
@@ -404,6 +408,7 @@ export function withSharedTrips(
       to,
       distance: (between[0] + between[1]) / 2,
       between,
+      names,
       name: listedNames(names),
       label: listedNames(names.map(labelName)),
       outline: outlineAround(
