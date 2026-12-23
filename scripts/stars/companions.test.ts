@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import { skyToPixel } from "../../src/utils/stars.ts";
+import type { FetchedStar } from "./build-stars.ts";
+import { findPair, isRelated, type PairRow } from "./companions.ts";
+
+// Two arcseconds to a pixel, with north up and east to the left.
+const solve = {
+  CRPIX1: 500,
+  CRPIX2: 500,
+  CRVAL1: 80,
+  CRVAL2: 34,
+  CD1_1: -2 / 3600,
+  CD1_2: 0,
+  CD2_1: 0,
+  CD2_2: -2 / 3600,
+  NAXIS1: 1000,
+  NAXIS2: 1000,
+};
+
+const star = (
+  magnitude: number,
+  details: Partial<FetchedStar["details"]> = {},
+  [east, north] = [0, 0],
+): FetchedStar => {
+  const [x, y] = skyToPixel(
+    solve,
+    80 + east / 3600 / Math.cos((34 * Math.PI) / 180),
+    34 + north / 3600,
+  );
+  return {
+    x,
+    y,
+    magnitude,
+    color: null,
+    distance: 235,
+    nearest: 234,
+    farthest: 236,
+    details: { gaia: "182009826266321792", ...details },
+  };
+};
+
+const pair = (changes: Partial<PairRow> = {}): PairRow => ({
+  _RAJ2000: 80,
+  _DEJ2000: 34,
+  pa2: 90,
+  sep2: 10,
+  mag1: 6.5,
+  mag2: 12.5,
+  Notes: null,
+  ...changes,
+});
+
+describe("finding a pair's stars", () => {
+  const first = star(6.4);
+  const second = star(12, {}, [10, 0]);
+
+  it("finds the second star the listed distance and direction from the first", () => {
+    const north = star(12, {}, [0, 10]);
+    expect(findPair(pair(), [first, north, second], solve)).toEqual({
+      first,
+      second,
+    });
+  });
+
+  it("doesn't take a star of another brightness for the second", () => {
+    const faint = star(17, {}, [10, 0]);
+    expect(findPair(pair(), [first, faint], solve)).toEqual({ first });
+  });
+
+  it("gives only the first when Gaia saw the two as one star", () => {
+    expect(findPair(pair({ sep2: 0.6 }), [first], solve)).toEqual({ first });
+  });
+
+  it("finds nothing when no star is where the catalog has the first", () => {
+    expect(findPair(pair(), [star(6.4, {}, [60, 0])], solve)).toBeUndefined();
+  });
+});
+
+describe("whether two stars belong together", () => {
+  const measured = (parallax: number, parallaxError: number) =>
+    star(8, { parallax, parallaxError });
+
+  it("takes the catalog's word for a pair Gaia can't check", () => {
+    expect(isRelated(pair({ Notes: "NV" }), star(8))).toBe(true);
+    expect(isRelated(pair({ Notes: "N" }), star(8))).toBe(false);
+    expect(isRelated(pair(), star(8))).toBe(false);
+  });
+
+  it("doesn't take it for stars Gaia measured poorly whose likely distances don't overlap", () => {
+    const at = (nearest: number, farthest: number) => ({
+      ...measured(1, 0.4),
+      nearest,
+      farthest,
+    });
+    const noted = pair({ Notes: "NV" });
+    expect(isRelated(noted, at(1700, 2600), at(2400, 5500))).toBe(true);
+    expect(isRelated(noted, at(1700, 2600), at(4100, 5500))).toBe(false);
+  });
+
+  it("leaves out HD 35619's neighbor, which the catalog says is unrelated", () => {
+    expect(
+      isRelated(
+        pair({ Notes: "Y", sep2: 2.8 }),
+        measured(0.272, 0.042),
+        measured(0.047, 0.064),
+      ),
+    ).toBe(false);
+  });
+
+  it("leaves out a pair with notes for and against", () => {
+    expect(isRelated(pair({ Notes: "NV Y" }), star(8))).toBe(false);
+  });
+
+  it("puts 18 Aurigae and 18 Aurigae B together by their distances alone", () => {
+    expect(
+      isRelated(
+        pair({ Notes: "N", sep2: 3.8 }),
+        measured(13.86, 0.053),
+        measured(14.08, 0.029),
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves out stars at the same distance but too far apart to be held together", () => {
+    const [one, two] = [measured(2, 0.03), measured(2.02, 0.03)];
+    expect(isRelated(pair({ sep2: 10 }), one, two)).toBe(true);
+    expect(isRelated(pair({ sep2: 60 }), one, two)).toBe(false);
+  });
+
+  it("leaves out stars whose panels would give distances that disagree", () => {
+    const [one, two] = [measured(1.283, 0.03), measured(1.089, 0.05)];
+    expect(isRelated(pair({ sep2: 3 }), one, two)).toBe(false);
+    expect(
+      isRelated(pair({ Notes: "V" }), measured(5, 0.03), measured(2, 0.03)),
+    ).toBe(false);
+  });
+});

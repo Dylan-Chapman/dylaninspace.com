@@ -1,8 +1,9 @@
 /**
  * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
- * view, and saves them in the entry's folder as stars.bin and
- * star-details.json. Fill in the entry's `plate-solve`, `distance` and
- * `depth` frontmatter first, then run:
+ * view, and their companions from the Washington Double Star Catalog, and
+ * saves them in the entry's folder as stars.bin and star-details.json. Fill in
+ * the entry's `plate-solve`, `distance` and `depth` frontmatter first, then
+ * run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
@@ -17,6 +18,7 @@ import { askArchive, GAIA, SIMBAD } from "./shared/archive.ts";
 import { wikipediaArticles } from "./shared/wikipedia.ts";
 import { addSolarEstimates } from "./stars/solar-estimates.ts";
 import { buildStars } from "./stars/build-stars.ts";
+import { addCompanions } from "./stars/companions.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { isLikelyStar } from "./stars/likely-stars.ts";
@@ -182,6 +184,7 @@ await addSolarEstimates(
   patch,
   refresh,
 );
+await addCompanions(everyStar, solve, patch, refresh);
 const faintest: number | undefined = depth["faintest-star"];
 const stars =
   faintest === undefined
@@ -215,12 +218,14 @@ fs.writeFileSync(
 const count = stars.length;
 const listed = stars.filter((star) => star.details.simbad).length;
 const renamed = stars.filter((star) => star.details.alias).length;
+const paired = stars.filter((star) => star.details.companions).length;
 const inFront = stars.filter((star) => star.distance < nebula).length;
 console.log(
   `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
     `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
     `and ${count - inFront} behind it. SIMBAD lists ${listed} of them. ` +
-    `The panel calls ${renamed} of those by a name other than their main one: their IAU name, or another of their names when no one would say their main one.`,
+    `The panel calls ${renamed} of those by a name other than their main one: their IAU name, or another of their names when no one would say their main one. ` +
+    `${paired} of them have a companion in the Washington Double Star Catalog.`,
 );
 
 /** Looks the stars up in one of Gaia's tables, a batch at a time. */

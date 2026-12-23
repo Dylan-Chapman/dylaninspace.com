@@ -274,13 +274,18 @@ When the chosen star or object has an article on English Wikipedia, a link follo
 It reads "Wikipedia ↗" when the panel already gives the article's title, and names the article otherwise, such as "69 Orionis on Wikipedia ↗" for f¹ Ori.
 The name comes first so it stays in place as the reader steps through stars with and without a classification.
 The kind of star SIMBAD lists appears in italics just below the name.
+When the star has companions, the final paragraph starts with them, by name when they have names people would say, and the details credit the Washington Double Star Catalog.
+The catalog also lists stars that only line up as seen from Earth, so a companion counts only when the catalog says the two belong together, or, when it doesn't say, when Gaia measured both well and puts them at the same distance and close to each other.
+A pair whose distances in the panel would plainly disagree is left out.
 The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
 A second paragraph can describe both its temperature and changes in brightness.
 A final paragraph can explain what its kind means, skipping explanations that repeat the observation.
 The paragraphs use the same type and color, and only appear when there's something to say.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
-When Gaia's parallax of a star is smaller than its own uncertainty, the details say its distance is an estimate from how stars are usually spread in that direction, and only then that its measurements fit a single star poorly, if they do, so a guess never reads as a measurement.
+When Gaia's parallax of a star is smaller than its own uncertainty, its distance is an estimate from how stars are usually spread in that direction, so the summary starts by saying Gaia couldn't measure it and gives the estimate's range instead of one distance.
+It then says the star is in front of the photographed object or behind it only when the whole range is.
+The details say what the estimate is based on, and only then that Gaia's measurements fit a single star poorly, if they do.
 When Gaia's estimates agree across releases, the summary compares the star's width and light output with the Sun's.
 The Gaia DR4 number links to that release's record of the star, since its number can change between releases.
 The details can still leave out the star's mass, since stars of different masses can give off the same amount of light.

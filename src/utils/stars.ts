@@ -323,6 +323,11 @@ export interface StarDetails {
   spectralType?: string;
   /** How many papers SIMBAD lists that mention it. */
   papers?: number;
+  /**
+   * The stars that belong with this one in the Washington Double Star Catalog,
+   * by the name to call each by, or null for one with no such name.
+   */
+  companions?: (string | null)[];
 }
 
 /**

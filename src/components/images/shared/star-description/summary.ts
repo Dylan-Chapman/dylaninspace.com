@@ -2,6 +2,7 @@
 import type { StarDetails } from "@/utils/stars";
 import { compareWithSun } from "./solar";
 import { explainKind } from "./classification";
+import { companionsInWords } from "./companions";
 import type { ChosenStar } from "./chosen-star";
 import {
   distanceCertainty,
@@ -33,6 +34,8 @@ export interface Description {
   rule?: string;
   /** How well its distance is known, and the range the dashed line shows. */
   certainty?: string;
+  /** Whether it mentions companions, whose catalog is then credited. */
+  hasCompanions?: boolean;
 }
 
 export function describeStar(
@@ -65,16 +68,20 @@ export function describeStar(
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const context = explainKind(details?.kind, {
+  const companions = details && companionsInWords(details);
+  const explanation = explainKind(details?.kind, {
     hasObservation: !!notable,
     varies: !!variable,
   });
+  const context =
+    [companions, explanation].filter(Boolean).join(" ") || undefined;
   const description: Description = {
     kind,
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     context,
     certainty: distanceCertainty(star),
+    hasCompanions: !!companions,
   };
   if (import.meta.env.DEV) {
     description.rule =
@@ -83,7 +90,8 @@ export function describeStar(
         temperature?.rule,
         details?.solar && "Width and luminosity",
         variable && "Variability " + variable,
-        context && "Classification " + details?.kind,
+        companions && "Companions",
+        explanation && "Classification " + details?.kind,
       ]
         .filter(Boolean)
         .join(" + ") || undefined;

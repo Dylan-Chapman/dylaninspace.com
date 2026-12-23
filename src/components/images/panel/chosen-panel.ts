@@ -116,10 +116,8 @@ export function chosenPanel(
   }
 
   function describe(star: ChosenStar, photographed: Photographed) {
-    const { kind, where, notable, context, certainty } = describeStar(
-      star,
-      photographed,
-    );
+    const { kind, where, notable, context, certainty, hasCompanions } =
+      describeStar(star, photographed);
     const name = nameOf(star.details);
     heading(
       kind,
@@ -134,6 +132,7 @@ export function chosenPanel(
         : "Deselect the object";
     part(about, "distance").hidden = !certainty;
     part(about, "certainty").textContent = certainty ?? "";
+    part(about, "companions").hidden = !hasCompanions;
     fillSources(
       (star.details && lookUp(star.details)) ?? {},
       measurementsOf(star),
@@ -146,6 +145,7 @@ export function chosenPanel(
     heading(object.kind, object.name, [object.text], object.wikipedia);
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
+    part(about, "companions").hidden = true;
     // Not offered on the trip to the object itself.
     const tripTo = about.closest("dialog")?.dataset.tripTo;
     if (object.trip && tripTo !== object.simbad) {
