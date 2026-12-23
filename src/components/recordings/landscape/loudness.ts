@@ -23,6 +23,16 @@ export function readLoudness(
   return { columns, rows, columnsPerSecond: columns / seconds, values };
 }
 
+/** The loudest each row of frequencies gets in the whole recording. */
+export function loudestByRow({ columns, rows, values }: Loudness) {
+  const loudest = new Uint8Array(rows);
+  values.forEach((value, i) => {
+    const row = Math.floor(i / columns);
+    if (value > loudest[row]) loudest[row] = value;
+  });
+  return loudest;
+}
+
 /**
  * The loudest each frequency gets around each line of the landscape, so a
  * sound shorter than the space between two lines still stands at its full

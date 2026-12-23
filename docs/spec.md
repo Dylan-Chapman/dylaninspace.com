@@ -96,7 +96,7 @@ It's short enough that the title shows under it on the first screen of a laptop 
 Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
-Each moment's name is in the sky above the peaks, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers no other name.
+Each moment's name is in the sky above the highest peak, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers no other name.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The moments are also listed on the paper with a few words each.
 
@@ -120,8 +120,7 @@ The landscape is seen from the front, and the reader can drag it to turn and til
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
-A sentence at the top says what can be done with the landscape until the reader does it, and the rest is left to the "About" card.
-A screen as short as a phone's held sideways leaves the sentence out, since it would cover the names.
+A sentence under it says what can be done with the landscape until the reader does it, then makes room for the landscape; the rest is left to the "About" card.
 
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
@@ -140,8 +139,8 @@ The card also says that the quieter half is drawn flat and that the lowest frequ
 The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a small, flat drawing of the whole recording, both what has played and what is still to come.
 A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.
 It takes the place of a player's progress bar: choosing any point on it plays from there, and the arrow keys move its line once it has focus.
-The space bar plays and pauses.
-The names over the landscape play their moments too.
+The space bar plays and pauses, even after the reader has clicked a button with the mouse.
+The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows them all.
 If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
 The volume slider is left out on touch screens, since phones and tablets have buttons for it and little room.
 

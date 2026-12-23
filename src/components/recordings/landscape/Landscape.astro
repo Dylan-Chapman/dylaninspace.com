@@ -34,18 +34,14 @@ const endName =
   <p class="caption pointer-events-none absolute inset-x-0 bottom-3 text-center transition-opacity delay-500 group-data-drawn/landscape:hidden starting:opacity-0">
     Drawing the landscape…
   </p>
-  {/* The hint would cover the names on a screen as short as a phone's held sideways. */}
-  <p
-    class="caption pointer-events-none absolute inset-x-0 top-3 mx-auto max-w-80 text-center text-balance [@media(height<32rem)]:hidden"
-    data-turn-hint
-  >
-    Drag to turn the landscape, or slide the handles at the front to hear only
-    some frequencies.
-  </p>
+  {moments.length > 0 && (
+    <div role="group" aria-label="Play from a moment">
+      {moments.map(({ at, frequency, label }) => (
+        <MomentName as-button at={at} label={label} data-near={frequency} />
+      ))}
+    </div>
+  )}
   <div aria-hidden="true">
-    {moments.map(({ at, frequency, label }) => (
-      <MomentName at={at} label={label} data-near={frequency} />
-    ))}
     <p class={endName} data-frequency="low">
       Low
     </p>
@@ -70,4 +66,17 @@ const endName =
       <span class="size-3 rounded-full border border-accent bg-night-950 transition-colors group-hover/handle:bg-accent group-active/handle:bg-accent group-has-focus-visible/handle:outline-2 group-has-focus-visible/handle:outline-offset-3 group-has-focus-visible/handle:outline-accent"></span>
     </label>
   ))}
+</div>
+
+{/* Below the landscape rather than over it, so it covers no names. The landscape grows into its place once it's done. */}
+<div
+  class="grid grid-rows-[1fr] group-data-flat/recording:hidden inert:grid-rows-[0fr] inert:opacity-0 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300"
+  data-turn-hint
+>
+  <p class="caption overflow-hidden px-4 text-center text-balance">
+    <span class="block pb-3">
+      Drag to turn the landscape, or slide the handles at the front to hear only
+      some frequencies.
+    </span>
+  </p>
 </div>

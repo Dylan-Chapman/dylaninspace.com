@@ -1,26 +1,19 @@
 /** Opens a recording in its viewer, from its page or from its address, and keeps the two in step. */
 import { openFullScreen } from "@/components/common/viewer/open-full-screen";
-import { isPlainClick } from "@/components/common/viewer/plain-click";
 import {
   addViewerStep,
   leaveViewerSteps,
 } from "@/components/common/viewer/viewer-history";
-import { VIEWS } from "./landscape/camera";
+import { VIEWS, type Angles } from "./landscape/camera";
 import { frequencyFilter } from "./landscape/frequency-filter";
 import { ALL_FREQUENCIES, isAllFrequencies } from "./landscape/frequency-range";
 import type { startLandscape } from "./landscape/landscape";
-import {
-  isRecordingAddress,
-  listeningIn,
-  PLAIN_ADDRESS,
-  recordingAddress,
-} from "./landscape/recording-address";
+import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
+import { openedFromPage } from "./opened-from-page";
 import { startPlayer } from "./player";
 import { addressInStep } from "./viewer-address";
 
 type Landscape = Awaited<ReturnType<typeof startLandscape>>;
-
-const AS_OPENED = { frequencies: ALL_FREQUENCIES, angles: VIEWS.front };
 
 function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
   const audio = viewer.querySelector("audio")!;
@@ -30,7 +23,8 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
   const filterTo = frequencyFilter(audio);
   startPlayer(viewer, audio);
 
-  let { frequencies, angles } = AS_OPENED;
+  let frequencies = ALL_FREQUENCIES;
+  let angles: Angles = VIEWS.front;
   let landscape: Landscape;
   let loading = false;
 
@@ -68,9 +62,10 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
     },
   };
 
-  // The landscape's code loads only once a viewer opens.
+  // The landscape's code loads only once a viewer opens. If that fails, opening
+  // the viewer again tries once more.
   async function loadLandscape() {
-    if (loading) return;
+    if (landscape || loading) return;
     loading = true;
     try {
       const { startLandscape } = await import("./landscape/landscape");
@@ -78,6 +73,7 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
     } catch (error) {
       console.error(error);
     }
+    loading = false;
     viewer.toggleAttribute("data-flat", !landscape);
     landscape?.open();
     landscape?.changed();
@@ -97,11 +93,6 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
     if (playing) void audio.play();
     landscape?.open();
     void loadLandscape();
-  }
-
-  function openFromPage(hash: string, { playing } = { playing: true }) {
-    open(hash, { playing });
-    addViewerStep(hash);
   }
 
   function followAddress() {
@@ -128,32 +119,11 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
     choices.hearOnly(ALL_FREQUENCIES),
   );
 
-  document
-    .querySelector("[data-recording-open]")!
-    .addEventListener("click", () => openFromPage(PLAIN_ADDRESS));
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    "a[data-recording-link]",
-  )) {
-    link.href = link.dataset.recordingLink!;
-    link.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      const { frequencies, at } = listeningIn(link.hash);
-      const onlyTurns = at === undefined && isAllFrequencies(frequencies);
-      openFromPage(link.hash, { playing: !onlyTurns });
-    });
-  }
-  for (const moment of document.querySelectorAll<HTMLElement>(
+  for (const moment of viewer.querySelectorAll<HTMLElement>(
     "[data-play-from]",
   )) {
     const at = Number(moment.dataset.playFrom);
-    moment.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      if (!viewer.contains(moment)) {
-        openFromPage(recordingAddress({ ...AS_OPENED, at }));
-        return;
-      }
+    moment.addEventListener("click", () => {
       // A reader who chooses a moment means to hear it.
       if (landscape?.leavesOut(at)) choices.hearOnly(ALL_FREQUENCIES);
       audio.currentTime = at;
@@ -161,6 +131,10 @@ function setUp(viewer: HTMLDialogElement, leavingPage: AbortSignal) {
     });
   }
 
+  openedFromPage(viewer, (hash, how) => {
+    open(hash, how);
+    addViewerStep(hash);
+  });
   window.addEventListener("popstate", followAddress, { signal: leavingPage });
   window.addEventListener("hashchange", followAddress, { signal: leavingPage });
   followAddress();

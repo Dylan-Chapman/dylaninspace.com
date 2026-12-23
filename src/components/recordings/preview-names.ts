@@ -6,15 +6,17 @@ function placeNames(preview: HTMLElement) {
     name,
     tips: JSON.parse(name.element.dataset.tips!),
   }));
+  const ridgesEnd = JSON.parse(preview.dataset.ridgesEnd!);
   const upright = matchMedia("(orientation: portrait)");
 
   new ResizeObserver(() => {
     const [width, height] = [preview.clientWidth, preview.clientHeight];
+    const shape = upright.matches ? "narrow" : "wide";
     const shown = names.map(({ name, tips }) => {
-      const { left, top } = upright.matches ? tips.narrow : tips.wide;
+      const { left, top } = tips[shape];
       return { name, tip: { x: left * width, y: top * height } };
     });
-    const peaksEnd = Math.min(...shown.map(({ tip }) => tip.y));
+    const peaksEnd = ridgesEnd[shape] * height;
     standNames(shown, { width, peaksEnd, share: 1 });
     for (const { name } of names) name.element.style.visibility = "visible";
   }).observe(preview);

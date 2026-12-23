@@ -1,0 +1,26 @@
+---
+/**
+ * A recording's whole spectrogram, standing still over a line that says how to
+ * read it. It's 20rem high, or as high as its place leaves room for.
+ */
+interface Props {
+  /** The address of the spectrogram. The loudness of each sound is its opacity. */
+  src: string;
+  class?: string;
+}
+
+const { src, class: className } = Astro.props;
+---
+
+<div class:list={["flex-col gap-4", className]}>
+  <div
+    class="min-h-0 grow basis-80 bg-ink mask-size-[100%_100%]"
+    style={`mask-image: url("${src}")`}
+    role="img"
+    aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
+  ></div>
+  <p class="caption px-6 text-center text-balance">
+    Time runs from left to right and frequency from low to high, and brighter is
+    louder.
+  </p>
+</div>

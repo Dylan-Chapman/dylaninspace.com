@@ -22,10 +22,10 @@ interface Props {
 const { overview, seconds, moments } = Astro.props;
 ---
 
-<div class="relative z-10 flex items-center gap-x-4 gap-y-4 border-t border-rule see-through px-4 pt-4 pb-3 max-sm:flex-wrap">
+<div class="caption relative z-10 flex items-center gap-x-4 gap-y-4 border-t border-rule see-through px-4 pt-4 pb-3 max-sm:flex-wrap">
   <button
     type="button"
-    class="group grid size-12 shrink-0 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+    class="group grid size-12 text-ink shrink-0 place-items-center rounded-full border border-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
     aria-label="Play"
     aria-describedby="sound"
     data-play
@@ -40,7 +40,7 @@ const { overview, seconds, moments } = Astro.props;
       aria-hidden="true"
     />
   </button>
-  <p class="caption shrink-0" aria-hidden="true">
+  <p class="shrink-0" aria-hidden="true">
     <span data-time>{clockTime(0)}</span> / {clockTime(seconds)}
   </p>
   <div class="relative h-12 flex-1 max-sm:-order-1 max-sm:basis-full">
@@ -72,7 +72,7 @@ const { overview, seconds, moments } = Astro.props;
   {/* Always here, though it does something only while some are left out, so nothing beside it moves. */}
   <button
     type="button"
-    class="caption viewer-button -mx-2.5 shrink-0 max-sm:ml-auto"
+    class="viewer-button -mx-2.5 shrink-0 max-sm:ml-auto"
     aria-disabled="true"
     data-all-frequencies
   >

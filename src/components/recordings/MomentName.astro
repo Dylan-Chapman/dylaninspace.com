@@ -1,18 +1,20 @@
 ---
 /**
  * A moment's name in the sky, with a line down to a dot on its sound. A
- * script places it. Choosing it plays the recording from there. The list of
- * moments on the page repeats it, so screen readers should skip it.
+ * script places it. Choosing it plays the recording from there.
  */
 interface Props {
   /** The moment's time in seconds. */
   at: number;
   label: string;
+  /** Makes the name a button that the keyboard and screen readers can reach. */
+  "as-button"?: boolean;
   /** What the script that places it needs to know. */
   [data: `data-${string}`]: string | number | undefined;
 }
 
-const { at, label, ...data } = Astro.props;
+const { at, label, "as-button": asButton, ...data } = Astro.props;
+const Name = asButton ? "button" : "p";
 ---
 
 <div
@@ -22,11 +24,12 @@ const { at, label, ...data } = Astro.props;
 >
   <span class="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink/60 ring-1 ring-night-950/50"></span>
   <span class="absolute bottom-0 left-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink ring-1 ring-night-950/50"></span>
-  <p
-    class="pointer-events-auto absolute top-0 left-0 w-max max-w-40 max-sm:max-w-28 [@media(height<32rem)_and_(orientation:landscape)]:max-w-none cursor-pointer transition-colors hover:text-accent text-balance pl-2 font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
+  <Name
+    type={asButton ? "button" : undefined}
+    class="pointer-events-auto absolute top-0 left-0 w-max max-w-40 max-sm:max-w-28 [@media(height<32rem)_and_(orientation:landscape)]:max-w-none cursor-pointer transition-colors hover:text-accent text-left text-balance pl-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent font-serif text-sm leading-tight italic group-data-leftward/name:right-0 group-data-leftward/name:left-auto group-data-leftward/name:pr-2 group-data-leftward/name:pl-0 group-data-leftward/name:text-right"
     data-name
     data-play-from={at}
   >
     {label}
-  </p>
+  </Name>
 </div>

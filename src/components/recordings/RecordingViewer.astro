@@ -9,6 +9,7 @@ import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
 import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
 import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
+import FlatSpectrogram from "./FlatSpectrogram.astro";
 import AboutLandscape from "./landscape/AboutLandscape.astro";
 import Landscape from "./landscape/Landscape.astro";
 import PlayerControls from "./PlayerControls.astro";
@@ -65,18 +66,10 @@ const about = "about-landscape";
   </ViewerBar>
 
   <Landscape spectrogram={spectrogram} moments={moments} />
-  <div class="hidden min-h-0 flex-1 flex-col gap-3 p-4 group-data-flat/recording:flex">
-    <div
-      class="min-h-0 flex-1 bg-ink mask-size-[100%_100%]"
-      style={`mask-image: url("${spectrogram}")`}
-      role="img"
-      aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
-    ></div>
-    <p class="caption text-center text-balance">
-      Time runs from left to right and frequency from low to high, and brighter
-      is louder.
-    </p>
-  </div>
+  <FlatSpectrogram
+    src={spectrogram}
+    class="hidden min-h-0 flex-1 p-4 group-data-flat/recording:flex"
+  />
 
   <PlayerControls overview={overview} seconds={seconds} moments={moments} />
   <audio preload="metadata" src={audio}></audio>

@@ -1,17 +1,22 @@
 /** Names a recording's moments in the sky above the landscape as it moves, each with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
 import { isInRange } from "./frequency-range";
-import type { Loudness } from "./loudness";
+import { loudestByRow, type Loudness } from "./loudness";
 import { peakAfter } from "./moment-peak";
 import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { namesIn, standNames } from "./standing-names";
-import { endsAt, heightOf } from "./surface";
+import { endsAt, heightOf, tallestRidge } from "./surface";
 
 /**
  * Finds the names in the view. Returns how to place them, which says whether a
  * name has farther to go, and how to find the frequency of a moment's sound.
+ * Calls `passFocusOn` when the name that has focus is about to be hidden.
  */
-export function landscapeNames(view: HTMLElement, loudness: Loudness) {
+export function landscapeNames(
+  view: HTMLElement,
+  loudness: Loudness,
+  passFocusOn: () => void,
+) {
   const names = namesIn(view).map((name) => ({
     name,
     peak: standing(name.element, loudness),
@@ -22,7 +27,7 @@ export function landscapeNames(view: HTMLElement, loudness: Loudness) {
       event.stopPropagation(),
     );
   }
-  const tallest = Math.max(0, ...names.map(({ peak }) => peak.height));
+  const tallest = tallestRidge(loudestByRow(loudness));
 
   const frequencyAt = (at: number) =>
     names.find(({ name }) => Number(name.element.dataset.at) === at)?.peak
@@ -43,11 +48,14 @@ export function landscapeNames(view: HTMLElement, loudness: Loudness) {
       const opacity =
         age < 0 || age > 1 ? 0 : light * (1 - running * fadeAt(age));
       name.element.style.opacity = String(opacity);
-      name.element.style.visibility = opacity === 0 ? "hidden" : "visible";
       if (opacity === 0) {
+        // Keys pressed while nothing has focus don't reach the viewer.
+        if (name.text === document.activeElement) passFocusOn();
+        name.element.style.visibility = "hidden";
         name.lift = undefined;
         return [];
       }
+      name.element.style.visibility = "visible";
       const rise = 1 - running * (1 - Math.min(1, (edge - peak.time) / 0.25));
       const tip = pixelsAt([
         peak.frequency * 2 - 1,

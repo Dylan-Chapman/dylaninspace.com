@@ -6,6 +6,7 @@ import RecordingLink from "@/components/recordings/RecordingLink.astro";
 import {
   momentTip,
   PREVIEW_SHAPES,
+  ridgesEnd,
 } from "@/components/recordings/landscape/still-landscape";
 import { shareImageAlt } from "@/utils/glyphs/glyph-images";
 import {
@@ -57,6 +58,10 @@ Astro.locals.inRecording = { seconds };
     drawings: {
       wide: `${href}/landscape-wide.webp`,
       narrow: `${href}/landscape-narrow.webp`,
+    },
+    ridgesEnd: {
+      wide: ridgesEnd(loudness, seconds, PREVIEW_SHAPES.wide),
+      narrow: ridgesEnd(loudness, seconds, PREVIEW_SHAPES.narrow),
     },
     names: moments.map((moment) => ({
       ...moment,

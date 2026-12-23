@@ -2,7 +2,7 @@
 import { cameraFor, onScreen, sizeFor, VIEWS, type Point } from "./camera";
 import { loudestAtLines, type Loudness } from "./loudness";
 import { peakAfter } from "./moment-peak";
-import { endsAt, heightOf, lightOf } from "./surface";
+import { endsAt, heightOf, lightOf, tallestRidge } from "./surface";
 
 const LINES = 150;
 const MOST_POINTS_ACROSS = 720;
@@ -146,4 +146,18 @@ export function momentTip(
     heightOf(loud) * endsAt(frequency),
     (time / seconds) * 2 - 1,
   ]);
+}
+
+/** Where the highest ridge ends in a drawing with names, as a share of its height from the top, so the names can go above it. */
+export function ridgesEnd(loudness: Loudness, seconds: number, shape: Shape) {
+  const place = placeIn(shape, true);
+  const { lines, rows, values } = loudestAtLines(loudness, seconds / LINES);
+  const tops = Array.from({ length: LINES + 1 }, (_, line) => {
+    const loudest = Uint8Array.from(
+      { length: rows },
+      (_, row) => values[row * lines + line],
+    );
+    return place([0, tallestRidge(loudest), (line / LINES) * 2 - 1]).top;
+  });
+  return Math.min(...tops);
 }

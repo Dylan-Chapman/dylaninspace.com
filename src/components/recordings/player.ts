@@ -1,7 +1,7 @@
 /** Runs a recording's play button, its volume and the slider over the whole recording. */
 import { clockTime } from "@/utils/format";
 
-/** Finds the controls in a recording's viewer. Returns how to play from a time and how to play or pause. */
+/** Finds the controls in a recording's viewer. */
 export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   const button = viewer.querySelector<HTMLElement>("[data-play]")!;
   const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
@@ -38,6 +38,10 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
     else audio.pause();
   }
   button.addEventListener("click", playOrPause);
+  // A button clicked with the mouse would take focus, and then the space bar.
+  viewer.addEventListener("mousedown", (event) => {
+    if ((event.target as Element).closest("button")) event.preventDefault();
+  });
   viewer.addEventListener("keydown", (event) => {
     // The space bar presses a button that has focus, and scrolls the card.
     const isTaken = (event.target as Element).closest("button, [popover]");

@@ -24,6 +24,13 @@ export const endsAt = (frequency: number) =>
   smoothstep(0, SLOPES_BELOW, frequency) *
   smoothstep(1, SLOPES_ABOVE, frequency);
 
+/** How high the tallest ridge stands, from how loud each row of frequencies gets, from 0 to 255 and from the highest down. */
+export const tallestRidge = (loudest: Uint8Array) =>
+  loudest.reduce((tallest, loud, row) => {
+    const frequency = 1 - (row + 0.5) / loudest.length;
+    return Math.max(tallest, heightOf(loud / 255) * endsAt(frequency));
+  }, 0);
+
 /** How bright a line is through a sound, from 0 to 1. */
 export const lightOf = (loudness: number, frequency: number) =>
   (FAINTEST_LINE + LOUDEST_ADDS * loudness) *

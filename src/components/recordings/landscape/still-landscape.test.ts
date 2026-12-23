@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Loudness } from "./loudness";
-import { momentTip, stillLandscape } from "./still-landscape";
+import { momentTip, ridgesEnd, stillLandscape } from "./still-landscape";
 
 const SECONDS = 10;
 const SHAPE = { width: 200, height: 160, softness: 0.6, nameRoom: 0.25 };
@@ -78,4 +78,13 @@ it("hides a ridge behind a taller one nearer the front", () => {
 it("leaves the sky above the landscape empty", () => {
   const light = stillLandscape(recordingOf([early]), SECONDS, SHAPE, true);
   expect(Math.max(...light.subarray(0, SHAPE.width * 5))).toBe(0);
+});
+
+it("finds where the highest ridge ends, even one no moment points to", () => {
+  const recording = recordingOf([early, later]);
+  const named = momentTip(recording, SECONDS, { at: 4 }, SHAPE);
+  const tallest = momentTip(recording, SECONDS, { at: 5.5 }, SHAPE);
+  const end = ridgesEnd(recording, SECONDS, SHAPE);
+  expect(end).toBeCloseTo(tallest.top, 1);
+  expect(end).toBeLessThan(named.top);
 });

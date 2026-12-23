@@ -7,6 +7,7 @@
  */
 import Play from "@lucide/astro/icons/play";
 import { PREVIEW_SHAPES } from "./landscape/still-landscape";
+import FlatSpectrogram from "./FlatSpectrogram.astro";
 import MomentName from "./MomentName.astro";
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   spectrogram: string;
   /** The addresses of the still landscape, in a shape for wide screens and one for screens held upright. */
   drawings: { wide: string; narrow: string };
+  /** Where the highest ridge ends in each drawing, as a share of its height from the top. */
+  ridgesEnd: Record<"wide" | "narrow", number>;
   /** The moments to name, each at a time in seconds, with where its sound is in each drawing, in shares of the drawing's width and height. */
   names: { at: number; label: string; tips: Record<"wide" | "narrow", Tip> }[];
 }
@@ -25,7 +28,7 @@ interface Tip {
   top: number;
 }
 
-const { audio, spectrogram, drawings, names } = Astro.props;
+const { audio, spectrogram, drawings, ridgesEnd, names } = Astro.props;
 const { wide, narrow } = PREVIEW_SHAPES;
 ---
 
@@ -35,6 +38,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
     class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
     style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
     data-recording-preview
+    data-ridges-end={JSON.stringify(ridgesEnd)}
   >
     <button
       type="button"
@@ -71,18 +75,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
     </div>
   </div>
 
-  <div class="hidden noscript:block">
-    <div
-      class="h-80 bg-ink mask-size-[100%_100%]"
-      style={`mask-image: url("${spectrogram}")`}
-      role="img"
-      aria-label="The recording’s spectrogram, a drawing of its frequencies over time"
-    ></div>
-    <p class="caption mt-4 px-6 text-center text-balance">
-      Time runs from left to right and frequency from low to high, and brighter
-      is louder.
-    </p>
-  </div>
+  <FlatSpectrogram src={spectrogram} class="hidden noscript:flex" />
   <noscript>
     <audio
       class="mx-auto mt-4 block w-full max-w-160"

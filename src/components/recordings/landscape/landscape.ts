@@ -52,10 +52,12 @@ export async function startLandscape(
   const frame = viewer.querySelector<HTMLElement>("[data-frame]")!;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const drawSoon = drawnWhileInView(view, draw);
-  const names = landscapeNames(view, loudness);
-  const hint = view.querySelector("[data-turn-hint]")!;
+  const names = landscapeNames(view, loudness, () =>
+    viewer.querySelector<HTMLElement>("[data-play]")!.focus(),
+  );
+  const hint = viewer.querySelector<HTMLElement>("[data-turn-hint]")!;
   const placeHandles = frequencyHandles(view, (frequencies) => {
-    hint.remove();
+    hint.inert = true;
     choices.hearOnly(frequencies);
   });
   const markView = viewChoice(
@@ -63,7 +65,7 @@ export async function startLandscape(
     view,
     () => choices.angles,
     (angles) => {
-      hint.remove();
+      hint.inert = true;
       choices.turnTo(angles);
     },
   );

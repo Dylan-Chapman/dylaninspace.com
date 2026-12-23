@@ -2,11 +2,12 @@
 
 What an image's photograph does once the reader opens it, and why.
 It covers the photograph, the 3D view and the side view, which readers see called "Distances".
+A recording opens in a viewer too, with the same bar and the same way of filling the screen; what the reader can do in that one is in [`spec.md`](spec.md).
 Why the site has each of them is in [`spec.md`](spec.md), where the code lives is in [`architecture.md`](architecture.md), and the words it uses are in [`glossary.md`](glossary.md).
 
 ## Opening the viewer
 
-The photograph opens in the viewer, the one place the site needs JavaScript to work as intended; without it, the photograph links to its full-size file.
+The photograph opens in the viewer, which needs JavaScript; without it, the photograph links to its full-size file.
 The viewer first shows the photograph the page already loaded, then loads a copy only as large as the zoom needs, and a larger one each time the reader zooms in past what the one showing can resolve.
 A full-size photograph can be tens of millions of pixels, so most readers, who never zoom that far, never download it.
 The build makes copies 2048, 4096 and 8192 pixels on their longer side, leaving out any that would be nearly as large as the photograph itself.

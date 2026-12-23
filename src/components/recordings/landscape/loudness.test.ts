@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loudestAtLines, type Loudness } from "./loudness";
+import { loudestAtLines, loudestByRow, type Loudness } from "./loudness";
 
 const COLUMNS_PER_SECOND = 50;
 
@@ -42,4 +42,10 @@ describe("the loudest sound around each line", () => {
   it("fits two minutes in the smallest image every phone can draw with", () => {
     expect(loudestAtLines(withSoundAt(0), 0.1).lines).toBeLessThan(2048);
   });
+});
+
+it("finds the loudest each row of frequencies gets", () => {
+  const values = Uint8Array.from([10, 30, 20, 0, 0, 90]);
+  const loudness = { columns: 3, rows: 2, columnsPerSecond: 1, values };
+  expect([...loudestByRow(loudness)]).toEqual([30, 90]);
 });
