@@ -56,6 +56,8 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     width: stage.clientWidth,
     height: stage.clientHeight,
   });
+  // While another view shows, the stage is hidden and has no size to fit.
+  const isHidden = () => !stage.clientWidth || !stage.clientHeight;
   const limits = () =>
     zoomLimits(
       photograph,
@@ -121,6 +123,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   // When the stage changes size, a photograph shown whole stays whole;
   // otherwise it keeps its zoom, as far as the new size allows.
   const resizes = new ResizeObserver(() => {
+    if (isHidden()) return;
     const wasWhole = !stage.hasAttribute("data-zoomed");
     const now = limits();
     const scale = wasWhole ? now.fit : clampScale(placement.scale, now);
@@ -148,7 +151,9 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     start() {
       // The viewer was closed, so anything measured at the last scale is out of date.
       drawnScale = NaN;
-      place({ ...placement, scale: limits().fit });
+      // A hidden stage is fitted once it shows, when its size changes.
+      stage.removeAttribute("data-zoomed");
+      if (!isHidden()) place({ ...placement, scale: limits().fit });
       resizes.observe(stage);
     },
     stop() {
