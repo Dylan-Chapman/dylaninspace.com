@@ -11,9 +11,9 @@ import { frequencyHandles } from "./frequency-handles";
 import { isInRange, type FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
 import { readLoudness } from "./loudness";
+import type { LandscapeAction } from "./landscape-hint";
 import { landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
-import { turnHint } from "./turn-hint";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
 
@@ -35,6 +35,8 @@ export async function startLandscape(
   viewer: HTMLElement,
   audio: HTMLAudioElement,
   choices: Choices,
+  /** Told what the reader does, so the hint can leave it out. */
+  markDone: (action: LandscapeAction) => void,
 ) {
   const view = viewer.querySelector<HTMLElement>("[data-landscape]")!;
   const seconds = Number(viewer.dataset.seconds);
@@ -56,9 +58,8 @@ export async function startLandscape(
   const names = landscapeNames(view, loudness, () =>
     viewer.querySelector<HTMLElement>("[data-play]")!.focus(),
   );
-  const markHintDone = turnHint(viewer, view);
   const placeHandles = frequencyHandles(view, (frequencies) => {
-    markHintDone();
+    markDone("choose-frequencies");
     choices.hearOnly(frequencies);
   });
   const markView = viewChoice(
@@ -66,7 +67,7 @@ export async function startLandscape(
     view,
     () => choices.angles,
     (angles) => {
-      markHintDone();
+      markDone("turn-landscape");
       choices.turnTo(angles);
     },
   );

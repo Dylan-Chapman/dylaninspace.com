@@ -71,12 +71,14 @@ const endName =
 {/* Below the landscape rather than over it, so it covers no names. A screen as short as a phone's held sideways has no room to spare for it. */}
 <div
   class="grid grid-rows-[1fr] group-data-flat/recording:hidden inert:grid-rows-[0fr] inert:opacity-0 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300 [@media(height<32rem)]:hidden"
-  data-turn-hint
+  data-landscape-hint
 >
   <p class="caption overflow-hidden px-4 text-center text-balance">
     <span class="block pb-3">
-      Drag to turn the landscape, or slide the handles at the front to hear only
-      some frequencies.
+      <span data-action="turn-landscape">Drag to turn the landscape.</span>
+      <span data-action="choose-frequencies">
+        Slide the handles at the front to hear only some frequencies.
+      </span>
     </span>
   </p>
 </div>

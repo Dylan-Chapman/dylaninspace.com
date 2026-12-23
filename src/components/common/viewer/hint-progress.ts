@@ -1,13 +1,10 @@
-/** Remembers which of the viewer's hints the reader has followed, so each hint shows only what they haven't done yet. */
+/** Remembers which of the viewers' hints the reader has followed, so each hint shows only what they haven't done yet. */
 
 /** The actions the reader has done, and on how many visits they've used each hint's view while its hint showed. */
 export interface HintProgress {
   done: string[];
   visits: Record<string, number>;
 }
-
-/** The event the trip's stage sends when the reader taps or clicks a name, which is one of the trip hint's actions. */
-export const TRIP_NAME_TAPPED = "trip-name-tapped";
 
 /** A hint shows on this many visits at most, so one action the reader never needs doesn't stay for good. */
 export const VISITS_SHOWN = 3;

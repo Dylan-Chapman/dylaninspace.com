@@ -1,5 +1,5 @@
 /** Opens a recording's viewer from its page: from the preview, a moment or a link in the text. */
-import { isPlainClick } from "@/components/common/viewer/plain-click";
+import { onPlainClick } from "@/components/common/viewer/plain-click";
 import { VIEWS } from "./landscape/camera";
 import { ALL_FREQUENCIES, isAllFrequencies } from "./landscape/frequency-range";
 import {
@@ -21,9 +21,7 @@ export function openedFromPage(
     "a[data-recording-link]",
   )) {
     link.href = link.dataset.recordingLink!;
-    link.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
+    onPlainClick(link, () => {
       const { frequencies, at } = listeningIn(link.hash);
       const onlyTurns = at === undefined && isAllFrequencies(frequencies);
       open(link.hash, { playing: !onlyTurns });
@@ -39,10 +37,6 @@ export function openedFromPage(
       angles: VIEWS.front,
       at: Number(moment.dataset.playFrom),
     });
-    moment.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      open(hash, { playing: true });
-    });
+    onPlainClick(moment, () => open(hash, { playing: true }));
   }
 }

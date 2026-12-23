@@ -6,7 +6,7 @@ import {
 } from "@/utils/frequency-scale";
 import { VIEWS } from "./camera";
 import { NARROWEST } from "./frequency-range";
-import { PLAIN_ADDRESS, recordingAddress } from "./recording-address";
+import { recordingAddress } from "./recording-address";
 
 /** What a recording's page can play, for checking the links in its text. */
 export interface InRecording {
@@ -75,7 +75,5 @@ export function recordingLinkAddress(
       `<RecordingLink> asks for ${low ?? LOWEST_HERTZ} to ${high ?? HIGHEST_HERTZ} Hz, but the landscape's handles can't get that close together. Give it a wider range.`,
     );
   }
-  return (
-    recordingAddress({ frequencies, angles: VIEWS[from], at }) || PLAIN_ADDRESS
-  );
+  return recordingAddress({ frequencies, angles: VIEWS[from], at });
 }

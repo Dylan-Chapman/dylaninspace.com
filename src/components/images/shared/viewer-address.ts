@@ -6,6 +6,12 @@
 // shows repeats `show`, as in #photograph?show=NGC%205474&show=NGC%205477.
 // The side view's address keeps what the photograph showed and chose, as in
 // #side?object=NGC%205474&labels.
+import {
+  addressWith,
+  isAddressOf,
+  numberIn,
+  valuesIn,
+} from "@/components/common/viewer/address-parts";
 import type { View } from "./view";
 import type { Group, SkyPoint } from "./group";
 
@@ -15,8 +21,6 @@ const PHOTO_ADDRESS = `#${VIEWER_ID}`;
 const DEPTH_ADDRESS = "#3d";
 export const SIDE_ADDRESS = "#side";
 
-const isAddressOf = (address: string) => (hash: string) =>
-  hash === address || hash.startsWith(`${address}?`);
 export const isDepthAddress = isAddressOf(DEPTH_ADDRESS);
 export const isPhotoAddress = isAddressOf(PHOTO_ADDRESS);
 const isSideAddress = isAddressOf(SIDE_ADDRESS);
@@ -39,12 +43,6 @@ export function viewerViewIn(
   return undefined;
 }
 
-const valuesIn = (hash: string) =>
-  new URLSearchParams(hash.slice(hash.indexOf("?") + 1 || hash.length));
-
-const addressOf = (view: string, parts: string[]) =>
-  parts.length ? `${view}?${parts.join("&")}` : view;
-
 // A star is given more precisely than the middle of the view, so it still
 // names one star among others close to it on the sky.
 const starValue = ({ ra, dec }: SkyPoint) =>
@@ -66,14 +64,14 @@ function shownParts({ group, star, object }: View) {
 
 /** The photograph's address, with its group and the star or object chosen on it, if any. */
 export const photoAddressOf = (view: View) =>
-  addressOf(PHOTO_ADDRESS, shownParts(view));
+  addressWith(PHOTO_ADDRESS, shownParts(view));
 
 /**
  * The side view's address, with what the photograph showed and chose, so
  * going back to the photograph brings them back.
  */
 export const sideAddressOf = (view: View) =>
-  addressOf(SIDE_ADDRESS, shownParts(view));
+  addressWith(SIDE_ADDRESS, shownParts(view));
 
 /**
  * The address for another star from where the reader is, which changes only
@@ -95,7 +93,7 @@ export function withLabels(address: string, labels: boolean) {
   const [view, values = ""] = address.split("?");
   const kept = values.split("&").filter((value) => value && value !== "labels");
   if (labels) kept.push("labels");
-  return addressOf(view, kept);
+  return addressWith(view, kept);
 }
 
 export const LABELED_PHOTO_ADDRESS = withLabels(PHOTO_ADDRESS, true);
@@ -115,18 +113,14 @@ export function depthAddressOf(view: View) {
       `ly=${place.lightYears}&ra=${place.ra.toFixed(4)}&dec=${place.dec.toFixed(4)}`,
     );
   }
-  return addressOf(DEPTH_ADDRESS, [...parts, ...shownParts(view)]);
+  return addressWith(DEPTH_ADDRESS, [...parts, ...shownParts(view)]);
 }
-
-// A value left empty counts as missing, where Number would read it as 0.
-const numberIn = (text: string | null) =>
-  text?.trim() ? Number(text) : Number.NaN;
 
 /** A star's right ascension and declination, as "ra,dec", or nothing if it isn't one. */
 function starIn(text: string | null): SkyPoint | undefined {
-  const values = (text ?? "").split(",").map(numberIn);
-  return values.length === 2 && values.every(Number.isFinite)
-    ? { ra: values[0], dec: values[1] }
+  const [ra, dec, ...rest] = (text ?? "").split(",").map(numberIn);
+  return ra !== undefined && dec !== undefined && rest.length === 0
+    ? { ra, dec }
     : undefined;
 }
 
@@ -163,12 +157,12 @@ export function viewIn(hash: string): View {
   const [lightYears, ra, dec] = ["ly", "ra", "dec"].map((name) =>
     numberIn(values.get(name)),
   );
-  if ([lightYears, ra, dec].every(Number.isFinite))
+  if (lightYears !== undefined && ra !== undefined && dec !== undefined)
     view.place = { lightYears, ra, dec };
   const sky = values.get("sky");
   if (sky !== null && !view.place) {
-    const through = sky.trim() ? Number(sky) : 0;
-    if (Number.isFinite(through)) view.sky = Math.min(1, Math.max(0, through));
+    const through = sky.trim() ? numberIn(sky) : 0;
+    if (through !== undefined) view.sky = Math.min(1, Math.max(0, through));
   }
   return view;
 }

@@ -52,8 +52,9 @@ src/components/common/     small parts that any page uses: paper, the page headi
                            an entry's details line, links with arrows, lists of details, notes, a
                            card that opens from a button, and the line a list shows when it's empty.
                            viewer/ holds what the photographs' and the recordings' viewers share:
-                           the dialog and its bar, opening it, its cards and buttons, and keeping
-                           the back button in step with it
+                           the dialog and its bar, its cards and buttons, opening and closing it in
+                           step with the page's address, telling its keys from the browser's, and
+                           remembering which of its hints the reader has followed
 src/components/art/        generated art: glyphs, the paper's deckled edges, the horizon and its reeds,
                            the moon. Each is drawn from a seed or a date and imports only from utils,
                            with its drawing in a module beside the component, so it can be tested.
@@ -293,7 +294,7 @@ It draws the nearest line first and keeps the highest place reached in each colu
 That works only seen from the front, where every line runs straight across.
 `preview-names.ts` stands the moments' names over it.
 
-`recording-viewer.ts` opens the viewer and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, and `viewer-address.ts` keeps the page's address up to date.
+`recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
 The moving landscape's code loads when the viewer opens.
 It draws with WebGL2 and no library, one file for each job:
@@ -304,7 +305,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
 - `glide.ts` moves it smoothly from one view to another.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
-- `turn-hint.ts` puts the hint under the landscape away once the reader has turned it or moved a handle.
+- `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds.
   `standing-names.ts` places names over their sounds, on the page too, and `stacked-names.ts` keeps them apart.
 - `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.

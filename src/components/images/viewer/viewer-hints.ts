@@ -1,15 +1,7 @@
 /** Shows each of the viewer's hints, and drops each action from it once the reader has done it, on this visit or an earlier one. */
-import {
-  TRIP_NAME_TAPPED,
-  type HintProgress,
-  isHintOver,
-  readProgress,
-  withDone,
-  withVisit,
-} from "../shared/hint-progress";
+import { hintMemory } from "@/components/common/viewer/hint-memory";
 import { DRAG_PX } from "../shared/pointer-reach";
-
-const STORED = "viewer-hints";
+import { TRIP_NAME_TAPPED } from "../shared/viewer-gestures";
 
 // Pinching and double-tapping count as scrolling: each zooms the photograph
 // or travels in the 3D view.
@@ -21,14 +13,6 @@ const DONE_BY: Record<Gesture, string[]> = {
   star: ["star"],
 };
 
-function loadProgress(): HintProgress {
-  try {
-    return readProgress(localStorage.getItem(STORED));
-  } catch {
-    return readProgress(null);
-  }
-}
-
 export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
   const hints = [...dialog.querySelectorAll<HTMLElement>("[data-hint]")];
   const actionsOf = (hint: HTMLElement) => [
@@ -36,11 +20,7 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
   ];
   const nameOf = (element: HTMLElement) =>
     element.dataset.hint ?? element.dataset.action!;
-  let progress = loadProgress();
-  // A hint on its last visit stays until the reader leaves, rather than
-  // going as soon as they use its view.
-  const visitsAtLoad = progress.visits;
-  const visited = new Set<string>();
+  const memory = hintMemory();
 
   // An action that needs the view zoomed in, such as moving, waits until it is.
   const waiting = (action: HTMLElement) =>
@@ -48,14 +28,12 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
     !action.closest("[data-zoomed]");
 
   function show() {
-    const shown = { ...progress, visits: visitsAtLoad };
     for (const hint of hints) {
       const actions = actionsOf(hint);
       for (const action of actions)
-        action.hidden =
-          progress.done.includes(nameOf(action)) || waiting(action);
+        action.hidden = memory.isDone(nameOf(action)) || waiting(action);
       hint.hidden =
-        isHintOver(shown, nameOf(hint), actions.map(nameOf)) ||
+        memory.isOver(nameOf(hint), actions.map(nameOf)) ||
         actions.every((action) => action.hidden);
     }
   }
@@ -72,27 +50,15 @@ export function viewerHints(dialog: HTMLElement, signal: AbortSignal) {
       target instanceof Element &&
       target.closest("[data-stage], [data-depth-stage], [data-side-stage]");
     if (!stage) return;
-    let next = progress;
     for (const hint of hints) {
       if (!stage.contains(hint) || !hint.checkVisibility()) continue;
-      if (!visited.has(nameOf(hint))) {
-        visited.add(nameOf(hint));
-        next = withVisit(next, nameOf(hint));
-      }
       const done = actionsOf(hint)
         .filter((action) => action.checkVisibility())
         .map(nameOf)
         .filter((action) => DONE_BY[gesture].includes(action));
-      if (done.length > 0) next = withDone(next, done);
+      memory.used(nameOf(hint), done);
     }
-    if (next === progress) return;
-    progress = next;
     show();
-    try {
-      localStorage.setItem(STORED, JSON.stringify(progress));
-    } catch {
-      // Without storage, the hints start afresh on the next visit.
-    }
   }
 
   const listen = <K extends keyof HTMLElementEventMap>(

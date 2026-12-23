@@ -1,4 +1,5 @@
 /** Turns the landscape by its view buttons, by dragging it or with the arrow keys. */
+import { isViewerKey } from "@/components/common/viewer/viewer-keys";
 import { turnedBy, VIEWS, type Angles } from "./camera";
 
 const RADIANS_PER_PIXEL = 0.006;
@@ -59,10 +60,7 @@ export function viewChoice(
 
   viewer.addEventListener("keydown", (event) => {
     const turn = KEYS[event.key];
-    // The arrow keys move a slider, and scroll the card.
-    const isTaken = (event.target as Element).closest("input, [popover]");
-    if (!turn || isTaken || event.altKey || event.ctrlKey || event.metaKey)
-      return;
+    if (!turn || !isViewerKey(event)) return;
     event.preventDefault();
     turnTo(turnedBy(anglesNow(), turn));
   });

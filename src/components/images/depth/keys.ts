@@ -1,4 +1,8 @@
 /** The 3D view's keys; Escape deselects a chosen star or object before it closes the viewer. */
+import {
+  isPlainKey,
+  isViewerKey,
+} from "@/components/common/viewer/viewer-keys";
 import type { Motion } from "./motion";
 import type { Projection, StageSize } from "./projection";
 import type { Travel } from "./travel";
@@ -40,6 +44,8 @@ export function viewKeys(
         event.preventDefault();
         return;
       }
+      const onSlider = event.target === slider;
+      if (onSlider ? !isPlainKey(event) : !isViewerKey(event)) return;
       const travelBy: Record<string, number> = {
         "+": 1,
         "=": 1,
@@ -50,7 +56,6 @@ export function viewKeys(
       };
       // On the slider, the arrow keys travel by the same step as + and -,
       // instead of the slider's own step, which barely moves at all.
-      const onSlider = event.target === slider;
       const across: Record<string, [number, number]> = onSlider
         ? {}
         : {
@@ -86,12 +91,7 @@ export function viewKeys(
         motion.glideTo(travel.start);
       } else if (event.key === "End") {
         motion.glideTo(1);
-      } else if (
-        event.key.toLowerCase() === "n" &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
+      } else if (event.key.toLowerCase() === "n") {
         choose(next(event.shiftKey ? -1 : 1));
       } else return;
       event.preventDefault();

@@ -5,7 +5,7 @@
  * photograph, to drag, resize and turn, and the card gives the chosen one's
  * front matter to copy into the entry.
  */
-import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
+import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import type { OutlinesToEdit } from "./outline-edit";
 
 type Props = OutlinesToEdit & {
@@ -28,15 +28,9 @@ const DEV_BUTTON =
 >
   <div class="flex items-center gap-2 px-3 py-2">
     <span class="label text-ink-muted">Dev</span>
-    <button
-      type="button"
-      data-outline-toggle
-      aria-pressed="false"
-      class="viewer-button label group inline-flex items-center gap-2"
-    >
-      <SwitchMark />
+    <SwitchButton data-outline-toggle class="label">
       Outlines
-    </button>
+    </SwitchButton>
     {/* The card covers the handles of an outline in its corner. */}
     <button
       type="button"

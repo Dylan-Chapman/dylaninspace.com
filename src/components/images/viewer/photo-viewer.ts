@@ -1,11 +1,14 @@
 /** Opens an image's photograph in the viewer, and keeps the viewer in step with the address. */
-import { openFullScreen } from "@/components/common/viewer/open-full-screen";
-import { isPlainClick } from "@/components/common/viewer/plain-click";
 import {
-  addViewerStep,
-  leaveViewerSteps,
-  replaceAddress,
-} from "@/components/common/viewer/viewer-history";
+  isPlainClick,
+  onPlainClick,
+} from "@/components/common/viewer/plain-click";
+import { setUpViewers } from "@/components/common/viewer/set-up-viewers";
+import { viewerInStep } from "@/components/common/viewer/viewer-in-step";
+import {
+  isViewerKey,
+  openKeysCard,
+} from "@/components/common/viewer/viewer-keys";
 import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
 import type { View } from "../shared/view";
@@ -35,11 +38,10 @@ import {
 } from "../shared/viewer-address";
 import { partsOf } from "./viewer-parts";
 
-function setUp(
-  link: HTMLAnchorElement,
-  dialog: HTMLDialogElement,
-  leavingPage: AbortSignal,
-) {
+function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
+  const link = document.querySelector<HTMLAnchorElement>(
+    `[data-photo-viewer-open="${dialog.id}"]`,
+  )!;
   const part = partsOf(dialog);
   const stage = part("stage");
   const photo = part<HTMLImageElement>("photo");
@@ -93,7 +95,7 @@ function setUp(
   // would go back to the page before.
   const labels = photoLabels(dialog, zoom, () => {
     if (isPhotoAddress(location.hash))
-      replaceAddress(withLabels(photoAddressOf(labels.view()), labeled));
+      viewer.changeAddress(withLabels(photoAddressOf(labels.view()), labeled));
   });
   // Imported only in the dev server, so readers don't download it.
   let lookUp: ((event: PointerEvent) => boolean) | undefined;
@@ -111,9 +113,7 @@ function setUp(
   });
   const pressKey = photoKeys(stage, zoom);
   viewerHints(dialog, leavingPage);
-  const controlsCard = dialog.querySelector<HTMLElement>(
-    "[data-viewer-controls]",
-  )!;
+  openKeysCard(dialog);
   const loadSharper = sharperPhoto(photo, part("loading"), shown, photograph);
   const longest = Math.max(photograph.width, photograph.height);
   let needed = 0;
@@ -168,11 +168,11 @@ function setUp(
         // says where they are, so copying it shares the same view.
         onRest(view) {
           if (isDepthAddress(location.hash))
-            replaceAddress(withLabels(depthAddressOf(view), labeled));
+            viewer.changeAddress(withLabels(depthAddressOf(view), labeled));
         },
         onDestination(to) {
           depth?.reportNow();
-          goWithin(depthAddressOf({ to }));
+          viewer.goTo(withLabels(depthAddressOf({ to }), labeled));
         },
       })
     : undefined;
@@ -221,63 +221,60 @@ function setUp(
     depth?.showLabels(on);
   }
 
-  function open() {
-    openFullScreen(dialog);
-    zoom.start();
-    // Focus the viewer itself, so its keys work at once. Its first button,
-    // Zoom out, loses focus to the page once it's disabled.
-    dialog.focus();
-  }
+  const viewer = viewerInStep(
+    dialog,
+    {
+      isAddress: opensViewer,
+      onOpen() {
+        zoom.start();
+        // Focus the viewer itself, so its keys work at once. Its first button,
+        // Zoom out, loses focus to the page once it's disabled.
+        dialog.focus();
+      },
+      show(hash) {
+        showLabels(labelsIn(hash));
+        showView(viewerViewIn(hash, has)!, viewIn(hash));
+      },
+      onClose() {
+        zoom.stop();
+        depth?.hide();
+        labels.leave();
+        showLabels(false);
+        showStars(starsAtOpen);
+      },
+    },
+    leavingPage,
+  );
 
-  dialog.addEventListener("close", () => {
-    // Browsers report closing a moment late, when it may be open again.
-    if (dialog.open) return;
-    zoom.stop();
-    depth?.hide();
-    labels.leave();
-    showLabels(false);
-    showStars(starsAtOpen);
-    if (opensViewer(location.hash)) leaveViewerSteps(opensViewer);
-  });
-
-  const openFrom = (
-    opener: HTMLAnchorElement,
-    name: ViewerView,
-    view: View = {},
-    labeled = false,
-  ) =>
-    opener.addEventListener("click", (event) => {
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      open();
-      showLabels(labeled);
-      showView(name, view);
-      addViewerStep(withLabels(addressOf(name, view), labeled));
-    });
-  openFrom(link, "photograph");
+  const openFrom = (opener: HTMLAnchorElement, address: string) =>
+    onPlainClick(opener, () => viewer.goTo(address));
+  openFrom(link, photoAddressOf({}));
   const labelsOpener =
     document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
     labelsOpener.hidden = false;
     const opener = labelsOpener.querySelector("a")!;
-    openFrom(opener, "photograph", viewIn(opener.hash), labelsIn(opener.hash));
+    openFrom(opener, opener.hash);
   }
   for (const textLink of document.querySelectorAll<HTMLAnchorElement>(
     "a[data-photograph-link]",
   )) {
     textLink.href = textLink.dataset.photographLink!;
-    const name = viewerViewIn(textLink.hash, has) ?? "photograph";
-    openFrom(textLink, name, viewIn(textLink.hash), labelsIn(textLink.hash));
+    // A link to a view this browser doesn't offer opens the photograph.
+    const address = opensViewer(textLink.hash)
+      ? textLink.hash
+      : photoAddressOf(viewIn(textLink.hash));
+    openFrom(textLink, address);
   }
   const depthOpener = document.querySelector<HTMLElement>("[data-depth-open]");
   if (depthOpener && has3d) {
     depthOpener.hidden = false;
-    openFrom(depthOpener.querySelector("a")!, "3d");
+    openFrom(depthOpener.querySelector("a")!, depthAddressOf({}));
   }
   const sideOpener = document.querySelector<HTMLElement>("[data-side-open]");
   if (sideOpener && has.side) {
     sideOpener.hidden = false;
-    openFrom(sideOpener.querySelector("a")!, "side");
+    openFrom(sideOpener.querySelector("a")!, sideAddressOf({}));
   }
   const tripOpener = document.querySelector<HTMLElement>("[data-trip-open]");
   const hasTrip =
@@ -286,7 +283,7 @@ function setUp(
     offersTrip();
   if (tripOpener && hasTrip) {
     tripOpener.hidden = false;
-    openFrom(tripOpener.querySelector("a")!, "3d", { sky: 0 });
+    openFrom(tripOpener.querySelector("a")!, depthAddressOf({ sky: 0 }));
     for (const chart of document.querySelectorAll<SVGElement>(
       "[data-label-with-trip]",
     )) {
@@ -299,57 +296,35 @@ function setUp(
     }
   }
 
-  const followAddress = () => {
-    const hash = location.hash;
-    const wanted = viewerViewIn(hash, has);
-    if (wanted && !dialog.open) open();
-    if (!wanted && dialog.open) dialog.close();
-    if (wanted) {
-      showLabels(labelsIn(hash));
-      showView(wanted, viewIn(hash));
-    }
-  };
-  window.addEventListener("popstate", followAddress, { signal: leavingPage });
-  window.addEventListener("hashchange", followAddress, { signal: leavingPage });
-  // Goes to another of the viewer's addresses while it's open, such as a trip
-  // to another object. It adds a step, so Back returns to the last one, and
-  // keeps the labels as they are.
-  function goWithin(address: string) {
-    addViewerStep(withLabels(address, labeled));
-    showView(viewerViewIn(address, has)!, viewIn(address));
-  }
   dialog.addEventListener(
     "click",
     (event) => {
       const target = event.target as Element;
       const viewLink = target.closest<HTMLAnchorElement>("a[href^='#']");
       if (!viewLink || !opensViewer(viewLink.hash)) return;
-      // A link opened in a new tab keeps the labels too.
-      if (!isPlainClick(event)) {
-        viewLink.hash = withLabels(viewLink.hash, labeled);
-        return;
-      }
+      // The labels stay as they are, in a new tab too.
+      viewLink.hash = withLabels(viewLink.hash, labeled);
+      if (!isPlainClick(event)) return;
       event.preventDefault();
       // The address only follows the reader once they stop moving, so it's
       // brought up to date first, for the link and for Back.
       depth?.reportNow();
       const { star } = viewIn(viewLink.hash);
       if (viewLink.dataset.companion === undefined || !star)
-        return goWithin(viewLink.hash);
-      goWithin(
+        return viewer.goTo(viewLink.hash);
+      const address =
         showing === "3d"
           ? addressForStar("3d", viewIn(location.hash), star)
-          : addressForStar("photograph", labels.view(), star),
-      );
+          : addressForStar("photograph", labels.view(), star);
+      viewer.goTo(withLabels(address, labeled));
       // The link is gone once the panel describes the companion, so the
       // viewer's keys need the focus.
       dialog.focus();
     },
     { signal: leavingPage },
   );
-  followAddress();
+  viewer.followAddress();
 
-  part("close").addEventListener("click", () => dialog.close());
   // A chosen star or object, and a group a link showed, stay when switching
   // views. The side view shows neither, but its address keeps them for when
   // the reader goes back.
@@ -360,7 +335,7 @@ function setUp(
       showing === "photograph" ? labels.view() : viewIn(location.hash);
     const kept = { group, star, object };
     showView(name, kept);
-    replaceAddress(withLabels(addressOf(name, kept), labeled));
+    viewer.changeAddress(withLabels(addressOf(name, kept), labeled));
   }
   viewList?.addEventListener("change", () =>
     choose(viewList.value as ViewerView),
@@ -375,52 +350,25 @@ function setUp(
   );
   labelsButton?.addEventListener("click", () => {
     showLabels(!labeled);
-    replaceAddress(withLabels(location.hash, labeled));
+    viewer.changeAddress(withLabels(location.hash, labeled));
   });
   dialog.addEventListener("keydown", (event) => {
     // The side view and the 3D view have keys of their own, and in the 3D
     // view Escape deselects too.
-    if (event.key === "?") {
-      controlsCard.togglePopover();
-      event.preventDefault();
-      return;
-    }
-    if (showing === "side") {
-      if (side?.pressKey(event.key)) event.preventDefault();
-      return;
-    }
     if (showing === "3d") return;
-    if (event.key === "Escape" && labels.chosen) {
+    if (event.key === "Escape" && showing === "photograph" && labels.chosen) {
       labels.deselect();
       event.preventDefault();
-    } else if (
-      event.key.toLowerCase() === "n" &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
+      return;
+    }
+    if (!isViewerKey(event)) return;
+    if (showing === "side") {
+      if (side?.pressKey(event.key)) event.preventDefault();
+    } else if (event.key.toLowerCase() === "n") {
       labels.next(event.shiftKey ? -1 : 1);
       event.preventDefault();
     } else if (pressKey(event.key)) event.preventDefault();
   });
 }
 
-// Astro sends this after the first load and after each page transition, which
-// brings in a new page with its own viewer.
-document.addEventListener("astro:page-load", () => {
-  const leaving = new AbortController();
-  document.addEventListener("astro:before-swap", () => leaving.abort(), {
-    once: true,
-  });
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>(
-    "dialog[data-photo-viewer]",
-  )) {
-    const link = document.querySelector<HTMLAnchorElement>(
-      `[data-photo-viewer-open="${dialog.id}"]`,
-    );
-    if (link && !dialog.dataset.ready) {
-      dialog.dataset.ready = "";
-      setUp(link, dialog, leaving.signal);
-    }
-  }
-});
+setUpViewers("dialog[data-photo-viewer]", setUp);

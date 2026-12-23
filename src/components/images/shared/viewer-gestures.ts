@@ -1,5 +1,8 @@
 /** The gestures each of the viewer's views answers to, which both the hint on its stage and the Controls card list. */
 
+/** The event the trip's stage sends when the reader taps or clicks a name, which is one of the trip hint's actions. */
+export const TRIP_NAME_TAPPED = "trip-name-tapped";
+
 /** A gesture in one of the viewer's views. */
 export interface Gesture {
   /** The gesture with a mouse or trackpad, as the card names it: "Scroll". */

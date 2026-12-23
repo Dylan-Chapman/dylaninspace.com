@@ -11,8 +11,8 @@ import {
 const asOpened = { frequencies: ALL_FREQUENCIES, angles: VIEWS.front };
 
 describe("a recording's address", () => {
-  it("is empty for how the page opens", () => {
-    expect(recordingAddress(asOpened)).toBe("");
+  it("has no values for how the page opens", () => {
+    expect(recordingAddress(asOpened)).toBe("#recording");
     expect(listeningIn("")).toEqual(asOpened);
   });
 

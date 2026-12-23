@@ -5,7 +5,7 @@
  * a browser that can't draw the landscape, the whole spectrogram stands still
  * in its place.
  */
-import SwitchMark from "@/components/common/viewer/SwitchMark.astro";
+import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
 import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
@@ -38,15 +38,9 @@ const about = "about-landscape";
   class="group/recording"
 >
   <ViewerBar title={title}>
-    <button
-      type="button"
-      class="viewer-button group inline-flex items-center gap-2 group-data-flat/recording:hidden"
-      aria-pressed="true"
-      data-whole
-    >
-      <SwitchMark />
+    <SwitchButton pressed data-whole class="group-data-flat/recording:hidden">
       Whole recording
-    </button>
+    </SwitchButton>
     <ViewButtons
       label="See the landscape from"
       views={[

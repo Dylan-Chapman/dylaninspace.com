@@ -1,7 +1,7 @@
 /** What the reader does on the stage with a mouse, a trackpad or fingers. */
 import { pointOn } from "../shared/point-on";
 import { DRAG_PX, reachOf } from "../shared/pointer-reach";
-import { TRIP_NAME_TAPPED } from "../shared/hint-progress";
+import { TRIP_NAME_TAPPED } from "../shared/viewer-gestures";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import type { Travel } from "./travel";

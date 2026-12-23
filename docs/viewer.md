@@ -52,6 +52,8 @@ Once the hints have gone, the card is where a returning reader finds them again,
 It leaves out what does nothing where the reader is, such as dragging or the arrow keys on the trip.
 Shift and ? opens it too; the card names Shift, so the reader doesn't have to work out how to type a ?.
 Escape or clicking elsewhere closes the card.
+A key held with Ctrl, Alt or Cmd is left to the browser, so Alt and the left arrow still go back, and Ctrl and 0 still resets the page's zoom.
+A dropdown or a slider that has focus keeps the keys it uses, such as the arrows.
 Phones don't show the button, since they rarely have keys.
 
 ## Labeling the objects in the photograph
