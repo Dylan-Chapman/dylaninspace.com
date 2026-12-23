@@ -1,6 +1,4 @@
-/** Puts away the hint under the landscape once the reader has turned it or moved a handle. */
-
-/** Finds the hint, and returns what to call when the reader has done what it says. */
+/** Puts away the hint under the landscape. Returns what to call once the reader has turned it or moved a handle. */
 export function turnHint(viewer: HTMLElement, view: HTMLElement) {
   const hint = viewer.querySelector<HTMLElement>("[data-turn-hint]")!;
   let held = 0;

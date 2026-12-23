@@ -25,7 +25,7 @@ What Dylan has said is under "Agreed".
   Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
   One script makes the compressed copy and draws the spectrogram, so both come from the same part of the same file.
 - Playing and movement are in a viewer, as photographs have, with a still preview on the page.
-  It's built; what it does and why is in [`spec.md`](spec.md).
+  What the viewer does and why is in [`spec.md`](spec.md).
 - The page has its own play button in the site's style, rather than the browser's audio player, which stays only for readers without JavaScript.
 
 ## The recorder
@@ -71,8 +71,7 @@ What follows from that:
 
 ### What to build next
 
-The viewer is built.
-Publishing the first recording still needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
+Publishing the first recording needs a calmer, real recording, a try on an iPhone, and a decision on how recordings are published, under "Open questions".
 
 In this order:
 

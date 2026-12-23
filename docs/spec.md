@@ -96,7 +96,8 @@ It's short enough that the title shows under it on the first screen of a laptop 
 Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
-Each moment's name is in the sky above the highest peak, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects, so it covers no other name.
+Each moment's name is in the sky above the highest peak, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects.
+The names are stacked, so none covers another.
 Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The moments are also listed on the paper with a few words each.
@@ -122,12 +123,13 @@ It's stretched to fill the screen from the front and from the side, so its propo
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
 A sentence under it says what can be done with the landscape until the reader does it, then makes room for the landscape; the rest is left to the "About" card.
+A phone held sideways has no room for the sentence, so it's left out there.
 
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
 The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
 Once a handle has moved, its label says its frequency, and "All frequencies", beside the small drawing, puts both handles back.
-That button is always there, and dim while there's nothing to put back, so its coming and going never moves what's beside it.
+That button is dim while there's nothing to put back, rather than hidden, so nothing beside it moves.
 The quieter half of what was measured is left flat, so the stronger sounds stand out.
 The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
