@@ -83,6 +83,14 @@ export function createSteering(
       straighten();
       byMouse = false;
     },
+    /** The point of the stage the reader last traveled toward, for the next view to carry on with. */
+    get aim() {
+      return heading?.forward ? heading.at : undefined;
+    },
+    /** Heads for what the reader aimed at in the last view, which shows the same picture. */
+    carryOn(aim: Point | undefined) {
+      aimed = aim && targetAt(aim);
+    },
     /** Lets the mouse say where the reader would go again, once no object is chosen. */
     noObjectChosen() {
       byMouse = true;

@@ -171,6 +171,22 @@ describe("what a trip to several objects heads for", () => {
     steering.steer({ forward: true, at: { x: second.x, y: second.y } });
     expect(steering.headingFor()).toBe(second);
   });
+
+  it("is still the one the reader aimed at when choosing the trip opens a new view", () => {
+    const last = atEarth().steering;
+    last.steer({ forward: true, at: { x: second.x, y: second.y } });
+    const next = atEarth(pair).steering;
+    next.carryOn(last.aim);
+    expect(next.headingFor()).toBe(second);
+  });
+
+  it("is the first of them again after a view the reader was leaving", () => {
+    const last = atEarth().steering;
+    last.steer({ forward: false, at: { x: second.x, y: second.y } });
+    const next = atEarth(pair).steering;
+    next.carryOn(last.aim);
+    expect(next.headingFor()).toBe(first);
+  });
 });
 
 describe("where the reader is told they would go from Earth", () => {

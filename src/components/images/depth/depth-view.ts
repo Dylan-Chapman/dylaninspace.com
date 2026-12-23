@@ -80,6 +80,8 @@ export interface Departure {
   shot?: Shot;
   moment: Moment;
   pressed: Pressed;
+  /** The point of the stage the reader was traveling toward, if any. */
+  aim?: { x: number; y: number };
   /** How far from Earth the reader was, in light-years, and where the slider's thumb was. */
   lightYears: number;
   thumb: number;
@@ -535,6 +537,7 @@ export function openDepthView(
     });
   if (goingOn) {
     motion.resume(goingOn);
+    if (keeping === "size") steering.carryOn(departure?.aim);
     gestures.goOn();
   }
   trips =
@@ -602,7 +605,8 @@ export function openDepthView(
       clearTimeout(resting);
       controls.marks.style.opacity = "";
       viewer.removeAttribute("data-on-trip");
-      return { shot: lastShot, moment, pressed, lightYears, thumb };
+      const { aim } = steering;
+      return { shot: lastShot, moment, pressed, aim, lightYears, thumb };
     },
   };
 }
