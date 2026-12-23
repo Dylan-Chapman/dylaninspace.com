@@ -127,6 +127,18 @@ describe("where a star is", () => {
       expect(placed(between(1200, 3100))).toBe("in front");
       expect(placed(between(3000, 9000))).toBe("as far as the object");
     });
+
+    it("places it by the rounded range, so the sentence agrees with its own numbers", () => {
+      // Written as 5,000 to 16,000, beside a nebula at 5,200.
+      expect(placed(between(5300, 16_000))).toBe("as far as the object");
+      const near = { distance: 4600, name: "the nebula", galaxy: false };
+      expect(whereIs(between(4550, 16_000), near)).toContain("5,000 to 16,000");
+      expect(whereIs(between(4550, 16_000), near)).toContain("behind");
+    });
+
+    it("gives the range once, in the summary", () => {
+      expect(said(between(11_200, 23_100)).certainty).not.toContain("11,000");
+    });
   });
 
   it("says it may be as far away as the object when its range includes the object", () => {
@@ -262,8 +274,22 @@ describe("roughly", () => {
 
 describe("a star's tag", () => {
   it("gives its distance as coarsely as Gaia knows it", () => {
-    expect(distanceTag({ likely: 4512, nearest: 4400, farthest: 4700 })).toBe(
-      "4,500 ly",
-    );
+    const measured = { likely: 4512, nearest: 4400, farthest: 4700 };
+    expect(distanceTag(star({ ...wellMeasured }, measured))).toBe("4,500 ly");
+  });
+
+  it("gives the range of an estimate, as the panel does", () => {
+    const unmeasured = { parallax: 0.07, parallaxError: 0.16 };
+    const estimate = { likely: 17_000, nearest: 11_200, farthest: 23_100 };
+    expect(distanceTag(star(unmeasured, estimate))).toBe("11,000–23,000 ly");
+    expect(
+      distanceTag(
+        star(unmeasured, {
+          likely: 1_000_000,
+          nearest: 48_000,
+          farthest: 1_000_000,
+        }),
+      ),
+    ).toBe("more than 50,000 ly");
   });
 });

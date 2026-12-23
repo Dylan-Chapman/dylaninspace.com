@@ -26,15 +26,19 @@ const PRECISE = 0.03;
 // Below this ratio of parallax to uncertainty, the distance is mostly an estimate.
 const MEASURED_AT_ALL = 1;
 
-/** A number of light-years written out, as "2,870", rounded as coarsely as its uncertainty. */
-export function roughly(lightYears: number, uncertainty = 0, finest = 10) {
+/** A number of light-years rounded as coarsely as its uncertainty. */
+function roundedTo(lightYears: number, uncertainty: number, finest: number) {
   const power = (x: number) => 10 ** Math.floor(Math.log10(Math.max(x, 1)));
   const step = Math.max(
     finest,
     Math.min(power(uncertainty), power(lightYears)),
   );
-  return (Math.round(lightYears / step) * step).toLocaleString("en-US");
+  return Math.round(lightYears / step) * step;
 }
+
+/** A number of light-years written out, as "2,870", rounded as coarsely as its uncertainty. */
+export const roughly = (lightYears: number, uncertainty = 0, finest = 10) =>
+  roundedTo(lightYears, uncertainty, finest).toLocaleString("en-US");
 
 /**
  * A star's distance written out as `roughly` writes it, or as "more than
@@ -59,16 +63,18 @@ const uncertaintyOf = ({
   farthest: number;
 }) => (farthest - nearest) / 2;
 
-/** A star's tag on the stage, which gives its likely distance, as "4,500 ly". */
-export const distanceTag = ({
-  likely,
-  nearest,
-  farthest,
-}: {
-  likely: number;
-  nearest: number;
-  farthest: number;
-}) => `${starDistanceInWords(likely, uncertaintyOf({ nearest, farthest }))} ly`;
+/**
+ * A star's tag on the stage, which gives its distance, as "4,500 ly", or the
+ * range of an estimate, as "11,000–23,000 ly".
+ */
+export function distanceTag(star: ChosenStar) {
+  if (!isEstimated(star))
+    return `${starDistanceInWords(star.likely, uncertaintyOf(star))} ly`;
+  const [from, to] = rangeEnds(star).map((end) => end.toLocaleString("en-US"));
+  return star.farthest >= FARTHEST_SAVED
+    ? `more than ${from} ly`
+    : `${from}–${to} ly`;
+}
 
 /** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
 function besideObject(star: ChosenStar, object: Photographed) {
@@ -93,26 +99,36 @@ function besideObject(star: ChosenStar, object: Photographed) {
 const isEstimated = ({ details }: ChosenStar) =>
   !!details && parallaxStrength(details) < MEASURED_AT_ALL;
 
-/** The range a star's distance probably lies in, as "11,000 to 23,000 light-years". */
-function rangeInWords(star: ChosenStar) {
+/** The two ends of the range a star's distance probably lies in, rounded as they're written. */
+function rangeEnds(star: ChosenStar) {
   const { nearest, farthest } = star;
-  const uncertainty = uncertaintyOf(star);
   // A short dashed line is written to the light-year, so that its two ends
   // aren't the same number.
   const finest = farthest - nearest < 20 ? 1 : 10;
-  const from = starDistanceInWords(nearest, uncertainty, finest);
-  const to = starDistanceInWords(farthest, uncertainty, finest);
+  return [nearest, farthest].map((end) =>
+    roundedTo(end, uncertaintyOf(star), finest),
+  );
+}
+
+/** The range a star's distance probably lies in, as "11,000 to 23,000 light-years". */
+function rangeInWords(star: ChosenStar) {
+  const [from, to] = rangeEnds(star).map((end) =>
+    end >= FARTHEST_SAVED
+      ? `more than ${roughly(FARTHEST_SAVED)}`
+      : end.toLocaleString("en-US"),
+  );
   return `${from} to ${to} ${LIGHT_YEARS}`;
 }
 
-/** Where the whole of a star's range is beside the photographed object. */
-function rangeBesideObject(
-  { nearest, farthest }: ChosenStar,
-  object: Photographed,
-) {
+/**
+ * Where the whole of a star's range is beside the photographed object, going
+ * by the range as it's written, so the sentence agrees with its own numbers.
+ */
+function rangeBesideObject(star: ChosenStar, object: Photographed) {
   if (object.galaxy) return "in the Milky Way";
-  if (nearest > object.distance) return `behind ${object.name}`;
-  if (farthest < object.distance) return `in front of ${object.name}`;
+  const [from, to] = rangeEnds(star);
+  if (from > object.distance) return `behind ${object.name}`;
+  if (to < object.distance) return `in front of ${object.name}`;
   return `possibly as far away as ${object.name}`;
 }
 
@@ -142,7 +158,7 @@ export function distanceCertainty(star: ChosenStar) {
     const fit = fitsPoorly(details)
       ? " Gaia’s measurements fit a single star poorly, possibly because of a close companion."
       : "";
-    return `The dashed line shows an estimate of ${range}, based on ${basis}.${fit}`;
+    return `The dashed line shows the range of the estimate, which is based on ${basis}.${fit}`;
   }
   if (details && fitsPoorly(details)) {
     return `Gaia’s measurements fit a single star poorly. A close companion could make the distance less certain than the dashed line suggests (${range}).`;
