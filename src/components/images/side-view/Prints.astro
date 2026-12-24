@@ -9,6 +9,7 @@
  * a trip to links to it.
  */
 import PopoverCard from "@/components/common/PopoverCard.astro";
+import Enlarge from "@lucide/astro/icons/maximize-2";
 import { getImage } from "astro:assets";
 import PrintLabel from "./PrintLabel.astro";
 import { printCrop } from "./print-crop";
@@ -89,41 +90,55 @@ const copy = await getImage({
           type="button"
           popovertarget={`side-print-${i}`}
           aria-label={`${print.name}, larger`}
-          class="after:absolute after:inset-0"
+          class="shrink-0 after:absolute after:inset-0"
         >
-          <svg
-            viewBox={viewBoxOf(print.crop)}
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-            class:list={["block", hasTrips ? "size-16" : "size-12"]}
-          >
-            <image href={copy.src} width={width} height={height} />
-          </svg>
+          <span class="relative block">
+            <svg
+              viewBox={viewBoxOf(print.crop)}
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+              class:list={["block", hasTrips ? "size-16" : "size-12"]}
+            >
+              <image href={copy.src} width={width} height={height} />
+            </svg>
+            <span class="absolute right-0 bottom-0 bg-night-950/75 p-1">
+              <Enlarge size={12} stroke-width={1.5} aria-hidden="true" />
+            </span>
+          </span>
         </button>
+        {/* A tap just beside the link still follows it, rather than opening the card. */}
         <PrintLabel
           {...print}
           href={tripHref(print)}
-          class="[&_a]:relative [&_a]:z-10"
+          class="[&_a]:relative [&_a]:z-10 [&_a]:before:absolute [&_a]:before:-inset-x-2 [&_a]:before:-top-1.5 [&_a]:before:-bottom-3"
         />
       </div>
-      <PopoverCard
-        id={`side-print-${i}`}
-        heading="In the photograph"
-        class="inset-x-0 top-auto bottom-26 mx-auto my-0"
-        data-print-card
-      >
-        <svg
-          viewBox={viewBoxOf(print.crop)}
-          aria-hidden="true"
-          class="block max-h-[40dvh] w-full"
-        >
-          <image href={copy.src} width={width} height={height} />
-        </svg>
-        <PrintLabel {...print} href={tripHref(print)} class="mt-3" />
-      </PopoverCard>
     </li>
   ))}
 </ol>
+{/* Outside both lists, so turning a phone with a card open leaves it open. */}
+{prints.map((print, i) => (
+  <PopoverCard
+    id={`side-print-${i}`}
+    heading="In the photograph"
+    label={print.name}
+    class="m-auto max-h-[calc(100dvh-1rem)] overflow-y-auto"
+    data-print-card
+  >
+    <svg
+      viewBox={viewBoxOf(print.crop)}
+      aria-hidden="true"
+      class="block"
+      style={{
+        aspectRatio: `${print.crop.width} / ${print.crop.height}`,
+        width: `min(100%, ${(40 * print.crop.width) / print.crop.height}dvh)`,
+      }}
+    >
+      <image href={copy.src} width={width} height={height} />
+    </svg>
+    <PrintLabel {...print} href={tripHref(print)} class="mt-3" />
+  </PopoverCard>
+))}
 
 <script>
   // Following a card's link changes the view, but the card would still be

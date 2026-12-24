@@ -1,4 +1,5 @@
 /** What the reader does on the stage with a mouse, a trackpad or fingers. */
+import { flickSpeed } from "../shared/flick";
 import { pointOn } from "../shared/point-on";
 import { DRAG_PX, reachOf } from "../shared/pointer-reach";
 import { TRIP_NAME_TAPPED } from "../shared/viewer-gestures";
@@ -16,10 +17,6 @@ const ZOOM_PER_PIXEL = 0.00065;
 const TRACKPAD_PINCH = 5;
 // For browsers that scroll by lines.
 const PIXELS_PER_LINE = 16;
-// A flick's speed is measured over the last SPEED_MS of the movement, and
-// fingers held still for STILL_MS before lifting leave the view still.
-const SPEED_MS = 100;
-const STILL_MS = 60;
 
 /** Which way the reader travels, and the point of the stage they travel toward, or its middle without one. */
 export interface Heading {
@@ -164,8 +161,7 @@ export function stageGestures(
     begin();
   }
 
-  // Where the view was over the last SPEED_MS, to measure a flick's speed.
-  const recent: { time: number; pinches: number; x: number; y: number }[] = [];
+  const speed = flickSpeed<"pinches" | "x" | "y">();
 
   // Only one pointer has been pressed, and it hasn't moved far.
   let tapping = false;
@@ -179,7 +175,7 @@ export function stageGestures(
       // Touching a coasting view stops it, and doesn't count as a tap.
       tapping = pointers.size === 1 && !motion.coasting;
       motion.stopCoasting();
-      if (pointers.size === 1) recent.length = 0;
+      if (pointers.size === 1) speed.restart();
       hover(undefined);
       begin();
     },
@@ -226,9 +222,9 @@ export function stageGestures(
       }
       onTravel();
       const scale = photoPixelsPerPixel(wanted.along);
-      const speed = dragSpeed(wanted.along);
-      const x = start.aimX - (now.x - start.x) * scale * speed;
-      const y = start.aimY - (now.y - start.y) * scale * speed;
+      const follows = dragSpeed(wanted.along);
+      const x = start.aimX - (now.x - start.x) * scale * follows;
+      const y = start.aimY - (now.y - start.y) * scale * follows;
       motion.navigate(wanted.along, x, y);
       // Where the photograph stopped at its edge, dragging back moves it
       // again straight away.
@@ -239,26 +235,16 @@ export function stageGestures(
     { signal },
   );
 
-  const remember = (time: number) => {
-    recent.push({
-      time,
+  const remember = (time: number) =>
+    speed.remember(time, {
       pinches: pinchesAt(wanted.along),
       x: wanted.x,
       y: wanted.y,
     });
-    while (time - recent[0].time > SPEED_MS) recent.shift();
-  };
   const fling = (time: number) => {
-    const [first, latest] = [recent[0], recent.at(-1)];
-    recent.length = 0;
-    if (!first || !latest) return;
-    const took = latest.time - first.time;
-    if (time - latest.time > STILL_MS || took <= 0) return;
-    motion.coast({
-      pinches: (latest.pinches - first.pinches) / took,
-      x: (latest.x - first.x) / took,
-      y: (latest.y - first.y) / took,
-    });
+    const flicked = speed.at(time);
+    speed.restart();
+    if (flicked) motion.coast(flicked);
   };
 
   const end = (event: PointerEvent) => {

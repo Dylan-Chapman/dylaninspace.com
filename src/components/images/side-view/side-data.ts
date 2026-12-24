@@ -87,25 +87,31 @@ export interface TypeSizes {
   line: number;
 }
 
-// The widest number the axis can have to the left of an upright drawing,
-// "light-years" under the last one, in letters 0.6 of the type's size wide.
-const WIDEST_NUMBER = 11 * 0.6;
-
 /**
- * The upright area, `height` units tall, with room for the axis's numbers to
- * its left in `type`, and for a name above the farthest object.
+ * The upright area, `height` units tall, with room for the widest of `marks`'
+ * numbers to its left in `type`, and for a name above the farthest object.
  */
-export const uprightArea = (height: number, type: TypeSizes): DrawingArea => ({
-  width: AREA.width,
-  height: Math.floor(height),
-  padding: {
-    top: Math.ceil(1.5 * type.names),
-    right: 8,
-    bottom: Math.ceil(type.marks),
-    left: Math.ceil(WIDEST_NUMBER * type.marks + AXIS_GAP),
-  },
-  upright: true,
-});
+export function uprightArea(
+  { marks }: Pick<SideDrawingData, "marks">,
+  height: number,
+  type: TypeSizes,
+): DrawingArea {
+  const widest = Math.max(...marks.map(({ name }) => name.length));
+  return {
+    width: AREA.width,
+    height: Math.floor(height),
+    padding: {
+      top: Math.ceil(1.5 * type.names),
+      right: 8,
+      bottom: Math.ceil(type.marks),
+      left: Math.ceil(widest * LETTER_WIDTH * type.marks + AXIS_GAP),
+    },
+    upright: true,
+  };
+}
+
+/** How wide each letter of the axis's numbers is, as a share of the type's size, which is the same for all of them in Plex Mono, so a number's width is known without measuring it. */
+export const LETTER_WIDTH = 0.6;
 
 /** How far the axis's numbers are from it. */
 export const AXIS_GAP = 14;

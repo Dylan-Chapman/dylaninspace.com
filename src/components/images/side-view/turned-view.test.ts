@@ -128,12 +128,12 @@ describe("an upright drawing", () => {
     area: { ...area, height: 1000, upright: true },
   };
 
-  it("climbs from Earth at the bottom, straight up along the layers' left corners as it opens", () => {
+  it("climbs from Earth at the bottom, leaning clearly away from the farthest layer's upright edge as it opens", () => {
     const { point } = turnedView({ ...upright, turn: UPRIGHT_USUAL_TURN });
     const [earthX, earthY] = point(0, 1500, 0);
     const [farX, farY] = point(0, 1500, 1);
     expect(earthY - farY).toBeGreaterThan(200);
-    expect(Math.abs(farX - earthX)).toBeLessThan(0.05 * (earthY - farY));
+    expect(Math.abs(farX - earthX)).toBeGreaterThan(0.3 * (earthY - farY));
   });
 
   it.each([UPRIGHT_TURNS.least, 0, UPRIGHT_TURNS.most])(

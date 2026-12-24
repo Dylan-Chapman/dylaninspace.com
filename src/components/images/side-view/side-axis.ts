@@ -4,6 +4,7 @@ import {
   areaOf,
   AXIS_GAP,
   axisCorner,
+  LETTER_WIDTH,
   type SideDrawingData,
   type TypeSizes,
 } from "./side-data";
@@ -14,10 +15,11 @@ import type { Point } from "./turned-view";
 // everything drawn above it, or in an upright drawing, to the right of it. On
 // an axis in powers of ten, the stretch from Earth to the first mark is
 // dashed, since it isn't to scale. Every mark is numbered when there's room,
-// so the reader doesn't have to work out the ones in between. Plex Mono's
-// letters are each 0.6 of the type's size wide, so a number's width is known
-// without measuring it.
+// so the reader doesn't have to work out the ones in between. The unit goes
+// under the last number, or in an upright drawing above it, where it can run
+// past the axis's end instead of needing room beside it.
 const UNIT = "light-years";
+const LINE_HEIGHT = 1.2;
 
 interface Span {
   left: number;
@@ -26,13 +28,13 @@ interface Span {
   bottom: number;
 }
 
-// Whether two numbers' boxes are closer than `gap` across and overlap up and
-// down.
+// Whether two numbers' boxes are closer than `gap` across, and closer than
+// half of it up and down.
 const crowds = (a: Span, b: Span, gap: number) =>
   a.left < b.right + gap &&
   b.left < a.right + gap &&
-  a.top < b.bottom &&
-  b.top < a.bottom;
+  a.top < b.bottom + gap / 2 &&
+  b.top < a.bottom + gap / 2;
 
 const fitsSideBySide = (spans: (Span | undefined)[], gap: number) => {
   const shown = spans.filter((span) => span !== undefined);
@@ -72,7 +74,7 @@ export function axisNumbers(
     xy: axisAt(data, point, mark.at),
   }));
   const { width: areaWidth, upright } = areaOf(data);
-  const letters = (count: number) => count * 0.6 * type.marks;
+  const letters = (count: number) => count * LETTER_WIDTH * type.marks;
   const numbersOn = (numbered: boolean[]) => {
     const last = numbered.lastIndexOf(true);
     return placed.map(({ xy: [x, y], name }, i) => {
@@ -83,16 +85,17 @@ export function axisNumbers(
       const left = Math.max(
         0,
         upright
-          ? x - AXIS_GAP - widest
+          ? x - AXIS_GAP - letters(name.length)
           : Math.min(x - letters(name.length) / 2, areaWidth - widest),
       );
-      const top = upright ? y - type.marks / 2 : y + 8;
-      const lines = i === last ? 2.2 : 1;
+      const baseline = upright ? y + 0.35 * type.marks : y + 8 + type.marks;
+      const unitLine = i === last ? LINE_HEIGHT * type.marks : 0;
       return {
         left,
         right: left + widest,
-        top,
-        bottom: top + lines * type.marks,
+        top: baseline - type.marks - (upright ? unitLine : 0),
+        bottom: baseline + (upright ? 0 : unitLine),
+        baseline,
         last: i === last,
       };
     });
@@ -131,13 +134,14 @@ export function axisMarkup(
     .map(({ name }, i) => {
       const number = numbers[i];
       if (!number) return "";
-      // An upright drawing's numbers end beside the axis.
-      const x = round(upright ? number.right : number.left);
-      const anchor = upright ? ` text-anchor="end"` : "";
-      const unit = number.last
-        ? `<tspan x="${x}" dy="1.2em">${UNIT}</tspan>`
-        : "";
-      return `<text x="${x}" y="${round(number.top + type.marks * (upright ? 0.85 : 1))}"${anchor}>${escaped(name)}${unit}</text>`;
+      const x = round(number.left);
+      const text = (words: string, y: number) =>
+        `<text x="${x}" y="${round(y)}">${escaped(words)}</text>`;
+      const unitLine = LINE_HEIGHT * type.marks * (upright ? -1 : 1);
+      return (
+        text(name, number.baseline) +
+        (number.last ? text(UNIT, number.baseline + unitLine) : "")
+      );
     })
     .join("");
   return (
@@ -145,6 +149,6 @@ export function axisMarkup(
     (jumpAt ? dashed([...corner, 0], [...corner, jumpAt], 3, 4) : "") +
     line(jump, end) +
     ticks +
-    `</g><g class="fill-ink-muted font-mono" font-size="${round(type.marks)}">${names}</g>`
+    `</g><g class="fill-ink-muted stroke-surface font-mono" stroke-width="${round(type.marks / 2)}" stroke-linejoin="round" paint-order="stroke" font-size="${round(type.marks)}">${names}</g>`
   );
 }

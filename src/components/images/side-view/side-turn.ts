@@ -8,27 +8,14 @@ import {
   type SideDrawingData,
   type TypeSizes,
 } from "./side-data";
-import { coasted, dragSpeed, hasStopped } from "./flick";
-import { pinchZoom } from "./pinch-zoom";
+import { sideGestures } from "./gestures";
 import { sideDrawing } from "./side-drawing";
 import { steadyPlaces } from "./side-names";
 import { nameFades } from "./name-fades";
 import { sideStars } from "./side-stars";
 import { UPRIGHT_USUAL_TURN } from "./turned-view";
-import { wheelTurned } from "./wheel";
 
-// How many degrees the drawing turns for each pixel the pointer moves, and
-// for each press of an arrow key. On a narrow screen it turns farther for
-// each pixel, so one drag across this share of the drawing always turns it
-// all the way. Judged by eye.
-const DEGREES_PER_PIXEL = 0.12;
-const WHOLE_TURN_DRAG = 0.7;
-// Turning an upright drawing by a degree leans its axis about a degree and a
-// half on the screen, so this keeps the axis leaning as far as the finger
-// goes around. Within this share of the drawing's width from its middle, a
-// drag turns it less, so it doesn't spin.
-const TURN_PER_WHEEL_DEGREE = 0.7;
-const WHEEL_STEADY_WITHIN = 0.2;
+// How many degrees each press of an arrow key turns the drawing.
 const DEGREES_PER_KEY = 5;
 // The sizes the names and the axis's numbers are kept between, in pixels of
 // the screen, so they stay readable when the drawing fits a phone's width and
@@ -81,13 +68,12 @@ export function sideTurn(
   const layers = [...holder.querySelectorAll<SVGElement>("[data-side-layer]")];
   const canvas = part<HTMLCanvasElement>("stars")!;
   const backdrop = svg.querySelector("rect")!;
-  const scroller = holder.parentElement!;
-  const caption = scroller.querySelector<HTMLElement>(".caption");
+  const surround = holder.parentElement!;
+  const caption = surround.querySelector<HTMLElement>(".caption");
   const data = JSON.parse(holder.dataset.sideDrawing!) as SideDrawingData & {
     turn: number;
   };
   let turn = data.turn;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const turnWithin = (next: number) => {
     const { least, most } = turnsOf(data);
     return Math.min(Math.max(next, least), most);
@@ -105,9 +91,9 @@ export function sideTurn(
   // The drawing grows into the height the stage has left above the caption,
   // so a tall screen draws its layers larger.
   function fitArea(type: TypeSizes) {
-    const style = getComputedStyle(scroller);
+    const style = getComputedStyle(surround);
     const room =
-      scroller.clientHeight -
+      surround.clientHeight -
       parseFloat(style.paddingTop) -
       parseFloat(style.paddingBottom) -
       (caption?.offsetHeight
@@ -116,24 +102,24 @@ export function sideTurn(
     const units = (AREA.width * room) / svg.clientWidth;
     const area =
       room >= UPRIGHT_FROM * svg.clientWidth
-        ? uprightArea(units, type)
+        ? uprightArea(data, units, type)
         : areaWithin(data, units, type);
     const changed = JSON.stringify(area) !== JSON.stringify(data.area);
     if (changed) {
-      if (area.upright !== data.area?.upright)
+      if (area.upright !== data.area?.upright) {
+        gestures.stopCoasting();
         turn = area.upright ? UPRIGHT_USUAL_TURN : data.turn;
+      }
       data.area = area;
       for (const each of [svg, front])
         each.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
       backdrop.setAttribute("height", String(area.height));
     }
-    // On a screen held upright the SVG's height follows its width, which a
-    // scrollbar narrows, so it's set in pixels: otherwise a scrollbar would
-    // make room for itself and stay. Beside the prints, it fills the stage.
+    // Under the stage's prints, the SVG is as tall as its width needs, or as
+    // the stage has room for. Beside them, it fills the stage.
     const underStage = getComputedStyle(holder).flexGrow === "0";
-    svg.style.height = underStage
-      ? `${(area.height * svg.clientWidth) / area.width}px`
-      : "";
+    const fullHeight = (area.height * svg.clientWidth) / area.width;
+    svg.style.height = underStage ? `${Math.min(fullHeight, room)}px` : "";
     return changed;
   }
 
@@ -143,7 +129,7 @@ export function sideTurn(
   function draw() {
     // It's drawn again once it's back at its own size, since the stars are
     // placed by where the drawing is on the screen.
-    if (!svg.clientWidth || pinch.zoomed) return;
+    if (!svg.clientWidth || gestures.zoomed) return;
     // The type's size depends on the area's, and the room around the drawing
     // on the type's, so the two are worked out in turn until they settle.
     const typeAt = (area: typeof AREA) => {
@@ -202,7 +188,6 @@ export function sideTurn(
     ]);
   }
 
-  let pinch: { readonly zoomed: boolean } = { zoomed: false };
   let frame = 0;
   const drawSoon = () => {
     frame ||= requestAnimationFrame(() => {
@@ -215,91 +200,27 @@ export function sideTurn(
     drawSoon();
   };
 
-  const degreesPerPixel = () => {
-    const { least, most } = turnsOf(data);
-    const wholeDrag = WHOLE_TURN_DRAG * svg.clientWidth;
-    return Math.max(DEGREES_PER_PIXEL, (most - least) / wholeDrag);
-  };
-
-  // An upright drawing turns like a steering wheel around its middle, so
-  // whichever part of it is held follows the finger. Across a wide screen,
-  // the near end of the axis follows the pointer from side to side.
-  const turnedBy = (from: PointerEvent, to: PointerEvent) => {
-    if (!data.area?.upright)
-      return (from.clientX - to.clientX) * degreesPerPixel();
-    const { left, top, width, height } = svg.getBoundingClientRect();
-    const spot = ({ clientX: x, clientY: y }: PointerEvent) => ({ x, y });
-    const middle = { x: left + width / 2, y: top + height / 2 };
-    const steadyWithin = WHEEL_STEADY_WITHIN * width;
-    return (
-      TURN_PER_WHEEL_DEGREE *
-      wheelTurned(spot(from), spot(to), middle, steadyWithin)
-    );
-  };
-
-  let coasting = 0;
-  const stopCoasting = () => cancelAnimationFrame(coasting);
-  signal.addEventListener("abort", stopCoasting);
-  function coast(speed: number) {
-    if (!speed || reducedMotion.matches) return;
-    const from = turn;
-    const start = performance.now();
-    const step = (now: number) => {
-      const elapsed = Math.max(now - start, 0);
-      const next = from + coasted(speed, elapsed);
-      turnTo(next);
-      if (turn === next && !hasStopped(speed, elapsed))
-        coasting = requestAnimationFrame(step);
-    };
-    coasting = requestAnimationFrame(step);
-  }
-
-  function listen() {
-    let pressed: PointerEvent | undefined;
-    const speed = dragSpeed();
-    const stopTurning = () => {
-      pressed = undefined;
-      stopCoasting();
-    };
-    pinch = pinchZoom(holder, part<HTMLElement>("frame")!, {
-      onStart: stopTurning,
-      onRest: drawSoon,
-      signal,
-    });
-    holder.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (event.button !== 0 || pressed || pinch.zoomed) return;
-        stopCoasting();
-        speed.restart();
-        pressed = event;
-        holder.setPointerCapture(event.pointerId);
+  const gestures = sideGestures(
+    holder,
+    part<HTMLElement>("frame")!,
+    {
+      get turn() {
+        return turn;
       },
-      { signal },
-    );
-    holder.addEventListener(
-      "pointermove",
-      (event) => {
-        if (event.pointerId !== pressed?.pointerId) return;
-        turnTo(turn + turnedBy(pressed, event));
-        pressed = event;
-        speed.remember(event.timeStamp, turn);
+      get turns() {
+        return turnsOf(data);
       },
-      { signal },
-    );
-    const lift = (event: PointerEvent) => {
-      if (event.pointerId !== pressed?.pointerId) return;
-      pressed = undefined;
-      if (event.type === "pointerup") coast(speed.at(event.timeStamp));
-    };
-    holder.addEventListener("pointerup", lift, { signal });
-    holder.addEventListener("pointercancel", lift, { signal });
-    stage.addEventListener("scroll", drawSoon, { capture: true, signal });
-    const resized = new ResizeObserver(drawSoon);
-    resized.observe(svg);
-    resized.observe(scroller);
-    signal.addEventListener("abort", () => resized.disconnect());
-  }
+      get upright() {
+        return Boolean(data.area?.upright);
+      },
+      turnTo,
+    },
+    { onRest: drawSoon, signal },
+  );
+  const resized = new ResizeObserver(drawSoon);
+  resized.observe(svg);
+  resized.observe(surround);
+  signal.addEventListener("abort", () => resized.disconnect());
 
   // The stars load only once they're first shown, so a reader who never
   // turns them on doesn't download them. The drawing fits the stage and
@@ -314,8 +235,7 @@ export function sideTurn(
       starsMissing();
       return;
     }
-    // Drawn before it's shown, so the canvas never shows at its default
-    // size, which can add a scrollbar that the drawing then measures.
+    // Drawn before it's shown, so the canvas never shows at its default size.
     draw();
     canvas.hidden = false;
   }
@@ -339,7 +259,6 @@ export function sideTurn(
 
   const keys = stage.querySelector("[data-side-keys]");
   if (keys) svg.setAttribute("aria-describedby", keys.id);
-  listen();
   draw();
   showStars(starsShown);
 
@@ -350,7 +269,7 @@ export function sideTurn(
     pressKey(key: string) {
       const way = { ArrowLeft: 1, ArrowRight: -1 }[key];
       if (!way) return false;
-      stopCoasting();
+      gestures.stopCoasting();
       turnTo(turn + way * DEGREES_PER_KEY);
       return true;
     },

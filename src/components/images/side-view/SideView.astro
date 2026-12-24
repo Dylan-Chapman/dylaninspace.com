@@ -57,11 +57,11 @@ const keys = "side-view-keys";
   <p id={keys} data-side-keys class="sr-only">
     Press the left and right arrow keys to turn the drawing.
   </p>
-  <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6 under-stage:py-3 short:py-2">
+  <div class="flex h-full flex-col items-center justify-center gap-4 overflow-clip px-4 py-6 under-stage:py-3 short:py-2">
     <div
       data-side-drawing={JSON.stringify({ ...data, turn })}
       data-stars={photographedStars ? stars : undefined}
-      class="min-h-0 w-full flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing under-stage:flex-none under-stage:touch-none short:touch-none"
+      class="min-h-0 w-full flex-1 cursor-grab touch-none select-none active:cursor-grabbing under-stage:flex-none"
     >
       <div
         data-side-frame

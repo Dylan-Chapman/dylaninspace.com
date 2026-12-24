@@ -44,7 +44,6 @@ export function pinchZoom(
     signal,
   }: { onStart: () => void; onRest: () => void; signal: AbortSignal },
 ) {
-  const scroller = holder.parentElement!;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fingers = new Map<number, Spot>();
   let start: Fingers | undefined;
@@ -52,7 +51,6 @@ export function pinchZoom(
 
   function rest() {
     spring = undefined;
-    scroller.style.overflow = "";
     onRest();
   }
 
@@ -82,8 +80,6 @@ export function pinchZoom(
       start = [...fingers.values()] as Fingers;
       holder.setPointerCapture(event.pointerId);
       drawing.style.transformOrigin = "0 0";
-      // The enlarged drawing would otherwise add scrollbars.
-      scroller.style.overflow = "hidden";
       onStart();
     },
     { signal },

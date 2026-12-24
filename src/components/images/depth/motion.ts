@@ -1,4 +1,5 @@
 /** Moves the reader, easing toward where they want to be and drawing only while something moves. */
+import { COAST_MS, speedKept } from "../shared/flick";
 import { earthPause, type EarthPause } from "./earth-pause";
 import { easedToward } from "./ease";
 import { glideStep } from "./glide";
@@ -9,8 +10,6 @@ import type { Travel } from "./travel";
 // milliseconds, chosen by eye.
 const EASE_MS = 400;
 const FOLLOW_MS = 30;
-// About how long a flicked view takes to slow to a stop, as a flicked page does.
-const COAST_MS = 300;
 // A glide takes this many milliseconds for the whole trip in from the ground,
 // where the view turns and narrows at once. Past Earth it goes at a steady
 // pace, in pinches per millisecond, but faster where that would take longer
@@ -133,7 +132,7 @@ export function createMotion(
     if (wanted.along !== along) speed.pinches = 0;
     if (wanted.x !== x) speed.x = 0;
     if (wanted.y !== y) speed.y = 0;
-    const slowing = Math.exp(-elapsed / COAST_MS);
+    const slowing = speedKept(elapsed);
     speed.pinches *= slowing;
     speed.x *= slowing;
     speed.y *= slowing;

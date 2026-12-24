@@ -14,11 +14,12 @@ export const TURNS = { least: 0, most: 80 };
 
 // On a screen held upright, the drawing is seen from higher up, so the axis
 // climbs the screen and the layers can use its whole width. It opens where
-// the axis runs nearly straight up along the layers' left corners, and turns
-// less far, since the axis would otherwise run off the sides. Judged by eye
-// on a phone, on the Pinwheel and the Flaming Star.
+// the axis leans clearly away from the farthest layer's left edge, which
+// always stands straight up, so the two don't read as one longer axis. It
+// turns less far than across a wide screen, since the axis would run off the
+// sides. Judged by eye on a phone, on the Pinwheel and the Flaming Star.
 const UPRIGHT_RISE = 42;
-export const UPRIGHT_USUAL_TURN = 17;
+export const UPRIGHT_USUAL_TURN = 5;
 export const UPRIGHT_TURNS = { least: -22, most: 22 };
 
 // The farthest layer is at least this share of the axis's length wide, so
