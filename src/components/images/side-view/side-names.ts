@@ -13,6 +13,7 @@ import {
 } from "@/utils/object-labels";
 import {
   areaOf,
+  axisCorner,
   cornersOf,
   seenFrom,
   turnsOf,
@@ -51,14 +52,26 @@ export function placeSideNames(
       places: steadyFirst(steady, i),
     })),
     areaOf(data),
-    axisClear(data, view, type),
+    keptClear(data, view, type),
   );
 }
 
-// The axis's numbers, which no name may cover, so a name never hides a
-// distance.
-const axisClear = (data: SideDrawingData, { point }: View, type: TypeSizes) =>
-  axisNumbers(data, point, type).filter((number) => number !== undefined);
+// What no name may cover: the axis's numbers, so a name never hides a
+// distance, and the objects it could hide most of, so no name points at
+// nothing.
+const keptClear = (data: SideDrawingData, view: View, type: TypeSizes) => [
+  ...axisNumbers(data, view.point, type).filter(
+    (number) => number !== undefined,
+  ),
+  ...namesToPlace(data, view, type)
+    .filter(({ halfHeight }) => halfHeight < type.names)
+    .map(({ x, y, halfWidth, halfHeight }) => ({
+      left: x - halfWidth,
+      right: x + halfWidth,
+      top: y - halfHeight,
+      bottom: y + halfHeight,
+    })),
+];
 
 // The turns the steady places are judged at, and the share of them a name
 // needs room at, in any place, to be drawn at all, so a name that would only
@@ -68,7 +81,7 @@ const FEWEST_TURNS = 0.25;
 
 /**
  * The one place for each name, the photographed object's first, that has
- * room at the most turns, off the frame where it can be, so that as the
+ * room at the most turns, off what it avoids where it can be, so that as the
  * drawing turns the names stay put wherever they can, rather than each taking
  * the best place at each turn. A name with room at too few turns, wherever
  * it goes, has none.
@@ -84,7 +97,7 @@ export function steadyPlaces(
       const view = seenFrom(data, least + i * TURN_STEP);
       return {
         names: namesToPlace(data, view, type),
-        clear: axisClear(data, view, type),
+        clear: keptClear(data, view, type),
       };
     },
   );
@@ -166,6 +179,22 @@ function frameLine(data: SideDrawingData, { point }: View) {
   });
 }
 
+// The room to the left of an upright drawing's axis, in rows from Earth to its
+// far end, for the names to avoid, since a name among the axis's numbers
+// reads as one of its marks.
+function besideAxis(data: SideDrawingData, { point }: View) {
+  if (!areaOf(data).upright) return [];
+  const [earthX, earthY] = point(...axisCorner(data), 0);
+  const [endX, endY] = point(...axisCorner(data), 1);
+  const rows = Math.ceil((earthY - endY) / FRAME_STEP);
+  return Array.from({ length: rows }, (_, row) => ({
+    left: 0,
+    right: earthX + ((endX - earthX) * (row + 0.5)) / rows,
+    top: earthY + ((endY - earthY) * (row + 1)) / rows,
+    bottom: earthY + ((endY - earthY) * row) / rows,
+  }));
+}
+
 // Each kind of character's width in the names' italic, as a share of the
 // type's size, measured in the browser. Catalog names such as "NGC 1893" are
 // mostly capitals and digits, which run wider than lowercase letters.
@@ -195,6 +224,7 @@ export function namesToPlace(
 ): NameToPlace[] {
   const { point, sizeOn } = view;
   const frame = frameLine(data, view);
+  const axisSide = besideAxis(data, view);
   return data.objects.map(
     ({ name, at, outline: { x, y, rx, ry, rotation } }, i) => {
       const [cx, cy] = point(x, y, at);
@@ -208,7 +238,7 @@ export function namesToPlace(
         width: nameWidth(name, type.names),
         height: type.names,
         line: nameLine(type),
-        avoid: i === 0 ? [] : frame,
+        avoid: i === 0 ? axisSide : [...axisSide, ...frame],
       };
     },
   );

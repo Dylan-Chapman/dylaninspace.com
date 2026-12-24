@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { data, flamingStar } from "./layers-for-tests";
-import { seenFrom, USUAL_TYPE, type TypeSizes } from "./side-data";
+import {
+  axisCorner,
+  seenFrom,
+  uprightArea,
+  USUAL_TYPE,
+  type TypeSizes,
+} from "./side-data";
 import { overlaps } from "@/utils/boxes";
 import { nameBoxAt } from "@/utils/object-labels";
 import { axisNumbers } from "./side-axis";
@@ -60,6 +66,58 @@ describe("placeSideNames", () => {
       });
     }
   });
+});
+
+describe("names in an upright drawing on a phone", () => {
+  const type = { names: 26, marks: 21.5, line: 1.87 };
+  const sized = (x: number, y: number, rx: number, ry: number) => ({
+    outline: { x, y, rx, ry, rotation: 0 },
+  });
+  const drawn = {
+    ...flamingStar,
+    objects: [
+      {
+        name: "Flaming Star Nebula",
+        at: 0.1,
+        ...sized(2184, 4170, 1443, 1069),
+      },
+      { name: "Tadpoles Nebula", at: 0.917, ...sized(4521, 1591, 987, 1002) },
+      { name: "Spider Nebula", at: 0.542, ...sized(7080, 3059, 438, 340) },
+      { name: "Fly Nebula", at: 0.608, ...sized(8161, 2529, 235, 184) },
+    ],
+    area: uprightArea(flamingStar, 1100, type),
+  };
+  const steady = steadyPlaces(drawn, type);
+  const namesAt = (turn: number) => {
+    const view = seenFrom(drawn, turn);
+    const names = namesToPlace(drawn, view, type);
+    const boxes = placeSideNames(drawn, view, type, { steady }).map(
+      (place, i) => place && nameBoxAt(names[i], place),
+    );
+    return { view, names, boxes };
+  };
+
+  it.each([-22, -11, 0, 5, 11, 22])(
+    "never hide another small object, turned %s°",
+    (turn) => {
+      const { names, boxes } = namesAt(turn);
+      const [, , spider, fly] = names;
+      for (const box of boxes)
+        for (const { x, y } of [spider, fly])
+          expect(
+            box && overlaps(box, { left: x, right: x, top: y, bottom: y }),
+          ).toBe(false);
+    },
+  );
+
+  it.each([0, 5, 11, 22])(
+    "stay right of the axis where there's room, turned %s°",
+    (turn) => {
+      const { view, boxes } = namesAt(turn);
+      const [axisX] = view.point(...axisCorner(drawn), drawn.objects[0].at);
+      expect(boxes[0]!.left).toBeGreaterThan(axisX);
+    },
+  );
 });
 
 describe("nameWidth", () => {

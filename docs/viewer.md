@@ -442,7 +442,9 @@ The drawing's lines are all at least a pixel of the screen thick, however small 
 Each name has one place beside its object, chosen as the one with room at the most turns, off the frame where it can be, so the names stay put as the drawing turns.
 A name moves only when its place runs out of room, and comes back once there's room to spare; a name with room at only a few turns, wherever it goes, is left out, rather than flashing on for a moment.
 Names fade in and out as they appear, move or are left out, rather than pop.
-Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
+Names never cover the axis's numbers or another object small enough to hide, so no name points at nothing.
+In the upright drawing they stay to the right of the axis where they can, since a name among its numbers reads as one of its marks.
+They also keep off the photographed object's dashed frame, except for that object's own name, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
 On a touch screen, pinching enlarges the drawing up to four times around what's between the fingers, and it springs back when one lifts.
 It doesn't stay enlarged, since one finger already turns the drawing and couldn't also move around in it, and the prints give a longer look at each object.
