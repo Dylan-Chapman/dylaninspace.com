@@ -11,13 +11,6 @@ import {
 import { escaped, line, round, type Dashed } from "./side-markup";
 import type { Point } from "./turned-view";
 
-// The axis runs along the layers' lowest corner, so its numbers are clear of
-// everything drawn above it, or in an upright drawing, to the right of it. On
-// an axis in powers of ten, the stretch from Earth to the first mark is
-// dashed, since it isn't to scale. Every mark is numbered when there's room,
-// so the reader doesn't have to work out the ones in between. The unit goes
-// under the last number, or in an upright drawing above it, where it can run
-// past the axis's end instead of needing room beside it.
 const UNIT = "light-years";
 const LINE_HEIGHT = 1.2;
 
@@ -117,6 +110,7 @@ export function axisMarkup(
   const { kind, marks } = data;
   const { upright } = areaOf(data);
   const corner = axisCorner(data);
+  // Dashed, since an axis in powers of ten isn't to scale before its first mark.
   const jumpAt = kind === "powers" ? EARTH_GAP : 0;
   const jump = axisAt(data, point, jumpAt);
   const end = axisAt(data, point, 1);
@@ -137,6 +131,7 @@ export function axisMarkup(
       const x = round(number.left);
       const text = (words: string, y: number) =>
         `<text x="${x}" y="${round(y)}">${escaped(words)}</text>`;
+      // Above the number, the unit can run past the end of an upright axis.
       const unitLine = LINE_HEIGHT * type.marks * (upright ? -1 : 1);
       return (
         text(name, number.baseline) +

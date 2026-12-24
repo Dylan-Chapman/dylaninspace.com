@@ -1,13 +1,5 @@
 ---
-/**
- * Small prints of each object the side view cuts out, nearest first, with
- * its name and distance, since the drawing's perspective draws the nearer
- * objects small. They run in one column beside the drawing, so it keeps as
- * much of the screen's width as it can. Under it, they're a row of small
- * prints that leaves the drawing most of the height, and each opens a card
- * with a larger one. When the 3D view has more than one trip, each print it has
- * a trip to links to it.
- */
+/** Small prints of the objects the side view cuts out: a column beside the drawing, or a row under it whose prints open larger ones. */
 import PopoverCard from "@/components/common/PopoverCard.astro";
 import Enlarge from "@lucide/astro/icons/maximize-2";
 import { getImage } from "astro:assets";

@@ -9,10 +9,9 @@ import { wheelTurned } from "./wheel";
 const DEGREES_PER_PIXEL = 0.12;
 const WHOLE_TURN_DRAG = 0.7;
 // Turning an upright drawing by a degree leans its axis about a degree and a
-// half on the screen, so this keeps the axis leaning as far as the finger
-// goes around. Within this share of the drawing's width from its middle, a
-// drag turns it less, so it doesn't spin.
+// half on the screen, so this keeps the axis under the finger.
 const TURN_PER_WHEEL_DEGREE = 0.7;
+// How near the middle, as a share of the drawing's width, a drag turns it less.
 const WHEEL_STEADY_WITHIN = 0.2;
 // The drawing stops coasting with fewer degrees than this left to turn.
 const TOO_LITTLE_TO_SEE = 0.05;
@@ -39,9 +38,6 @@ export function sideGestures(
 ) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // An upright drawing turns like a steering wheel around its middle, so
-  // whichever part of it is held follows the finger. Across a wide screen,
-  // the near end of the axis follows the pointer from side to side.
   function turnedBy(from: PointerEvent, to: PointerEvent) {
     const { left, top, width, height } = frame.getBoundingClientRect();
     if (!turning.upright) {

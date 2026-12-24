@@ -110,7 +110,7 @@ export function uprightArea(
   };
 }
 
-/** How wide each letter of the axis's numbers is, as a share of the type's size, which is the same for all of them in Plex Mono, so a number's width is known without measuring it. */
+/** Plex Mono's letter width, as a share of its type size. */
 export const LETTER_WIDTH = 0.6;
 
 /** How far the axis's numbers are from it. */
