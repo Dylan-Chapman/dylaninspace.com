@@ -366,6 +366,7 @@ The side view's script loads the first time it's opened, through `viewer/side-sw
 The build gives the drawing's SVG with its parts empty, which the page fills in, and each object cut out of the photograph by `side-view/cut-out.ts` as a small image whose edge fades out around its outline and at the photograph's edges.
 `side-view/side-images.ts` makes these images, which the build writes beside the page in `side/`, and the page loads them only once the side view is first opened, so readers who never open it don't download them.
 When the reader turns it, `side-view/side-turn.ts` moves the layers and draws the lines, rings, axis and names again, `side-view/name-fades.ts` fades the names in and out as they move, and `side-view/side-stars.ts` draws the stars with WebGL2 from `side-stars.bin`, which the build writes beside each image with a side view and star data, and which the page loads only once the stars are shown.
+`side-view/wheel.ts` works out how far a drag turns the upright drawing, `side-view/flick.ts` keeps it turning after a quick drag, and `side-view/pinch-zoom.ts` enlarges it while it's pinched.
 
 ## Fonts
 

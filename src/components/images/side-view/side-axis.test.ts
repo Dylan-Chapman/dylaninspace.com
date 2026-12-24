@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { data, outline, photograph, star } from "./layers-for-tests";
-import { axisMarkup } from "./side-axis";
+import { axisMarkup, axisNumbers } from "./side-axis";
 import {
   AREA,
   seenFrom,
   sideDrawingData,
+  uprightArea,
   type SideDrawingData,
 } from "./side-data";
 import { dashedLines } from "./side-markup";
@@ -14,10 +15,26 @@ const axis = (drawn: SideDrawingData, turn: number, marks: number) => {
   return axisMarkup(
     drawn,
     point,
-    { names: 12.5, marks },
+    { names: 12.5, marks, line: 0.75 },
     dashedLines(drawn, point),
   );
 };
+
+describe("axisNumbers", () => {
+  it("puts an upright drawing's numbers to the left of its axis, inside the drawing", () => {
+    const type = { names: 25, marks: 20, line: 1.8 };
+    const upright = { ...data, area: uprightArea(1000, type) };
+    for (const turn of [-22, 0, 22]) {
+      const { point } = seenFrom(upright, turn);
+      axisNumbers(upright, point, type).forEach((number, i) => {
+        if (!number) return;
+        const [x] = point(0, photograph.height, upright.marks[i].at);
+        expect(number.right).toBeLessThan(x);
+        expect(number.left).toBeGreaterThanOrEqual(0);
+      });
+    }
+  });
+});
 
 describe("axisMarkup", () => {
   it("numbers every mark when all the numbers fit, and only the named ones when they don't", () => {

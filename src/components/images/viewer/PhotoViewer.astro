@@ -89,6 +89,7 @@ const listed = objects.filter((object) => !object.behind);
 const id = VIEWER_ID;
 const controls = `${id}-controls`;
 const about = `${id}-about`;
+const sideAbout = `${id}-side-about`;
 // Where a stage's hint and loading line go, across the bottom of the stage.
 const STAGE_FOOT =
   "pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4";
@@ -167,6 +168,17 @@ const STAGE_FOOT =
         data-depth-only
         hidden
         class="viewer-button"
+      >
+        About
+      </button>
+    )}
+    {side && (
+      <button
+        type="button"
+        popovertarget={sideAbout}
+        data-side-only
+        hidden
+        class="viewer-button hidden under-stage:block short:block"
       >
         About
       </button>
@@ -280,7 +292,7 @@ const STAGE_FOOT =
         <TripMessages />
       </div>
     )}
-    {side && <SideView {...side} />}
+    {side && <SideView {...side} about={sideAbout} />}
     {(depth || labels) && <ChosenPanel />}
   </div>
   {depth && (

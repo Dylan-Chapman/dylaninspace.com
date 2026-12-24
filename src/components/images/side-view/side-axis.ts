@@ -1,15 +1,22 @@
 /** Draws the side view's axis in light-years, with a number on as many of its marks as have room. */
 import { EARTH_GAP } from "@/utils/depth-scale";
-import { AREA, type SideDrawingData, type TypeSizes } from "./side-data";
+import {
+  areaOf,
+  AXIS_GAP,
+  axisCorner,
+  type SideDrawingData,
+  type TypeSizes,
+} from "./side-data";
 import { escaped, line, round, type Dashed } from "./side-markup";
 import type { Point } from "./turned-view";
 
 // The axis runs along the layers' lowest corner, so its numbers are clear of
-// everything drawn above it. On an axis in powers of ten, the stretch from
-// Earth to the first mark is dashed, since it isn't to scale. Every mark is
-// numbered when there's room, so the reader doesn't have to work out the ones
-// in between. Plex Mono's letters are each 0.6 of the type's size wide, so a
-// number's width is known without measuring it.
+// everything drawn above it, or in an upright drawing, to the right of it. On
+// an axis in powers of ten, the stretch from Earth to the first mark is
+// dashed, since it isn't to scale. Every mark is numbered when there's room,
+// so the reader doesn't have to work out the ones in between. Plex Mono's
+// letters are each 0.6 of the type's size wide, so a number's width is known
+// without measuring it.
 const UNIT = "light-years";
 
 interface Span {
@@ -47,8 +54,8 @@ function uncrowded<T extends Span>(spans: (T | undefined)[], gap: number) {
   return spans.map((span, i) => (kept.includes(i) ? span : undefined));
 }
 
-const axisAt = ({ width, height }: SideDrawingData, point: Point, at: number) =>
-  point(width, height, at);
+const axisAt = (data: SideDrawingData, point: Point, at: number) =>
+  point(...axisCorner(data), at);
 
 /**
  * Where the axis's numbers go as `point` places it, in type `type.marks`
@@ -64,6 +71,7 @@ export function axisNumbers(
     ...mark,
     xy: axisAt(data, point, mark.at),
   }));
+  const { width: areaWidth, upright } = areaOf(data);
   const letters = (count: number) => count * 0.6 * type.marks;
   const numbersOn = (numbered: boolean[]) => {
     const last = numbered.lastIndexOf(true);
@@ -74,9 +82,11 @@ export function axisNumbers(
       );
       const left = Math.max(
         0,
-        Math.min(x - letters(name.length) / 2, AREA.width - widest),
+        upright
+          ? x - AXIS_GAP - widest
+          : Math.min(x - letters(name.length) / 2, areaWidth - widest),
       );
-      const top = y + 8;
+      const top = upright ? y - type.marks / 2 : y + 8;
       const lines = i === last ? 2.2 : 1;
       return {
         left,
@@ -101,7 +111,9 @@ export function axisMarkup(
   type: TypeSizes,
   dashed: Dashed,
 ) {
-  const { width, height, kind, marks } = data;
+  const { kind, marks } = data;
+  const { upright } = areaOf(data);
+  const corner = axisCorner(data);
   const jumpAt = kind === "powers" ? EARTH_GAP : 0;
   const jump = axisAt(data, point, jumpAt);
   const end = axisAt(data, point, 1);
@@ -110,23 +122,27 @@ export function axisMarkup(
     xy: axisAt(data, point, mark.at),
   }));
   const ticks = placed
-    .map(({ xy: [x, y] }) => line([x, y], [x, y + 5]))
+    .map(({ xy: [x, y] }) =>
+      line([x, y], upright ? [x - AXIS_GAP / 2, y] : [x, y + 5]),
+    )
     .join("");
   const numbers = axisNumbers(data, point, type);
   const names = placed
-    .map(({ xy: [, y], name }, i) => {
+    .map(({ name }, i) => {
       const number = numbers[i];
       if (!number) return "";
-      const left = round(number.left);
+      // An upright drawing's numbers end beside the axis.
+      const x = round(upright ? number.right : number.left);
+      const anchor = upright ? ` text-anchor="end"` : "";
       const unit = number.last
-        ? `<tspan x="${left}" dy="1.2em">${UNIT}</tspan>`
+        ? `<tspan x="${x}" dy="1.2em">${UNIT}</tspan>`
         : "";
-      return `<text x="${left}" y="${round(y + 8 + type.marks)}">${escaped(name)}${unit}</text>`;
+      return `<text x="${x}" y="${round(number.top + type.marks * (upright ? 0.85 : 1))}"${anchor}>${escaped(name)}${unit}</text>`;
     })
     .join("");
   return (
-    `<g class="stroke-ink-muted" stroke-width="0.75">` +
-    (jumpAt ? dashed([width, height, 0], [width, height, jumpAt], 2, 3) : "") +
+    `<g class="stroke-ink-muted" stroke-width="${round(type.line * 1.5)}">` +
+    (jumpAt ? dashed([...corner, 0], [...corner, jumpAt], 3, 4) : "") +
     line(jump, end) +
     ticks +
     `</g><g class="fill-ink-muted font-mono" font-size="${round(type.marks)}">${names}</g>`

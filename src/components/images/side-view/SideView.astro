@@ -10,6 +10,7 @@
  */
 import Prints from "./Prints.astro";
 import { cutOutBox } from "./cut-out";
+import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
 import StageHint from "../shared/StageHint.astro";
 import { hintActions, viewerGestures } from "../shared/viewer-gestures";
 import { AREA, sideDrawingData } from "./side-data";
@@ -17,9 +18,13 @@ import { printedObjects } from "./printed-objects";
 import type { SideViewData } from "./side-view";
 import { USUAL_TURN } from "./turned-view";
 
-type Props = SideViewData;
+interface Props extends SideViewData {
+  /** The id of the card that holds the caption on a screen held upright. */
+  about: string;
+}
 
 const {
+  about,
   caption,
   alt,
   turn = USUAL_TURN,
@@ -43,19 +48,20 @@ const keys = "side-view-keys";
 ---
 
 {/*
-  The drawing fills the stage, with its caption under it. On a screen held
-  upright it's only as tall as its width needs. The stars are drawn between
-  the two SVGs, so the axis and names stay on top of them.
+  The drawing fills the stage, with its caption under it. On a screen that's
+  short or held upright, the caption is in the "About" card instead. The
+  stars are drawn between the two SVGs, so the axis and names stay on top of
+  them.
 */}
 <div data-side-only data-side-stage hidden class="relative min-h-0 flex-1">
   <p id={keys} data-side-keys class="sr-only">
     Press the left and right arrow keys to turn the drawing.
   </p>
-  <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6">
+  <div class="flex h-full touch-pan-y flex-col items-center justify-center-safe gap-4 overflow-y-auto px-4 py-6 under-stage:py-3 short:py-2">
     <div
       data-side-drawing={JSON.stringify({ ...data, turn })}
       data-stars={photographedStars ? stars : undefined}
-      class="min-h-0 w-full flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing under-stage:flex-none"
+      class="min-h-0 w-full flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing under-stage:flex-none under-stage:touch-none short:touch-none"
     >
       <div
         data-side-frame
@@ -76,12 +82,7 @@ const keys = "side-view-keys";
             height={AREA.height}
             class="fill-night-950"
           />
-          <g
-            data-side-edges
-            class="stroke-rule"
-            stroke-width="0.75"
-            fill="none"
-          />
+          <g data-side-edges class="stroke-ink-muted/60" fill="none" />
           {data.objects.map(({ outline }, i) => {
             const {
               x,
@@ -117,13 +118,18 @@ const keys = "side-view-keys";
         />
       </div>
     </div>
-    <p class="caption max-w-3xl text-center">{caption}</p>
+    <p class="caption max-w-3xl text-center under-stage:hidden short:hidden">
+      {caption}
+    </p>
   </div>
   <div class="pointer-events-none absolute inset-x-0 top-4 flex flex-col items-center gap-2 px-4">
     <StageHint name="side" actions={hintActions(viewerGestures(false).side)} />
     <p data-side-loading hidden class="label text-ink-muted"></p>
   </div>
 </div>
+<ViewerCard id={about} heading="About this view">
+  <p class="text-sm/relaxed">{caption}</p>
+</ViewerCard>
 {/*
   The prints go in a panel beside the stage or under it, where the viewer
   puts the panel about a chosen object.

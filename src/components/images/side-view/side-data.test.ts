@@ -41,7 +41,11 @@ describe("areaWithin", () => {
 
   it("keeps less room around the drawing when the names are drawn smaller", () => {
     const usual = areaWithin(flamingStar, 380, USUAL_TYPE).padding;
-    const small = areaWithin(flamingStar, 380, { names: 6, marks: 5 }).padding;
+    const small = areaWithin(flamingStar, 380, {
+      names: 6,
+      marks: 5,
+      line: 0.75,
+    }).padding;
     expect(small.top).toBeLessThan(usual.top);
     expect(small.right).toBeLessThan(usual.right);
     expect(small.bottom).toBeLessThan(usual.bottom);
@@ -51,6 +55,7 @@ describe("areaWithin", () => {
     const { top, right, left } = areaWithin(flamingStar, 380, {
       names: 22,
       marks: 18,
+      line: 0.75,
     }).padding;
     expect({ top, right, left }).toEqual({
       top: AREA.padding.top,
@@ -63,6 +68,7 @@ describe("areaWithin", () => {
     const { bottom } = areaWithin(flamingStar, 380, {
       names: 22,
       marks: 18,
+      line: 0.75,
     }).padding;
     expect(bottom).toBeGreaterThanOrEqual(2.5 * 18);
   });

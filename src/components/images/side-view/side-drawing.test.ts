@@ -38,7 +38,7 @@ describe("sideDrawing", () => {
       const [x, y] = point(photograph.width, photograph.height, at).map(
         (value) => Math.round(value * 100) / 100,
       );
-      expect(behind).toContain(`<circle cx="${x}" cy="${y}" r="2"`);
+      expect(behind).toContain(`<circle cx="${x}" cy="${y}" r="`);
     }
   });
 
@@ -54,7 +54,7 @@ describe("sideDrawing", () => {
   });
 
   it("draws names and the axis's numbers at the type size it's given", () => {
-    const larger = { names: 24, marks: 18 };
+    const larger = { names: 24, marks: 18, line: 0.75 };
     const { front } = sideDrawing(data, 35, larger);
     expect(front).toContain(`font-size="24"`);
     expect(front).toContain(`font-size="18"`);

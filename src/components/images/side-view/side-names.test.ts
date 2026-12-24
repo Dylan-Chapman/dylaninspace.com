@@ -31,7 +31,7 @@ describe("steadyPlaces", () => {
   });
 
   it("leaves out a name with room at too few turns, rather than flash it on for a moment", () => {
-    const huge = { names: 200, marks: 9 };
+    const huge = { names: 200, marks: 9, line: 0.75 };
     const steady = steadyPlaces(data, huge);
     expect(steady[1]).toBeUndefined();
     expect(placedAt(35, { steady }, huge)[1]).toBeUndefined();
@@ -39,14 +39,14 @@ describe("steadyPlaces", () => {
 
   it("still draws a name with room at most turns, though in no one place", () => {
     // NGC 1931's name, on a phone, beside IC 417's.
-    const phone = { names: 22.4, marks: 18.7 };
+    const phone = { names: 22.4, marks: 18.7, line: 0.75 };
     expect(steadyPlaces(flamingStar, phone)[4]).toBeDefined();
   });
 });
 
 describe("placeSideNames", () => {
   it("keeps every name off the axis's numbers", () => {
-    const type = { names: 40, marks: 30 };
+    const type = { names: 40, marks: 30, line: 0.75 };
     for (let turn = 0; turn <= 80; turn += 5) {
       const view = seenFrom(data, turn);
       const names = namesToPlace(data, view, type);

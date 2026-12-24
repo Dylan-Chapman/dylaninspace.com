@@ -421,7 +421,15 @@ A photograph's view is often too narrow to draw at its true angle, so the side v
 Otherwise, each step of the axis is ten times farther than the one before, with a dashed jump from Earth to the first step, and the layers still grow from Earth, though not to scale.
 
 It opens seen from 35° to the side, where the layers stand apart while each one still faces the reader, unless the entry gives another turn.
-The reader can turn it by dragging it or with the left and right arrow keys, from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
+On a stage taller than it is wide, as on a phone, the drawing stands upright instead: it's seen from higher up, so Earth is at the bottom and the axis climbs the screen, with its numbers to the left.
+An axis across a phone's width leaves the layers too small to see, and the height empty.
+It opens with the axis running nearly straight up, whatever turn the entry gives, and turns 22° either way, since the axis would run off the sides if it turned farther.
+The reader can turn it by dragging it or with the left and right arrow keys, and across a wide screen it turns from straight on to nearly edge-on, since no single turn shows every photograph's layers well.
+When the axis runs across, one drag across most of the drawing turns it all the way on any screen, so a narrow one turns it farther for each pixel.
+After a quick drag it keeps turning and slows to a stop, as the 3D view does; touching it again stops it, and it doesn't happen for a reader who prefers reduced motion.
+Dragging across a wide screen moves the near end of the axis the way the pointer goes.
+The upright drawing turns like a steering wheel around its middle instead, since its top and bottom swing opposite ways and a drag from side to side would look wrong at one of them.
+So whichever part the reader holds follows the finger, and dragging up or down at the sides turns it too; right at the middle a drag hardly turns it, so it doesn't spin.
 Scrolling doesn't turn it, since scrolling zooms the photograph and travels in the 3D view, and over the drawing it would also fight with scrolling the stage down to the caption on a short screen.
 It only turns sideways: it stays tilted the same amount downward, so the layers never line up behind each other and hide each other, and it keeps its size as it turns, so it doesn't seem to come closer or move away.
 It rises and falls a little as it turns instead, staying centered on its own height, since sizing it to fit everywhere it would reach at any turn leaves it smaller at every one.
@@ -431,19 +439,24 @@ A dashed line runs from each object down to the bottom of its layer and along it
 Dashed lines keep the same dashes as it turns, so the dashes stretch and shrink rather than marching along the lines.
 Each name has one place beside its object, chosen as the one with room at the most turns, off the frame where it can be, so the names stay put as the drawing turns.
 A name moves only when its place runs out of room, and comes back once there's room to spare; a name with room at only a few turns, wherever it goes, is left out, rather than flashing on for a moment.
+Its lines are at least a pixel of the screen thick, however small the drawing, since thinner ones fade into the sky.
 Names fade in and out as they appear, move or are left out, rather than pop.
 Names never cover the axis's numbers, and they keep off the photographed object's dashed frame, except that object's own, and they're outlined in the sky's color, so the lines behind them stop short of the letters.
 On an axis in powers of ten, every mark is numbered when the numbers have room, as on a wide screen, so the reader doesn't have to work out the ones in between; otherwise every other mark is, and a number that would still touch the one before it is left out.
-Its hint says the reader can drag it, and its Controls card lists that and the arrow keys; it has no zoom.
+On a touch screen, pinching enlarges the drawing up to four times around what's between the fingers, and it springs back when one lifts.
+It doesn't stay enlarged, since one finger already turns the drawing and couldn't also move around in it, and the prints give a longer look at each object.
+Its hint says the reader can drag it, and its Controls card lists that and the arrow keys; the hint leaves out pinching, which readers try on their own.
 The page draws it once it's opened, fitted to the stage, and again for each turn; the build gives only what it shows, since a drawing made in advance would be replaced before the reader saw it.
 A line under the hint says it's loading until the drawing and every cut-out are there, and says so if they didn't load.
 Opening the view again tries again to load whatever failed.
 The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
-Its caption is always under it, as wide as a long line of text, so it takes few lines from the drawing.
+Its caption is under it, as wide as a long line of text, so it takes few lines from the drawing.
+On a phone held either way, or any screen that's short or held upright, where it would take too much of the height, an "About" button in the bar opens it in a card.
 Since nearer objects are drawn smaller, a nearby cloud can be too small to make out in the drawing.
-So when it cuts out more than one object, a small print of each, nearest first, with its name and distance, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one row that scrolls sideways.
+So when it cuts out more than one object, a small print of each, nearest first, with its name and distance, goes in a panel where the viewer puts the panel about a chosen object: beside the stage on a screen held sideways, where they run in one column so the drawing keeps as much of the width as it can, and under it otherwise, where they run in one low row that scrolls sideways.
+In that row the prints are small, beside their names, distances and links to their trips, so the drawing keeps most of the height, and tapping one opens a card with a larger print.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 An object gets no print when it's too small to show more than a smudge, or when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 The entry can leave an object out of the side view altogether when it's part of another, such as NGC 1893, the cluster inside IC 410, which the labels still name on the photograph.

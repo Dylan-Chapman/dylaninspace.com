@@ -1,0 +1,41 @@
+---
+/** An object's name and distance beside or under its print, with a link to its trip in the 3D view if it has one. */
+import { markName } from "@/utils/depth-scale";
+
+interface Props {
+  name: string;
+  distance: number;
+  /** Whether it's the photographed object, whose name is in the accent color. */
+  main: boolean;
+  /** The address of its trip. */
+  href?: string;
+  class?: string;
+}
+
+const { name, distance, main, href, class: className } = Astro.props;
+---
+
+<div class={className}>
+  <p
+    class:list={[
+      "font-serif leading-tight italic",
+      main ? "font-semibold text-accent" : "text-ink",
+    ]}
+  >
+    {name}
+  </p>
+  <p class="mt-0.5 font-mono text-xs text-ink-muted">
+    <span class="whitespace-nowrap">
+      {markName(Number(distance.toPrecision(2)))}
+    </span>{" "}
+    <span class="whitespace-nowrap">light-years</span>
+  </p>
+  {href && (
+    <a
+      href={href}
+      class="mt-1 block font-mono text-xs text-ink underline decoration-rule underline-offset-2 hover:text-accent"
+    >
+      Travel there in 3D<span class="sr-only">: {name}</span>
+    </a>
+  )}
+</div>

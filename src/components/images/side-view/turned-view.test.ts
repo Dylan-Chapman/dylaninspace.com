@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ellipseOnLayer, TURNS, turnedView } from "./turned-view";
+import {
+  ellipseOnLayer,
+  TURNS,
+  turnedView,
+  UPRIGHT_TURNS,
+  UPRIGHT_USUAL_TURN,
+} from "./turned-view";
 
 const area = {
   width: 640,
@@ -113,6 +119,39 @@ it("narrows each layer and spreads them farther apart as the view turns farther 
     return (right - left) / (far - near);
   };
   expect(spread(40)).toBeLessThan(spread(20));
+});
+
+describe("an upright drawing", () => {
+  const upright = {
+    ...photograph,
+    kind: "even" as const,
+    area: { ...area, height: 1000, upright: true },
+  };
+
+  it("climbs from Earth at the bottom, straight up along the layers' left corners as it opens", () => {
+    const { point } = turnedView({ ...upright, turn: UPRIGHT_USUAL_TURN });
+    const [earthX, earthY] = point(0, 1500, 0);
+    const [farX, farY] = point(0, 1500, 1);
+    expect(earthY - farY).toBeGreaterThan(200);
+    expect(Math.abs(farX - earthX)).toBeLessThan(0.05 * (earthY - farY));
+  });
+
+  it.each([UPRIGHT_TURNS.least, 0, UPRIGHT_TURNS.most])(
+    "stays inside the padding and centered from side to side, seen from %s degrees",
+    (turn) => {
+      const { point } = turnedView({ ...upright, turn });
+      const spots = [0, 1].flatMap((at) =>
+        corners.map(([x, y]) => point(x, y, at)),
+      );
+      const xs = spots.map(([x]) => x);
+      const ys = spots.map(([, y]) => y);
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(9.999);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(610.001);
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(19.999);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(960.001);
+      expect(Math.min(...xs) - 10).toBeCloseTo(610 - Math.max(...xs));
+    },
+  );
 });
 
 describe("ellipseOnLayer", () => {

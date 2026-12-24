@@ -4,7 +4,8 @@
  *
  * Below the md breakpoint the buttons get a row of their own under the title,
  * so the title keeps most of the width and Close stays in the same place in
- * every view. On a zoomed-in page the buttons wrap rather than run off the
+ * every view. A short screen has no height to spare, so they stay in one row
+ * there. On a zoomed-in page the buttons wrap rather than run off the
  * screen. The `beside-close` slot is for a button that stays beside Close.
  */
 interface Props {
@@ -14,9 +15,9 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<div class="label flex flex-wrap items-center gap-x-5 gap-y-2 relative z-10 border-b border-rule see-through px-4 py-3 text-ink-muted [anchor-name:--viewer-bar]">
+<div class="label flex flex-wrap items-center gap-x-5 gap-y-2 relative z-10 border-b border-rule see-through px-4 py-3 short:py-1.5 text-ink-muted [anchor-name:--viewer-bar]">
   <p class="min-w-0 flex-1 truncate text-ink">{title}</p>
-  <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-md:order-last max-md:basis-full max-sm:gap-x-1">
+  <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 max-md:not-short:order-last max-md:not-short:basis-full max-sm:gap-x-1">
     <slot />
   </div>
   <slot name="beside-close" />

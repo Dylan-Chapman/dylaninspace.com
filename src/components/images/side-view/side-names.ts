@@ -15,17 +15,19 @@ import {
   areaOf,
   cornersOf,
   seenFrom,
+  turnsOf,
   type SideDrawingData,
   type TypeSizes,
 } from "./side-data";
 import { axisNumbers } from "./side-axis";
 import { escaped, line, round } from "./side-markup";
-import { TURNS, type turnedView } from "./turned-view";
+import type { turnedView } from "./turned-view";
 
 type View = ReturnType<typeof turnedView>;
 
-// The line from an object to its name.
-const NAME_LINE = 10;
+// The line from an object to its name, long enough to see however small the
+// drawing is.
+const nameLine = ({ line }: TypeSizes) => Math.max(10, 9 * line);
 
 /** Where the drawing's names were last drawn and where each goes first, which keep them from moving more than they must as it turns. */
 export interface NameMemory {
@@ -75,10 +77,11 @@ export function steadyPlaces(
   data: SideDrawingData,
   type: TypeSizes,
 ): (NameSide | undefined)[] {
+  const { least, most } = turnsOf(data);
   const turns = Array.from(
-    { length: (TURNS.most - TURNS.least) / TURN_STEP + 1 },
+    { length: Math.floor((most - least) / TURN_STEP) + 1 },
     (_, i) => {
-      const view = seenFrom(data, TURNS.least + i * TURN_STEP);
+      const view = seenFrom(data, least + i * TURN_STEP);
       return {
         names: namesToPlace(data, view, type),
         clear: axisClear(data, view, type),
@@ -204,7 +207,7 @@ export function namesToPlace(
         halfHeight: halfHeightOf(rx, ry, turn) * scale,
         width: nameWidth(name, type.names),
         height: type.names,
-        line: NAME_LINE,
+        line: nameLine(type),
         avoid: i === 0 ? [] : frame,
       };
     },
@@ -223,6 +226,7 @@ export function namesMarkup(
   type: TypeSizes,
 ) {
   const size = type.names;
+  const reach = nameLine(type);
   const labels = places
     .map((place, i) => {
       if (!place) return "";
@@ -237,10 +241,10 @@ export function namesMarkup(
               : align;
       const [endX, endY] =
         side === "above"
-          ? [x, y - NAME_LINE]
+          ? [x, y - reach]
           : side === "below"
-            ? [x, y + NAME_LINE]
-            : [side === "right" ? x + NAME_LINE : x - NAME_LINE, y];
+            ? [x, y + reach]
+            : [side === "right" ? x + reach : x - reach, y];
       const baseline =
         side === "above"
           ? endY - 4
@@ -255,7 +259,7 @@ export function namesMarkup(
         line(
           [x, y],
           [endX, endY],
-          ` class="stroke-ink-muted" stroke-width="0.75"`,
+          ` class="stroke-ink-muted" stroke-width="${round(type.line)}"`,
         ) +
         `<text x="${round(textX)}" y="${round(baseline)}" text-anchor="${anchor}" class="stroke-surface ${color}" stroke-width="${round(size / 2)}" stroke-linejoin="round" paint-order="stroke">${escaped(objects[i].name)}</text></g>`
       );

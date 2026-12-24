@@ -63,6 +63,8 @@
  * its width, so the panel goes underneath, as it does on a phone.
  */
 @custom-variant beside-stage (@media (width >= 40rem) and (orientation: landscape));
+/* A screen too short to spare much height, such as a phone held sideways. */
+@custom-variant short (@media (height < 30rem));
 @custom-variant under-stage {
   @media (width < 40rem), (orientation: portrait) {
     @slot;
