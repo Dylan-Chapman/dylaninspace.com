@@ -135,10 +135,14 @@ const copy = await getImage({
 <script>
   // Following a card's link changes the view, but the card would still be
   // open when the reader came back.
-  for (const card of document.querySelectorAll<HTMLElement>(
-    "[data-print-card]",
-  ))
-    card.addEventListener("click", ({ target }) => {
-      if (target instanceof Element && target.closest("a")) card.hidePopover();
-    });
+  function closeCardsOnLeaving() {
+    for (const card of document.querySelectorAll<HTMLElement>(
+      "[data-print-card]",
+    ))
+      card.addEventListener("click", ({ target }) => {
+        if (target instanceof Element && target.closest("a"))
+          card.hidePopover();
+      });
+  }
+  document.addEventListener("astro:page-load", closeCardsOnLeaving);
 </script>
