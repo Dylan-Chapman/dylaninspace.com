@@ -2,15 +2,13 @@
 
 export function pickButtons(
   dialog: Element,
-  /** Which of the entry's picks the view offers, by their places in its list. */
-  offered: number[],
   {
     onPick,
     onPoint,
     onStep,
     onSeeAll,
   }: {
-    /** Called with a pick, counted among those offered. */
+    /** Called with a pick, by its place in the list. */
     onPick: (pick: number) => void;
     /** Called with the pick pointed at in the list, or -1. */
     onPoint: (pick: number) => void;
@@ -19,9 +17,7 @@ export function pickButtons(
   },
   signal: AbortSignal,
 ) {
-  dialog.querySelectorAll("[data-pick]").forEach((button, listed) => {
-    const pick = offered.indexOf(listed);
-    button.closest("li")!.hidden = pick < 0;
+  dialog.querySelectorAll("[data-pick]").forEach((button, pick) => {
     button.addEventListener("click", () => onPick(pick), { signal });
     for (const event of ["pointerenter", "focus"])
       button.addEventListener(event, () => onPoint(pick), { signal });

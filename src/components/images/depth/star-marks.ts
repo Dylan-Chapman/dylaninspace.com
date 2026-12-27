@@ -58,6 +58,7 @@ export function starMarks(
     noticeableReach,
     objects,
     objectNames,
+    isPlace,
     isHidden,
     objectNameBelow,
     starNameBelow,
@@ -70,6 +71,8 @@ export function starMarks(
     objects: ObjectFinder;
     /** What the tag calls each object. */
     objectNames: string[];
+    /** Whether an object is a place outlined by hand, which the labels leave out. */
+    isPlace: (object: number) => boolean;
     /** Whether an object is a galaxy or quasar behind that's hidden, which only the dev server shows. */
     isHidden: (object: number) => boolean;
     /** Whether an object's or a star's name tries below its ring before above it. */
@@ -232,7 +235,7 @@ export function starMarks(
     labels.forEach((label, object) => {
       const outline = outlineOn(object, aim, along);
       const shown =
-        (labeled || groupObjects.includes(object)) &&
+        ((labeled && !isPlace(object)) || groupObjects.includes(object)) &&
         along >= 0 &&
         object !== chosenObject &&
         outline.x >= 0 &&

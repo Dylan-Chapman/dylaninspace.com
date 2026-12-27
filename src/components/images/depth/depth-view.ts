@@ -50,7 +50,7 @@ export interface Scene extends DepthData {
   starless: PhotoFile[];
   width: number;
   height: number;
-  /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
+  /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars, then the places it outlines as worth finding. */
   others?: ObjectInView[];
   /** What the entry lists as worth finding. */
   picks?: ThingToFind[];
@@ -231,22 +231,16 @@ export function openDepthView(
     projection,
     stage: area,
     shown: motion.shown,
+    offersPlaces: () => findingWorth,
   });
   const choices = choicesOf(finder, objects);
-  // A place outlined by hand isn't among the choices here, since it's part of
-  // the flat photograph, with nothing to travel to. Neither is a quasar, which
-  // would only be a point of light on it.
   const pickChoices = (scene.picks ?? []).map((pick) =>
     [
       ...pick.objects.map(objects.named),
       ...pick.stars.map((star) => choices.ofStar(finder.on(star))),
-    ].filter((choice) => choice >= 0 && !others[choice]?.quasar),
+    ].filter((choice) => choice >= 0),
   );
-  const offered = pickChoices.flatMap((found, i) => (found.length ? [i] : []));
-  const picks = pickList(
-    offered.map((i) => scene.picks![i]),
-    (pick) => pickChoices[offered[pick]] ?? [],
-  );
+  const picks = pickList(scene.picks ?? [], (pick) => pickChoices[pick] ?? []);
   const labeling = labelChoices(controls.about.closest("dialog")!);
   labeling.listen(() => motion.redraw(), signal);
   // Stars' main names in SIMBAD, once their details arrive, so a star's name
@@ -259,6 +253,7 @@ export function openDepthView(
     noticeableReach: finder.noticeableReach,
     objects,
     objectNames: others.map((object) => object.name),
+    isPlace: (object) => Boolean(others[object].place),
     isHidden: (object) => labeling.isHidden(others[object].simbad),
     objectNameBelow: (object) => labeling.isNameBelow(others[object].simbad),
     starNameBelow: (star) => labeling.isNameBelow(simbadOfStar.get(star)),
@@ -320,7 +315,7 @@ export function openDepthView(
     },
     next(step) {
       if (findingWorth) {
-        const all = offered.map((_, pick) => pick);
+        const all = pickChoices.map((_, pick) => pick);
         const pick = stepThrough(all, picks.pickOf(chosen), step);
         return pick < 0 ? seeAll() : goToPick(pick);
       }
@@ -426,7 +421,7 @@ export function openDepthView(
     if (object >= 0) steering.objectChosen();
     else steering.noObjectChosen();
     showRange(undefined);
-    labeling.offer(others[object]);
+    labeling.offer(others[object]?.place ? undefined : others[object]);
     trips?.point();
     if (choice < 0) {
       if (findingWorth) listPicks();
@@ -470,7 +465,6 @@ export function openDepthView(
     stopButtons = new AbortController();
     pickButtons(
       viewer,
-      offered,
       {
         onPick: goToPick,
         onPoint(pick) {
@@ -609,8 +603,10 @@ export function openDepthView(
     showGroup(findingWorth ? picks.group : group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
-    if (object) choose(objects.named(object));
-    else choose(star ? choices.ofStar(finder.on(star)) : -1);
+    if (object) {
+      const named = objects.named(object);
+      choose(named >= 0 && objects.canChoose(named) ? named : -1);
+    } else choose(star ? choices.ofStar(finder.on(star)) : -1);
     if (place) {
       const lightYears = Math.min(
         travel.closest,

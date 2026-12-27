@@ -10,13 +10,19 @@ export function objectFinder({
   projection,
   stage,
   shown,
+  offersPlaces = () => false,
 }: {
   objects: ObjectInView[];
   projection: Projection;
   stage: { clientWidth: number; clientHeight: number };
   /** Where the view shows the reader now. */
   shown: Spot;
+  /** Whether the reader can choose places outlined by hand, which show only with what's worth finding. */
+  offersPlaces?: () => boolean;
 }) {
+  const canChoose = (object: number) =>
+    !objects[object].place || offersPlaces();
+
   /**
    * An object's ring on the stage, in pixels from its middle, seen from a
    * spot with `aim` in the middle of the view, which is also where it can be
@@ -49,15 +55,20 @@ export function objectFinder({
      */
     at(point: number[], reach: number) {
       return smallestAt(
-        objects.map((_, object) => shownOutline(object)),
+        objects.map((_, object) =>
+          canChoose(object) ? shownOutline(object) : undefined,
+        ),
         point,
         reach,
         stage,
       );
     },
 
-    /** Whether an object's middle is on the stage. */
+    canChoose,
+
+    /** Whether an object can be chosen and its middle is on the stage. */
     onStage(object: number) {
+      if (!canChoose(object)) return false;
       const { x, y } = shownOutline(object);
       return (
         Math.abs(x) < stage.clientWidth / 2 &&

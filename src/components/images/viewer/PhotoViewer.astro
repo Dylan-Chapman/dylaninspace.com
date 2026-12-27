@@ -298,11 +298,11 @@ const STAGE_FOOT =
             </p>
             <DepthHint objects={labels} />
           </div>
-          <StarMarks objects={objects} />
+          <StarMarks objects={ringed} />
           {lookupSolve && <SkyLookupNote />}
         </div>
         <TripMessages />
-        {picks.some(({ outline }) => !outline) && <PicksTab />}
+        {picks.length > 0 && <PicksTab />}
       </div>
     )}
     {side && <SideView {...side} about={sideAbout} />}

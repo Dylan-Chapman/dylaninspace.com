@@ -282,7 +282,6 @@ export function photoLabels(
     stopButtons = new AbortController();
     pickButtons(
       dialog,
-      allPicks,
       {
         onPick: goToPick,
         onPoint: pointAtPick,

@@ -177,11 +177,12 @@ In the 3D view, choosing one flies the reader there instead.
 They fly most of the way to a star and stop just before it, so it brightens and leaves the stars around it behind.
 A pair that only looks close from Earth pulls apart on the way, and one that belongs together stays together; the reader stops while both are well inside the stage.
 For a star about as far as the photographed object or behind it, they stop before the photograph blurs, and for an object, once it fills half the view.
-The flight goes in a straight line, sets off and arrives gently, and never takes more than a few seconds; scrolling, dragging or a key stops it.
+The flight goes in a straight line, sets off and arrives gently, and takes between about three and seven seconds, slow enough to be comfortable on a large monitor; scrolling, dragging or a key stops it.
 "See all" and Escape fly back to Earth, where everything on the list is ringed on the whole photograph, and traveling back onto the trip in from the ground closes the list.
-The 3D view's list leaves out places and quasars, since they're only part of the flat photograph there, with nothing to fly to, and it counts only the rest.
+The list is the same as the photograph's, places included, since a place lies on the flat photograph just as a galaxy does.
+Something as small as a jet is fainter there, since the starless photograph loses a little of it with the stars.
 
-Switching between the photograph and the 3D view keeps the list and what's chosen from it, or goes back to the list from something the 3D view leaves out.
+Switching between the photograph and the 3D view keeps the list and what's chosen from it.
 The side view keeps it for when the reader goes back.
 
 To choose what's worth finding in a new image:
@@ -197,7 +198,7 @@ To choose what's worth finding in a new image:
    Check what it says about a star's color or brightness against the photograph: stars like the Sun can look blue in one.
 4. Add a `paper`, with `by` for who wrote it and when and `href` for its address, only when it's about that very thing and anyone can read it, as on arXiv.
    Most picks need none.
-   A star or an object already links to its own Wikipedia article when it has one; for anything else, add `wikipedia` with an article's exact title, such as one about elephant trunks for a pillar.
+   A star or an object already links to its own Wikipedia article when it has one; for anything else, add `wikipedia` with an article's exact title, such as one about elephant trunks for a pillar, above all when its kind is one few readers have heard of.
 
 The build stops if a name isn't one the photograph can show, or is a star just outside it.
 

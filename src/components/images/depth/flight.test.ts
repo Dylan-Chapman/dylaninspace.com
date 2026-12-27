@@ -43,7 +43,7 @@ describe("a star worth finding", () => {
   it("is looked at from just before it, in the middle of the stage", () => {
     const star = projection.place(2000, 700, 400);
     const spot = spotBeforeStars([star], around());
-    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(360, 0);
+    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(320, 0);
     const [x, y] = onStage(star, spot);
     expect(x).toBeCloseTo(0);
     expect(y).toBeCloseTo(0);

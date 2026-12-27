@@ -154,7 +154,7 @@ it("flies to a spot in its own time, and stops where it is when the reader moves
     for (const end = now + ms; now < end; now += 16) step(now);
   };
   motion.fly(flight());
-  flyFor(1000);
+  flyFor(2000);
   expect(motion.headingTo).toBe(to.along);
   const { along, x, y } = motion.wanted;
   expect(along).toBeGreaterThan(travel.alongAt(650));
@@ -164,6 +164,6 @@ it("flies to a spot in its own time, and stops where it is when the reader moves
   expect(motion.wanted.along).toBe(along);
 
   motion.fly(flight());
-  flyFor(6000);
+  flyFor(8000);
   expect(motion.wanted).toEqual(to);
 });

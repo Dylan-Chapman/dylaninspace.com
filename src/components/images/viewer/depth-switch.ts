@@ -46,7 +46,9 @@ export function depthSwitch(
   };
   const whole: Scene = {
     ...JSON.parse(dialog.dataset.depth!),
-    others: JSON.parse(dialog.dataset.objects ?? "[]"),
+    others: [dialog.dataset.objects, dialog.dataset.places].flatMap((list) =>
+      JSON.parse(list ?? "[]"),
+    ),
     picks: JSON.parse(dialog.dataset.picks ?? "[]"),
     photograph: photograph.files,
     width: photograph.width,

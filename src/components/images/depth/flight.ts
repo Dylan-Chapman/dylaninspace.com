@@ -4,9 +4,10 @@ import type { Projection, Spot, StageSize } from "./projection";
 import type { Travel } from "./travel";
 
 // How much of the way to a star the reader goes, so it stands out from those
-// around it, and how much of the way to the photograph at most, so it doesn't
-// blur behind a star as far away as it is. Both chosen by eye.
-const SHARE_OF_WAY = 0.9;
+// around it without rushing at them, and how much of the way to the photograph
+// at most, so it doesn't blur behind a star as far away as it is. Both chosen
+// by eye.
+const SHARE_OF_WAY = 0.8;
 const CLOSEST_TO_PHOTOGRAPH = 0.8;
 // How far from the middle a pair can end up, as a share of the stage's sides,
 // and how many times the reader stops shorter to keep it there.
@@ -18,10 +19,10 @@ const SHARE_OF_STAGE = 0.5;
 // How long a flight takes: at least this many milliseconds, and longer for
 // each pinch it covers and each stage's width it moves sideways. Slow enough
 // to be comfortable on a large monitor.
-const SHORTEST_MS = 1800;
-const MS_PER_PINCH = 130;
-const MS_PER_WIDTH = 900;
-const LONGEST_MS = 4500;
+const SHORTEST_MS = 3200;
+const MS_PER_PINCH = 200;
+const MS_PER_WIDTH = 1400;
+const LONGEST_MS = 7000;
 
 interface Around {
   travel: Travel;
