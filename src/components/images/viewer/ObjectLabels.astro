@@ -13,7 +13,8 @@
  * the text shows. Pointing at it is shown by `data-hovered` on both. A
  * galaxy far behind the photographed object is named only while it's
  * pointed at or chosen; one hidden in the dev server gets a dashed ring. A
- * place worth finding shows only while it's grouped or chosen.
+ * place worth finding shows only while it's grouped or chosen. In the viewer
+ * the names go above the stars' rings, which are drawn after these labels.
  */
 import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
@@ -143,13 +144,14 @@ const ringSize = (radius: number) =>
       side={side}
       align={align}
       button={choosable}
-      class={
+      class:list={[
         behind
           ? `${shownWhenChosen} data-hovered:visible data-hovered:opacity-100`
           : place
             ? shownWithGroup
-            : shownWhenWanted
-      }
+            : shownWhenWanted,
+        choosable && "z-1",
+      ]}
       style={`left: ${(x / width) * 100}%; top: ${(y / height) * 100}%; scale: calc(1 / var(--zoom, 1))`}
     />
   ))}

@@ -1,10 +1,13 @@
-/** Places objects' names beside their outlines on the screen, so no name covers another. */
+/** Places objects' names beside their outlines on the screen, so no name covers another, or a small ring when there's room. */
 import type { Box } from "@/utils/boxes";
 import { nameAt, placeNames, type PreviousPlace } from "@/utils/object-labels";
 
 // The short line from an outline to its name, in pixels of the screen, as
 // long as ObjectName draws it.
 const LEADER = 8;
+// A ring that reaches no farther than this from its middle, in pixels of the
+// screen, is small enough for a name to hide most of it.
+const SMALL_RING = 30;
 
 export interface ShownName {
   /** The name's ObjectName. */
@@ -46,6 +49,13 @@ function sizeOf(label: HTMLElement) {
   return { width: size.width, height: size.height };
 }
 
+const boxAround = ({ x, y, halfWidth, halfHeight }: ShownName): Box => ({
+  left: x - halfWidth,
+  right: x + halfWidth,
+  top: y - halfHeight,
+  bottom: y + halfHeight,
+});
+
 /**
  * Places names, most wanted first, within an area of the screen, keeping
  * clear of the marks in `keepClear`, and returns where each one's line
@@ -58,9 +68,17 @@ export function placeObjectNames(
   area: { width: number; height: number },
   keepClear: Box[] = [],
 ) {
+  const smallRings = shown.flatMap((name) =>
+    Math.max(name.halfWidth, name.halfHeight) > SMALL_RING
+      ? []
+      : [{ name, box: boxAround(name) }],
+  );
   const placed = placeNames(
     shown.map(({ label, ...outline }) => ({
       ...outline,
+      avoid: smallRings
+        .filter(({ name }) => name.label !== label)
+        .map(({ box }) => box),
       ...sizeOf(label),
       line: LEADER,
       was: places.get(label),

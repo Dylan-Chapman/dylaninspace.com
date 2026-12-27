@@ -69,6 +69,7 @@ Its panel gives its own distance, rather than comparing it with itself as the ot
 They're off by default, so the photograph is seen first without marks over it, and stay on when the reader switches between the photograph and the 3D view.
 The button has a switch before its name that slides across and fills while the labels show, since its accent color alone could read as decoration rather than as "on".
 Names are placed so that none covers another or runs off the photograph, the chosen object's first and then the largest objects'; a name with no room is left out and shows only while its ring is pointed at or chosen, unless its ring is too large to point inside, as described below.
+A name also keeps off the small rings of the others when it has room to, since it would hide one, and names are always drawn over rings.
 A name goes above its ring when there's room, unless the entry's `labels.json` lists it under `namesBelow`; then it goes below when there's room.
 That list is for a name that would cover something worth seeing, such as the structure in the gas above a nebula's star.
 When there's room neither above nor below, a name goes to the right of its ring, or else the left, with its short line turned sideways.
