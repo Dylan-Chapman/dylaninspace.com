@@ -2,9 +2,9 @@
  * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
  * view, and their companions from the Washington Double Star Catalog, and
  * saves them in the entry's folder as stars.bin and star-details.json. Also
- * saves the quasars that the starless photograph lost with the stars, as
- * distant-lights.json. Fill in the entry's `plate-solve`, `distance` and
- * `depth` frontmatter first, then run:
+ * saves the quasars, and the photographed galaxy's own bright stars, that the
+ * starless photograph lost with the stars, as distant-lights.json. Fill in the
+ * entry's `plate-solve`, `distance` and `depth` frontmatter first, then run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
@@ -256,7 +256,7 @@ const lightsFile = path.join(folder, "distant-lights.json");
 if (lights.length) {
   fs.writeFileSync(lightsFile, distantLightsJson(lights));
   console.log(
-    `Saved ${lights.length} quasars and other bright centers of galaxies that the starless photograph is missing to ${lightsFile}.`,
+    `Saved ${lights.length} points of light that the starless photograph is missing to ${lightsFile}: quasars, other bright centers of galaxies${inFrontOfAGalaxy ? ", and stars of the photographed galaxy" : ""}.`,
   );
 } else fs.rmSync(lightsFile, { force: true });
 

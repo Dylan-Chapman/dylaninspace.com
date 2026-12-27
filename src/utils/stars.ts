@@ -55,9 +55,10 @@ export function skyToPixel(
 }
 
 /**
- * A point of light far beyond our galaxy, such as a quasar, that the starless
- * photograph lost with the stars: where it is in the photograph's pixels, its
- * Gaia G magnitude, and its color (BP − RP) when Gaia measured one.
+ * A point of light far beyond our galaxy, such as a quasar or a bright star of
+ * the photographed galaxy, that the starless photograph lost with the stars:
+ * where it is in the photograph's pixels, its Gaia G magnitude, and its color
+ * (BP − RP) when Gaia measured one.
  */
 export interface DistantLight {
   x: number;

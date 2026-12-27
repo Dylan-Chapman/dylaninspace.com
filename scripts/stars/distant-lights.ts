@@ -19,7 +19,9 @@ type DistantRow = Parameters<typeof isLikelyQuasar>[0] &
 /**
  * The quasars and other bright centers of galaxies among Gaia's sources, by
  * its own measurements or by SIMBAD's kind for them, whose light is on the
- * photograph but not on the starless one. None of them is saved as a star.
+ * photograph but not on the starless one. In front of another galaxy, they
+ * include that galaxy's own bright stars, which Gaia's measurements can't
+ * tell from quasars. None of them is saved as a star.
  */
 export function distantLights(
   gaia: DistantRow[],

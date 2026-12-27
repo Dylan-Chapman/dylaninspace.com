@@ -264,7 +264,8 @@ The answers are kept in `fetched/archives/`, one for each query, so running the 
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how bright and wide the photograph shows a star, from the light that stars add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them; on a photograph stretched so hard that bright stars have white middles, it measures fainter ones instead.
 
-The starless photograph loses quasars and other bright centers of galaxies with the stars, so the script saves the ones whose light is missing from it as `distant-lights.json`, and the 3D view draws them back on the photograph.
+The starless photograph loses other points of light with our galaxy's stars: quasars, other bright centers of galaxies and, when the photographed object is a galaxy, its own brightest stars.
+The script saves the ones whose light is missing as `distant-lights.json`, and the 3D view draws them back on the photograph.
 
 `utils/stars.ts` writes and reads `stars.bin`, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
