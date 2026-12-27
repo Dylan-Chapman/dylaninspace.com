@@ -335,12 +335,12 @@ The summary has up to four paragraphs, always in the same order, so a reader ste
 - What it does: how its brightness changes, and how fast it moves.
 
 They use the same type and color, and only appear when there's something to say.
-Facts that explain each other share a sentence: a red dwarf's kind and how cool it is, how a star cooler than the Sun gives off more light by being so wide, and a planet and the dips in light it causes.
+Facts that explain each other share a sentence: a red dwarf's kind and how cool it is, how a star no hotter than the Sun gives off more light by being so wide, and a planet and the dips in light it causes.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 When Gaia's parallax of a star is smaller than its own uncertainty, its distance is an estimate from how stars are usually spread in that direction, so the summary starts by saying Gaia couldn't measure it and gives the estimate's range instead of one distance.
 Its tag gives the same range when the star has no name.
-When the parallax is less than three times its uncertainty, the summary says "Roughly" before the distance instead of "About".
+When the parallax is less than three times its uncertainty, the summary says "Roughly" before the distance instead of "About", and leaves out how far the star is from the photographed object, which would be even less certain.
 The summary then says the star is in front of the photographed object or behind it only when the whole range is, going by the range as it's written, so the sentence never disagrees with its own numbers.
 The range is rounded outward for the same reason, so a star is never said to be behind an object that its estimate includes.
 The details don't repeat the range; they say what the estimate is based on, and only then that Gaia's measurements fit a single star poorly, if they do.
@@ -355,6 +355,8 @@ The summary says everything it knows about a star that's worth a sentence, rathe
 SIMBAD lists some ordinary stars as white dwarfs, so when a star gives off far too much light to be one, even at the nearest it's likely to be, the panel doesn't call it one.
 For a variable star with enough readings to show a clear change, the details give the range in brightness after leaving out the brightest and faintest 5% of readings.
 This describes what Gaia saw during its visits, so the range can miss a brief eclipse.
+When SIMBAD is sure what kind of star it is, the summary says plainly what such a star does, as in "We see the pair dim".
+When only Gaia's readings suggest a kind, or they suggest a different one, it says what the changes look like, as in "as if two stars were passing in front of each other".
 When the spectral type gives a single clear luminosity class, the details explain it beside the original code, as in "K0III (giant)".
 Gaia gives the kind of change in brightness, so the summary gives times typical of that kind without claiming a measured period for the star.
 An O star's temperature comes from its spectrum even when its brightness varies.

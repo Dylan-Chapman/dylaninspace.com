@@ -26,8 +26,26 @@ describe("what a star is", () => {
     expect(said(star(giant)).nature).toBe(
       "Its surface is cooler than the Sun’s, but Gaia estimates it’s 12 times as wide, so it gives off 61 times as much light.",
     );
-    expect(said(star({ ...giant, temperature: 5770 })).nature).toContain(
-      "about as hot",
+  });
+
+  it("explains how a star as hot as the Sun can be much brighter", () => {
+    const solar = { dr4: "1", radius: 3.5, luminosity: 10 };
+    expect(said(star({ temperature: 5770, solar })).nature).toBe(
+      "Its surface is about as hot as the Sun’s, but Gaia estimates it’s 3.5 times as wide, so it gives off ten times as much light.",
+    );
+  });
+
+  it("explains how a cooler star can be as bright as the Sun", () => {
+    const solar = { dr4: "1", radius: 1.3, luminosity: 0.97 };
+    expect(said(star({ temperature: 4900, solar })).nature).toBe(
+      "Gaia estimates it gives off about as much light as the Sun, but it’s 1.3 times as wide and has a cooler surface.",
+    );
+  });
+
+  it("only compares a star with the Sun when its width explains little", () => {
+    const solar = { dr4: "1", radius: 0.8, luminosity: 0.4 };
+    expect(said(star({ temperature: 4900, solar })).nature).toMatch(
+      /^Gaia estimates it’s 80% as wide/,
     );
   });
 

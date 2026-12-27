@@ -194,7 +194,7 @@ describe("the panel's wording", () => {
         "hotByType": "Its spectrum suggests it’s about seven times as hot as the Sun’s surface.",
         "hotRange": "Gaia’s estimate suggests it’s two to three times as hot as the Sun’s surface.",
         "inFront": "About 1,520 light-years away, 3,700 light-years in front of the Rosette Nebula.",
-        "inFrontRoughly": "Roughly 1,520 light-years away, 3,700 light-years in front of the Rosette Nebula.",
+        "inFrontRoughly": "Roughly 1,520 light-years away, in front of the Rosette Nebula.",
         "mayBeHot": "It may be a hot star, but Gaia’s temperature estimates disagree.",
         "maybeGalaxy": "This may be a galaxy far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.",
         "measuredWell": "Gaia measured the distance well. The dashed line spans 1,480 to 1,570 light-years.",

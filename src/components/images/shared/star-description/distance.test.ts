@@ -16,6 +16,16 @@ describe("where a star is", () => {
     expect(where).toContain("3,700");
   });
 
+  it("doesn't say how far it is from the object when its own distance is only rough", () => {
+    const rough = star(
+      { parallax: 0.2, parallaxError: 0.1 },
+      { likely: 7900, nearest: 6800, farthest: 9100 },
+    );
+    expect(said(rough).where).toBe(
+      "Roughly 8,000 light-years away, behind the Rosette Nebula.",
+    );
+  });
+
   it("rounds how far it is from the object no finer than the object's distance is known", () => {
     const rosette = {
       distance: 5200,

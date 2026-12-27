@@ -6,10 +6,10 @@ import { compareWithSun } from "./solar";
 const solar = { dr4: "123", radius: 1.95, luminosity: 6.36 };
 it("compares widths and total light, keeping temperature and location", () => {
   const { where, nature } = said(
-    star({ solar, temperature: 5770, distinction: "near" }),
+    star({ solar, temperature: 12_000, distinction: "near" }),
   );
-  expect(where).toContain("nearest 1%");
-  expect(nature).toContain("about as hot");
+  expect(where).toContain("closer to us than 99%");
+  expect(nature).toContain("twice as hot");
   expect(nature).toContain(
     "Gaia estimates it’s twice as wide as the Sun and gives off six times as much light.",
   );

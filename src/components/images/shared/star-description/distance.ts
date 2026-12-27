@@ -96,6 +96,9 @@ function besideObject(star: ChosenStar, object: Photographed) {
   if (inRange || apart < objectStep / 2)
     return `possibly as far away as ${object.name}`;
   const side = likely < objectDistance ? "in front of" : "behind";
+  // The star's own distance is so uncertain that how far it is from the
+  // object would be little more than a guess.
+  if (measuredPoorly(star)) return `${side} ${object.name}`;
   return `${roughly(apart, uncertaintyOf(star), objectStep)} ${LIGHT_YEARS} ${side} ${object.name}`;
 }
 

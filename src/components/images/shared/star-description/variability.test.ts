@@ -32,6 +32,21 @@ describe("how Gaia saw a star's brightness change", () => {
     expect(new Set(sentences).size).toBe(sentences.length);
   });
 
+  it("says plainly what a star does when SIMBAD is sure of the same kind", () => {
+    const behavior = (kind: string, variable?: string) =>
+      said(star({ kind, variable })).behavior;
+    expect(behavior("EB*", "ECL")).toMatch(/^We see the pair dim/);
+    expect(behavior("EB*")).toBe(behavior("EB*", "ECL"));
+    expect(behavior("EB?", "ECL")).toContain("as if");
+    expect(behavior("SB*", "ECL")).toContain("as if");
+  });
+
+  it("goes by what Gaia saw when it disagrees with SIMBAD's kind", () => {
+    expect(said(star({ kind: "EB*", variable: "RS" })).behavior).toContain(
+      "as though large dark spots",
+    );
+  });
+
   it("names a kind Gaia gives under several names at once", () => {
     const variable = measurementsOf(
       star({ variable: "DSCT|GDOR|SXPHE" }),

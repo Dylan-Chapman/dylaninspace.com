@@ -60,6 +60,7 @@ const KINDS: Record<string, string> = {
   "RR*": "an RR Lyrae star",
   "RR?": "possibly an RR Lyrae star",
   "Pe*": "a star with unusual elements at its surface",
+  "a2*": "a star with unusual elements at its surface",
   "Sy?": "possibly a white dwarf with a giant partner",
   X: "a source of X-rays",
   Rad: "a source of radio waves",

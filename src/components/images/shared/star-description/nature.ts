@@ -1,7 +1,7 @@
 /** Say what a star is: its kind, how hot it is, and how wide and bright beside the Sun. */
 import { explainKind, tooBrightForWhiteDwarf } from "./classification";
 import type { ChosenStar } from "./chosen-star";
-import { compareGiantWithSun, compareWithSun } from "./solar";
+import { compareWithSun, explainLight } from "./solar";
 import {
   type Heat,
   howHotByGaia,
@@ -17,18 +17,17 @@ export function natureOf(
   const heat: Heat | undefined = temperatureFromType(details)
     ? { rule: "O star", text: howHotForType(details?.spectralType) }
     : howHotByGaia(details);
-  const giant = details && compareGiantWithSun(details);
-  const size = giant ?? (details?.solar && compareWithSun(details.solar));
+  const light = details && explainLight(details, heat?.asHotAsTheSun);
+  const size = light?.text ?? (details?.solar && compareWithSun(details.solar));
   const kind = tooBrightForWhiteDwarf(star)
     ? undefined
     : explainKind(details?.kind, {
         hasObservation: !!heat || !!size || varies,
-        varies,
       });
   return {
     text:
       [
-        redDwarf ? aboutRedDwarf(heat?.degreesCooler) : !giant && heat?.text,
+        redDwarf ? aboutRedDwarf(heat?.degreesCooler) : !light && heat?.text,
         size,
         kind,
       ]
@@ -36,8 +35,8 @@ export function natureOf(
         .join(" ") || undefined,
     rules: [
       redDwarf && "Red dwarf",
-      !giant && heat?.rule,
-      giant ? "Giant" : size && "Width and luminosity",
+      !light && heat?.rule,
+      light?.rule ?? (size && "Width and luminosity"),
       kind && "Classification " + details?.kind,
     ],
   };

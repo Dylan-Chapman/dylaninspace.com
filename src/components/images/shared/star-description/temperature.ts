@@ -96,6 +96,7 @@ export interface Heat {
   text?: string;
   /** For a cool star, how much cooler its surface is than the Sun's, in kelvin. */
   degreesCooler?: number;
+  asHotAsTheSun?: boolean;
 }
 
 /** Compare surface temperatures only when the fits support the comparison. */
@@ -129,6 +130,7 @@ export function howHotByGaia(details?: StarDetails): Heat | undefined {
   if (Math.abs(low - SUN) <= 250)
     return {
       rule: "Near solar temperature",
+      asHotAsTheSun: true,
       text: "Its surface appears to be about as hot as the Sun’s.",
     };
   if (low <= 4000) {

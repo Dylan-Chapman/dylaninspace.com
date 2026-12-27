@@ -16,7 +16,7 @@ import { planetsSentence } from "./planets";
 import { listedKind, nameOf, whyNotAStarInSimbad } from "./simbad";
 import {
   changesBrightness,
-  howBrightnessChanged,
+  howBrightnessChanges,
   whyNotAStarInGaia,
 } from "./variability";
 
@@ -72,16 +72,18 @@ export function describeStar(
 
   const distinction = details?.distinction;
   const location = distinction && distinctions[distinction];
-  const variable = changesBrightness(details) ? details.variable : undefined;
   const redDwarf = isRedDwarf({ ...star, distance: star.likely });
-  const nature = natureOf(star, { redDwarf, varies: !!variable });
+  const nature = natureOf(star, {
+    redDwarf,
+    varies: changesBrightness(details),
+  });
   const companions = details && companionsSentence(details, { redDwarf });
   const planets = details && planetsSentence(details);
   // The sentence about its planets already says that they dim it.
   const change =
-    variable && !(planets && variable === "EP")
-      ? howBrightnessChanged(variable)
-      : undefined;
+    planets && details?.variable === "EP"
+      ? undefined
+      : howBrightnessChanges(details);
   const motion = motionSentence(star);
   const description: Description = {
     // The sentences about its motion and about red dwarfs say the same as
@@ -105,7 +107,7 @@ export function describeStar(
         ...nature.rules,
         companions && "Companions",
         planets && "Planets",
-        change && "Variability " + variable,
+        change && "Variability " + (details?.variable ?? details?.kind),
         motion && "Motion",
       ]
         .filter(Boolean)
@@ -130,7 +132,7 @@ export function starTag(star: ChosenStar) {
 
 const distinctions = {
   nearest: "Probably the nearest star here with a reliable distance.",
-  near: "Among stars here with reliable distances, it’s in the nearest 1%.",
+  near: "It’s closer to us than 99% of the stars here with reliable distances.",
   bright:
     "It’s among Gaia’s ten brightest stars here, yet farther away than most with reliable distances.",
 };

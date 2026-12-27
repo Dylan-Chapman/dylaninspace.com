@@ -73,15 +73,74 @@ const VARIABLES: Record<string, { name: string; saw: string }> = {
   },
 };
 
+const SPOTS = {
+  gaia: "RS",
+  does: "The star dims as dark spots rotate into view.",
+};
+const PULSING_GIANT = {
+  gaia: "LPV",
+  does: "It swells and shrinks over months.",
+};
+
+/**
+ * What a star does when SIMBAD is sure what kind it is, with the kind Gaia
+ * gives a star that does the same.
+ */
+const KNOWN: Record<string, { gaia?: string; does: string }> = {
+  "EB*": {
+    gaia: "ECL",
+    does: "We see the pair dim each time one star passes in front of the other.",
+  },
+  "El*": {
+    gaia: "ELL",
+    does: "The two stars pull each other out of shape, so their light changes smoothly as they circle each other.",
+  },
+  "RS*": SPOTS,
+  "BY*": SPOTS,
+  "Ro*": SPOTS,
+  "a2*": {
+    gaia: "ACV|CP|MCP|ROAM|ROAP|SXARI",
+    does: "Its brightness changes slightly as patches of unusual elements rotate into view.",
+  },
+  "Pu*": { does: "Its brightness changes as it swells and shrinks." },
+  "dS*": {
+    gaia: "DSCT|GDOR|SXPHE",
+    does: "It pulses gently, typically over a few hours.",
+  },
+  "gD*": {
+    gaia: "DSCT|GDOR|SXPHE",
+    does: "It pulses gently, typically over about a day.",
+  },
+  "bC*": {
+    gaia: "BCEP",
+    does: "Stars like this typically pulse every few hours.",
+  },
+  "Ce*": { gaia: "CEP", does: "It swells and shrinks over days or weeks." },
+  "RR*": {
+    gaia: "RR",
+    does: "Stars like this usually pulse in less than a day.",
+  },
+  "LP*": PULSING_GIANT,
+  "Mi*": PULSING_GIANT,
+};
+
 /** Whether Gaia saw a star's brightness change. A galaxy's bright center doesn't count. */
 export const changesBrightness = (
   details?: StarDetails,
 ): details is StarDetails & { variable: string } =>
   !!details?.variable && details.variable !== "AGN";
 
-/** What Gaia saw the star's brightness do, as a sentence for the summary. */
-export const howBrightnessChanged = (variable: string) =>
-  VARIABLES[variable]?.saw ?? "Gaia saw its brightness change over time.";
+/**
+ * How a star's brightness changes, as a sentence for the summary: what a star
+ * of its kind does, unless Gaia saw it vary like a different kind.
+ */
+export function howBrightnessChanges(details?: StarDetails) {
+  const variable = changesBrightness(details) ? details.variable : undefined;
+  const saw = variable && VARIABLES[variable]?.saw;
+  const known = details?.kind ? KNOWN[details.kind] : undefined;
+  if (known && (!saw || known.gaia === variable)) return known.does;
+  return saw ?? (variable && "Gaia saw its brightness change over time.");
+}
 
 /** What the star varies like, for the details, or Gaia's own name for a kind not listed above. */
 export const variesLike = (variable: string) =>

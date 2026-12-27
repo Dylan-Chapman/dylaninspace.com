@@ -21,11 +21,30 @@ function ratio(value: number) {
 // how far off Gaia can be.
 const COOLER = 5300;
 
-/** How a star with a cooler surface than the Sun's gives off much more light, by being so wide. */
-export function compareGiantWithSun({ temperature, solar }: StarDetails) {
-  if (!solar || !temperature || temperature > COOLER) return undefined;
-  if (solar.radius < 2 || solar.luminosity < 3) return undefined;
-  return `Its surface is cooler than the Sun’s, but Gaia estimates it’s ${ratio(solar.radius)} as wide, so it gives off ${ratio(solar.luminosity)} as much light.`;
+/**
+ * How a star's heat and width together explain how much light it gives off,
+ * when it's plainly wider than the Sun but no hotter.
+ */
+export function explainLight(
+  { temperature, solar }: StarDetails,
+  asHotAsTheSun = false,
+) {
+  if (!solar) return undefined;
+  const { radius, luminosity } = solar;
+  const cooler = !!temperature && temperature <= COOLER;
+  if (!cooler && !asHotAsTheSun) return undefined;
+  if (radius >= 1.75 && luminosity >= 3) {
+    const heat = cooler ? "cooler than" : "about as hot as";
+    return {
+      rule: cooler ? "Cooler but brighter" : "As hot but brighter",
+      text: `Its surface is ${heat} the Sun’s, but Gaia estimates it’s ${ratio(radius)} as wide, so it gives off ${ratio(luminosity)} as much light.`,
+    };
+  }
+  if (cooler && radius >= 1.05 && luminosity >= 0.8 && luminosity < 1.25)
+    return {
+      rule: "As bright but cooler",
+      text: `Gaia estimates it gives off about as much light as the Sun, but it’s ${ratio(radius)} as wide and has a cooler surface.`,
+    };
 }
 
 export function compareWithSun({
