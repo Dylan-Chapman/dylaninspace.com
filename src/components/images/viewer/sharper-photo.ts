@@ -11,6 +11,8 @@ export function sharperPhoto(
   loading: HTMLElement,
   shown: HTMLImageElement | null,
   photograph: { width: number; height: number; files: PhotoFile[] },
+  /** Resolves once the photograph is still, since changing its file on the move makes it stutter. */
+  still: () => Promise<void>,
 ) {
   const loadingText = loading.textContent;
   let showing = 0;
@@ -36,6 +38,7 @@ export function sharperPhoto(
     copy.src = file.src;
     copy
       .decode()
+      .then(still)
       .then(() => {
         // A larger copy that arrived first stays.
         if (file.longest > showing) {

@@ -35,7 +35,9 @@ src/components/images/     an image's page: the image card, the list of images (
                            the observation log.
                            finder-chart/ holds the finder chart's two panels and what they share.
                            viewer/ holds the viewer a photograph opens in, and switches to the 3D
-                           view, which loads only when it's opened.
+                           view, which loads only when it's opened. photo-picks.ts goes through
+                           what's worth finding, and photo-journey.ts works out how the photograph
+                           moves from one thing to the next.
                            depth/ holds the 3D view, including the trip in from the ground, with each
                            part's markup in a component beside its script.
                            panel/ holds the panel that describes a chosen star or object.

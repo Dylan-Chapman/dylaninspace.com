@@ -13,6 +13,7 @@ import DistanceScale from "../depth/DistanceScale.astro";
 import SideView from "../side-view/SideView.astro";
 import type { SideViewData } from "../side-view/side-view";
 import type { DepthData } from "../shared/depth-data";
+import type { ThingToFind } from "../shared/pick";
 import StarMarks from "../depth/StarMarks.astro";
 import ChosenPanel from "../panel/ChosenPanel.astro";
 import AboutDepthView from "./AboutDepthView.astro";
@@ -53,6 +54,8 @@ interface Props {
   side?: SideViewData;
   /** The other objects in the photograph, which the viewer can label and the reader can choose. */
   objects?: ObjectInView[];
+  /** What's worth finding in the photograph, which the panel lists. */
+  picks?: ThingToFind[];
   /** The objects and stars, by their main names in SIMBAD, whose names go below their rings when there's room. */
   namesBelow?: string[];
   /** In the dev server, the entry's folder, which lets the panel save what's chosen about the labels. */
@@ -72,6 +75,7 @@ const {
   depth,
   side,
   objects = [],
+  picks = [],
   namesBelow = [],
   choicesFolder,
   lookupSolve,
@@ -124,6 +128,7 @@ const STAGE_FOOT =
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
   data-objects={labels ? JSON.stringify(objects) : undefined}
+  data-picks={picks.length ? JSON.stringify(picks) : undefined}
   data-names-below={namesBelow.length ? JSON.stringify(namesBelow) : undefined}
   data-choices-folder={choicesFolder}
   data-lookup-solve={lookupSolve && JSON.stringify(lookupSolve)}
@@ -242,6 +247,16 @@ const STAGE_FOOT =
           {depth && <PhotoStarMarks width={size.width} height={size.height} />}
         </div>
       )}
+      {/* In the corner the panel opens from, and hidden while its list is open. */}
+      {picks.length > 0 && (
+        <button
+          type="button"
+          data-picks-button
+          class="label absolute top-3 right-3 z-10 cursor-pointer border border-rule px-3 py-2 text-ink transition-colors see-through hover:border-accent hover:text-accent in-data-worth-finding:hidden"
+        >
+          Worth finding
+        </button>
+      )}
       {lookupSolve && <SkyLookupNote />}
       {OutlineEditor && outlines && (
         <OutlineEditor {...outlines} width={size.width} height={size.height} />
@@ -293,7 +308,7 @@ const STAGE_FOOT =
       </div>
     )}
     {side && <SideView {...side} about={sideAbout} />}
-    {(depth || labels) && <ChosenPanel />}
+    {(depth || labels) && <ChosenPanel picks={picks} />}
   </div>
   {depth && (
     <div data-depth-only hidden class="relative z-10 see-through">

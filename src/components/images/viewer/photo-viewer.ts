@@ -116,7 +116,13 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   viewerHints(dialog, leavingPage);
   openKeysCard(dialog);
   leaveDropdownsOnceChosen(dialog);
-  const loadSharper = sharperPhoto(photo, part("loading"), shown, photograph);
+  const loadSharper = sharperPhoto(
+    photo,
+    part("loading"),
+    shown,
+    photograph,
+    zoom.arrived,
+  );
   const longest = Math.max(photograph.width, photograph.height);
   let needed = 0;
   const loadIfShown = () => {
@@ -128,6 +134,12 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     // show, so wait until then; the 3D view has files of its own.
     queueMicrotask(loadIfShown);
   });
+
+  // The copy for the end of a journey starts loading before it's needed, so
+  // the reader arrives at a sharp photograph.
+  zoom.whenHeadingTo((scale) =>
+    loadSharper(scale * longest * window.devicePixelRatio),
+  );
 
   // The 3D view is drawn with WebGL2. A browser without it isn't offered the
   // 3D view, gets no "Travel there in 3D" link, and treats a 3D view's
@@ -247,6 +259,23 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   const openFrom = (opener: HTMLAnchorElement, address: string) =>
     onPlainClick(opener, () => viewer.goTo(address));
   openFrom(link, photoAddressOf({}));
+  const worthFinding = photoAddressOf({ worthFinding: true });
+  const picksOpener = document.querySelector<HTMLElement>("[data-picks-open]");
+  if (picksOpener) {
+    picksOpener.hidden = false;
+    openFrom(picksOpener.querySelector("a")!, worthFinding);
+  }
+  const picksButton = dialog.querySelector("[data-picks-button]");
+  // The stage takes a press anywhere on it as a drag or a tap.
+  for (const event of ["pointerdown", "dblclick"])
+    picksButton?.addEventListener(event, (press) => press.stopPropagation());
+  picksButton?.addEventListener("click", () => {
+    const address = withLabels(worthFinding, labeled);
+    viewer.changeAddress(address);
+    labels.showView(viewIn(address));
+    zoom.travelTo();
+    dialog.focus();
+  });
   const labelsOpener =
     document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
@@ -337,9 +366,15 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   function choose(name: ViewerView) {
     if (name === showing) return;
     depth?.reportNow();
-    const { group, star, object } =
+    const { group, star, object, worthFinding } =
       showing === "photograph" ? labels.view() : viewIn(location.hash);
-    const kept = { group, star, object };
+    // The 3D view doesn't go through what's worth finding.
+    const kept = {
+      group,
+      star,
+      object,
+      worthFinding: name === "3d" ? undefined : worthFinding,
+    };
     showView(name, kept);
     viewer.changeAddress(withLabels(addressOf(name, kept), labeled));
   }

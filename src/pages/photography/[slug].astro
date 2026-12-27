@@ -6,7 +6,7 @@ import { isQuasar, shownBehind } from "@/utils/galaxies-behind";
 import { withSharplessName } from "@/utils/object-size";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import PhotographLink from "@/components/images/PhotographLink.astro";
-import { starFinderByName } from "@/components/images/photograph-link";
+import { picksIn, starFinderByName } from "@/components/images/photograph-link";
 import {
   imageHref,
   images,
@@ -57,6 +57,7 @@ const {
   taken,
   depth,
   "side-view": sideView,
+  "worth-finding": worthFinding = [],
   "plate-solve": plateSolve,
 } = entry.data;
 const { Content } = await render(entry);
@@ -88,6 +89,7 @@ Astro.locals.inPhotograph = {
       : [],
   side: Boolean(sideView),
 };
+const picks = picksIn(worthFinding, Astro.locals.inPhotograph);
 const names = withSharplessName(object?.names ?? [], catalogSize);
 ---
 
@@ -122,6 +124,7 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
         }
       : undefined
   }
+  picks={picks}
   namesBelow={labelChoicesOf(entry).namesBelow}
   choicesFolder={
     import.meta.env.DEV ? path.dirname(entry.filePath!) : undefined

@@ -49,17 +49,26 @@ const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const BAYER = new RegExp(
   `^(${Object.keys(GREEK_LETTERS).join("|")})\\.?(\\d\\d)? `,
 );
+// Some stars Bayer named after the Greek letters ran out share a Latin letter.
+const LATIN_BAYER = /^([A-Za-z])(\d\d) /;
 
 /**
  * A name from SIMBAD with its Bayer letter written in Greek, as in "ξ Per"
- * for "ksi Per" and "ξ¹ Cet" for "ksi01 Cet".
+ * for "ksi Per" and "ξ¹ Cet" for "ksi01 Cet". A Latin letter's number is
+ * raised too, as in "f¹ Ori" for "f01 Ori".
  */
 export function withGreekLetters(name: string) {
-  return name.replace(
-    BAYER,
-    (_, letter: string, number?: string) =>
-      `${GREEK_LETTERS[letter]}${number ? superscript(Number(number)) : ""} `,
-  );
+  return name
+    .replace(
+      BAYER,
+      (_, letter: string, number?: string) =>
+        `${GREEK_LETTERS[letter]}${number ? superscript(Number(number)) : ""} `,
+    )
+    .replace(
+      LATIN_BAYER,
+      (_, letter: string, number: string) =>
+        `${letter}${superscript(Number(number))} `,
+    );
 }
 
 const superscript = (number: number) =>

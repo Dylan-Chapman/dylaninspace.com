@@ -7,6 +7,7 @@ import {
 } from "@/utils/stars";
 import { withGreekLetters } from "./shared/star-description/names";
 import type { Group, SkyPoint } from "./shared/group";
+import type { ThingToFind } from "./shared/pick";
 import {
   depthAddressOf,
   LABELED_PHOTO_ADDRESS,
@@ -80,37 +81,18 @@ export function photographLinkAddress(
     }
     return depthAddressOf({ to: trip });
   }
-  const objects = listIn(object);
-  const starNames = listIn(star);
-  if (!behind && objects.length + starNames.length === 0)
+  if (!behind && listIn(object).length + listIn(star).length === 0)
     return LABELED_PHOTO_ADDRESS;
-
-  const labeled = [...photograph.objects, ...photograph.behind];
-  for (const name of objects) {
-    if (!labeled.includes(name)) {
-      const known = labeled.length ? labeled.join(", ") : "none";
-      throw new Error(
-        `<PhotographLink object="${name}"> names an object the photograph doesn't label. ` +
-          `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy or quasar that labels.json doesn't hide. Labeled: ${known}.`,
-      );
-    }
-  }
+  const { objects, stars } = thingsNamed(
+    { object, star },
+    photograph,
+    (kind, name) => `<PhotographLink ${kind}="${name}">`,
+  );
   if (behind && photograph.behind.length === 0) {
     throw new Error(
       "<PhotographLink behind> shows the galaxies behind, but the photograph labels none. Run npm run catalog for this image, or leave out behind.",
     );
   }
-  const stars = starNames.map((name) => {
-    const point = photograph.starNamed?.(name);
-    if (!point) {
-      throw new Error(
-        photograph.starNamed
-          ? `<PhotographLink star="${name}"> names a star the image's star data doesn't list. Use its main name in SIMBAD, or the name its panel calls it by.`
-          : `<PhotographLink star="${name}"> needs the image's star data, which npm run stars fetches.`,
-      );
-    }
-    return point;
-  });
 
   const named = new Set([...(behind ? photograph.behind : []), ...objects]);
   if (named.size + stars.length === 1)
@@ -120,6 +102,52 @@ export function photographLinkAddress(
   if (objects.length) group.objects = objects;
   if (stars.length) group.stars = stars;
   return photoAddressOf({ group });
+}
+
+/** An entry's list of what's worth finding, with each star's place on the sky. A name the photograph can't show stops the build. */
+export const picksIn = (
+  listed: { name: string; why: string; star?: string; object?: string }[],
+  photograph: InPhotograph,
+): ThingToFind[] =>
+  listed.map(({ name, why, star, object }) => ({
+    name,
+    why,
+    ...thingsNamed(
+      { object, star },
+      photograph,
+      (kind, named) => `The worth-finding ${kind} "${named}"`,
+    ),
+  }));
+
+/** The objects and stars that names mean. A name the photograph can't show is an error, which starts with what `written` says was written. */
+function thingsNamed(
+  { object, star }: { object?: string; star?: string },
+  photograph: InPhotograph,
+  written: (kind: "object" | "star", name: string) => string,
+) {
+  const objects = listIn(object);
+  const labeled = [...photograph.objects, ...photograph.behind];
+  for (const name of objects) {
+    if (!labeled.includes(name)) {
+      const known = labeled.length ? labeled.join(", ") : "none";
+      throw new Error(
+        `${written("object", name)} names an object the photograph doesn't label. ` +
+          `Use its name in SIMBAD as the entry lists it under others, or as behind.json lists a galaxy or quasar that labels.json doesn't hide. Labeled: ${known}.`,
+      );
+    }
+  }
+  const stars = listIn(star).map((name) => {
+    const point = photograph.starNamed?.(name);
+    if (!point) {
+      throw new Error(
+        photograph.starNamed
+          ? `${written("star", name)} names a star the image's star data doesn't list. Use its main name in SIMBAD, or the name its panel calls it by.`
+          : `${written("star", name)} needs the image's star data, which npm run stars fetches.`,
+      );
+    }
+    return point;
+  });
+  return { objects, stars };
 }
 
 /**
@@ -132,18 +160,21 @@ export const labeledObjectsAddress = (names: string[]) =>
     ? photoAddressOf({ object: names[0] })
     : LABELED_PHOTO_ADDRESS;
 
+type PlacedStars = Pick<Stars, "x" | "y" | "placedOn">;
+
 /**
  * Finds a star in an image's star data by its main name in SIMBAD, as in
  * "HD 46150" or "ksi Per", by that name with its Greek letter, as in
  * "ξ Per", or by the name its panel calls it by, as in "Menkib". The star
  * data is read with `read` only when a name is first looked up, since most
- * images' text names no star.
+ * images' text names no star. The data has stars just outside the photograph
+ * too, and naming one stops the build.
  */
 export function starFinderByName(
-  read: () => { stars: Pick<Stars, "x" | "y">; details: StarDetails[] },
+  read: () => { stars: PlacedStars; details: StarDetails[] },
   solve: PlateSolve,
 ) {
-  let found: { stars: Pick<Stars, "x" | "y">; byName: Map<string, number> };
+  let found: { stars: PlacedStars; byName: Map<string, number> };
   function readNames() {
     const { stars, details } = read();
     const byName = new Map<string, number>();
@@ -160,11 +191,13 @@ export function starFinderByName(
     found ??= readNames();
     const star = found.byName.get(name);
     if (star === undefined) return undefined;
-    const [ra, dec] = pixelToSky(
-      solve,
-      found.stars.x[star],
-      found.stars.y[star],
-    );
+    const [x, y] = [found.stars.x[star], found.stars.y[star]];
+    const { width, height } = found.stars.placedOn;
+    if (x < 0 || y < 0 || x > width || y > height)
+      throw new Error(
+        `The star "${name}" is just outside the photograph, so a reader can't find it there.`,
+      );
+    const [ra, dec] = pixelToSky(solve, x, y);
     return { ra, dec };
   };
 }

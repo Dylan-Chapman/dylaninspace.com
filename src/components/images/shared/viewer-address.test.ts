@@ -336,3 +336,13 @@ describe("the side view's address", () => {
     ).toEqual({ object: "M 101" });
   });
 });
+
+describe("the address of what's worth finding", () => {
+  it("opens the list, or one of them by its star", () => {
+    for (const view of [{ worthFinding: true }, { worthFinding: true, star }])
+      expect(viewIn(photoAddressOf(view))).toEqual(view);
+    expect(photoAddressOf({ worthFinding: true })).toBe(
+      "#photograph?worth-finding",
+    );
+  });
+});

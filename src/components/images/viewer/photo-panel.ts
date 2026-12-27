@@ -3,6 +3,7 @@ import type { ObjectInView } from "@/utils/other-objects";
 import type { ChosenStar } from "../shared/star-description/chosen-star";
 import type { Photographed } from "../shared/star-description/distance";
 import { pointOn } from "../shared/point-on";
+import type { AboutPick } from "../panel/chosen-panel";
 import { partsOf } from "./viewer-parts";
 
 type PanelControls = ReturnType<
@@ -38,9 +39,18 @@ export function photoPanel(
   const close = () => panel?.then((it) => it.close());
 
   return {
+    /** Lists what's worth finding, unless `stillListed` says something has been chosen by then. */
+    showPicks(stillListed: () => boolean) {
+      ready().then((it) => stillListed() && it.showPicks());
+    },
+
     /** Describes an object, unless `stillChosen` says another has been chosen by then. */
-    showObject(object: ObjectInView, stillChosen: () => boolean) {
-      ready().then((it) => stillChosen() && it.showObject(object));
+    showObject(
+      object: ObjectInView,
+      stillChosen: () => boolean,
+      pick?: AboutPick,
+    ) {
+      ready().then((it) => stillChosen() && it.showObject(object, pick));
     },
 
     /**
@@ -51,11 +61,12 @@ export function photoPanel(
     showStar(
       described: Promise<{ star: ChosenStar; photographed: Photographed }>,
       stillChosen: () => boolean,
+      pick?: AboutPick,
     ) {
       const opened = ready();
       opened.then((it) => stillChosen() && it.wait());
       Promise.all([opened, described]).then(([it, { star, photographed }]) => {
-        if (stillChosen()) it.show(star, photographed);
+        if (stillChosen()) it.show(star, photographed, pick);
       });
     },
 

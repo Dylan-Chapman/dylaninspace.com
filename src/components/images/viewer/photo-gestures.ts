@@ -72,6 +72,7 @@ export function photoGestures(
 
   stage.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    zoom.stopTraveling();
     stage.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, pointAt(event));
     if (pointers.size === 1) travel = 0;

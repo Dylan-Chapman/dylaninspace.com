@@ -144,6 +144,42 @@ To label a new image's photograph:
    Where an outline from the catalog is missing or doesn't match the photograph, set it with "Outlines" and paste its line into the entry.
 4. Run the builds, which leave the hidden galaxies and the dev tools out.
 
+## Worth finding
+
+An image whose entry lists what's worth finding has a short list of three to six things in the photograph, each with a line on why.
+It's a list the reader can go through in any order, not a tour, and nothing plays by itself.
+After the image's text, a scrap of rose paper such as "Five things worth finding" opens the viewer with the list showing.
+In the viewer, a "Worth finding" tab in the photograph's top right corner opens it too, since the bar has no room for another button; the tab is hidden while the list or one of its things shows.
+
+The list opens in the panel, with everything on it ringed and named on the photograph.
+Pointing at one in the list highlights its ring and name, and both stars' when it's a pair.
+Choosing one takes the photograph there and opens its panel, with the line on why it's worth finding above the rest.
+Both stars of a pair stay highlighted while the panel describes the first of them, and choosing the other describes that one instead.
+The panel keeps a "Worth finding" heading at its top, with arrows on either side of "2 of 5" and a "See all" button that goes back to the list and the whole photograph.
+N and Shift+N go through the list as well, and Escape goes from one to the list, then closes the list.
+Closing the panel ends it, wherever the reader is in it.
+
+The photograph travels to each one rather than jumping, so the reader sees where it is in the whole.
+From the whole photograph it moves and zooms toward it in one motion, and between two distant stars it pulls back a little on the way.
+It takes longer to go farther, and never moves much faster than one screen's width a second, since a photograph that fills a large monitor is uncomfortable to watch when it moves faster.
+Dragging or zooming stops it where it is, and with reduced motion it goes straight there.
+A sharper copy of the photograph waits until it has arrived, since swapping the picture on the way makes it stutter.
+Choosing a star or an object any other way never moves the photograph, since the reader is already looking at it.
+
+The list belongs to the photograph.
+The side view keeps it for when the reader goes back, and switching to the 3D view ends it but keeps the star chosen.
+
+To choose what's worth finding in a new image:
+
+1. Add `worth-finding` to the entry, with a `name`, a `why` and a `star` or an `object` for each.
+   Stars and objects are named as in a [link from the text](#links-from-an-images-text), and two names separated by a comma make a pair.
+2. Pick things the photograph shows clearly, however interesting a fainter one is.
+   Two stars side by side at very different distances make a good pair.
+3. Write the line to say what to look for or why it matters, in a sentence, rather than repeating the facts the panel gives.
+   Check what it says about a star's color or brightness against the photograph: stars like the Sun can look blue in one.
+
+The build stops if a name isn't one the photograph can show, or is a star just outside it.
+
 ## Links from an image's text
 
 A `<PhotographLink>` around a few words of an image's text opens the viewer.
@@ -163,7 +199,7 @@ The back button or closing the viewer returns the reader to the text.
 Without JavaScript there's no viewer to open, so the words read as plain text.
 
 A sentence can't start with the link, since Prettier puts a blank line before a line that starts with a component and so splits the paragraph in two.
-The build stops if a link would open the viewer with nothing to show: if `object` names something the photograph doesn't label, `star` a star its details don't list, or `trip` an object with no trip of its own, or if `behind` or `side` is used on an image without them.
+The build stops if a link would open the viewer with nothing to show: if `object` names something the photograph doesn't label, `star` a star its details don't list, or one just outside the photograph, or `trip` an object with no trip of its own, or if `behind` or `side` is used on an image without them.
 
 ## What the 3D view shows
 
@@ -519,6 +555,7 @@ A chosen object adds the name the entry lists it under instead, such as `&object
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
 A star or an object chosen on the photograph is given the same way, such as `#photograph?object=NGC%205474`.
 What a link shows together adds `show` once for each of them: an object by its name, a star by its right ascension and declination, or `behind` for the galaxies behind, such as `#photograph?show=NGC%205474&show=NGC%205477`.
-They stay in the address while the labels are on, so turning the labels off brings them back after a reload too.
+The list of what's worth finding is `#photograph?worth-finding`, with the star or object chosen from it after that, as in `#photograph?worth-finding&object=NGC%205474`.
+What a link shows stays in the address while the labels are on, so turning the labels off brings them back after a reload too.
 With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

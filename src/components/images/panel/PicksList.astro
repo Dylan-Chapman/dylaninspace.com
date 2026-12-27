@@ -1,0 +1,30 @@
+---
+/** What's worth finding in the photograph, each with why, to choose one from. */
+import type { ThingToFind } from "../shared/pick";
+
+interface Props {
+  picks: ThingToFind[];
+}
+
+const { picks } = Astro.props;
+---
+
+<ol
+  data-picks-list
+  class="hidden divide-y divide-rule group-data-[picks=list]/about:block"
+>
+  {picks.map(({ name, why }, i) => (
+    <li>
+      <button
+        type="button"
+        data-pick={i}
+        class="group/pick block w-full px-4 py-3 text-left"
+      >
+        <span class="block text-lg leading-tight text-ink transition-colors group-hover/pick:text-accent">
+          {name}
+        </span>
+        <span class="mt-1 block text-ink-muted">{why}</span>
+      </button>
+    </li>
+  ))}
+</ol>

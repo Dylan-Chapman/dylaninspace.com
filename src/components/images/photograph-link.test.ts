@@ -4,6 +4,7 @@ import {
   labeledObjectsAddress,
   photographLinkAddress,
   starFinderByName,
+  picksIn,
 } from "./photograph-link";
 
 // Like the Pinwheel's, whose text names two companions, with two galaxies
@@ -153,13 +154,15 @@ describe("finding a star by name", () => {
     CD2_2: 0.001,
   };
   const stars = {
-    x: new Float32Array([100, 150, 60]),
-    y: new Float32Array([100, 80, 40]),
+    x: new Float32Array([100, 150, 60, 110]),
+    y: new Float32Array([100, 80, 40, -5]),
+    placedOn: { width: 200, height: 200 },
   };
   const details = [
     { gaia: "1", simbad: "HD 46150" },
     { gaia: "2", simbad: "ksi Per", alias: "Menkib" },
     { gaia: "3" },
+    { gaia: "4", simbad: "HD 279304" },
   ];
   const starNamed = starFinderByName(() => ({ stars, details }), solve);
 
@@ -191,5 +194,39 @@ describe("finding a star by name", () => {
   it("finds nothing by a name no star has", () => {
     expect(starNamed("HD 46223")).toBeUndefined();
     expect(starNamed("")).toBeUndefined();
+  });
+
+  it("stops the build over a star just outside the photograph", () => {
+    expect(() => starNamed("HD 279304")).toThrow(/outside the photograph/);
+  });
+});
+
+describe("what's worth finding", () => {
+  const photograph = {
+    objects: ["NGC 5474"],
+    behind: [],
+    starNamed: (name: string) =>
+      name === "18 Aur" ? { ra: 79.8, dec: 34 } : undefined,
+  };
+
+  it("finds each one's star or object", () => {
+    expect(
+      picksIn(
+        [
+          { name: "18 Aurigae", why: "It's near.", star: "18 Aur" },
+          { name: "A galaxy", why: "It's far.", object: "NGC 5474" },
+        ],
+        photograph,
+      ).map(({ objects, stars }) => ({ objects, stars })),
+    ).toEqual([
+      { objects: [], stars: [{ ra: 79.8, dec: 34 }] },
+      { objects: ["NGC 5474"], stars: [] },
+    ]);
+  });
+
+  it("stops the build over a name the photograph can't show", () => {
+    expect(() =>
+      picksIn([{ name: "A star", why: "", star: "19 Aur" }], photograph),
+    ).toThrow('The worth-finding star "19 Aur" names a star');
   });
 });

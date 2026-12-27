@@ -92,6 +92,7 @@ describe("withGreekLetters", () => {
     ["pi.03 Ori", "π³ Ori"],
     ["ksi01 Cet", "ξ¹ Cet"],
     ["ups04 Eri", "υ⁴ Eri"],
+    ["f01 Ori", "f¹ Ori"],
   ])("writes SIMBAD's %s as %s", (simbad, greek) => {
     expect(withGreekLetters(simbad)).toBe(greek);
   });

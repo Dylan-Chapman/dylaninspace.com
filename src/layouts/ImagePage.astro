@@ -24,6 +24,9 @@ import ArrowLink from "@/components/common/ArrowLink.astro";
 import Paper from "@/components/common/Paper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import InTheSky from "@/components/images/InTheSky.astro";
+import ScrapLink from "@/components/common/ScrapLink.astro";
+import type { ThingToFind } from "@/components/images/shared/pick";
+import { countInWords } from "@/utils/number-words";
 import ObservationLog from "@/components/images/ObservationLog.astro";
 import PhotoViewer from "@/components/images/viewer/PhotoViewer.astro";
 import type { DepthData } from "@/components/images/shared/depth-data";
@@ -38,6 +41,7 @@ import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
 import { behindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
 import {
+  capitalized,
   objectInView,
   photographedInView,
   withSharedTrips,
@@ -90,6 +94,8 @@ interface Props {
   inView?: ComponentProps<typeof InTheSky>["inView"] & {
     photographed?: OtherObject;
   };
+  /** What's worth finding in the photograph, which the viewer goes through. */
+  picks?: ThingToFind[];
   /** The objects and stars, by their main names in SIMBAD, whose names go below their rings when there's room. */
   namesBelow?: string[];
   /** In the dev server, the entry's folder, where what's chosen in the viewer about the labels is saved. */
@@ -126,6 +132,7 @@ const {
   size,
   distance,
   inView,
+  picks = [],
   namesBelow,
   choicesFolder,
   depth: depthOnly,
@@ -258,6 +265,7 @@ const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
             }
             side={sideView}
             objects={objectsInView}
+            picks={picks}
             namesBelow={namesBelow}
             choicesFolder={choicesFolder}
             lookupSolve={import.meta.env.DEV ? plateSolve : undefined}
@@ -323,6 +331,13 @@ const VIEW_LINK = "w-full bg-night-950/75 px-3 py-3.5 text-center align-top";
                     </a>
                   </p>
                 )}
+              </div>
+            )}
+            {picks.length > 0 && (
+              <div data-picks-open hidden class="reading-width mx-auto mt-8">
+                <ScrapLink href="#photograph?worth-finding" tone="rose">
+                  {`${capitalized(countInWords(picks.length))} ${picks.length === 1 ? "thing" : "things"} worth finding`}
+                </ScrapLink>
               </div>
             )}
             {sky && (

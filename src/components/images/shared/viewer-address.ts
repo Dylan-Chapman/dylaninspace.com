@@ -20,6 +20,7 @@ export const VIEWER_ID = "photograph";
 const PHOTO_ADDRESS = `#${VIEWER_ID}`;
 const DEPTH_ADDRESS = "#3d";
 export const SIDE_ADDRESS = "#side";
+const WORTH_FINDING = "worth-finding";
 
 export const isDepthAddress = isAddressOf(DEPTH_ADDRESS);
 export const isPhotoAddress = isAddressOf(PHOTO_ADDRESS);
@@ -49,13 +50,14 @@ const starValue = ({ ra, dec }: SkyPoint) =>
   `${ra.toFixed(5)},${dec.toFixed(5)}`;
 
 /** The parts of an address that show a group and name what's chosen. */
-function shownParts({ group, star, object }: View) {
+function shownParts({ group, star, object, worthFinding }: View) {
   const shown = [
     ...(group?.behind ? ["behind"] : []),
     ...(group?.objects ?? []).map(encodeURIComponent),
     ...(group?.stars ?? []).map(starValue),
   ];
   return [
+    ...(worthFinding ? [WORTH_FINDING] : []),
     ...shown.map((value) => `show=${value}`),
     ...(star ? [`star=${starValue(star)}`] : []),
     ...(object ? [`object=${encodeURIComponent(object)}`] : []),
@@ -147,6 +149,7 @@ export function viewIn(hash: string): View {
   const view: View = {};
   const group = groupIn(values);
   if (group) view.group = group;
+  if (values.has(WORTH_FINDING)) view.worthFinding = true;
   const star = starIn(values.get("star"));
   if (star) view.star = star;
   const object = values.get("object")?.trim();

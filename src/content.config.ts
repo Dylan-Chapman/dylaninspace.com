@@ -278,6 +278,29 @@ const images = defineCollection({
           })
           .optional(),
         /**
+         * What's worth finding in the photograph, three to six things the
+         * viewer lists and goes through in this order, each with why. Pick
+         * ones the reader can see in the photograph.
+         */
+        "worth-finding": z
+          .array(
+            z
+              .object({
+                /** What the list calls it, such as "18 Aurigae and the star beside it". */
+                name: z.string(),
+                /** A sentence or two on why it's worth finding. */
+                why: z.string(),
+                /** The star's name, or a pair's separated by a comma, with the one to describe first. */
+                star: z.string().optional(),
+                /** The object's name in SIMBAD. */
+                object: z.string().optional(),
+              })
+              .refine(({ star, object }) => star || object, {
+                message: "Something worth finding needs its star or object.",
+              }),
+          )
+          .optional(),
+        /**
          * For astrophotography, a view in the viewer that pulls the
          * photograph apart along the line from Earth, placing each object
          * the entry lists at its distance. It needs the plate solve, the

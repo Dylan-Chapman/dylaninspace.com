@@ -29,4 +29,6 @@ export interface View {
   object?: string;
   sky?: number;
   group?: Group;
+  /** Going through what the entry lists as worth finding, with the list open when nothing is chosen. */
+  worthFinding?: boolean;
 }

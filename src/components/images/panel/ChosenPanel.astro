@@ -7,7 +7,17 @@
 import ChevronsDown from "@lucide/astro/icons/chevrons-down";
 import Close from "@lucide/astro/icons/x";
 import { LABEL_CHOICES } from "@/utils/label-choices";
+import type { ThingToFind } from "../shared/pick";
 import { MEASUREMENTS } from "../shared/star-description/measurements";
+import PicksHeader from "./PicksHeader.astro";
+import PicksList from "./PicksList.astro";
+
+interface Props {
+  /** What's worth finding in the photograph, which the panel lists. */
+  picks?: ThingToFind[];
+}
+
+const { picks = [] } = Astro.props;
 
 // Gaia's and SIMBAD's licenses ask for credit and a link to the license
 // wherever their data are shown.
@@ -35,7 +45,7 @@ const sources = [
   data-chosen-panel
   class="group/about invisible relative z-10 grid shrink-0 grid-rows-[0fr] transition-[grid-template-rows,grid-template-columns,visibility] duration-300 ease-out data-open:visible data-open:grid-rows-[1fr] motion-reduce:transition-none beside-stage:grid-cols-[0fr] beside-stage:grid-rows-[1fr] beside-stage:data-open:grid-cols-[1fr]"
 >
-  <div class="relative min-h-0 min-w-0 overflow-hidden border-rule see-through beside-stage:border-l">
+  <div class="relative flex min-h-0 min-w-0 flex-col overflow-hidden border-rule see-through beside-stage:border-l">
     {/*
       Keyboard and screen reader users reach the details by moving into them,
       so the bar is hidden from them.
@@ -43,10 +53,11 @@ const sources = [
     <div
       data-panel-handle
       aria-hidden="true"
-      class="flex h-5 cursor-grab touch-none items-end justify-center border-t border-rule active:cursor-grabbing beside-stage:hidden"
+      class="flex h-5 shrink-0 cursor-grab touch-none items-end justify-center border-t border-rule active:cursor-grabbing beside-stage:hidden"
     >
       <span class="h-1 w-10 rounded-full bg-rule"></span>
     </div>
+    {picks.length > 0 && <PicksHeader />}
     {/*
       The top of the details, fading out below the summary, so the reader can
       tell there's more.
@@ -60,55 +71,61 @@ const sources = [
     </div>
     <div
       data-panel-scroll
-      class="h-full touch-pan-y overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-long/about:overflow-y-auto under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
+      class="touch-pan-y under-stage:shrink-0 beside-stage:min-h-0 beside-stage:flex-1 overflow-y-auto overscroll-contain motion-reduce:transition-none under-stage:h-(--panel-height) under-stage:overflow-hidden under-stage:transition-[height] under-stage:duration-300 under-stage:ease-out under-stage:group-data-long/about:overflow-y-auto under-stage:group-data-more/about:overflow-y-auto group-data-dragging/about:transition-none beside-stage:w-96"
     >
       <div
         data-panel-summary
-        aria-live="polite"
-        class="p-4 transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:pt-2 under-stage:group-data-long/about:touch-auto under-stage:group-data-more/about:touch-auto"
+        class="transition-opacity duration-150 group-data-loading/about:opacity-50 under-stage:touch-none under-stage:group-data-long/about:touch-auto under-stage:group-data-more/about:touch-auto"
       >
-        <p data-panel-name class="pr-8 text-2xl leading-tight text-ink">
-          This star
-        </p>
-        <p data-panel-kind hidden class="mt-0.5 leading-tight text-ink"></p>
-        <div data-panel-text class="mt-2 space-y-2 text-ink-muted"></div>
-        <p data-panel-wikipedia hidden class="mt-2">
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-ink underline decoration-rule underline-offset-2 hover:text-accent"
-          >
-            <span data-panel-article></span>&nbsp;
-            <span aria-hidden="true">↗</span>
-          </a>
-        </p>
-        {/*
+        {picks.length > 0 && <PicksList picks={picks} />}
+        <div
+          aria-live="polite"
+          class="p-4 group-data-[picks=list]/about:hidden under-stage:pt-2"
+        >
+          <p data-panel-name class="pr-8 text-2xl leading-tight text-ink">
+            This star
+          </p>
+          <p data-panel-kind hidden class="mt-0.5 leading-tight text-ink"></p>
+          <p data-panel-why hidden class="mt-2 text-ink"></p>
+          <div data-panel-text class="mt-2 space-y-2 text-ink-muted"></div>
+          <p data-panel-wikipedia hidden class="mt-2">
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-ink underline decoration-rule underline-offset-2 hover:text-accent"
+            >
+              <span data-panel-article></span>&nbsp;
+              <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+          {/*
           For an object far nearer or farther than the photographed one, a
           trip to it alone, at its own distance.
         */}
-        <a
-          data-panel-trip
-          hidden
-          class="mt-2 block text-ink underline decoration-rule underline-offset-2 hover:text-accent"
-        ></a>
-        {/* Only the dev server can save what's chosen about the labels. */}
-        {import.meta.env.DEV && (
-          <div data-label-choices hidden class="mt-3 flex items-center gap-2">
-            <span class="label text-ink-muted">Dev</span>
-            {LABEL_CHOICES.map((choice) => (
-              <button
-                type="button"
-                data-label-choice={choice}
-                hidden
-                class="label border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent"
-              />
-            ))}
-          </div>
-        )}
+          <a
+            data-panel-trip
+            hidden
+            class="mt-2 block text-ink underline decoration-rule underline-offset-2 hover:text-accent"
+          ></a>
+          {/* Only the dev server can save what's chosen about the labels. */}
+          {import.meta.env.DEV && (
+            <div data-label-choices hidden class="mt-3 flex items-center gap-2">
+              <span class="label text-ink-muted">Dev</span>
+              {LABEL_CHOICES.map((choice) => (
+                <button
+                  type="button"
+                  data-label-choice={choice}
+                  hidden
+                  class="label border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent"
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <div
         data-panel-details
-        class="flex flex-col divide-y divide-rule border-t border-rule"
+        class="flex flex-col group-data-[picks=list]/about:hidden divide-y divide-rule border-t border-rule"
       >
         <section data-panel-distance class="px-4 py-4">
           <p class="label text-ink">Distance</p>

@@ -11,9 +11,13 @@ import {
   type Placement,
   type Point,
 } from "./photo-placement";
+import { eased, journeyBetween, type Look } from "./photo-journey";
 
 // How much one press of a zoom button or key zooms.
 const STEP = 1.5;
+// The most of a journey one frame covers, so it pauses when the browser is busy
+// rather than skipping ahead.
+const LONGEST_FRAME_MS = 34;
 
 export interface ZoomParts {
   stage: HTMLElement;
@@ -52,6 +56,10 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   let placement: Placement = { scale: 1, x: 0, y: 0 };
   let drawnScale = NaN;
   const scaled: ((scale: number) => void)[] = [];
+  const heading: ((scale: number) => void)[] = [];
+  // The animation frame a journey waits for, while the photograph travels.
+  let traveling: number | undefined;
+  const arrivals: (() => void)[] = [];
 
   const stageSize = () => ({
     width: stage.clientWidth,
@@ -66,7 +74,6 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     );
 
   function draw() {
-    placement = keptInView(placement, photograph, stageSize());
     const { scale, x, y } = placement;
     const now = limits();
     const whole = isWhole(scale, now);
@@ -98,8 +105,15 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     }
   }
 
+  function stopTraveling() {
+    if (traveling !== undefined) cancelAnimationFrame(traveling);
+    traveling = undefined;
+    for (const arrived of arrivals.splice(0)) arrived();
+  }
+
   function place(next: Placement, gliding = false) {
-    placement = next;
+    stopTraveling();
+    placement = keptInView(next, photograph, stageSize());
     if (gliding) glide();
     draw();
   }
@@ -111,6 +125,66 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     place(zoomedAround(placement, clampScale(scale, limits()), point), gliding);
   }
 
+  function placementOf({ x, y, scale }: Look): Placement {
+    const { width, height } = stageSize();
+    return { scale, x: width / 2 - x * scale, y: height / 2 - y * scale };
+  }
+
+  function lookOf({ x, y, scale }: Placement): Look {
+    const { width, height } = stageSize();
+    return {
+      x: (width / 2 - x) / scale,
+      y: (height / 2 - y) / scale,
+      scale,
+    };
+  }
+
+  const prepareFor = (scale: number) => {
+    for (const listener of heading) listener(scale);
+  };
+
+  /**
+   * Travels to a closer look, or with none to the whole photograph, unless
+   * the reader moves or zooms it on the way.
+   */
+  function travelTo(look?: Look) {
+    stopTraveling();
+    for (const element of moved) element.style.transition = "";
+    const wanted = look ?? {
+      x: photograph.width / 2,
+      y: photograph.height / 2,
+      scale: limits().fit,
+    };
+    prepareFor(wanted.scale);
+    // The edges only limit where the journey ends. Held to them on the way,
+    // the photograph would zoom first and then rush sideways to catch up.
+    const to = lookOf(keptInView(placementOf(wanted), photograph, stageSize()));
+    const { duration, at } = journeyBetween(
+      lookOf(placement),
+      to,
+      stage.clientWidth,
+    );
+    // The stage can change size on the way, as the panel opens beside it.
+    const arrive = () =>
+      place(placementOf(look ?? { ...wanted, scale: limits().fit }));
+    if (
+      !duration ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return arrive();
+    let last: number | undefined;
+    let gone = 0;
+    const step = (now: number) => {
+      gone += Math.min(now - (last ?? now), LONGEST_FRAME_MS);
+      last = now;
+      if (gone >= duration) return arrive();
+      placement = placementOf(at(eased(gone / duration)));
+      draw();
+      traveling = requestAnimationFrame(step);
+    };
+    traveling = requestAnimationFrame(step);
+  }
+
   const switchZoom = (at?: Point) =>
     zoomTo(switchedScale(placement.scale, limits()), at, true);
   const zoomIn = () => zoomTo(placement.scale * STEP, undefined, true);
@@ -120,6 +194,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   switchButton.addEventListener("click", () => switchZoom());
 
   function fitToStage() {
+    if (traveling !== undefined) return;
     const whole = !stage.hasAttribute("data-zoomed");
     const scale = scaleAfterResize(
       { scale: placement.scale, whole },
@@ -143,6 +218,18 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     zoomIn,
     zoomOut,
     switchZoom,
+    travelTo,
+    stopTraveling,
+    prepareFor,
+    /** Resolves once the photograph isn't traveling. */
+    arrived: () =>
+      traveling === undefined
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => arrivals.push(resolve)),
+    /** Calls `listener` with a scale the photograph is about to travel to, or likely to soon. */
+    whenHeadingTo(listener: (scale: number) => void) {
+      heading.push(listener);
+    },
     /** Calls `listener` with the new scale whenever the photograph is zoomed. */
     whenScaled(listener: (scale: number) => void) {
       scaled.push(listener);
@@ -156,6 +243,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
       resizes.observe(stage);
     },
     stop() {
+      stopTraveling();
       resizes.disconnect();
     },
   };

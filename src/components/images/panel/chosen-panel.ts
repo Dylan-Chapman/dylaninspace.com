@@ -20,6 +20,14 @@ import { panelHeights } from "./panel-height";
 // Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
 
+/** What the panel says about something worth finding, above its usual description. */
+export interface AboutPick {
+  /** Which it is, from 1, and of how many. */
+  number: number;
+  of: number;
+  why: string;
+}
+
 export function chosenPanel(
   about: HTMLElement,
   {
@@ -45,11 +53,12 @@ export function chosenPanel(
   const tripLink = part<HTMLAnchorElement>(about, "trip");
   const handle = part(about, "handle");
   const peek = part(about, "peek");
+  const picksHeader = about.querySelector<HTMLElement>("[data-picks-header]");
 
   const heights = () =>
     panelHeights(
       innerHeight,
-      handle.offsetHeight,
+      handle.offsetHeight + (picksHeader?.offsetHeight ?? 0),
       summary.offsetHeight,
       scroll.scrollHeight,
     );
@@ -101,6 +110,26 @@ export function chosenPanel(
       articleLink.href = href;
       part(wikipedia, "article").textContent = label;
     }
+  }
+
+  // Says which of what's worth finding is described, or with nothing, that
+  // it's none of them.
+  function describePick(pick?: AboutPick) {
+    if (pick) about.dataset.picks = "one";
+    else delete about.dataset.picks;
+    part(about, "why").hidden = !pick;
+    part(about, "why").textContent = pick?.why ?? "";
+    if (!picksHeader || !pick) return;
+    picksHeader.querySelector("[data-pick-count]")!.textContent =
+      `${pick.number} of ${pick.of}`;
+    // Not disabled outright, since a button that has the focus would lose it
+    // to the page behind the viewer.
+    for (const [step, last] of [
+      [-1, 1],
+      [1, pick.of],
+    ])
+      picksHeader.querySelector(`[data-pick-step="${step}"]`)!.ariaDisabled =
+        String(pick.number === last);
   }
 
   // Offers a trip to an object, or with nothing, takes the offer away.
@@ -206,7 +235,11 @@ export function chosenPanel(
       }
     | undefined;
   const startDrag = (event: PointerEvent) => {
-    if (drag || event.button !== 0 || (event.target as Element).closest("a"))
+    if (
+      drag ||
+      event.button !== 0 ||
+      (event.target as Element).closest("a, button")
+    )
       return;
     const target = event.currentTarget as HTMLElement;
     if (
@@ -310,14 +343,24 @@ export function chosenPanel(
     },
 
     /** Describes a star, saying how far it is from the photographed object, and opens the panel. */
-    show(star: ChosenStar, photographed: Photographed) {
+    show(star: ChosenStar, photographed: Photographed, pick?: AboutPick) {
       describe(star, photographed);
+      describePick(pick);
       open();
     },
 
     /** Describes another object in the photograph and opens the panel. */
-    showObject(object: ObjectInView) {
+    showObject(object: ObjectInView, pick?: AboutPick) {
       describeObject(object);
+      describePick(pick);
+      open();
+    },
+
+    /** Lists what's worth finding in the photograph and opens the panel. */
+    showPicks() {
+      about.dataset.picks = "list";
+      part(about, "deselect").ariaLabel = "Close the list";
+      showDetails(false);
       open();
     },
 

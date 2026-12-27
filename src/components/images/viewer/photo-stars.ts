@@ -107,9 +107,15 @@ export function photoStars(
 
     /**
      * Rings and names the stars in `shown` and no others, marking the one
-     * chosen and the one pointed at.
+     * chosen and any pointed at.
      */
-    mark(shown: number[], { chosen = -1, hovered = -1 } = {}) {
+    mark(
+      shown: number[],
+      {
+        chosen = -1,
+        hovered = [],
+      }: { chosen?: number; hovered?: number[] } = {},
+    ) {
       for (const [star, { ring, label }] of marks) {
         if (shown.includes(star)) continue;
         ring.remove();
@@ -121,7 +127,7 @@ export function photoStars(
         if (!mark) marks.set(star, (mark = add(star)));
         for (const element of [mark.ring, mark.label]) {
           element.toggleAttribute("data-chosen", star === chosen);
-          element.toggleAttribute("data-hovered", star === hovered);
+          element.toggleAttribute("data-hovered", hovered.includes(star));
         }
       }
     },

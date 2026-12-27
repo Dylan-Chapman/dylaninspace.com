@@ -214,6 +214,12 @@ Use it only where the text describes something the reader can find in the photog
 The link's words say what it shows, as any link's do.
 What a link can show, and how to write it, is under "Links from an image's text" in [`viewer.md`](viewer.md).
 
+An astrophotography image can also list three to six things worth finding in its photograph, chosen by hand, each with a line on why.
+A photograph holds thousands of stars that look alike, so a reader who clicks around at random rarely meets the interesting ones.
+The page has only one link to the list, after the text, since the list means little away from the photograph; the rest is in the viewer.
+It isn't a scripted tour, which would set the reader's pace and take the photograph out of their hands.
+How it works, and how to choose what goes in it, is under "Worth finding" in [`viewer.md`](viewer.md).
+
 ### The finder chart
 
 Under the section's lines, a finder chart closes in on the photograph in two numbered panels.
