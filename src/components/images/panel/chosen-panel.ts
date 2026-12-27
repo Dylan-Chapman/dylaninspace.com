@@ -168,6 +168,10 @@ export function chosenPanel(
     part(about, "distance").hidden = !certainty;
     part(about, "certainty").textContent = certainty ?? "";
     part(about, "companions").hidden = !companions;
+    const { planets, possiblePlanets } = star.details ?? {};
+    part(about, "planets").hidden = !planets && !possiblePlanets;
+    part(about, "nasa-planets").hidden = !planets && !possiblePlanets?.dips;
+    part(about, "gaia-planets").hidden = !possiblePlanets?.wobble;
     part(about, "quasar").hidden = true;
     fillSources(
       (star.details && lookUp(star.details)) ?? {},
@@ -182,6 +186,7 @@ export function chosenPanel(
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
     part(about, "companions").hidden = true;
+    part(about, "planets").hidden = true;
     part(about, "quasar").hidden = !object.quasar;
     // Not offered on the trip to the object itself.
     const tripTo = about.closest("dialog")?.dataset.tripTo;

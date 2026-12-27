@@ -1,10 +1,11 @@
 /**
  * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
- * view, and their companions from the Washington Double Star Catalog, and
- * saves them in the entry's folder as stars.bin and star-details.json. Also
- * saves the quasars, and the photographed galaxy's own bright stars, that the
- * starless photograph lost with the stars, as distant-lights.json. Fill in the
- * entry's `plate-solve`, `distance` and `depth` frontmatter first, then run:
+ * view, their companions from the Washington Double Star Catalog, and their
+ * planets from the NASA Exoplanet Archive and Gaia. Saves them in the entry's
+ * folder as stars.bin and star-details.json. Also saves the quasars, and the
+ * photographed galaxy's own bright stars, that the starless photograph lost
+ * with the stars, as distant-lights.json. Fill in the entry's `plate-solve`,
+ * `distance` and `depth` frontmatter first, then run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
@@ -24,6 +25,7 @@ import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { distantLights, distantLightsJson } from "./stars/distant-lights.ts";
 import { isLikelyQuasar, isLikelyStar } from "./stars/likely-stars.ts";
+import { addPlanets } from "./stars/planets.ts";
 import { measurePhotographedStar } from "./stars/photographed-star.ts";
 import {
   CHECKED_MAGNITUDES,
@@ -216,6 +218,7 @@ if (faintest !== undefined) {
 }
 
 await addCompanions(stars, solve, patch, refresh);
+await addPlanets(stars, solve, patch, refresh);
 
 const tooFar = stars.filter((star) => star.farthest >= FARTHEST_SAVED).length;
 if (tooFar) {
@@ -264,13 +267,18 @@ const count = stars.length;
 const listed = stars.filter((star) => star.details.simbad).length;
 const renamed = stars.filter((star) => star.details.alias).length;
 const paired = stars.filter((star) => star.details.companions).length;
+const withPlanets = stars.filter((star) => star.details.planets).length;
+const maybePlanets = stars.filter(
+  (star) => star.details.possiblePlanets,
+).length;
 const inFront = stars.filter((star) => star.distance < nebula).length;
 console.log(
   `Saved ${count} stars to ${saved} (${(file.byteLength / 1e6).toFixed(1)} MB): ` +
     `${inFront} in front of the photographed object at ${nebula.toLocaleString("en-US")} light-years ` +
     `and ${count - inFront} behind it. SIMBAD lists ${listed} of them. ` +
     `The panel calls ${renamed} of those by a name other than their main one: their IAU name, or another of their names when no one would say their main one. ` +
-    `${paired} of them have a companion in the Washington Double Star Catalog.`,
+    `${paired} of them have a companion in the Washington Double Star Catalog. ` +
+    `${withPlanets} have a known planet, and ${maybePlanets} may have one.`,
 );
 
 /** Looks the stars up in one of Gaia's tables, a batch at a time. */

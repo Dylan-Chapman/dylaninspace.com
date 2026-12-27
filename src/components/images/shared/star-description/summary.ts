@@ -11,6 +11,7 @@ import {
   type Photographed,
 } from "./distance";
 import { motionSentence } from "./motion";
+import { planetsSentence } from "./planets";
 import { listedKind, nameOf, whyNotAStarInSimbad } from "./simbad";
 import {
   howHotByGaia,
@@ -77,6 +78,7 @@ export function describeStar(
         hasObservation: !!notable,
         varies: !!variable,
       });
+  const planets = details && planetsSentence(details);
   const motion = motionSentence(star);
   const description: Description = {
     // The sentence about its motion says the same as this kind.
@@ -84,7 +86,8 @@ export function describeStar(
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     companions,
-    context: [explained, motion].filter(Boolean).join(" ") || undefined,
+    context:
+      [planets, explained, motion].filter(Boolean).join(" ") || undefined,
     certainty: distanceCertainty(star),
   };
   if (import.meta.env.DEV) {
@@ -95,6 +98,7 @@ export function describeStar(
         details?.solar && "Width and luminosity",
         variable && "Variability " + variable,
         companions && "Companions",
+        planets && "Planets",
         explained && "Classification " + details?.kind,
         motion && "Motion",
       ]

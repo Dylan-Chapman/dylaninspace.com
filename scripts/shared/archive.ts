@@ -1,4 +1,4 @@
-/** Asking the Gaia archive, SIMBAD and VizieR a query, and saving their answers. */
+/** Asking the Gaia archive, SIMBAD, VizieR and the NASA Exoplanet Archive a query, and saving their answers. */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -65,6 +65,31 @@ export async function askVizier<Row extends CsvRow>(
     fetchVizier(query),
   );
   return parseVizierTsv(tsv) as Row[];
+}
+
+const EXOPLANETS = {
+  name: "the NASA Exoplanet Archive",
+  address: "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+};
+
+/** Runs an ADQL query on the NASA Exoplanet Archive, and saves the answer like the other archives' are. */
+export async function askExoplanetArchive<Row extends CsvRow>(
+  query: string,
+  { refresh = false } = {},
+): Promise<Row[]> {
+  const { name, address } = EXOPLANETS;
+  const csv = await savedAnswer(EXOPLANETS, query, "csv", refresh, async () => {
+    console.log(`Asking ${name}…`);
+    const response = await fetch(address, {
+      method: "POST",
+      body: new URLSearchParams({ query, format: "csv" }),
+    });
+    const text = await response.text();
+    if (!response.ok || !isTable(text))
+      fail(`Could not read the table from ${name} (HTTP ${response.status}).`);
+    return text;
+  });
+  return parseCsv(csv) as Row[];
 }
 
 /** The saved answer to a query, or else a new one from `ask`, which is then saved. */

@@ -9,7 +9,7 @@ const fast = { properMotion: 2204, parallax: 54.6, parallaxError: 0.02 };
 describe("how fast a star moves across the sky", () => {
   it("is told by the Moon's width, and as a speed when the distance is well measured", () => {
     expect(motionSentence(star(fast, distance))).toBe(
-      "It’s moving quickly across our sky, by the width of the full Moon about every 850 years. That’s at least 190 kilometers a second.",
+      "It’s moving quickly for a star, crossing the width of the full Moon in our sky about every 850 years. That’s at least 190 kilometers a second.",
     );
   });
 

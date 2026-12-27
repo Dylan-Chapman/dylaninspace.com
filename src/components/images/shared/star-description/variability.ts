@@ -11,6 +11,10 @@ const VARIABLES: Record<string, { name: string; saw: string }> = {
     name: "an eclipsing pair",
     saw: "It dims regularly, as if two stars were passing in front of each other.",
   },
+  EP: {
+    name: "a star with a planet passing in front of it",
+    saw: "It dims slightly at regular intervals, as if a planet were passing in front of it.",
+  },
   ELL: {
     name: "a close pair",
     saw: "Its smooth changes in brightness suggest two stars pulling each other out of shape.",

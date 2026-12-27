@@ -321,6 +321,9 @@ A pair whose distances in the panel would plainly disagree, by more than a tenth
 Each companion that Gaia sees as a star of its own is a link that chooses it and leaves the reader where they are, in either view, and Back returns to the star they came from.
 Its own panel links back, and when a star has no name people would say, the link is on words such as "a companion star" instead, so there's always a way back.
 A companion that isn't among the image's stars has nowhere to go, so it's plain text: Gaia may have seen it as one star with the brighter one, or have no distance for it.
+The final paragraph also says when a star has a known planet, or may have one, and the details credit the NASA Exoplanet Archive or Gaia DR4.
+For a possible planet, it says what was seen, dips in the star's light or a wobble in its position, so the reader knows why it's only possible.
+Some ways of measuring a planet's mass give only the least it can be, and then the sentence says "at least".
 The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
 A second paragraph can describe both its temperature and changes in brightness.
 A final paragraph can explain what its kind means, skipping explanations that repeat the observation.

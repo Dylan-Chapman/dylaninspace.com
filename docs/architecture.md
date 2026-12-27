@@ -271,6 +271,7 @@ The script saves the ones whose light is missing as `distant-lights.json`, and t
 When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
 The script finds each star's companions in the Washington Double Star Catalog, from VizieR, by matching the catalog's pairs with Gaia's stars.
+It finds their confirmed planets, and the possible ones that TESS saw dim their stars, in the NASA Exoplanet Archive, and the possible ones that make their stars wobble in Gaia DR4.
 The script [checks Gaia's estimates](stellar-measurements.md) against other Gaia releases and the StarHorse catalog from VizieR before saving comparisons with the Sun.
 The script also saves more of what Gaia and SIMBAD say about each star in `star-details.json`, in the same order as `stars.bin`, including the name the panel calls it by.
 

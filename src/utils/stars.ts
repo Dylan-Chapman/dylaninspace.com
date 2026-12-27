@@ -338,6 +338,22 @@ export interface StarDetails {
   papers?: number;
   /** The stars that belong with this one in the Washington Double Star Catalog. */
   companions?: Companion[];
+  /**
+   * Its confirmed planets, with how many days each takes to circle it and its
+   * mass in Earths, which some measurements only give the least of.
+   */
+  planets?: {
+    name: string;
+    period?: number;
+    mass?: number;
+    atLeast?: boolean;
+  }[];
+  /**
+   * Signs that a star with no confirmed planet may have one: how many regular
+   * dips in its light may each be a planet passing in front of it, and the
+   * mass, in Jupiters, of what Gaia sees it wobble around.
+   */
+  possiblePlanets?: { dips?: number; wobble?: number };
 }
 
 /** A star that belongs with another. */
