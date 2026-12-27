@@ -115,16 +115,27 @@ export const picksIn = (
     outline?: TracedOutline;
     paper?: Paper;
     wikipedia?: string;
+    "photograph-only"?: boolean;
   }[],
   photograph: InPhotograph,
 ): ThingToFind[] =>
-  listed.map(({ name, why, star, object, outline, paper, wikipedia }) => {
+  listed.map((listing) => {
+    const { name, why, star, object, outline, paper, wikipedia } = listing;
+    const photographOnly = listing["photograph-only"];
     const { objects, stars } = thingsNamed(
       { object, star },
       photograph,
       (kind, named) => `The worth-finding ${kind} "${named}"`,
     );
-    const pick = { name, why, stars, objects, paper, wikipedia };
+    const pick = {
+      name,
+      why,
+      stars,
+      objects,
+      paper,
+      wikipedia,
+      photographOnly,
+    };
     return outline ? { ...pick, objects: [...objects, name], outline } : pick;
   });
 

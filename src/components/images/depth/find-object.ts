@@ -10,18 +10,18 @@ export function objectFinder({
   projection,
   stage,
   shown,
-  offersPlaces = () => false,
+  offersPlace = () => false,
 }: {
   objects: ObjectInView[];
   projection: Projection;
   stage: { clientWidth: number; clientHeight: number };
   /** Where the view shows the reader now. */
   shown: Spot;
-  /** Whether the reader can choose places outlined by hand, which show only with what's worth finding. */
-  offersPlaces?: () => boolean;
+  /** Whether the reader can choose a place outlined by hand, which shows only with what's worth finding. */
+  offersPlace?: (object: number) => boolean;
 }) {
   const canChoose = (object: number) =>
-    !objects[object].place || offersPlaces();
+    !objects[object].place || offersPlace(object);
 
   /**
    * An object's ring on the stage, in pixels from its middle, seen from a

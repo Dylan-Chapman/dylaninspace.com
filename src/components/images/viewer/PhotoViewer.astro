@@ -302,7 +302,7 @@ const STAGE_FOOT =
           {lookupSolve && <SkyLookupNote />}
         </div>
         <TripMessages />
-        {picks.length > 0 && <PicksTab />}
+        {picks.some((pick) => !pick.photographOnly) && <PicksTab />}
       </div>
     )}
     {side && <SideView {...side} about={sideAbout} />}

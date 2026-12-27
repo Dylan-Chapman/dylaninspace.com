@@ -300,6 +300,8 @@ const images = defineCollection({
                 paper: z.object({ by: z.string(), href: z.url() }).optional(),
                 /** The title of its English Wikipedia article, or of one about its kind, when no catalog gives one. */
                 wikipedia: z.string().optional(),
+                /** Leaves it out of the 3D view, for something made of a star and what's around it, which would come apart there. */
+                "photograph-only": z.boolean().optional(),
               })
               .refine(
                 ({ star, object, outline }) => star || object || outline,

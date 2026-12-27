@@ -231,16 +231,19 @@ export function openDepthView(
     projection,
     stage: area,
     shown: motion.shown,
-    offersPlaces: () => findingWorth,
+    offersPlace: (object) => groupObjects.includes(object),
   });
   const choices = choicesOf(finder, objects);
-  const pickChoices = (scene.picks ?? []).map((pick) =>
+  const listed = scene.picks ?? [];
+  const offered = listed.flatMap((pick, i) => (pick.photographOnly ? [] : [i]));
+  const offeredPicks = offered.map((i) => listed[i]);
+  const pickChoices = offeredPicks.map((pick) =>
     [
       ...pick.objects.map(objects.named),
       ...pick.stars.map((star) => choices.ofStar(finder.on(star))),
     ].filter((choice) => choice >= 0),
   );
-  const picks = pickList(scene.picks ?? [], (pick) => pickChoices[pick] ?? []);
+  const picks = pickList(offeredPicks, (pick) => pickChoices[pick] ?? []);
   const labeling = labelChoices(controls.about.closest("dialog")!);
   labeling.listen(() => motion.redraw(), signal);
   // Stars' main names in SIMBAD, once their details arrive, so a star's name
@@ -465,6 +468,7 @@ export function openDepthView(
     stopButtons = new AbortController();
     pickButtons(
       viewer,
+      offered,
       {
         onPick: goToPick,
         onPoint(pick) {

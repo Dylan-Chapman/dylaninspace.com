@@ -28,7 +28,7 @@ it("finds a place outlined by hand only while what's worth finding is listed", (
     projection,
     stage: { clientWidth: 900, clientHeight: 600 },
     shown: { along: 0, x: 0, y: 0 },
-    offersPlaces: () => listing,
+    offersPlace: () => listing,
   });
   const found = () => [
     finder.at([-100, 0], 5),

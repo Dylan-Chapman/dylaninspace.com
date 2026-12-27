@@ -23,4 +23,6 @@ export interface ThingToFind {
   paper?: Paper;
   /** The title of its article on English Wikipedia, or of one about its kind, for something whose article no catalog gives. */
   wikipedia?: string;
+  /** Leaves it out of the 3D view, such as a jet from a star, which the starless photograph would show without the star. */
+  photographOnly?: boolean;
 }

@@ -181,9 +181,10 @@ For a star about as far as the photographed object or behind it, they stop befor
 The flight goes in a straight line, sets off and arrives gently, and takes between about three and seven seconds, slow enough to be comfortable on a large monitor; scrolling, dragging or a key stops it.
 "See all" and Escape fly back to Earth, where everything on the list is ringed on the whole photograph, and traveling back onto the trip in from the ground closes the list.
 The list is the same as the photograph's, places included, since a place lies on the flat photograph just as a galaxy does.
-Something as small as a jet is fainter there, since the starless photograph loses a little of it with the stars.
+Only something made of both a star and what's around it is left out, such as a jet from a young star: the starless photograph shows the jet without its star, and flying toward it pulls the two apart.
+The entry marks it, and the 3D view counts only the rest.
 
-Switching between the photograph and the 3D view keeps the list and what's chosen from it.
+Switching between the photograph and the 3D view keeps the list and what's chosen from it, or goes back to the list from something the 3D view leaves out.
 The side view keeps it for when the reader goes back.
 
 To choose what's worth finding in a new image:
@@ -200,6 +201,7 @@ To choose what's worth finding in a new image:
 4. Add a `paper`, with `by` for who wrote it and when and `href` for its address, only when it's about that very thing and anyone can read it, as on arXiv.
    Most picks need none.
    A star or an object already links to its own Wikipedia article when it has one; for anything else, add `wikipedia` with an article's exact title, such as one about elephant trunks for a pillar, above all when its kind is one few readers have heard of.
+5. Add `photograph-only: true` for something that makes no sense without its star, such as a jet, so the 3D view leaves it out.
 
 The build stops if a name isn't one the photograph can show, or is a star just outside it.
 
