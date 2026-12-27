@@ -36,6 +36,7 @@ const hd46375b: PlanetRow = {
   gaia_dr3_id: "Gaia DR3 1",
   pl_orbper: 3.023573,
   pl_bmasse: 71.8,
+  pl_bmasselim: 0,
   pl_bmassprov: "Msini",
 };
 const dip = { ra: 80, dec: 34, st_tmag: 11.7 };
@@ -48,6 +49,34 @@ describe("finding the stars with planets", () => {
       { name: "HD 46375 b", period: 3.02, mass: 71.8, atLeast: true },
     ]);
     expect(other.details.planets).toBeUndefined();
+  });
+
+  it("gives a mass only when it was measured, and not when it's the most it can be", () => {
+    const massOf = (values: Partial<PlanetRow>) => {
+      const host = star("1", 7.7);
+      recordPlanets([{ ...hd46375b, ...values }], [], [], [host], solve);
+      const { mass, atLeast } = host.details.planets![0];
+      return { mass, atLeast };
+    };
+    expect(massOf({ pl_bmassprov: "Mass" })).toEqual({ mass: 71.8 });
+    expect(massOf({ pl_bmassprov: "Mass", pl_bmasselim: -1 })).toEqual({
+      mass: 71.8,
+      atLeast: true,
+    });
+    expect(massOf({ pl_bmassprov: "Mass", pl_bmasselim: 1 })).toEqual({});
+    expect(massOf({ pl_bmasselim: 1 })).toEqual({});
+    expect(massOf({ pl_bmassprov: "M-R relationship" })).toEqual({});
+  });
+
+  it("keeps a star's name when no one would say the one its planet uses", () => {
+    const host = star("1", 8.5);
+    Object.assign(host.details, {
+      simbad: "TYC 8998-760-1",
+      alias: "HD 1",
+    });
+    const planet = { ...hd46375b, pl_name: "TYC 8998-760-1 b" };
+    recordPlanets([planet], [], [], [host], solve);
+    expect(host.details.alias).toBe("HD 1");
   });
 
   it("calls a star by the name its planet uses, unless the IAU has named it", () => {

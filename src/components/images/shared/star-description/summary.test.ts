@@ -108,7 +108,21 @@ it("says once that a planet dims its star", () => {
   const known = said(star({ variable: "EP", planets }));
   expect(known.planets).toContain("dims the star");
   expect(known.behavior).toBeUndefined();
-  expect(said(star({ variable: "EP" })).behavior).toContain("a planet");
+  const dips = said(star({ variable: "EP", possiblePlanets: { dips: 1 } }));
+  expect(dips.planets).toContain("dips");
+  expect(dips.behavior).toBeUndefined();
+});
+
+it("says that a planet dims its star when the sentence about its planets doesn't", () => {
+  for (const planets of [
+    {},
+    { planets: [{ name: "A b" }, { name: "A c" }] },
+    { possiblePlanets: { wobble: 6 } },
+    { possiblePlanets: { wobble: 6, dips: 1 } },
+  ])
+    expect(said(star({ variable: "EP", ...planets })).behavior).toContain(
+      "as if a planet were passing",
+    );
 });
 
 it("says when a star is a red dwarf, in place of only calling it small and cool", () => {

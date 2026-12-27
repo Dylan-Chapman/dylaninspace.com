@@ -29,6 +29,16 @@ describe("a star's planets", () => {
     );
   });
 
+  it("are said to circle in hours when that's less than a day", () => {
+    const orbit = (period: number) =>
+      say({ planets: [{ name: "A b", period }] })?.match(/every (.+)\./)?.[1];
+    expect(orbit(0.45)).toBe("11 hours");
+    expect(orbit(0.9)).toBe("22 hours");
+    expect(orbit(1.02)).toBe("day");
+    expect(orbit(1.4)).toBe("1.4 days");
+    expect(orbit(12.4)).toBe("12 days");
+  });
+
   it("are only counted when there are several, or little is known", () => {
     expect(say({ planets: [{ name: "A b" }] })).toBe(
       "It has a known planet, A b.",

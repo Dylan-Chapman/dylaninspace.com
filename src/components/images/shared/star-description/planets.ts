@@ -19,6 +19,12 @@ export function planetsSentence({
     return `It may have ${countInWords(possiblePlanets.dips)} planets: its light dips slightly in ${countInWords(possiblePlanets.dips)} regular patterns, as if each came from a planet passing in front of it.`;
 }
 
+/** Whether the sentence about a star's planets says that they dim it. */
+export const sayPlanetsDimStar = ({ planets, possiblePlanets }: StarDetails) =>
+  planets
+    ? planets.length === 1
+    : !!possiblePlanets?.dips && !possiblePlanets.wobble;
+
 const ARCHIVE = "https://exoplanetarchive.ipac.caltech.edu/";
 
 /** The NASA Exoplanet Archive's page about a planet, or its front page for a candidate. */
@@ -31,7 +37,7 @@ function knownPlanet(
 ) {
   const weighs =
     mass && `is ${atLeast ? "at least" : "about"} ${massInWords(mass)}`;
-  const often = period && `about every ${daysInWords(period)}`;
+  const often = period && `about every ${periodInWords(period)}`;
   const facts = (
     dimsStar
       ? [
@@ -47,10 +53,10 @@ function knownPlanet(
     : `It has a known planet, ${name}.`;
 }
 
-function daysInWords(period: number) {
-  if (period < 1.5) return "day";
-  const days = period < 10 ? Number(period.toFixed(1)) : Math.round(period);
-  return `${countInWords(days)} days`;
+function periodInWords(inDays: number) {
+  if (inDays < 0.95) return `${countInWords(Math.round(inDays * 24))} hours`;
+  const days = inDays < 10 ? Number(inDays.toFixed(1)) : Math.round(inDays);
+  return days === 1 ? "day" : `${countInWords(days)} days`;
 }
 
 const EARTHS_PER_JUPITER = 317.8;

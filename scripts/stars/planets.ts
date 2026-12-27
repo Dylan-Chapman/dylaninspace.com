@@ -8,6 +8,7 @@ import {
 import { askArchive, askExoplanetArchive, GAIA } from "../shared/archive.ts";
 import type { FetchedStar } from "./build-stars.ts";
 import { uniqueMatches } from "./gaia-matches.ts";
+import { isSayable } from "../../src/utils/star-names.ts";
 import { isIauName } from "./simbad-names.ts";
 import type { SkyPatch } from "./sky-patch.ts";
 
@@ -18,7 +19,12 @@ export type PlanetRow = {
   gaia_dr3_id: string | null;
   pl_orbper: number | null;
   pl_bmasse: number | null;
-  /** What the mass is: "Msini" is the least it can be. */
+  /** Whether the mass is only the most (1) or the least (-1) it can be. */
+  pl_bmasselim: number | null;
+  /**
+   * What the mass is: "Msini" is the least it can be, and "M-R relationship"
+   * is only a guess from the planet's size.
+   */
   pl_bmassprov: string | null;
 };
 
@@ -46,7 +52,7 @@ const inCircle = (
 
 const planetQuery = (circle: Circle) =>
   `
-SELECT pl_name, gaia_dr3_id, pl_orbper, pl_bmasse, pl_bmassprov
+SELECT pl_name, gaia_dr3_id, pl_orbper, pl_bmasse, pl_bmasselim, pl_bmassprov
 FROM pscomppars
 WHERE pl_controv_flag = 0 AND ${inCircle("ra", "dec", circle)}`.trim();
 
@@ -140,11 +146,12 @@ export function recordPlanets(
   }
 }
 
-/** Calls a star by the name its planets use, unless it has a name from the IAU. */
+/** Calls a star by the name its planets use, unless no one would say it or the star has a name from the IAU. */
 function nameAfterPlanet(star: StarDetails, planet: string) {
   // A planet's name adds a letter to its star's, as in KELT-7 b.
   const name = /^(.+) [a-z]$/.exec(planet)?.[1];
-  if (!name || (star.alias && isIauName(star.alias))) return;
+  if (!name || !isSayable(name)) return;
+  if (star.alias && isIauName(star.alias)) return;
   if (name === star.simbad) delete star.alias;
   else star.alias = name;
 }
@@ -153,14 +160,19 @@ const planetFrom = ({
   pl_name,
   pl_orbper,
   pl_bmasse,
+  pl_bmasselim,
   pl_bmassprov,
 }: PlanetRow): NonNullable<StarDetails["planets"]>[number] => ({
   name: pl_name,
   ...(pl_orbper && { period: Number(pl_orbper.toPrecision(3)) }),
-  ...(pl_bmasse && {
-    mass: Number(pl_bmasse.toPrecision(3)),
-    ...(pl_bmassprov === "Msini" && { atLeast: true }),
-  }),
+  ...(pl_bmasse &&
+    pl_bmasselim !== 1 &&
+    pl_bmassprov !== "M-R relationship" && {
+      mass: Number(pl_bmasse.toPrecision(3)),
+      ...((pl_bmasselim === -1 || pl_bmassprov === "Msini") && {
+        atLeast: true,
+      }),
+    }),
 });
 
 const WITHIN = 3; // arcseconds

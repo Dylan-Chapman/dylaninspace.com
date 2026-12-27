@@ -14,7 +14,7 @@ import { kindLabel, knownKind } from "./kinds";
 import { motionSentence } from "./motion";
 import { nameOf } from "./names";
 import { natureOf } from "./nature";
-import { planetsSentence } from "./planets";
+import { planetsSentence, sayPlanetsDimStar } from "./planets";
 import { paragraph, present, sentence, type Sentence } from "./sentences";
 import { howBrightnessChanges } from "./variability";
 import { tooBrightForWhiteDwarf } from "./white-dwarf";
@@ -95,7 +95,7 @@ export function describeStar(
     kind?.meansOnlyAlone && (nature.length > 0 || change !== undefined);
   const meaningIsWrong =
     wrongKind || kind?.exceptTypes?.test(details.spectralType ?? "");
-  const planetDimsStar = planets && variable === "EP";
+  const dimmingRepeats = variable === "EP" && sayPlanetsDimStar(details);
 
   return {
     kind: wrongKind || labelRepeats ? undefined : labelOf(details),
@@ -114,7 +114,7 @@ export function describeStar(
       companionsSentence(details, { redDwarf }),
     ),
     planets,
-    behavior: present([planetDimsStar ? undefined : change, motion]),
+    behavior: present([dimmingRepeats ? undefined : change, motion]),
     certainty,
   };
 }

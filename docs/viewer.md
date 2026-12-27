@@ -327,6 +327,7 @@ The credit for a known planet links to the planet's own page in the archive.
 NASA's illustrated catalog isn't linked, since its addresses have changed before and its pictures are imagined.
 The summary says when a star is a red dwarf, going by its color and how much light it gives off, and leaves out stars that dust may only make look like one.
 Some ways of measuring a planet's mass give only the least it can be, and then the sentence says "at least".
+It leaves out a mass that's only the most it can be, or a guess from the planet's size.
 The summary has up to four paragraphs, always in the same order, so a reader stepping through stars knows where to look:
 
 - Where it is: its distance, and anything that stands out about its position or brightness in this photograph.
