@@ -77,15 +77,14 @@ export function describeStar(
         hasObservation: !!notable,
         varies: !!variable,
       });
-  // What the star is or does says more about it than how fast it moves.
-  const motion = explained || variable ? undefined : motionSentence(star);
+  const motion = motionSentence(star);
   const description: Description = {
     // The sentence about its motion says the same as this kind.
     kind: motion && details?.kind === "PM*" ? undefined : kind,
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     companions,
-    context: explained ?? motion,
+    context: [explained, motion].filter(Boolean).join(" ") || undefined,
     certainty: distanceCertainty(star),
   };
   if (import.meta.env.DEV) {

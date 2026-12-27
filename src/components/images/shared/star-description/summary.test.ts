@@ -78,11 +78,13 @@ it("says how fast a star moves in place of only saying that it does", () => {
   expect(said(star({ kind: "PM*" })).kind).toContain("moving quickly");
 });
 
-it("leaves out a star's motion when there's more to say about what it is or does", () => {
+it("says how fast a star moves along with what it is and how it varies", () => {
   const properMotion = 500;
-  const dwarf = { kind: "WD*", properMotion };
-  expect(said(star(dwarf)).context).toContain("core");
-  expect(said(star({ variable: "ECL", properMotion })).context).toBeUndefined();
+  const dwarf = said(star({ kind: "WD*", properMotion }));
+  expect(dwarf.context).toMatch(/core.*full Moon/);
+  const pair = said(star({ variable: "ECL", properMotion }));
+  expect(pair.notable).toContain("dims");
+  expect(pair.context).toContain("full Moon");
 });
 
 it("doesn't call a star a white dwarf when it's far too bright to be one", () => {

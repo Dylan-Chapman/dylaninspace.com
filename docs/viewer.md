@@ -338,7 +338,7 @@ The details can still leave out the star's mass, since stars of different masses
 For stars that move unusually fast across the sky, the details give the rate when Gaia measured it well.
 The summary turns that rate into how long the star takes to move by the width of the full Moon, since few readers can picture an arcsecond, and gives a speed when Gaia measured the distance well.
 It says "at least" because the star may also be moving toward us or away.
-It leaves the motion out when it already explains what the star is or how its brightness changes, so the panel keeps to what's most interesting about it.
+The summary says everything it knows about a star that's worth a sentence, rather than choosing the most interesting, so an unusual star has more to read than an ordinary one.
 SIMBAD lists some ordinary stars as white dwarfs, so when a star gives off far too much light to be one, even at the nearest it's likely to be, the panel doesn't call it one.
 For a variable star with enough readings to show a clear change, the details give the range in brightness after leaving out the brightest and faintest 5% of readings.
 This describes what Gaia saw during its visits, so the range can miss a brief eclipse.
