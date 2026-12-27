@@ -1,4 +1,5 @@
 /** Where a distance falls along the side view's axis, and the distances the axis marks. */
+import { withCommas } from "./number-words";
 
 // Below this ratio between the farthest and nearest objects, an axis in plain
 // light-years from Earth keeps the objects apart. Past it, the nearer ones
@@ -83,5 +84,5 @@ export function markName(distance: number) {
   if (distance === 0) return "Earth";
   if (distance >= 1e9) return `${distance / 1e9} billion`;
   if (distance >= 1e6) return `${distance / 1e6} million`;
-  return distance.toLocaleString("en-US");
+  return withCommas(distance);
 }

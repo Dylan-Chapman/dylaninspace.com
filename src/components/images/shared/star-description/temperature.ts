@@ -1,5 +1,5 @@
 /** How hot a star is, from Gaia's fits of its spectrum or from its spectral type. */
-import { countInWords } from "@/utils/number-words";
+import { countInWords, withCommas } from "@/utils/number-words";
 import type { StarDetails } from "@/utils/stars";
 
 // A star at least this hot, in kelvin, is called hot and compared with the
@@ -83,25 +83,24 @@ export function temperatureOfType(spectralType?: string) {
 export const temperatureFromType = (details?: StarDetails) =>
   temperatureOfType(details?.spectralType) !== undefined;
 
-/** A sentence saying how hot an O star's spectral type says it is. */
-export function howHotForType(spectralType?: string) {
-  const kelvin = temperatureOfType(spectralType);
-  if (kelvin === undefined) return undefined;
-  return `Its spectrum suggests it’s ${asHotAsTheSun(kelvin)}.`;
-}
-
 /** How hot a star is, with the name the development report gives the rule. */
-export interface Heat {
+interface Heat {
   rule: string;
-  text?: string;
+  text: string;
   /** For a cool star, how much cooler its surface is than the Sun's, in kelvin. */
   degreesCooler?: number;
   asHotAsTheSun?: boolean;
 }
 
-/** Compare surface temperatures only when the fits support the comparison. */
-export function howHotByGaia(details?: StarDetails): Heat | undefined {
-  const gaia = details && gaiaTemperature(details);
+/** Compare a star's surface with the Sun's, only when its spectrum or Gaia's fits support it. */
+export function howHot(details: StarDetails): Heat | undefined {
+  const byType = temperatureOfType(details.spectralType);
+  if (byType !== undefined)
+    return {
+      rule: "O star",
+      text: `Its spectrum suggests it’s ${asHotAsTheSun(byType)}.`,
+    };
+  const gaia = gaiaTemperature(details);
   // A nova's light comes from two stars and the gas between them, so a fit to
   // one star's surface doesn't describe it.
   if (!gaia || details.kind === "No*") return undefined;
@@ -124,7 +123,7 @@ export function howHotByGaia(details?: StarDetails): Heat | undefined {
   if (
     gaia.range ||
     gaia.fromHotFit ||
-    /^[OBA]/.test(details?.spectralType ?? "")
+    /^[OBA]/.test(details.spectralType ?? "")
   )
     return;
   if (Math.abs(low - SUN) <= 250)
@@ -138,7 +137,7 @@ export function howHotByGaia(details?: StarDetails): Heat | undefined {
     return {
       rule: "Cool star",
       degreesCooler: difference,
-      text: `Gaia puts its surface about ${difference.toLocaleString("en-US")} degrees cooler than the Sun’s.`,
+      text: `Gaia puts its surface about ${withCommas(difference)} degrees cooler than the Sun’s.`,
     };
   }
 }

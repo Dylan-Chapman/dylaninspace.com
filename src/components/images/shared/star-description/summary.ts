@@ -1,123 +1,128 @@
 /** Describe where a star is, what it is, what's around it and what it does. */
 import { isRedDwarf } from "@/utils/red-dwarf";
 import type { StarDetails } from "@/utils/stars";
-import { tooBrightForWhiteDwarf } from "./classification";
-import { companionsSentence, type SentencePart } from "./companions";
 import type { ChosenStar } from "./chosen-star";
+import { companionsSentence } from "./companions";
 import {
   distanceCertainty,
   distanceTag,
   whereIs,
   type Photographed,
 } from "./distance";
+import { galaxyLabel, whyNotAStar } from "./galaxies";
+import { kindLabel, knownKind } from "./kinds";
 import { motionSentence } from "./motion";
+import { nameOf } from "./names";
 import { natureOf } from "./nature";
 import { planetsSentence } from "./planets";
-import { listedKind, nameOf, whyNotAStarInSimbad } from "./simbad";
-import {
-  changesBrightness,
-  howBrightnessChanges,
-  whyNotAStarInGaia,
-} from "./variability";
+import { paragraph, present, sentence, type Sentence } from "./sentences";
+import { howBrightnessChanges } from "./variability";
+import { tooBrightForWhiteDwarf } from "./white-dwarf";
 
 /** What the panel says about a star, in sentences. */
 export interface Description {
   /** The kind of star SIMBAD lists it as, such as "A young star". */
   kind?: string;
   /** How far away it is, or why its distance doesn't apply. */
-  where: string;
-  /** What it is: its kind, and how hot, wide and bright it is. */
-  nature?: string;
+  where: Sentence[];
+  /** What it is: how hot, wide and bright, and what its kind means. */
+  nature: Sentence[];
   /** The stars that belong with it, whose catalog is then credited. */
-  companions?: SentencePart[];
-  planets?: string;
+  companions?: Sentence;
+  planets?: Sentence;
   /** What it does: how its brightness changes, and how fast it moves. */
-  behavior?: string;
-  /** The combination of observations in the development report. */
-  rule?: string;
+  behavior: Sentence[];
   /** How well its distance is known, and the range the dashed line shows. */
   certainty?: string;
 }
 
-/** The description's paragraphs, in the order the reader sees them. */
-export function paragraphsOf({
+const inOrder = ({
   where,
   nature,
   companions,
   planets,
   behavior,
-}: Description): SentencePart[][] {
-  const text = (sentence?: string) => (sentence ? [{ text: sentence }] : []);
-  const around =
-    companions && planets
-      ? [...companions, { text: ` ${planets}` }]
-      : (companions ?? text(planets));
-  return [text(where), text(nature), around, text(behavior)].filter(
-    (paragraph) => paragraph.length,
+}: Description) => [where, nature, present([companions, planets]), behavior];
+
+/** The description's paragraphs, in the order the reader sees them. */
+export const paragraphsOf = (description: Description) =>
+  inOrder(description)
+    .filter((sentences) => sentences.length)
+    .map(paragraph);
+
+/** The rules that chose the sentences, for the development report. */
+export const rulesOf = (description: Description) =>
+  present(
+    inOrder(description)
+      .flat()
+      .map(({ rule }) => rule),
   );
-}
 
 export function describeStar(
   star: ChosenStar,
   object: Photographed,
 ): Description {
   const { details } = star;
-  const kind = tooBrightForWhiteDwarf(star) ? undefined : listedKind(details);
   const notAStar = whyNotAStar(details);
-  if (notAStar) {
-    const description: Description = { kind, where: notAStar };
-    if (import.meta.env.DEV) description.rule = "Galaxy identification";
-    return description;
-  }
+  if (notAStar)
+    return {
+      kind: labelOf(details),
+      where: [{ rule: "Galaxy identification", text: notAStar }],
+      nature: [],
+      behavior: [],
+    };
 
-  const distinction = details?.distinction;
-  const location = distinction && distinctions[distinction];
+  const where: Sentence = { text: whereIs(star, object) };
+  const certainty = distanceCertainty(star);
+  if (!details) return { where: [where], nature: [], behavior: [], certainty };
+
+  const { distinction, variable } = details;
   const redDwarf = isRedDwarf({ ...star, distance: star.likely });
-  const nature = natureOf(star, {
-    redDwarf,
-    varies: changesBrightness(details),
-  });
-  const companions = details && companionsSentence(details, { redDwarf });
-  const planets = details && planetsSentence(details);
-  // The sentence about its planets already says that they dim it.
-  const change =
-    planets && details?.variable === "EP"
-      ? undefined
-      : howBrightnessChanges(details);
-  const motion = motionSentence(star);
-  const description: Description = {
-    // The sentences about its motion and about red dwarfs say the same as
-    // these kinds.
-    kind:
-      (motion && details?.kind === "PM*") ||
-      (redDwarf && details?.kind === "LM*")
+  const nature = natureOf(details, redDwarf);
+  const planets = sentence("Planets", planetsSentence(details));
+  const change = sentence(
+    `Variability ${variable ?? details.kind}`,
+    howBrightnessChanges(details),
+  );
+  const motion = sentence("Motion", motionSentence(star));
+
+  // What another sentence already says, or shows to be wrong, is left out.
+  const wrongKind = tooBrightForWhiteDwarf(star);
+  const labelRepeats =
+    (details.kind === "PM*" && motion) || (details.kind === "LM*" && redDwarf);
+  const kind = knownKind(details.kind);
+  const meaningRepeats =
+    kind?.meansOnlyAlone && (nature.length > 0 || change !== undefined);
+  const planetDimsStar = planets && variable === "EP";
+
+  return {
+    kind: wrongKind || labelRepeats ? undefined : labelOf(details),
+    where: present([
+      where,
+      distinction && { rule: distinction, text: DISTINCTIONS[distinction] },
+    ]),
+    nature: present([
+      ...nature,
+      wrongKind || meaningRepeats
         ? undefined
-        : kind,
-    where: [whereIs(star, object), location].filter(Boolean).join(" "),
-    nature: nature.text,
-    companions,
+        : sentence(`Classification ${details.kind}`, kind?.means),
+    ]),
+    companions: sentence(
+      "Companions",
+      companionsSentence(details, { redDwarf }),
+    ),
     planets,
-    behavior: [change, motion].filter(Boolean).join(" ") || undefined,
-    certainty: distanceCertainty(star),
+    behavior: present([planetDimsStar ? undefined : change, motion]),
+    certainty,
   };
-  if (import.meta.env.DEV) {
-    description.rule =
-      [
-        distinction,
-        ...nature.rules,
-        companions && "Companions",
-        planets && "Planets",
-        change && "Variability " + (details?.variable ?? details?.kind),
-        motion && "Motion",
-      ]
-        .filter(Boolean)
-        .join(" + ") || undefined;
-  }
-  return description;
 }
 
-const whyNotAStar = (details?: StarDetails) =>
-  whyNotAStarInGaia(details) ?? whyNotAStarInSimbad(details);
+/** What SIMBAD lists the object as, such as "A young star" or "A galaxy". */
+function labelOf(details?: StarDetails) {
+  if (!details?.kind) return undefined;
+  const label = galaxyLabel(details) ?? kindLabel(details.kind);
+  return label && label[0].toUpperCase() + label.slice(1);
+}
 
 export function stellarRange(star: ChosenStar) {
   return whyNotAStar(star.details) ? undefined : star;
@@ -130,7 +135,7 @@ export function starTag(star: ChosenStar) {
   );
 }
 
-const distinctions = {
+const DISTINCTIONS = {
   nearest: "Probably the nearest star here with a reliable distance.",
   near: "It’s closer to us than 99% of the stars here with reliable distances.",
   bright:

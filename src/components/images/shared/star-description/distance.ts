@@ -5,6 +5,7 @@ import {
   MEASURED_ROUGHLY,
   parallaxStrength,
 } from "@/utils/stellar-distance";
+import { withCommas } from "@/utils/number-words";
 import { FARTHEST_SAVED } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 
@@ -40,7 +41,7 @@ function roundedTo(lightYears: number, uncertainty: number, finest: number) {
 
 /** A number of light-years written out, as "2,870", rounded as coarsely as its uncertainty. */
 export const roughly = (lightYears: number, uncertainty = 0, finest = 10) =>
-  roundedTo(lightYears, uncertainty, finest).toLocaleString("en-US");
+  withCommas(roundedTo(lightYears, uncertainty, finest));
 
 /**
  * A star's distance written out as `roughly` writes it, or as "more than
@@ -68,7 +69,7 @@ const uncertaintyOf = ({
 export function distanceTag(star: ChosenStar) {
   if (!isEstimated(star))
     return `${starDistanceInWords(star.likely, uncertaintyOf(star))} ly`;
-  const [from, to] = rangeEnds(star).map((end) => end.toLocaleString("en-US"));
+  const [from, to] = rangeEnds(star).map(withCommas);
   return star.farthest >= FARTHEST_SAVED
     ? `more than ${from} ly`
     : `${from}–${to} ly`;
@@ -78,12 +79,16 @@ export function distanceTag(star: ChosenStar) {
 const endsOf = ({ distance, between = [distance, distance] }: Photographed) =>
   between;
 
+const IN_OUR_GALAXY = "in the Milky Way";
+const asFarAs = (object: Photographed) =>
+  `possibly as far away as ${object.name}`;
+
 /** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
 function besideObject(star: ChosenStar, object: Photographed) {
   const { likely, nearest, farthest } = star;
   // Another galaxy's distance is known to far less than the star's, so how
   // far in front of it the star is would be false precision.
-  if (object.galaxy) return "in the Milky Way";
+  if (object.galaxy) return IN_OUR_GALAXY;
   // A distance saved as the farthest one can be may be any distance farther.
   if (likely >= FARTHEST_SAVED) return `far behind ${object.name}`;
   // How far the star is from the object is rounded no finer than the
@@ -93,8 +98,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
   const objectStep = 10 ** Math.floor(Math.log10(objectDistance)) / 10;
   const apart = Math.abs(objectDistance - likely);
   const inRange = nearest <= back && front <= farthest;
-  if (inRange || apart < objectStep / 2)
-    return `possibly as far away as ${object.name}`;
+  if (inRange || apart < objectStep / 2) return asFarAs(object);
   const side = likely < objectDistance ? "in front of" : "behind";
   // The star's own distance is so uncertain that how far it is from the
   // object would be little more than a guess.
@@ -137,7 +141,7 @@ function rangeInWords(star: ChosenStar) {
   const [from, to] = rangeEnds(star).map((end) =>
     end >= FARTHEST_SAVED
       ? `more than ${roughly(FARTHEST_SAVED)}`
-      : end.toLocaleString("en-US"),
+      : withCommas(end),
   );
   return `${from} to ${to} ${LIGHT_YEARS}`;
 }
@@ -147,12 +151,12 @@ function rangeInWords(star: ChosenStar) {
  * by the range as it's written, so the sentence agrees with its own numbers.
  */
 function rangeBesideObject(star: ChosenStar, object: Photographed) {
-  if (object.galaxy) return "in the Milky Way";
+  if (object.galaxy) return IN_OUR_GALAXY;
   const [from, to] = rangeEnds(star);
   const [front, back] = endsOf(object);
   if (from > back) return `behind ${object.name}`;
   if (to < front) return `in front of ${object.name}`;
-  return `possibly as far away as ${object.name}`;
+  return asFarAs(object);
 }
 
 /** How far away a star is, from Earth and from the photographed object. */
@@ -193,11 +197,11 @@ export function distanceCertainty(star: ChosenStar) {
     return `The dashed line shows the uncertainty in distance, from ${range}.`;
   }
   const strength = parallaxStrength(details);
-  if (strength >= MEASURED_WELL) {
-    return `Gaia measured the distance well. The dashed line spans ${range}.`;
-  }
-  if (strength >= MEASURED_ROUGHLY) {
-    return `Gaia measured the distance roughly. The dashed line spans ${range}.`;
-  }
-  return `Gaia could only just measure the distance. The dashed line spans ${range}.`;
+  const howWell =
+    strength >= MEASURED_WELL
+      ? "measured the distance well"
+      : strength >= MEASURED_ROUGHLY
+        ? "measured the distance roughly"
+        : "could only just measure the distance";
+  return `Gaia ${howWell}. The dashed line spans ${range}.`;
 }

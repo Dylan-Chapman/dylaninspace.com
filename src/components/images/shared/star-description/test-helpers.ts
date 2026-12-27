@@ -2,7 +2,7 @@
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { measurementsOf } from "./measurements";
-import { textOf } from "./companions";
+import { paragraph, textOf, type Sentence } from "./sentences";
 import { describeStar } from "./summary";
 import { gaiaTemperature } from "./temperature";
 
@@ -27,16 +27,18 @@ export function star(
 // The panel keeps "light-years" on one line with an invisible word joiner,
 // which is left out here so the sentences read as they're typed.
 const plain = (text?: string) => text?.replaceAll("\u2060", "");
+const inWords = (sentences: Sentence[]) =>
+  textOf(paragraph(sentences)) || undefined;
 export const said = (chosen: ChosenStar) => {
   const { kind, where, nature, companions, planets, behavior, certainty } =
     describeStar(chosen, rosette);
   return {
     kind,
-    where: plain(where)!,
-    nature,
-    companions: companions && textOf(companions),
-    planets,
-    behavior,
+    where: plain(inWords(where))!,
+    nature: inWords(nature),
+    companions: companions && inWords([companions]),
+    planets: planets && inWords([planets]),
+    behavior: inWords(behavior),
     certainty: plain(certainty),
   };
 };
@@ -58,7 +60,7 @@ function kindOf<Kind extends string>(
 
 /** Which observation the test is checking in the summary. */
 export const extraSentence = (chosen: ChosenStar) => {
-  const { nature, behavior } = describeStar(chosen, rosette);
+  const { nature, behavior } = said(chosen);
   if (behavior) return "brightness changes";
   return kindOf(nature, [
     ["hot by its spectral type", /spectrum/],

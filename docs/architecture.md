@@ -44,7 +44,9 @@ src/components/images/     an image's page: the image card, the list of images (
                            address and hints, the numbering and finding of what the reader can
                            choose, rings and names, the stars and how they're drawn, and
                            star-description/, which writes the panel's sentences and details about
-                           a star, one module for each thing it describes
+                           a star, one module for each thing it describes. kinds.ts holds all the
+                           wording for each kind of star, and summary.ts puts the sentences in order
+                           and leaves out what another one already says
 src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
                            moments. landscape/ holds the recording drawn in 3D, which loads only
                            when the viewer opens, and the still drawing for the preview

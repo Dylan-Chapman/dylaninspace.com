@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Companion } from "@/utils/stars";
-import { companionsSentence, textOf } from "./companions";
+import { companionsSentence } from "./companions";
+import { textOf } from "./sentences";
 
 const at = { ra: 79.85, dec: 33.98 };
 const sentence = (companions?: Companion[], kind?: string) =>

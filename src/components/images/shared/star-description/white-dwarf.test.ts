@@ -1,18 +1,6 @@
 import { expect, it } from "vitest";
-import { explainKind, tooBrightForWhiteDwarf } from "./classification";
+import { tooBrightForWhiteDwarf } from "./white-dwarf";
 import { star } from "./test-helpers";
-
-it("keeps independent context and skips repeated explanations", () => {
-  expect(explainKind("Y*O", { hasObservation: true })).toBeUndefined();
-  expect(explainKind("WD*", { hasObservation: true })).toContain("core");
-});
-
-it("explains confirmed kinds and leaves candidates and unknown kinds alone", () => {
-  expect(explainKind("C*")).toContain("carbon");
-  expect(explainKind("No*")).toContain("white dwarf");
-  for (const kind of ["C*?", "WD?", "*", undefined])
-    expect(explainKind(kind)).toBeUndefined();
-});
 
 it("doubts a white dwarf that gives off as much light as an ordinary star", () => {
   const measured = { kind: "WD*", parallax: 5, parallaxError: 0.02 };

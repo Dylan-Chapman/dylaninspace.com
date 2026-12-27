@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { StarDetails } from "@/utils/stars";
-import { textOf } from "./companions";
-import { describeStar, paragraphsOf, starTag, stellarRange } from "./summary";
+import { textOf } from "./sentences";
+import {
+  describeStar,
+  paragraphsOf,
+  rulesOf,
+  starTag,
+  stellarRange,
+} from "./summary";
 import { measurementsOf } from "./measurements";
 import { inFront, said, star, wellMeasured } from "./test-helpers";
 
@@ -40,13 +46,16 @@ it("groups observations together in the development report", () => {
     temperature: 3800,
     variable: "LPV",
   });
-  expect(describeStar(source, object).rule).toBe(
-    "near + Cool star + Classification RG* + Variability LPV",
-  );
-  expect(describeStar(star({ kind: "G?" }), object).rule).toBe(
-    "Galaxy identification",
-  );
-  expect(describeStar(star(), object).rule).toBeUndefined();
+  const rules = (chosen: typeof source) =>
+    rulesOf(describeStar(chosen, object));
+  expect(rules(source)).toEqual([
+    "near",
+    "Cool star",
+    "Classification RG*",
+    "Variability LPV",
+  ]);
+  expect(rules(star({ kind: "G?" }))).toEqual(["Galaxy identification"]);
+  expect(rules(star())).toEqual([]);
 });
 
 it("puts where a star is first, then what it is, what's around it, and what it does", () => {
@@ -84,6 +93,14 @@ it("says how fast a star moves in place of only saying that it does", () => {
   expect(kind).toBeUndefined();
   expect(behavior).toContain("full Moon");
   expect(said(star({ kind: "PM*" })).kind).toContain("moving quickly");
+});
+
+it("says what being young means only when there's nothing else to say", () => {
+  expect(said(star({ kind: "Y*O" })).nature).toContain("gathering gas");
+  for (const fact of [{ temperature: 3800 }, { variable: "ECL" }])
+    expect(said(star({ kind: "Y*O", ...fact })).nature ?? "").not.toContain(
+      "gathering gas",
+    );
 });
 
 it("says once that a planet dims its star", () => {

@@ -1,4 +1,4 @@
-/** Writing counts in running text, in words when they're small. */
+/** Writing numbers in running text, in words when they're small counts. */
 
 const WORDS = [
   "zero",
@@ -16,4 +16,7 @@ const WORDS = [
 
 /** A count in words up to ten, such as "six", and in digits above it, such as "20". */
 export const countInWords = (count: number) =>
-  WORDS[count] ?? count.toLocaleString("en-US");
+  WORDS[count] ?? withCommas(count);
+
+/** A number in digits, with commas between the thousands, such as "1,520". */
+export const withCommas = (number: number) => number.toLocaleString("en-US");

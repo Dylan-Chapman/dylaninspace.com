@@ -1,9 +1,10 @@
 /** The rows of the star panel's details, and the links to look the star up. */
 import { simbadPageHref, vizierPageHref } from "@/utils/archive-hosts";
+import { withCommas } from "@/utils/number-words";
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { fitsPoorly } from "@/utils/stellar-distance";
-import { nameOf } from "./simbad";
+import { nameOf } from "./names";
 import { gaiaTemperature, temperatureFromType } from "./temperature";
 import { variesLike } from "./variability";
 
@@ -93,7 +94,7 @@ export function measurementsOf({
     papers:
       papers === undefined
         ? undefined
-        : `${papers.toLocaleString("en-US")} ${papers === 1 ? "paper" : "papers"}`,
+        : `${withCommas(papers)} ${papers === 1 ? "paper" : "papers"}`,
   };
 }
 
@@ -137,21 +138,19 @@ function describeSpectrum(type: string) {
   return type + " (" + luminosityClasses[luminosity] + ")";
 }
 
-const kelvin = (t: number) => t.toLocaleString("en-US");
-
 function temperatureInWords(details: StarDetails) {
   if (temperatureFromType(details)) return undefined;
   const temperature = gaiaTemperature(details);
   if (!temperature) return undefined;
   if ("either" in temperature) {
     const [cooler, hotter] = temperature.either;
-    return `${kelvin(cooler)} K or ${kelvin(hotter)} K (two estimates that disagree)`;
+    return `${withCommas(cooler)} K or ${withCommas(hotter)} K (two estimates that disagree)`;
   }
   if (temperature.range) {
     const [low, high] = temperature.range;
-    return `${kelvin(low)}–${kelvin(high)} K`;
+    return `${withCommas(low)}–${withCommas(high)} K`;
   }
-  return `${kelvin(temperature.kelvin)} K`;
+  return `${withCommas(temperature.kelvin)} K`;
 }
 
 /** Use each Gaia release's own number for the star. */

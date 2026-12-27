@@ -14,6 +14,7 @@ import { starDetailsFileOf, starFileOf, starsHref } from "@/astronomy";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
+import { withCommas } from "@/utils/number-words";
 
 export async function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -111,8 +112,7 @@ const button =
       <p class="label text-ink-muted">
         <span class="text-sage-300">◯</span> in front of the nebula ·
         <span class="text-clay-400">◯</span> behind it, at{" "}
-        {distance.toLocaleString("en-US")} light-years ·{" "}
-        <output id="shown"></output>
+        {withCommas(distance)} light-years · <output id="shown"></output>
       </p>
     </form>
 
@@ -142,6 +142,7 @@ const button =
 </Base>
 
 <script>
+  import { withCommas } from "@/utils/number-words";
   import { readStars } from "@/utils/stars";
 
   const form = document.querySelector<HTMLFormElement>("#controls")!;
@@ -187,8 +188,7 @@ const button =
       context.strokeStyle = stars.distance[i] < nebula ? inFront : behind;
       context.stroke();
     }
-    form.querySelector("#shown")!.textContent =
-      `${shown.toLocaleString("en-US")} stars`;
+    form.querySelector("#shown")!.textContent = `${withCommas(shown)} stars`;
   }
 
   form.addEventListener("input", draw);

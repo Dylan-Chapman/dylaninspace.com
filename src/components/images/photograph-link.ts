@@ -5,7 +5,7 @@ import {
   type StarDetails,
   type Stars,
 } from "@/utils/stars";
-import { withGreekLetters } from "./shared/star-description/simbad";
+import { withGreekLetters } from "./shared/star-description/names";
 import type { Group, SkyPoint } from "./shared/group";
 import {
   depthAddressOf,

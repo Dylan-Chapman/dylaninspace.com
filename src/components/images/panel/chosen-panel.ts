@@ -10,9 +10,9 @@ import {
   MEASUREMENTS,
   type Measurement,
 } from "../shared/star-description/measurements";
-import { type SentencePart } from "../shared/star-description/companions";
+import type { SentencePart } from "../shared/star-description/sentences";
 import { planetPage } from "../shared/star-description/planets";
-import { nameOf } from "../shared/star-description/simbad";
+import { nameOf } from "../shared/star-description/names";
 import { describeStar, paragraphsOf } from "../shared/star-description/summary";
 import { depthAddressOf, photoAddressOf } from "../shared/viewer-address";
 import { panelHeights } from "./panel-height";

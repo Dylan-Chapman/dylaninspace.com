@@ -7,10 +7,11 @@ import {
   starsWithDetails,
 } from "@/astronomy";
 import { starAt } from "@/components/images/shared/star-description/chosen-star";
-import { textOf } from "@/components/images/shared/star-description/companions";
+import { textOf } from "@/components/images/shared/star-description/sentences";
 import {
   describeStar,
   paragraphsOf,
+  rulesOf,
   starTag,
 } from "@/components/images/shared/star-description/summary";
 
@@ -33,8 +34,8 @@ export const GET: APIRoute = ({ props }) => {
   details.forEach((detail, i) => {
     const star = starAt(stars, i, detail);
     const description = describeStar(star, main);
-    const { kind, rule } = description;
-    const key = rule ?? kind ?? "Distance only";
+    const { kind } = description;
+    const key = rulesOf(description).join(" + ") || kind || "Distance only";
     const lines = groups.get(key) ?? [];
     lines.push(
       [

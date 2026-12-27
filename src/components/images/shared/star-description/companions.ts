@@ -1,28 +1,20 @@
 /** Say which stars belong with a star, with a link to each one the reader can go to. */
-import type { Companion, StarDetails } from "@/utils/stars";
+import type { StarDetails } from "@/utils/stars";
 import { countInWords } from "@/utils/number-words";
-import { withGreekLetters } from "./simbad";
-
-/** A stretch of a sentence, which links to a star when `at` says where one is. */
-export interface SentencePart {
-  text: string;
-  at?: Companion["at"];
-}
-
-// Kinds that already say the star is more than one, without naming the others.
-const TOO_CLOSE_TO_SEE_APART = new Set(["SB*", "EB*", "El*"]);
-const MORE_THAN_ONE = new Set([...TOO_CLOSE_TO_SEE_APART, "**"]);
+import { knownKind } from "./kinds";
+import { withGreekLetters } from "./names";
+import type { SentencePart } from "./sentences";
 
 export function companionsSentence(
-  { companions, kind = "" }: StarDetails,
+  { companions, kind }: StarDetails,
   { redDwarf = false } = {},
 ): SentencePart[] | undefined {
   if (!companions) return undefined;
+  const another = knownKind(kind)?.closePair;
   // A companion that isn't shown may be the one the star's kind already
   // mentions.
-  if (MORE_THAN_ONE.has(kind) && !companions.some(({ at }) => at))
+  if ((another || kind === "**") && !companions.some(({ at }) => at))
     return undefined;
-  const another = TOO_CLOSE_TO_SEE_APART.has(kind);
   if (companions.length === 1) {
     const [{ name, at, redDwarf: smallCompanion }] = companions;
     const what = smallCompanion
@@ -62,6 +54,3 @@ const inList = (parts: SentencePart[]): SentencePart[] =>
     .map(({ type, value }) =>
       type === "element" ? parts[Number(value)] : { text: value },
     );
-
-export const textOf = (parts: SentencePart[]) =>
-  parts.map(({ text }) => text).join("");
