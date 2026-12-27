@@ -16,6 +16,7 @@ import {
 } from "@/entries";
 import {
   catalogOf,
+  distantLightsOf,
   hasTripSky,
   labelChoicesOf,
   outlinesToEditOf,
@@ -130,6 +131,7 @@ const names = withSharplessName(object?.names ?? [], catalogSize);
       ? {
           starless: depth.starless,
           stars: starsHref(entry),
+          distantLights: distantLightsOf(entry),
           details: starDetailsFileOf(entry) && starDetailsHref(entry),
           sky: hasTripSky(entry) ? tripSkyHref(entry) : undefined,
           distance,

@@ -8,6 +8,7 @@ package-lock.json
 
 # written by npm run stars
 **/star-details.json
+**/distant-lights.json
 
 # written by npm run catalog
 **/catalog.json

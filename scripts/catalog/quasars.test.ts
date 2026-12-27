@@ -39,12 +39,12 @@ const rows = [
 const light: QuasarLightRow = {
   source_id: "1511855775639650304",
   phot_g_mean_mag: 17.5,
-  bp_rp: 0.4,
   parallax: 0.05,
   parallax_error: 0.1,
 };
-const found = (measured: QuasarLightRow[], from = rows) =>
-  quasarsBehind(from, measured, northUp, 2000, 1500);
+const pinwheel = { listed: ["M 101"], distance: 21_000_000 };
+const found = (measured: QuasarLightRow[], from = rows, inFront = pinwheel) =>
+  quasarsBehind(from, measured, northUp, 2000, 1500, inFront);
 
 describe("which of SIMBAD's galaxies are quasars", () => {
   const listed = (Type: string, arcsecondsNorth = 0) => ({
@@ -77,9 +77,9 @@ describe("asking Gaia how bright the quasars are", () => {
 });
 
 describe("the quasars behind the photographed object", () => {
-  it("have the brightness and color Gaia measured, and no size", () => {
+  it("have the brightness Gaia measured, and no size", () => {
     const [quasar] = found([light]);
-    expect(quasar.quasar).toEqual({ magnitude: 17.5, color: 0.4 });
+    expect(quasar.magnitude).toBe(17.5);
     expect(quasar).not.toHaveProperty("major");
     expect(quasar.x).toBeCloseTo(1000);
   });
@@ -92,6 +92,16 @@ describe("the quasars behind the photographed object", () => {
 
   it("leave out one with a parallax Gaia could measure, which is a star", () => {
     expect(found([{ ...light, parallax: 1.773 }])).toEqual([]);
+  });
+
+  it("leave out one the entry lists, such as the photographed object itself", () => {
+    const listed = ["[VV96] J140000.0+540000"];
+    expect(found([light], rows, { listed, distance: 21_000_000 })).toEqual([]);
+  });
+
+  it("leave out one less than twice as far away as the photographed object", () => {
+    const distance = 5_000_000_000;
+    expect(found([light], rows, { listed: [], distance })).toEqual([]);
   });
 
   it("leave out one Gaia didn't measure, or past the photograph's edges", () => {

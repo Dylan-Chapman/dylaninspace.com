@@ -1,12 +1,16 @@
 /** Finding the galaxies far behind the photographed object, which its photograph may show too. */
-import type { GalaxyBehind } from "../../src/utils/galaxies-behind.ts";
+import type {
+  GalaxyBehind,
+  ObjectBehind,
+} from "../../src/utils/galaxies-behind.ts";
 import { readableName } from "../../src/utils/object-size.ts";
 import { skyToPixel, type PlateSolve } from "../../src/utils/stars.ts";
 import {
-  aroundPhotograph,
+  arcsecondsApart,
   bestNamed,
   inPhotograph,
   isOnPhotograph,
+  vizierCircle,
 } from "./field.ts";
 import { lightTravelYears, lightYearsAcross } from "./redshift.ts";
 
@@ -83,12 +87,10 @@ const MOST_LIGHT_YEARS_ACROSS = 250_000;
 
 /** The query for the galaxies SDSS measured in the photograph, large enough to keep. */
 export function sdssQuery(solve: PlateSolve, width: number, height: number) {
-  const { ra, dec, radius } = aroundPhotograph(solve, width, height);
   const smallestRadius = (SMALLEST * 60) / LENGTH_PER_PETROSIAN_RADIUS;
   return [
     "-source=V/154/sdss16",
-    `-c=${ra.toFixed(5)}${dec < 0 ? "-" : "%2B"}${Math.abs(dec).toFixed(5)}`,
-    `-c.rd=${radius.toFixed(4)}`,
+    vizierCircle(solve, width, height),
     "class=3",
     `rPrad=%3E${smallestRadius.toFixed(2)}`,
     "-out=RA_ICRS,DE_ICRS,rPrad,e_rPrad,rdVell,rPA",
@@ -103,16 +105,13 @@ export function sdssQuery(solve: PlateSolve, width: number, height: number) {
  * it is.
  */
 export function sizedFromSdss(rows: BehindRow[], sdss: SdssRow[]): SizedRow[] {
-  const arcsecondsApart = (row: BehindRow, measured: SdssRow) =>
-    Math.hypot(
-      (row.ra - measured.RA_ICRS) * Math.cos((row.dec * Math.PI) / 180),
-      row.dec - measured.DE_ICRS,
-    ) * 3600;
+  const apart = (row: BehindRow, { RA_ICRS: ra, DE_ICRS: dec }: SdssRow) =>
+    arcsecondsApart(row, { ra, dec });
   return rows.flatMap((row): SizedRow[] => {
     if (row.galdim_majaxis !== null) return [row];
     const nearest = sdss
-      .filter((measured) => arcsecondsApart(row, measured) <= MATCH_ARCSECONDS)
-      .sort((a, b) => arcsecondsApart(row, a) - arcsecondsApart(row, b))[0];
+      .filter((measured) => apart(row, measured) <= MATCH_ARCSECONDS)
+      .sort((a, b) => apart(row, a) - apart(row, b))[0];
     if (!nearest || nearest.e_rPrad === null || nearest.e_rPrad < 0) return [];
     const major = (nearest.rPrad * LENGTH_PER_PETROSIAN_RADIUS) / 60;
     if (lightYearsAcross(major, row.rvz_redshift) > MOST_LIGHT_YEARS_ACROSS)
@@ -137,25 +136,34 @@ export function sizedFromSdss(rows: BehindRow[], sdss: SdssRow[]): SizedRow[] {
 /** A galaxy behind the photographed object, with where it is on the photograph in pixels. */
 export type FoundBehind = GalaxyBehind & { x: number; y: number };
 
+/** What a photograph shows that nothing behind it can be: the objects its entry lists, by SIMBAD's main names, and how many light-years away the photographed one is. */
+export interface InFront {
+  listed: string[];
+  distance: number;
+}
+
+/** Whether an object is at least twice as far away as the photographed one, and isn't one the entry lists. */
+export const isFarBehind = (
+  { simbad, lightTravelYears }: ObjectBehind,
+  { listed, distance }: InFront,
+) => !listed.includes(simbad) && lightTravelYears >= 2 * distance;
+
 /**
  * The galaxies on the photograph that are at least twice as far away as the
- * photographed object, `distance` light-years away, and large enough to see,
- * leaving out those the entry lists by their main names in `listed`, nearest
- * first. Each is called by its name in the best of `CATALOGS`.
+ * photographed object and large enough to see, leaving out those the entry
+ * lists, nearest first. Each is called by its name in the best of `CATALOGS`.
  */
 export function galaxiesBehind(
   rows: SizedRow[],
   solve: PlateSolve,
   width: number,
   height: number,
-  { listed, distance }: { listed: string[]; distance: number },
+  inFront: InFront,
 ): FoundBehind[] {
   return bestNamed(rows, CATALOGS)
     .filter(
       (row): row is SizedRow & { galdim_majaxis: number } =>
-        !listed.includes(row.main_id) &&
-        row.galdim_majaxis !== null &&
-        row.galdim_majaxis >= SMALLEST,
+        row.galdim_majaxis !== null && row.galdim_majaxis >= SMALLEST,
     )
     .map((row) => {
       const [x, y] = skyToPixel(solve, row.ra, row.dec);
@@ -176,8 +184,7 @@ export function galaxiesBehind(
     })
     .filter(
       (galaxy) =>
-        isOnPhotograph(galaxy, width, height) &&
-        galaxy.lightTravelYears >= 2 * distance,
+        isOnPhotograph(galaxy, width, height) && isFarBehind(galaxy, inFront),
     )
     .sort((a, b) => a.redshift - b.redshift);
 }

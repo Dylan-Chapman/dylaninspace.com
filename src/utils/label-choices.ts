@@ -2,7 +2,7 @@
 
 /** Each list names objects and stars by their main names in SIMBAD. */
 export interface LabelChoices {
-  /** Galaxies behind that the site leaves out, such as one the photograph doesn't show clearly. */
+  /** Galaxies and quasars behind that the site leaves out, such as one the photograph doesn't show clearly. */
   hidden?: string[];
   /** Objects and stars whose names go below their rings when there's room, rather than above, so they don't cover something worth seeing. */
   namesBelow?: string[];

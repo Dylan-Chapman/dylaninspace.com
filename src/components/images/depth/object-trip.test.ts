@@ -59,6 +59,7 @@ const scene: Scene = {
   photograph: [],
   starless: [],
   stars: "stars.bin",
+  distantLights: [],
   distance: 1500,
   name: "the Flaming Star Nebula",
   plateSolve: {

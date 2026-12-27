@@ -8,7 +8,6 @@ import {
   type MainObject,
   type ObjectInView,
   type OtherObject,
-  type QuasarLight,
 } from "./other-objects.ts";
 import type { PlateSolve } from "./stars.ts";
 
@@ -38,7 +37,7 @@ export interface GalaxyBehind extends Behind {
 
 /** A quasar far behind the photographed object, a point of light with no size, saved in behind.json with the galaxies. */
 export interface QuasarBehind extends Behind {
-  quasar: QuasarLight;
+  quasar: true;
 }
 
 export type ObjectBehind = GalaxyBehind | QuasarBehind;
@@ -231,7 +230,7 @@ export function behindInView(
           kind: "Quasar",
           text: describeQuasar(object),
           details: { redshift },
-          quasar: object.quasar,
+          quasar: true,
         }
       : {
           kind: "Distant galaxy",

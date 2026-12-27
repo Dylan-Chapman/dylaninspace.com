@@ -16,6 +16,7 @@ import {
   readStarsHeader,
   STARS_HEADER_BYTES,
   STARS_PER_GROUP,
+  type DistantLight,
   type StarDetails,
 } from "@/utils/stars";
 import { depthLayers, type DepthLayers } from "@/utils/depth-layers";
@@ -69,6 +70,14 @@ function checkPlacedOn(file: string, { width, height }: Size) {
 }
 /** The address the browser fetches an image's stars from. */
 export const starsHref = (image: ImageEntry) => `${imageHref(image)}/stars.bin`;
+
+/** The points of light beyond our galaxy that `npm run stars` found missing from an image's starless photograph. */
+export function distantLightsOf(image: ImageEntry): DistantLight[] {
+  const stars = starFileOf(image);
+  if (!stars) return [];
+  const file = path.join(path.dirname(stars), "distant-lights.json");
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+}
 
 /**
  * Whether an image's 3D view starts with a trip in from the ground: it needs

@@ -195,9 +195,9 @@ After "Its light", a line labeled "Also in view" names the other galaxies and ne
 It groups them by how far away they are compared with the photographed object, nearest first, such as "NGC 5477 and NGC 5474 lie about as far away as the Pinwheel Galaxy; NGC 5485 lies about four times as far away."
 The comparison is there because objects that look close together in a photograph are often far apart, and it names the photographed object only in the first group, so the line doesn't repeat it.
 A second sentence counts the galaxies far behind the photographed object that show in the photograph, and says how long ago we see them as they were rather than how far away they are, such as "Far behind the Pinwheel Galaxy are 18 more galaxies, seen as they were roughly 83 million to 1.2 billion years ago."
-A third does the same for the quasars, and says what they are, since "quasar" is a word many readers know without knowing its meaning.
 It gives time rather than distance because, for galaxies that far away, how long their light has traveled and how far away they are now differ, and the time is the part that surprises a reader.
 The years are "roughly" because a galaxy's own motion adds to its redshift, and how fast the universe expands is still uncertain.
+A third does the same for the quasars, and says what they are, since "quasar" is a word many readers know without knowing its meaning.
 The line stays short and the names aren't links, so the row reads as calmly as the others; where each object is, what kind it is and its link to SIMBAD are in the viewer, one step away.
 Under it, a scrap of rose paper, "Show them on the photograph", opens the viewer with the objects labeled.
 When there's only one, the scrap reads "Show it on the photograph" and opens the viewer with that object chosen instead, so its name and panel show: a galaxy behind gets a ring but no name among the labels, and a lone ring is easy to miss on a large photograph.

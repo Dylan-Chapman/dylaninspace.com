@@ -1,7 +1,7 @@
 /**
- * What's chosen about the viewer's labels: which galaxies behind are hidden
- * and which names go below their rings. In the dev server, the panel's
- * buttons change them and save them to the entry's labels.json.
+ * What's chosen about the viewer's labels: which galaxies and quasars behind
+ * are hidden and which names go below their rings. In the dev server, the
+ * panel's buttons change them and save them to the entry's labels.json.
  */
 import {
   LABEL_CHOICES,
@@ -89,7 +89,7 @@ function makeChoices(dialog: HTMLDialogElement) {
     isNameBelow: (simbad?: string) =>
       simbad !== undefined && chosen.namesBelow.has(simbad),
 
-    /** Offers the buttons for what's chosen, or takes them away: hiding only for a galaxy behind, and the side its name goes on for anything SIMBAD names. */
+    /** Offers the buttons for what's chosen, or takes them away: hiding only for a galaxy or quasar behind, and the side its name goes on for anything SIMBAD names. */
     offer(what: Offered | undefined) {
       if (!folder) return;
       offered.hidden = what?.behind ? what.simbad : undefined;

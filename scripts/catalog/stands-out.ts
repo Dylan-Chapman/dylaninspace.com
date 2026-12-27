@@ -7,6 +7,10 @@ export interface Gray {
   height: number;
 }
 
+/** How far the middle of a pixel is from `x`, `y`, where the first pixel's middle is at 0.5, 0.5. */
+const fromPixel = (col: number, row: number, x: number, y: number) =>
+  Math.hypot(col + 0.5 - x, row + 0.5 - y);
+
 /** How clearly something has to stand out to count as showing in the photograph. */
 export const SHOWS = 5;
 
@@ -40,7 +44,7 @@ export function standsOut(
   for (let row = Math.floor(y - outer); row <= Math.ceil(y + outer); row++) {
     for (let col = Math.floor(x - outer); col <= Math.ceil(x + outer); col++) {
       if (row < 0 || row >= height || col < 0 || col >= width) continue;
-      const away = Math.hypot(col - x, row - y);
+      const away = fromPixel(col, row, x, y);
       const value = data[row * width + col];
       if (away <= radius) inner.push(value);
       else if (away >= radius * 2 && away <= outer) ring.push(value);
@@ -59,8 +63,9 @@ export function standsOut(
 
 /**
  * How far the brightest pixel within `radius` pixels of `x`, `y` rises
- * above the sky around it, out of 255, or 0 when something brighter is just
- * past it, since the light there is then a neighboring star's.
+ * above the sky around it, out of 255, or 0 when something as bright is just
+ * past it, since the light there is then a neighboring star's. A star's white
+ * middle is one brightness throughout, so as bright counts, not only brighter.
  */
 export function dotAboveSky(
   { data, width, height }: Gray,
@@ -75,13 +80,13 @@ export function dotAboveSky(
   for (let row = Math.floor(y - outer); row <= Math.ceil(y + outer); row++) {
     for (let col = Math.floor(x - outer); col <= Math.ceil(x + outer); col++) {
       if (row < 0 || row >= height || col < 0 || col >= width) continue;
-      const away = Math.hypot(col - x, row - y);
+      const away = fromPixel(col, row, x, y);
       const value = data[row * width + col];
       if (away <= radius) brightest = Math.max(brightest, value);
       else if (away <= radius * 2) nearby = Math.max(nearby, value);
       else if (away >= radius * 3 && away <= outer) ring.push(value);
     }
   }
-  if (!ring.length || nearby > brightest) return 0;
+  if (!ring.length || nearby >= brightest) return 0;
   return Math.max(0, brightest - median(ring));
 }

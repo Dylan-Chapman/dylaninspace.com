@@ -19,7 +19,7 @@ describe("what a group takes in", () => {
     const quasar = {
       simbad: "QSO B1400+5409",
       behind: true,
-      quasar: { magnitude: 17.5 },
+      quasar: true,
     };
     expect(objectsIn({ behind: true }, [quasar, galaxyBehind])).toEqual([1]);
     expect(objectsIn({ objects: [quasar.simbad] }, [quasar])).toEqual([0]);

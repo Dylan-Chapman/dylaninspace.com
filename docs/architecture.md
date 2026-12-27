@@ -264,6 +264,8 @@ The answers are kept in `fetched/archives/`, one for each query, so running the 
 Before saving, the script checks the plate solve by finding moderately bright stars on the photograph where it puts them.
 It also measures how bright and wide the photograph shows a star, from the light that stars add to the starless photograph, so the 3D view can draw Gaia's stars as this photograph shows them; on a photograph stretched so hard that bright stars have white middles, it measures fainter ones instead.
 
+The starless photograph loses quasars and other bright centers of galaxies with the stars, so the script saves the ones whose light is missing from it as `distant-lights.json`, and the 3D view draws them back on the photograph.
+
 `utils/stars.ts` writes and reads `stars.bin`, so the script and the browser share one definition of the layout; change the layout only there, and bump its version so old files are refused.
 When the image has `star-details.json`, the star check links to `/design/stars/<slug>.txt`, where the dev server groups summaries by the combination of observations.
 The star check at `/design/stars/<slug>` rings each star on the photograph, to look over after fetching: each bright star should sit in the middle of its ring.
@@ -331,7 +333,7 @@ For each of them the script saves the same size, where SIMBAD puts it on the sky
 That middle can lag behind newer measurements, such as Gaia's distances to clusters, so an entry can give an object its own `distance`, which "In the sky", the viewer and the side view all use instead.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
 It then prints the larger named objects in the photograph's frame that the entry leaves out, as suggestions, and finds the galaxies and quasars far behind the photographed object.
-`scripts/catalog/quasars.ts` picks out the quasars by the Million Quasars catalog on VizieR, and asks Gaia for the magnitude and color the 3D view draws them with.
+`scripts/catalog/quasars.ts` picks out the quasars by the Million Quasars catalog on VizieR, and asks Gaia for their parallaxes, to leave out any that are stars.
 Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and catalog number, including the galaxies and quasars behind the photographed object.
 The star script also checks Gaia numbers against a single list of articles it saves for use across photographs.
 When the matches agree, the script saves the title as `wikipedia` with the object's other details, so neither the build nor the reader's browser needs to ask Wikidata.

@@ -70,7 +70,7 @@ export function starMarks(
     objects: ObjectFinder;
     /** What the tag calls each object. */
     objectNames: string[];
-    /** Whether an object is a galaxy behind that's hidden, which only the dev server shows. */
+    /** Whether an object is a galaxy or quasar behind that's hidden, which only the dev server shows. */
     isHidden: (object: number) => boolean;
     /** Whether an object's or a star's name tries below its ring before above it. */
     objectNameBelow: (object: number) => boolean;
@@ -211,9 +211,9 @@ export function starMarks(
   // Names the chosen star or object first, so its tag gets the best place,
   // then the other objects whose middle is on the stage, largest first, then
   // the stars a link shows. On the trip in from the ground, the photograph is
-  // drawn small in the sky, so nothing else is labeled. A galaxy behind gets
-  // its ring, but its name only while it's pointed at, or while its ring is
-  // too large to point at.
+  // drawn small in the sky, so nothing else is labeled. A galaxy or quasar
+  // behind gets its ring, but its name only while it's pointed at, or while
+  // its ring is too large to point at.
   function drawNames(
     aim: number[],
     along: number,

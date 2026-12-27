@@ -1,9 +1,10 @@
 /**
  * Fetches an astrophotography image's stars from Gaia and SIMBAD for its 3D
  * view, and their companions from the Washington Double Star Catalog, and
- * saves them in the entry's folder as stars.bin and star-details.json. Fill in
- * the entry's `plate-solve`, `distance` and `depth` frontmatter first, then
- * run:
+ * saves them in the entry's folder as stars.bin and star-details.json. Also
+ * saves the quasars that the starless photograph lost with the stars, as
+ * distant-lights.json. Fill in the entry's `plate-solve`, `distance` and
+ * `depth` frontmatter first, then run:
  *
  *   npm run stars -- src/content/images/the-rosette-nebula
  *
@@ -21,6 +22,7 @@ import { buildStars } from "./stars/build-stars.ts";
 import { addCompanions } from "./stars/companions.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
+import { distantLights, distantLightsJson } from "./stars/distant-lights.ts";
 import { isLikelyQuasar, isLikelyStar } from "./stars/likely-stars.ts";
 import { measurePhotographedStar } from "./stars/photographed-star.ts";
 import {
@@ -104,11 +106,14 @@ const inFrontOfAGalaxy = depth.galaxy === true;
 const maybeQuasars = inFrontOfAGalaxy
   ? classified
   : classified.filter((row) => row.best_class_name === "AGN");
-const ours = withLookedUp(
+const withChances = withLookedUp(
   classified,
   QUASAR_CHANCE,
   await lookUp(QUASAR_CHANCE, maybeQuasars, "chances of being quasars"),
-).filter((row) => !isLikelyQuasar(row, { inFrontOfAGalaxy }));
+);
+const ours = withChances.filter(
+  (row) => !isLikelyQuasar(row, { inFrontOfAGalaxy }),
+);
 console.log(
   `${classified.length - ours.length} of them are left out as probably quasars${inFrontOfAGalaxy ? ", or stars of the photographed galaxy" : ""}.`,
 );
@@ -167,11 +172,9 @@ const rgb = (file: string) =>
     .toColourspace("srgb")
     .raw()
     .toBuffer({ resolveWithObject: true });
-const measured = measurePhotographedStar(
-  await rgb(photograph),
-  await rgb(resolve(depth.starless)),
-  everyStar,
-);
+const withStars = await rgb(photograph);
+const withoutStars = await rgb(resolve(depth.starless));
+const measured = measurePhotographedStar(withStars, withoutStars, everyStar);
 if (!measured) {
   fail(
     "Too few stars near magnitude 13 stand clear of others on the photograph " +
@@ -228,6 +231,34 @@ fs.writeFileSync(
   path.join(folder, "star-details.json"),
   starDetailsJson(stars),
 );
+
+// The sources already left out as unlikely stars weren't looked up in Gaia's
+// other tables, but SIMBAD may still know one as a quasar.
+const lookedUp = new Set(withChances.map((row) => row.source_id));
+const notLookedUp = withLookedUp(
+  withLookedUp(
+    found.filter((row) => !lookedUp.has(row.source_id)),
+    VARIABILITY,
+    [],
+  ),
+  QUASAR_CHANCE,
+  [],
+);
+const lights = distantLights(
+  [...withChances, ...notLookedUp],
+  simbad,
+  solve,
+  withStars,
+  withoutStars,
+  { inFrontOfAGalaxy },
+);
+const lightsFile = path.join(folder, "distant-lights.json");
+if (lights.length) {
+  fs.writeFileSync(lightsFile, distantLightsJson(lights));
+  console.log(
+    `Saved ${lights.length} quasars and other bright centers of galaxies that the starless photograph is missing to ${lightsFile}.`,
+  );
+} else fs.rmSync(lightsFile, { force: true });
 
 const count = stars.length;
 const listed = stars.filter((star) => star.details.simbad).length;

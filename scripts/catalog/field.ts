@@ -24,16 +24,25 @@ const CATALOGS = ["M ", "NGC ", "IC ", "UGC ", "SH  2-"];
 const SMALLEST = 1;
 
 /** A circle around the photograph that takes in its corners, its radius in degrees. */
-export function aroundPhotograph(
-  solve: PlateSolve,
-  width: number,
-  height: number,
-) {
+function aroundPhotograph(solve: PlateSolve, width: number, height: number) {
   const [ra, dec] = pixelToSky(solve, width / 2, height / 2);
   const radius =
     (Math.hypot(width, height) / 2) * degreesPerPixel(solve) * 1.05;
   return { ra, dec, radius };
 }
+
+/** The same circle, as the part of a VizieR query that asks for only what's in it. */
+export function vizierCircle(solve: PlateSolve, width: number, height: number) {
+  const { ra, dec, radius } = aroundPhotograph(solve, width, height);
+  return `-c=${ra.toFixed(5)}${dec < 0 ? "-" : "%2B"}${Math.abs(dec).toFixed(5)}&-c.rd=${radius.toFixed(4)}`;
+}
+
+type OnTheSky = { ra: number; dec: number };
+
+/** How far apart two nearby points on the sky are, given in degrees. */
+export const arcsecondsApart = (a: OnTheSky, b: OnTheSky) =>
+  Math.hypot((a.ra - b.ra) * Math.cos((a.dec * Math.PI) / 180), a.dec - b.dec) *
+  3600;
 
 /** The ADQL condition for objects in a circle around the photograph that takes in its corners. */
 export function inPhotograph(solve: PlateSolve, width: number, height: number) {

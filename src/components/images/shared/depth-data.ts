@@ -1,9 +1,11 @@
 /** What an image's page gives the viewer for its 3D view, besides the photographs. */
-import type { PlateSolve } from "@/utils/stars";
+import type { DistantLight, PlateSolve } from "@/utils/stars";
 
 export interface DepthData {
   /** Where to fetch the stars. */
   stars: string;
+  /** The points of light beyond our galaxy to draw back on the starless photograph. */
+  distantLights: DistantLight[];
   /**
    * The folder of star details, if the image has them; without them, a star
    * is described by its distance alone.

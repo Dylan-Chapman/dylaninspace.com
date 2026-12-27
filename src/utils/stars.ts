@@ -54,6 +54,18 @@ export function skyToPixel(
   ];
 }
 
+/**
+ * A point of light far beyond our galaxy, such as a quasar, that the starless
+ * photograph lost with the stars: where it is in the photograph's pixels, its
+ * Gaia G magnitude, and its color (BP − RP) when Gaia measured one.
+ */
+export interface DistantLight {
+  x: number;
+  y: number;
+  magnitude: number;
+  color?: number;
+}
+
 /** How large a pixel of the photograph is on the sky, in degrees across a square of the same area. */
 export const degreesPerPixel = ({ CD1_1, CD1_2, CD2_1, CD2_2 }: PlateSolve) =>
   Math.sqrt(Math.abs(CD1_1 * CD2_2 - CD1_2 * CD2_1));

@@ -13,7 +13,9 @@ function photograph(paint: (x: number, y: number) => number | undefined): Gray {
   return { data, width, height };
 }
 const disc = (cx: number, cy: number, r: number, value: number) =>
-  photograph((x, y) => (Math.hypot(x - cx, y - cy) <= r ? value : undefined));
+  photograph((x, y) =>
+    Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r ? value : undefined,
+  );
 
 describe("how clearly something shows against the sky", () => {
   it("doesn't stand out on plain sky", () => {
@@ -55,7 +57,20 @@ describe("how clearly something shows against the sky", () => {
 
 describe("how far a point of light rises above the sky", () => {
   it("is measured from its brightest pixel, however few it covers", () => {
-    expect(dotAboveSky(disc(20, 20, 0.5, 90), 20, 20, 1.6)).toBeCloseTo(70, -1);
+    expect(dotAboveSky(disc(20.5, 20.5, 0.5, 90), 20.5, 20.5, 1.6)).toBeCloseTo(
+      70,
+      -1,
+    );
+  });
+
+  it("finds a point whose brightest pixel is near the edge of the spot", () => {
+    // The pixel's middle is at 21.5, 20.5, which is 1.5 pixels away.
+    const point = disc(21.5, 20.5, 0.5, 90);
+    expect(dotAboveSky(point, 20, 20.5, 1.6)).toBeCloseTo(70, -1);
+  });
+
+  it("is nothing under a star whose white middle covers it", () => {
+    expect(dotAboveSky(disc(20, 20, 6, 255), 20, 20, 1.6)).toBe(0);
   });
 
   it("is next to nothing on plain sky", () => {

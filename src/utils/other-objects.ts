@@ -299,12 +299,6 @@ interface ObjectTrip {
   outline: ReturnType<typeof outlineOnPhotograph>;
 }
 
-/** How bright a quasar is in Gaia's G magnitude, and its color, blue minus red (BP − RP), which the 3D view draws it from. */
-export interface QuasarLight {
-  magnitude: number;
-  color?: number;
-}
-
 /** What the 3D view needs to show an object and describe it in the star panel. */
 export interface ObjectInView {
   wikipedia?: string;
@@ -333,8 +327,8 @@ export interface ObjectInView {
    * pointed at or chosen.
    */
   behind?: boolean;
-  /** A quasar's light, which the 3D view draws, since the starless photograph is missing it. */
-  quasar?: QuasarLight;
+  /** Marks a quasar, a point of light with no size. */
+  quasar?: boolean;
   /** Marks the photographed object itself. */
   photographed?: boolean;
   /** Marks a galaxy or quasar behind that's hidden, which only the dev server shows, so it can be shown again. */

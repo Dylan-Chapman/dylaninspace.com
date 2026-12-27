@@ -200,7 +200,7 @@ describe("a quasar behind", () => {
     dec: 54,
     redshift: 1.42229,
     lightTravelYears,
-    quasar: { magnitude: 17.5, color: 0.4 },
+    quasar: true,
   });
   const solve: PlateSolve = {
     CRPIX1: 1000,
@@ -226,7 +226,7 @@ describe("a quasar behind", () => {
     const shown = behindInView(quasar(9_300_000_000), pinwheel, solve);
     expect(shown.kind).toBe("Quasar");
     expect(shown.behind).toBe(true);
-    expect(shown.quasar).toEqual({ magnitude: 17.5, color: 0.4 });
+    expect(shown.quasar).toBe(true);
     expect(shown.details).toEqual({ redshift: "1.4" });
   });
 

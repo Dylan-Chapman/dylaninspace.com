@@ -124,6 +124,7 @@ The Million Quasars catalog says which of SIMBAD's distant galaxies are quasars,
 One with a parallax Gaia could measure is left out, since it's probably a star.
 A link to the galaxies behind leaves the quasars out, since a sentence about small galaxies wouldn't describe what look like stars.
 Removing the stars from a photograph removes its quasars too, so the 3D view draws them back with the light of a star of the same magnitude and color.
+It draws back every one whose light is missing, including those too faint for a ring and those hidden by hand, since the ring says only what's worth pointing out.
 Each stays at its place on the photograph and grows with it, as the galaxies behind do, rather than moving or brightening as the stars do when the reader passes them.
 
 In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object and each of the entry's `others`, to drag, resize and turn by hand.

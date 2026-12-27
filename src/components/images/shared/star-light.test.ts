@@ -7,7 +7,7 @@ import {
   reachOnPhotograph,
   ROSETTE_STAR,
   starRingRadius,
-  quasarVertices,
+  distantLightVertices,
   starVertices,
 } from "./star-light";
 
@@ -228,9 +228,9 @@ describe("a star's vertex", () => {
   });
 });
 
-describe("a quasar's vertex", () => {
+describe("a distant light's vertex", () => {
   it("holds its pixel on the photograph and the light of a star as bright", () => {
-    const [x, y, z, ...light] = quasarVertices(
+    const [x, y, z, ...light] = distantLightVertices(
       [{ x: 377, y: 771, magnitude: 9, color: 0.9 }],
       rosette,
     );

@@ -348,6 +348,18 @@
     "lightTravelYears": 1127446857.362388
   },
   {
+    "simbad": "SDSS J140034.93+545246.6",
+    "name": "SDSS J140034.93+545246.6",
+    "ra": 210.14554499999997,
+    "dec": 54.87963400000001,
+    "major": 0.268105,
+    "minor": 0.09383674999999998,
+    "angle": 75.9,
+    "sizeFrom": "SDSS",
+    "redshift": 0.08299,
+    "lightTravelYears": 1129240521.5662396
+  },
+  {
     "simbad": "LEDA 3558378",
     "name": "PGC 3558378",
     "ra": 210.945708875,
@@ -505,6 +517,17 @@
     "lightTravelYears": 1868552861.6956196
   },
   {
+    "simbad": "LEDA 3558011",
+    "name": "PGC 3558011",
+    "ra": 210.07607699999997,
+    "dec": 54.753754,
+    "major": 0.288123,
+    "minor": 0.0919402,
+    "angle": 31,
+    "redshift": 0.14324,
+    "lightTravelYears": 1869023451.7266715
+  },
+  {
     "simbad": "LEDA 3557832",
     "name": "PGC 3557832",
     "ra": 209.64496480003996,
@@ -585,16 +608,25 @@
     "lightTravelYears": 3783232009.8082385
   },
   {
+    "simbad": "SDSS J140623.92+545132.3",
+    "name": "SDSS J140623.92+545132.3",
+    "ra": 211.599695,
+    "dec": 54.858975,
+    "major": 0.2551033333333333,
+    "minor": 0.12627614999999998,
+    "angle": 40.400000000000006,
+    "sizeFrom": "SDSS",
+    "redshift": 0.32923,
+    "lightTravelYears": 3799127276.3934355
+  },
+  {
     "simbad": "SDSS J140243.24+533755.7",
     "name": "SDSS J140243.24+533755.7",
     "ra": 210.68018615418998,
     "dec": 53.63214750546,
     "redshift": 0.44373,
     "lightTravelYears": 4768887735.900859,
-    "quasar": {
-      "magnitude": 18.849089,
-      "color": 0.71648216
-    }
+    "quasar": true
   },
   {
     "simbad": "2MASS J14071454+5440568",
@@ -603,10 +635,7 @@
     "dec": 54.6824172847,
     "redshift": 0.45045,
     "lightTravelYears": 4821431785.279835,
-    "quasar": {
-      "magnitude": 19.409351,
-      "color": 0.9011345
-    }
+    "quasar": true
   },
   {
     "simbad": "SDSS J140726.36+543539.7",
@@ -615,10 +644,16 @@
     "dec": 54.59440188464,
     "redshift": 1.06,
     "lightTravelYears": 8171556631.722709,
-    "quasar": {
-      "magnitude": 19.336771,
-      "color": 0.38224602
-    }
+    "quasar": true
+  },
+  {
+    "simbad": "[VV2006] J140112.8+543020",
+    "name": "SDSS J140112.82+543021.2",
+    "ra": 210.30342587159,
+    "dec": 54.50587751866001,
+    "redshift": 1.18494,
+    "lightTravelYears": 8616738700.210213,
+    "quasar": true
   },
   {
     "simbad": "SDSS J140609.52+550321.4",
@@ -627,10 +662,7 @@
     "dec": 55.05598268398,
     "redshift": 1.224,
     "lightTravelYears": 8744529179.952894,
-    "quasar": {
-      "magnitude": 18.744732,
-      "color": 1.1220264
-    }
+    "quasar": true
   },
   {
     "simbad": "QSO B1400+5409",
@@ -639,10 +671,7 @@
     "dec": 53.921423853010005,
     "redshift": 1.42229,
     "lightTravelYears": 9321975045.720158,
-    "quasar": {
-      "magnitude": 17.528383,
-      "color": 0.48566055
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J140016.9+542131",
@@ -651,10 +680,7 @@
     "dec": 54.35879021939001,
     "redshift": 1.47532,
     "lightTravelYears": 9458600268.851624,
-    "quasar": {
-      "magnitude": 18.917835,
-      "color": 0.5777092
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J140449.3+540442",
@@ -663,10 +689,7 @@
     "dec": 54.07852304982,
     "redshift": 1.56933,
     "lightTravelYears": 9684870793.335243,
-    "quasar": {
-      "magnitude": 18.639587,
-      "color": 0.55106926
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J140448.1+550238",
@@ -675,10 +698,7 @@
     "dec": 55.04395409857,
     "redshift": 1.66613,
     "lightTravelYears": 9898581476.937963,
-    "quasar": {
-      "magnitude": 18.84452,
-      "color": 0.71510315
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J140333.1+534231",
@@ -687,10 +707,7 @@
     "dec": 53.70889651754,
     "redshift": 1.682,
     "lightTravelYears": 9931902736.608036,
-    "quasar": {
-      "magnitude": 18.967434,
-      "color": 0.67453
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J135954.8+534521",
@@ -699,10 +716,7 @@
     "dec": 53.75597464925,
     "redshift": 1.90276,
     "lightTravelYears": 10351356553.182503,
-    "quasar": {
-      "magnitude": 18.445284,
-      "color": 0.5058327
-    }
+    "quasar": true
   },
   {
     "simbad": "[VV96] J135851.7+540806",
@@ -711,10 +725,16 @@
     "dec": 54.13481490163,
     "redshift": 2.0696,
     "lightTravelYears": 10621439193.370653,
-    "quasar": {
-      "magnitude": 17.971237,
-      "color": 0.4738884
-    }
+    "quasar": true
+  },
+  {
+    "simbad": "[VV2006] J140407.3+544152",
+    "name": "SDSS J140407.30+544150.5",
+    "ra": 211.030461684,
+    "dec": 54.69737613791,
+    "redshift": 2.3677,
+    "lightTravelYears": 11025417887.174007,
+    "quasar": true
   },
   {
     "simbad": "[VV2006] J140252.0+550430",
@@ -723,10 +743,7 @@
     "dec": 55.07516614505,
     "redshift": 2.444,
     "lightTravelYears": 11115391005.16416,
-    "quasar": {
-      "magnitude": 18.977861,
-      "color": 0.4512539
-    }
+    "quasar": true
   },
   {
     "simbad": "SDSS J140527.38+545238.7",
@@ -735,9 +752,6 @@
     "dec": 54.87744504946,
     "redshift": 2.486,
     "lightTravelYears": 11162889017.961767,
-    "quasar": {
-      "magnitude": 19.276464,
-      "color": 0.43762207
-    }
+    "quasar": true
   }
 ]

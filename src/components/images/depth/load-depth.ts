@@ -1,7 +1,7 @@
 /** Loads what the 3D view draws, which stays on the stage while the photograph is set at one distance or another. */
 import { fileFor } from "@/utils/photo-files";
 import { starsFrom } from "../shared/stars-from";
-import { quasarVertices, starVertices } from "../shared/star-light";
+import { distantLightVertices, starVertices } from "../shared/star-light";
 import type { Scene } from "./depth-view";
 import { placeOnSky } from "./projection";
 import { createRenderer, loadTexture, webgl2On } from "./renderer";
@@ -65,10 +65,8 @@ export async function loadDepth(
     width: whole.width,
     height: whole.height,
     stars: vertices,
-    quasars: quasarVertices(
-      (whole.others ?? []).flatMap(({ outline: { x, y }, quasar }) =>
-        quasar ? [{ x, y, ...quasar }] : [],
-      ),
+    distantLights: distantLightVertices(
+      whole.distantLights,
       stars.photographed,
     ),
     // The same as the plain viewer's, so switching views doesn't change it.

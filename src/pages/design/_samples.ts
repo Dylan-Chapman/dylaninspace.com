@@ -72,6 +72,7 @@ export const rosetteImage = {
 export const rosetteDepth = {
   starless: rosetteStarless,
   stars: "/design/samples/rosette-stars.bin",
+  distantLights: [],
   details: "/design/samples/rosette-stars",
   distance: rosetteSample.object.distance as number,
   name: (rosetteSample.title as string).replace(/^The /, "the "),

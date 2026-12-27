@@ -1,4 +1,4 @@
-/** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, the quasars on it, and each star. */
+/** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, the distant lights on it, and each star. */
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
 import { program, rgbOf } from "@/utils/webgl";
@@ -89,7 +89,7 @@ export function createRenderer(
     width,
     height,
     stars,
-    quasars,
+    distantLights,
     background,
   }: {
     /** The photograph with its stars, and the starless one. */
@@ -100,8 +100,8 @@ export function createRenderer(
     height: number;
     /** The stars' vertices. */
     stars: Float32Array;
-    /** The quasars' vertices, placed by the photograph's pixels. */
-    quasars: Float32Array;
+    /** The distant lights' vertices, placed by the photograph's pixels. */
+    distantLights: Float32Array;
     /** The color around the photograph, as a CSS color. */
     background: string;
   },
@@ -114,7 +114,7 @@ export function createRenderer(
     width, height,
   ]);
   const starCount = stars.length / FLOATS_PER_STAR;
-  const quasarCount = quasars.length / FLOATS_PER_STAR;
+  const distantLightCount = distantLights.length / FLOATS_PER_STAR;
   const [red, green, blue] = rgbOf(background);
 
   const photoProgram = program(gl, PHOTO_VERTEX, PHOTO_FRAGMENT);
@@ -123,7 +123,12 @@ export function createRenderer(
     ["pixel", 2],
   ]);
   const starShape = shape(gl, starProgram.program, stars, STAR_ATTRIBUTES);
-  const quasarShape = shape(gl, starProgram.program, quasars, STAR_ATTRIBUTES);
+  const distantLightShape = shape(
+    gl,
+    starProgram.program,
+    distantLights,
+    STAR_ATTRIBUTES,
+  );
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
 
   function draw({
@@ -200,11 +205,11 @@ export function createRenderer(
       gl.drawArrays(gl.POINTS, chosen, 1);
     }
 
-    // Seen from the photograph's own origin, a quasar is as bright as from
-    // Earth wherever the reader is, and it grows with the photograph.
-    function useQuasars() {
+    // Seen from the photograph's own origin, a distant light is as bright as
+    // from Earth wherever the reader is, and it grows with the photograph.
+    function useDistantLights() {
       useLights(
-        quasarShape,
+        distantLightShape,
         photoProjection,
         [0, 0, 0],
         canvas.width / canvas.clientWidth / photo.scale,
@@ -249,8 +254,8 @@ export function createRenderer(
     function drawStars() {
       gl.enable(gl.SCISSOR_TEST);
       scissorTo(photo, stage);
-      useQuasars();
-      gl.drawArrays(gl.POINTS, 0, quasarCount);
+      useDistantLights();
+      gl.drawArrays(gl.POINTS, 0, distantLightCount);
       useStars();
       const split = chosen >= 0 && chosen < starCount ? chosen : starCount;
       gl.drawArrays(gl.POINTS, 0, split);

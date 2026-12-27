@@ -2,6 +2,7 @@
 import {
   NO_COLOR,
   STRETCH,
+  type DistantLight,
   type PhotographedStar,
   type Stars,
 } from "@/utils/stars";
@@ -65,21 +66,13 @@ export function starVertices(
   return vertices;
 }
 
-/** A quasar on the photograph, in its pixels, with its Gaia G magnitude and its color (BP − RP) when Gaia measured one. */
-export interface PlacedQuasar {
-  x: number;
-  y: number;
-  magnitude: number;
-  color?: number;
-}
-
-/** The quasars' vertices, each drawn like a star but placed by its pixel of the photograph, which it stays on. */
-export const quasarVertices = (
-  quasars: PlacedQuasar[],
+/** The distant lights' vertices, each drawn like a star but placed by its pixel of the photograph, which it stays on. */
+export const distantLightVertices = (
+  lights: DistantLight[],
   photographed: PhotographedStar,
 ) =>
   new Float32Array(
-    quasars.flatMap(({ x, y, magnitude, color }) => [
+    lights.flatMap(({ x, y, magnitude, color }) => [
       x,
       y,
       0,
