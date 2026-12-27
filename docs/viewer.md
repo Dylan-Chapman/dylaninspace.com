@@ -118,7 +118,7 @@ In the dev server, Alt-clicking the photograph in either view says where that sp
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
 The labels ring the quasars far behind the photographed object too, saved in `behind.json` with the galaxies.
-They get the same rings, are named and hidden the same way, and N goes through them with the galaxies, but their panel says what a quasar is and leaves out the size, since each is only a point of light.
+They get the same rings, are named and hidden the same way, and N goes through them with the galaxies, but their panel says what a quasar is, credits the Million Quasars catalog for calling it one, and leaves out the size, since each is only a point of light.
 The Million Quasars catalog says which of SIMBAD's distant galaxies are quasars, and one is kept only when its light rises well above the sky in the photograph and isn't lost in a brighter star's beside it.
 One with a parallax Gaia could measure is left out, since it's probably a star.
 A link to the galaxies behind leaves the quasars out, since a sentence about small galaxies wouldn't describe what look like stars.
