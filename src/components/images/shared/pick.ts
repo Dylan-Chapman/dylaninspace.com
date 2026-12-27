@@ -2,6 +2,13 @@
 import type { TracedOutline } from "@/utils/other-objects";
 import type { SkyPoint } from "./group";
 
+/** A scientific paper about one of them, for readers who want to know more. */
+export interface Paper {
+  /** Who wrote it and when, such as "Li et al. (2006)". */
+  by: string;
+  href: string;
+}
+
 export interface ThingToFind {
   /** What the list calls it, such as "18 Aurigae and the star beside it". */
   name: string;
@@ -13,4 +20,5 @@ export interface ThingToFind {
   stars: SkyPoint[];
   /** The outline of a place no catalog lists, such as a pillar in a nebula. */
   outline?: TracedOutline;
+  paper?: Paper;
 }

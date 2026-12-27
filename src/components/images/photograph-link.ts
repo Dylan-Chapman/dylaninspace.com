@@ -8,7 +8,7 @@ import {
 } from "@/utils/stars";
 import { withGreekLetters } from "./shared/star-description/names";
 import type { Group, SkyPoint } from "./shared/group";
-import type { ThingToFind } from "./shared/pick";
+import type { Paper, ThingToFind } from "./shared/pick";
 import {
   depthAddressOf,
   LABELED_PHOTO_ADDRESS,
@@ -113,18 +113,19 @@ export const picksIn = (
     star?: string;
     object?: string;
     outline?: TracedOutline;
+    paper?: Paper;
   }[],
   photograph: InPhotograph,
 ): ThingToFind[] =>
-  listed.map(({ name, why, star, object, outline }) => {
+  listed.map(({ name, why, star, object, outline, paper }) => {
     const { objects, stars } = thingsNamed(
       { object, star },
       photograph,
       (kind, named) => `The worth-finding ${kind} "${named}"`,
     );
     return outline
-      ? { name, why, stars, objects: [...objects, name], outline }
-      : { name, why, stars, objects };
+      ? { name, why, stars, objects: [...objects, name], outline, paper }
+      : { name, why, stars, objects, paper };
   });
 
 /** The objects and stars that names mean. A name the photograph can't show is an error, which starts with what `written` says was written. */

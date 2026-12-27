@@ -171,6 +171,7 @@ Choosing a star or an object any other way never moves the photograph, since the
 Some of what's worth finding is in no catalog, such as a pillar or a globule in a nebula, so the entry can outline a place by hand.
 A place is ringed and named like an object, but only with the list: "Labels" leaves it out, since the labels show what catalogs list.
 Its panel has only its name and the line on why it's worth finding, so the line should say what it is as well.
+A pick can also link to a paper about it, such as "Paper by Li et al. (2006) ↗", which matters most for a place, since it has no Wikipedia or SIMBAD link.
 
 The list belongs to the photograph.
 The side view keeps it for when the reader goes back, and switching to the 3D view ends it but keeps a chosen star or object, though not a place.
@@ -186,6 +187,8 @@ To choose what's worth finding in a new image:
    Two stars side by side at very different distances make a good pair.
 3. Write the line to say what to look for or why it matters, in a sentence, rather than repeating the facts the panel gives.
    Check what it says about a star's color or brightness against the photograph: stars like the Sun can look blue in one.
+4. Add a `paper`, with `by` for who wrote it and when and `href` for its address, only when it's about that very thing and anyone can read it, as on arXiv.
+   Most picks need none.
 
 The build stops if a name isn't one the photograph can show, or is a star just outside it.
 

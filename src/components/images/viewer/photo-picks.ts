@@ -77,7 +77,12 @@ export function photoPicks(
     /** What the panel says about a pick, or nothing for a choice that isn't one. */
     about(pick: number) {
       return picks[pick]
-        ? { number: pick + 1, of: picks.length, why: picks[pick].why }
+        ? {
+            number: pick + 1,
+            of: picks.length,
+            why: picks[pick].why,
+            paper: picks[pick].paper,
+          }
         : undefined;
     },
   };

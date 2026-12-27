@@ -296,6 +296,8 @@ const images = defineCollection({
                 object: z.string().optional(),
                 /** The outline of a place no catalog lists, such as a pillar in a nebula. */
                 outline: outline.optional(),
+                /** A paper about it that anyone can read, credited as "Li et al. (2006)". */
+                paper: z.object({ by: z.string(), href: z.url() }).optional(),
               })
               .refine(
                 ({ star, object, outline }) => star || object || outline,

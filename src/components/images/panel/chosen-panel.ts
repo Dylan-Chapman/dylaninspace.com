@@ -1,6 +1,7 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
 import { wikipediaLink } from "@/utils/wikipedia-link";
+import type { Paper } from "../shared/pick";
 import { DRAG_PX } from "../shared/pointer-reach";
 import type { ChosenStar } from "../shared/star-description/chosen-star";
 import type { Photographed } from "../shared/star-description/distance";
@@ -26,6 +27,7 @@ export interface AboutPick {
   number: number;
   of: number;
   why: string;
+  paper?: Paper;
 }
 
 export function chosenPanel(
@@ -119,6 +121,12 @@ export function chosenPanel(
     else delete about.dataset.picks;
     part(about, "why").hidden = !pick;
     part(about, "why").textContent = pick?.why ?? "";
+    const paper = part(about, "paper");
+    paper.hidden = !pick?.paper;
+    if (pick?.paper) {
+      paper.querySelector("a")!.href = pick.paper.href;
+      part(paper, "paper-by").textContent = pick.paper.by;
+    }
     if (!picksHeader || !pick) return;
     picksHeader.querySelector("[data-pick-count]")!.textContent =
       `${pick.number} of ${pick.of}`;

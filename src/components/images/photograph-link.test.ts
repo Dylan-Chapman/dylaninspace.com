@@ -226,11 +226,12 @@ describe("what's worth finding", () => {
 
   it("finds a place by its own name, since no catalog lists it", () => {
     const outline = { x: 2120, y: 2170, width: 150, height: 330 };
+    const paper = { by: "Li et al. (2006)", href: "https://example.org/" };
     const [pillar] = picksIn(
-      [{ name: "A pillar", why: "It's dark.", outline }],
+      [{ name: "A pillar", why: "It's dark.", outline, paper }],
       photograph,
     );
-    expect(pillar).toMatchObject({ objects: ["A pillar"], outline });
+    expect(pillar).toMatchObject({ objects: ["A pillar"], outline, paper });
   });
 
   it("stops the build over a name the photograph can't show", () => {
