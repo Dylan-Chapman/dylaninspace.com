@@ -156,20 +156,18 @@ describe("where a star is", () => {
     it("puts it in front of the object or behind it only when its whole range is", () => {
       expect(placed(between(11_200, 23_100))).toBe("behind");
       expect(placed(between(1200, 3100))).toBe("in front");
-      expect(placed(between(3000, 9000))).toBe("as far as the object");
+      expect(said(between(3000, 9000)).where).toMatch(
+        /3,000 to 9,000 light-years away\.$/,
+      );
     });
 
     it("rounds its range outward, so it isn't said to be behind an object the range includes", () => {
       const near = { distance: 4600, name: "the nebula", galaxy: false };
       const { where } = said(between(4566, 9270));
       expect(where).toContain("4,500 to 9,300");
-      expect(whereIs(between(4566, 9270), near)).toContain(
-        "possibly in or near",
-      );
+      expect(whereIs(between(4566, 9270), near)).toMatch(/away\.$/);
       expect(whereIs(between(1250, 4540), near)).toContain("1,200 to 4,600");
-      expect(whereIs(between(1250, 4540), near)).toContain(
-        "possibly in or near",
-      );
+      expect(whereIs(between(1250, 4540), near)).toMatch(/away\.$/);
       expect(whereIs(between(4710, 9270), near)).toContain("behind");
     });
 

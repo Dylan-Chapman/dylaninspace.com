@@ -338,13 +338,15 @@ They use the same type and color, and only appear when there's something to say.
 Facts that explain each other share a sentence: a red dwarf's kind and how cool it is, how a star no hotter than the Sun gives off more light by being so wide, and a planet and the dips in light it causes.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be in or near it, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
+When the parallax is less than three times its uncertainty, the summary says "Roughly" before the distance instead of "About", and leaves out how far the star is from the photographed object, which would be even less certain.
 When Gaia's parallax of a star is smaller than its own uncertainty, its distance is an estimate from how stars are usually spread in that direction, so the summary starts by saying Gaia couldn't pin it down and gives the estimate's range instead of one distance.
 Its tag gives the same range when the star has no name.
-When the parallax is less than three times its uncertainty, the summary says "Roughly" before the distance instead of "About", and leaves out how far the star is from the photographed object, which would be even less certain.
 The summary then says the star is in front of the photographed object or behind it only when the whole range is, going by the range as it's written, so the sentence never disagrees with its own numbers.
+When the range includes the object, the summary gives only the range, since saying the star may be near the object would suggest more than anyone knows.
 The range is rounded outward for the same reason, so a star is never said to be behind an object that its estimate includes.
 The details don't repeat the range; they say what the estimate is based on, and only then that Gaia's measurements fit a single star poorly, if they do.
 When Gaia's estimates agree across releases, the summary compares the star's width and light output with the Sun's.
+It says so in one sentence when a star is much like the Sun in temperature, width and light.
 The Gaia DR4 number links to that release's record of the star, since its number can change between releases.
 The details can still leave out the star's mass, since stars of different masses can give off the same amount of light.
 For stars that move unusually fast across the sky, the details give the rate when Gaia measured it well.
