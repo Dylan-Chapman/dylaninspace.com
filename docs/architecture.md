@@ -253,6 +253,8 @@ It needs the image's plate solve, the object's distance, as `distance` under `ob
 `npm run stars -- <the entry's folder>` asks the ESA Gaia Archive for every star inside the photograph and a little way past its edges, with the distances Bailer-Jones et al. worked out from Gaia's parallaxes, and saves them in the entry's folder as `stars.bin`.
 To avoid timeouts, the script finds stars in Gaia's main table first, then looks up their measurements in batches.
 It leaves out sources that probably aren't stars of our galaxy: any whose parallax is well below zero, a sign that Gaia's measurement failed, and, in front of another galaxy, faint ones that look spread out rather than like points, which are mostly pieces of that galaxy or galaxies farther away.
+It also leaves out sources with no measurable parallax or motion that Gaia finds are probably quasars: anywhere, when Gaia also says the source varies like one, and in front of another galaxy, when Gaia is nearly certain, since the rest there are mostly bright stars of that galaxy.
+Near the Milky Way, Gaia takes some real stars for quasars, so one with only a single sign stays, and its panel says it may be a galaxy's bright center.
 A photograph with hundreds of thousands of stars can set `faintest-star` under `depth`, the faintest Gaia magnitude to save, so its files load sooner.
 The script still saves fainter stars that SIMBAD or Wikipedia names, and those around an object with a trip in 3D, since that trip comes much closer to them.
 It then asks SIMBAD which of those stars it lists, and what other names it lists them by.

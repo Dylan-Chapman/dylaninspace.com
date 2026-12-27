@@ -33,6 +33,7 @@ export type GaiaRow = {
   r_lo_photogeo: number | null;
   r_hi_photogeo: number | null;
   best_class_name: string | null;
+  classprob_dsc_combmod_quasar: number | null;
   teff_esphs: number | null;
   teff_esphs_uncertainty: number | null;
 };
@@ -75,6 +76,12 @@ export const VARIABILITY = {
   columns: ["best_class_name"],
 } as const satisfies Lookup;
 
+/** How likely Gaia finds a source to be a quasar, from its light and its motion, from 0 to 1. */
+export const QUASAR_CHANCE = {
+  table: "gaiadr3.gaia_source",
+  columns: ["classprob_dsc_combmod_quasar"],
+} as const satisfies Lookup;
+
 export const LIGHT_CURVE = {
   table: "gaiadr3.vari_summary",
   columns: [
@@ -103,6 +110,7 @@ export type StarRow = Omit<
   [
     typeof DISTANCES,
     typeof VARIABILITY,
+    typeof QUASAR_CHANCE,
     typeof LIGHT_CURVE,
     typeof HOT_STAR_FIT,
   ][number]["columns"][number]

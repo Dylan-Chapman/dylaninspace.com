@@ -21,7 +21,7 @@ import { buildStars } from "./stars/build-stars.ts";
 import { addCompanions } from "./stars/companions.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
-import { isLikelyStar } from "./stars/likely-stars.ts";
+import { isLikelyQuasar, isLikelyStar } from "./stars/likely-stars.ts";
 import { measurePhotographedStar } from "./stars/photographed-star.ts";
 import {
   CHECKED_MAGNITUDES,
@@ -34,6 +34,7 @@ import {
   HOT_STAR_FIT,
   LIGHT_CURVE,
   lookupQueries,
+  QUASAR_CHANCE,
   simbadQuery,
   starQuery,
   VARIABILITY,
@@ -99,12 +100,24 @@ const classified = withLookedUp(
   VARIABILITY,
   await lookUp(VARIABILITY, likely, "variable star classes"),
 );
+const inFrontOfAGalaxy = depth.galaxy === true;
+const maybeQuasars = inFrontOfAGalaxy
+  ? classified
+  : classified.filter((row) => row.best_class_name === "AGN");
+const ours = withLookedUp(
+  classified,
+  QUASAR_CHANCE,
+  await lookUp(QUASAR_CHANCE, maybeQuasars, "chances of being quasars"),
+).filter((row) => !isLikelyQuasar(row, { inFrontOfAGalaxy }));
+console.log(
+  `${classified.length - ours.length} of them are left out as probably quasars${inFrontOfAGalaxy ? ", or stars of the photographed galaxy" : ""}.`,
+);
 const variables = classified.filter(
   (row) => row.best_class_name && row.best_class_name !== "AGN",
 );
 const gaia = withLookedUp(
   withLookedUp(
-    classified,
+    ours,
     LIGHT_CURVE,
     await lookUp(LIGHT_CURVE, variables, "brightness ranges"),
   ),

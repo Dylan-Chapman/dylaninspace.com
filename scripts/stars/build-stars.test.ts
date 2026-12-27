@@ -59,6 +59,7 @@ function gaiaRow(x: number, y: number, values: Partial<GaiaRow> = {}): GaiaRow {
     r_lo_photogeo: 1420,
     r_hi_photogeo: 1490,
     best_class_name: null,
+    classprob_dsc_combmod_quasar: null,
     teff_esphs: 17_380,
     teff_esphs_uncertainty: 2100,
     ...values,

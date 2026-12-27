@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colorExcess, isLikelyStar } from "./likely-stars.ts";
+import { colorExcess, isLikelyQuasar, isLikelyStar } from "./likely-stars.ts";
 import type { GaiaRow } from "./queries.ts";
 
 /** A source in front of the Pinwheel Galaxy, with Gaia's measurements of it. */
@@ -35,6 +35,7 @@ function source(values: Partial<GaiaRow>): GaiaRow {
     r_lo_photogeo: null,
     r_hi_photogeo: null,
     best_class_name: null,
+    classprob_dsc_combmod_quasar: null,
     teff_esphs: null,
     teff_esphs_uncertainty: null,
     ...values,
@@ -133,5 +134,46 @@ describe("isLikelyStar", () => {
 
   it("keeps a source whose color Gaia didn't measure", () => {
     expect(isLikelyStar(source({ ...knot, bp_rp: null }), inFront)).toBe(true);
+  });
+});
+
+describe("whether a source is probably a quasar", () => {
+  const behindOurs = { inFrontOfAGalaxy: false };
+  const behindAnother = { inFrontOfAGalaxy: true };
+  // Gaia DR3 1513172228840108672, SDSS J135905.17+534759.7 in SIMBAD.
+  const quasar = source({
+    parallax: -0.01,
+    parallax_error: 0.154,
+    pmra: 0.1,
+    pmra_error: 0.15,
+    pmdec: 0.1,
+    pmdec_error: 0.15,
+    best_class_name: "AGN",
+    classprob_dsc_combmod_quasar: 0.99,
+  });
+
+  it("says yes when Gaia's label and its chance agree", () => {
+    expect(isLikelyQuasar(quasar, behindOurs)).toBe(true);
+    const lessSure = { ...quasar, classprob_dsc_combmod_quasar: 0.86 };
+    expect(isLikelyQuasar(lessSure, behindOurs)).toBe(true);
+  });
+
+  it("isn't sure from the label alone, which our galaxy's own stars can get", () => {
+    const labeled = { ...quasar, classprob_dsc_combmod_quasar: 0 };
+    expect(isLikelyQuasar(labeled, behindOurs)).toBe(false);
+    expect(isLikelyQuasar(labeled, behindAnother)).toBe(false);
+  });
+
+  it("takes a high chance alone only in front of another galaxy", () => {
+    const unlabeled = { ...quasar, best_class_name: null };
+    expect(isLikelyQuasar(unlabeled, behindAnother)).toBe(true);
+    expect(isLikelyQuasar(unlabeled, behindOurs)).toBe(false);
+  });
+
+  it("says no when the parallax or the motion shows it's near", () => {
+    const near = { ...quasar, parallax: 0.6 };
+    const moving = { ...quasar, pmdec: 2 };
+    expect(isLikelyQuasar(near, behindAnother)).toBe(false);
+    expect(isLikelyQuasar(moving, behindAnother)).toBe(false);
   });
 });
