@@ -1,5 +1,6 @@
 /** How the view lets go of a star when the reader moves, and what stays under the pointer. */
 import { afterEach, expect, it, vi } from "vitest";
+import { flightBetween } from "./flight";
 import { createMotion } from "./motion";
 import { projectionFor } from "./projection";
 import { travelFor } from "./travel";
@@ -140,4 +141,29 @@ it("moves sideways gradually as it glides, even away from the edges", () => {
   }
   expect(farthest).toBeLessThan(60);
   expect(motion.shown.x).toBeCloseTo(3300);
+});
+
+it("flies to a spot in its own time, and stops where it is when the reader moves", () => {
+  const { motion, travel, projection, step } = besideStar();
+  const stage = { clientWidth: 1600, clientHeight: 800 };
+  const to = { along: travel.alongAt(3000), x: 2400, y: 1700 };
+  const flight = () =>
+    flightBetween(motion.wanted, to, { travel, projection, stage });
+  let now = 16;
+  const flyFor = (ms: number) => {
+    for (const end = now + ms; now < end; now += 16) step(now);
+  };
+  motion.fly(flight());
+  flyFor(1000);
+  expect(motion.headingTo).toBe(to.along);
+  const { along, x, y } = motion.wanted;
+  expect(along).toBeGreaterThan(travel.alongAt(650));
+  expect(along).toBeLessThan(to.along);
+  motion.navigate(along, x, y);
+  flyFor(1000);
+  expect(motion.wanted.along).toBe(along);
+
+  motion.fly(flight());
+  flyFor(6000);
+  expect(motion.wanted).toEqual(to);
 });

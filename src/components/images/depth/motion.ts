@@ -2,6 +2,7 @@
 import { COAST_MS, speedKept } from "../shared/flick";
 import { earthPause, type EarthPause } from "./earth-pause";
 import { easedToward } from "./ease";
+import type { Flight } from "./flight";
 import { glideStep } from "./glide";
 import type { Projection, Spot } from "./projection";
 import type { Travel } from "./travel";
@@ -45,6 +46,8 @@ export interface Moment {
   wanted: { share: number; x: number; y: number };
   glide?: Glide;
   coast?: Coast;
+  /** Where a flight was going, which the next view eases the rest of the way to. */
+  flyingTo?: { share: number; x: number; y: number };
   /** Whether a chosen star or object is kept on the stage. */
   keeping: boolean;
   pause: EarthPause;
@@ -77,6 +80,7 @@ export function createMotion(
   const shown = { ...start };
   let coast: Coast | undefined;
   let glide: Glide | undefined;
+  let flight: (Flight & { gone: number }) | undefined;
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -91,13 +95,15 @@ export function createMotion(
     last = now;
     if (coast) coastFor(coast, elapsed);
     if (glide) glideFor(glide, elapsed);
+    if (flight) flyFor(flight, elapsed);
     const settle = (key: keyof Spot, ms: number, near: number) => {
       shown[key] = reducedMotion.matches
         ? wanted[key]
         : easedToward(shown[key], wanted[key], elapsed, ms, near);
     };
-    // A glide eases in and out by itself, so the view follows it closely.
-    const following = motion.held || coast !== undefined || glide !== undefined;
+    // A glide or a flight eases in and out by itself, so the view follows it
+    // closely.
+    const following = Boolean(motion.held || coast || glide || flight);
     const travelMs = following ? FOLLOW_MS : EASE_MS;
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
@@ -118,7 +124,7 @@ export function createMotion(
       (key) => wanted[key] === shown[key],
     );
     // Coasting may already have asked for the next frame.
-    if (still && !changing && !glide) last = 0;
+    if (still && !changing && !glide && !flight) last = 0;
     else if (!frame) frame = requestAnimationFrame(step);
   }
 
@@ -142,6 +148,14 @@ export function createMotion(
       (Math.hypot(speed.x, speed.y) * COAST_MS) /
       projection.photoPixelsPerPixel(wanted.along);
     if (pinchesLeft < 0.005 && pixelsLeft < 1) coast = undefined;
+  }
+
+  function flyFor(current: NonNullable<typeof flight>, elapsed: number) {
+    current.gone += elapsed;
+    const time = current.gone / current.duration;
+    const { along, x, y } = current.at(time);
+    if (time >= 1) flight = undefined;
+    moveTo(along, x, y, true);
   }
 
   // Earth is a stop between the trip's pace and the one past it, where on the
@@ -206,9 +220,9 @@ export function createMotion(
     get coasting() {
       return coast !== undefined;
     },
-    /** Where the reader is headed along the way, at the end of a glide. */
+    /** Where the reader is headed along the way, at the end of a glide or a flight. */
     get headingTo() {
-      return glide?.to ?? wanted.along;
+      return flight?.to.along ?? glide?.to ?? wanted.along;
     },
     /** How the reader is moving now. */
     get moment(): Moment {
@@ -222,6 +236,7 @@ export function createMotion(
         wanted: at(wanted),
         glide: glide && { ...glide, to: travel.shareAt(glide.to) },
         coast,
+        flyingTo: flight && at(flight.to),
         keeping: kept !== undefined,
         pause,
       };
@@ -243,6 +258,10 @@ export function createMotion(
         to: alongAtShare(moment.glide.to),
       };
       ({ coast, pause } = moment);
+      if (moment.flyingTo) {
+        const to = spotOf(moment.flyingTo);
+        motion.position(to.along, to.x, to.y, true);
+      }
       onMove();
     },
     redraw,
@@ -257,7 +276,7 @@ export function createMotion(
       moveTo(wanted.along, wanted.x, wanted.y);
     },
     keepInView() {
-      if (!kept) return;
+      if (!kept || flight) return;
       const [x, y] = projection.nearestMiddleKeeping(kept, wanted);
       if (x !== wanted.x || y !== wanted.y) motion.position(wanted.along, x, y);
     },
@@ -276,6 +295,7 @@ export function createMotion(
     position(along: number, x: number, y: number, withoutPause = false) {
       coast = undefined;
       glide = undefined;
+      flight = undefined;
       moveTo(along, x, y, withoutPause);
     },
     /**
@@ -313,6 +333,7 @@ export function createMotion(
     glideTo(along: number, toward?: { x: number; y: number }) {
       if (reducedMotion.matches) return motion.travelTo(along, { toward });
       coast = undefined;
+      flight = undefined;
       if (kept) motion.navigate(wanted.along, wanted.x, wanted.y);
       const to = Math.min(1, Math.max(wayStart, along));
       const pastEarth = (along: number) => pinchesAt(Math.max(0, along));
@@ -326,10 +347,23 @@ export function createMotion(
       onMove();
       redraw();
     },
+    /** Flies to a spot, keeping a chosen star or object on the stage. Moving the view any other way stops it. */
+    fly(next: Flight) {
+      if (reducedMotion.matches || !next.duration) {
+        const { along, x, y } = next.to;
+        return motion.position(along, x, y, true);
+      }
+      coast = undefined;
+      glide = undefined;
+      flight = { ...next, gone: 0 };
+      onMove();
+      redraw();
+    },
     /** Keeps the view moving at a speed, slowing to a stop. */
     coast(speed: Coast) {
       if (reducedMotion.matches) return;
       glide = undefined;
+      flight = undefined;
       coast = speed;
     },
     stopCoasting() {

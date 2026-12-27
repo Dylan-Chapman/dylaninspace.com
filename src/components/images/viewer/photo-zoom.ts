@@ -11,13 +11,8 @@ import {
   type Placement,
   type Point,
 } from "./photo-placement";
-import {
-  eased,
-  journeyBetween,
-  lookAt,
-  type Look,
-  type Seen,
-} from "./photo-journey";
+import { journeyBetween, lookAt, type Look, type Seen } from "./photo-journey";
+import { eased } from "../shared/eased";
 
 // How much one press of a zoom button or key zooms.
 const STEP = 1.5;

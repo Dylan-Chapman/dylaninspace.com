@@ -12,6 +12,12 @@ describe("a Wikipedia link", () => {
   it("leaves out a title the panel already gives", () => {
     expect(wikipediaLink("NGC 5474", "NGC 5474").label).toBe("Wikipedia");
   });
+  it("leaves out the word that tells articles of the same name apart", () => {
+    expect(wikipediaLink("Elephant trunk (astronomy)")).toEqual({
+      href: "https://en.wikipedia.org/wiki/Elephant_trunk_(astronomy)",
+      label: "Elephant trunk on Wikipedia",
+    });
+  });
   it("uses a curly apostrophe on the page and keeps Wikipedia's spelling in the address", () => {
     expect(wikipediaLink("Lower's Nebula")).toEqual({
       href: "https://en.wikipedia.org/wiki/Lower's_Nebula",

@@ -4,6 +4,8 @@ import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
 import { pixelToSky, skyToPixel } from "@/utils/stars";
 import type { DepthData } from "../shared/depth-data";
+import type { ThingToFind } from "../shared/pick";
+import { pickList } from "../shared/pick-list";
 import type { View } from "../shared/view";
 import { offersTrip } from "../shared/offers-trip";
 import { pointOn } from "../shared/point-on";
@@ -12,6 +14,7 @@ import { distanceScale } from "./distance-scale";
 import { choicesOf } from "./choices";
 import { chooseTrip, type Distances } from "./choose-trip";
 import { objectFinder } from "./find-object";
+import { flightBetween, spotBeforeObject, spotBeforeStars } from "./flight";
 import { starFinder } from "./find-star";
 import { stageGestures, type Pressed } from "./gestures";
 import { goingOnFrom, type Keeping } from "./going-on";
@@ -19,7 +22,7 @@ import { viewKeys } from "./keys";
 import type { LoadedDepth } from "./load-depth";
 import { createMotion, type Moment } from "./motion";
 import { isAimedAt } from "./object-trip";
-import { projectionFor } from "./projection";
+import { projectionFor, type Spot } from "./projection";
 import { starDetailsFrom } from "../shared/star-details";
 import { createSteering } from "./steering";
 import { stageOnCanvas } from "./stage-on-canvas";
@@ -36,6 +39,7 @@ import {
 } from "../shared/star-description/chosen-star";
 import { starTag, stellarRange } from "../shared/star-description/summary";
 import { labelChoices } from "../panel/label-choices";
+import { pickButtons } from "../panel/pick-buttons";
 
 export interface Scene extends DepthData {
   /**
@@ -48,6 +52,8 @@ export interface Scene extends DepthData {
   height: number;
   /** The other objects the entry lists in the photograph, which the reader can choose as they choose stars. */
   others?: ObjectInView[];
+  /** What the entry lists as worth finding. */
+  picks?: ThingToFind[];
   /** With the photograph set for several objects, the nearest and farthest of their distances. */
   between?: [number, number];
 }
@@ -151,6 +157,11 @@ export function openDepthView(
   let groupObjects: number[] = [];
   let groupStars: number[] = [];
   let labeled = false;
+  // Whether the reader is going through what's worth finding, the pick
+  // pointed at in the list, and what stops the panel's buttons for it.
+  let findingWorth = false;
+  let pointedPick = -1;
+  let stopButtons: AbortController | undefined;
   // Follows which object the reader is headed to, once the view has opened.
   let trips: ReturnType<typeof chooseTrip> | undefined;
 
@@ -164,7 +175,10 @@ export function openDepthView(
       onMove() {
         // Stars and objects are chosen past Earth, so heading back onto the
         // trip in from the ground lets go of the choice.
-        if (chosen >= 0 && motion.wanted.along < 0) choose(-1);
+        if (motion.wanted.along < 0) {
+          if (findingWorth) stopFinding();
+          else if (chosen >= 0) choose(-1);
+        }
         if (motion.wanted.along <= 0) steering.straighten();
         scale.goingTo(motion.headingTo);
         trips?.onMove();
@@ -219,6 +233,20 @@ export function openDepthView(
     shown: motion.shown,
   });
   const choices = choicesOf(finder, objects);
+  // A place outlined by hand isn't among the choices here, since it's part of
+  // the flat photograph, with nothing to travel to. Neither is a quasar, which
+  // would only be a point of light on it.
+  const pickChoices = (scene.picks ?? []).map((pick) =>
+    [
+      ...pick.objects.map(objects.named),
+      ...pick.stars.map((star) => choices.ofStar(finder.on(star))),
+    ].filter((choice) => choice >= 0 && !others[choice]?.quasar),
+  );
+  const offered = pickChoices.flatMap((found, i) => (found.length ? [i] : []));
+  const picks = pickList(
+    offered.map((i) => scene.picks![i]),
+    (pick) => pickChoices[offered[pick]] ?? [],
+  );
   const labeling = labelChoices(controls.about.closest("dialog")!);
   labeling.listen(() => motion.redraw(), signal);
   // Stars' main names in SIMBAD, once their details arrive, so a star's name
@@ -244,7 +272,7 @@ export function openDepthView(
   };
   const panel = chosenPanel(controls.about, {
     pointOnStage: (event) => pointOn(stage, event),
-    onClose: () => choose(-1),
+    onClose: () => (findingWorth ? stopFinding() : choose(-1)),
     signal,
   });
 
@@ -283,19 +311,29 @@ export function openDepthView(
     motion,
     travel,
     projection,
-    chosen: () => chosen,
-    choose,
-    next: (step) =>
-      group && !labeled
-        ? stepThrough(
-            [
-              ...groupObjects.filter(objects.onStage),
-              ...groupStars.filter(finder.onStage).map(choices.ofStar),
-            ],
-            chosen,
-            step,
-          )
-        : choices.next(chosen, step),
+    deselect() {
+      if (!findingWorth && chosen < 0) return false;
+      if (!findingWorth) choose(-1);
+      else if (chosen >= 0) seeAll();
+      else stopFinding();
+      return true;
+    },
+    next(step) {
+      if (findingWorth) {
+        const all = offered.map((_, pick) => pick);
+        const pick = stepThrough(all, picks.pickOf(chosen), step);
+        return pick < 0 ? seeAll() : goToPick(pick);
+      }
+      const inGroup = () => [
+        ...groupObjects.filter(objects.onStage),
+        ...groupStars.filter(finder.onStage).map(choices.ofStar),
+      ];
+      choose(
+        group && !labeled
+          ? stepThrough(inGroup(), chosen, step)
+          : choices.next(chosen, step),
+      );
+    },
     steering,
     signal,
   });
@@ -383,6 +421,7 @@ export function openDepthView(
     chosen = choice;
     motion.keepOnStage(choice < 0 ? undefined : placeOf(choice));
     marks.choose(choice);
+    highlightPick();
     const object = choices.objectOf(choice);
     if (object >= 0) steering.objectChosen();
     else steering.noObjectChosen();
@@ -390,11 +429,13 @@ export function openDepthView(
     labeling.offer(others[object]);
     trips?.point();
     if (choice < 0) {
-      if (!panelStays) panel.close();
+      if (findingWorth) listPicks();
+      else if (!panelStays) panel.close();
       return;
     }
+    const pick = findingWorth ? picks.about(picks.pickOf(choice)) : undefined;
     if (object >= 0) {
-      panel.showObject(others[object]);
+      panel.showObject(others[object], pick);
       motion.keepInView();
       motion.redraw();
       return;
@@ -405,13 +446,89 @@ export function openDepthView(
       if (chosen !== choice) return;
       const source = starAt(stars, star, details);
       showRange(stellarRange(source));
-      panel.show(source, photographed);
+      panel.show(source, photographed, pick);
       nameStar(star, source);
       labeling.offer({ simbad: details?.simbad });
       motion.keepInView();
       motion.redraw();
     });
     motion.redraw();
+  }
+
+  const around = { travel, projection, stage: area };
+  const flyTo = (spot: Spot) => {
+    steering.reset();
+    motion.fly(flightBetween(motion.wanted, spot, around));
+  };
+
+  function findWorth(on: boolean) {
+    findingWorth = on;
+    pointedPick = -1;
+    viewer.toggleAttribute("data-worth-finding", on);
+    stopButtons?.abort();
+    if (!on) return;
+    stopButtons = new AbortController();
+    pickButtons(
+      viewer,
+      offered,
+      {
+        onPick: goToPick,
+        onPoint(pick) {
+          pointedPick = pick;
+          highlightPick();
+          motion.redraw();
+        },
+        onStep: (step) => goToPick(picks.pickOf(chosen) + step),
+        onSeeAll: seeAll,
+      },
+      stopButtons.signal,
+    );
+  }
+
+  function highlightPick() {
+    const chosenPick = findingWorth && chosen >= 0 ? picks.pickOf(chosen) : -1;
+    marks.highlight(
+      picks.choicesOf(pointedPick >= 0 ? pointedPick : chosenPick),
+    );
+  }
+
+  function listPicks() {
+    panel.showPicks();
+    motion.redraw();
+  }
+
+  function flyToPick(pick: number) {
+    const [first] = picks.choicesOf(pick);
+    const object = others[choices.objectOf(first)];
+    if (!object)
+      return flyTo(spotBeforeStars(picks.choicesOf(pick).map(placeOf), around));
+    const { x, y, rx, ry } = object.outline;
+    flyTo(spotBeforeObject({ x, y, size: 2 * Math.max(rx, ry) }, around));
+  }
+
+  function goToPick(pick: number) {
+    const [first] = picks.choicesOf(pick);
+    if (first === undefined) return;
+    pointedPick = -1;
+    // The list's buttons are gone once the panel describes the pick, so the
+    // viewer's keys need the focus.
+    if (chosen < 0) viewer.focus();
+    choose(first);
+    flyToPick(pick);
+  }
+
+  // The whole photograph, from Earth, with everything worth finding ringed.
+  function seeAll() {
+    viewer.focus();
+    choose(-1);
+    flyTo({ along: 0, x: scene.width / 2, y: scene.height / 2 });
+  }
+
+  function stopFinding() {
+    findWorth(false);
+    showGroup(undefined);
+    choose(-1);
+    report();
   }
 
   function nameStar(star: number, source: ChosenStar) {
@@ -455,7 +572,8 @@ export function openDepthView(
       const [ra, dec] = pixelToSky(solve, wanted.x, wanted.y);
       view.place = { lightYears, ra, dec };
     }
-    if (group) view.group = group;
+    if (findingWorth) view.worthFinding = true;
+    else if (group) view.group = group;
     const object = choices.objectOf(chosen);
     if (object >= 0) view.object = others[object].simbad;
     const star = choices.starOf(chosen);
@@ -482,9 +600,13 @@ export function openDepthView(
     motion.redraw();
   }
 
-  function goTo({ place, star, object, sky, group }: View, jump = false) {
+  function goTo(
+    { place, star, object, sky, group, worthFinding }: View,
+    jump = false,
+  ) {
     steering.reset();
-    showGroup(group);
+    findWorth(Boolean(worthFinding) && picks.count > 0);
+    showGroup(findingWorth ? picks.group : group);
     // The star or object is chosen first, so a place past the photograph's
     // edges that keeps it on the stage is allowed.
     if (object) choose(objects.named(object));
@@ -508,6 +630,9 @@ export function openDepthView(
       motion.position(0, motion.wanted.x, motion.wanted.y);
     }
     if (jump) motion.jump();
+    // A view that goes on from another already is where it should be.
+    const pick = findingWorth ? picks.pickOf(chosen) : -1;
+    if (pick >= 0 && !place && !(jump && departure)) flyToPick(pick);
   }
 
   const resizes = new ResizeObserver(() => {
@@ -578,6 +703,12 @@ export function openDepthView(
     goTo(view: View) {
       goTo(view);
     },
+    /** Lists what's worth finding, from Earth. */
+    listPicks() {
+      findWorth(picks.count > 0);
+      showGroup(picks.group);
+      seeAll();
+    },
     /** Calls `onRest` without waiting for the reader to stop moving. */
     reportNow,
     /** What the reader is looking at. */
@@ -597,6 +728,7 @@ export function openDepthView(
       const { moment } = motion;
       const lightYears = travel.lightYearsFromEarth(motion.shown.along);
       const thumb = Number(controls.slider.value);
+      findWorth(false);
       choose(-1, panelStays);
       stop.abort();
       resizes.disconnect();

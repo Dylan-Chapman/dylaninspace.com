@@ -21,4 +21,6 @@ export interface ThingToFind {
   /** The outline of a place no catalog lists, such as a pillar in a nebula. */
   outline?: TracedOutline;
   paper?: Paper;
+  /** The title of its article on English Wikipedia, or of one about its kind, for something whose article no catalog gives. */
+  wikipedia?: string;
 }

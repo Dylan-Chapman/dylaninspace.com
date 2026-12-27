@@ -20,6 +20,7 @@ import AboutDepthView from "./AboutDepthView.astro";
 import type { OutlinesToEdit } from "./outline-edit";
 import ControlsButton from "@/components/common/viewer/ControlsButton.astro";
 import PhotoStarMarks from "./PhotoStarMarks.astro";
+import PicksTab from "./PicksTab.astro";
 import DepthHint from "./DepthHint.astro";
 import StageHint from "../shared/StageHint.astro";
 import TripMessages from "./TripMessages.astro";
@@ -252,16 +253,7 @@ const STAGE_FOOT =
           {depth && <PhotoStarMarks width={size.width} height={size.height} />}
         </div>
       )}
-      {/* In the corner the panel opens from, and hidden while its list is open. */}
-      {picks.length > 0 && (
-        <button
-          type="button"
-          data-picks-button
-          class="label absolute top-3 right-3 z-10 cursor-pointer border border-rule px-3 py-2 text-ink transition-colors see-through hover:border-accent hover:text-accent in-data-worth-finding:hidden"
-        >
-          Worth finding
-        </button>
-      )}
+      {picks.length > 0 && <PicksTab />}
       {lookupSolve && <SkyLookupNote />}
       {OutlineEditor && outlines && (
         <OutlineEditor {...outlines} width={size.width} height={size.height} />
@@ -310,6 +302,7 @@ const STAGE_FOOT =
           {lookupSolve && <SkyLookupNote />}
         </div>
         <TripMessages />
+        {picks.some(({ outline }) => !outline) && <PicksTab />}
       </div>
     )}
     {side && <SideView {...side} about={sideAbout} />}

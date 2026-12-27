@@ -84,10 +84,10 @@ export function chooseTrip(
 
   function setOff(to: Destination) {
     if (to === current) return;
-    const { group, star, object } = viewed();
+    const { group, star, object, worthFinding } = viewed();
     // Waits for this frame to end, since this view closes.
     queueMicrotask(() => {
-      if (!signal.aborted) onSetOff(to, { group, star, object });
+      if (!signal.aborted) onSetOff(to, { group, star, object, worthFinding });
     });
   }
 

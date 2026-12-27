@@ -171,10 +171,18 @@ Choosing a star or an object any other way never moves the photograph, since the
 Some of what's worth finding is in no catalog, such as a pillar or a globule in a nebula, so the entry can outline a place by hand.
 A place is ringed and named like an object, but only with the list: "Labels" leaves it out, since the labels show what catalogs list.
 Its panel has only its name and the line on why it's worth finding, so the line should say what it is as well.
-A pick can also link to a paper about it, such as "Paper by Li et al. (2006) ↗", which matters most for a place, since it has no Wikipedia or SIMBAD link.
+A pick can also link to a paper about it, such as "Paper by Li et al. (2006) ↗", or to a Wikipedia article, which matters most for a place, since it has no link from a catalog.
 
-The list belongs to the photograph.
-The side view keeps it for when the reader goes back, and switching to the 3D view ends it but keeps a chosen star or object, though not a place.
+In the 3D view, choosing one flies the reader there instead.
+They fly most of the way to a star and stop just before it, so it brightens and leaves the stars around it behind.
+A pair that only looks close from Earth pulls apart on the way, and one that belongs together stays together; the reader stops while both are well inside the stage.
+For a star about as far as the photographed object or behind it, they stop before the photograph blurs, and for an object, once it fills half the view.
+The flight goes in a straight line, sets off and arrives gently, and never takes more than a few seconds; scrolling, dragging or a key stops it.
+"See all" and Escape fly back to Earth, where everything on the list is ringed on the whole photograph, and traveling back onto the trip in from the ground closes the list.
+The 3D view's list leaves out places and quasars, since they're only part of the flat photograph there, with nothing to fly to, and it counts only the rest.
+
+Switching between the photograph and the 3D view keeps the list and what's chosen from it, or goes back to the list from something the 3D view leaves out.
+The side view keeps it for when the reader goes back.
 
 To choose what's worth finding in a new image:
 
@@ -189,6 +197,7 @@ To choose what's worth finding in a new image:
    Check what it says about a star's color or brightness against the photograph: stars like the Sun can look blue in one.
 4. Add a `paper`, with `by` for who wrote it and when and `href` for its address, only when it's about that very thing and anyone can read it, as on arXiv.
    Most picks need none.
+   A star or an object already links to its own Wikipedia article when it has one; for anything else, add `wikipedia` with an article's exact title, such as one about elephant trunks for a pillar.
 
 The build stops if a name isn't one the photograph can show, or is a star just outside it.
 
@@ -567,7 +576,7 @@ A chosen object adds the name the entry lists it under instead, such as `&object
 So a copied address or a link in an entry's text opens the 3D view at that place, with that star or object chosen.
 A star or an object chosen on the photograph is given the same way, such as `#photograph?object=NGC%205474`.
 What a link shows together adds `show` once for each of them: an object by its name, a star by its right ascension and declination, or `behind` for the galaxies behind, such as `#photograph?show=NGC%205474&show=NGC%205477`.
-The list of what's worth finding is `#photograph?worth-finding`, with the star or object chosen from it after that, as in `#photograph?worth-finding&object=NGC%205474`.
+The list of what's worth finding is `#photograph?worth-finding`, with the star or object chosen from it after that, as in `#photograph?worth-finding&object=NGC%205474`, and the 3D view's is `#3d?worth-finding` in the same way.
 What a link shows stays in the address while the labels are on, so turning the labels off brings them back after a reload too.
 With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

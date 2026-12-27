@@ -21,8 +21,7 @@ export function viewKeys(
     motion,
     travel,
     projection,
-    chosen,
-    choose,
+    deselect,
     next,
     steering,
     signal,
@@ -30,10 +29,10 @@ export function viewKeys(
     motion: Motion;
     travel: Travel;
     projection: Projection;
-    chosen: () => number;
-    choose: (choice: number) => void;
-    /** The star or object after the chosen one, or before it with -1. */
-    next: (step: 1 | -1) => number;
+    /** Goes back a step from what's chosen, and says whether there was anything to go back from. */
+    deselect: () => boolean;
+    /** Chooses the star or object after the chosen one, or before it with -1. */
+    next: (step: 1 | -1) => void;
     steering: Steering;
     signal: AbortSignal;
   },
@@ -42,8 +41,7 @@ export function viewKeys(
   dialog?.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape" && chosen() >= 0) {
-        choose(-1);
+      if (event.key === "Escape" && deselect()) {
         event.preventDefault();
         return;
       }
@@ -96,7 +94,7 @@ export function viewKeys(
       } else if (event.key === "End") {
         steering.glideTo(1);
       } else if (event.key.toLowerCase() === "n") {
-        choose(next(event.shiftKey ? -1 : 1));
+        next(event.shiftKey ? -1 : 1);
       } else return;
       event.preventDefault();
     },

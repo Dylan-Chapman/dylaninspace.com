@@ -16,6 +16,7 @@ import { partsOf } from "./viewer-parts";
 
 type OpenView = {
   goTo(view: View): void;
+  listPicks(): void;
   reportNow(): void;
   view(): View;
   showLabels(on: boolean): void;
@@ -46,6 +47,7 @@ export function depthSwitch(
   const whole: Scene = {
     ...JSON.parse(dialog.dataset.depth!),
     others: JSON.parse(dialog.dataset.objects ?? "[]"),
+    picks: JSON.parse(dialog.dataset.picks ?? "[]"),
     photograph: photograph.files,
     width: photograph.width,
     height: photograph.height,
@@ -153,8 +155,8 @@ export function depthSwitch(
       loadingLine.hidden = true;
       const opened = { loaded, open: open(view, loaded) };
       setAt = (to, { opening: next, place, keeping, choosing }) => {
-        const { group, star, object } = opened.open.view();
-        opening = next ?? { group, star, object, place };
+        const { group, star, object, worthFinding } = opened.open.view();
+        opening = next ?? { group, star, object, worthFinding, place };
         messages.hideOffer();
         const departure = opened.open.leave({ panelStays: true });
         head(to);
@@ -232,6 +234,11 @@ export function depthSwitch(
     showLabels(on: boolean) {
       labeled = on;
       showing?.open.showLabels(on);
+    },
+    /** Lists what's worth finding, going back to Earth, or as soon as the view has loaded. */
+    listPicks() {
+      if (showing) showing.open.listPicks();
+      else opening = { worthFinding: true };
     },
     /** Reports what the reader is looking at now, even while they're moving. */
     reportNow: () => showing?.open.reportNow(),

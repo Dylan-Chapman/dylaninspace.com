@@ -298,6 +298,8 @@ const images = defineCollection({
                 outline: outline.optional(),
                 /** A paper about it that anyone can read, credited as "Li et al. (2006)". */
                 paper: z.object({ by: z.string(), href: z.url() }).optional(),
+                /** The title of its English Wikipedia article, or of one about its kind, when no catalog gives one. */
+                wikipedia: z.string().optional(),
               })
               .refine(
                 ({ star, object, outline }) => star || object || outline,

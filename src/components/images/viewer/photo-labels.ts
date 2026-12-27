@@ -6,6 +6,7 @@ import type { View } from "../shared/view";
 import { canPointInside, ringAround, smallestAt } from "../shared/outline";
 import { stepThrough, type SkyPoint } from "../shared/group";
 import { labelChoices } from "../panel/label-choices";
+import { pickButtons } from "../panel/pick-buttons";
 import { pointOn } from "../shared/point-on";
 import { reachOf } from "../shared/pointer-reach";
 import { photoGroup } from "./photo-group";
@@ -52,14 +53,12 @@ export function photoLabels(
   );
 
   const { ofStar, starOf, objectOf } = choiceNumbers(objects.length);
-  const picks = photoPicks(dialog, objects, stars, ofStar, {
-    onPick: goToPick,
-    onPoint: pointAtPick,
-    onStep: (step) => goToPick(picks.pickOf(chosen) + step),
-    onSeeAll: seeAll,
-  });
-  // Whether the reader is going through what's worth finding.
+  const picks = photoPicks(dialog, objects, stars, ofStar);
+  // Whether the reader is going through what's worth finding, and what stops
+  // the panel's buttons for it.
   let findingWorth = false;
+  let stopButtons: AbortController | undefined;
+  const allPicks = Array.from({ length: picks.count }, (_, pick) => pick);
   let chosen = -1;
   let hovered = -1;
   // The pick pointed at in the list, and everything that's part of it or of the
@@ -278,6 +277,20 @@ export function photoLabels(
   function findWorth(on: boolean) {
     findingWorth = on;
     dialog.toggleAttribute("data-worth-finding", on);
+    stopButtons?.abort();
+    if (!on) return;
+    stopButtons = new AbortController();
+    pickButtons(
+      dialog,
+      allPicks,
+      {
+        onPick: goToPick,
+        onPoint: pointAtPick,
+        onStep: (step) => goToPick(picks.pickOf(chosen) + step),
+        onSeeAll: seeAll,
+      },
+      stopButtons.signal,
+    );
   }
 
   function pointAtPick(pick: number) {
@@ -411,8 +424,7 @@ export function photoLabels(
      */
     next(step: 1 | -1) {
       if (findingWorth) {
-        const all = Array.from({ length: picks.count }, (_, pick) => pick);
-        const pick = stepThrough(all, picks.pickOf(chosen), step);
+        const pick = stepThrough(allPicks, picks.pickOf(chosen), step);
         return pick < 0 ? seeAll() : goToPick(pick);
       }
       const marked = showing()

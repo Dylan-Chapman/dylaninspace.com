@@ -114,18 +114,18 @@ export const picksIn = (
     object?: string;
     outline?: TracedOutline;
     paper?: Paper;
+    wikipedia?: string;
   }[],
   photograph: InPhotograph,
 ): ThingToFind[] =>
-  listed.map(({ name, why, star, object, outline, paper }) => {
+  listed.map(({ name, why, star, object, outline, paper, wikipedia }) => {
     const { objects, stars } = thingsNamed(
       { object, star },
       photograph,
       (kind, named) => `The worth-finding ${kind} "${named}"`,
     );
-    return outline
-      ? { name, why, stars, objects: [...objects, name], outline, paper }
-      : { name, why, stars, objects, paper };
+    const pick = { name, why, stars, objects, paper, wikipedia };
+    return outline ? { ...pick, objects: [...objects, name], outline } : pick;
   });
 
 /** The objects and stars that names mean. A name the photograph can't show is an error, which starts with what `written` says was written. */

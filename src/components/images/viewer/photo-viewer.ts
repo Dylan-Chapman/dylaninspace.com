@@ -265,17 +265,19 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     picksOpener.hidden = false;
     openFrom(picksOpener.querySelector("a")!, worthFinding);
   }
-  const picksButton = dialog.querySelector("[data-picks-button]");
-  // The stage takes a press anywhere on it as a drag or a tap.
-  for (const event of ["pointerdown", "dblclick"])
-    picksButton?.addEventListener(event, (press) => press.stopPropagation());
-  picksButton?.addEventListener("click", () => {
-    const address = withLabels(worthFinding, labeled);
-    viewer.changeAddress(address);
-    labels.showView(viewIn(address));
-    zoom.travelTo();
-    dialog.focus();
-  });
+  for (const button of dialog.querySelectorAll("[data-picks-button]")) {
+    // The stage takes a press anywhere on it as a drag or a tap.
+    for (const event of ["pointerdown", "dblclick"])
+      button.addEventListener(event, (press) => press.stopPropagation());
+    button.addEventListener("click", () => {
+      if (showing === "3d") return depth?.listPicks();
+      const address = withLabels(worthFinding, labeled);
+      viewer.changeAddress(address);
+      labels.showView(viewIn(address));
+      zoom.travelTo();
+      dialog.focus();
+    });
+  }
   const labelsOpener =
     document.querySelector<HTMLElement>("[data-labels-open]");
   if (labelsOpener) {
@@ -368,13 +370,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     depth?.reportNow();
     const { group, star, object, worthFinding } =
       showing === "photograph" ? labels.view() : viewIn(location.hash);
-    // The 3D view doesn't go through what's worth finding.
-    const kept = {
-      group,
-      star,
-      object,
-      worthFinding: name === "3d" ? undefined : worthFinding,
-    };
+    const kept = { group, star, object, worthFinding };
     showView(name, kept);
     viewer.changeAddress(withLabels(addressOf(name, kept), labeled));
   }

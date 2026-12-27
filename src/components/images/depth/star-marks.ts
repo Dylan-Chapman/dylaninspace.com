@@ -102,6 +102,8 @@ export function starMarks(
   // with their tags.
   let groupObjects: number[] = [];
   let groupStars = new Map<number, HTMLElement>();
+  // Both stars of a pair worth finding, or whatever the list points at.
+  let highlighted: number[] = [];
   const { nebula } = projection;
 
   // Where a point on the line from Earth through a star is on the stage, in
@@ -167,7 +169,7 @@ export function starMarks(
   // Rings and tags the stars a link shows, other than the chosen one.
   function groupStarMarks(
     chosen: number,
-    hovered: number,
+    hovered: number[],
     eye: number[],
     aim: number[],
     along: number,
@@ -192,7 +194,7 @@ export function starMarks(
         y >= 0 &&
         y <= h;
       label.hidden = !shown;
-      label.toggleAttribute("data-hovered", star === hovered);
+      label.toggleAttribute("data-hovered", hovered.includes(star));
       if (!shown) continue;
       const ring = ringAround(star, eye);
       path += circle(x, y, ring);
@@ -219,7 +221,7 @@ export function starMarks(
     along: number,
     chosenMark: ChosenMark | undefined,
     chosenObject: number,
-    hoveredObject: number,
+    hoveredObjects: number[],
     starMarks: { path: string; names: ShownName[] },
   ) {
     const [w, h] = [stage.clientWidth, stage.clientHeight];
@@ -239,9 +241,11 @@ export function starMarks(
         outline.y <= h;
       const large = !canPointInside(outline, stage);
       const named =
-        object === hoveredObject || !label.hasAttribute("data-behind") || large;
+        hoveredObjects.includes(object) ||
+        !label.hasAttribute("data-behind") ||
+        large;
       label.hidden = !shown || !named;
-      label.toggleAttribute("data-hovered", object === hoveredObject);
+      label.toggleAttribute("data-hovered", hoveredObjects.includes(object));
       label.toggleAttribute("data-large", large);
       if (!shown) return;
       if (isHidden(object)) hiddenPath += outlinePath(outline);
@@ -423,6 +427,11 @@ export function starMarks(
       );
     },
 
+    /** Highlights stars and objects as if they were pointed at. */
+    highlight(choices: number[]) {
+      highlighted = choices;
+    },
+
     /** Tags a star with its name, where it's chosen or a link shows it. */
     nameStar(star: number, name: string) {
       if (choices.ofStar(star) === tagged) tagText.textContent = name;
@@ -449,20 +458,23 @@ export function starMarks(
       range: ChosenStar | undefined,
     ) {
       let hoverPath = "";
-      const hoveredObject = choices.objectOf(hovered);
-      const hoveredStar = choices.starOf(hovered);
-      if (hoveredObject >= 0 && hovered !== chosen) {
-        hoverPath = outlinePath(outlineOn(hoveredObject, aim, along));
-      } else if (hoveredStar >= 0 && hovered !== chosen) {
+      const lit = [...new Set([hovered, ...highlighted])];
+      const litObjects = lit.map(choices.objectOf).filter((it) => it >= 0);
+      const litStars = lit.map(choices.starOf).filter((it) => it >= 0);
+      for (const object of litObjects)
+        if (object !== choices.objectOf(chosen))
+          hoverPath += outlinePath(outlineOn(object, aim, along));
+      for (const star of litStars) {
+        if (star === choices.starOf(chosen)) continue;
         const { x, y, ahead } = onLine(
-          hoveredStar,
-          stars.distance[hoveredStar],
+          star,
+          stars.distance[star],
           eye,
           aim,
           along,
         );
         if (ahead >= NEAREST_MARK)
-          hoverPath = circle(x, y, ringAround(hoveredStar, eye));
+          hoverPath += circle(x, y, ringAround(star, eye));
       }
       hoverRings.forEach((ring) => ring.setAttribute("d", hoverPath));
       const chosenObject = choices.objectOf(chosen);
@@ -478,8 +490,8 @@ export function starMarks(
         along,
         chosenMark,
         chosenObject,
-        hoveredObject,
-        groupStarMarks(chosenStar, hoveredStar, eye, aim, along),
+        litObjects,
+        groupStarMarks(chosenStar, litStars, eye, aim, along),
       );
     },
   };

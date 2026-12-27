@@ -1,0 +1,15 @@
+---
+/**
+ * Opens the list of what's worth finding, in the corner of the photograph or
+ * the 3D view that the panel opens from. It's hidden while the list is open,
+ * and on the trip in from the ground.
+ */
+---
+
+<button
+  type="button"
+  data-picks-button
+  class="label absolute top-3 right-3 z-10 cursor-pointer border border-rule px-3 py-2 text-ink transition-colors see-through hover:border-accent hover:text-accent in-data-worth-finding:hidden in-data-on-trip:hidden max-sm:[:has(>[data-shown])>&]:hidden"
+>
+  Worth finding
+</button>

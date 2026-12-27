@@ -1,7 +1,7 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
 import { wikipediaLink } from "@/utils/wikipedia-link";
-import type { Paper } from "../shared/pick";
+import type { AboutPick } from "../shared/pick-list";
 import { DRAG_PX } from "../shared/pointer-reach";
 import type { ChosenStar } from "../shared/star-description/chosen-star";
 import type { Photographed } from "../shared/star-description/distance";
@@ -20,15 +20,6 @@ import { panelHeights } from "./panel-height";
 
 // Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
-
-/** What the panel says about something worth finding, above its usual description. */
-export interface AboutPick {
-  /** Which it is, from 1, and of how many. */
-  number: number;
-  of: number;
-  why: string;
-  paper?: Paper;
-}
 
 export function chosenPanel(
   about: HTMLElement,
@@ -107,11 +98,14 @@ export function chosenPanel(
       text.append(p);
     }
     wikipedia.hidden = !title;
-    if (title) {
-      const { href, label } = wikipediaLink(title, name);
-      articleLink.href = href;
-      part(wikipedia, "article").textContent = label;
-    }
+    if (title) linkArticle(title, name);
+  }
+
+  function linkArticle(title: string, name: string) {
+    const { href, label } = wikipediaLink(title, name);
+    articleLink.href = href;
+    part(wikipedia, "article").textContent = label;
+    wikipedia.hidden = false;
   }
 
   // Says which of what's worth finding is described, or with nothing, that
@@ -121,6 +115,8 @@ export function chosenPanel(
     else delete about.dataset.picks;
     part(about, "why").hidden = !pick;
     part(about, "why").textContent = pick?.why ?? "";
+    if (pick?.wikipedia)
+      linkArticle(pick.wikipedia, part(about, "name").textContent);
     const paper = part(about, "paper");
     paper.hidden = !pick?.paper;
     if (pick?.paper) {

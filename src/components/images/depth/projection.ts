@@ -130,29 +130,34 @@ export function projectionFor(
     stage.clientHeight /
     (nebula / (nebula - lightYearsFromEarth(along)));
 
+  // The middle of the view, in the photograph's pixels, that puts a point in
+  // the middle of the stage. With the middle of the view fixed, the eye
+  // travels along a straight line to it, so the point is there from anywhere
+  // along the way when that line passes through it.
+  function middleOn(point: ArrayLike<number>): [number, number] {
+    const behindPlane = point[2] / nebula - 1;
+    const on = (axis: 0 | 1) =>
+      (point[axis] - middle[axis] * behindPlane) / (pixel * nebula) +
+      (axis ? solve.CRPIX2 : solve.CRPIX1);
+    return [on(0), on(1)];
+  }
+
   // Which middles of the view, in the photograph's pixels, keep a point at
   // least KEEP_CLEAR pixels inside the stage's edges, from `along`: a range
-  // across and a range down, or nothing if the point isn't ahead.
-  //
-  // With the middle of the view fixed, the eye travels along a straight line
-  // to it, so the point is in the middle of the stage from anywhere along the
-  // way when that line passes through it. Moving the middle from there moves
-  // the point the other way across the stage, more slowly the farther away
-  // the point is.
+  // across and a range down, or nothing if the point isn't ahead. Moving the
+  // middle moves the point the other way across the stage, more slowly the
+  // farther away the point is.
   function middlesKeeping(point: ArrayLike<number>, along: number) {
     const fromEarth = lightYearsFromEarth(along);
     const ahead = point[2] - fromEarth;
     if (ahead < NEAREST_MARK) return undefined;
     const pixelsPerPhotoPixel =
       (nebula - fromEarth) / ahead / photoPixelsPerPixel(along);
-    const behindPlane = point[2] / nebula - 1;
+    const center = middleOn(point);
     const range = (axis: 0 | 1, stageSize: number): [number, number] => {
-      const centered =
-        (point[axis] - middle[axis] * behindPlane) / (pixel * nebula) +
-        (axis ? solve.CRPIX2 : solve.CRPIX1);
       const room = Math.max(0, stageSize / 2 - KEEP_CLEAR);
       const reach = room / pixelsPerPhotoPixel;
-      return [centered - reach, centered + reach];
+      return [center[axis] - reach, center[axis] + reach];
     };
     return [range(0, stage.clientWidth), range(1, stage.clientHeight)];
   }
@@ -192,7 +197,11 @@ export function projectionFor(
       const margin = amongStars ? size / 2 : Math.min(half, edgeAsFromEarth);
       let [low, high] = [margin, size - margin];
       if (keeping) {
-        const [lowest, highest] = keeping[axis];
+        // Among the stars, the photograph barely moves as the view turns to
+        // put a star in its middle.
+        const [lowest, highest] = amongStars
+          ? [middleOn(kept!)[axis], middleOn(kept!)[axis]]
+          : keeping[axis];
         high = Math.max(high, lowest);
         low = Math.min(low, highest);
       }
@@ -325,6 +334,7 @@ export function projectionFor(
     onPhotograph,
     canMoveSideways,
     easedWithin,
+    middleOn,
     middlesKeeping,
     nearestMiddleKeeping,
     camera,

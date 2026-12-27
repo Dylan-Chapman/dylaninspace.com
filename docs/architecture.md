@@ -39,7 +39,8 @@ src/components/images/     an image's page: the image card, the list of images (
                            what's worth finding, and photo-journey.ts works out how the photograph
                            moves from one thing to the next.
                            depth/ holds the 3D view, including the trip in from the ground, with each
-                           part's markup in a component beside its script.
+                           part's markup in a component beside its script. flight.ts works out where
+                           the reader flies to see something worth finding.
                            panel/ holds the panel that describes a chosen star or object.
                            side-view/ holds the viewer's side view, which the reader can turn.
                            shared/ holds what more than one of these folders uses: the viewer's
