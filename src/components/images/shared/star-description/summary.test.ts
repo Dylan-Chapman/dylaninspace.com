@@ -71,6 +71,26 @@ it("describes the star before explaining what its kind means", () => {
   expect(context).toContain("red giant");
 });
 
+it("says how fast a star moves in place of only saying that it does", () => {
+  const { kind, context } = said(star({ kind: "PM*", properMotion: 500 }));
+  expect(kind).toBeUndefined();
+  expect(context).toContain("full Moon");
+  expect(said(star({ kind: "PM*" })).kind).toContain("moving quickly");
+});
+
+it("leaves out a star's motion when there's more to say about what it is or does", () => {
+  const properMotion = 500;
+  const dwarf = { kind: "WD*", properMotion };
+  expect(said(star(dwarf)).context).toContain("core");
+  expect(said(star({ variable: "ECL", properMotion })).context).toBeUndefined();
+});
+
+it("doesn't call a star a white dwarf when it's far too bright to be one", () => {
+  const { kind, context } = said(star({ kind: "WD*", ...wellMeasured }));
+  expect(kind).toBeUndefined();
+  expect(context).toBeUndefined();
+});
+
 it("leaves out all stellar observations for a possible galaxy", () => {
   const { where, notable, context } = said(
     star({

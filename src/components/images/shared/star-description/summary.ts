@@ -1,7 +1,7 @@
 /** Describe a star's location, its properties and what its classification means. */
 import type { StarDetails } from "@/utils/stars";
 import { compareWithSun } from "./solar";
-import { explainKind } from "./classification";
+import { explainKind, tooBrightForWhiteDwarf } from "./classification";
 import { companionsSentence, type SentencePart } from "./companions";
 import type { ChosenStar } from "./chosen-star";
 import {
@@ -10,6 +10,7 @@ import {
   whereIs,
   type Photographed,
 } from "./distance";
+import { motionSentence } from "./motion";
 import { listedKind, nameOf, whyNotAStarInSimbad } from "./simbad";
 import {
   howHotByGaia,
@@ -43,7 +44,8 @@ export function describeStar(
   object: Photographed,
 ): Description {
   const { details } = star;
-  const kind = listedKind(details);
+  const mislabeled = tooBrightForWhiteDwarf(star);
+  const kind = mislabeled ? undefined : listedKind(details);
   const notAStar = whyNotAStar(details);
   if (notAStar) {
     const description: Description = { kind, where: notAStar };
@@ -69,16 +71,21 @@ export function describeStar(
       .filter(Boolean)
       .join(" ") || undefined;
   const companions = details && companionsSentence(details);
-  const context = explainKind(details?.kind, {
-    hasObservation: !!notable,
-    varies: !!variable,
-  });
+  const explained = mislabeled
+    ? undefined
+    : explainKind(details?.kind, {
+        hasObservation: !!notable,
+        varies: !!variable,
+      });
+  // What the star is or does says more about it than how fast it moves.
+  const motion = explained || variable ? undefined : motionSentence(star);
   const description: Description = {
-    kind,
+    // The sentence about its motion says the same as this kind.
+    kind: motion && details?.kind === "PM*" ? undefined : kind,
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     companions,
-    context,
+    context: explained ?? motion,
     certainty: distanceCertainty(star),
   };
   if (import.meta.env.DEV) {
@@ -89,7 +96,8 @@ export function describeStar(
         details?.solar && "Width and luminosity",
         variable && "Variability " + variable,
         companions && "Companions",
-        context && "Classification " + details?.kind,
+        explained && "Classification " + details?.kind,
+        motion && "Motion",
       ]
         .filter(Boolean)
         .join(" + ") || undefined;
