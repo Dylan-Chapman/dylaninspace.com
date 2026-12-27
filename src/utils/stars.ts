@@ -367,6 +367,7 @@ export interface Companion {
    * one, and has no distance for some others.
    */
   at?: { ra: number; dec: number };
+  redDwarf?: boolean;
 }
 
 /**

@@ -18,6 +18,12 @@ export function planetsSentence({
     return `It may have ${countInWords(possiblePlanets.dips)} planets: its light dips slightly in ${countInWords(possiblePlanets.dips)} regular patterns, as if each came from a planet passing in front of it.`;
 }
 
+const ARCHIVE = "https://exoplanetarchive.ipac.caltech.edu/";
+
+/** The NASA Exoplanet Archive's page about a planet, or its front page for a candidate. */
+export const planetPage = (name?: string) =>
+  name ? `${ARCHIVE}overview/${encodeURIComponent(name)}` : ARCHIVE;
+
 function knownPlanet({ name, period, mass, atLeast }: Planet) {
   const facts = [
     period && `circles it about every ${daysInWords(period)}`,

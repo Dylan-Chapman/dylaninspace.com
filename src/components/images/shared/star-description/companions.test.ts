@@ -29,6 +29,22 @@ describe("a star's companions in words", () => {
     );
   });
 
+  it("says which companions are red dwarfs", () => {
+    const small = { at, redDwarf: true };
+    expect(inWords([{ name: "HD 46375B", ...small }])).toBe(
+      "It has a companion star, HD 46375B, a red dwarf.",
+    );
+    expect(inWords([small])).toBe("It has a companion star, a red dwarf.");
+    expect(inWords([{ name: "HD 1", at }, small])).toBe(
+      "It has two companion stars: HD 1 and a red dwarf without a common name.",
+    );
+    const pair = companionsSentence(
+      { gaia: "1", companions: [small] },
+      { redDwarf: true },
+    );
+    expect(textOf(pair!)).toBe("It has a companion star, another red dwarf.");
+  });
+
   it("tells a companion apart from the pair that the star's kind describes", () => {
     expect(inWords([{ name: "16 Aur B", at }], "SB*")).toBe(
       "It has another companion star, 16 Aur B.",

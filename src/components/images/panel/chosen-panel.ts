@@ -11,6 +11,7 @@ import {
   type Measurement,
 } from "../shared/star-description/measurements";
 import { type SentencePart } from "../shared/star-description/companions";
+import { planetPage } from "../shared/star-description/planets";
 import { nameOf } from "../shared/star-description/simbad";
 import { describeStar } from "../shared/star-description/summary";
 import { depthAddressOf, photoAddressOf } from "../shared/viewer-address";
@@ -171,6 +172,9 @@ export function chosenPanel(
     const { planets, possiblePlanets } = star.details ?? {};
     part(about, "planets").hidden = !planets && !possiblePlanets;
     part(about, "nasa-planets").hidden = !planets && !possiblePlanets?.dips;
+    part<HTMLAnchorElement>(about, "planet-link").href = planetPage(
+      planets?.[0].name,
+    );
     part(about, "gaia-planets").hidden = !possiblePlanets?.wobble;
     part(about, "quasar").hidden = true;
     fillSources(

@@ -6,6 +6,7 @@ import {
   type Companion,
   type PlateSolve,
 } from "../../src/utils/stars.ts";
+import { isRedDwarf } from "../../src/utils/red-dwarf.ts";
 import { isSayable } from "../../src/utils/star-names.ts";
 import {
   fitsPoorly,
@@ -84,6 +85,7 @@ function companionFrom(star: FetchedStar, solve: PlateSolve): Companion {
   return {
     name: spokenName(star),
     at: { ra: rounded(ra, 5)!, dec: rounded(dec, 5)! },
+    ...(isRedDwarf(star) && { redDwarf: true }),
   };
 }
 

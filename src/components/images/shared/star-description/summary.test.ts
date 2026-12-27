@@ -87,6 +87,14 @@ it("says how fast a star moves along with what it is and how it varies", () => {
   expect(pair.context).toContain("full Moon");
 });
 
+it("says when a star is a red dwarf, in place of only calling it small and cool", () => {
+  const small = star({ kind: "LM*", parallax: 33.9, parallaxError: 0.02 });
+  const near = { likely: 96, nearest: 95, farthest: 97 };
+  const { kind, context } = said({ ...small, ...near, color: 2.27 });
+  expect(kind).toBeUndefined();
+  expect(context).toContain("red dwarf");
+});
+
 it("doesn't call a star a white dwarf when it's far too bright to be one", () => {
   const { kind, context } = said(star({ kind: "WD*", ...wellMeasured }));
   expect(kind).toBeUndefined();

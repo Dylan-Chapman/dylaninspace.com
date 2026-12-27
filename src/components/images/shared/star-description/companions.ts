@@ -13,10 +13,10 @@ export interface SentencePart {
 const TOO_CLOSE_TO_SEE_APART = new Set(["SB*", "EB*", "El*"]);
 const MORE_THAN_ONE = new Set([...TOO_CLOSE_TO_SEE_APART, "**"]);
 
-export function companionsSentence({
-  companions,
-  kind = "",
-}: StarDetails): SentencePart[] | undefined {
+export function companionsSentence(
+  { companions, kind = "" }: StarDetails,
+  { redDwarf = false } = {},
+): SentencePart[] | undefined {
   if (!companions) return undefined;
   // A companion that isn't shown may be the one the star's kind already
   // mentions.
@@ -24,23 +24,26 @@ export function companionsSentence({
     return undefined;
   const another = TOO_CLOSE_TO_SEE_APART.has(kind);
   if (companions.length === 1) {
-    const [{ name, at }] = companions;
+    const [{ name, at, redDwarf: smallCompanion }] = companions;
+    const what = smallCompanion
+      ? `, ${redDwarf ? "another" : "a"} red dwarf.`
+      : ".";
     const companion = another ? "another companion star" : "a companion star";
     return name
       ? [
           { text: `It has ${companion}, ` },
           { text: withGreekLetters(name), at },
-          { text: "." },
+          { text: what },
         ]
-      : [{ text: "It has " }, { text: companion, at }, { text: "." }];
+      : [{ text: "It has " }, { text: companion, at }, { text: what }];
   }
   const listed = companions
     .toSorted((a, b) => Number(!a.name) - Number(!b.name))
-    .map(({ name, at }) => ({
+    .map(({ name, at, redDwarf: small }) => ({
       text: name
-        ? withGreekLetters(name)
+        ? (small ? "the red dwarf " : "") + withGreekLetters(name)
         : at
-          ? "one without a common name"
+          ? (small ? "a red dwarf" : "one") + " without a common name"
           : "one not shown here",
       at,
     }));

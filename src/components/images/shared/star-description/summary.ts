@@ -1,4 +1,5 @@
 /** Describe a star's location, its properties and what its classification means. */
+import { isRedDwarf } from "@/utils/red-dwarf";
 import type { StarDetails } from "@/utils/stars";
 import { compareWithSun } from "./solar";
 import { explainKind, tooBrightForWhiteDwarf } from "./classification";
@@ -71,7 +72,8 @@ export function describeStar(
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const companions = details && companionsSentence(details);
+  const redDwarf = isRedDwarf({ ...star, distance: star.likely });
+  const companions = details && companionsSentence(details, { redDwarf });
   const explained = mislabeled
     ? undefined
     : explainKind(details?.kind, {
@@ -81,13 +83,20 @@ export function describeStar(
   const planets = details && planetsSentence(details);
   const motion = motionSentence(star);
   const description: Description = {
-    // The sentence about its motion says the same as this kind.
-    kind: motion && details?.kind === "PM*" ? undefined : kind,
+    // The sentences about its motion and about red dwarfs say the same as
+    // these kinds.
+    kind:
+      (motion && details?.kind === "PM*") ||
+      (redDwarf && details?.kind === "LM*")
+        ? undefined
+        : kind,
     where: [whereIs(star, object), location].filter(Boolean).join(" "),
     notable,
     companions,
     context:
-      [planets, explained, motion].filter(Boolean).join(" ") || undefined,
+      [planets, redDwarf && ABOUT_RED_DWARFS, explained, motion]
+        .filter(Boolean)
+        .join(" ") || undefined,
     certainty: distanceCertainty(star),
   };
   if (import.meta.env.DEV) {
@@ -99,6 +108,7 @@ export function describeStar(
         variable && "Variability " + variable,
         companions && "Companions",
         planets && "Planets",
+        redDwarf && "Red dwarf",
         explained && "Classification " + details?.kind,
         motion && "Motion",
       ]
@@ -107,6 +117,9 @@ export function describeStar(
   }
   return description;
 }
+
+const ABOUT_RED_DWARFS =
+  "It’s a red dwarf, a small, cool star. They’re the most common kind in our galaxy, yet none is bright enough to see by eye.";
 
 const whyNotAStar = (details?: StarDetails) =>
   whyNotAStarInGaia(details) ?? whyNotAStarInSimbad(details);

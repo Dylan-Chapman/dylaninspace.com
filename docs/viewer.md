@@ -323,6 +323,9 @@ Its own panel links back, and when a star has no name people would say, the link
 A companion that isn't among the image's stars has nowhere to go, so it's plain text: Gaia may have seen it as one star with the brighter one, or have no distance for it.
 The final paragraph also says when a star has a known planet, or may have one, and the details credit the NASA Exoplanet Archive or Gaia DR4.
 For a possible planet, it says what was seen, dips in the star's light or a wobble in its position, so the reader knows why it's only possible.
+The credit for a known planet links to the planet's own page in the archive.
+NASA's illustrated catalog isn't linked, since its addresses have changed before and its pictures are imagined.
+The summary says when a star is a red dwarf, going by its color and how much light it gives off, and leaves out stars that dust may only make look like one.
 Some ways of measuring a planet's mass give only the least it can be, and then the sentence says "at least".
 The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
 A second paragraph can describe both its temperature and changes in brightness.

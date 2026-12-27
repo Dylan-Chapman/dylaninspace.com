@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planetsSentence } from "./planets";
+import { planetPage, planetsSentence } from "./planets";
 
 const say = (details: Omit<Parameters<typeof planetsSentence>[0], "gaia">) =>
   planetsSentence({ gaia: "1", ...details });
@@ -46,4 +46,9 @@ describe("a star's planets", () => {
   it("aren't mentioned for other stars", () => {
     expect(say({})).toBeUndefined();
   });
+});
+
+it("links a known planet to its own page in the archive", () => {
+  expect(planetPage("KELT-7 b")).toMatch(/\/overview\/KELT-7%20b$/);
+  expect(planetPage()).not.toContain("overview");
 });
