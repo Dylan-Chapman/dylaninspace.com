@@ -185,8 +185,35 @@ function describeGalaxy(galaxy: GalaxyBehind, main: MainObject) {
   return when;
 }
 
-const describeQuasar = (quasar: QuasarBehind, main: MainObject) =>
-  `${seenAsItWas(quasar.lightTravelYears, main)} Its light comes from gas falling toward a giant black hole at the center of a galaxy, and it outshines the rest of the galaxy.`;
+const AGE_OF_THE_UNIVERSE = 13.8e9;
+const FRACTIONS: [number, string][] = [
+  [1 / 10, "a tenth"],
+  [1 / 5, "a fifth"],
+  [1 / 4, "a quarter"],
+  [1 / 3, "a third"],
+  [2 / 5, "two-fifths"],
+  [1 / 2, "half"],
+  [2 / 3, "two-thirds"],
+  [3 / 4, "three-quarters"],
+  [9 / 10, "nine-tenths"],
+];
+// A share this close to a fraction is "about" it.
+const ABOUT = 0.02;
+
+/** How old the universe was when light set out `lightTravelYears` ago, against its age now: "less than a third of its present age". */
+export function shareOfPresentAge(lightTravelYears: number) {
+  const share = 1 - lightTravelYears / AGE_OF_THE_UNIVERSE;
+  const about = FRACTIONS.find(([at]) => Math.abs(share - at) <= ABOUT);
+  if (about) return `about ${about[1]} of its present age`;
+  const under = FRACTIONS.find(([at]) => share < at);
+  return under && `less than ${under[1]} of its present age`;
+}
+
+function describeQuasar({ lightTravelYears }: QuasarBehind) {
+  const share = shareOfPresentAge(lightTravelYears);
+  const when = share ? `, when the universe was ${share}` : "";
+  return `We see it as it was roughly ${formatYears(lightTravelYears)} ago${when}. Its light comes from the center of a galaxy, where matter falling toward a supermassive black hole can glow brighter than all of the galaxy’s stars combined.`;
+}
 
 /** A galaxy or quasar far behind the photographed object, as the viewer marks it and its panel describes it. */
 export function behindInView(
@@ -202,7 +229,7 @@ export function behindInView(
     ...(isQuasar(object)
       ? {
           kind: "Quasar",
-          text: describeQuasar(object, main),
+          text: describeQuasar(object),
           details: { redshift },
           quasar: object.quasar,
         }

@@ -7,6 +7,7 @@ import {
   inViewAndBehind,
   markingHidden,
   seenAsItWas,
+  shareOfPresentAge,
   shownBehind,
   type GalaxyBehind,
   type QuasarBehind,
@@ -227,7 +228,30 @@ describe("a quasar behind", () => {
     expect(shown.behind).toBe(true);
     expect(shown.quasar).toEqual({ magnitude: 17.5, color: 0.4 });
     expect(shown.details).toEqual({ redshift: "1.4" });
-    expect(shown.text).toContain("roughly 9.3 billion years ago");
+  });
+
+  it("says how old the universe was, rather than comparing it with the photographed object", () => {
+    const { text } = behindInView(quasar(9_900_000_000), pinwheel, solve);
+    expect(text).toMatch(
+      /^We see it as it was roughly 9\.9 billion years ago, when the universe was less than a third of its present age\. /,
+    );
+    expect(text).not.toContain("Pinwheel");
+  });
+
+  it("gives the universe's age then as the nearest plain fraction", () => {
+    expect(shareOfPresentAge(4_800_000_000)).toBe(
+      "about two-thirds of its present age",
+    );
+    expect(shareOfPresentAge(9_320_000_000)).toBe(
+      "about a third of its present age",
+    );
+    expect(shareOfPresentAge(11_160_000_000)).toBe(
+      "about a fifth of its present age",
+    );
+  });
+
+  it("leaves the universe's age out when it was nearly what it is now", () => {
+    expect(shareOfPresentAge(500_000_000)).toBeUndefined();
   });
 
   it("gets a ring around a point about as small as a star", () => {
