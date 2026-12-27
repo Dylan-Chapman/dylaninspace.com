@@ -41,9 +41,18 @@ describe("how Gaia saw a star's brightness change", () => {
     expect(behavior("SB*", "ECL")).toContain("as if");
   });
 
-  it("goes by what Gaia saw when it disagrees with SIMBAD's kind", () => {
-    expect(said(star({ kind: "EB*", variable: "RS" })).behavior).toContain(
-      "as though large dark spots",
+  it("says both when Gaia saw a star of a known kind vary like another", () => {
+    expect(said(star({ kind: "EB*", variable: "RS" })).behavior).toBe(
+      "We see the pair dim each time one star passes in front of the other. Gaia’s readings look more like those of a star with large spots.",
+    );
+  });
+
+  it("says one thing when Gaia's kind has the same cause, or is only more exact", () => {
+    const behavior = (kind: string, variable: string) =>
+      said(star({ kind, variable })).behavior;
+    expect(behavior("BY*", "SOLAR_LIKE")).toBe(behavior("BY*", "RS"));
+    expect(behavior("Pu*", "DSCT|GDOR|SXPHE")).toBe(
+      "It pulses gently, typically over hours or days.",
     );
   });
 

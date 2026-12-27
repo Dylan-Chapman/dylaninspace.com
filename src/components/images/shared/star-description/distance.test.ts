@@ -38,7 +38,7 @@ describe("where a star is", () => {
     );
   });
 
-  it("says a star may be as far away as the object when they're closer than that", () => {
+  it("says a star may be in or near the object when they're closer than that", () => {
     const rosette = {
       distance: 5200,
       name: "the Rosette Nebula",
@@ -46,7 +46,7 @@ describe("where a star is", () => {
     };
     const near = { likely: 5160, nearest: 5150, farthest: 5170 };
     expect(whereIs(star(undefined, near), rosette)).toContain(
-      "possibly as far away as the Rosette Nebula",
+      "possibly in or near the Rosette Nebula",
     );
   });
 
@@ -68,7 +68,7 @@ describe("where a star is", () => {
       );
     expect(at(6000)).toContain("500 light-\u2060years in front of");
     expect(at(7800)).toContain("500 light-\u2060years behind");
-    expect(at(6800)).toContain("possibly as far away as");
+    expect(at(6800)).toContain("possibly in or near");
   });
 
   it("rounds both distances as coarsely as the star's distance is uncertain", () => {
@@ -148,7 +148,7 @@ describe("where a star is", () => {
 
     it("says so first, and gives the estimate's range rather than one distance", () => {
       const { where } = said(between(11_200, 23_100));
-      expect(where).toMatch(/^Gaia couldn’t measure/);
+      expect(where).toMatch(/^Gaia couldn’t pin down/);
       expect(where).toContain("11,000 to 24,000 light-years");
       expect(where).not.toContain("17,000");
     });
@@ -163,9 +163,13 @@ describe("where a star is", () => {
       const near = { distance: 4600, name: "the nebula", galaxy: false };
       const { where } = said(between(4566, 9270));
       expect(where).toContain("4,500 to 9,300");
-      expect(whereIs(between(4566, 9270), near)).toContain("possibly as far");
+      expect(whereIs(between(4566, 9270), near)).toContain(
+        "possibly in or near",
+      );
       expect(whereIs(between(1250, 4540), near)).toContain("1,200 to 4,600");
-      expect(whereIs(between(1250, 4540), near)).toContain("possibly as far");
+      expect(whereIs(between(1250, 4540), near)).toContain(
+        "possibly in or near",
+      );
       expect(whereIs(between(4710, 9270), near)).toContain("behind");
     });
 
@@ -174,7 +178,7 @@ describe("where a star is", () => {
     });
   });
 
-  it("says it may be as far away as the object when its range includes the object", () => {
+  it("says it may be in or near the object when its range includes the object", () => {
     expect(
       placed(star(undefined, { likely: 5000, nearest: 4600, farthest: 5700 })),
     ).toBe("as far as the object");

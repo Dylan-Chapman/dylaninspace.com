@@ -200,7 +200,7 @@ describe("the panel's wording", () => {
       }).certainty,
     }).toMatchInlineSnapshot(`
       {
-        "asFarAs": "About 5,000 light-years away, possibly as far away as the Rosette Nebula.",
+        "asFarAs": "About 5,000 light-years away, possibly in or near the Rosette Nebula.",
         "behind": "About 8,000 light-years away, 3,000 light-years behind the Rosette Nebula.",
         "eclipsing": "It dims regularly, as if two stars were passing in front of each other.",
         "estimated": "The dashed line shows the range of the estimate, which is based on its color and brightness and how stars are distributed in this direction.",

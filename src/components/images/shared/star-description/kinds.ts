@@ -8,28 +8,43 @@ export interface Kind {
   means?: string;
   /** Whether what it means is said only of a star with nothing else to say. */
   meansOnlyAlone?: boolean;
+  /** The spectral types that what it means isn't true of. */
+  exceptTypes?: RegExp;
   /** What a star of this kind does. */
   does?: string;
-  /** What Gaia calls a star whose brightness changes the way this kind's does. */
-  gaia?: string;
+  /** What Gaia calls stars whose brightness changes for the same reason. */
+  gaia?: string[];
+  /** What the star does in more detail, by what Gaia calls it. */
+  moreExactly?: Record<string, string>;
   /** Whether it's two stars too close to see apart. */
   closePair?: boolean;
 }
 
+/** What each kind of pulsing star does, by what Gaia calls it. */
+const PULSATIONS = {
+  "DSCT|GDOR|SXPHE": "It pulses gently, typically over hours or days.",
+  BCEP: "Stars like this typically pulse every few hours.",
+  CEP: "It swells and shrinks over days or weeks.",
+  RR: "Stars like this usually pulse in less than a day.",
+  LPV: "It swells and shrinks over months.",
+};
+
 const SPOTTED: Kind = {
   label: "a star with large spots",
   does: "The star dims as dark spots rotate into view.",
-  gaia: "RS",
+  gaia: ["RS", "SOLAR_LIKE"],
 };
 const PULSING_GIANT: Kind = {
   label: "a cool giant that swells and shrinks",
-  does: "It swells and shrinks over months.",
-  gaia: "LPV",
+  does: PULSATIONS.LPV,
+  gaia: ["LPV"],
 };
 const UNUSUAL_ELEMENTS: Kind = {
   label: "a star with unusual elements at its surface",
   means:
-    "In a star like this, the outer layers are usually calm enough for some elements to sink and others to rise.",
+    "Its outer layers are probably calm enough for gravity to draw some elements down while light pushes others toward the surface.",
+  // Stars this cool churn too much for that.
+  exceptTypes: /^[GKMSC]/,
 };
 
 /**
@@ -75,13 +90,13 @@ export const KINDS = {
   "El*": {
     label: "a close pair",
     does: "The two stars pull each other out of shape, so their light changes smoothly as they circle each other.",
-    gaia: "ELL",
+    gaia: ["ELL"],
     closePair: true,
   },
   "EB*": {
     label: "an eclipsing pair",
     does: "We see the pair dim each time one star passes in front of the other.",
-    gaia: "ECL",
+    gaia: ["ECL"],
     closePair: true,
   },
   "No*": {
@@ -103,7 +118,7 @@ export const KINDS = {
   "C*": {
     label: "a carbon star",
     means:
-      "Its outer layers hold more carbon than oxygen, and that carbon absorbs blue light, which makes the star look redder.",
+      "Its atmosphere holds more carbon than oxygen, and carbon-rich molecules there absorb much of its blue light, making the star look redder.",
   },
   "HS*": {
     label: "a hot subdwarf",
@@ -132,39 +147,40 @@ export const KINDS = {
   "Pu*": {
     label: "a pulsing star",
     does: "Its brightness changes as it swells and shrinks.",
+    moreExactly: PULSATIONS,
   },
   "dS*": {
     label: "a gently pulsing star",
     does: "It pulses gently, typically over a few hours.",
-    gaia: "DSCT|GDOR|SXPHE",
+    gaia: ["DSCT|GDOR|SXPHE"],
   },
   "gD*": {
     label: "a gently pulsing star",
     does: "It pulses gently, typically over about a day.",
-    gaia: "DSCT|GDOR|SXPHE",
+    gaia: ["DSCT|GDOR|SXPHE"],
   },
   "bC*": {
     label: "a β Cephei star",
-    does: "Stars like this typically pulse every few hours.",
-    gaia: "BCEP",
+    does: PULSATIONS.BCEP,
+    gaia: ["BCEP"],
   },
   "Ce*": {
     label: "a Cepheid",
     means:
       "The longer a Cepheid takes to brighten and fade, the more light it generally gives off.",
-    does: "It swells and shrinks over days or weeks.",
-    gaia: "CEP",
+    does: PULSATIONS.CEP,
+    gaia: ["CEP"],
   },
   "RR*": {
     label: "an RR Lyrae star",
-    does: "Stars like this usually pulse in less than a day.",
-    gaia: "RR",
+    does: PULSATIONS.RR,
+    gaia: ["RR"],
   },
   "Pe*": UNUSUAL_ELEMENTS,
   "a2*": {
     ...UNUSUAL_ELEMENTS,
     does: "Its brightness changes slightly as patches of unusual elements rotate into view.",
-    gaia: "ACV|CP|MCP|ROAM|ROAP|SXARI",
+    gaia: ["ACV|CP|MCP|ROAM|ROAP|SXARI", "RS"],
   },
 
   // Listed for something other than what the star is

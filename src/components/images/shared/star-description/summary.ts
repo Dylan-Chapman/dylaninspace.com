@@ -93,6 +93,8 @@ export function describeStar(
   const kind = knownKind(details.kind);
   const meaningRepeats =
     kind?.meansOnlyAlone && (nature.length > 0 || change !== undefined);
+  const meaningIsWrong =
+    wrongKind || kind?.exceptTypes?.test(details.spectralType ?? "");
   const planetDimsStar = planets && variable === "EP";
 
   return {
@@ -103,7 +105,7 @@ export function describeStar(
     ]),
     nature: present([
       ...nature,
-      wrongKind || meaningRepeats
+      meaningIsWrong || meaningRepeats
         ? undefined
         : sentence(`Classification ${details.kind}`, kind?.means),
     ]),

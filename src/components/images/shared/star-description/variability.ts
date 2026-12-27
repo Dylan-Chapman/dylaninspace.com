@@ -74,14 +74,22 @@ const VARIABLES: Record<string, { name: string; saw?: string }> = {
 };
 
 /**
- * How a star's brightness changes, as a sentence for the summary: what a star
- * of its kind does, unless Gaia saw it vary like a different kind.
+ * How a star's brightness changes, as a sentence for the summary. When Gaia
+ * saw a star of a known kind vary like a different kind, both are said. Gaia
+ * gives a star only the kind that fits best, so it could be either or both.
  */
-export function howBrightnessChanges({ kind, variable }: StarDetails) {
-  const saw = variable && VARIABLES[variable]?.saw;
+export function howBrightnessChanges({ kind, variable = "" }: StarDetails) {
+  const seen = VARIABLES[variable];
   const known = knownKind(kind);
-  if (known?.does && (!saw || known.gaia === variable)) return known.does;
-  return saw ?? (variable && "Gaia saw its brightness change over time.");
+  if (!known?.does)
+    return (
+      seen?.saw ?? (variable && "Gaia saw its brightness change over time.")
+    );
+  const does = known.moreExactly?.[variable] ?? known.does;
+  const agree = known.moreExactly?.[variable] || known.gaia?.includes(variable);
+  return !seen || agree
+    ? does
+    : `${does} Gaia’s readings look more like those of ${seen.name}.`;
 }
 
 /** What the star varies like, for the details, or Gaia's own name for a kind not listed above. */

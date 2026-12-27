@@ -35,6 +35,25 @@ describe("what a star is", () => {
     );
   });
 
+  it("says when a star is much like the Sun in every way", () => {
+    const solar = { dr4: "1", radius: 1.02, luminosity: 1.06 };
+    expect(said(star({ temperature: 5760, solar })).nature).toBe(
+      "By Gaia’s estimates, it closely resembles the Sun in temperature, size and the light it gives off.",
+    );
+    const brighter = { ...solar, luminosity: 1.2 };
+    expect(said(star({ temperature: 5760, solar: brighter })).nature).toContain(
+      "about as hot",
+    );
+  });
+
+  it("explains unusual elements only in stars hot enough to have calm outer layers", () => {
+    const nature = (spectralType: string) =>
+      said(star({ kind: "Pe*", spectralType })).nature;
+    expect(nature("A0p")).toContain("gravity");
+    expect(nature("kA3hA7mA9")).toContain("gravity");
+    expect(nature("M3")).toBeUndefined();
+  });
+
   it("explains how a cooler star can be as bright as the Sun", () => {
     const solar = { dr4: "1", radius: 1.3, luminosity: 0.97 };
     expect(said(star({ temperature: 4900, solar })).nature).toBe(

@@ -74,7 +74,7 @@ export const extraSentence = (chosen: ChosenStar) => {
 export const placed = (chosen: ChosenStar) =>
   kindOf(said(chosen).where, [
     ["distance doesn't apply", /far beyond the Milky Way/],
-    ["as far as the object", /as far away as/],
+    ["as far as the object", /in or near/],
     ["in front", /in front of/],
     ["behind", /behind/],
   ]);

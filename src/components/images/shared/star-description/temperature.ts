@@ -5,7 +5,8 @@ import type { StarDetails } from "@/utils/stars";
 // A star at least this hot, in kelvin, is called hot and compared with the
 // Sun's surface.
 const HOT = 10_000;
-const SUN = 5772;
+/** The temperature of the Sun's surface, in kelvin. */
+export const SUN = 5772;
 
 // Gaia's two fits disagree when one is more than a third hotter than the
 // other, often because dust makes a hot star look cooler to the general fit.

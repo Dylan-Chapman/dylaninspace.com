@@ -80,8 +80,7 @@ const endsOf = ({ distance, between = [distance, distance] }: Photographed) =>
   between;
 
 const IN_OUR_GALAXY = "in the Milky Way";
-const asFarAs = (object: Photographed) =>
-  `possibly as far away as ${object.name}`;
+const inOrNear = (object: Photographed) => `possibly in or near ${object.name}`;
 
 /** Where a star is beside the photographed object: in front of it, behind it, or about as far. */
 function besideObject(star: ChosenStar, object: Photographed) {
@@ -98,7 +97,7 @@ function besideObject(star: ChosenStar, object: Photographed) {
   const objectStep = 10 ** Math.floor(Math.log10(objectDistance)) / 10;
   const apart = Math.abs(objectDistance - likely);
   const inRange = nearest <= back && front <= farthest;
-  if (inRange || apart < objectStep / 2) return asFarAs(object);
+  if (inRange || apart < objectStep / 2) return inOrNear(object);
   const side = likely < objectDistance ? "in front of" : "behind";
   // The star's own distance is so uncertain that how far it is from the
   // object would be little more than a guess.
@@ -156,13 +155,13 @@ function rangeBesideObject(star: ChosenStar, object: Photographed) {
   const [front, back] = endsOf(object);
   if (from > back) return `behind ${object.name}`;
   if (to < front) return `in front of ${object.name}`;
-  return asFarAs(object);
+  return inOrNear(object);
 }
 
 /** How far away a star is, from Earth and from the photographed object. */
 export function whereIs(star: ChosenStar, object: Photographed) {
   if (isEstimated(star))
-    return `Gaia couldn’t measure its distance. A rough estimate puts it ${rangeInWords(star)} away, ${rangeBesideObject(star, object)}.`;
+    return `Gaia couldn’t pin down its distance. A rough estimate puts it ${rangeInWords(star)} away, ${rangeBesideObject(star, object)}.`;
   const { likely } = star;
   const distance =
     likely >= FARTHEST_SAVED

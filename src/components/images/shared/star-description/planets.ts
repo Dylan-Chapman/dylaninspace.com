@@ -40,7 +40,7 @@ function knownPlanet(
             .filter(Boolean)
             .join(" "),
         ]
-      : [often && `circles it ${often}`, weighs]
+      : [often && `orbits it ${often}`, weighs]
   ).filter(Boolean);
   return facts.length
     ? `It has a known planet, ${name}, which ${facts.join(" and ")}.`

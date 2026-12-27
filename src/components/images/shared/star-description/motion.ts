@@ -23,7 +23,7 @@ export function motionSentence({ nearest, details }: ChosenStar) {
   const motion = details?.properMotion;
   if (!motion) return undefined;
   const years = Number((MOON_WIDTH / motion).toPrecision(2));
-  const across = `It crosses our sky quickly for a star, by the width of the full Moon about every ${withCommas(years)} years.`;
+  const across = `It moves unusually quickly across our sky, by the width of the full Moon about every ${withCommas(years)} years.`;
   if (parallaxStrength(details) < MEASURED_WELL || fitsPoorly(details))
     return across;
   const speed = roundedDown(KILOMETERS_A_SECOND * motion * nearest);

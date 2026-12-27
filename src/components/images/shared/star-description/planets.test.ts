@@ -13,12 +13,12 @@ describe("a star's planets", () => {
         ],
       }),
     ).toBe(
-      "It has a known planet, HD 46375 b, which circles it about every three days and is at least 72 times as massive as Earth.",
+      "It has a known planet, HD 46375 b, which orbits it about every three days and is at least 72 times as massive as Earth.",
     );
     expect(
       say({ planets: [{ name: "KELT-7 b", period: 2.73, mass: 442 }] }),
     ).toBe(
-      "It has a known planet, KELT-7 b, which circles it about every 2.7 days and is about 1.4 times as massive as Jupiter.",
+      "It has a known planet, KELT-7 b, which orbits it about every 2.7 days and is about 1.4 times as massive as Jupiter.",
     );
   });
 

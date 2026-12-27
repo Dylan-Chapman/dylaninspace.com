@@ -1,6 +1,7 @@
 /** Compare a star's width and total light output with the Sun's. */
 import { countInWords } from "@/utils/number-words";
 import type { StarDetails } from "@/utils/stars";
+import { SUN } from "./temperature";
 
 function ratio(value: number) {
   if (value < 0.01) return "less than 1%";
@@ -23,15 +24,25 @@ const COOLER = 5300;
 
 /**
  * How a star's heat and width together explain how much light it gives off,
- * when it's plainly wider than the Sun but no hotter.
+ * when it's much like the Sun, or plainly wider but no hotter.
  */
 export function explainLight(
   { temperature, solar }: StarDetails,
   asHotAsTheSun = false,
 ) {
-  if (!solar) return undefined;
+  if (!solar || !temperature) return undefined;
   const { radius, luminosity } = solar;
-  const cooler = !!temperature && temperature <= COOLER;
+  if (
+    asHotAsTheSun &&
+    Math.abs(temperature - SUN) <= 150 &&
+    Math.abs(radius - 1) <= 0.1 &&
+    Math.abs(luminosity - 1) <= 0.15
+  )
+    return {
+      rule: "Like the Sun",
+      text: "By Gaia’s estimates, it closely resembles the Sun in temperature, size and the light it gives off.",
+    };
+  const cooler = temperature <= COOLER;
   if (!cooler && !asHotAsTheSun) return undefined;
   if (radius >= 1.75 && luminosity >= 3) {
     const heat = cooler ? "cooler than" : "about as hot as";
