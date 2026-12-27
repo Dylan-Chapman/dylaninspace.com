@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StarDetails } from "@/utils/stars";
-import { describeStar, starTag, stellarRange } from "./summary";
+import { textOf } from "./companions";
+import { describeStar, paragraphsOf, starTag, stellarRange } from "./summary";
 import { measurementsOf } from "./measurements";
 import { inFront, said, star, wellMeasured } from "./test-helpers";
 
@@ -40,7 +41,7 @@ it("groups observations together in the development report", () => {
     variable: "LPV",
   });
   expect(describeStar(source, object).rule).toBe(
-    "near + Cool star + Variability LPV + Classification RG*",
+    "near + Cool star + Classification RG* + Variability LPV",
   );
   expect(describeStar(star({ kind: "G?" }), object).rule).toBe(
     "Galaxy identification",
@@ -48,61 +49,67 @@ it("groups observations together in the development report", () => {
   expect(describeStar(star(), object).rule).toBeUndefined();
 });
 
-it("keeps V1386 Ori’s location and changes in brightness together in the panel", () => {
-  const { where, notable, context } = said(
+it("puts where a star is first, then what it is, what's around it, and what it does", () => {
+  const description = describeStar(
     star({
-      kind: "PM*",
+      ...wellMeasured,
       distinction: "nearest",
+      temperature: 5770,
+      companions: [{ name: "HD 1" }],
+      planets: [{ name: "HD 2 b" }],
       variable: "SOLAR_LIKE",
-      temperature: 5190,
+      properMotion: 500,
     }),
+    { distance: 5200, name: "the Rosette Nebula", galaxy: false },
   );
-  expect(where).toContain("nearest");
-  expect(notable).toContain("sunspots");
-  expect(context).toBeUndefined();
+  const [where, nature, around, behavior] =
+    paragraphsOf(description).map(textOf);
+  expect(where).toMatch(/away.*nearest/);
+  expect(nature).toContain("as hot as the Sun");
+  expect(around).toMatch(/companion star, HD 1\. It has a known planet/);
+  expect(behavior).toMatch(/sunspots.*full Moon/);
 });
 
-it("describes the star before explaining what its kind means", () => {
-  const { where, notable, context } = said(
-    star({ kind: "RG*", distinction: "near", temperature: 3800 }),
-  );
-  expect(where).toContain("1%");
-  expect(notable).toContain("cooler");
-  expect(context).toContain("red giant");
+it("gives a star with nothing else known only its distance", () => {
+  const description = describeStar(star(), {
+    distance: 5200,
+    name: "the Rosette Nebula",
+    galaxy: false,
+  });
+  expect(paragraphsOf(description)).toHaveLength(1);
 });
 
 it("says how fast a star moves in place of only saying that it does", () => {
-  const { kind, context } = said(star({ kind: "PM*", properMotion: 500 }));
+  const { kind, behavior } = said(star({ kind: "PM*", properMotion: 500 }));
   expect(kind).toBeUndefined();
-  expect(context).toContain("full Moon");
+  expect(behavior).toContain("full Moon");
   expect(said(star({ kind: "PM*" })).kind).toContain("moving quickly");
 });
 
-it("says how fast a star moves along with what it is and how it varies", () => {
-  const properMotion = 500;
-  const dwarf = said(star({ kind: "WD*", properMotion }));
-  expect(dwarf.context).toMatch(/core.*full Moon/);
-  const pair = said(star({ variable: "ECL", properMotion }));
-  expect(pair.notable).toContain("dims");
-  expect(pair.context).toContain("full Moon");
+it("says once that a planet dims its star", () => {
+  const planets = [{ name: "KELT-7 b" }];
+  const known = said(star({ variable: "EP", planets }));
+  expect(known.planets).toContain("dims the star");
+  expect(known.behavior).toBeUndefined();
+  expect(said(star({ variable: "EP" })).behavior).toContain("a planet");
 });
 
 it("says when a star is a red dwarf, in place of only calling it small and cool", () => {
   const small = star({ kind: "LM*", parallax: 33.9, parallaxError: 0.02 });
   const near = { likely: 96, nearest: 95, farthest: 97 };
-  const { kind, context } = said({ ...small, ...near, color: 2.27 });
+  const { kind, nature } = said({ ...small, ...near, color: 2.27 });
   expect(kind).toBeUndefined();
-  expect(context).toContain("red dwarf");
+  expect(nature).toContain("red dwarf");
 });
 
 it("doesn't call a star a white dwarf when it's far too bright to be one", () => {
-  const { kind, context } = said(star({ kind: "WD*", ...wellMeasured }));
+  const { kind, nature } = said(star({ kind: "WD*", ...wellMeasured }));
   expect(kind).toBeUndefined();
-  expect(context).toBeUndefined();
+  expect(nature).toBeUndefined();
 });
 
 it("leaves out all stellar observations for a possible galaxy", () => {
-  const { where, notable, context } = said(
+  const { where, nature, behavior } = said(
     star({
       kind: "G?",
       distinction: "nearest",
@@ -111,8 +118,8 @@ it("leaves out all stellar observations for a possible galaxy", () => {
     }),
   );
   expect(where).not.toContain("nearest");
-  expect(notable).toBeUndefined();
-  expect(context).toBeUndefined();
+  expect(nature).toBeUndefined();
+  expect(behavior).toBeUndefined();
 });
 
 // The exact words, in one place. When a sentence is reworded on purpose, run
@@ -122,17 +129,18 @@ describe("the panel's wording", () => {
     const summary = (details?: Omit<StarDetails, "gaia">, distance = inFront) =>
       said(star(details, distance));
     expect({
-      hot: summary({ temperature: 9000, hotStarTemperature: 10_500 }).notable,
+      hot: summary({ temperature: 9000, hotStarTemperature: 10_500 }).nature,
       hotRange: summary({
         temperature: 13_000,
         temperatureRange: [10_400, 16_200],
-      }).notable,
+      }).nature,
       mayBeHot: summary({ temperature: 7300, hotStarTemperature: 14_600 })
-        .notable,
-      hotByType: summary({ spectralType: "O5V((f))z" }).notable,
-      eclipsing: summary({ variable: "ECL" }).notable,
-      unknownChange: summary({ variable: "RCB" }).notable,
+        .nature,
+      hotByType: summary({ spectralType: "O5V((f))z" }).nature,
+      eclipsing: summary({ variable: "ECL" }).behavior,
+      unknownChange: summary({ variable: "RCB" }).behavior,
       inFront: summary().where,
+      inFrontRoughly: summary({ parallax: 0.2, parallaxError: 0.1 }).where,
       behind: summary(undefined, {
         likely: 7900,
         nearest: 6800,
@@ -186,6 +194,7 @@ describe("the panel's wording", () => {
         "hotByType": "Its spectrum suggests it’s about seven times as hot as the Sun’s surface.",
         "hotRange": "Gaia’s estimate suggests it’s two to three times as hot as the Sun’s surface.",
         "inFront": "About 1,520 light-years away, 3,700 light-years in front of the Rosette Nebula.",
+        "inFrontRoughly": "Roughly 1,520 light-years away, 3,700 light-years in front of the Rosette Nebula.",
         "mayBeHot": "It may be a hot star, but Gaia’s temperature estimates disagree.",
         "maybeGalaxy": "This may be a galaxy far beyond the Milky Way. If so, the distance estimate for a star doesn’t apply.",
         "measuredWell": "Gaia measured the distance well. The dashed line spans 1,480 to 1,570 light-years.",

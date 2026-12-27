@@ -103,6 +103,11 @@ function besideObject(star: ChosenStar, object: Photographed) {
 const isEstimated = ({ details }: ChosenStar) =>
   !!details && parallaxStrength(details) < MEASURED_AT_ALL;
 
+/** Whether a star's distance is little better than a guess. */
+const measuredPoorly = ({ details }: ChosenStar) =>
+  details?.parallax !== undefined &&
+  parallaxStrength(details) < MEASURED_ROUGHLY;
+
 /** The two ends of the range a star's distance probably lies in, rounded as they're written. */
 function rangeEnds(star: ChosenStar) {
   const { nearest, farthest } = star;
@@ -155,7 +160,7 @@ export function whereIs(star: ChosenStar, object: Photographed) {
   const distance =
     likely >= FARTHEST_SAVED
       ? `More than ${roughly(FARTHEST_SAVED)}`
-      : `About ${roughly(likely, uncertaintyOf(star))}`;
+      : `${measuredPoorly(star) ? "Roughly" : "About"} ${roughly(likely, uncertaintyOf(star))}`;
   return `${distance} ${LIGHT_YEARS} away, ${besideObject(star, object)}.`;
 }
 

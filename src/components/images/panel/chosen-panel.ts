@@ -13,7 +13,7 @@ import {
 import { type SentencePart } from "../shared/star-description/companions";
 import { planetPage } from "../shared/star-description/planets";
 import { nameOf } from "../shared/star-description/simbad";
-import { describeStar } from "../shared/star-description/summary";
+import { describeStar, paragraphsOf } from "../shared/star-description/summary";
 import { depthAddressOf, photoAddressOf } from "../shared/viewer-address";
 import { panelHeights } from "./panel-height";
 
@@ -82,7 +82,7 @@ export function chosenPanel(
   function heading(
     kind: string | undefined,
     name: string,
-    paragraphs: (string | SentencePart[] | undefined)[],
+    paragraphs: SentencePart[][],
     title?: string,
   ) {
     part(about, "kind").hidden = !kind;
@@ -91,10 +91,8 @@ export function chosenPanel(
     const text = part(about, "text");
     text.replaceChildren();
     for (const paragraph of paragraphs) {
-      if (!paragraph) continue;
       const p = document.createElement("p");
-      if (typeof paragraph === "string") p.textContent = paragraph;
-      else p.append(...paragraph.map(partOfSentence));
+      p.append(...paragraph.map(partOfSentence));
       text.append(p);
     }
     wikipedia.hidden = !title;
@@ -145,20 +143,14 @@ export function chosenPanel(
   }
 
   function describe(star: ChosenStar, photographed: Photographed) {
-    const { kind, where, notable, companions, context, certainty } =
-      describeStar(star, photographed);
+    const description = describeStar(star, photographed);
+    const { kind, companions, certainty } = description;
     const name = nameOf(star.details);
     offerTrip();
     heading(
       kind,
       name ?? (certainty ? "This star" : "This object"),
-      [
-        where,
-        notable,
-        companions && context
-          ? [...companions, { text: ` ${context}` }]
-          : (companions ?? context),
-      ],
+      paragraphsOf(description),
       star.details?.wikipedia,
     );
     part(about, "deselect").ariaLabel = name
@@ -186,7 +178,12 @@ export function chosenPanel(
   // An object's distance comes from SIMBAD, so the section about the stars'
   // distances is left out.
   function describeObject(object: ObjectInView) {
-    heading(object.kind, object.name, [object.text], object.wikipedia);
+    heading(
+      object.kind,
+      object.name,
+      [[{ text: object.text }]],
+      object.wikipedia,
+    );
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;
     part(about, "distance").hidden = true;
     part(about, "companions").hidden = true;

@@ -6,7 +6,7 @@ describe("how Gaia saw a star's brightness change", () => {
   it("describes eclipses alongside a hot star’s temperature", () => {
     const eclipsing = star({ temperature: 15_000, variable: "ECL" });
     expect(extraSentence(eclipsing)).toBe("brightness changes");
-    expect(said(eclipsing).notable).toContain("three times");
+    expect(said(eclipsing).nature).toContain("three times");
     expect(measurementsOf(eclipsing).variable).toMatch(/eclipsing/);
   });
 
@@ -17,17 +17,17 @@ describe("how Gaia saw a star's brightness change", () => {
   });
 
   it("gives a typical timescale for HD 46202 without claiming a measured period", () => {
-    const { notable } = said(
+    const { nature, behavior } = said(
       star({ spectralType: "O9.2V", kind: "bC*", variable: "BCEP" }),
     );
-    expect(notable).toContain("spectrum");
-    expect(notable).toContain("typically");
-    expect(notable).toContain("hours");
+    expect(nature).toContain("spectrum");
+    expect(behavior).toContain("typically");
+    expect(behavior).toContain("hours");
   });
 
   it("describes each kind of change in its own words", () => {
     const sentences = ["ECL", "RS", "CEP", "YSO"].map(
-      (variable) => said(star({ variable })).notable,
+      (variable) => said(star({ variable })).behavior,
     );
     expect(new Set(sentences).size).toBe(sentences.length);
   });

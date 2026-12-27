@@ -7,8 +7,9 @@ type Planet = NonNullable<StarDetails["planets"]>[number];
 export function planetsSentence({
   planets,
   possiblePlanets,
+  variable,
 }: StarDetails): string | undefined {
-  if (planets?.length === 1) return knownPlanet(planets[0]);
+  if (planets?.length === 1) return knownPlanet(planets[0], variable === "EP");
   if (planets) return `It has ${countInWords(planets.length)} known planets.`;
   if (possiblePlanets?.wobble)
     return `It may have a planet: Gaia saw it wobble slightly, as if something about ${timesAsMassive(Math.round(possiblePlanets.wobble))} as Jupiter were circling it.`;
@@ -24,11 +25,23 @@ const ARCHIVE = "https://exoplanetarchive.ipac.caltech.edu/";
 export const planetPage = (name?: string) =>
   name ? `${ARCHIVE}overview/${encodeURIComponent(name)}` : ARCHIVE;
 
-function knownPlanet({ name, period, mass, atLeast }: Planet) {
-  const facts = [
-    period && `circles it about every ${daysInWords(period)}`,
-    mass && `is ${atLeast ? "at least" : "about"} ${massInWords(mass)}`,
-  ].filter(Boolean);
+function knownPlanet(
+  { name, period, mass, atLeast }: Planet,
+  dimsStar: boolean,
+) {
+  const weighs =
+    mass && `is ${atLeast ? "at least" : "about"} ${massInWords(mass)}`;
+  const often = period && `about every ${daysInWords(period)}`;
+  const facts = (
+    dimsStar
+      ? [
+          weighs,
+          ["dims the star slightly as it passes in front of it", often]
+            .filter(Boolean)
+            .join(" "),
+        ]
+      : [often && `circles it ${often}`, weighs]
+  ).filter(Boolean);
   return facts.length
     ? `It has a known planet, ${name}, which ${facts.join(" and ")}.`
     : `It has a known planet, ${name}.`;

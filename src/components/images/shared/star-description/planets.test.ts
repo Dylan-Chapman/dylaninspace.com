@@ -22,6 +22,13 @@ describe("a star's planets", () => {
     );
   });
 
+  it("are said to dim the star when Gaia saw them do it", () => {
+    const planets = [{ name: "KELT-7 b", period: 2.73, mass: 442 }];
+    expect(say({ planets, variable: "EP" })).toBe(
+      "It has a known planet, KELT-7 b, which is about 1.4 times as massive as Jupiter and dims the star slightly as it passes in front of it about every 2.7 days.",
+    );
+  });
+
   it("are only counted when there are several, or little is known", () => {
     expect(say({ planets: [{ name: "A b" }] })).toBe(
       "It has a known planet, A b.",

@@ -87,7 +87,12 @@ function motionOf({
   return { east, north, error: Math.hypot(eastError, northError) };
 }
 
-function properMotion(row: GaiaRow) {
+// Few stars cross the sky faster than this, in thousandths of an arcsecond a
+// year. A star SIMBAD already lists as fast can be somewhat slower.
+const FAST = 100;
+const FAST_WHEN_LISTED = 50;
+
+function properMotion(row: GaiaRow, simbad?: SimbadRow) {
   const {
     pm,
     pmra_error: east,
@@ -98,7 +103,7 @@ function properMotion(row: GaiaRow) {
   } = row;
   if (
     pm == null ||
-    pm < 100 ||
+    pm < (simbad?.otype === "PM*" ? FAST_WHEN_LISTED : FAST) ||
     east == null ||
     north == null ||
     pm < 10 * Math.hypot(east, north) ||
@@ -174,7 +179,7 @@ function starFrom(
         hotStarTemperature: rounded(row.teff_esphs, -1),
         hotStarTemperatureRange: hotStarRange(row),
       }),
-      properMotion: properMotion(row),
+      properMotion: properMotion(row, simbad),
       brightnessRange: brightnessRange(row),
       variable: row.best_class_name ?? undefined,
       fromParallaxAlone: fromParallaxAlone || undefined,

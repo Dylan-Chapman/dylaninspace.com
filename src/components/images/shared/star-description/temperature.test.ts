@@ -10,12 +10,12 @@ import {
 } from "./test-helpers";
 
 it("rounds the difference from the Sun and skips wide ranges and hot spectral types", () => {
-  expect(said(star({ temperature: 3800 })).notable).toContain("2,000");
+  expect(said(star({ temperature: 3800 })).nature).toContain("2,000");
   expect(
-    said(star({ temperature: 3800, temperatureRange: [3200, 4700] })).notable,
+    said(star({ temperature: 3800, temperatureRange: [3200, 4700] })).nature,
   ).toBeUndefined();
   expect(
-    said(star({ temperature: 3800, spectralType: "B2" })).notable,
+    said(star({ temperature: 3800, spectralType: "B2" })).nature,
   ).toBeUndefined();
 });
 
@@ -23,7 +23,7 @@ it.each([3800, 5850, 12_000])(
   "keeps %i K in the details without comparing it when bounds are missing",
   (temperature) => {
     const source = star({ temperature, temperatureRange: null });
-    expect(said(source).notable).toBeUndefined();
+    expect(said(source).nature).toBeUndefined();
     expect(temperatureIn(source)).toContain(
       temperature.toLocaleString("en-US"),
     );
@@ -32,7 +32,7 @@ it.each([3800, 5850, 12_000])(
 
 it("doesn't compare a nova's surface with the Sun's, since its light isn't from one star", () => {
   const nova = star({ kind: "No*", temperature: 5670 });
-  expect(said(nova).notable).toBeUndefined();
+  expect(said(nova).nature).not.toContain("the Sun");
   expect(temperatureIn(nova)).toContain("5,670");
 });
 
@@ -57,10 +57,10 @@ it("keeps missing bounds with the selected fit when both temperatures are identi
 it("respects the hot fit’s uncertainty even when the two estimates agree", () => {
   const fits = { temperature: 9500, hotStarTemperature: 11_000 };
   expect(
-    said(star({ ...fits, hotStarTemperatureRange: null })).notable,
+    said(star({ ...fits, hotStarTemperatureRange: null })).nature,
   ).toBeUndefined();
   expect(
-    said(star({ ...fits, hotStarTemperatureRange: [9000, 13000] })).notable,
+    said(star({ ...fits, hotStarTemperatureRange: [9000, 13000] })).nature,
   ).toBeUndefined();
   expect(extraSentence(star({ ...fits, temperatureRange: null }))).toBe("hot");
 });
@@ -180,7 +180,7 @@ describe("a temperature Gaia gives only to a wide range", () => {
   it("compares the whole range with the Sun", () => {
     expect(
       said(star({ temperature: 13_000, temperatureRange: [10_400, 16_200] }))
-        .notable,
+        .nature,
     ).toContain("two to three times");
   });
 
@@ -209,7 +209,7 @@ describe("an O star", () => {
   it("takes its temperature from its spectral type", () => {
     expect(extraSentence(hd46150)).toBe("hot by its spectral type");
     // About 40,900 K, seven times the Sun's 5,772 K.
-    expect(said(hd46150).notable).toContain("seven times");
+    expect(said(hd46150).nature).toContain("seven times");
   });
 
   it("leaves Gaia's temperature out of the details", () => {
@@ -225,8 +225,8 @@ describe("an O star", () => {
       variable: "ECL",
     });
     expect(temperatureIn(eclipsing)).toBeUndefined();
-    expect(said(eclipsing).notable).toContain("spectrum");
-    expect(said(eclipsing).notable).toContain("dims regularly");
+    expect(said(eclipsing).nature).toContain("spectrum");
+    expect(said(eclipsing).behavior).toContain("dims regularly");
   });
 
   it.each([

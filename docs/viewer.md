@@ -313,7 +313,7 @@ When the chosen star or object has an article on English Wikipedia, a link follo
 It reads "Wikipedia ↗" when the panel already gives the article's title, and names the article otherwise, such as "69 Orionis on Wikipedia ↗" for f¹ Ori.
 The name comes first so it stays in place as the reader steps through stars with and without a classification.
 The kind of star SIMBAD lists appears in italics just below the name.
-When the star has companions, the final paragraph starts with them, by name when they have names people would say, and the details credit the Washington Double Star Catalog.
+When the star has companions, the summary gives them by name when they have names people would say, and the details credit the Washington Double Star Catalog.
 The catalog also lists stars that only line up as seen from Earth, so a companion counts only when the catalog says the two belong together, or, when it doesn't say, when Gaia measured both well and puts them at the same distance and close to each other.
 Many stars of a cluster are at the same distance without being pairs, so two stars that move past each other faster than gravity could hold them are left out, even when the catalog says they belong together.
 A pair the catalog vouches for can move up to three times as fast when Gaia's measurements fit one of the stars poorly, since a close companion of its own may be what moves it.
@@ -321,20 +321,26 @@ A pair whose distances in the panel would plainly disagree, by more than a tenth
 Each companion that Gaia sees as a star of its own is a link that chooses it and leaves the reader where they are, in either view, and Back returns to the star they came from.
 Its own panel links back, and when a star has no name people would say, the link is on words such as "a companion star" instead, so there's always a way back.
 A companion that isn't among the image's stars has nowhere to go, so it's plain text: Gaia may have seen it as one star with the brighter one, or have no distance for it.
-The final paragraph also says when a star has a known planet, or may have one, and the details credit the NASA Exoplanet Archive or Gaia DR4.
+The summary also says when a star has a known planet, or may have one, and the details credit the NASA Exoplanet Archive or Gaia DR4.
 For a possible planet, it says what was seen, dips in the star's light or a wobble in its position, so the reader knows why it's only possible.
 The credit for a known planet links to the planet's own page in the archive.
 NASA's illustrated catalog isn't linked, since its addresses have changed before and its pictures are imagined.
 The summary says when a star is a red dwarf, going by its color and how much light it gives off, and leaves out stars that dust may only make look like one.
 Some ways of measuring a planet's mass give only the least it can be, and then the sentence says "at least".
-The first paragraph gives the distance and anything that stands out about the star's position or brightness in this photograph.
-A second paragraph can describe both its temperature and changes in brightness.
-A final paragraph can explain what its kind means, skipping explanations that repeat the observation.
-The paragraphs use the same type and color, and only appear when there's something to say.
+The summary has up to four paragraphs, always in the same order, so a reader stepping through stars knows where to look:
+
+- Where it is: its distance, and anything that stands out about its position or brightness in this photograph.
+- What it is: its temperature, width and light, and what its kind means, skipping explanations that repeat the observation.
+- What's around it: its companion stars and planets.
+- What it does: how its brightness changes, and how fast it moves.
+
+They use the same type and color, and only appear when there's something to say.
+Facts that explain each other share a sentence: a red dwarf's kind and how cool it is, how a star cooler than the Sun gives off more light by being so wide, and a planet and the dips in light it causes.
 How far the star is in front of the photographed object or behind it is rounded no finer than the object's distance is known; a star closer to the object than that may be as far away as the object itself, and the summary says so.
 In front of a galaxy, it says the star is in our own galaxy, the Milky Way, not in the photographed one, instead of how many light-years in front of it the star is: the galaxy's distance is known only to within a million light-years or so, so that number would claim far more than anyone knows.
 When Gaia's parallax of a star is smaller than its own uncertainty, its distance is an estimate from how stars are usually spread in that direction, so the summary starts by saying Gaia couldn't measure it and gives the estimate's range instead of one distance.
 Its tag gives the same range when the star has no name.
+When the parallax is less than three times its uncertainty, the summary says "Roughly" before the distance instead of "About".
 The summary then says the star is in front of the photographed object or behind it only when the whole range is, going by the range as it's written, so the sentence never disagrees with its own numbers.
 The range is rounded outward for the same reason, so a star is never said to be behind an object that its estimate includes.
 The details don't repeat the range; they say what the estimate is based on, and only then that Gaia's measurements fit a single star poorly, if they do.
@@ -342,6 +348,7 @@ When Gaia's estimates agree across releases, the summary compares the star's wid
 The Gaia DR4 number links to that release's record of the star, since its number can change between releases.
 The details can still leave out the star's mass, since stars of different masses can give off the same amount of light.
 For stars that move unusually fast across the sky, the details give the rate when Gaia measured it well.
+A star SIMBAD already lists as fast counts from half the rate others need, so its panel can say how fast instead of only that it is.
 The summary turns that rate into how long the star takes to move by the width of the full Moon, since few readers can picture an arcsecond, and gives a speed when Gaia measured the distance well.
 It says "at least" because the star may also be moving toward us or away.
 The summary says everything it knows about a star that's worth a sentence, rather than choosing the most interesting, so an unusual star has more to read than an ordinary one.

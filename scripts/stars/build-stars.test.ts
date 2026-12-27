@@ -432,6 +432,19 @@ describe("motion and brightness changes", () => {
     }
   });
 
+  it("keeps somewhat slower motion for a star SIMBAD lists as fast", () => {
+    const listed = (pm: number) =>
+      buildStars(
+        [gaiaRow(500, 500, { ...moving, pm })],
+        [simbadRow(gaiaRow(500, 500).source_id, { otype: "PM*" })],
+        [],
+        solve,
+        patch,
+      )[0].details.properMotion;
+    expect(listed(72)).toBe(72);
+    expect(listed(49)).toBeUndefined();
+  });
+
   const varying = {
     best_class_name: "RS",
     num_selected_g_fov: 30,

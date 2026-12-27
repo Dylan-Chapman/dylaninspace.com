@@ -2,6 +2,7 @@
 import type { StarDetails } from "@/utils/stars";
 import type { ChosenStar } from "./chosen-star";
 import { measurementsOf } from "./measurements";
+import { textOf } from "./companions";
 import { describeStar } from "./summary";
 import { gaiaTemperature } from "./temperature";
 
@@ -27,15 +28,15 @@ export function star(
 // which is left out here so the sentences read as they're typed.
 const plain = (text?: string) => text?.replaceAll("\u2060", "");
 export const said = (chosen: ChosenStar) => {
-  const { kind, where, notable, context, certainty } = describeStar(
-    chosen,
-    rosette,
-  );
+  const { kind, where, nature, companions, planets, behavior, certainty } =
+    describeStar(chosen, rosette);
   return {
     kind,
     where: plain(where)!,
-    notable,
-    context,
+    nature,
+    companions: companions && textOf(companions),
+    planets,
+    behavior,
     certainty: plain(certainty),
   };
 };
@@ -57,9 +58,9 @@ function kindOf<Kind extends string>(
 
 /** Which observation the test is checking in the summary. */
 export const extraSentence = (chosen: ChosenStar) => {
-  const { rule, notable } = describeStar(chosen, rosette);
-  if (rule?.includes("Variability ") && notable) return "brightness changes";
-  return kindOf(notable, [
+  const { nature, behavior } = describeStar(chosen, rosette);
+  if (behavior) return "brightness changes";
+  return kindOf(nature, [
     ["hot by its spectral type", /spectrum/],
     ["may be hot", /may be a hot star/],
     ["hot", /as hot as the Sun’s surface/],

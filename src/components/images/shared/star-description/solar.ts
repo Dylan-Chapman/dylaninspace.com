@@ -17,6 +17,17 @@ function ratio(value: number) {
   return countInWords(Math.round(value / step) * step) + " times";
 }
 
+// A star this cool, in kelvin, is plainly cooler than the Sun, allowing for
+// how far off Gaia can be.
+const COOLER = 5300;
+
+/** How a star with a cooler surface than the Sun's gives off much more light, by being so wide. */
+export function compareGiantWithSun({ temperature, solar }: StarDetails) {
+  if (!solar || !temperature || temperature > COOLER) return undefined;
+  if (solar.radius < 2 || solar.luminosity < 3) return undefined;
+  return `Its surface is cooler than the Sun’s, but Gaia estimates it’s ${ratio(solar.radius)} as wide, so it gives off ${ratio(solar.luminosity)} as much light.`;
+}
+
 export function compareWithSun({
   radius,
   luminosity,

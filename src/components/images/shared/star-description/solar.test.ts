@@ -5,12 +5,12 @@ import { compareWithSun } from "./solar";
 
 const solar = { dr4: "123", radius: 1.95, luminosity: 6.36 };
 it("compares widths and total light, keeping temperature and location", () => {
-  const { where, notable } = said(
+  const { where, nature } = said(
     star({ solar, temperature: 5770, distinction: "near" }),
   );
   expect(where).toContain("nearest 1%");
-  expect(notable).toContain("about as hot");
-  expect(notable).toContain(
+  expect(nature).toContain("about as hot");
+  expect(nature).toContain(
     "Gaia estimates it’s twice as wide as the Sun and gives off six times as much light.",
   );
 });
@@ -41,5 +41,5 @@ it("lists the matching DR4 number even when mass is uncertain", () => {
   ).toContain("1.4 times");
 });
 it("keeps solar estimates out of galaxy descriptions", () => {
-  expect(said(star({ solar, kind: "G?" })).notable).toBeUndefined();
+  expect(said(star({ solar, kind: "G?" })).nature).toBeUndefined();
 });

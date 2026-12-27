@@ -90,8 +90,16 @@ export function howHotForType(spectralType?: string) {
   return `Its spectrum suggests it’s ${asHotAsTheSun(kelvin)}.`;
 }
 
+/** How hot a star is, with the name the development report gives the rule. */
+export interface Heat {
+  rule: string;
+  text?: string;
+  /** For a cool star, how much cooler its surface is than the Sun's, in kelvin. */
+  degreesCooler?: number;
+}
+
 /** Compare surface temperatures only when the fits support the comparison. */
-export function howHotByGaia(details?: StarDetails) {
+export function howHotByGaia(details?: StarDetails): Heat | undefined {
   const gaia = details && gaiaTemperature(details);
   // A nova's light comes from two stars and the gas between them, so a fit to
   // one star's surface doesn't describe it.
@@ -99,7 +107,7 @@ export function howHotByGaia(details?: StarDetails) {
   if ("either" in gaia) {
     return gaia.either[1] >= HOT
       ? {
-          ...(import.meta.env.DEV && { rule: "Possible hot star" }),
+          rule: "Possible hot star",
           text: "It may be a hot star, but Gaia’s temperature estimates disagree.",
         }
       : undefined;
@@ -109,7 +117,7 @@ export function howHotByGaia(details?: StarDetails) {
   const [low, high] = gaia.range ?? [gaia.kelvin, gaia.kelvin];
   if (low >= HOT)
     return {
-      ...(import.meta.env.DEV && { rule: "Hot star" }),
+      rule: "Hot star",
       text: `Gaia’s estimate suggests it’s ${asHotAsTheSun(low, high)}.`,
     };
   if (
@@ -120,13 +128,14 @@ export function howHotByGaia(details?: StarDetails) {
     return;
   if (Math.abs(low - SUN) <= 250)
     return {
-      ...(import.meta.env.DEV && { rule: "Near solar temperature" }),
+      rule: "Near solar temperature",
       text: "Its surface appears to be about as hot as the Sun’s.",
     };
   if (low <= 4000) {
     const difference = Math.round((SUN - low) / 500) * 500;
     return {
-      ...(import.meta.env.DEV && { rule: "Cool star" }),
+      rule: "Cool star",
+      degreesCooler: difference,
       text: `Gaia puts its surface about ${difference.toLocaleString("en-US")} degrees cooler than the Sun’s.`,
     };
   }
