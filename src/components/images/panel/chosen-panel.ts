@@ -210,7 +210,7 @@ export function chosenPanel(
     heading(
       object.kind,
       object.name,
-      [[{ text: object.text }]],
+      object.text ? [[{ text: object.text }]] : [],
       object.wikipedia,
     );
     part(about, "deselect").ariaLabel = `Deselect ${object.name}`;

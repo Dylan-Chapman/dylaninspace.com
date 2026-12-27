@@ -10,6 +10,7 @@ Why the site has each of them is in [`spec.md`](spec.md), where the code lives i
 The photograph opens in the viewer, which needs JavaScript; without it, the photograph links to its full-size file.
 The viewer first shows the photograph the page already loaded, then loads a copy only as large as the zoom needs, and a larger one each time the reader zooms in past what the one showing can resolve.
 A full-size photograph can be tens of millions of pixels, so most readers, who never zoom that far, never download it.
+The photograph zooms to five times its actual size, to look closely at a small star, though it shows no more detail past its actual size.
 The build makes copies 2048, 4096 and 8192 pixels on their longer side, leaving out any that would be nearly as large as the photograph itself.
 The 3D view picks from the same copies: the photograph with its stars only as large as the screen, and the starless one as large as the reader's GPU can hold.
 Pinching inside the viewer never zooms the page, so the viewer's controls can't end up off screen.
@@ -128,7 +129,7 @@ It draws back every one whose light is missing, including those too faint for a 
 A photographed galaxy's own brightest stars are drawn back the same way, since they're gone from the photograph too, and they're too far away to be among the stars the reader passes.
 Each stays at its place on the photograph and grows with it, as the galaxies behind do, rather than moving or brightening as the stars do when the reader passes them.
 
-In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object and each of the entry's `others`, to drag, resize and turn by hand.
+In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object, each of the entry's `others` and each place worth finding, to drag, resize and turn by hand.
 It shows the `outline` line to paste into the entry, in the pixels the plate solve was measured in, with a button to copy it, and says whether it replaces a line the entry has or is added under the object.
 The chosen outline moves when dragged by its edge or middle, or from anywhere inside it with Shift held, so a plain drag still moves a photograph zoomed in until the outline fills the stage.
 Resizing it keeps the opposite side where it is, so an edge can be matched to the photograph without the others moving.
@@ -146,7 +147,7 @@ To label a new image's photograph:
 
 ## Worth finding
 
-An image whose entry lists what's worth finding has a short list of three to six things in the photograph, each with a line on why.
+An image whose entry lists what's worth finding has a short list of three to seven things in the photograph, each with a line on why.
 It's a list the reader can go through in any order, not a tour, and nothing plays by itself.
 After the image's text, a scrap of rose paper such as "Five things worth finding" opens the viewer with the list showing.
 In the viewer, a "Worth finding" tab in the photograph's top right corner opens it too, since the bar has no room for another button; the tab is hidden while the list or one of its things shows.
@@ -161,19 +162,27 @@ Closing the panel ends it, wherever the reader is in it.
 
 The photograph travels to each one rather than jumping, so the reader sees where it is in the whole.
 From the whole photograph it moves and zooms toward it in one motion, and between two distant stars it pulls back a little on the way.
+It goes close enough to make out a star with some of what's around it, or until an object fills half the view, and as close as the photograph zooms for something as small as a quasar.
 It takes longer to go farther, and never moves much faster than one screen's width a second, since a photograph that fills a large monitor is uncomfortable to watch when it moves faster.
 Dragging or zooming stops it where it is, and with reduced motion it goes straight there.
 A sharper copy of the photograph waits until it has arrived, since swapping the picture on the way makes it stutter.
 Choosing a star or an object any other way never moves the photograph, since the reader is already looking at it.
 
+Some of what's worth finding is in no catalog, such as a pillar or a globule in a nebula, so the entry can outline a place by hand.
+A place is ringed and named like an object, but only with the list: "Labels" leaves it out, since the labels show what catalogs list.
+Its panel has only its name and the line on why it's worth finding, so the line should say what it is as well.
+
 The list belongs to the photograph.
-The side view keeps it for when the reader goes back, and switching to the 3D view ends it but keeps the star chosen.
+The side view keeps it for when the reader goes back, and switching to the 3D view ends it but keeps a chosen star or object, though not a place.
 
 To choose what's worth finding in a new image:
 
-1. Add `worth-finding` to the entry, with a `name`, a `why` and a `star` or an `object` for each.
+1. Add `worth-finding` to the entry, with a `name`, a `why` and a `star`, an `object` or an `outline` for each.
    Stars and objects are named as in a [link from the text](#links-from-an-images-text), and two names separated by a comma make a pair.
-2. Pick things the photograph shows clearly, however interesting a fainter one is.
+   For a place, turn on "Outlines" in the dev server, choose "A new place", fit it to the photograph and paste its line under the place's `name`.
+   Use a place's real name only once its position is checked against a published picture or a catalog.
+2. Look at the photograph before the star data: start with what draws the eye, even if the text mentions it, then add one or two unusual things the reader wouldn't have noticed.
+   Pick only things the photograph shows clearly, however interesting a fainter one is.
    Two stars side by side at very different distances make a good pair.
 3. Write the line to say what to look for or why it matters, in a sentence, rather than repeating the facts the panel gives.
    Check what it says about a star's color or brightness against the photograph: stars like the Sun can look blue in one.

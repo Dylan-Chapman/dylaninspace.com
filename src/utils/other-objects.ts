@@ -316,8 +316,8 @@ export interface ObjectInView {
     distance?: string;
     redshift?: string;
   };
-  /** Its page in SIMBAD. */
-  href: string;
+  /** Its page in SIMBAD, unless it's a place. */
+  href?: string;
   outline: ReturnType<typeof outlineOnPhotograph>;
   /** The 3D view's trip to this object, alone or with others near it, when the entry gives it one. */
   trip?: ObjectTrip;
@@ -329,11 +329,31 @@ export interface ObjectInView {
   behind?: boolean;
   /** Marks a quasar, a point of light with no size. */
   quasar?: boolean;
+  /**
+   * Marks a place worth finding that no catalog lists, outlined by hand, such
+   * as a pillar in a nebula. It's named in place of `simbad`, and shows only
+   * with what's worth finding.
+   */
+  place?: boolean;
   /** Marks the photographed object itself. */
   photographed?: boolean;
   /** Marks a galaxy or quasar behind that's hidden, which only the dev server shows, so it can be shown again. */
   hidden?: boolean;
 }
+
+/** A place worth finding as the viewer's photograph rings it. Its panel says only why it's worth finding. */
+export const placeInView = (
+  name: string,
+  outline: TracedOutline,
+): ObjectInView => ({
+  simbad: name,
+  name,
+  kind: "",
+  text: "",
+  details: {},
+  outline: tracedOutline(outline),
+  place: true,
+});
 
 /** An object as the 3D view shows it and its panel describes it. */
 export function objectInView(

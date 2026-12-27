@@ -12,7 +12,8 @@
  * and name have `data-chosen`, or `data-grouped` for a group a link from
  * the text shows. Pointing at it is shown by `data-hovered` on both. A
  * galaxy far behind the photographed object is named only while it's
- * pointed at or chosen; one hidden in the dev server gets a dashed ring.
+ * pointed at or chosen; one hidden in the dev server gets a dashed ring. A
+ * place worth finding shows only while it's grouped or chosen.
  */
 import type { HTMLAttributes } from "astro/types";
 import type { ObjectInView } from "@/utils/other-objects";
@@ -73,11 +74,12 @@ const namedPlaces = placeNames(
   { width, height },
 );
 const places = objects.map((_, i) => namedPlaces[named.indexOf(i)]);
-const labels = objects.map(({ name, outline, behind, hidden }, i) => ({
+const labels = objects.map(({ name, outline, behind, hidden, place }, i) => ({
   name,
   outline,
   behind,
   hidden,
+  place,
   unplaced: !behind && !places[i],
   ...(places[i] ?? {
     x: outline.x,
@@ -88,7 +90,8 @@ const labels = objects.map(({ name, outline, behind, hidden }, i) => ({
 }));
 const shownWhenChosen =
   "invisible opacity-0 transition-[opacity,visibility] duration-200 data-chosen:visible data-chosen:opacity-100 motion-reduce:transition-none";
-const shownWhenWanted = `${shownWhenChosen} data-grouped:visible data-grouped:opacity-100 group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
+const shownWithGroup = `${shownWhenChosen} data-grouped:visible data-grouped:opacity-100`;
+const shownWhenWanted = `${shownWithGroup} group-data-showing/labels:visible group-data-showing/labels:opacity-100`;
 // The ring's radius in the photograph's pixels, sized as ringRadius sizes it
 // in pixels of the screen. On the page the labels are drawn smaller with the
 // photograph rather than scaled, so `--ring-scale` gives its scale there, for
@@ -110,12 +113,12 @@ const ringSize = (radius: number) =>
     fill="none"
     class="absolute inset-0 size-full overflow-visible"
   >
-    {labels.map(({ outline: { x, y, rx, ry, rotation }, hidden }, i) => (
+    {labels.map(({ outline: { x, y, rx, ry, rotation }, hidden, place }, i) => (
       <g
         data-object-ring={i}
         data-hidden={hidden || undefined}
         transform={`rotate(${rotation} ${x} ${y})`}
-        class:list={["group/ring", shownWhenWanted]}
+        class:list={["group/ring", place ? shownWithGroup : shownWhenWanted]}
       >
         <ellipse
           cx={x}
@@ -132,7 +135,7 @@ const ringSize = (radius: number) =>
       </g>
     ))}
   </svg>
-  {labels.map(({ name, x, y, side, align, unplaced, behind }, i) => (
+  {labels.map(({ name, x, y, side, align, unplaced, behind, place }, i) => (
     <ObjectName
       data-object-label={i}
       data-unplaced={unplaced || undefined}
@@ -143,7 +146,9 @@ const ringSize = (radius: number) =>
       class={
         behind
           ? `${shownWhenChosen} data-hovered:visible data-hovered:opacity-100`
-          : shownWhenWanted
+          : place
+            ? shownWithGroup
+            : shownWhenWanted
       }
       style={`left: ${(x / width) * 100}%; top: ${(y / height) * 100}%; scale: calc(1 / var(--zoom, 1))`}
     />

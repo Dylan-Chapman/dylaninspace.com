@@ -125,6 +125,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: eyebrow, kicker, meta text.
 - **Worth finding:** The short list of things to look for in an astrophotography image's photograph, chosen by hand, each with a line on why.
   In the code, one of them is a **pick**.
+  A **place** is one that no catalog lists, such as a pillar in a nebula, outlined by hand.
   Instead of: tour, highlights, points of interest.
 - **Object labels:** The rings and names that mark the other objects in an astrophotography image's photograph, on the page and in the viewer.
   Their names are set in the `label` style.

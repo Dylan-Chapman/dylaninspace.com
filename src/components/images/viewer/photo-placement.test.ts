@@ -39,13 +39,13 @@ describe("how far the photograph can zoom", () => {
     expect(zoomLimits(small, stage, 1, 3).fit).toBe(2.6);
   });
 
-  it("zooms to twice the actual size at most", () => {
-    expect(zoomLimits(photo, stage, 2).closest).toBe(1);
+  it("zooms to five times the actual size at most", () => {
+    expect(zoomLimits(photo, stage, 2).closest).toBe(2.5);
   });
 
   it("zooms no further than the whole photograph when that's larger", () => {
     const small = { width: 400, height: 300 };
-    const limits = zoomLimits(small, stage, 1, 2.5);
+    const limits = zoomLimits(small, { width: 4000, height: 3000 }, 1, 8);
     expect(limits.closest).toBe(limits.fit);
   });
 
@@ -102,10 +102,10 @@ describe("switching the zoom", () => {
     expect(switchedScale(limits.fit, limits)).toBe(limits.actual);
   });
 
-  it("zooms all the way in when the whole photograph is nearly at its actual size", () => {
+  it("goes to twice the actual size when the whole photograph is nearly at it", () => {
     const limits = zoomLimits({ width: 1600, height: 900 }, stage, 1);
     expect(limits.actual / limits.fit).toBeLessThan(1.5);
-    expect(switchedScale(limits.fit, limits)).toBe(limits.closest);
+    expect(switchedScale(limits.fit, limits)).toBe(limits.actual * 2);
   });
 });
 

@@ -90,6 +90,7 @@ interface Measured {
     outline?: TracedOutline;
     others?: { outline?: TracedOutline }[];
   };
+  "worth-finding"?: { outline?: TracedOutline }[];
 }
 
 /**
@@ -123,6 +124,10 @@ export function inFilePixels<T extends Measured>(
         NAXIS2: file.height,
       },
       object,
+      "worth-finding": data["worth-finding"]?.map((pick) => ({
+        ...pick,
+        outline: outline(pick.outline),
+      })),
     },
     scale,
   };

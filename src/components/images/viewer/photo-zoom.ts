@@ -11,7 +11,13 @@ import {
   type Placement,
   type Point,
 } from "./photo-placement";
-import { eased, journeyBetween, type Look } from "./photo-journey";
+import {
+  eased,
+  journeyBetween,
+  lookAt,
+  type Look,
+  type Seen,
+} from "./photo-journey";
 
 // How much one press of a zoom button or key zooms.
 const STEP = 1.5;
@@ -210,6 +216,8 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
       return placement;
     },
     limits,
+    /** How to look at things in the photograph on the stage as it is now. */
+    lookAt: (seen: Seen[]) => lookAt(seen, limits(), stageSize()),
     clamp: (scale: number) => clampScale(scale, limits()),
     place,
     moveBy: (dx: number, dy: number) =>

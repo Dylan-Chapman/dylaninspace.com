@@ -24,6 +24,7 @@ const entry = (image: { width: number; height: number }) => ({
     outline: ic405,
     others: [{ simbad: "IC 410" }, { simbad: "IC 417", outline: ic405 }],
   },
+  "worth-finding": [{ star: "AE Aur" }, { outline: ic405 }],
 });
 const twiceAsLarge = { width: 8588, height: 6408 };
 
@@ -52,10 +53,11 @@ describe("a photograph uploaded at another size than it was measured at", () => 
       height: 5900,
       angle: 12,
     });
-    expect(data.object.others.map((other) => other.outline)).toEqual([
-      undefined,
-      data.object.outline,
-    ]);
+    for (const outlined of [data.object.others, data["worth-finding"]])
+      expect(outlined.map(({ outline }) => outline)).toEqual([
+        undefined,
+        data.object.outline,
+      ]);
   });
 
   it("keeps a catalog's outline over the same part of the photograph", () => {

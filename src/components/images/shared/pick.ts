@@ -1,4 +1,5 @@
 /** One of the things an image's entry lists as worth finding in its photograph. */
+import type { TracedOutline } from "@/utils/other-objects";
 import type { SkyPoint } from "./group";
 
 export interface ThingToFind {
@@ -6,8 +7,10 @@ export interface ThingToFind {
   name: string;
   /** A sentence or two on why it's worth finding. */
   why: string;
-  /** Objects, by their names in SIMBAD. */
+  /** Objects, by their names in SIMBAD, or a place the entry outlines, by the pick's own name. */
   objects: string[];
   /** Its star, or the stars of a pair, with the one to describe first. */
   stars: SkyPoint[];
+  /** The outline of a place no catalog lists, such as a pillar in a nebula. */
+  outline?: TracedOutline;
 }

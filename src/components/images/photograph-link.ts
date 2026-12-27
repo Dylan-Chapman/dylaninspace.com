@@ -1,4 +1,5 @@
 /** Where a link in an image's text opens the viewer: with what its sentence mentions shown or chosen, or with every object labeled. */
+import type { TracedOutline } from "@/utils/other-objects";
 import {
   pixelToSky,
   type PlateSolve,
@@ -106,18 +107,25 @@ export function photographLinkAddress(
 
 /** An entry's list of what's worth finding, with each star's place on the sky. A name the photograph can't show stops the build. */
 export const picksIn = (
-  listed: { name: string; why: string; star?: string; object?: string }[],
+  listed: {
+    name: string;
+    why: string;
+    star?: string;
+    object?: string;
+    outline?: TracedOutline;
+  }[],
   photograph: InPhotograph,
 ): ThingToFind[] =>
-  listed.map(({ name, why, star, object }) => ({
-    name,
-    why,
-    ...thingsNamed(
+  listed.map(({ name, why, star, object, outline }) => {
+    const { objects, stars } = thingsNamed(
       { object, star },
       photograph,
       (kind, named) => `The worth-finding ${kind} "${named}"`,
-    ),
-  }));
+    );
+    return outline
+      ? { name, why, stars, objects: [...objects, name], outline }
+      : { name, why, stars, objects };
+  });
 
 /** The objects and stars that names mean. A name the photograph can't show is an error, which starts with what `written` says was written. */
 function thingsNamed(

@@ -1,7 +1,11 @@
 /** Where the photograph sits on the stage, and how far it can zoom. */
 
-// How far past its actual size the photograph can be zoomed.
-const CLOSEST_ZOOM = 2;
+// How far past its actual size the photograph can be zoomed, far enough to
+// look closely at a star a few pixels across.
+const CLOSEST_ZOOM = 5;
+// How far one press zooms a photograph that already fits at nearly its actual
+// size.
+const CLOSER_LOOK = 2;
 
 export interface Point {
   x: number;
@@ -24,7 +28,7 @@ export interface ZoomLimits {
   actual: number;
   /** The whole photograph on the stage. */
   fit: number;
-  /** The closest the photograph can zoom: twice its actual size, or the whole photograph if that's larger. */
+  /** The closest the photograph can zoom: five times its actual size, or the whole photograph if that's larger. */
   closest: number;
 }
 
@@ -75,7 +79,9 @@ export function scaleAfterResize(
 export function switchedScale(scale: number, limits: ZoomLimits) {
   if (!isWhole(scale, limits)) return limits.fit;
   // A photograph that already fits at nearly its actual size zooms in further.
-  return limits.actual > limits.fit * 1.5 ? limits.actual : limits.closest;
+  return limits.actual > limits.fit * 1.5
+    ? limits.actual
+    : Math.min(limits.closest, limits.actual * CLOSER_LOOK);
 }
 
 /** Zooms to `scale`, keeping the point of the photograph under `at` where it is. */

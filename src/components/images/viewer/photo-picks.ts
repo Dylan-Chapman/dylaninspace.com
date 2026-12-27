@@ -23,7 +23,13 @@ export function photoPicks(
   },
 ) {
   const picks: ThingToFind[] = JSON.parse(dialog.dataset.picks ?? "[]");
-  let choices: number[][] = [];
+  const objectsOf = (pick: ThingToFind) =>
+    pick.objects.map((simbad) =>
+      objects.findIndex((object) => object.simbad === simbad),
+    );
+  // Objects are known at once, so an address that chooses one can say why it's
+  // worth finding without waiting for the stars.
+  let choices = picks.map(objectsOf);
 
   dialog
     .querySelectorAll<HTMLElement>("[data-pick]")
@@ -53,9 +59,7 @@ export function photoPicks(
     async find() {
       choices = await Promise.all(
         picks.map(async (pick) => [
-          ...pick.objects.map((simbad) =>
-            objects.findIndex((object) => object.simbad === simbad),
-          ),
+          ...objectsOf(pick),
           ...((await stars?.find(pick.stars)) ?? [])
             .filter((star) => star >= 0)
             .map(ofStar),

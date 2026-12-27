@@ -5,7 +5,7 @@
  * the slot.
  */
 import type { PlateSolve } from "@/utils/stars";
-import type { ObjectInView } from "@/utils/other-objects";
+import { placeInView, type ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
 import ObjectLabels from "./ObjectLabels.astro";
 import SkyLookupNote from "./SkyLookupNote.astro";
@@ -83,6 +83,10 @@ const {
   class: className,
 } = Astro.props;
 const labels = objects.length > 0;
+const places = picks.flatMap(({ name, outline }) =>
+  outline ? [placeInView(name, outline)] : [],
+);
+const ringed = [...objects, ...places];
 // Imported only in the dev server, so the built site has none of its script.
 const OutlineEditor =
   import.meta.env.DEV && outlines
@@ -128,6 +132,7 @@ const STAGE_FOOT =
   data-photo-viewer
   data-depth={depth && JSON.stringify(depth)}
   data-objects={labels ? JSON.stringify(objects) : undefined}
+  data-places={places.length ? JSON.stringify(places) : undefined}
   data-picks={picks.length ? JSON.stringify(picks) : undefined}
   data-names-below={namesBelow.length ? JSON.stringify(namesBelow) : undefined}
   data-choices-folder={choicesFolder}
@@ -228,15 +233,15 @@ const STAGE_FOOT =
         draggable="false"
         class="absolute top-0 left-0 max-w-none origin-top-left"
       />
-      {(labels || depth || outlines) && (
+      {(ringed.length > 0 || depth || outlines) && (
         <div
           data-photo-marks
           class="pointer-events-none absolute top-0 left-0 origin-top-left"
           style={`width: ${size.width}px; height: ${size.height}px`}
         >
-          {labels && (
+          {ringed.length > 0 && (
             <ObjectLabels
-              objects={objects}
+              objects={ringed}
               width={size.width}
               height={size.height}
               choosable
@@ -308,7 +313,7 @@ const STAGE_FOOT =
       </div>
     )}
     {side && <SideView {...side} about={sideAbout} />}
-    {(depth || labels) && <ChosenPanel picks={picks} />}
+    {(depth || ringed.length > 0) && <ChosenPanel picks={picks} />}
   </div>
   {depth && (
     <div data-depth-only hidden class="relative z-10 see-through">

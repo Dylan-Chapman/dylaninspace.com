@@ -9,7 +9,6 @@ import { labelChoices } from "../panel/label-choices";
 import { pointOn } from "../shared/point-on";
 import { reachOf } from "../shared/pointer-reach";
 import { photoGroup } from "./photo-group";
-import { lookAt } from "./photo-journey";
 import { outlineName, placeNamesOnPhoto, type PlacedName } from "./photo-names";
 import { photoPanel } from "./photo-panel";
 import { photoPicks } from "./photo-picks";
@@ -27,7 +26,10 @@ export function photoLabels(
   const stage = part("stage");
   const marks = dialog.querySelector<HTMLElement>("[data-photo-marks]");
   const labels = dialog.querySelector<HTMLElement>("[data-photo-labels]");
-  const objects: ObjectInView[] = JSON.parse(dialog.dataset.objects ?? "[]");
+  const objects: ObjectInView[] = [
+    dialog.dataset.objects,
+    dialog.dataset.places,
+  ].flatMap((listed) => JSON.parse(listed ?? "[]"));
   const rings = [...dialog.querySelectorAll("[data-object-ring]")];
   const names = [
     ...(labels?.querySelectorAll<HTMLElement>("[data-object-label]") ?? []),
@@ -78,7 +80,9 @@ export function photoLabels(
   });
   const showing = () => labels?.hasAttribute("data-showing") ?? false;
   const objectShown = (object: number) =>
-    showing() || group.objects.includes(object) || object === chosen;
+    (showing() && !objects[object].place) ||
+    group.objects.includes(object) ||
+    object === chosen;
   const shownStars = () => {
     const star = starOf(chosen);
     return star < 0 || group.stars.includes(star)
@@ -247,7 +251,7 @@ export function photoLabels(
     highlightPick();
     place();
     const object = objectOf(choice);
-    labeling.offer(objects[object]);
+    labeling.offer(objects[object]?.place ? undefined : objects[object]);
     onChoose();
     const stillChosen = () => chosen === choice;
     const pick = findingWorth ? picks.about(picks.pickOf(choice)) : undefined;
@@ -268,7 +272,7 @@ export function photoLabels(
 
   function listPicks() {
     panel.showPicks(() => findingWorth && chosen < 0);
-    zoom.prepareFor(lookAt([{ x: 0, y: 0 }], zoom.limits()).scale);
+    zoom.prepareFor(zoom.lookAt([{ x: 0, y: 0 }]).scale);
   }
 
   function findWorth(on: boolean) {
@@ -289,7 +293,7 @@ export function photoLabels(
     // viewer's keys need the focus.
     if (chosen < 0) dialog.focus();
     choose(choices[0]);
-    zoom.travelTo(lookAt(choices.map(middleOf), zoom.limits()));
+    zoom.travelTo(zoom.lookAt(choices.map(middleOf)));
   }
 
   function seeAll() {
@@ -308,12 +312,13 @@ export function photoLabels(
     onChoose();
   }
 
-  // The middle of a choice's ring, in pixels of the photograph.
+  // The middle of a choice's ring, in pixels of the photograph, and an
+  // object's size.
   function middleOf(choice: number) {
     const object = objectOf(choice);
-    return object >= 0
-      ? objects[object].outline
-      : stars!.placeOf(starOf(choice));
+    if (object < 0) return stars!.placeOf(starOf(choice));
+    const { x, y, rx, ry } = objects[object].outline;
+    return { x, y, width: 2 * rx, height: 2 * ry };
   }
 
   // Whether a choice's ring is on the stage, so N can skip one that isn't.
@@ -396,9 +401,7 @@ export function photoLabels(
       }
       const pick = finding ? picks.pickOf(chosen) : -1;
       if (pick >= 0)
-        zoom.travelTo(
-          lookAt(picks.choicesOf(pick).map(middleOf), zoom.limits()),
-        );
+        zoom.travelTo(zoom.lookAt(picks.choicesOf(pick).map(middleOf)));
     },
 
     /**
@@ -413,7 +416,7 @@ export function photoLabels(
         return pick < 0 ? seeAll() : goToPick(pick);
       }
       const marked = showing()
-        ? objects.map((_, object) => object)
+        ? objects.flatMap(({ place }, object) => (place ? [] : [object]))
         : group.objects;
       const order = [...marked, ...group.stars.map(ofStar)].filter(onStage);
       choose(stepThrough(order, chosen, step));

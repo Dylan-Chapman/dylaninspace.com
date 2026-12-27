@@ -278,7 +278,7 @@ const images = defineCollection({
           })
           .optional(),
         /**
-         * What's worth finding in the photograph, three to six things the
+         * What's worth finding in the photograph, three to seven things the
          * viewer lists and goes through in this order, each with why. Pick
          * ones the reader can see in the photograph.
          */
@@ -294,10 +294,16 @@ const images = defineCollection({
                 star: z.string().optional(),
                 /** The object's name in SIMBAD. */
                 object: z.string().optional(),
+                /** The outline of a place no catalog lists, such as a pillar in a nebula. */
+                outline: outline.optional(),
               })
-              .refine(({ star, object }) => star || object, {
-                message: "Something worth finding needs its star or object.",
-              }),
+              .refine(
+                ({ star, object, outline }) => star || object || outline,
+                {
+                  message:
+                    "Something worth finding needs its star, object or outline.",
+                },
+              ),
           )
           .optional(),
         /**

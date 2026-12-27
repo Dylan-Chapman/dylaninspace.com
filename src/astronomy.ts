@@ -283,7 +283,8 @@ export function depthLayersOf(image: ImageEntry) {
  * The outlines the dev server's outline editor draws over an image's
  * photograph: the photographed object's and each other object's, from the
  * entry when it traces one, and otherwise from the catalog, in the file's
- * pixels. An object with neither starts as a circle in the middle.
+ * pixels. An object with neither starts as a circle in the middle, and so
+ * does a new place worth finding.
  */
 export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
   const solve = image.data["plate-solve"];
@@ -316,6 +317,14 @@ export function outlinesToEditOf(image: ImageEntry): OutlinesToEdit {
         under: `- simbad: ${other.simbad}`,
         ...start(other.outline, catalog.others[i]?.catalog),
       })),
+      ...(image.data["worth-finding"] ?? [])
+        .filter((pick) => pick.outline)
+        .map(({ name, outline }) => ({
+          name,
+          under: `- name: ${name}`,
+          ...start(outline),
+        })),
+      { name: "A new place", under: "- name: …", ...start() },
     ],
   };
 }
