@@ -15,9 +15,11 @@
  * The file is written again from the entry's list each time, so an object
  * taken off the list leaves it too. With a plate solve, the script also lists
  * the other objects in the photograph the entry could add, and saves the
- * galaxies far behind the photographed object that show in it as
- * behind.json, which the viewer marks. SIMBAD lists no size for many of
- * them, so their sizes come from the Sloan Digital Sky Survey on VizieR.
+ * galaxies and quasars far behind the photographed object that show in it as
+ * behind.json, which the viewer marks. SIMBAD lists no size for many of the
+ * galaxies, so their sizes come from the Sloan Digital Sky Survey on VizieR.
+ * The Million Quasars catalog on VizieR says which are quasars, and Gaia how
+ * bright they are.
  *
  * Pass --refresh to ask the archives again instead of using saved answers.
  */
@@ -51,7 +53,23 @@ import {
   type SdssRow,
 } from "./catalog/behind.ts";
 import { fieldQuery, suggestions, type FieldRow } from "./catalog/field.ts";
-import { SHOWS, standsOut } from "./catalog/stands-out.ts";
+import {
+  dotRadius,
+  milliquasQuery,
+  quasarLightQuery,
+  quasarRows,
+  quasarsBehind,
+  type FoundQuasar,
+  type MilliquasRow,
+  type QuasarLightRow,
+} from "./catalog/quasars.ts";
+import {
+  DOT_SHOWS,
+  dotAboveSky,
+  SHOWS,
+  standsOut,
+  type Gray,
+} from "./catalog/stands-out.ts";
 import {
   placeOnTheSky,
   sharplessNumber,
@@ -63,7 +81,7 @@ import {
   type SharplessRow,
   type SimbadSizeRow,
 } from "./catalog/sizes.ts";
-import { askArchive, askVizier, SIMBAD } from "./shared/archive.ts";
+import { askArchive, askVizier, GAIA, SIMBAD } from "./shared/archive.ts";
 import { entryFromArguments } from "./shared/entry.ts";
 import { wikipediaArticles } from "./shared/wikipedia.ts";
 import { fail } from "./shared/fail.ts";
@@ -99,14 +117,14 @@ for (const name of listed) {
   catalog[name] = await catalogObject(name, row);
 }
 const photograph = await photographOf();
-const behind = photograph ? await galaxiesBehindShown(photograph) : [];
+const behind = photograph ? await objectsBehindShown(photograph) : [];
 const article = await wikipediaArticles(
-  [...listed, ...mainIds, ...behind.map((galaxy) => galaxy.simbad)],
+  [...listed, ...mainIds, ...behind.map((object) => object.simbad)],
   { refresh },
 );
 for (const [i, name] of listed.entries())
   catalog[name].wikipedia = article(name, mainIds[i]);
-for (const galaxy of behind) galaxy.wikipedia = article(galaxy.simbad);
+for (const object of behind) object.wikipedia = article(object.simbad);
 
 const saved = path.join(folder, "catalog.json");
 fs.writeFileSync(saved, JSON.stringify(catalog, null, 2) + "\n");
@@ -129,7 +147,7 @@ for (const name of others) {
 }
 if (photograph) {
   await suggestOthers(photograph);
-  saveGalaxiesBehind(behind);
+  saveBehind(behind);
 }
 
 /**
@@ -235,16 +253,11 @@ async function suggestOthers({ solve, width, height }: Photograph) {
   }
 }
 
-/**
- * The galaxies SIMBAD has far behind the photographed object that show in
- * the photograph, sized from SDSS where SIMBAD lists no size.
- */
-async function galaxiesBehindShown({
-  file,
-  solve,
-  width,
-  height,
-}: Photograph): Promise<FoundBehind[]> {
+/** The galaxies, then the quasars, far behind the photographed object that show in the photograph. */
+async function objectsBehindShown(
+  photograph: Photograph,
+): Promise<(FoundBehind | FoundQuasar)[]> {
+  const { file, solve, width, height } = photograph;
   const distance =
     frontmatter.object?.distance ?? catalog[main].distance?.lightYears;
   if (!distance) return [];
@@ -253,6 +266,27 @@ async function galaxiesBehindShown({
     behindQuery(solve, width, height),
     { refresh },
   );
+  if (!rows.length) return [];
+  const { data, info } = await sharp(file)
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const gray = { data, width: info.width, height: info.height };
+  const galaxies = await galaxiesShown(rows, distance, photograph, gray);
+  // One whose galaxy shows around it is already marked as a galaxy.
+  const others = rows.filter((row) =>
+    galaxies.every((galaxy) => galaxy.simbad !== row.main_id),
+  );
+  return [...galaxies, ...(await quasarsShown(others, photograph, gray))];
+}
+
+/** The galaxies in SIMBAD's `rows` that show in the photograph, sized from SDSS where SIMBAD lists no size. */
+async function galaxiesShown(
+  rows: BehindRow[],
+  distance: number,
+  { solve, width, height }: Photograph,
+  gray: Gray,
+): Promise<FoundBehind[]> {
   const sdss = rows.some((row) => row.galdim_majaxis === null)
     ? await askVizier<SdssRow>(sdssQuery(solve, width, height), { refresh })
     : [];
@@ -267,11 +301,6 @@ async function galaxiesBehindShown({
     },
   );
   if (!found.length) return [];
-  const { data, info } = await sharp(file)
-    .greyscale()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const gray = { data, width: info.width, height: info.height };
   const arcsecondsPerPixel = degreesPerPixel(solve) * 3600;
   // The middle half of the galaxy's extent, where most of its light is.
   const radiusOf = (size: number) =>
@@ -291,17 +320,48 @@ async function galaxiesBehindShown({
   return showing;
 }
 
+/** The quasars in SIMBAD's `rows` whose points of light show in the photograph. */
+async function quasarsShown(
+  rows: BehindRow[],
+  { solve, width, height }: Photograph,
+  gray: Gray,
+): Promise<FoundQuasar[]> {
+  const milliquas = await askVizier<MilliquasRow>(
+    milliquasQuery(solve, width, height),
+    { refresh },
+  );
+  const quasars = quasarRows(rows, milliquas);
+  const query = quasarLightQuery(quasars);
+  if (!query) return [];
+  const light = await askArchive<QuasarLightRow>(GAIA, query, { refresh });
+  const found = quasarsBehind(quasars, light, solve, width, height);
+  const radius = dotRadius(solve);
+  const showing = found.filter(
+    ({ x, y }) => dotAboveSky(gray, x, y, radius) >= DOT_SHOWS,
+  );
+  console.log(
+    `\nGaia measured ${found.length} quasars far behind ${main} in the photograph, and ${showing.length} of them show in it:`,
+  );
+  for (const { name, quasar, lightTravelYears, x, y } of showing) {
+    console.log(
+      `  ${name}, magnitude ${quasar.magnitude.toFixed(1)}, seen as it was ${formatYears(lightTravelYears)} ago, ${placeOnPhotograph(x, y, width, height)}`,
+    );
+  }
+  return showing;
+}
+
 /**
- * Saves the galaxies behind as behind.json, or removes the file when none
- * show. Those hidden in the viewer stay hidden, since labels.json lists them.
+ * Saves the galaxies and quasars behind as behind.json, or removes the file
+ * when none show. Those hidden in the viewer stay hidden, since labels.json
+ * lists them.
  */
-function saveGalaxiesBehind(galaxies: FoundBehind[]) {
+function saveBehind(objects: (FoundBehind | FoundQuasar)[]) {
   const file = path.join(folder, "behind.json");
-  if (!galaxies.length) {
+  if (!objects.length) {
     fs.rmSync(file, { force: true });
     return;
   }
-  const saved = galaxies.map(({ x: _x, y: _y, ...galaxy }) => galaxy);
+  const saved = objects.map(({ x: _x, y: _y, ...object }) => object);
   fs.writeFileSync(file, JSON.stringify(saved, null, 2) + "\n");
   console.log(
     `Saved them to ${file}, for the viewer to mark.` +

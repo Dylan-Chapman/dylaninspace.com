@@ -15,6 +15,16 @@ describe("what a group takes in", () => {
     expect(objectsIn({ behind: true }, objects)).toEqual([2]);
   });
 
+  it("leaves the quasars out of the galaxies behind, since they look like stars", () => {
+    const quasar = {
+      simbad: "QSO B1400+5409",
+      behind: true,
+      quasar: { magnitude: 17.5 },
+    };
+    expect(objectsIn({ behind: true }, [quasar, galaxyBehind])).toEqual([1]);
+    expect(objectsIn({ objects: [quasar.simbad] }, [quasar])).toEqual([0]);
+  });
+
   it("lists what it takes in by the photograph's order, not the link's", () => {
     const group = { behind: true, objects: ["NGC 5477", "NGC 5474"] };
     expect(objectsIn(group, objects)).toEqual([0, 1, 2]);

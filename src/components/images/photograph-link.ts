@@ -16,7 +16,7 @@ import {
 
 /** What an image's photograph can show, for checking the links in its text. */
 export interface InPhotograph {
-  /** The SIMBAD names of the objects the entry lists. */
+  /** The SIMBAD names of the objects the entry lists, and of the quasars behind. */
   objects: string[];
   /** The SIMBAD names of the galaxies behind that the photograph labels. */
   behind: string[];

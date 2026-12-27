@@ -3,12 +3,13 @@ import {
   behindInWords,
   formatYearRange,
   formatYears,
-  galaxyBehindInView,
+  behindInView,
   inViewAndBehind,
   markingHidden,
   seenAsItWas,
   shownBehind,
   type GalaxyBehind,
+  type QuasarBehind,
 } from "./galaxies-behind.ts";
 import type { PlateSolve } from "./stars.ts";
 
@@ -66,7 +67,7 @@ describe("a galaxy behind in the viewer", () => {
   };
 
   it("is marked as behind, so the viewer names it only when pointed at", () => {
-    const shown = galaxyBehindInView(galaxy, pinwheel, solve);
+    const shown = behindInView(galaxy, pinwheel, solve);
     expect(shown.wikipedia).toBe(galaxy.wikipedia);
     expect(shown.behind).toBe(true);
     expect(shown.name).toBe("PGC 214207");
@@ -74,28 +75,27 @@ describe("a galaxy behind in the viewer", () => {
   });
 
   it("leaves a common width ratio out of the summary", () => {
-    expect(
-      galaxyBehindInView(galaxy, { ...pinwheel, major: 16.4 }, solve).text,
-    ).toBe(seenAsItWas(galaxy.lightTravelYears, pinwheel));
+    expect(behindInView(galaxy, { ...pinwheel, major: 16.4 }, solve).text).toBe(
+      seenAsItWas(galaxy.lightTravelYears, pinwheel),
+    );
   });
 
   it("compares only apparent widths for galaxies far behind", () => {
     expect(
-      galaxyBehindInView(galaxy, { ...pinwheel, major: 41 }, solve).text,
+      behindInView(galaxy, { ...pinwheel, major: 41 }, solve).text,
     ).toContain("100 times the width");
     expect(
-      galaxyBehindInView({ ...galaxy, major: 4, minor: 1 }, pinwheel, solve)
-        .text,
+      behindInView({ ...galaxy, major: 4, minor: 1 }, pinwheel, solve).text,
     ).toContain("four times as long");
   });
 
   it("lists its size on the sky and its redshift to two figures", () => {
-    const { details } = galaxyBehindInView(galaxy, pinwheel, solve);
+    const { details } = behindInView(galaxy, pinwheel, solve);
     expect(details).toEqual({ onSky: "0.41′", redshift: "0.068" });
   });
 
   it("says when its size is estimated from SDSS", () => {
-    const { details } = galaxyBehindInView(
+    const { details } = behindInView(
       { ...galaxy, sizeFrom: "SDSS" },
       pinwheel,
       solve,
@@ -104,7 +104,7 @@ describe("a galaxy behind in the viewer", () => {
   });
 
   it("gets a round outline when SIMBAD lists no extent across", () => {
-    const { outline } = galaxyBehindInView(galaxy, pinwheel, solve);
+    const { outline } = behindInView(galaxy, pinwheel, solve);
     expect(outline.x).toBeCloseTo(1000);
     expect(outline.ry).toBe(outline.rx);
   });
@@ -187,6 +187,69 @@ describe("the galaxies behind in In the sky", () => {
     );
     expect(text).toBe(
       "Far behind the Pinwheel Galaxy is a galaxy, seen as it was roughly 960 million years ago.",
+    );
+  });
+});
+
+describe("a quasar behind", () => {
+  const quasar = (lightTravelYears: number): QuasarBehind => ({
+    simbad: "QSO B1400+5409",
+    name: "QSO B1400+5409",
+    ra: 210,
+    dec: 54,
+    redshift: 1.42229,
+    lightTravelYears,
+    quasar: { magnitude: 17.5, color: 0.4 },
+  });
+  const solve: PlateSolve = {
+    CRPIX1: 1000,
+    CRPIX2: 750,
+    CRVAL1: 210,
+    CRVAL2: 54,
+    CD1_1: -0.001,
+    CD1_2: 0,
+    CD2_1: 0,
+    CD2_2: -0.001,
+  };
+  const galaxy: GalaxyBehind = {
+    simbad: "A",
+    name: "A",
+    ra: 210,
+    dec: 54,
+    major: 0.3,
+    redshift: 0.07,
+    lightTravelYears: 961_000_000,
+  };
+
+  it("is shown with its light and no size, and named only when pointed at", () => {
+    const shown = behindInView(quasar(9_300_000_000), pinwheel, solve);
+    expect(shown.kind).toBe("Quasar");
+    expect(shown.behind).toBe(true);
+    expect(shown.quasar).toEqual({ magnitude: 17.5, color: 0.4 });
+    expect(shown.details).toEqual({ redshift: "1.4" });
+    expect(shown.text).toContain("roughly 9.3 billion years ago");
+  });
+
+  it("gets a ring around a point about as small as a star", () => {
+    const { outline } = behindInView(quasar(9_300_000_000), pinwheel, solve);
+    expect(outline.rx).toBeGreaterThan(0);
+    expect(outline.rx).toBeLessThan(1);
+  });
+
+  it("is counted after the galaxies, in a sentence of its own", () => {
+    const text = inViewAndBehind(
+      [],
+      [galaxy, quasar(4_800_000_000), quasar(10_600_000_000)],
+      pinwheel,
+    );
+    expect(text).toBe(
+      "Far behind the Pinwheel Galaxy is a galaxy, seen as it was roughly 960 million years ago. There are also two quasars, the bright centers of galaxies, seen as they were roughly 4.8 to 11 billion years ago.",
+    );
+  });
+
+  it("is said to be far behind when no galaxies are", () => {
+    expect(inViewAndBehind([], [quasar(9_300_000_000)], pinwheel)).toBe(
+      "Far behind the Pinwheel Galaxy is a quasar, the bright center of a galaxy, seen as it was roughly 9.3 billion years ago.",
     );
   });
 });

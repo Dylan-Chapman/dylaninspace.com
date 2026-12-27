@@ -35,7 +35,7 @@ import { wikipediaLink } from "@/utils/wikipedia-link";
 import type { EntryLink } from "@/utils/links";
 import type { ComponentProps } from "astro/types";
 import { plateSolveDetails, skyPosition } from "@/utils/sky/sky-position";
-import { galaxyBehindInView } from "@/utils/galaxies-behind";
+import { behindInView } from "@/utils/galaxies-behind";
 import type { CatalogSize } from "@/utils/object-size";
 import {
   objectInView,
@@ -153,8 +153,8 @@ const objectsInView =
           ),
           inView.objects,
         ),
-        ...inView.behind.map((galaxy) =>
-          galaxyBehindInView(galaxy, inView.main, plateSolve),
+        ...inView.behind.map((object) =>
+          behindInView(object, inView.main, plateSolve),
         ),
       ]
     : [];

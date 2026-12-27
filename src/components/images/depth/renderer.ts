@@ -1,4 +1,4 @@
-/** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, and each star. */
+/** Draws the 3D view with WebGL2: the photograph, flat at the object's distance, the quasars on it, and each star. */
 import type { Matrix } from "@/utils/sky/chart";
 import { FARTHEST_SAVED } from "@/utils/stars";
 import { program, rgbOf } from "@/utils/webgl";
@@ -89,6 +89,7 @@ export function createRenderer(
     width,
     height,
     stars,
+    quasars,
     background,
   }: {
     /** The photograph with its stars, and the starless one. */
@@ -99,6 +100,8 @@ export function createRenderer(
     height: number;
     /** The stars' vertices. */
     stars: Float32Array;
+    /** The quasars' vertices, placed by the photograph's pixels. */
+    quasars: Float32Array;
     /** The color around the photograph, as a CSS color. */
     background: string;
   },
@@ -111,6 +114,7 @@ export function createRenderer(
     width, height,
   ]);
   const starCount = stars.length / FLOATS_PER_STAR;
+  const quasarCount = quasars.length / FLOATS_PER_STAR;
   const [red, green, blue] = rgbOf(background);
 
   const photoProgram = program(gl, PHOTO_VERTEX, PHOTO_FRAGMENT);
@@ -119,6 +123,7 @@ export function createRenderer(
     ["pixel", 2],
   ]);
   const starShape = shape(gl, starProgram.program, stars, STAR_ATTRIBUTES);
+  const quasarShape = shape(gl, starProgram.program, quasars, STAR_ATTRIBUTES);
   const largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
 
   function draw({
@@ -195,7 +200,27 @@ export function createRenderer(
       gl.drawArrays(gl.POINTS, chosen, 1);
     }
 
+    // Seen from the photograph's own origin, a quasar is as bright as from
+    // Earth wherever the reader is, and it grows with the photograph.
+    function useQuasars() {
+      useLights(
+        quasarShape,
+        photoProjection,
+        [0, 0, 0],
+        canvas.width / canvas.clientWidth / photo.scale,
+      );
+    }
+
     function useStars() {
+      useLights(starShape, viewProjection, eye, pixelsPerPixel);
+    }
+
+    function useLights(
+      lights: WebGLVertexArrayObject,
+      projection: Float32Array,
+      from: number[],
+      canvasPixelsPerPixel: number,
+    ) {
       // Each star brightens what's behind it by its share of the room left
       // before white, as the measured stars on the photograph do.
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
@@ -203,25 +228,30 @@ export function createRenderer(
       gl.uniformMatrix4fv(
         starProgram.uniforms("viewProjection"),
         false,
-        viewProjection,
+        projection,
       );
-      gl.uniform3fv(starProgram.uniforms("eye"), eye);
+      gl.uniform3fv(starProgram.uniforms("eye"), from);
       gl.uniform1f(starProgram.uniforms("fade"), fade);
-      gl.uniform1f(starProgram.uniforms("pixelsPerPixel"), pixelsPerPixel);
+      gl.uniform1f(
+        starProgram.uniforms("pixelsPerPixel"),
+        canvasPixelsPerPixel,
+      );
       gl.uniform1f(
         starProgram.uniforms("screenPixel"),
         window.devicePixelRatio,
       );
       gl.uniform1f(starProgram.uniforms("largestPoint"), largestPoint);
-      gl.bindVertexArray(starShape);
+      gl.bindVertexArray(lights);
     }
 
     // Stars are drawn only over the photograph, since the dark past its edges
     // is sky that wasn't photographed.
     function drawStars() {
-      useStars();
       gl.enable(gl.SCISSOR_TEST);
       scissorTo(photo, stage);
+      useQuasars();
+      gl.drawArrays(gl.POINTS, 0, quasarCount);
+      useStars();
       const split = chosen >= 0 && chosen < starCount ? chosen : starCount;
       gl.drawArrays(gl.POINTS, 0, split);
       if (split < starCount)

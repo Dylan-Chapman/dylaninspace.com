@@ -23,7 +23,7 @@ import { type Catalog, type CatalogObject } from "@/utils/object-size";
 import {
   markingHidden,
   shownBehind,
-  type GalaxyBehind,
+  type ObjectBehind,
 } from "@/utils/galaxies-behind";
 import { LABEL_CHOICES_FILE, type LabelChoices } from "@/utils/label-choices";
 import {
@@ -143,31 +143,31 @@ export function labelChoicesOf(image: ImageEntry): LabelChoices {
 }
 
 /**
- * The galaxies far behind an image's photographed object that `npm run
- * catalog` saved in its folder, if any. The dev server keeps those hidden in
- * the viewer, so they can be shown again.
+ * The galaxies and quasars far behind an image's photographed object that
+ * `npm run catalog` saved in its folder, if any. The dev server keeps those
+ * hidden in the viewer, so they can be shown again.
  */
-function galaxiesBehindIn(folder: string, hidden?: string[]): GalaxyBehind[] {
+function objectsBehindIn(folder: string, hidden?: string[]): ObjectBehind[] {
   const file = path.join(folder, "behind.json");
   if (!fs.existsSync(file)) return [];
-  const galaxies = markingHidden<GalaxyBehind>(
+  const objects = markingHidden<ObjectBehind>(
     JSON.parse(fs.readFileSync(file, "utf8")),
     hidden,
   );
-  return import.meta.env.DEV ? galaxies : shownBehind(galaxies);
+  return import.meta.env.DEV ? objects : shownBehind(objects);
 }
 
 /**
  * What `npm run catalog` has fetched into an image's folder about its
  * photographed object, about the other objects its entry lists, and about
- * the galaxies far behind it that show in the photograph. An object missing
- * from the file stops the build, since it was renamed or added after the
- * file was fetched.
+ * the galaxies and quasars far behind it that show in the photograph. An
+ * object missing from the file stops the build, since it was renamed or
+ * added after the file was fetched.
  */
 export function catalogOf(image: ImageEntry): {
   size?: CatalogObject;
   others: OtherObject[];
-  behind: GalaxyBehind[];
+  behind: ObjectBehind[];
 } {
   const { simbad, others = [] } = image.data.object ?? {};
   const none = { others: [], behind: [] };
@@ -188,7 +188,7 @@ export function catalogOf(image: ImageEntry): {
   return {
     size: saved(simbad),
     others: others.map((other) => ({ ...other, catalog: saved(other.simbad) })),
-    behind: galaxiesBehindIn(folder, labelChoicesOf(image).hidden),
+    behind: objectsBehindIn(folder, labelChoicesOf(image).hidden),
   };
 }
 

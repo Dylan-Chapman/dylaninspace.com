@@ -7,6 +7,7 @@ import {
   reachOnPhotograph,
   ROSETTE_STAR,
   starRingRadius,
+  quasarVertices,
   starVertices,
 } from "./star-light";
 
@@ -224,5 +225,17 @@ describe("a star's vertex", () => {
     );
     expect(vertices.length).toBe(FLOATS_PER_STAR);
     expect(Array.from(vertices.subarray(0, 3))).toEqual([0, 0, 1000]);
+  });
+});
+
+describe("a quasar's vertex", () => {
+  it("holds its pixel on the photograph and the light of a star as bright", () => {
+    const [x, y, z, ...light] = quasarVertices(
+      [{ x: 377, y: 771, magnitude: 9, color: 0.9 }],
+      rosette,
+    );
+    expect([x, y, z]).toEqual([377, 771, 0]);
+    const star = starVertices(starsOf({ magnitude: 9, color: 0.9 }), ahead);
+    expect(light).toEqual(Array.from(star).slice(3));
   });
 });

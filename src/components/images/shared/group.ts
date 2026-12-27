@@ -8,26 +8,27 @@ export interface SkyPoint {
 }
 
 export interface Group {
-  /** Takes in the galaxies far behind the photographed object. */
+  /** Takes in the galaxies far behind the photographed object, but not the quasars, which look like stars. */
   behind?: boolean;
   /** Objects, by the names the entry or behind.json lists them under in SIMBAD. */
   objects?: string[];
   stars?: SkyPoint[];
 }
 
+type GroupedBy = Pick<ObjectInView, "simbad" | "behind" | "quasar">;
+
 const groupHas = (
   group: Group | undefined,
-  { simbad, behind }: Pick<ObjectInView, "simbad" | "behind">,
+  { simbad, behind, quasar }: GroupedBy,
 ) =>
   Boolean(
-    group && ((group.behind && behind) || group.objects?.includes(simbad)),
+    group &&
+    ((group.behind && behind && !quasar) || group.objects?.includes(simbad)),
   );
 
 /** Which of the photograph's objects a group takes in, by their places in the list. */
-export const objectsIn = (
-  group: Group | undefined,
-  objects: Pick<ObjectInView, "simbad" | "behind">[],
-) => objects.flatMap((object, i) => (groupHas(group, object) ? [i] : []));
+export const objectsIn = (group: Group | undefined, objects: GroupedBy[]) =>
+  objects.flatMap((object, i) => (groupHas(group, object) ? [i] : []));
 
 /**
  * What N chooses after `from` among `order`, or with `step` -1 the one

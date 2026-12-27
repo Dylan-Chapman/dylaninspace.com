@@ -65,6 +65,29 @@ export function starVertices(
   return vertices;
 }
 
+/** A quasar on the photograph, in its pixels, with its Gaia G magnitude and its color (BP − RP) when Gaia measured one. */
+export interface PlacedQuasar {
+  x: number;
+  y: number;
+  magnitude: number;
+  color?: number;
+}
+
+/** The quasars' vertices, each drawn like a star but placed by its pixel of the photograph, which it stays on. */
+export const quasarVertices = (
+  quasars: PlacedQuasar[],
+  photographed: PhotographedStar,
+) =>
+  new Float32Array(
+    quasars.flatMap(({ x, y, magnitude, color }) => [
+      x,
+      y,
+      0,
+      ...lightOf(photographed, magnitude),
+      ...tint(color === undefined ? NO_COLOR : color * 1000),
+    ]),
+  );
+
 /** How bright a star's middle is from Earth, and how wide its light is drawn compared with the Rosette's stars. */
 function lightAtEarth(stars: Stars, star: number) {
   return lightOf(stars.photographed, stars.magnitude[star] / 1000);

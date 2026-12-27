@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { standsOut, type Gray } from "./stands-out.ts";
+import { dotAboveSky, standsOut, type Gray } from "./stands-out.ts";
 
 // A photograph 41 by 41 pixels of sky at 20 that varies by a step either
 // way, with whatever `paint` draws over it.
@@ -50,5 +50,29 @@ describe("how clearly something shows against the sky", () => {
         3,
       ),
     ).toBe(0);
+  });
+});
+
+describe("how far a point of light rises above the sky", () => {
+  it("is measured from its brightest pixel, however few it covers", () => {
+    expect(dotAboveSky(disc(20, 20, 0.5, 90), 20, 20, 1.6)).toBeCloseTo(70, -1);
+  });
+
+  it("is next to nothing on plain sky", () => {
+    const sky = photograph(() => undefined);
+    expect(dotAboveSky(sky, 20, 20, 1.6)).toBeLessThan(5);
+  });
+
+  it("is nothing on the edge of a brighter star's light", () => {
+    const star = photograph((x, y) => {
+      const away = Math.hypot(x - 23, y - 20);
+      return away <= 3 ? 250 - away * 60 : undefined;
+    });
+    expect(dotAboveSky(star, 20, 20, 1.6)).toBe(0);
+  });
+
+  it("isn't fooled by a separate star in the ring of sky around it", () => {
+    const star = disc(27, 20, 1, 255);
+    expect(dotAboveSky(star, 20, 20, 1.6)).toBeLessThan(5);
   });
 });

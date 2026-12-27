@@ -1,5 +1,5 @@
 /** What an image's side view places along the line from Earth: its objects, the galaxies behind and the stars. */
-import type { GalaxyBehind } from "./galaxies-behind.ts";
+import { outlineBehind, type ObjectBehind } from "./galaxies-behind.ts";
 import type { CatalogObject } from "./object-size.ts";
 import {
   outlineOnPhotograph,
@@ -35,7 +35,7 @@ export interface DepthLayers {
     outline: Outline;
     trip?: string;
   }[];
-  /** The galaxies behind, with their outline on the photograph. */
+  /** The galaxies and quasars behind, with their outline on the photograph. */
   behind: (Placed & { outline: Outline })[];
   /** The stars on the photograph bright enough to draw, with their Gaia G magnitude and color (BP − RP, in thousandths). */
   stars: (Placed & { magnitude: number; color: number })[];
@@ -65,7 +65,7 @@ export function depthLayers({
   height,
 }: {
   objects: Listed[];
-  behind: GalaxyBehind[];
+  behind: ObjectBehind[];
   stars?: Stars;
   solve: PlateSolve;
   width: number;
@@ -83,10 +83,10 @@ export function depthLayers({
         ? [{ name, distance: at, outline: drawn, ...(trip && { trip }) }]
         : [];
     }),
-    behind: behind.map((galaxy) => {
-      const outline = outlineOnPhotograph(galaxy, solve);
+    behind: behind.map((object) => {
+      const outline = outlineBehind(object, solve);
       const { x, y } = outline;
-      return { x, y, outline, distance: galaxy.lightTravelYears };
+      return { x, y, outline, distance: object.lightTravelYears };
     }),
     stars: stars
       ? Array.from({ length: stars.count }, (_, i) => ({

@@ -1,4 +1,4 @@
-/** The galaxies far behind the photographed object that show in its photograph, as the viewer marks them and its panel describes them. */
+/** The galaxies and quasars far behind the photographed object that show in its photograph, as the viewer marks them and its panel describes them. */
 import { simbadPageHref } from "./archive-hosts.ts";
 import { countInWords } from "./number-words.ts";
 import { describeExtent, describeShape, roundRoughly } from "./object-size.ts";
@@ -8,11 +8,11 @@ import {
   type MainObject,
   type ObjectInView,
   type OtherObject,
+  type QuasarLight,
 } from "./other-objects.ts";
 import type { PlateSolve } from "./stars.ts";
 
-/** A galaxy far behind the photographed object, as `npm run catalog` saves it in behind.json. */
-export interface GalaxyBehind {
+interface Behind {
   wikipedia?: string;
   /** Its main name in SIMBAD, which its page there is found by. */
   simbad: string;
@@ -20,29 +20,53 @@ export interface GalaxyBehind {
   name: string;
   ra: number;
   dec: number;
+  redshift: number;
+  lightTravelYears: number;
+  /** Set for one that labels.json lists as hidden. The site leaves it out, and the dev server draws it with a dashed ring. */
+  hidden?: boolean;
+}
+
+/** A galaxy far behind the photographed object, as `npm run catalog` saves it in behind.json. */
+export interface GalaxyBehind extends Behind {
   /** Its extents on the sky in arcminutes, and how far its longest is turned east of north, in degrees. */
   major: number;
   minor?: number;
   angle?: number;
   /** Set when SIMBAD lists no size, so the size is worked out from what SDSS measured. */
   sizeFrom?: "SDSS";
-  redshift: number;
-  lightTravelYears: number;
-  /** Set for a galaxy that labels.json lists as hidden. The site leaves it out, and the dev server draws it with a dashed ring. */
-  hidden?: boolean;
 }
 
-/** The galaxies behind that the site shows, leaving out those hidden, which the dev server still has. */
-export const shownBehind = <Galaxy extends GalaxyBehind>(galaxies: Galaxy[]) =>
-  galaxies.filter((galaxy) => !galaxy.hidden);
+/** A quasar far behind the photographed object, a point of light with no size, saved in behind.json with the galaxies. */
+export interface QuasarBehind extends Behind {
+  quasar: QuasarLight;
+}
 
-/** The galaxies with those called by the `hidden` names in SIMBAD marked hidden. */
-export const markingHidden = <Galaxy extends GalaxyBehind>(
-  galaxies: Galaxy[],
+export type ObjectBehind = GalaxyBehind | QuasarBehind;
+
+export const isQuasar = (object: ObjectBehind): object is QuasarBehind =>
+  "quasar" in object;
+
+/** The objects behind that the site shows, leaving out those hidden, which the dev server still has. */
+export const shownBehind = <Object extends ObjectBehind>(objects: Object[]) =>
+  objects.filter((object) => !object.hidden);
+
+/** The objects behind with those called by the `hidden` names in SIMBAD marked hidden. */
+export const markingHidden = <Object extends ObjectBehind>(
+  objects: Object[],
   hidden: string[] = [],
 ) =>
-  galaxies.map((galaxy) =>
-    hidden.includes(galaxy.simbad) ? { ...galaxy, hidden: true } : galaxy,
+  objects.map((object) =>
+    hidden.includes(object.simbad) ? { ...object, hidden: true } : object,
+  );
+
+// About as wide as the air blurs a point of light, in arcminutes.
+const POINT_OF_LIGHT = 0.05;
+
+/** The outline of a galaxy behind on the photograph, or of the point of light a quasar looks like. */
+export const outlineBehind = (object: ObjectBehind, solve: PlateSolve) =>
+  outlineOnPhotograph(
+    isQuasar(object) ? { ...object, major: POINT_OF_LIGHT } : object,
+    solve,
   );
 
 /** A span of years to two figures, in running text: "960 million years", "3 billion years". */
@@ -89,19 +113,47 @@ export function behindInWords(
 }
 
 /**
+ * The quasars behind in a sentence for "In the sky". After the sentence about
+ * the galaxies, which says what they're all behind, it only counts them:
+ * "There are also 14 quasars, the bright centers of galaxies, seen as they
+ * were roughly 4.8 to 11 billion years ago."
+ */
+function quasarsInWords(
+  quasars: QuasarBehind[],
+  main: MainObject,
+  afterGalaxies: boolean,
+) {
+  const years = quasars.map((quasar) => quasar.lightTravelYears);
+  const span = formatYearRange(Math.min(...years), Math.max(...years));
+  const one = quasars.length === 1;
+  const start = afterGalaxies
+    ? `There ${one ? "is" : "are"} also`
+    : `Far behind ${main.name} ${one ? "is" : "are"}`;
+  const them = one
+    ? "a quasar, the bright center of a galaxy, seen as it was"
+    : `${countInWords(quasars.length)} quasars, the bright centers of galaxies, seen as they were`;
+  return `${start} ${them} roughly ${span} ago.`;
+}
+
+/**
  * What "In the sky" says about the other objects: a sentence about how far
- * away the listed ones are, then one about the galaxies behind, leaving out
- * those hidden, which the dev server still has.
+ * away the listed ones are, then one about the galaxies behind and one about
+ * the quasars, leaving out those hidden, which the dev server still has.
  */
 export function inViewAndBehind(
   objects: OtherObject[],
-  galaxies: GalaxyBehind[],
+  behind: ObjectBehind[],
   main: MainObject,
 ) {
-  const shown = shownBehind(galaxies);
+  const shown = shownBehind(behind);
+  const quasars = shown.filter(isQuasar);
+  const galaxies = shown.filter(
+    (object): object is GalaxyBehind => !isQuasar(object),
+  );
   return [
     objects.length ? alsoInView(objects, main) : "",
-    shown.length ? behindInWords(shown, main, objects.length > 0) : "",
+    galaxies.length ? behindInWords(galaxies, main, objects.length > 0) : "",
+    quasars.length ? quasarsInWords(quasars, main, galaxies.length > 0) : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -133,27 +185,40 @@ function describeGalaxy(galaxy: GalaxyBehind, main: MainObject) {
   return when;
 }
 
-/** A galaxy far behind the photographed object, as the viewer marks it and its panel describes it. */
-export function galaxyBehindInView(
-  galaxy: GalaxyBehind,
+const describeQuasar = (quasar: QuasarBehind, main: MainObject) =>
+  `${seenAsItWas(quasar.lightTravelYears, main)} Its light comes from gas falling toward a giant black hole at the center of a galaxy, and it outshines the rest of the galaxy.`;
+
+/** A galaxy or quasar far behind the photographed object, as the viewer marks it and its panel describes it. */
+export function behindInView(
+  object: ObjectBehind,
   main: MainObject,
   solve: PlateSolve,
 ): ObjectInView {
+  const redshift = String(Number(object.redshift.toPrecision(2)));
   return {
-    simbad: galaxy.simbad,
-    name: galaxy.name,
-    wikipedia: galaxy.wikipedia,
-    kind: "Distant galaxy",
-    text: describeGalaxy(galaxy, main),
-    details: {
-      onSky:
-        describeExtent(galaxy) +
-        (galaxy.sizeFrom ? `, estimated from ${galaxy.sizeFrom}` : ""),
-      redshift: String(Number(galaxy.redshift.toPrecision(2))),
-    },
-    href: simbadPageHref(galaxy.simbad),
-    outline: outlineOnPhotograph(galaxy, solve),
+    simbad: object.simbad,
+    name: object.name,
+    wikipedia: object.wikipedia,
+    ...(isQuasar(object)
+      ? {
+          kind: "Quasar",
+          text: describeQuasar(object, main),
+          details: { redshift },
+          quasar: object.quasar,
+        }
+      : {
+          kind: "Distant galaxy",
+          text: describeGalaxy(object, main),
+          details: {
+            onSky:
+              describeExtent(object) +
+              (object.sizeFrom ? `, estimated from ${object.sizeFrom}` : ""),
+            redshift,
+          },
+        }),
+    href: simbadPageHref(object.simbad),
+    outline: outlineBehind(object, solve),
     behind: true,
-    ...(galaxy.hidden && { hidden: true }),
+    ...(object.hidden && { hidden: true }),
   };
 }

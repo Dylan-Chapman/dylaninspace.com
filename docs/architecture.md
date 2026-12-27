@@ -328,8 +328,9 @@ One that people know better by another name, such as IC 410 as the Tadpoles Nebu
 For each of them the script saves the same size, where SIMBAD puts it on the sky and its distance: the middle of the distances SIMBAD lists measurements of.
 That middle can lag behind newer measurements, such as Gaia's distances to clusters, so an entry can give an object its own `distance`, which "In the sky", the viewer and the side view all use instead.
 It rewrites the whole file from the entry's list each time, so an object taken off the list leaves the file too.
-It then prints the larger named objects in the photograph's frame that the entry leaves out, as suggestions, and finds the galaxies far behind the photographed object.
-Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and catalog number, including the galaxies behind the photographed object.
+It then prints the larger named objects in the photograph's frame that the entry leaves out, as suggestions, and finds the galaxies and quasars far behind the photographed object.
+`scripts/catalog/quasars.ts` picks out the quasars by the Million Quasars catalog on VizieR, and asks Gaia for the magnitude and color the 3D view draws them with.
+Both scripts ask Wikidata for English Wikipedia articles by SIMBAD name and catalog number, including the galaxies and quasars behind the photographed object.
 The star script also checks Gaia numbers against a single list of articles it saves for use across photographs.
 When the matches agree, the script saves the title as `wikipedia` with the object's other details, so neither the build nor the reader's browser needs to ask Wikidata.
 The page works out light-years from the size when it's built, so changing the distance needs no new fetch; a `catalog.json` without the object's `simbad` name stops the build until the script is run again.
@@ -358,7 +359,7 @@ The viewer's labels and 3D view outline the other objects the same way.
 Each of the entry's `others` is placed at its own `distance` when it gives one, and otherwise at the middle of SIMBAD's distances; an object with neither an outline nor a distance is left out.
 An entry leaves out one that's part of another it lists with `hide-in-side-view`.
 An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-trip.ts` lists the objects whose distance the 3D view can set the photograph at, `depth/trip-choice.ts` works out which one the reader is headed to, and the side view's prints link to each.
-`utils/depth-layers.ts` collects the layers: the objects, the galaxies behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
+`utils/depth-layers.ts` collects the layers: the objects, the galaxies and quasars behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
 `utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.
 The side view's script loads the first time it's opened, through `viewer/side-switch.ts`, which also says when it's loading or didn't load.

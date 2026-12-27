@@ -117,6 +117,14 @@ The search leaves out a galaxy whose size SDSS couldn't measure or measured impl
 In the dev server, Alt-clicking the photograph in either view says where that spot is on the sky, with a link to what SIMBAD lists near it.
 They're too small and faint to travel to, so the 3D view marks them on the photograph, as it does the listed objects, and the journey still ends at the photographed object.
 
+The labels ring the quasars far behind the photographed object too, saved in `behind.json` with the galaxies.
+They get the same rings, are named and hidden the same way, and N goes through them with the galaxies, but their panel says what a quasar is and leaves out the size, since each is only a point of light.
+The Million Quasars catalog says which of SIMBAD's distant galaxies are quasars, and one is kept only when its light rises well above the sky in the photograph and isn't lost in a brighter star's beside it.
+One with a parallax Gaia could measure is left out, since it's probably a star.
+A link to the galaxies behind leaves the quasars out, since a sentence about small galaxies wouldn't describe what look like stars.
+Removing the stars from a photograph removes its quasars too, so the 3D view draws them back with the light of a star of the same magnitude and color.
+Each stays at its place on the photograph and grows with it, as the galaxies behind do, rather than moving or brightening as the stars do when the reader passes them.
+
 In the dev server, the photograph view also has an "Outlines" switch, which draws the outline of the photographed object and each of the entry's `others`, to drag, resize and turn by hand.
 It shows the `outline` line to paste into the entry, in the pixels the plate solve was measured in, with a button to copy it, and says whether it replaces a line the entry has or is added under the object.
 The chosen outline moves when dragged by its edge or middle, or from anywhere inside it with Shift held, so a plain drag still moves a photograph zoomed in until the outline fills the stage.
@@ -411,7 +419,7 @@ The trip is all motion, so a reader who prefers reduced motion doesn't get one: 
 ## The side view
 
 The side view pulls the photograph apart along the line from Earth, seen from a little to the side.
-Each object the entry lists is cut out of the photograph at its distance, the galaxies behind are rings at theirs, and the stars are drawn at theirs.
+Each object the entry lists is cut out of the photograph at its distance, the galaxies and quasars behind are rings at theirs, and the stars are drawn at theirs.
 It's drawn in color, since an ink negative of faint gas barely shows and a crowded field of ink stars turns into a solid patch.
 The clouds and the stars add their light, as they do in the photograph, so a field crowded with stars, such as one in the Milky Way, builds up into a glow.
 Each star is tinted by its Gaia color and drawn as bright as it looks in the photograph shown at the drawing's width, the way the 3D view draws it from Earth.

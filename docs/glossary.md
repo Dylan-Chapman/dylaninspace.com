@@ -128,6 +128,8 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: annotations, overlays.
 - **Galaxies behind:** The galaxies far behind an astrophotography image's photographed object that show in its photograph, found by `npm run catalog` rather than listed by the entry.
   Instead of: background galaxies, field galaxies.
+- **Quasars behind:** The quasars far behind an astrophotography image's photographed object that show in its photograph as points of light, found by `npm run catalog` with the galaxies behind.
+  Instead of: QSOs, active galaxies.
 - **Placeholder:** A free image or drawing by someone else, standing in for one Dylan will make.
   Listed in its folder's credits file so it can be found and replaced.
   Instead of: stock image, dummy.
