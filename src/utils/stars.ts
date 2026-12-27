@@ -325,7 +325,8 @@ export interface StarDetails {
   /**
    * The name to call the star by when that isn't its main name in SIMBAD:
    * its name in the IAU's catalog of star names, such as "Menkib" for
-   * "ksi Per", or else, when its main name is one no one would say aloud,
+   * "ksi Per", or else the name its known planets use, such as "KELT-7" for
+   * "HD 33643", or else, when its main name is one no one would say aloud,
    * such as "IRAS 06291+0456", the best of its other names in SIMBAD that
    * people can, such as "NGC 2244 131".
    */

@@ -217,8 +217,9 @@ if (faintest !== undefined) {
   );
 }
 
-await addCompanions(stars, solve, patch, refresh);
+// Planets can change what a star is called, and companions are named after it.
 await addPlanets(stars, solve, patch, refresh);
+await addCompanions(stars, solve, patch, refresh);
 
 const tooFar = stars.filter((star) => star.farthest >= FARTHEST_SAVED).length;
 if (tooFar) {

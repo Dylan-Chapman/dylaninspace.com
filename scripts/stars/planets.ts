@@ -8,6 +8,7 @@ import {
 import { askArchive, askExoplanetArchive, GAIA } from "../shared/archive.ts";
 import type { FetchedStar } from "./build-stars.ts";
 import { uniqueMatches } from "./gaia-matches.ts";
+import { isIauName } from "./simbad-names.ts";
 import type { SkyPatch } from "./sky-patch.ts";
 
 /** A confirmed planet. Its mass is in Earths. */
@@ -117,7 +118,9 @@ export function recordPlanets(
   const byNumber = new Map(stars.map(({ details }) => [details.gaia, details]));
   for (const row of planets) {
     const star = byNumber.get(row.gaia_dr3_id?.replace("Gaia DR3 ", "") ?? "");
-    if (star) (star.planets ??= []).push(planetFrom(row));
+    if (!star) continue;
+    (star.planets ??= []).push(planetFrom(row));
+    nameAfterPlanet(star, row.pl_name);
   }
   for (const row of dips) {
     const star = starAt(row, stars, solve)?.details;
@@ -135,6 +138,15 @@ export function recordPlanets(
         wobble: Number((m2 * JUPITERS_PER_SUN).toPrecision(2)),
       };
   }
+}
+
+/** Calls a star by the name its planets use, unless it has a name from the IAU. */
+function nameAfterPlanet(star: StarDetails, planet: string) {
+  // A planet's name adds a letter to its star's, as in KELT-7 b.
+  const name = /^(.+) [a-z]$/.exec(planet)?.[1];
+  if (!name || (star.alias && isIauName(star.alias))) return;
+  if (name === star.simbad) delete star.alias;
+  else star.alias = name;
 }
 
 const planetFrom = ({

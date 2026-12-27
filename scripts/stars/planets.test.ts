@@ -50,6 +50,19 @@ describe("finding the stars with planets", () => {
     expect(other.details.planets).toBeUndefined();
   });
 
+  it("calls a star by the name its planet uses, unless the IAU has named it", () => {
+    const named = (details: Partial<FetchedStar["details"]>) => {
+      const host = star("1", 8.5);
+      Object.assign(host.details, details);
+      const kelt7b = { ...hd46375b, pl_name: "KELT-7 b" };
+      recordPlanets([kelt7b], [], [], [host], solve);
+      return host.details.alias;
+    };
+    expect(named({ simbad: "HD 33643" })).toBe("KELT-7");
+    expect(named({ simbad: "KELT-7" })).toBeUndefined();
+    expect(named({ simbad: "ksi Per", alias: "Menkib" })).toBe("Menkib");
+  });
+
   it("gives dips in brightness to the star there that's as bright as TESS found it", () => {
     const [faint, host] = [star("1", 17), star("2", 12.2, 1)];
     recordPlanets([], [dip, dip], [], [faint, host], solve);

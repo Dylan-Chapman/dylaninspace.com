@@ -62,5 +62,7 @@ export function iauName(ids: string[]): string | undefined {
   return ids
     .filter((id) => id.startsWith("NAME "))
     .map(simbadName)
-    .find((name) => IAU_NAMES.has(name));
+    .find(isIauName);
 }
+
+export const isIauName = (name: string) => IAU_NAMES.has(name);

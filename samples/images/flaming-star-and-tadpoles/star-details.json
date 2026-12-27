@@ -76,7 +76,7 @@
 {"gaia":"182858958477703552","parallax":1.813,"parallaxError":0.092,"ruwe":3.31,"hotStarTemperature":15440,"variable":"ACV|CP|MCP|ROAM|ROAP|SXARI","simbad":"HD 35546","kind":"**","spectralType":"B8","papers":24},
 {"gaia":"183454172228682496","parallax":3.065,"parallaxError":0.028,"ruwe":0.99,"simbad":"BD+36 1165","kind":"*","spectralType":"K0","papers":3},
 {"gaia":"180829878492112000","parallax":1.441,"parallaxError":0.067,"ruwe":1.49,"hotStarTemperature":13290,"simbad":"HD 34761","kind":"*","spectralType":"B8","papers":19},
-{"gaia":"181908842994567936","parallax":7.379,"parallaxError":0.02,"ruwe":0.99,"temperature":6580,"variable":"EP","simbad":"HD 33643","kind":"PM*","spectralType":"F2","papers":78,"planets":[{"name":"KELT-7 b","period":2.73,"mass":442}]},
+{"gaia":"181908842994567936","parallax":7.379,"parallaxError":0.02,"ruwe":0.99,"temperature":6580,"variable":"EP","simbad":"HD 33643","alias":"KELT-7","kind":"PM*","spectralType":"F2","papers":78,"planets":[{"name":"KELT-7 b","period":2.73,"mass":442}]},
 {"gaia":"182715884530358912","parallax":2.578,"parallaxError":0.073,"ruwe":2.63,"temperature":5360,"simbad":"HD 35279","kind":"*","spectralType":"G5","papers":3},
 {"gaia":"183042194668321024","parallax":2.663,"parallaxError":0.083,"ruwe":4.06,"temperature":6710,"simbad":"HD 36181","kind":"*","spectralType":"F0","papers":10},
 {"gaia":"185329286230340352","parallax":3.057,"parallaxError":0.016,"ruwe":0.91,"temperature":4680,"simbad":"HD 280504","kind":"*","spectralType":"K0","papers":4,"solar":{"dr4":"185329286230340352","radius":10.9,"luminosity":47}},

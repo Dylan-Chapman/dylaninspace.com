@@ -358,6 +358,7 @@ For a temperature close to the Sun's or much cooler, the panel compares the star
 
 A star with a name in the IAU's catalog of star names, the list the sky charts name stars from, is called by that name, so Menkib is called Menkib in the 3D view as on the charts, even though SIMBAD's main name for it is ξ Per.
 SIMBAD's other proper names aren't used this way, since some are other spellings and some aren't names of stars.
+A planet's name adds a letter to its star's, so a star with a known planet is called by the name the planet uses, such as KELT-7 for the star of KELT-7 b.
 Otherwise the summary calls a star by its name in SIMBAD; when that's a name no one would say aloud, such as one built from its position or a survey number, it uses the best of the star's other names that people use when they write about it, and a star with none is "this star".
 The details still give the main name under "Known as", so the star can be looked up by it.
 The script that fetches the stars chooses the name and saves it with the star's details, so the panel doesn't have to fetch all of a star's names.
