@@ -38,6 +38,7 @@ function seenFrom(name: keyof typeof VIEWS): Moment {
     span: 9,
     playing: 15,
     running: 1,
+    alongTime: name === "side" ? 1 : 0,
     frequencies: { low: 0, high: 1 },
   };
 }

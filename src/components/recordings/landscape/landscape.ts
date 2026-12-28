@@ -11,6 +11,7 @@ import { isAtEnd } from "../recording-end";
 import { frequencyHandles } from "./frequency-handles";
 import type { FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
+import { fadedToward, runsAlongTime } from "./line-direction";
 import { loadSpectrogram, readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
@@ -75,6 +76,8 @@ export async function startLandscape(
   const whole = wholeSwitch(viewer, audio, reducedMotion.matches, drawSoon);
 
   let pose: Pose = { angles: VIEWS.front, running: 0 };
+  let linesAlongTime = false;
+  let alongTime = 0;
   let drawnAt = 0;
   let namesShown = 0;
   let sinceEnd = 0;
@@ -92,6 +95,7 @@ export async function startLandscape(
       span: seconds * (closest / seconds) ** running,
       playing: audio.currentTime,
       running,
+      alongTime,
       frequencies: choices.frequencies,
     };
   }
@@ -109,6 +113,8 @@ export async function startLandscape(
     };
     const from = { ...pose, angles: closestTo(wanted.angles, pose.angles) };
     pose = glided(from, wanted, glideShare(elapsed, GLIDE_MS));
+    linesAlongTime = runsAlongTime(pose.angles.turn, linesAlongTime);
+    alongTime = fadedToward(linesAlongTime, alongTime, elapsed);
 
     const moment = momentNow();
     render!(moment);
@@ -136,7 +142,9 @@ export async function startLandscape(
       view.dispatchEvent(
         new CustomEvent("landscape-drawn", { detail: moment }),
       );
-    const moving = pose !== wanted || fading || settling || arriving;
+    const linesFading = alongTime !== (linesAlongTime ? 1 : 0);
+    const moving =
+      pose !== wanted || linesFading || fading || settling || arriving;
     return moving || !audio.paused;
   }
 
@@ -147,6 +155,8 @@ export async function startLandscape(
     /** Starts from the whole recording, as the page's preview shows it. */
     open() {
       pose = { angles: choices.angles, running: 0 };
+      linesAlongTime = runsAlongTime(pose.angles.turn, false);
+      alongTime = linesAlongTime ? 1 : 0;
       namesShown = 0;
       whole.startOver();
     },

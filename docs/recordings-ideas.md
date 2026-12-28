@@ -61,6 +61,8 @@ What follows from that:
    A first version of this is built, and is what a recording's page shows.
    - Dylan likes it seen straight on from the front: low to high frequency runs across nearly the full width, and new sounds come in at the near edge and drift away.
      It's drawn in lines only; a version in points added nothing.
+     A shaded surface was considered but not tried, since it would show noise as crumpled foil and mix lighting with loudness.
+     Loud, sudden sounds still bunch the side view's lines into nearly solid light, mostly on a phone, so dimming crowded lines is worth trying.
    - Side stays as a shortcut, though its angle may still change.
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
    - The lowest frequencies slope down to the ground, since wind stood as a bright wall along the edge.

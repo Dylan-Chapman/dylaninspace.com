@@ -22,6 +22,8 @@ export interface Moment {
   playing: number;
   /** From 0, a landscape with crisp ends, to 1, one that rises at the near edge and fades in the distance. */
   running: number;
+  /** From 0, lines that run across the frequencies, to 1, lines that run along time. */
+  alongTime: number;
   /** The frequencies the reader has chosen. The rest are dim. */
   frequencies: FrequencyRange;
 }
@@ -30,7 +32,10 @@ export interface Moment {
 const SECONDS_PER_LINE = 0.05;
 const MOST_LINES = 180;
 const POINTS_ACROSS = 360;
-const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * 6;
+const CORNERS_PER_PIECE = 6;
+const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * CORNERS_PER_PIECE;
+const POINTS_PER_LINE_ALONG_TIME = 3;
+const LINES_ALONG_TIME = POINTS_ACROSS / POINTS_PER_LINE_ALONG_TIME;
 const LINE_SOFTNESS = 0.6;
 /** How bright the frequencies the reader has left out are, beside the rest. */
 export const LEFT_OUT_LIGHT = 0.2;
@@ -45,8 +50,8 @@ uniform vec3 size;
 uniform vec2 pixels;
 uniform vec2 frequencies; // the lowest and highest chosen
 uniform float seconds, edge, span, running, lineStep, fading;
-uniform float firstLine, playing, reach;
-uniform highp int kind; // 0 the ground, 1 the lines, 2 the playing line
+uniform float firstLine, playing, reach, shown, alongTime;
+uniform highp int kind; // 0 the ground, 1 the lines, 2 the playing line, 3 the lines along time
 out float light;
 out float loud;
 out float fromLine;
@@ -57,9 +62,20 @@ float loudnessIn(sampler2D lines, float columnTime, float frequency, float time)
 }
 
 // Changes from one to the other as every other line fades out.
-float loudnessAt(float frequency, float time) {
+float loudnessOf(float frequency, float time) {
   return mix(loudnessIn(finer, columnSeconds.x, frequency, time),
     loudnessIn(coarser, columnSeconds.y, frequency, time), fading);
+}
+
+// The lines along time skip some points, so each line, and the ground under it,
+// takes the loudest of the points around it. A thin peak would otherwise fall
+// between two lines and leave a gap in the ones behind it.
+float loudnessAt(float frequency, float time) {
+  float here = loudnessOf(frequency, time);
+  if (alongTime == 0.0) return here;
+  float apart = 1.0 / ${POINTS_ACROSS - 1}.0;
+  float around = max(loudnessOf(frequency - apart, time), loudnessOf(frequency + apart, time));
+  return mix(here, max(here, around), alongTime);
 }
 
 float endsAt(float frequency) {
@@ -81,25 +97,37 @@ vec4 placeOf(float frequency, float time, float loudHere) {
     size.z * (1.0 - 2.0 * age), 1.0);
 }
 
-void main() {
+// The frequency and time at a point of a line, counted from the line's start.
+vec2 pointOn(int point) {
+  if (kind == 3) {
+    float frequency = float(gl_InstanceID * ${POINTS_PER_LINE_ALONG_TIME}) / ${POINTS_ACROSS - 1}.0;
+    float time = (firstLine + float(point)) * lineStep;
+    return vec2(frequency, clamp(time, max(0.0, edge - span), min(edge, seconds)));
+  }
   float line = firstLine + float(gl_InstanceID);
-  int across = gl_VertexID / 2;
   if (kind == 0) line += float(gl_VertexID % 2);
+  return vec2(float(point) / ${POINTS_ACROSS - 1}.0, kind == 2 ? playing : line * lineStep);
+}
+
+void main() {
   // Each piece of a line is two triangles between neighboring points.
-  int corner = gl_VertexID % 6;
+  int corner = gl_VertexID % ${CORNERS_PER_PIECE};
   bool atEnd = corner == 1 || corner == 2 || corner == 4;
-  if (kind != 0) across = gl_VertexID / 6 + (atEnd ? 1 : 0);
-  float frequency = float(across) / ${POINTS_ACROSS - 1}.0;
-  float time = kind == 2 ? playing : line * lineStep;
+  int point = kind == 0 ? gl_VertexID / 2
+    : gl_VertexID / ${CORNERS_PER_PIECE} + (atEnd ? 1 : 0);
+  vec2 here = pointOn(point);
+  float frequency = here.x;
+  float time = here.y;
   loud = loudnessAt(frequency, time);
   gl_Position = placeOf(frequency, time, loud);
 
   fromLine = 0.0;
   if (kind != 0) {
-    float nextFrequency = frequency + (atEnd ? -1.0 : 1.0) / ${POINTS_ACROSS - 1}.0;
-    vec4 next = placeOf(nextFrequency, time, loudnessAt(nextFrequency, time));
+    vec2 there = pointOn(point + (atEnd ? -1 : 1));
+    vec4 next = placeOf(there.x, there.y, loudnessAt(there.x, there.y));
     vec2 along = (next.xy / next.w - gl_Position.xy / gl_Position.w) * pixels;
-    along = normalize(atEnd ? -along : along);
+    // A piece cut off at the landscape's edge can have no length.
+    along = length(along) > 0.0 ? normalize(atEnd ? -along : along) : vec2(0.0);
     fromLine = corner == 2 || corner == 4 || corner == 5 ? reach : -reach;
     gl_Position.xy += vec2(-along.y, along.x) * fromLine * 2.0 / pixels
       * gl_Position.w;
@@ -110,12 +138,13 @@ void main() {
   light = outside ? 0.0 : 1.0;
   light *= mix(1.0, smoothstep(1.0, 0.55, age), running);
   light *= mix(${LEFT_OUT_LIGHT}, 1.0, chosenAt(frequency));
+  if (kind == 1 || kind == 3)
+    light *= shown * mix(${LIGHT_AT_ENDS}, 1.0, endsAt(frequency));
   if (kind == 1) {
-    light *= mix(${LIGHT_AT_ENDS}, 1.0, endsAt(frequency));
     // A new line fades in rather than appearing at the near edge.
     light *= mix(1.0, smoothstep(0.0, 0.15, edge - time), running);
     // Every other line fades out before the lines are drawn half as densely.
-    if (mod(line, 2.0) > 0.5) light *= 1.0 - fading;
+    if (mod(firstLine + float(gl_InstanceID), 2.0) > 0.5) light *= 1.0 - fading;
   }
 }`;
 
@@ -222,6 +251,7 @@ export function createRenderer(
     gl.uniform1f(at("edge"), edge);
     gl.uniform1f(at("span"), span);
     gl.uniform1f(at("running"), moment.running);
+    gl.uniform1f(at("alongTime"), moment.alongTime);
     gl.uniform1f(at("lineStep"), lineStep);
     gl.uniform1f(at("fading"), level % 1);
     gl.uniform1f(at("firstLine"), firstLine);
@@ -252,8 +282,21 @@ export function createRenderer(
       );
       gl.colorMask(true, true, true, true);
       gl.depthMask(false);
-      gl.uniform1i(at("kind"), 1);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, CORNERS_PER_LINE, lines);
+      if (moment.alongTime < 1) {
+        gl.uniform1i(at("kind"), 1);
+        gl.uniform1f(at("shown"), 1 - moment.alongTime);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, CORNERS_PER_LINE, lines);
+      }
+      if (moment.alongTime > 0) {
+        gl.uniform1i(at("kind"), 3);
+        gl.uniform1f(at("shown"), moment.alongTime);
+        gl.drawArraysInstanced(
+          gl.TRIANGLES,
+          0,
+          lines * CORNERS_PER_PIECE,
+          LINES_ALONG_TIME,
+        );
+      }
     }
 
     gl.uniform3fv(at("color"), accent);

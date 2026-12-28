@@ -318,6 +318,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `surface.ts` says how high and how bright a sound stands, for the moving landscape and the still one.
 - `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
 - `glide.ts` moves it smoothly from one view to another.
+- `line-direction.ts` chooses whether the lines run across the frequencies or along time, and fades from one to the other.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, whose tops `loudest-near.ts` finds.
