@@ -1,6 +1,6 @@
 /** Runs a recording's play button, its volume and its timeline. */
 import { clockTime } from "@/utils/format";
-import { isAtEnd } from "./recording-end";
+import { playOrStartOver } from "./recording-end";
 import { followTimeline } from "./timeline";
 import { followVolume } from "./volume";
 
@@ -38,12 +38,8 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   audio.addEventListener("seeking", showTime);
 
   function playOrPause() {
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
-    if (isAtEnd(audio, seconds)) audio.currentTime = 0;
-    void audio.play();
+    if (audio.paused) playOrStartOver(audio, seconds);
+    else audio.pause();
   }
   button.addEventListener("click", playOrPause);
   // A button clicked with the mouse would take focus, and then the space bar.

@@ -21,7 +21,9 @@ export function followTimeline(
   slider: HTMLInputElement,
   audio: HTMLAudioElement,
 ) {
-  let press: { x: number; dragged: boolean; resumes: boolean } | undefined;
+  let press:
+    | { x: number; held: boolean; dragged: boolean; resumes: boolean }
+    | undefined;
 
   slider.addEventListener("input", () => {
     audio.currentTime = slider.valueAsNumber;
@@ -30,13 +32,12 @@ export function followTimeline(
   slider.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     slider.setPointerCapture(event.pointerId);
-    press = { x: event.clientX, dragged: false, resumes: false };
+    press = { x: event.clientX, held: true, dragged: false, resumes: false };
   });
-  slider.addEventListener("pointermove", ({ buttons, clientX }) => {
-    // After a click, the mouse can go on moving over the timeline. Checking for
-    // pointer capture wouldn't do, since the browser's own slider takes it.
-    if (buttons === 0) return;
-    if (!press || press.dragged) return;
+  slider.addEventListener("pointermove", ({ clientX }) => {
+    // Asking for pointer capture wouldn't say whether it's held, since the
+    // browser's own slider takes it.
+    if (!press?.held || press.dragged) return;
     if (Math.abs(clientX - press.x) < PIXELS_BEFORE_DRAG) return;
     press.dragged = true;
     press.resumes = !audio.paused;
@@ -47,7 +48,8 @@ export function followTimeline(
     const canResume =
       slider.checkVisibility() && !isAtEnd(audio, Number(slider.max));
     if (press?.resumes && canResume) void audio.play();
-    if (press) press.resumes = false;
+    // The click comes after this, and needs to know if it was a drag.
+    if (press) press.held = press.resumes = false;
   });
   slider.addEventListener("click", () => {
     if (!press?.dragged) void audio.play();

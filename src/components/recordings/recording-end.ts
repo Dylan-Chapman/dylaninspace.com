@@ -1,4 +1,4 @@
-/** Says whether a recording has reached its end, by playing to it or by being moved there. */
+/** Says whether a recording has reached its end, by playing to it or by being moved there, and plays it from the start again if so. */
 
 // Browsers round the time they're given.
 const CLOSE_ENOUGH = 0.01;
@@ -20,4 +20,10 @@ export function isAtEnd(
   return (
     audio.ended || (audio.paused && audio.currentTime >= end - CLOSE_ENOUGH)
   );
+}
+
+/** Plays from where the recording is, or from the start if it's at its end. */
+export function playOrStartOver(audio: HTMLAudioElement, seconds: number) {
+  if (isAtEnd(audio, seconds)) audio.currentTime = 0;
+  void audio.play();
 }

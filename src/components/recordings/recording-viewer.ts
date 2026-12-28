@@ -16,7 +16,7 @@ import type { startLandscape } from "./landscape/landscape";
 import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
 import { openedFromPage } from "./opened-from-page";
 import { startPlayer } from "./player";
-import { isAtEnd } from "./recording-end";
+import { isAtEnd, playOrStartOver } from "./recording-end";
 import { addressOnceSettled } from "./viewer-address";
 
 type Landscape = Awaited<ReturnType<typeof startLandscape>>;
@@ -133,7 +133,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   openedFromPage(dialog, (hash, { playing }) => {
     viewer.goTo(hash);
     // The sound has to start within the reader's tap, or browsers may block it.
-    if (playing) void audio.play();
+    if (playing) playOrStartOver(audio, seconds);
   });
   viewer.followAddress();
 }
