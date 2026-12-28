@@ -88,17 +88,22 @@ export function sideTurn(
   // only when it changes.
   let steady = { key: "", places: [] as ReturnType<typeof steadyPlaces> };
 
-  // The drawing grows into the height the stage has left above the caption,
-  // so a tall screen draws its layers larger.
-  function fitArea(type: TypeSizes) {
+  function heightAboveCaption() {
     const style = getComputedStyle(surround);
-    const room =
+    return (
       surround.clientHeight -
       parseFloat(style.paddingTop) -
       parseFloat(style.paddingBottom) -
       (caption?.offsetHeight
         ? parseFloat(style.rowGap || "0") + caption.offsetHeight
-        : 0);
+        : 0)
+    );
+  }
+
+  // The drawing grows into the height the stage has left above the caption,
+  // so a tall screen draws its layers larger.
+  function fitArea(type: TypeSizes) {
+    const room = heightAboveCaption();
     const units = (AREA.width * room) / svg.clientWidth;
     const area =
       room >= UPRIGHT_FROM * svg.clientWidth
@@ -129,7 +134,8 @@ export function sideTurn(
   function draw() {
     // It's drawn again once it's back at its own size, since the stars are
     // placed by where the drawing is on the screen.
-    if (!svg.clientWidth || gestures.zoomed) return;
+    if (!svg.clientWidth || heightAboveCaption() <= 0 || gestures.zoomed)
+      return;
     // The type's size depends on the area's, and the room around the drawing
     // on the type's, so the two are worked out in turn until they settle.
     const typeAt = (area: typeof AREA) => {
