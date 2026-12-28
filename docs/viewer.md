@@ -567,6 +567,8 @@ On a screen held sideways, the prints run in one column beside the stage, so the
 Otherwise they run in one low row under it that scrolls sideways, and the drawing shrinks to fit the room that leaves.
 A mouse wheel scrolls the row too, since most mice can't scroll sideways.
 Tapping a print in that row opens a card with a larger one, sized to fit it.
+The card opens just above the row, so it's near the print that was tapped, covers less of the drawing, and keeps the object's name in the same place from one card to the next.
+It closes if the screen is turned or widened so that the prints move into the column, which has no cards.
 The card enlarges the photograph's pixels at most three times, since a small object turns blocky past that.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 The prints come from the photograph with its stars, since removing the stars can take most of a small galaxy with them, as it does NGC 5477.

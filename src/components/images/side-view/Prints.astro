@@ -79,7 +79,7 @@ const copy = await getImage({
 </ol>
 <ol
   data-prints-row
-  class="flex w-max min-w-full justify-center beside-stage:hidden"
+  class="flex w-max min-w-full justify-center [anchor-name:--prints-row] beside-stage:hidden"
 >
   {prints.map((print, i) => (
     <li class="shrink-0">
@@ -115,13 +115,12 @@ const copy = await getImage({
     </li>
   ))}
 </ol>
-{/* Outside both lists, so turning a phone with a card open leaves it open. */}
 {prints.map((print, i) => (
   <PopoverCard
     id={`side-print-${i}`}
     heading="In the photograph"
     label={print.name}
-    class="m-auto max-h-[calc(100dvh-1rem)] w-fit! overflow-y-auto"
+    class="m-auto max-h-[calc(100dvh-1rem)] w-fit! overflow-y-auto supports-[top:anchor(top)]:bottom-[anchor(--prints-row_top)] supports-[top:anchor(top)]:mb-2 supports-[top:anchor(top)]:max-h-[calc(100dvh-7rem)]"
     data-print-card
   >
     <svg
@@ -162,4 +161,15 @@ const copy = await getImage({
       });
   }
   document.addEventListener("astro:page-load", closeCardsOnLeaving);
+
+  // Turning a phone sideways can replace the row with the column, which
+  // shows the same prints without cards.
+  function closeCardWithoutRow() {
+    const card = document.querySelector<HTMLElement>(
+      "[data-print-card]:popover-open",
+    );
+    const row = document.querySelector("[data-prints-row]");
+    if (card && !row?.getClientRects().length) card.hidePopover();
+  }
+  window.addEventListener("resize", closeCardWithoutRow);
 </script>
