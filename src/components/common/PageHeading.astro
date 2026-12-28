@@ -19,8 +19,6 @@ interface Props {
   details?: Omit<ComponentProps<typeof Details>, "class" | "stack-on-phones">;
   /** A line under the title saying more about the page. */
   lede?: string;
-  /** Set the lede in regular type, for one long enough that italics would tire the reader. */
-  "upright-lede"?: boolean;
   /**
    * What an entry shows, on a line of its own above its details: the type of
    * object, such as "Spiral galaxy", and the names it's known by, such as
@@ -41,7 +39,6 @@ const {
   label,
   details,
   lede,
-  "upright-lede": uprightLede = false,
   subject,
   size = "page",
   centered = false,
@@ -68,7 +65,6 @@ const hasArt = Astro.slots.has("art");
       <p
         class:list={[
           "mt-4 max-w-3xl font-serif text-pretty text-ink-muted",
-          !uprightLede && "italic",
           centered && "mx-auto",
           size === "page" ? "text-xl md:text-2xl" : "text-xl",
         ]}
