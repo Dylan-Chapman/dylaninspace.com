@@ -17,7 +17,7 @@
     "stars": "node scripts/fetch-stars.ts",
     "catalog": "node scripts/fetch-catalog.ts",
     "recording": "node scripts/make-recording.ts",
-    "sample-recording": "node scripts/make-sample-recording.ts",
+    "sample-recordings": "node scripts/make-sample-recordings.ts",
     "sky-charts": "node scripts/fetch-sky-charts.ts"
   },
   "dependencies": {

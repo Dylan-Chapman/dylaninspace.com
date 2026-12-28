@@ -1,16 +1,15 @@
 /**
- * Makes the sample recording: made-up chirps, a three-note call, a trill and
- * a low coo over wind noise, so the recording's page can be checked before the
- * site has a real one. Nothing in it was recorded. It draws the spectrogram
- * too. Run it with `npm run sample-recording`.
+ * Makes the sample recordings: made-up chirps, a three-note call, a trill and
+ * a low coo over wind noise, and a few seconds cut from it for an entry that
+ * says very little. They let a recording's page be checked before the site has
+ * a real one. Nothing in them was recorded. It draws their spectrograms too.
+ * Run it with `npm run sample-recordings`.
  */
 import path from "node:path";
 import { random } from "../src/utils/random.ts";
 import { saveSpectrogram, SAMPLE_RATE } from "./recording/save-spectrogram.ts";
 import { run } from "./shared/ffmpeg.ts";
 
-const FOLDER = "samples/recordings/a-made-up-recording";
-const FILE = path.join(FOLDER, "made-up-recording.mp3");
 const SECONDS = 60;
 
 const sound = new Float32Array(SAMPLE_RATE * SECONDS);
@@ -25,28 +24,40 @@ for (const start of [13, 43]) addThreeNoteCall(start, 0.12);
 for (const start of [18.6, 46]) addTrill(start);
 for (const start of [29, 30.4, 32]) addCoo(start);
 
-run(
-  "ffmpeg",
-  [
-    "-f",
-    "f32le",
-    "-ar",
-    String(SAMPLE_RATE),
-    "-ac",
-    "1",
-    "-i",
-    "-",
-    "-b:a",
-    "56k",
-    "-metadata",
-    "title=Synthetic test sound",
-    "-y",
-    FILE,
-  ],
-  new Uint8Array(sound.buffer),
-);
-await saveSpectrogram(FOLDER, sound, FILE);
-console.log(`Saved ${FILE} and its spectrogram.`);
+await save("a-made-up-recording", "made-up-recording.mp3", sound);
+await save("a-few-chirps", "a-few-chirps.mp3", secondsOfSound(9, 15));
+
+function secondsOfSound(from: number, to: number) {
+  return sound.slice(from * SAMPLE_RATE, to * SAMPLE_RATE);
+}
+
+/** Saves a sample recording's audio and spectrogram beside its entry. */
+async function save(slug: string, file: string, samples: Float32Array) {
+  const folder = path.join("samples/recordings", slug);
+  const audio = path.join(folder, file);
+  run(
+    "ffmpeg",
+    [
+      "-f",
+      "f32le",
+      "-ar",
+      String(SAMPLE_RATE),
+      "-ac",
+      "1",
+      "-i",
+      "-",
+      "-b:a",
+      "56k",
+      "-metadata",
+      "title=Synthetic test sound",
+      "-y",
+      audio,
+    ],
+    new Uint8Array(samples.buffer),
+  );
+  await saveSpectrogram(folder, samples, audio);
+  console.log(`Saved ${audio} and its spectrogram.`);
+}
 
 /** Low noise that swells and fades like gusts, over a faint steady hiss. */
 function addWind() {
