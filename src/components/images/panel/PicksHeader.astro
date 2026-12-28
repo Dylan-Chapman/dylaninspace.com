@@ -1,7 +1,8 @@
 ---
 /**
  * The top of the panel while the reader goes through what's worth finding:
- * what the list is, which of it is showing, and the ways to the others.
+ * what the list is, which of it is showing, and the ways to the others. A star
+ * that isn't on the list has only the way back to it.
  */
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
@@ -20,7 +21,7 @@ const next = { step: 1, label: "Next one worth finding", Icon: ChevronRight };
 >
   <p class="label py-1 pr-8 text-ink">Worth finding</p>
   <div class="mt-1 flex items-center justify-between group-data-[picks=list]/about:hidden">
-    <div class="-ml-2.5 flex items-center">
+    <div class="-ml-2.5 flex items-center group-data-[picks=other]/about:hidden">
       <button
         type="button"
         data-pick-step={previous.step}
@@ -39,7 +40,11 @@ const next = { step: 1, label: "Next one worth finding", Icon: ChevronRight };
         <next.Icon size={18} stroke-width={1.5} aria-hidden="true" />
       </button>
     </div>
-    <button type="button" data-picks-all class="viewer-button label -mr-1">
+    <button
+      type="button"
+      data-picks-all
+      class="viewer-button label -mr-1 ml-auto"
+    >
       See all
     </button>
   </div>

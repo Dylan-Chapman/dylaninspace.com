@@ -48,9 +48,7 @@ export function photoLabels(
       place();
     },
   });
-  const panel = photoPanel(dialog, () =>
-    finding.active ? stopFinding() : choose(-1),
-  );
+  const panel = photoPanel(dialog, () => finding.close());
 
   const { ofStar, starOf, objectOf } = choiceNumbers(objects.length);
   const picks = photoPicks(dialog, objects, stars, ofStar);
@@ -60,7 +58,16 @@ export function photoLabels(
     choose,
     travelTo: (choices) => zoom.travelTo(zoom.lookAt(choices.map(middleOf))),
     seeWhole: () => zoom.travelTo(),
+    stopTraveling: zoom.stay,
     highlight,
+    onStop() {
+      group.show(undefined);
+      if (chosen >= 0) return choose(-1);
+      markStars();
+      place();
+      panel.close();
+      onChoose();
+    },
   });
   let chosen = -1;
   let hovered = -1;
@@ -271,17 +278,6 @@ export function photoLabels(
 
   function listPicks() {
     panel.showPicks(() => finding.active && chosen < 0);
-    zoom.prepareFor(zoom.lookAt([{ x: 0, y: 0 }]).scale);
-  }
-
-  function stopFinding() {
-    finding.use(false);
-    group.show(undefined);
-    if (chosen >= 0) return choose(-1);
-    markStars();
-    place();
-    panel.close();
-    onChoose();
   }
 
   // The middle of a choice's ring, in pixels of the photograph, and an
@@ -370,6 +366,7 @@ export function photoLabels(
         if (asked !== starsAskedFor) return;
         loadingStar = undefined;
         if (star >= 0) choose(ofStar(star));
+        else if (finding.active) listPicks();
       }
       finding.goToChosen();
     },
@@ -388,12 +385,7 @@ export function photoLabels(
       choose(stepThrough(order, chosen, step));
     },
 
-    /** Goes back a step: from one worth finding to the list, or from anything else to nothing chosen. */
-    deselect() {
-      if (!finding.active) choose(-1);
-      else if (chosen >= 0) finding.seeAll();
-      else stopFinding();
-    },
+    deselect: finding.back,
 
     /** Labels every object, over what a link shows, or takes the labels away. */
     show(on: boolean) {

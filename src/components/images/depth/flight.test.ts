@@ -95,6 +95,14 @@ describe("a pair worth finding", () => {
       expect(Math.abs(y)).toBeLessThan(0.4 * stage.clientHeight);
     }
   });
+
+  it("is looked at from Earth when the stars are too far apart to come closer", () => {
+    const pair = [
+      projection.place(50, 50, 270),
+      projection.place(2950, 1950, 270),
+    ];
+    expect(spotBeforeStars(pair, around()).along).toBeCloseTo(0);
+  });
 });
 
 describe("an object worth finding", () => {

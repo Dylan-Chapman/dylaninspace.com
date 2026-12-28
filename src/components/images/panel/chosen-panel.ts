@@ -1,7 +1,6 @@
 /** The panel that describes a chosen star or object, beside the stage or under it, in either of the viewer's views. */
 import type { ObjectInView } from "@/utils/other-objects";
 import { wikipediaLink } from "@/utils/wikipedia-link";
-import type { AboutPick } from "../shared/pick-list";
 import { DRAG_PX } from "../shared/pointer-reach";
 import type { ChosenStar } from "../shared/star-description/chosen-star";
 import type { Photographed } from "../shared/star-description/distance";
@@ -17,6 +16,7 @@ import { nameOf } from "../shared/star-description/names";
 import { describeStar, paragraphsOf } from "../shared/star-description/summary";
 import { depthAddressOf, photoAddressOf } from "../shared/viewer-address";
 import { panelHeights } from "./panel-height";
+import type { AboutPick } from "./pick-list";
 
 // Letting go of the bar below this much of the summary's height closes the panel.
 const CLOSE_BELOW = 0.6;
@@ -109,14 +109,20 @@ export function chosenPanel(
   }
 
   // Says which of what's worth finding is described, or with nothing, that
-  // it's none of them.
+  // it's none of them. The way back to the list stays while the reader is
+  // going through it.
   function describePick(pick?: AboutPick) {
+    const listed = about.closest("dialog")?.hasAttribute("data-worth-finding");
     if (pick) about.dataset.picks = "one";
+    else if (listed) about.dataset.picks = "other";
     else delete about.dataset.picks;
+    part(about, "pick").hidden = !pick;
+    part(about, "pick").textContent = pick?.name ?? "";
+    const name = part(about, "name");
+    name.hidden = name.textContent === pick?.name;
     part(about, "why").hidden = !pick;
     part(about, "why").textContent = pick?.why ?? "";
-    if (pick?.wikipedia)
-      linkArticle(pick.wikipedia, part(about, "name").textContent);
+    if (pick?.wikipedia) linkArticle(pick.wikipedia, name.textContent);
     const paper = part(about, "paper");
     paper.hidden = !pick?.paper;
     if (pick?.paper) {

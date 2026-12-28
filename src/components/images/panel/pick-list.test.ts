@@ -27,6 +27,7 @@ it("numbers the picks from one, and says nothing about anything else", () => {
   expect(list.about(1)).toEqual({
     number: 2,
     of: 2,
+    name: "NGC 1",
     why: "It's edge-on.",
     wikipedia: "NGC 1",
   });

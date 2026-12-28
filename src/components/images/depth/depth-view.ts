@@ -173,10 +173,8 @@ export function openDepthView(
       onMove() {
         // Stars and objects are chosen past Earth, so heading back onto the
         // trip in from the ground lets go of the choice.
-        if (motion.wanted.along < 0) {
-          if (finding.active) stopFinding();
-          else if (chosen >= 0) choose(-1);
-        }
+        if (motion.wanted.along < 0 && (finding.active || chosen >= 0))
+          finding.close();
         if (motion.wanted.along <= 0) steering.straighten();
         placeThumb();
         trips?.onMove();
@@ -261,7 +259,7 @@ export function openDepthView(
   };
   const panel = chosenPanel(controls.about, {
     pointOnStage: (event) => pointOn(stage, event),
-    onClose: () => (finding.active ? stopFinding() : choose(-1)),
+    onClose: () => finding.close(),
     signal,
   });
   const around = { travel, projection, stage: area };
@@ -282,9 +280,15 @@ export function openDepthView(
     choose,
     travelTo: (choices) => flyTo(spotBefore(choices)),
     seeWhole: () => flyTo(whole),
+    stopTraveling: motion.stopFlying,
     highlight(lit) {
       marks.highlight(lit);
       motion.redraw();
+    },
+    onStop() {
+      showGroup(undefined);
+      choose(-1);
+      report();
     },
   });
 
@@ -325,9 +329,7 @@ export function openDepthView(
     projection,
     deselect() {
       if (!finding.active && chosen < 0) return false;
-      if (!finding.active) choose(-1);
-      else if (chosen >= 0) finding.seeAll();
-      else stopFinding();
+      finding.back();
       return true;
     },
     next(step) {
@@ -485,13 +487,6 @@ export function openDepthView(
     const from = motion.shown.along < 0 ? motion.wanted : motion.shown;
     motion.fly(flightBetween({ ...from }, spot, around));
     reportNow();
-  }
-
-  function stopFinding() {
-    finding.use(false);
-    showGroup(undefined);
-    choose(-1);
-    report();
   }
 
   function nameStar(star: number, source: ChosenStar) {

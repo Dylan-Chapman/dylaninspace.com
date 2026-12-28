@@ -62,6 +62,9 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   // The animation frame a journey waits for, while the photograph travels.
   let traveling: number | undefined;
   const arrivals: (() => void)[] = [];
+  // What the photograph has traveled to, which stays in the middle as the
+  // stage changes size, until the reader moves the photograph.
+  let lookingAt: Look | undefined;
 
   const stageSize = () => ({
     width: stage.clientWidth,
@@ -110,6 +113,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
   function stopTraveling() {
     if (traveling !== undefined) cancelAnimationFrame(traveling);
     traveling = undefined;
+    lookingAt = undefined;
     for (const arrived of arrivals.splice(0)) arrived();
   }
 
@@ -141,10 +145,6 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     };
   }
 
-  const prepareFor = (scale: number) => {
-    for (const listener of heading) listener(scale);
-  };
-
   /**
    * Travels to a closer look, or with none to the whole photograph, unless
    * the reader moves or zooms it on the way.
@@ -157,7 +157,7 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
       y: photograph.height / 2,
       scale: limits().fit,
     };
-    prepareFor(wanted.scale);
+    for (const listener of heading) listener(wanted.scale);
     // The edges only limit where the journey ends. Held to them on the way,
     // the photograph would zoom first and then rush sideways to catch up.
     const to = lookOf(keptInView(placementOf(wanted), photograph, stageSize()));
@@ -168,8 +168,10 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     );
     const duration = journeyMs(length);
     // The stage can change size on the way, as the panel opens beside it.
-    const arrive = () =>
+    const arrive = () => {
       place(placementOf(look ?? { ...wanted, scale: limits().fit }));
+      lookingAt = look;
+    };
     if (
       !duration ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -204,7 +206,10 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
       stageSize(),
       limits(),
     );
-    if (scale !== undefined) place({ ...placement, scale });
+    if (scale === undefined) return;
+    const look = whole ? undefined : lookingAt;
+    place(look ? placementOf({ ...look, scale }) : { ...placement, scale });
+    lookingAt = look;
   }
   const resizes = new ResizeObserver(fitToStage);
 
@@ -225,13 +230,17 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     switchZoom,
     travelTo,
     stopTraveling,
-    prepareFor,
+    /** Leaves the photograph where it is, on the way somewhere or there already, moving it only to bring it back inside its edges. */
+    stay() {
+      if (traveling === undefined) lookingAt = undefined;
+      else place(placement, true);
+    },
     /** Resolves once the photograph isn't traveling. */
     arrived: () =>
       traveling === undefined
         ? Promise.resolve()
         : new Promise<void>((resolve) => arrivals.push(resolve)),
-    /** Calls `listener` with a scale the photograph is about to travel to, or likely to soon. */
+    /** Calls `listener` with a scale the photograph is about to travel to. */
     whenHeadingTo(listener: (scale: number) => void) {
       heading.push(listener);
     },

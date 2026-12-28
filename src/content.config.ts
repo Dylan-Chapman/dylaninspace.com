@@ -311,6 +311,8 @@ const images = defineCollection({
                 },
               ),
           )
+          .min(3)
+          .max(7)
           .optional(),
         /**
          * For astrophotography, a view in the viewer that pulls the

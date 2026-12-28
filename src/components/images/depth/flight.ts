@@ -11,7 +11,8 @@ import type { Travel } from "./travel";
 const SHARE_OF_WAY = 0.7;
 const CLOSEST_TO_PHOTOGRAPH = 0.65;
 // How far from the middle a pair can end up, as a share of the stage's sides,
-// and how many times the reader stops shorter to keep it there.
+// and how many times the reader stops shorter to keep it there, the last at
+// Earth.
 const WELL_INSIDE = 0.38;
 const SHORTER_STOPS = 8;
 // How much of the stage's shorter side an object fills.
@@ -39,7 +40,7 @@ export interface Around {
  * Where to look at a star from, or at a pair, given where they are in the
  * view's space, with the one to describe first. A pair pulls apart on the way
  * when one star is much farther than the other, and the reader stops while
- * both are still well inside the stage.
+ * both are still well inside the stage, or stays at Earth if they never are.
  */
 export function spotBeforeStars(
   stars: ArrayLike<number>[],
@@ -76,10 +77,11 @@ export function spotBeforeStars(
       );
     });
   };
-  const spots = Array.from({ length: SHORTER_STOPS }, (_, i) =>
+  const spots = Array.from({ length: SHORTER_STOPS + 1 }, (_, i) =>
     spotAt(closest * (1 - i / SHORTER_STOPS)),
   );
-  return (stars.length > 1 && spots.find(bothInside)) || spots[0];
+  if (stars.length === 1) return spots[0];
+  return spots.find(bothInside) ?? spots[SHORTER_STOPS];
 }
 
 /** Where to look at an object on the photograph from, given its middle and its size in the photograph's pixels. */

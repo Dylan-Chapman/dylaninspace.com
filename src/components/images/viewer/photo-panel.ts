@@ -3,7 +3,7 @@ import type { ObjectInView } from "@/utils/other-objects";
 import type { ChosenStar } from "../shared/star-description/chosen-star";
 import type { Photographed } from "../shared/star-description/distance";
 import { pointOn } from "../shared/point-on";
-import type { AboutPick } from "../shared/pick-list";
+import type { AboutPick } from "../panel/pick-list";
 import { partsOf } from "./viewer-parts";
 
 type PanelControls = ReturnType<

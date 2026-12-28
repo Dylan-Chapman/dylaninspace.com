@@ -155,11 +155,13 @@ In the viewer, a "Worth finding" tab in the photograph's top right corner opens 
 
 The list opens in the panel, with everything on it ringed and named on the photograph.
 Pointing at one in the list highlights its ring and name, and both stars' when it's a pair.
-Choosing one takes the photograph there and opens its panel, with the line on why it's worth finding above the rest.
+Choosing one takes the photograph there and opens its panel, which starts with the name the list gives it and the line on why it's worth finding.
+The star or object described comes under that by its own name, unless that's the same.
 Both stars of a pair stay highlighted while the panel describes the first of them, and choosing the other describes that one instead.
 The panel keeps a "Worth finding" heading at its top, with arrows on either side of "2 of 5" and a "See all" button that goes back to the list and the whole photograph.
 N and Shift+N go through the list as well, and Escape goes from one to the list, then closes the list.
-Closing the panel ends it, wherever the reader is in it.
+A star or an object that isn't on the list can still be chosen, and its panel keeps "See all" as the way back.
+Closing the panel ends it, wherever the reader is in it, and stops the photograph or the flight on the way to one; the way back to the whole photograph goes on.
 
 The photograph travels to each one rather than jumping, so the reader sees where it is in the whole.
 From the whole photograph it moves and zooms toward it in one motion, and between two distant stars it pulls back a little on the way.
@@ -167,6 +169,8 @@ It goes close enough to make out a star with some of what's around it, or until 
 It takes longer to go farther, and never moves much faster than one screen's width a second, since a photograph that fills a large monitor is uncomfortable to watch when it moves faster.
 Dragging or zooming stops it where it is, and with reduced motion it goes straight there.
 A sharper copy of the photograph waits until it has arrived, since swapping the picture on the way makes it stutter.
+It starts loading once one is chosen, so opening the list downloads nothing more.
+What the photograph traveled to stays in the middle when the stage changes size, as when the panel opens, until the reader moves it.
 Choosing a star or an object any other way never moves the photograph, since the reader is already looking at it.
 
 Some of what's worth finding is in no catalog, such as a pillar or a globule in a nebula, so the entry can outline a place by hand.
@@ -206,7 +210,7 @@ To choose what's worth finding in a new image:
    A star or an object already links to its own Wikipedia article when it has one; for anything else, add `wikipedia` with an article's exact title, such as one about elephant trunks for a pillar, above all when its kind is one few readers have heard of.
 5. Add `photograph-only: true` for something that makes no sense without its star, such as a jet, so the 3D view leaves it out.
 
-The build stops if a name isn't one the photograph can show, or is a star just outside it.
+The build stops if a name isn't one the photograph can show, or is a star just outside it, or if the list has fewer than three things or more than seven.
 
 ## Links from an image's text
 
