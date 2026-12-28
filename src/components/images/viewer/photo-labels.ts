@@ -61,6 +61,7 @@ export function photoLabels(
     stopTraveling: zoom.stay,
     highlight,
     onStop() {
+      forgetLoadingStar();
       group.show(undefined);
       if (chosen >= 0) return choose(-1);
       markStars();
@@ -77,6 +78,10 @@ export function photoLabels(
   // stars asked for, so one found after another was chosen is dropped.
   let loadingStar: SkyPoint | undefined;
   let starsAskedFor = 0;
+  function forgetLoadingStar() {
+    loadingStar = undefined;
+    starsAskedFor++;
+  }
 
   const labeling = labelChoices(dialog);
   labeling.listen((choice, simbad, on) => {
@@ -246,10 +251,7 @@ export function photoLabels(
   }
 
   function choose(choice: number) {
-    if (choice >= 0) {
-      loadingStar = undefined;
-      starsAskedFor++;
-    }
+    if (choice >= 0) forgetLoadingStar();
     if (choice === chosen) return;
     mark(chosen, "data-chosen", false);
     chosen = choice;
@@ -395,8 +397,7 @@ export function photoLabels(
 
     /** Deselects and lets go of the group without telling anyone, and hands the panel over to the 3D view. */
     leave() {
-      loadingStar = undefined;
-      starsAskedFor++;
+      forgetLoadingStar();
       mark(chosen, "data-chosen", false);
       chosen = -1;
       hover(-1);
