@@ -37,6 +37,11 @@ const CORNERS_PER_LINE = (POINTS_ACROSS - 1) * CORNERS_PER_PIECE;
 const POINTS_PER_LINE_ALONG_TIME = 3;
 const LINES_ALONG_TIME = POINTS_ACROSS / POINTS_PER_LINE_ALONG_TIME;
 const LINE_SOFTNESS = 0.6;
+// Lines along time closer together than this many pixels are dimmed, down to
+// this much light and a share of their own. Matched by eye to the front view.
+const CROWDED_WITHIN = 5;
+const CROWDED_LIGHT = 0.1;
+const CROWDED_SHARE = 0.2;
 /** How bright the frequencies the reader has left out are, beside the rest. */
 export const LEFT_OUT_LIGHT = 0.2;
 
@@ -50,7 +55,7 @@ uniform vec3 size;
 uniform vec2 pixels;
 uniform vec2 frequencies; // the lowest and highest chosen
 uniform float seconds, edge, span, running, lineStep, fading;
-uniform float firstLine, playing, reach, shown, alongTime;
+uniform float firstLine, playing, reach, shown, alongTime, crowdedWithin;
 uniform highp int kind; // 0 the ground, 1 the lines, 2 the playing line, 3 the lines along time
 out float light;
 out float loud;
@@ -109,6 +114,20 @@ vec2 pointOn(int point) {
   return vec2(float(point) / ${POINTS_ACROSS - 1}.0, kind == 2 ? playing : line * lineStep);
 }
 
+// How much light a line keeps where the next line along time is close to it on
+// the screen. Steep sides would otherwise fill in, as bright as their crests.
+// Quiet sounds are faint already, so they keep theirs.
+float uncrowdedAt(vec2 here, vec2 along) {
+  float frequency = here.x + ${POINTS_PER_LINE_ALONG_TIME}.0 / ${POINTS_ACROSS - 1}.0;
+  vec4 beside = placeOf(frequency, here.y, loudnessAt(frequency, here.y));
+  vec2 apart = (beside.xy / beside.w - gl_Position.xy / gl_Position.w) * pixels / 2.0;
+  float gap = abs(dot(apart, vec2(-along.y, along.x)));
+  float crowding = 1.0 - min(1.0, gap / crowdedWithin);
+  float strength = ${FAINTEST_LINE} + ${LOUDEST_ADDS} * loud;
+  float kept = min(1.0, ${CROWDED_LIGHT} / strength + ${CROWDED_SHARE});
+  return mix(1.0, kept, crowding);
+}
+
 void main() {
   // Each piece of a line is two triangles between neighboring points.
   int corner = gl_VertexID % ${CORNERS_PER_PIECE};
@@ -122,12 +141,14 @@ void main() {
   gl_Position = placeOf(frequency, time, loud);
 
   fromLine = 0.0;
+  float uncrowded = 1.0;
   if (kind != 0) {
     vec2 there = pointOn(point + (atEnd ? -1 : 1));
     vec4 next = placeOf(there.x, there.y, loudnessAt(there.x, there.y));
     vec2 along = (next.xy / next.w - gl_Position.xy / gl_Position.w) * pixels;
     // A piece cut off at the landscape's edge can have no length.
     along = length(along) > 0.0 ? normalize(atEnd ? -along : along) : vec2(0.0);
+    if (kind == 3) uncrowded = uncrowdedAt(here, along);
     fromLine = corner == 2 || corner == 4 || corner == 5 ? reach : -reach;
     gl_Position.xy += vec2(-along.y, along.x) * fromLine * 2.0 / pixels
       * gl_Position.w;
@@ -135,7 +156,7 @@ void main() {
 
   float age = (edge - time) / span;
   bool outside = age < 0.0 || age > 1.0 || time < 0.0 || time > seconds;
-  light = outside ? 0.0 : 1.0;
+  light = outside ? 0.0 : uncrowded;
   light *= mix(1.0, smoothstep(1.0, 0.55, age), running);
   light *= mix(${LEFT_OUT_LIGHT}, 1.0, chosenAt(frequency));
   if (kind == 1 || kind == 3)
@@ -262,10 +283,12 @@ export function createRenderer(
       moment.frequencies.high,
     );
     gl.uniform3fv(at("color"), ink);
-    const softness = LINE_SOFTNESS * Math.max(1, devicePixelRatio);
+    const pixelRatio = Math.max(1, devicePixelRatio);
+    const softness = LINE_SOFTNESS * pixelRatio;
     gl.uniform2f(at("pixels"), width, height);
     gl.uniform1f(at("softness"), softness);
     gl.uniform1f(at("reach"), softness * 3);
+    gl.uniform1f(at("crowdedWithin"), CROWDED_WITHIN * pixelRatio);
 
     if (lines > 0) {
       // The ground is drawn only as depth, so ridges hide what's behind them

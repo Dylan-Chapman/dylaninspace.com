@@ -148,6 +148,7 @@ It's stretched to fill the screen from the front and from the side, so its propo
 From the front, each line runs across the frequencies at one time.
 Past 60° around, the lines fade over a quarter of a second into ones that run along time, each at one frequency, so a long whistle is a ridge from the side too rather than a row of posts.
 They change back only within 52° of the front, so they don't flicker when the reader stops near the angle where they change, and the two kinds never stay on screen together, since they look like a wire mesh.
+The lines along time dim where they crowd together on the screen, so the steep sides of a loud, sudden sound don't fill in with solid light, and its crest stays bright.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the timeline shows the same thing much wider.
 A hint under it says that the reader can drag the landscape and slide its handles, and leaves each out once the reader has done it, then makes room for the landscape.
 Like the photographs' hints, it's remembered on later visits and shows on a few at most; the "Controls" card says the same for a returning reader.
