@@ -46,6 +46,9 @@ const PRINT_HEIGHT = 112;
 // the page's, since a tiny object turns blocky past that. Judged by eye on
 // NGC 5477 beside the Pinwheel.
 const MOST_ENLARGED = 3;
+// On a short screen, leaves room for the row, the card's heading and the
+// lines under the print, so its link shows without scrolling the card.
+const CARD_PRINT_HEIGHT = "clamp(4.5rem, 100dvh - 15.5rem, 40dvh)";
 const loadWidth = Math.min(
   photograph.width,
   Math.ceil(
@@ -129,7 +132,7 @@ const copy = await getImage({
       class="block max-w-full"
       style={{
         aspectRatio: `${print.crop.width} / ${print.crop.height}`,
-        width: `min(20rem, ${(40 * print.crop.width) / print.crop.height}dvh, ${MOST_ENLARGED * print.crop.width}px)`,
+        width: `min(20rem, ${print.crop.width / print.crop.height} * ${CARD_PRINT_HEIGHT}, ${MOST_ENLARGED * print.crop.width}px)`,
       }}
     >
       <image href={copy.src} width={width} height={height} />
