@@ -102,7 +102,9 @@ Where there isn't room for them all up there, as on a phone, the lower names go 
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 The moments are also listed on the paper with a few words each.
 
-After the text, a sentence or two says what the recording sounds like, for someone who can't hear it.
+The text can include pictures, such as of the animal or the woods it was recorded in, with captions as in a piece.
+They go on the paper, so the drawing of the sound is still what a reader sees first.
+After the text, under "What it sounds like", a sentence or two describes the recording for someone who can't hear it.
 Every recording has this line, and lists and shared links show it too when there's no description, so a simple recording needs only it and a title.
 The heading says when it was recorded and, when it matters, where; the place is only as exact as the photographs', such as "Oklahoma".
 The recorder, the microphones and other details come last, since they matter to the fewest readers.

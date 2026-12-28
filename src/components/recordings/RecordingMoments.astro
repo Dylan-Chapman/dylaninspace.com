@@ -20,11 +20,17 @@ const { audio, sound, moments, class: className } = Astro.props;
 ---
 
 <div class={className}>
-  <p class="font-serif text-lg leading-snug text-ink-muted italic" id="sound">
-    {sound}
-  </p>
+  <section>
+    <SectionLabel>What it sounds like</SectionLabel>
+    <p
+      class="mt-5 font-serif text-lg leading-snug text-ink-muted italic"
+      id="sound"
+    >
+      {sound}
+    </p>
+  </section>
   {moments.length > 0 && (
-    <section class="mt-12">
+    <section class="mt-16">
       <SectionLabel>Moments</SectionLabel>
       <ol>
         {moments.map(({ at, label }, i) => (
