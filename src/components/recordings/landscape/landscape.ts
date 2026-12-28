@@ -79,6 +79,8 @@ export async function startLandscape(
   let drawnAt = 0;
   let namesShown = 0;
   let sinceEnd = 0;
+  let markDrawn = () => {};
+  const firstDrawn = new Promise<void>((resolve) => (markDrawn = resolve));
 
   function momentNow(): Moment {
     const { angles, running } = pose;
@@ -133,6 +135,7 @@ export async function startLandscape(
     placeHandles(moment, pose.angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
+    markDrawn();
     // The moment picker draws over the landscape and has to follow it.
     if (import.meta.env.DEV)
       view.dispatchEvent(
@@ -146,6 +149,7 @@ export async function startLandscape(
   new ResizeObserver(drawSoon).observe(view);
 
   return {
+    firstDrawn,
     /** Starts from the whole recording, as the page's preview shows it. */
     open() {
       pose = { angles: choices.angles, running: 0 };

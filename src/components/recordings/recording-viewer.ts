@@ -103,6 +103,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     dialog.toggleAttribute("data-flat", !landscape);
     landscape?.open();
     landscape?.changed();
+    await landscape?.firstDrawn;
   }
 
   const viewer = viewerInStep(
