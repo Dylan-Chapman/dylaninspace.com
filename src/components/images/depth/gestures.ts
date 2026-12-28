@@ -3,6 +3,7 @@ import { flickSpeed } from "../shared/flick";
 import { pointOn } from "../shared/point-on";
 import { DRAG_PX, reachOf } from "../shared/pointer-reach";
 import { TRIP_NAME_TAPPED } from "../shared/viewer-gestures";
+import { wheelPixels } from "../shared/wheel-pixels";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
 import { scrollTakeover } from "./scroll-takeover";
@@ -16,8 +17,6 @@ const ZOOM_PER_PIXEL = 0.00065;
 // much smaller steps than a mouse wheel, so it travels this many times as far
 // per pixel.
 const TRACKPAD_PINCH = 5;
-// For browsers that scroll by lines.
-const PIXELS_PER_LINE = 16;
 
 /** Which way the reader travels, and the point of the stage they travel toward, or its middle without one. */
 export interface Heading {
@@ -122,8 +121,7 @@ export function stageGestures(
     "wheel",
     (event) => {
       event.preventDefault();
-      const unit = [1, PIXELS_PER_LINE, stage.clientHeight][event.deltaMode];
-      const pixels = event.deltaY * unit;
+      const pixels = wheelPixels(event, stage.clientHeight);
       const moves = scrollMoves(pixels, event.timeStamp, motion.flying);
       // A pinch is never a stray turn of the wheel.
       if (!moves && !event.ctrlKey) return;

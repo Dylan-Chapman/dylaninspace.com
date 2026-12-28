@@ -1,6 +1,7 @@
 /** Scrolling, dragging, pinching and double-tapping the photograph, and clicking on it or beside it. */
 import { pointOn } from "../shared/point-on";
 import { DRAG_PX } from "../shared/pointer-reach";
+import { wheelPixels } from "../shared/wheel-pixels";
 import type { Placement, Point } from "./photo-placement";
 import type { PhotoZoom } from "./photo-zoom";
 
@@ -11,8 +12,6 @@ const DOUBLE_TAP_PX = 30;
 // scrolling with the Control key held, in much smaller steps.
 const WHEEL_ZOOM = 0.002;
 const TRACKPAD_PINCH_ZOOM = 0.01;
-// How many pixels of scrolling a line counts as, for browsers that scroll by lines.
-const PIXELS_PER_LINE = 16;
 
 const centerOf = (points: Point[]) => ({
   x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
@@ -43,13 +42,10 @@ export function photoGestures(
     "wheel",
     (event) => {
       event.preventDefault();
-      const pixelsPer = [1, PIXELS_PER_LINE, stage.clientHeight][
-        event.deltaMode
-      ];
+      const pixels = wheelPixels(event, stage.clientHeight);
       const zoomPerPixel = event.ctrlKey ? TRACKPAD_PINCH_ZOOM : WHEEL_ZOOM;
       zoom.zoomTo(
-        zoom.placement.scale *
-          Math.exp(-event.deltaY * pixelsPer * zoomPerPixel),
+        zoom.placement.scale * Math.exp(-pixels * zoomPerPixel),
         pointAt(event),
       );
     },
