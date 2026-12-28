@@ -24,7 +24,8 @@ export function replaceAddress(address: string) {
   history.replaceState(history.state, "", address);
 }
 
-const removeAddress = () => replaceAddress(location.pathname);
+// Without the search, the next address would count as another page, and load it.
+const removeAddress = () => replaceAddress(location.pathname + location.search);
 
 /**
  * Leaves the viewer's address, going back over every step the viewer added.
