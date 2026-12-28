@@ -132,10 +132,12 @@ A name's line comes down to the exact time and frequency the entry gives.
 
 In the dev server, the viewer also has a "Moments" switch, which puts a crosshair on the landscape to mark the moments with.
 Its two lines follow the surface through the point under the pointer, one across every frequency at that time and one through time at that frequency.
-A click marks a sound, and a mark can be dragged; either goes to the loudest point nearby, unless Shift is held.
+A click marks a sound, and a mark can be dragged; either goes to the loudest point nearby, unless Ctrl is held.
+It isn't Shift because Firefox keeps Shift with a right-click for its own menu.
 Its card has a box for each moment's words, plays each one when its number is chosen, and gives the chosen one's lines to copy into the entry, which can go in any order.
 A moment is chosen by marking it, dragging its mark or clicking into its box.
-Right-clicking locks the crosshair where it is, so the point can be checked from another side before a click marks it.
+Right-clicking locks the crosshair where it is, so the point can be checked from another side before a click marks it, and gives its lines to copy.
+A pole stands at the crosshair and at each mark, taller than any sound, so none is lost among the ridges.
 A sound hidden behind another can be marked once time is moved back to when it was at the front, by scrolling.
 What's marked stays through a reload, and marks that aren't in the entry yet stay when it changes, so they can be pasted one at a time.
 

@@ -52,11 +52,12 @@ function setUp(picker: HTMLElement) {
   let held: PickedMoment | undefined;
   /** The one whose lines are given to copy. */
   let chosen: PickedMoment | undefined;
-  /** Where the reader has locked the crosshair, while they turn the landscape. */
+  /** Where the crosshair is locked. Its lines are given to copy before the chosen moment's. */
   let locked: Pick<PickedMoment, "at" | "frequency"> | undefined;
 
   async function open() {
     locked = undefined;
+    save();
     view.style.cursor = card.on ? "crosshair" : "";
     // The card goes beside the landscape, so it covers none of it.
     view.style.marginLeft = card.on ? CARD_ROOM : "";
@@ -89,12 +90,13 @@ function setUp(picker: HTMLElement) {
   function save() {
     card.remember("entry", saved);
     card.remember("moments", JSON.stringify(moments));
-    const place = chosen ? inOrder().indexOf(chosen) : -1;
+    const place = chosen && !locked ? inOrder().indexOf(chosen) : -1;
     [...list.children].forEach((item, i) =>
       item.toggleAttribute("data-chosen", i === place),
     );
-    toCopy.hidden = !chosen;
-    card.give(chosen ? frontMatterOf(chosen) : "");
+    const given = locked ? { ...locked, label: "" } : chosen;
+    toCopy.hidden = !given;
+    card.give(given ? frontMatterOf(given) : "");
   }
 
   function listMoments() {
@@ -115,7 +117,9 @@ function setUp(picker: HTMLElement) {
     label.value = moment.label;
     made.querySelector("li")!.addEventListener("focusin", () => {
       chosen = moment;
+      locked = undefined;
       save();
+      draw();
     });
     label.addEventListener("input", () => {
       moment.label = label.value;
@@ -130,11 +134,11 @@ function setUp(picker: HTMLElement) {
   }
 
   /** The time and frequency under the pointer, or at the top of the sound beside it. */
-  function pointedAt({ clientX, clientY, shiftKey }: MouseEvent) {
+  function pointedAt({ clientX, clientY, ctrlKey }: MouseEvent) {
     if (!surface || !landscape || !isClose()) return undefined;
     const box = view.getBoundingClientRect();
     const place = { x: clientX - box.left, y: clientY - box.top };
-    const find = shiftKey ? surface.pointAt : surface.soundNear;
+    const find = ctrlKey ? surface.pointAt : surface.soundNear;
     const point = find(place, landscape, box);
     return point && momentAt(point, seconds);
   }
@@ -150,6 +154,7 @@ function setUp(picker: HTMLElement) {
     event.stopPropagation();
     audio.pause();
     held = chosen = inOrder()[Number(mark)];
+    locked = undefined;
     svg.setPointerCapture(event.pointerId);
   });
   svg.addEventListener("lostpointercapture", () => {
@@ -190,6 +195,7 @@ function setUp(picker: HTMLElement) {
     locked = locked ? undefined : pointedAt(event);
     // The sound would move on under a crosshair that stays.
     if (locked) audio.pause();
+    save();
     draw();
   });
   view.addEventListener("pointerleave", () => {
@@ -236,8 +242,10 @@ function setUp(picker: HTMLElement) {
   view.addEventListener("landscape-drawn", (event) => {
     landscape = (event as CustomEvent<Moment>).detail;
     const { edge, span } = landscape;
-    if (locked && (locked.at > edge || locked.at < edge - span))
+    if (locked && (locked.at > edge || locked.at < edge - span)) {
       locked = undefined;
+      save();
+    }
     draw();
   });
   listMoments();

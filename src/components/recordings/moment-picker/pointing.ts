@@ -50,12 +50,17 @@ export function landscapeSurface(loudness: Loudness) {
     return heightOf(loud) * endsAt(frequency) * risen * risen * (3 - 2 * risen);
   }
 
-  /** Where a point on the landscape is in the view. */
-  function placeOf(point: SoundPoint, moment: Moment, view: ViewSize): Place {
+  /** Where a point on the landscape is in the view, or one at another height over it. */
+  function placeOf(
+    point: SoundPoint,
+    moment: Moment,
+    view: ViewSize,
+    height = heightAt(point, moment),
+  ): Place {
     const { camera, size, edge, span } = moment;
     const { left, top } = onScreen(camera, [
       (point.frequency * 2 - 1) * size[0],
-      heightAt(point, moment) * size[1],
+      height * size[1],
       (1 - (2 * (edge - point.time)) / span) * size[2],
     ]);
     return { x: left * view.width, y: top * view.height };

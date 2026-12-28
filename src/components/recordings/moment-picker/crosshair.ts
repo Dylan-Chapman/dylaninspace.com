@@ -6,6 +6,8 @@ import type { landscapeSurface, ViewSize } from "./pointing";
 
 const SVG = "http://www.w3.org/2000/svg";
 const POINTS_PER_LINE = 240;
+// The tallest a sound can stand is 1.
+const POLE_HEIGHT = 1.1;
 
 /** Returns how to draw them. Each mark has its place in `moments` as `data-mark`. */
 export function crosshairIn(
@@ -32,21 +34,39 @@ export function crosshairIn(
       add("polyline", { points: points.join(" "), class: "fill-none" });
     };
 
+    /** Stands on the surface and rises over every peak, with its name on top. */
+    const pole = (
+      time: number,
+      frequency: number,
+      words: string,
+      color: string,
+    ) => {
+      const foot = placeOf(time, frequency);
+      const point = { time, frequency };
+      const top = surface.placeOf(point, landscape, view, POLE_HEIGHT);
+      const ends = { x1: foot.x, y1: foot.y, x2: top.x, y2: top.y };
+      add("line", { ...ends, class: "stroke-night-950 [stroke-width:5]" });
+      add("line", { ...ends, class: `${color} [stroke-width:2]` });
+      name(words, top.x, top.y - 8);
+    };
+
     if (pointed) {
       const { at } = pointed;
       const across = heightOfFrequency(pointed.frequency);
       line((share) => placeOf(at, share));
       line((share) => placeOf(start + (edge - start) * share, across));
-      const { x, y } = placeOf(at, across);
-      add("circle", { cx: x, cy: y, r: 5, class: "fill-none" });
       const lock = isLocked ? ", locked" : "";
-      name(`${at.toFixed(2)} s, ${pointed.frequency} Hz${lock}`, x, y - 14);
+      const words = `${at.toFixed(2)} s, ${pointed.frequency} Hz${lock}`;
+      pole(at, across, words, "stroke-ink");
     }
-    moments.forEach(({ at, frequency }, i) => {
+    moments.forEach((moment, i) => {
+      const { at, frequency } = moment;
       if (at < start || at > edge) return;
-      const { x, y } = placeOf(at, heightOfFrequency(frequency));
-      add("circle", { cx: x, cy: y, r: 4, class: "fill-accent" });
-      name(String(i + 1), x, y + 20);
+      const across = heightOfFrequency(frequency);
+      // The crosshair's own pole stands here while the mark is dragged.
+      if (moment !== pointed) pole(at, across, String(i + 1), "stroke-accent");
+      const { x, y } = placeOf(at, across);
+      add("circle", { cx: x, cy: y, r: 4, class: "fill-accent stroke-none" });
       // Easier to grab than the dot itself.
       add("circle", {
         cx: x,
