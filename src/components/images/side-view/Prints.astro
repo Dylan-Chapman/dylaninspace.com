@@ -121,16 +121,16 @@ const copy = await getImage({
     id={`side-print-${i}`}
     heading="In the photograph"
     label={print.name}
-    class="m-auto max-h-[calc(100dvh-1rem)] overflow-y-auto"
+    class="m-auto max-h-[calc(100dvh-1rem)] w-fit! overflow-y-auto"
     data-print-card
   >
     <svg
       viewBox={viewBoxOf(print.crop)}
       aria-hidden="true"
-      class="block"
+      class="block max-w-full"
       style={{
         aspectRatio: `${print.crop.width} / ${print.crop.height}`,
-        width: `min(100%, ${(40 * print.crop.width) / print.crop.height}dvh, ${MOST_ENLARGED * print.crop.width}px)`,
+        width: `min(20rem, ${(40 * print.crop.width) / print.crop.height}dvh, ${MOST_ENLARGED * print.crop.width}px)`,
       }}
     >
       <image href={copy.src} width={width} height={height} />

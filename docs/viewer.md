@@ -566,9 +566,12 @@ So when it cuts out more than one object, a panel shows a small print of each, n
 On a screen held sideways, the prints run in one column beside the stage, so the drawing keeps as much of the width as it can.
 Otherwise they run in one low row under it that scrolls sideways, and the drawing shrinks to fit the room that leaves.
 A mouse wheel scrolls the row too, since most mice can't scroll sideways.
-Tapping a print in that row opens a card with a larger one, though a tiny object's stays small there too, since the photograph has too few pixels of it to enlarge further.
+Tapping a print in that row opens a card with a larger one, sized to fit it.
+The card enlarges the photograph's pixels at most three times, since a small object turns blocky past that.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 The prints come from the photograph with its stars, since removing the stars can take most of a small galaxy with them, as it does NGC 5477.
+The drawing's cut-outs still come from the starless one, since the drawing places the stars itself, at their own distances.
+That leaves NGC 5477 barely visible under its name there, but it would be only a few pixels wide even with its light back, and its print shows what it looks like.
 A tiny object is shown small, with more of the sky around it, rather than enlarged into a blur.
 An object gets no print when most of it is inside a larger object's outline, since its print would show almost the same part of the photograph; the photographed object always gets one.
 The entry can leave an object out of the side view altogether when it's part of another, such as NGC 1893, the cluster inside IC 410, which the labels still name on the photograph.
