@@ -34,7 +34,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
       aria-label="Play the recording"
       data-recording-open
     >
-      <picture>
+      <picture class="absolute inset-0">
         <source
           media="(orientation: portrait)"
           srcset={drawings.narrow}
@@ -46,7 +46,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
           width={wide.width}
           height={wide.height}
           alt=""
-          class="absolute inset-0 size-full object-contain"
+          class="size-full object-contain"
         />
       </picture>
       <span class="relative grid size-16 place-items-center rounded-full border border-ink bg-night-950/70 transition-colors group-hover:border-accent group-hover:text-accent">
