@@ -13,8 +13,10 @@ import {
 } from "./landscape/frequency-range";
 import { landscapeHint } from "./landscape/landscape-hint";
 import type { startLandscape } from "./landscape/landscape";
+import { landscapeFiles } from "./landscape/landscape-files";
 import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
 import { openedFromPage } from "./opened-from-page";
+import { playOnceReady } from "./play-once-ready";
 import { startPlayer } from "./player";
 import { isAtEnd, playOrStartOver } from "./recording-end";
 import { addressOnceSettled } from "./viewer-address";
@@ -36,7 +38,8 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   let frequencies = ALL_FREQUENCIES;
   let angles: Angles = VIEWS.front;
   let landscape: Landscape;
-  let loading = false;
+  let starting: Promise<void> | undefined;
+  let stopWaiting: (() => void) | undefined;
 
   const address = addressOnceSettled(
     () => ({
@@ -75,18 +78,28 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     },
   };
 
-  // The landscape's code loads only once a viewer opens. If that fails, opening
-  // the viewer again tries once more.
-  async function loadLandscape() {
-    if (landscape || loading) return;
-    loading = true;
+  const { landscape: spectrogram } =
+    dialog.querySelector<HTMLElement>("[data-landscape]")!.dataset;
+  const loadFiles = landscapeFiles(spectrogram!);
+  // Most readers on a recording's page came to hear it, so what the landscape
+  // needs loads before they ask. A failure is reported when the viewer opens.
+  loadFiles().catch(() => {});
+
+  async function drawLandscape() {
     try {
-      const { startLandscape } = await import("./landscape/landscape");
-      landscape = await startLandscape(dialog, audio, choices, markDone);
+      const { startLandscape, spectrogram } = await loadFiles();
+      landscape = await startLandscape(
+        dialog,
+        spectrogram,
+        audio,
+        choices,
+        markDone,
+      );
     } catch (error) {
       console.error(error);
     }
-    loading = false;
+    // If it failed, opening the viewer again tries once more.
+    if (!landscape) starting = undefined;
     dialog.toggleAttribute("data-flat", !landscape);
     landscape?.open();
     landscape?.changed();
@@ -103,9 +116,10 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
         choices.hearOnly(frequencies);
         if (at !== undefined) audio.currentTime = at;
         landscape?.open();
-        void loadLandscape();
+        starting ??= drawLandscape();
       },
       onClose() {
+        stopWaiting?.();
         audio.pause();
         address.stop();
       },
@@ -132,8 +146,10 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
 
   openedFromPage(dialog, (hash, { playing }) => {
     viewer.goTo(hash);
-    // The sound has to start within the reader's tap, or browsers may block it.
-    if (playing) playOrStartOver(audio, seconds);
+    if (!playing) return;
+    stopWaiting?.();
+    if (landscape || !starting) playOrStartOver(audio, seconds);
+    else stopWaiting = playOnceReady(audio, seconds, starting);
   });
   viewer.followAddress();
 }

@@ -95,7 +95,8 @@ Only a play button is on it.
 It doesn't name the moments, so the reader can hear them before reading about them.
 It's short enough that the title shows under it on the first screen of a laptop or a phone.
 Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
-The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
+The still landscape is an image, so the page needs no WebGL.
+The page also loads what the moving landscape needs, its code and the spectrogram, since most readers came to listen and then it's ready when they press play.
 
 A few moments, chosen by hand, are listed on the paper with a few words each.
 Choosing one plays from a second before its sound, so the reader hears it begin.
@@ -110,6 +111,7 @@ The recorder, the microphones and other details come last, since they matter to 
 ### A recording's viewer
 
 Choosing the preview opens the viewer over the whole screen and starts playing in the same tap, so hearing a recording takes one tap.
+The sound starts together with the landscape, so the reader sees the beginning as they hear it, but it waits for the landscape no longer than a second and a half.
 Choosing a moment from the list opens the viewer and plays from there.
 Back, Escape and "Close" close it, stop the sound and return the reader to their place in the page.
 Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.

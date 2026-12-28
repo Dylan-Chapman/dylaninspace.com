@@ -21,8 +21,13 @@ export function isAtEnd(
   );
 }
 
+/** Goes back to the start if the recording is at its end. */
+export function startOverAtEnd(audio: HTMLAudioElement, seconds: number) {
+  if (isAtEnd(audio, seconds)) audio.currentTime = 0;
+}
+
 /** Plays from where the recording is, or from the start if it's at its end. */
 export function playOrStartOver(audio: HTMLAudioElement, seconds: number) {
-  if (isAtEnd(audio, seconds)) audio.currentTime = 0;
+  startOverAtEnd(audio, seconds);
   void audio.play();
 }

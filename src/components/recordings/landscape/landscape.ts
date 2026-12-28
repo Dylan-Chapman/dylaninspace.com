@@ -11,7 +11,7 @@ import { isAtEnd } from "../recording-end";
 import { frequencyHandles } from "./frequency-handles";
 import type { FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
-import { loadSpectrogram, readLoudness } from "./loudness";
+import { readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
@@ -36,6 +36,7 @@ export interface Choices {
 /** Starts the landscape in a recording's viewer, or returns nothing if it can't be drawn. */
 export async function startLandscape(
   viewer: HTMLElement,
+  spectrogram: Blob,
   audio: HTMLAudioElement,
   choices: Choices,
   /** Told what the reader does, so the hint can leave it out. */
@@ -45,15 +46,12 @@ export async function startLandscape(
   const seconds = Number(viewer.dataset.seconds);
   const theme = getComputedStyle(view);
 
-  const spectrogram = await loadSpectrogram(view.dataset.landscape!);
-  const loudness = spectrogram && readLoudness(spectrogram, seconds);
-  const rounded = loudness && roundedLoudness(loudness);
-  const render =
-    rounded &&
-    rendererFor(view.querySelector("canvas")!, rounded, seconds, {
-      ink: theme.color,
-      accent: theme.getPropertyValue("--accent"),
-    });
+  const loudness = readLoudness(await createImageBitmap(spectrogram), seconds);
+  const rounded = roundedLoudness(loudness);
+  const render = rendererFor(view.querySelector("canvas")!, rounded, seconds, {
+    ink: theme.color,
+    accent: theme.getPropertyValue("--accent"),
+  });
   if (!render) return undefined;
 
   const frame = viewer.querySelector<HTMLElement>("[data-frame]")!;

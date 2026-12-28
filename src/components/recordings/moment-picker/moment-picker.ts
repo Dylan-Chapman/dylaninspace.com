@@ -1,6 +1,6 @@
 /** Marks a recording's moments with a crosshair on the landscape in the dev server. */
 import { devCard } from "@/components/common/viewer/dev/dev-card";
-import { loadSpectrogram, readLoudness } from "../landscape/loudness";
+import { readLoudness } from "../landscape/loudness";
 import type { Moment } from "../landscape/renderer";
 import { momentStart } from "../moment-start";
 import { crosshairIn } from "./crosshair";
@@ -118,8 +118,8 @@ function setUp(picker: HTMLElement) {
       names.style.opacity = card.on ? "0" : "";
     }
     if (card.on && !surface) {
-      const spectrogram = await loadSpectrogram(picker.dataset.spectrogram!);
-      if (!spectrogram) return;
+      const file = await fetch(picker.dataset.spectrogram!);
+      const spectrogram = await createImageBitmap(await file.blob());
       surface = landscapeSurface(readLoudness(spectrogram, seconds));
       drawCrosshair = crosshairIn(svg, surface);
     }
