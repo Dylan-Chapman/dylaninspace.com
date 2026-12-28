@@ -308,7 +308,7 @@ It draws the nearest line first and keeps the highest place reached in each colu
 That works only seen from the front, where every line runs straight across.
 `preview-names.ts` stands the moments' names over it.
 
-`recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, and `viewer-address.ts` changes the page's address once the reader pauses.
+`recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
 The moving landscape's code loads when the viewer opens.
 It draws with WebGL2 and no library, one file for each job:

@@ -151,13 +151,14 @@ In a browser that can't draw the landscape, it leaves out the landscape's.
 The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a timeline, a small, flat drawing of the whole recording, both what has played and what is still to come.
 A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.
 It takes the place of a player's progress bar: choosing any point on it plays from there.
-The left and right arrow keys go back and forward 5 seconds, as in most video players, wherever the reader last clicked; the handles and the volume keep the arrow keys only for a reader who reached them with the keyboard.
+The left and right arrow keys go back and forward 5 seconds, and up and down change the volume, as in most video players, wherever the reader last clicked; the handles and the volume keep the arrow keys only for a reader who reached them with the keyboard.
 Dragging along it moves through the recording in silence, and leaves it paused or playing as it was, so a reader can look through a paused one.
 The timeline's line gets wider when it has focus, since an outline would look like a second frame.
 The front of the close view is always the sound at the line, rather than a part the reader can move on its own, so what they see there is what they hear.
 The space bar plays and pauses, even after the reader has clicked a button with the mouse.
 The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows them all.
 If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
+The volume lights up for a second when the arrow keys change it, since the reader is likely looking at the landscape.
 The volume slider is left out on touch screens, since phones and tablets have buttons for it and little room.
 
 The page's address keeps the frequencies, the angle and, while the recording is stopped, the time, such as `#recording?low=1200&high=5000&from=side&at=18.5`, so a reader can share what they found.

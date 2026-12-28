@@ -78,7 +78,7 @@ const { overview, seconds, moments } = Astro.props;
   </button>
   {/* A phone has buttons for it, and no room here. */}
   <label
-    class="flex shrink-0 items-center gap-2 text-ink-muted pointer-coarse:hidden [&[hidden]]:hidden"
+    class="flex shrink-0 items-center gap-2 text-ink-muted pointer-coarse:hidden data-highlighted:[--ink-muted:var(--accent)] data-highlighted:[--ink:var(--accent)] [&[hidden]]:hidden"
     data-volume
     hidden
   >

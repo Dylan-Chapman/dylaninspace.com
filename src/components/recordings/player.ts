@@ -1,6 +1,7 @@
 /** Runs a recording's play button, its volume and its timeline. */
 import { clockTime } from "@/utils/format";
 import { followTimeline } from "./timeline";
+import { followVolume } from "./volume";
 
 /** Finds the controls in a recording's viewer. */
 export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
@@ -52,22 +53,8 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   });
 
   followTimeline(viewer, slider, audio);
+  followVolume(viewer, audio);
 
-  const volume = viewer.querySelector<HTMLElement>("[data-volume]")!;
-  const volumeSlider = volume.querySelector("input")!;
-  volume.hidden = !canSetVolume();
-  volumeSlider.addEventListener("input", () => {
-    audio.volume = volumeSlider.valueAsNumber;
-  });
-
-  // A browser can bring back the sliders' old places when the page is reloaded.
+  // A browser can bring back the slider's old place when the page is reloaded.
   showTime();
-  volumeSlider.value = String(audio.volume);
-}
-
-/** Whether a page can set the volume. On iPhones and iPads only the device's own buttons can. */
-function canSetVolume() {
-  const audio = new Audio();
-  audio.volume = 0.5;
-  return audio.volume === 0.5;
 }
