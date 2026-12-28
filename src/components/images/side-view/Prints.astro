@@ -42,6 +42,10 @@ const prints = objects
 // come from one copy of the photograph, loaded large enough that the
 // smallest crop is still sharp on screens with twice the pixels.
 const PRINT_HEIGHT = 112;
+// A card enlarges each of the photograph's pixels to at most this many of
+// the page's, since a tiny object turns blocky past that. Judged by eye on
+// NGC 5477 beside the Pinwheel.
+const MOST_ENLARGED = 3;
 const loadWidth = Math.min(
   photograph.width,
   Math.ceil(
@@ -126,7 +130,7 @@ const copy = await getImage({
       class="block"
       style={{
         aspectRatio: `${print.crop.width} / ${print.crop.height}`,
-        width: `min(100%, ${(40 * print.crop.width) / print.crop.height}dvh)`,
+        width: `min(100%, ${(40 * print.crop.width) / print.crop.height}dvh, ${MOST_ENLARGED * print.crop.width}px)`,
       }}
     >
       <image href={copy.src} width={width} height={height} />

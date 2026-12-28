@@ -7,10 +7,10 @@ const SKY_AROUND = 1.15;
 // A print is at most this much longer one way than the other, so a long,
 // thin object still gets a print that reads as a photograph.
 const LONGEST = 1.5;
-// A print shows at least this share of the photograph's width each way, so a
-// tiny object is shown small, with the sky around it, rather than enlarged
-// into a blur. Matched to NGC 5477 beside the Pinwheel, to show it at about
-// the same scale as the galaxies next to it.
+// Away from the photograph's edges, a print shows at least this share of its
+// width each way, so a tiny object is shown small, with the sky around it,
+// rather than enlarged into a blur. Matched to NGC 5477 beside the Pinwheel,
+// to show it at about the same scale as the galaxies next to it.
 const SMALLEST = 0.0275;
 
 /**
