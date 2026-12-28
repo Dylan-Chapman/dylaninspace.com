@@ -1,6 +1,9 @@
 /** Stands the moments' names over the still landscape on a recording's page. */
 import { namesIn, standNames } from "./landscape/standing-names";
 
+// In pixels. The names can use some of the empty sky above the drawing.
+const HIGHEST = -32;
+
 function placeNames(preview: HTMLElement) {
   const names = namesIn(preview).map((name) => ({
     name,
@@ -17,7 +20,7 @@ function placeNames(preview: HTMLElement) {
       return { name, tip: { x: left * width, y: top * height } };
     });
     const peaksEnd = ridgesEnd[shape] * height;
-    standNames(shown, { width, peaksEnd, share: 1 });
+    standNames(shown, { width, top: HIGHEST, peaksEnd });
     for (const { name } of names) name.element.style.visibility = "visible";
   }).observe(preview);
 }

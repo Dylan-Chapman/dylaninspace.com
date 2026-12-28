@@ -19,7 +19,7 @@ import { wholeSwitch } from "./whole-switch";
 
 const RUNNING_SPAN = 9;
 const GLIDE_MS = 260;
-const NAME_GLIDE_MS = 130;
+const NAME_GLIDE_MS = 260;
 const LONGEST_FRAME_MS = 100;
 
 /** What the reader has chosen, and how the landscape changes it. */

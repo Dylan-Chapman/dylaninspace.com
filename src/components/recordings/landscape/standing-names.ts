@@ -1,17 +1,24 @@
 /** Stands moments' names in the sky over their sounds, stacked so none covers another. */
 import { stackedNames } from "./stacked-names";
 
-// In pixels.
-const EDGE_ROOM = 8;
-const ABOVE_PEAKS = 14;
+// In pixels, to leave some of each line showing under its name.
+const ABOVE_PEAKS = 32;
+
+/** Where names can stand, in pixels. */
+interface Sky {
+  width: number;
+  /** The highest a name can go. */
+  top: number;
+  /** Where the highest peak ends. */
+  peaksEnd: number;
+}
 
 /** A moment's name on the page, and where it was last placed. */
 export interface StandingName {
   element: HTMLElement;
   text: HTMLElement;
-  /** How far the name is above the lowest place for one, once it shows. */
-  lift?: number;
-  leftward: boolean;
+  /** Once it shows, how far it is above the lowest place for one, and how far its middle is to the right of its line. */
+  place?: { lift: number; aside: number };
   /** The widest its lines can be, and how wide they are when broken evenly. */
   measured?: { widest: number; lines: number };
 }
@@ -24,9 +31,7 @@ function widthOf(name: StandingName) {
     lines.selectNodeContents(name.text);
     const box = name.text.getBoundingClientRect();
     const share = lines.getBoundingClientRect().width / box.width;
-    const { paddingLeft, paddingRight } = getComputedStyle(name.text);
-    const padding = parseFloat(paddingLeft) + parseFloat(paddingRight);
-    name.measured = { widest, lines: Math.ceil(share * widest + padding) };
+    name.measured = { widest, lines: Math.ceil(share * widest) };
   }
   return name.measured.lines;
 }
@@ -35,7 +40,6 @@ export const namesIn = (view: HTMLElement): StandingName[] =>
   [...view.querySelectorAll<HTMLElement>("[data-at]")].map((element) => ({
     element,
     text: element.querySelector<HTMLElement>("[data-name]")!,
-    leftward: false,
   }));
 
 /**
@@ -45,41 +49,48 @@ export const namesIn = (view: HTMLElement): StandingName[] =>
  */
 export function standNames(
   names: { name: StandingName; tip: { x: number; y: number } }[],
-  { width, peaksEnd, share }: Record<"width" | "peaksEnd" | "share", number>,
+  { width, top: highest, peaksEnd }: Sky,
+  share = 1,
 ) {
-  const flags = names.map(({ name, tip }) => {
-    const nameWidth = widthOf(name);
-    const roomOnLeft = tip.x - nameWidth > EDGE_ROOM;
-    const roomOnRight = tip.x + nameWidth + EDGE_ROOM < width;
-    // Once a name shows, it changes sides only if it has to, so it doesn't
-    // hop across its line as the sound drifts.
-    const keepsLeft = name.lift !== undefined && name.leftward && roomOnLeft;
-    name.leftward = keepsLeft || !roomOnRight;
-    return {
-      x: tip.x,
-      width: nameWidth,
-      height: name.text.offsetHeight,
-      leftward: name.leftward,
-    };
-  });
-
-  const lifts = stackedNames(flags);
-  const stackHeight = Math.max(0, ...flags.map((f, i) => lifts[i] + f.height));
-  // Where the landscape reaches the top of the view, the names go over it.
-  const lowest = Math.max(stackHeight + EDGE_ROOM, peaksEnd - ABOVE_PEAKS);
+  const sizes = names.map(({ name, tip }) => ({
+    x: tip.x,
+    width: widthOf(name),
+    height: name.text.offsetHeight,
+  }));
+  const places = stackedNames(sizes, width);
+  const stackHeight = Math.max(
+    0,
+    ...sizes.map(({ height }, i) => places[i].lift + height),
+  );
+  // Where the landscape leaves too little sky, the names go over it.
+  const lowest = Math.max(highest + stackHeight, peaksEnd - ABOVE_PEAKS);
 
   let moving = false;
   names.forEach(({ name, tip }, i) => {
-    const { height, leftward } = flags[i];
-    const from = name.lift ?? lifts[i];
-    const left = lifts[i] - from;
-    name.lift = Math.abs(left) < 0.5 ? lifts[i] : from + left * share;
-    moving ||= name.lift !== lifts[i];
-    const top = lowest - name.lift - height;
-    name.element.toggleAttribute("data-leftward", leftward);
-    name.element.style.left = `${tip.x}px`;
-    name.element.style.top = `${top}px`;
-    name.element.style.height = `${Math.max(height, tip.y - top)}px`;
+    const { height } = sizes[i];
+    const wanted = {
+      lift: places[i].lift,
+      aside: places[i].left + sizes[i].width / 2 - tip.x,
+    };
+    const from = name.place ?? wanted;
+    name.place = {
+      lift: toward(from.lift, wanted.lift, share),
+      aside: toward(from.aside, wanted.aside, share),
+    };
+    moving ||=
+      name.place.lift !== wanted.lift || name.place.aside !== wanted.aside;
+    const top = lowest - name.place.lift - height;
+    const { style } = name.element;
+    style.left = `${tip.x}px`;
+    style.top = `${top}px`;
+    style.height = `${Math.max(height, tip.y - top)}px`;
+    style.setProperty("--aside", `${name.place.aside}px`);
+    style.setProperty("--name-height", `${height}px`);
   });
   return moving;
+}
+
+/** Goes a share of the way, and the whole way once it's within half a pixel. */
+function toward(from: number, to: number, share: number) {
+  return Math.abs(to - from) < 0.5 ? to : from + (to - from) * share;
 }

@@ -1,43 +1,55 @@
 /** Stacks names above the landscape so none covers another, nor another's line. */
 
-/** A name beside the top of an upright line, in pixels. */
-export interface Flag {
+/** A name over an upright line, in pixels. */
+export interface LinedName {
   /** Where its line is. */
   x: number;
   width: number;
   height: number;
-  /** Whether the name is to the left of its line rather than the right. */
-  leftward: boolean;
+}
+
+/** Where a name goes: its left side, and how far it is above the lowest place for one. */
+export interface Place {
+  left: number;
+  lift: number;
 }
 
 const GAP = 6;
+const EDGE_ROOM = 8;
 
 /**
- * How far above the lowest place for a name each one goes, in the same order.
+ * Centers each name over its line, or as near to that as the lines beside it
+ * and the view's edges allow. Returns the places in the same order.
  * The rightmost lines are placed first, so the line of a name placed higher
  * comes down to the left of the names under it.
  */
-export function stackedNames(flags: Flag[]): number[] {
-  const lifts = flags.map(() => 0);
-  const placed: { left: number; right: number; from: number; to: number }[] =
+export function stackedNames(names: LinedName[], viewWidth: number): Place[] {
+  const places: Place[] = names.map(() => ({ left: 0, lift: 0 }));
+  const placed: { left: number; right: number; to: number; from: number }[] =
     [];
-  const rightmostFirst = flags
-    .map((flag, i) => ({ ...flag, i }))
+  const rightmostFirst = names
+    .map((name, i) => ({ ...name, i }))
     .toSorted((a, b) => b.x - a.x || b.i - a.i);
-  for (const { x, width, height, leftward, i } of rightmostFirst) {
-    const left = leftward ? x - width : x;
+  rightmostFirst.forEach(({ x, width, height, i }, order) => {
+    const lineOnLeft = rightmostFirst[order + 1]?.x ?? -Infinity;
+    const besideIt = Math.max(x - width / 2, lineOnLeft + GAP);
+    const left = Math.max(
+      EDGE_ROOM,
+      Math.min(besideIt, viewWidth - EDGE_ROOM - width),
+    );
     const right = left + width;
+    let lift = 0;
     const under = placed
       .filter((other) => left < other.right + GAP && other.left < right + GAP)
       .toSorted((a, b) => a.from - b.from);
     for (const other of under) {
-      if (lifts[i] + height + GAP > other.from && lifts[i] < other.to + GAP) {
-        lifts[i] = other.to + GAP;
+      if (lift + height + GAP > other.from && lift < other.to + GAP) {
+        lift = other.to + GAP;
       }
     }
-    const to = lifts[i] + height;
-    placed.push({ left, right, from: lifts[i], to });
-    placed.push({ left: x, right: x, from: 0, to });
-  }
-  return lifts;
+    places[i] = { left, lift };
+    placed.push({ left, right, from: lift, to: lift + height });
+    placed.push({ left: x, right: x, from: 0, to: lift + height });
+  });
+  return places;
 }

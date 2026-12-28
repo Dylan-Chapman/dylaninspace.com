@@ -7,6 +7,9 @@ import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { namesIn, standNames } from "./standing-names";
 import { endsAt, heightOf, tallestRidge } from "./surface";
 
+// In pixels.
+const TOP_ROOM = 8;
+
 /**
  * Finds the names in the view. Returns how to place them, which says whether a
  * name has farther to go, and how to find the frequency of a moment's sound.
@@ -52,11 +55,16 @@ export function landscapeNames(
         // Keys pressed while nothing has focus don't reach the viewer.
         if (name.text === document.activeElement) passFocusOn();
         name.element.style.visibility = "hidden";
-        name.lift = undefined;
+        name.place = undefined;
         return [];
       }
       name.element.style.visibility = "visible";
-      const rise = 1 - running * (1 - Math.min(1, (edge - peak.time) / 0.25));
+      const heard = edge - peak.time;
+      const arrived = (from: number, to: number) =>
+        1 - running * (1 - shareBetween(from, to, heard));
+      const rise = arrived(0, 0.25);
+      name.element.style.setProperty("--grown", String(arrived(0.15, 0.7)));
+      name.element.style.setProperty("--named", String(arrived(0.5, 1.2)));
       const tip = pixelsAt([
         peak.frequency * 2 - 1,
         peak.height * rise,
@@ -70,14 +78,18 @@ export function landscapeNames(
         [-1, 1].map((z) => pixelsAt([x, tallest, z]).y),
       ),
     );
-    return standNames(shown, { width, peaksEnd, share });
+    return standNames(shown, { width, top: TOP_ROOM, peaksEnd }, share);
   }
 
   return { any: names.length > 0, place, frequencyAt };
 }
 
+/** How far a value has gone from one end to the other, from 0 to 1. */
+const shareBetween = (from: number, to: number, value: number) =>
+  Math.min(1, Math.max(0, (value - from) / (to - from)));
+
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */
-const fadeAt = (age: number) => Math.min(1, Math.max(0, (age - 0.6) / 0.3));
+const fadeAt = (age: number) => shareBetween(0.6, 0.9, age);
 
 /** Where the sound a name points to stands in the landscape, from the time and frequency the name was given. */
 function standing({ dataset }: HTMLElement, loudness: Loudness) {

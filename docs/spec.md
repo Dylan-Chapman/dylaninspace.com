@@ -96,7 +96,8 @@ It's short enough that the title shows under it on the first screen of a laptop 
 Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
-Each moment's name is in the sky above the highest peak, with a thin line down to a dot on its sound, much as the photographs' labels point to their objects.
+Each moment's name is in the sky above the highest peak, centered over a thin line down to its sound.
+A name moves to one side only to stay clear of another name's line or the edge of the screen.
 The names are stacked, so none covers another.
 Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
 A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
@@ -118,6 +119,7 @@ Opened again from the preview, it goes on from where it stopped, with every freq
 
 It opens on the whole recording.
 Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
+Once a moment's sound has risen, a line grows up from it and then its name fades in, so the name follows the sound rather than popping up beside it.
 It returns to the whole recording at the end, and going back from there closes in again, so the reader steps back through what they just heard.
 During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
