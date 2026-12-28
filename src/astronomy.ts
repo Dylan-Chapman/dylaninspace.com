@@ -352,13 +352,12 @@ export function sideViewOf(image: ImageEntry): SideViewData | undefined {
       `${image.id} has a side-view, which needs a plate-solve, the object's distance, and its outline, either from the entry's outline or from what npm run catalog fetched.`,
     );
   }
-  const { image: photograph, depth } = image.data;
+  const { image: photograph } = image.data;
   return {
     ...shown,
     hideStars,
     layers,
-    photograph: depth?.starless ?? photograph,
-    withStars: photograph,
+    photograph,
     file: photographFileOf(image),
     width: photograph.width,
     height: photograph.height,

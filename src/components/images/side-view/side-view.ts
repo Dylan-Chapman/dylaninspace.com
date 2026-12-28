@@ -10,11 +10,9 @@ export interface SideViewData {
   hideStars?: boolean;
   /** The layers, worked out only for an image with a side view. */
   layers: () => DepthLayers;
-  /** The photograph the objects are cut out of: the starless one, if the image has one. */
-  photograph: ImageMetadata;
   /** The photograph with its stars, for the prints: removing the stars can take most of a small galaxy with them. */
-  withStars: ImageMetadata;
-  /** Where the photograph the objects are cut out of is on disk. */
+  photograph: ImageMetadata;
+  /** Where on disk the photograph the objects are cut out of is: the starless one, if the image has one. */
   file: string;
   /** The photograph's size in pixels, which the plate solve counts in. */
   width: number;
