@@ -70,6 +70,8 @@ export interface Frame extends Shot {
   tanHalf: number;
   /** How many pixels of the canvas one pixel of the photograph spans, at the photograph's distance from Earth. */
   pixelsPerPixel: number;
+  /** How much stars right beside the reader are dimmed, from 0 to 1. */
+  dimsBeside: number;
   /** The chosen star's place in the list of stars, or -1. */
   chosen: number;
   /**
@@ -139,6 +141,7 @@ export function createRenderer(
     photo,
     headed,
     pixelsPerPixel,
+    dimsBeside,
     chosen,
     screen,
     stage,
@@ -208,6 +211,8 @@ export function createRenderer(
     // Seen from the photograph's own origin, a distant light is as bright as
     // from Earth wherever the reader is, and it grows with the photograph.
     function useDistantLights() {
+      gl.useProgram(starProgram.program);
+      gl.uniform1f(starProgram.uniforms("dimsBeside"), 0);
       useLights(
         distantLightShape,
         photoProjection,
@@ -218,6 +223,7 @@ export function createRenderer(
 
     function useStars() {
       useLights(starShape, viewProjection, eye, pixelsPerPixel);
+      gl.uniform1f(starProgram.uniforms("dimsBeside"), dimsBeside);
     }
 
     function useLights(

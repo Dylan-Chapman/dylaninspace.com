@@ -11,8 +11,9 @@ import {
   type Placement,
   type Point,
 } from "./photo-placement";
-import { journeyBetween, lookAt, type Look, type Seen } from "./photo-journey";
+import { journeyMs, lookAt, type Seen } from "./photo-journey";
 import { eased } from "../shared/eased";
+import { journeyBetween, type Look } from "../shared/journey";
 
 // How much one press of a zoom button or key zooms.
 const STEP = 1.5;
@@ -160,11 +161,12 @@ export function photoZoom(parts: ZoomParts, photograph: Photograph) {
     // The edges only limit where the journey ends. Held to them on the way,
     // the photograph would zoom first and then rush sideways to catch up.
     const to = lookOf(keptInView(placementOf(wanted), photograph, stageSize()));
-    const { duration, at } = journeyBetween(
+    const { length, at } = journeyBetween(
       lookOf(placement),
       to,
       stage.clientWidth,
     );
+    const duration = journeyMs(length);
     // The stage can change size on the way, as the panel opens beside it.
     const arrive = () =>
       place(placementOf(look ?? { ...wanted, scale: limits().fit }));

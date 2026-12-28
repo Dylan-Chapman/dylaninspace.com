@@ -1,5 +1,6 @@
 /** Works out where the 3D view goes to show something worth finding, and how it flies there. */
 import { eased } from "../shared/eased";
+import { journeyBetween } from "../shared/journey";
 import type { Projection, Spot, StageSize } from "./projection";
 import type { Travel } from "./travel";
 
@@ -7,24 +8,28 @@ import type { Travel } from "./travel";
 // around it without rushing at them, and how much of the way to the photograph
 // at most, so it doesn't blur behind a star as far away as it is. Both chosen
 // by eye.
-const SHARE_OF_WAY = 0.8;
-const CLOSEST_TO_PHOTOGRAPH = 0.8;
+const SHARE_OF_WAY = 0.7;
+const CLOSEST_TO_PHOTOGRAPH = 0.65;
 // How far from the middle a pair can end up, as a share of the stage's sides,
 // and how many times the reader stops shorter to keep it there.
 const WELL_INSIDE = 0.38;
 const SHORTER_STOPS = 8;
 // How much of the stage's shorter side an object fills.
-const SHARE_OF_STAGE = 0.5;
+const SHARE_OF_STAGE = 0.4;
 
-// How long a flight takes: at least this many milliseconds, and longer for
-// each pinch it covers and each stage's width it moves sideways. Slow enough
-// to be comfortable on a large monitor.
+// How long a flight takes, in milliseconds: at least this long, and longer
+// for the length of its journey over the photograph and for the share of the
+// way to the photograph it covers. Slow enough to be comfortable on a large
+// monitor.
 const SHORTEST_MS = 3200;
-const MS_PER_PINCH = 200;
-const MS_PER_WIDTH = 1400;
-const LONGEST_MS = 7000;
+const MS_PER_LENGTH = 2300;
+const MS_FOR_WHOLE_WAY = 2000;
+const LONGEST_MS = 8500;
+// Stars beside the reader dim over this long as a flight starts, and come back
+// as it ends.
+const DIM_MS = 500;
 
-interface Around {
+export interface Around {
   travel: Travel;
   projection: Projection;
   stage: Pick<StageSize, "clientWidth" | "clientHeight">;
@@ -89,44 +94,76 @@ export function spotBeforeObject(
   return { along: travel.alongAt(lightYears), x, y };
 }
 
-/** The way from one spot to another. `at` takes how much of its time has gone, from 0 to 1. */
+/**
+ * The way from one spot to another. It moves and closes in over the
+ * photograph together, as a journey over the flat photograph does, pulling
+ * back a little between places far apart. To or from the stars in front of a
+ * galaxy, where the photograph hardly changes, it goes straight instead.
+ * `at` takes how much of its time has gone, from 0 to 1.
+ */
 export function flightBetween(
   from: Spot,
   to: Spot,
   { travel, projection, stage }: Around,
 ) {
-  const { lightYearsFromEarth, pinchesAt } = travel;
+  const { lightYearsFromEarth, alongAt, starsPassed } = travel;
+  const { nebula, photoPixelsPerPixel } = projection;
   const [near, far] = [from, to].map(({ along }) => lightYearsFromEarth(along));
-  const pinches = Math.abs(pinchesAt(to.along) - pinchesAt(from.along));
-  const widths =
-    Math.hypot(to.x - from.x, to.y - from.y) /
-    projection.photoPixelsPerPixel(Math.min(from.along, to.along)) /
-    stage.clientWidth;
-  const still = pinches < 0.01 && widths < 0.01;
-
-  return {
-    to,
-    duration: still
+  const lookFrom = ({ along, x, y }: Spot) => ({
+    x,
+    y,
+    scale: 1 / photoPixelsPerPixel(along),
+  });
+  const journey = journeyBetween(
+    lookFrom(from),
+    lookFrom(to),
+    stage.clientWidth,
+  );
+  const whole = photoPixelsPerPixel(0);
+  const overPhotograph = (through: number): Spot => {
+    const { x, y, scale } = journey.at(through);
+    const lightYears = nebula * (1 - 1 / scale / whole);
+    return { along: alongAt(Math.max(starsPassed, lightYears)), x, y };
+  };
+  const straight = (through: number): Spot => {
+    const along = from.along + (to.along - from.along) * through;
+    // Sideways in step with the light-years, so the line is straight.
+    const moved =
+      near === far
+        ? through
+        : (lightYearsFromEarth(along) - near) / (far - near);
+    return {
+      along,
+      x: from.x + (to.x - from.x) * moved,
+      y: from.y + (to.y - from.y) * moved,
+    };
+  };
+  const path = Math.min(near, far) < starsPassed ? straight : overPhotograph;
+  const share = Math.abs(to.along - from.along);
+  const duration =
+    journey.length < 0.01 && share < 1e-4
       ? 0
       : Math.min(
           LONGEST_MS,
-          SHORTEST_MS + pinches * MS_PER_PINCH + widths * MS_PER_WIDTH,
+          SHORTEST_MS +
+            journey.length * MS_PER_LENGTH +
+            share * MS_FOR_WHOLE_WAY,
+        );
+
+  return {
+    to,
+    duration,
+    at: (time: number): Spot => (time >= 1 ? to : path(eased(time))),
+    /** How much stars right beside the reader are dimmed, from 0 to 1, so none flashes as the reader passes it or backs away from it. */
+    dimsBesideAt: (time: number) =>
+      Math.max(
+        0,
+        Math.min(
+          1,
+          (time * duration) / DIM_MS,
+          ((1 - time) * duration) / DIM_MS,
         ),
-    at(time: number): Spot {
-      if (time >= 1) return to;
-      const through = eased(time);
-      const along = from.along + (to.along - from.along) * through;
-      // Sideways in step with the light-years, so the reader flies straight.
-      const moved =
-        near === far
-          ? through
-          : (lightYearsFromEarth(along) - near) / (far - near);
-      return {
-        along,
-        x: from.x + (to.x - from.x) * moved,
-        y: from.y + (to.y - from.y) * moved,
-      };
-    },
+      ),
   };
 }
 

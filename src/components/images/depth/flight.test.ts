@@ -40,10 +40,10 @@ function onStage(point: number[], spot: Spot, { projection } = around()) {
 describe("a star worth finding", () => {
   const { travel, projection } = around();
 
-  it("is looked at from just before it, in the middle of the stage", () => {
+  it("is looked at from most of the way to it, in the middle of the stage", () => {
     const star = projection.place(2000, 700, 400);
     const spot = spotBeforeStars([star], around());
-    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(320, 0);
+    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(280, 0);
     const [x, y] = onStage(star, spot);
     expect(x).toBeCloseTo(0);
     expect(y).toBeCloseTo(0);
@@ -54,7 +54,7 @@ describe("a star worth finding", () => {
       [projection.place(1500, 1000, 9000)],
       around(),
     );
-    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(4000);
+    expect(travel.lightYearsFromEarth(spot.along)).toBeCloseTo(3250);
   });
 
   it("is in the middle even on the way to a galaxy, where dragging can't move the view", () => {
@@ -101,9 +101,9 @@ describe("an object worth finding", () => {
   const { projection } = around();
   const at = { x: 1200, y: 900 };
 
-  it("fills half the stage's shorter side", () => {
+  it("fills two-fifths of the stage's shorter side", () => {
     const spot = spotBeforeObject({ ...at, size: 400 }, around());
-    expect(400 / projection.photoPixelsPerPixel(spot.along)).toBeCloseTo(300);
+    expect(400 / projection.photoPixelsPerPixel(spot.along)).toBeCloseTo(240);
   });
 
   it("is looked at from Earth when it fills more already", () => {
@@ -126,13 +126,44 @@ describe("a flight", () => {
   });
 
   it("starts where the reader is and ends exactly there", () => {
-    expect(flight.at(0)).toEqual(earth);
+    expect(flight.at(0).along).toBeCloseTo(earth.along);
+    expect(flight.at(0).x).toBeCloseTo(earth.x);
     expect(flight.at(1)).toEqual(there);
   });
 
   it("moves sideways at the same distance from Earth too", () => {
     const beside = { ...there, x: 1200 };
     expect(flightBetween(there, beside, around()).at(0.5).x).toBeCloseTo(1500);
+  });
+
+  it("pulls back between places far apart, so the reader sees where they're going", () => {
+    const close = travel.alongAt(4300);
+    const across = flightBetween(
+      { along: close, x: 400, y: 1000 },
+      { along: close, x: 2600, y: 1000 },
+      around(),
+    );
+    expect(across.at(0.5).along).toBeLessThan(close);
+  });
+
+  it("stays past the stars between places on a galaxy, and goes straight through them from Earth", () => {
+    const galaxy = around(20_000_000);
+    const { lightYearsFromEarth, alongAt, starsPassed } = galaxy.travel;
+    const [left, right] = [300, 2700].map((x) => ({
+      along: alongAt(100_000),
+      x,
+      y: 1000,
+    }));
+    const across = flightBetween(left, right, galaxy).at(0.5);
+    expect(lightYearsFromEarth(across.along)).toBeGreaterThanOrEqual(
+      starsPassed * 0.999,
+    );
+    const { along } = flightBetween(earth, left, galaxy).at(0.5);
+    expect(along).toBeCloseTo(left.along / 2);
+  });
+
+  it("dims stars beside the reader only on the way, not where it starts or ends", () => {
+    expect([0, 0.5, 1].map(flight.dimsBesideAt)).toEqual([0, 1, 0]);
   });
 
   it("takes longer to go farther, and no time to stay", () => {

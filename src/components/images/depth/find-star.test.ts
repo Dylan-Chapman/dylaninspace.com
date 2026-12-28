@@ -79,6 +79,7 @@ const finderAt = (shown: Spot) =>
     projection,
     stage,
     screenPixel: () => 2,
+    dimsBeside: () => 0,
     shown,
   });
 

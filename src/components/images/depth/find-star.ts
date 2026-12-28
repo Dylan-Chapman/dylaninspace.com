@@ -20,6 +20,7 @@ export function starFinder({
   projection,
   stage,
   screenPixel,
+  dimsBeside,
   shown,
 }: {
   stars: Stars;
@@ -29,6 +30,8 @@ export function starFinder({
   stage: StageSize;
   /** How many pixels of the canvas one pixel of the page spans, which zooming the page changes. */
   screenPixel: () => number;
+  /** How much stars right beside the reader are dimmed now, from 0 to 1. */
+  dimsBeside: () => number;
   /** Where the view shows the reader now. */
   shown: Spot;
 }) {
@@ -54,6 +57,7 @@ export function starFinder({
       projection.canvasPixelsPerPhotoPixel(),
       screenPixel(),
       NOTICEABLE,
+      dimsBeside(),
     );
 
   /** Whether a star is noticeable on the photograph where it shows on the stage. */

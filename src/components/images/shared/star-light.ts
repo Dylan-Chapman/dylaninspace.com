@@ -27,6 +27,12 @@ const GLOW = 2; // the size of the glow's middle, in pixels of the screen
 const GLOW_SHARE = 0.003; // the glow's share of the light the star has gained
 const GLOW_FALLOFF = 1; // how quickly the glow fades away from the star
 
+// On a flight, a star dims once the reader has this share or less of the way
+// from Earth to it left, down to nothing at the smaller share. Less than a
+// flight leaves before the star it goes to.
+const BESIDE = 0.25;
+const BESIDE_GONE = 0.03;
+
 // Only stars drawn at least this bright (0 to 1) can be chosen, and the edge
 // of a star's light is where it becomes fainter. With fainter stars, a field
 // as crowded as the Milky Way would leave no empty sky to drag from.
@@ -153,6 +159,7 @@ export function reachOf(
   pixelsPerPixel: number,
   screenPixel: number,
   faintest: number,
+  dimsBeside = 0,
 ) {
   const edge = Math.max(faintest, 1 / 255);
   const at = star * FLOATS_PER_STAR;
@@ -163,7 +170,12 @@ export function reachOf(
     position[2] - eye[2],
   );
   const closer = Math.hypot(...position) / fromEye;
-  const brightness = vertices[at + 3] * closer ** 2;
+  const near = Math.min(
+    1,
+    Math.max(0, (1 / closer - BESIDE_GONE) / (BESIDE - BESIDE_GONE)),
+  );
+  const dimmed = 1 - dimsBeside * (1 - near * near * (3 - 2 * near));
+  const brightness = dimmed * vertices[at + 3] * closer ** 2;
   const width = vertices[at + 4];
   const gained = Math.max(1 - 1 / closer ** 2, 0);
   let reach = 0;
@@ -218,6 +230,7 @@ export const STAR_VERTEX = `#version 300 es
 uniform mat4 viewProjection;
 uniform vec3 eye;
 uniform float fade;
+uniform float dimsBeside;
 // How many pixels of the canvas one pixel of the photograph spans, for
 // something as far away as the photograph is from Earth.
 uniform float pixelsPerPixel;
@@ -239,7 +252,8 @@ out float size;
 void main() {
   gl_Position = viewProjection * vec4(position, 1.0);
   float closer = length(position) / distance(position, eye);
-  float brightness = fade * brightnessAtEarth * closer * closer;
+  float beside = 1.0 - smoothstep(${BESIDE_GONE.toFixed(2)}, ${BESIDE.toFixed(2)}, 1.0 / closer);
+  float brightness = fade * brightnessAtEarth * closer * closer * (1.0 - dimsBeside * beside);
   // A core or halo narrower than the screen can draw smoothly is drawn
   // wider, and fainter to keep the same total light.
   float wantedCore = ${CORE.toFixed(2)} * width * pixelsPerPixel;

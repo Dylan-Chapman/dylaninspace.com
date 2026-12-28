@@ -167,3 +167,19 @@ it("flies to a spot in its own time, and stops where it is when the reader moves
   flyFor(8000);
   expect(motion.wanted).toEqual(to);
 });
+
+it("flies from where the view shows the reader, past the photograph's edges if the way goes there", () => {
+  const { motion, travel, farthestLeft, step } = besideStar();
+  const { along } = motion.shown;
+  const [from, to] = [
+    { along, x: -500, y: 1750 },
+    { along: travel.alongAt(3000), x: 2400, y: 1750 },
+  ];
+  expect(from.x).toBeLessThan(farthestLeft(along));
+  motion.fly({ to, duration: 5000, at: () => from, dimsBesideAt: () => 1 });
+  expect(motion.wanted).toEqual(from);
+  step();
+  expect(motion.wanted.x).toBe(-500);
+  expect(motion.destination).toBe(to);
+  expect(motion.dimsBeside).toBe(1);
+});

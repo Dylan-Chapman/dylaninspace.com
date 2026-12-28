@@ -399,8 +399,9 @@ export function photoLabels(
       markStars();
       place();
       loadingStar = wanted;
-      const asked = ++starsAskedFor;
       choose(objects.findIndex((object) => object.simbad === view.object));
+      // Choosing the object counts as asking too, so this comes after it.
+      const asked = ++starsAskedFor;
       if (finding) {
         if (chosen < 0 && !wanted) listPicks();
         await picks.find();

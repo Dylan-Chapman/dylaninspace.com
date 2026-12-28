@@ -234,6 +234,15 @@ describe("what's worth finding", () => {
     expect(pillar).toMatchObject({ objects: ["A pillar"], outline, paper });
   });
 
+  it("says which ones stay out of the 3D view", () => {
+    const jet = { name: "A jet", why: "It's from a star.", object: "NGC 5474" };
+    const picks = picksIn(
+      [jet, { ...jet, "photograph-only": true }],
+      photograph,
+    );
+    expect(picks.map((pick) => pick.photographOnly)).toEqual([undefined, true]);
+  });
+
   it("stops the build over a name the photograph can't show", () => {
     expect(() =>
       picksIn([{ name: "A star", why: "", star: "19 Aur" }], photograph),

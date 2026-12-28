@@ -111,6 +111,16 @@ describe("how far a star's light reaches", () => {
     expect(halfway).toBeGreaterThan(fromEarth);
   });
 
+  it("fades beside the reader on a flight, but not where a flight stops", () => {
+    const vertices = starVertices(starsOf({ magnitude: 9, color: 0.9 }), ahead);
+    const reach = (lightYears: number, dimsBeside: number) =>
+      reachOf(vertices, 0, [0, 0, lightYears], 2, 1, noticeable, dimsBeside);
+    expect(reach(980, 0)).toBeGreaterThan(0);
+    expect(reach(980, 1)).toBe(0);
+    expect(reach(850, 1)).toBeLessThan(reach(850, 0));
+    expect(reach(700, 1)).toBe(reach(700, 0));
+  });
+
   it("reaches as far on the page on a screen with twice the pixels", () => {
     const vertices = starVertices(starsOf({ magnitude: 9, color: 0.9 }), ahead);
     const halfway = [0, 0, 500];

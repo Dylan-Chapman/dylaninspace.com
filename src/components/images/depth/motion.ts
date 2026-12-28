@@ -93,6 +93,7 @@ export function createMotion(
     frame = 0;
     const elapsed = last ? Math.min(now - last, 100) : 16;
     last = now;
+    const flying = flight !== undefined;
     if (coast) coastFor(coast, elapsed);
     if (glide) glideFor(glide, elapsed);
     if (flight) flyFor(flight, elapsed);
@@ -103,7 +104,7 @@ export function createMotion(
     };
     // A glide or a flight eases in and out by itself, so the view follows it
     // closely.
-    const following = Boolean(motion.held || coast || glide || flight);
+    const following = Boolean(motion.held || coast || glide || flying);
     const travelMs = following ? FOLLOW_MS : EASE_MS;
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
@@ -116,9 +117,10 @@ export function createMotion(
       before.y,
       kept,
     );
-    settle("x", before.x === insideX ? travelMs : EASE_MS, 0.02);
-    settle("y", before.y === insideY ? travelMs : EASE_MS, 0.02);
-    [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
+    settle("x", flying || before.x === insideX ? travelMs : EASE_MS, 0.02);
+    settle("y", flying || before.y === insideY ? travelMs : EASE_MS, 0.02);
+    if (!flying)
+      [shown.x, shown.y] = projection.easedWithin(before, shown, kept);
     const changing = onFrame(reducedMotion.matches ? Infinity : elapsed);
     const still = (Object.keys(wanted) as (keyof Spot)[]).every(
       (key) => wanted[key] === shown[key],
@@ -153,9 +155,12 @@ export function createMotion(
   function flyFor(current: NonNullable<typeof flight>, elapsed: number) {
     current.gone += elapsed;
     const time = current.gone / current.duration;
-    const { along, x, y } = current.at(time);
     if (time >= 1) flight = undefined;
-    moveTo(along, x, y, true);
+    // The photograph's edges only limit where a flight ends. Held to them on
+    // the way, the view would bend around them.
+    Object.assign(wanted, current.at(time));
+    onMove();
+    redraw();
   }
 
   // Earth is a stop between the trip's pace and the one past it, where on the
@@ -223,6 +228,14 @@ export function createMotion(
     /** Where the reader is headed along the way, at the end of a glide or a flight. */
     get headingTo() {
       return flight?.to.along ?? glide?.to ?? wanted.along;
+    },
+    /** Where a flight is taking the reader, or else where they want to be. */
+    get destination(): Spot {
+      return flight?.to ?? wanted;
+    },
+    /** How much stars right beside the reader are dimmed now, from 0 to 1. */
+    get dimsBeside() {
+      return flight?.dimsBesideAt(flight.gone / flight.duration) ?? 0;
     },
     /** How the reader is moving now. */
     get moment(): Moment {
@@ -355,6 +368,8 @@ export function createMotion(
       }
       coast = undefined;
       glide = undefined;
+      pause.end();
+      Object.assign(wanted, next.at(0));
       flight = { ...next, gone: 0 };
       onMove();
       redraw();
