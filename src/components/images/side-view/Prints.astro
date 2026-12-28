@@ -73,7 +73,10 @@ const copy = await getImage({
     </li>
   ))}
 </ol>
-<ol class="flex w-max min-w-full justify-center beside-stage:hidden">
+<ol
+  data-prints-row
+  class="flex w-max min-w-full justify-center beside-stage:hidden"
+>
   {prints.map((print, i) => (
     <li class="shrink-0">
       {/* The button reaches over the whole item, under the link, which a button can't hold. */}
@@ -133,6 +136,16 @@ const copy = await getImage({
 ))}
 
 <script>
+  import { scrollWithWheel } from "./row-scroll";
+
+  function scrollRows() {
+    for (const row of document.querySelectorAll<HTMLElement>(
+      "[data-prints-row]",
+    ))
+      scrollWithWheel(row);
+  }
+  document.addEventListener("astro:page-load", scrollRows);
+
   // Following a card's link changes the view, but the card would still be
   // open when the reader came back.
   function closeCardsOnLeaving() {

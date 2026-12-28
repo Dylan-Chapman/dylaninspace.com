@@ -565,6 +565,7 @@ Since nearer objects are drawn smaller, a nearby cloud can be too small to make 
 So when it cuts out more than one object, a panel shows a small print of each, nearest first, with its name, its distance and a link to its trip if it has one.
 On a screen held sideways, the prints run in one column beside the stage, so the drawing keeps as much of the width as it can.
 Otherwise they run in one low row under it that scrolls sideways, and the drawing shrinks to fit the room that leaves.
+A mouse wheel scrolls the row too, since most mice can't scroll sideways.
 Tapping a print in that row opens a card with a larger one.
 Each print is wide enough for a distance such as "11,000 light-years" to fit on one line.
 The prints come from the photograph with its stars, since removing the stars can take most of a small galaxy with them, as it does NGC 5477.
