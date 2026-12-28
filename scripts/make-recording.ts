@@ -72,7 +72,7 @@ if (isNew) {
   const recorded = fs.statSync(source).mtime;
   fs.writeFileSync(index, newEntry({ slug, recorded, shared: new Date() }));
   console.log(
-    `Started ${index} as a draft. Check the day it was recorded, which is the WAV's own date, and write what it sounds like.`,
+    `Started ${index} as a draft. Check the day it was recorded, which is the WAV's own date.`,
   );
 }
 console.log("Before publishing, listen for voices.");

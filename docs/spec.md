@@ -63,7 +63,7 @@ The concept images in `design/concepts/` were made with an image generator while
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
 - **Recordings:** every recording, newest first by when it was shared, in a list on paper over the sky, with its length.
   The section joins the navigation and the sitemap with the first published recording, so the site never shows an empty section.
-- **A recording:** a still landscape of it on the sky, which opens in the viewer and plays, then a sheet of paper with its heading, a short text, what it sounds like, the moments and how it was recorded, then any related entries and links to the newer and older recording.
+- **A recording:** a still landscape of it on the sky, which opens in the viewer and plays, then a sheet of paper with its heading, a short text, the moments and how it was recorded, then any related entries and links to the newer and older recording.
 - **Archive:** every entry under the year it was published, or for an image or a recording, the year it was first shared, on a sheet of paper for each year, with its date, whether it is writing, a photograph or a recording, a line of text and its glyph.
 
 Entries of any kind can be related, such as an essay about something noticed in a photograph.
@@ -104,8 +104,8 @@ The moments are also listed on the paper with a few words each.
 
 The text can include pictures, such as of the animal or the woods it was recorded in, with captions as in a piece.
 They go on the paper, so the drawing of the sound is still what a reader sees first.
-After the text, under "What it sounds like", a sentence or two describes the recording for someone who can't hear it.
-Every recording has this line, and lists and shared links show it too when there's no description, so a simple recording needs only it and a title.
+The page has no description of the sound, since words read as corny beside the recording itself.
+For someone who can't hear it, there's the drawing, along with any text, pictures and moments.
 The heading says when it was recorded and, when it matters, where; the place is only as exact as the photographs', such as "Oklahoma".
 The recorder, the microphones and other details come last, since they matter to the fewest readers.
 

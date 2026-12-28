@@ -398,11 +398,6 @@ const recordings = defineCollection({
     /** Where it was recorded, no more exactly than a state, such as `Oklahoma`. */
     place: z.string().optional(),
     /**
-     * What the recording sounds like, for someone who can't hear it. Lists and
-     * shared links show it too when there's no description.
-     */
-    sound: z.string(),
-    /**
      * A few moments worth pointing out, each by its time in seconds and what
      * is heard. Its name points to the loudest sound just after that time;
      * give a frequency in hertz when a different one is meant.

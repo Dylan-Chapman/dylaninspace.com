@@ -15,8 +15,6 @@ date: ${calendarDate(shared)}
 # From the WAV's own date, so check it.
 recorded: ${calendarDate(recorded)}
 audio: ./${slug}.mp3
-# What it sounds like, for someone who can't hear it.
-sound: Not written yet.
 log:
   Recorder: Olympus LS-10
 # Shown only by the dev server until this line is removed. The template,

@@ -2,8 +2,8 @@
 /**
  * The shell for a recording: a still preview of it on the sky, which opens
  * the viewer, then a sheet of paper with the heading centered at its top and,
- * in a column under it, the text, what the recording sounds like, its moments
- * and how it was recorded. The page ends with any related entries, then links
+ * in a column under it, the text, the recording's moments and how it was
+ * recorded. The page ends with any related entries, then links
  * to the newer and older recording.
  */
 import Page from "@/layouts/Page.astro";
@@ -25,16 +25,14 @@ interface Props {
   lede?: string;
   /** The entry's slug, which decides how its paper's deckled edges fall. */
   slug: string;
-  /** The line about it that shared links show. */
-  description: string;
+  /** The line about it that shared links show. Without one, they show the lede. */
+  description?: string;
   details: { recorded: Date; place?: string; date: Date; length: string };
   preview: Omit<
     ComponentProps<typeof RecordingPreview>,
     "audio" | "spectrogram"
   >;
   recording: Omit<ComponentProps<typeof RecordingViewer>, "title">;
-  /** What the recording sounds like, for someone who can't hear it. */
-  sound: string;
   /** How it was recorded, such as the recorder and the microphones. */
   log: { label: string; value: string }[];
   share?: ShareImage;
@@ -53,7 +51,6 @@ const {
   details,
   preview,
   recording,
-  sound,
   log,
   share,
   newer,
@@ -66,7 +63,7 @@ const text = (await Astro.slots.render("default")).trim();
 
 <Page
   title={title}
-  description={description}
+  description={description ?? lede}
   share={share}
   published={details.date}
 >
@@ -96,7 +93,6 @@ const text = (await Astro.slots.render("default")).trim();
       )}
       <RecordingMoments
         audio={recording.audio}
-        sound={sound}
         moments={recording.moments}
         class="reading-width mx-auto mt-16"
       />
