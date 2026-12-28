@@ -329,7 +329,7 @@ It draws with WebGL2 and no library, one file for each job:
 Recorders and phones can write details inside a file, such as the exact place, so the script copies none of them to the file the site plays.
 
 An entry gives each moment as the time and frequency where its sound is loudest.
-In the dev server, `components/recordings/moment-picker/` finds them on the spectrogram and gives the lines to paste.
+In the dev server, `components/recordings/moment-picker/` finds them on the landscape and gives the lines to paste.
 It and the photographs' outline editor share their card, in `components/common/viewer/dev/`: its switch, the lines to copy, and remembering how it was left.
 `npm run build:samples` checks that neither reaches the built site.
 

@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { heightOfFrequency } from "@/utils/frequency-scale";
-import { frontMatterOf, momentAt, viewStart } from "./picked-moments";
-
-describe("the seconds in view", () => {
-  it("have the time being played in the middle", () => {
-    expect(viewStart(30, 10, 60)).toBe(25);
-  });
-
-  it("stop at the recording's ends", () => {
-    expect(viewStart(2, 10, 60)).toBe(0);
-    expect(viewStart(59, 10, 60)).toBe(50);
-  });
-
-  it("start at the beginning of a recording shorter than the view", () => {
-    expect(viewStart(3, 10, 6)).toBe(0);
-  });
-});
+import { frontMatterOf, momentAt, withUnsaved } from "./picked-moments";
 
 describe("a picked moment", () => {
   it("is rounded to a hundredth of a second and to 10 Hz", () => {
@@ -35,18 +20,34 @@ describe("a picked moment", () => {
   });
 });
 
-it("lists the moments in order, ready to paste into the entry", () => {
-  const moments = [
-    { at: 19.33, frequency: 6300, label: "Two calls: one near, one far" },
-    { at: 1.84, frequency: 5510, label: "" },
-  ];
-  expect(frontMatterOf(moments)).toMatchInlineSnapshot(`
-    "moments:
-      - at: 1.84
-        frequency: 5510
-        label: What is heard
-      - at: 19.33
-        frequency: 6300
-        label: "Two calls: one near, one far""
-  `);
+describe("after the entry changes", () => {
+  const [old, pasted, waiting] = [1, 2, 3].map((at) => ({
+    at,
+    frequency: 1000,
+    label: `Sound ${at}`,
+  }));
+
+  it("keeps the marks that haven't been pasted yet", () => {
+    const draft = { marked: [old, pasted, waiting], before: [old] };
+    expect(withUnsaved([old, pasted], draft)).toEqual([old, pasted, waiting]);
+  });
+
+  it("leaves out a moment removed from the entry", () => {
+    const draft = { marked: [old, waiting], before: [old] };
+    expect(withUnsaved([], draft)).toEqual([waiting]);
+  });
+});
+
+it("is written ready to paste under the entry's moments", () => {
+  const label = "Two calls: one near, one far";
+  expect(frontMatterOf({ at: 19.33, frequency: 6300, label })).toBe(
+    `  - at: 19.33
+    frequency: 6300
+    label: "Two calls: one near, one far"`,
+  );
+});
+
+it("reminds you to say what is heard", () => {
+  const lines = frontMatterOf({ at: 1.84, frequency: 5510, label: " " });
+  expect(lines).toContain("label: What is heard");
 });

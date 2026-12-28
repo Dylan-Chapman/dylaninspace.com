@@ -1,4 +1,4 @@
-/** What the moment picker shows and gives: the seconds in view, and the moments as the entry's front matter. */
+/** The moments marked with the moment picker, rounded and written as front matter. */
 import { stringify } from "yaml";
 import {
   frequencyAtHeight,
@@ -13,10 +13,6 @@ export interface PickedMoment {
   label: string;
 }
 
-/** The time at the left of the view, which has the time being played in its middle except near the recording's ends. */
-export const viewStart = (playing: number, span: number, seconds: number) =>
-  Math.max(0, Math.min(playing - span / 2, seconds - span));
-
 /** A point's time and frequency, rounded as they're written in an entry. */
 export const momentAt = ({ time, frequency }: SoundPoint, seconds: number) => ({
   // A moment at the very end would have nothing to play.
@@ -27,15 +23,21 @@ export const momentAt = ({ time, frequency }: SoundPoint, seconds: number) => ({
   ),
 });
 
-/** The entry's whole list of moments, in order, with a reminder for any without a label. */
-export function frontMatterOf(moments: PickedMoment[]) {
-  if (moments.length === 0) return "";
-  const inOrder = moments
-    .toSorted((a, b) => a.at - b.at)
-    .map(({ at, frequency, label }) => ({
-      at,
-      frequency,
-      label: label.trim() || "What is heard",
-    }));
-  return stringify({ moments: inOrder }, { lineWidth: 0 }).trim();
+/** The entry's moments after it changes, with any marked earlier that aren't in it yet. */
+export function withUnsaved(
+  entry: PickedMoment[],
+  { marked, before }: { marked: PickedMoment[]; before: PickedMoment[] },
+) {
+  const isIn = (moments: PickedMoment[], { at, frequency }: PickedMoment) =>
+    moments.some((other) => other.at === at && other.frequency === frequency);
+  const unsaved = marked.filter(
+    (moment) => !isIn(before, moment) && !isIn(entry, moment),
+  );
+  return [...entry, ...unsaved];
+}
+
+/** The lines for a moment in the entry's `moments`, with a reminder if it has no label. */
+export function frontMatterOf({ at, frequency, label }: PickedMoment) {
+  const item = { at, frequency, label: label.trim() || "What is heard" };
+  return stringify([item], { lineWidth: 0 }).trimEnd().replace(/^/gm, "  ");
 }

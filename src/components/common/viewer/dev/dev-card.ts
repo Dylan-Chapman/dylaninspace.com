@@ -45,9 +45,10 @@ export function devCard(card: HTMLElement, name: string, changed: () => void) {
     },
     recall,
     remember,
-    /** Shows the lines to copy into the entry. */
+    /** Shows the lines to copy into the entry, if there are any. */
     give(text: string) {
       lines.textContent = text;
+      lines.hidden = copy.hidden = !text;
     },
   };
 }

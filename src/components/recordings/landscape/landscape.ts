@@ -120,6 +120,11 @@ export async function startLandscape(
     placeHandles(moment, pose.angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
+    // The moment picker draws over the landscape and has to follow it.
+    if (import.meta.env.DEV)
+      view.dispatchEvent(
+        new CustomEvent("landscape-drawn", { detail: moment }),
+      );
     return pose !== wanted || fading || settling || !audio.paused;
   }
 

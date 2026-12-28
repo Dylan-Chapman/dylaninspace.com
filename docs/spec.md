@@ -130,11 +130,14 @@ Where there isn't room for them all up there, as on a phone, the lower names go 
 The names fade out while the landscape closes in or zooms out, since they would fly past.
 A name's line comes down to the exact time and frequency the entry gives.
 
-In the dev server, the viewer also has a "Moments" switch, which covers the landscape with ten seconds of the spectrogram, up close, to mark the moments on.
+In the dev server, the viewer also has a "Moments" switch, which puts a crosshair on the landscape to mark the moments with.
+Its two lines follow the surface through the point under the pointer, one across every frequency at that time and one through time at that frequency.
 A click marks a sound, and a mark can be dragged; either goes to the loudest point nearby, unless Shift is held.
-Its card has a box for each moment's words, plays each one when its number is chosen, and gives the entry's whole list of moments to copy.
-It uses a flat drawing because near ridges hide those behind them in the landscape.
-What's marked stays through a reload until the entry itself changes.
+Its card has a box for each moment's words, plays each one when its number is chosen, and gives the chosen one's lines to copy into the entry, which can go in any order.
+A moment is chosen by marking it, dragging its mark or clicking into its box.
+Right-clicking locks the crosshair where it is, so the point can be checked from another side before a click marks it.
+A sound hidden behind another can be marked once time is moved back to when it was at the front, by scrolling.
+What's marked stays through a reload, and marks that aren't in the entry yet stay when it changes, so they can be pasted one at a time.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.

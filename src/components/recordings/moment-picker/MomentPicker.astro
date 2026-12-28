@@ -1,9 +1,8 @@
 ---
 /**
  * In the dev server, a card in a recording's viewer for marking moments by
- * hand: turning on "Moments" covers the landscape with a close view of the
- * spectrogram to click on, and the card gives the entry's list of moments to
- * copy.
+ * hand: turning on "Moments" puts a crosshair on the landscape to click with,
+ * and the card gives the chosen moment's lines to copy into the entry.
  */
 import DevButton from "@/components/common/viewer/dev/DevButton.astro";
 import DevCard from "@/components/common/viewer/dev/DevCard.astro";
@@ -22,20 +21,30 @@ const { spectrogram, moments } = Astro.props;
 <div
   data-moment-picker={JSON.stringify(moments)}
   data-spectrogram={spectrogram}
-  class="group/picker pointer-events-none absolute inset-0 z-10 flex cursor-auto gap-3 p-3 has-data-on:pointer-events-auto has-data-on:bg-night-950"
+  class="pointer-events-none absolute inset-0 z-10"
 >
+  <svg data-crosshair class="absolute inset-0 size-full stroke-accent"></svg>
   <DevCard
     name="Moments"
-    class="pointer-events-auto max-h-full self-start overflow-y-auto scheme-dark data-on:w-88 data-on:shrink-0"
+    class="pointer-events-auto absolute top-3 left-3 data-on:-left-84 max-h-[calc(100%-1.5rem)] cursor-auto overflow-y-auto scheme-dark data-on:w-80"
   >
-    <p class="text-sm text-ink-muted">
-      Click a sound to mark it, or drag a mark to move it. It goes to the
-      loudest point nearby unless you hold Shift. Scroll to move through time.
+    <ul class="space-y-0.5 text-sm text-ink-muted">
+      <li>Click to mark a sound, and drag a mark to move it.</li>
+      <li>Hold Shift to mark exactly where you point.</li>
+      <li>Right-click to lock the crosshair while you turn.</li>
+      <li>Scroll to move through time.</li>
+    </ul>
+    <p data-too-far class="mt-2 text-sm text-accent">
+      Turn off “Whole recording”, or scroll into it, to mark sounds.
     </p>
     <ol data-picked class="mt-3 space-y-2"></ol>
     <template data-picked-row>
-      <li class="flex items-center gap-2">
-        <DevButton data-hear title="Hear it">
+      <li class="group/moment flex items-center gap-2">
+        <DevButton
+          data-hear
+          title="Hear it"
+          class="group-data-chosen/moment:border-accent group-data-chosen/moment:text-accent"
+        >
           1
         </DevButton>
         <input
@@ -49,18 +58,14 @@ const { spectrogram, moments } = Astro.props;
         </DevButton>
       </li>
     </template>
-    <p class="mt-3 text-sm text-ink-muted">
-      Paste this over the entry's <code class="text-ink">moments</code>, or add
-      it if it has none.
+    <p data-to-copy class="mt-3 text-sm text-ink-muted">
+      Paste this under <code class="text-ink">moments:</code> in the entry, in
+      any order.
     </p>
     <DevButton slot="beside-copy" data-reset>
       Reset
     </DevButton>
   </DevCard>
-  <canvas
-    data-close-view
-    class="hidden h-full min-w-0 flex-1 cursor-crosshair touch-none group-has-data-on/picker:block"
-  ></canvas>
 </div>
 
 <script>
