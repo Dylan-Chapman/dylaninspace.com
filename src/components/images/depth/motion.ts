@@ -11,6 +11,10 @@ import type { Travel } from "./travel";
 // milliseconds, chosen by eye.
 const EASE_MS = 400;
 const FOLLOW_MS = 30;
+// When the reader takes over from a flight, the view slows at this rate, for
+// this many milliseconds, chosen by eye.
+const SLOW_MS = 110;
+const STOPPING_MS = 330;
 // A glide takes this many milliseconds for the whole trip in from the ground,
 // where the view turns and narrows at once. Past Earth it goes at a steady
 // pace, in pinches per millisecond, but faster where that would take longer
@@ -81,6 +85,9 @@ export function createMotion(
   let coast: Coast | undefined;
   let glide: Glide | undefined;
   let flight: (Flight & { gone: number }) | undefined;
+  // How many milliseconds the view still slows for after a flight, and how
+  // much stars beside the reader were dimmed when it stopped.
+  let stopping: { left: number; dimmed: number } | undefined;
   // A point the view may go past the photograph's edges to keep on the stage.
   let kept: ArrayLike<number> | undefined;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,7 +112,8 @@ export function createMotion(
     // A glide or a flight eases in and out by itself, so the view follows it
     // closely.
     const following = Boolean(motion.held || coast || glide || flying);
-    const travelMs = following ? FOLLOW_MS : EASE_MS;
+    const travelMs = stopping ? SLOW_MS : following ? FOLLOW_MS : EASE_MS;
+    if (stopping && (stopping.left -= elapsed) <= 0) stopping = undefined;
     const before = { ...shown };
     settle("along", travelMs, 5e-4);
     pause.shown(shown.along, now);
@@ -222,6 +230,9 @@ export function createMotion(
     shown,
     /** Whether a pointer is pressed on the stage, which the view follows closely. */
     held: false,
+    get flying() {
+      return flight !== undefined;
+    },
     get coasting() {
       return coast !== undefined;
     },
@@ -235,7 +246,8 @@ export function createMotion(
     },
     /** How much stars right beside the reader are dimmed now, from 0 to 1. */
     get dimsBeside() {
-      return flight?.dimsBesideAt(flight.gone / flight.duration) ?? 0;
+      if (flight) return flight.dimsBesideAt(flight.gone / flight.duration);
+      return stopping ? (stopping.dimmed * stopping.left) / STOPPING_MS : 0;
     },
     /** How the reader is moving now. */
     get moment(): Moment {
@@ -345,8 +357,8 @@ export function createMotion(
      */
     glideTo(along: number, toward?: { x: number; y: number }) {
       if (reducedMotion.matches) return motion.travelTo(along, { toward });
+      motion.stopFlying();
       coast = undefined;
-      flight = undefined;
       if (kept) motion.navigate(wanted.along, wanted.x, wanted.y);
       const to = Math.min(1, Math.max(wayStart, along));
       const pastEarth = (along: number) => pinchesAt(Math.max(0, along));
@@ -370,8 +382,24 @@ export function createMotion(
       glide = undefined;
       pause.end();
       Object.assign(wanted, next.at(0));
+      stopping = undefined;
       flight = { ...next, gone: 0 };
       onMove();
+      redraw();
+    },
+    /**
+     * Ends a flight a little farther along it, so the view slows to a stop.
+     * Comes before working out where the reader goes instead.
+     */
+    stopFlying() {
+      if (!flight) return;
+      const dimmed = motion.dimsBeside;
+      // The view already trails a flight by FOLLOW_MS, so going this much
+      // farther starts slowing from the speed it has.
+      const ahead = flight.gone + SLOW_MS - FOLLOW_MS;
+      Object.assign(wanted, flight.at(Math.min(1, ahead / flight.duration)));
+      flight = undefined;
+      stopping = { left: STOPPING_MS, dimmed };
       redraw();
     },
     /** Keeps the view moving at a speed, slowing to a stop. */

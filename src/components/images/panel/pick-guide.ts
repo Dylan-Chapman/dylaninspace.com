@@ -1,47 +1,42 @@
-/** Goes through what's worth finding in the 3D view: the list, its buttons, and flying to each pick. */
-import type { ObjectInView } from "@/utils/other-objects";
-import { pickButtons } from "../panel/pick-buttons";
+/** Goes through what's worth finding in either of the viewer's views: the list, its buttons, and going to each pick. */
 import { stepThrough } from "../shared/group";
 import type { ThingToFind } from "../shared/pick";
 import { pickList } from "../shared/pick-list";
-import type { Choices } from "./choices";
-import { spotBeforeObject, spotBeforeStars, type Around } from "./flight";
-import type { Spot } from "./projection";
+import { pickButtons } from "./pick-buttons";
 
-export function depthPicks(
+export function pickGuide(
   viewer: HTMLElement,
   listed: ThingToFind[],
   {
-    choices,
-    objects,
     choicesIn,
-    placeOf,
-    around,
-    whole,
+    offers = () => true,
     chosen,
     choose,
-    flyTo,
+    travelTo,
+    seeWhole,
     highlight,
   }: {
-    choices: Choices;
-    objects: ObjectInView[];
     /** What a pick is among what the reader can choose, the one to describe first. */
     choicesIn: (pick: ThingToFind) => number[];
-    placeOf: (choice: number) => number[];
-    around: Around;
-    /** Where the whole photograph is seen from Earth. */
-    whole: Spot;
+    /** Whether the view can show a pick. */
+    offers?: (pick: ThingToFind) => boolean;
     chosen: () => number;
     choose: (choice: number) => void;
-    flyTo: (spot: Spot) => void;
-    /** Highlights stars and objects as if they were pointed at. */
+    /** Takes the reader to stars and objects, with all of them in view. */
+    travelTo: (choices: number[]) => void;
+    /** Takes the reader back to the whole photograph. */
+    seeWhole: () => void;
+    /** Highlights stars and objects as if they were pointed at, and no others. */
     highlight: (choices: number[]) => void;
   },
 ) {
-  const offered = listed.flatMap((pick, i) => (pick.photographOnly ? [] : [i]));
-  const offeredPicks = offered.map((i) => listed[i]);
-  const found = offeredPicks.map(choicesIn);
-  const picks = pickList(offeredPicks, (pick) => found[pick] ?? []);
+  const offered = [...listed.keys()].filter((i) => offers(listed[i]));
+  const choicesOf = (pick: number) =>
+    pick in offered ? choicesIn(listed[offered[pick]]) : [];
+  const picks = pickList(
+    offered.map((i) => listed[i]),
+    choicesOf,
+  );
   let active = false;
   let pointedAt = -1;
   let stopButtons: AbortController | undefined;
@@ -50,33 +45,29 @@ export function depthPicks(
     active && chosen() >= 0 ? picks.pickOf(chosen()) : -1;
 
   function highlightNow() {
-    highlight(picks.choicesOf(pointedAt >= 0 ? pointedAt : chosenPick()));
+    highlight(choicesOf(pointedAt >= 0 ? pointedAt : chosenPick()));
   }
 
-  function spotBefore(pick: number) {
-    const found = picks.choicesOf(pick);
-    const object = objects[choices.objectOf(found[0])];
-    if (!object) return spotBeforeStars(found.map(placeOf), around);
-    const { x, y, rx, ry } = object.outline;
-    return spotBeforeObject({ x, y, size: 2 * Math.max(rx, ry) }, around);
+  function pointAt(pick: number) {
+    pointedAt = pick;
+    highlightNow();
   }
 
   function goTo(pick: number) {
-    const [first] = picks.choicesOf(pick);
-    if (first === undefined) return;
-    pointedAt = -1;
+    const choices = choicesOf(pick);
+    if (choices.length === 0) return;
+    pointAt(-1);
     // The list's buttons are gone once the panel describes the pick, so the
     // viewer's keys need the focus.
     if (chosen() < 0) viewer.focus();
-    choose(first);
-    flyTo(spotBefore(pick));
+    choose(choices[0]);
+    travelTo(choices);
   }
 
-  // Goes back to the list and the whole photograph, seen from Earth.
   function seeAll() {
     viewer.focus();
     choose(-1);
-    flyTo(whole);
+    seeWhole();
   }
 
   return {
@@ -89,8 +80,8 @@ export function depthPicks(
     /** Starts going through the list, or stops. An empty one never starts. */
     use(on: boolean) {
       active = on && picks.count > 0;
-      pointedAt = -1;
       viewer.toggleAttribute("data-worth-finding", active);
+      pointAt(-1);
       stopButtons?.abort();
       if (!active) return;
       stopButtons = new AbortController();
@@ -99,10 +90,7 @@ export function depthPicks(
         offered,
         {
           onPick: goTo,
-          onPoint(pick) {
-            pointedAt = pick;
-            highlightNow();
-          },
+          onPoint: pointAt,
           onStep: (step) => goTo(chosenPick() + step),
           onSeeAll: seeAll,
         },
@@ -115,12 +103,14 @@ export function depthPicks(
       if (pick < 0) seeAll();
       else goTo(pick);
     },
+    /** Goes back to the list and the whole photograph. */
     seeAll,
-    /** Flies to the chosen pick, if one is chosen. */
-    flyToChosen() {
+    /** Goes to the chosen pick, if one is chosen. */
+    goToChosen() {
       const pick = chosenPick();
-      if (pick >= 0) flyTo(spotBefore(pick));
+      if (pick >= 0) travelTo(choicesOf(pick));
     },
+    /** Highlights the pick pointed at in the list, or else the chosen one, so both stars of a pair stay marked. */
     highlightNow,
     /** What the panel says about a choice as something worth finding. */
     about: (choice: number) =>

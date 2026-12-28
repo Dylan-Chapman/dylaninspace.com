@@ -1,6 +1,6 @@
 /** Works out what each frame of the 3D view shows, moving there from what the last view showed when the photograph is set at another distance. */
 import { arrivalFrom, samePicture, type Shot } from "./arrival";
-import { smoothstep } from "./ease";
+import { smoothstep } from "../shared/eased";
 import { fadedToward } from "./fade";
 import type { Destination } from "./object-trip";
 import type { Projection, Spot } from "./projection";

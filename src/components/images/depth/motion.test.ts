@@ -183,3 +183,25 @@ it("flies from where the view shows the reader, past the photograph's edges if t
   expect(motion.destination).toBe(to);
   expect(motion.dimsBeside).toBe(1);
 });
+
+it("slows from a flight's speed to a stop when the reader takes over", () => {
+  const { motion, travel, projection, step } = besideStar();
+  const stage = { clientWidth: 1600, clientHeight: 800 };
+  const to = { along: travel.alongAt(3000), x: 2400, y: 1700 };
+  motion.fly(flightBetween(motion.wanted, to, { travel, projection, stage }));
+  let now = 0;
+  const frame = () => {
+    const before = motion.shown.along;
+    step((now += 16));
+    return motion.shown.along - before;
+  };
+  for (let i = 0; i < 120; i++) frame();
+  const flying = frame();
+  motion.stopFlying();
+  motion.navigate(motion.wanted.along, motion.wanted.x, motion.wanted.y);
+  const slowing = Array.from({ length: 30 }, frame);
+  expect(slowing[0]).toBeGreaterThan(flying * 0.75);
+  expect(slowing[0]).toBeLessThan(flying * 1.1);
+  expect(slowing).toEqual([...slowing].sort((a, b) => b - a));
+  expect(slowing.at(-1)).toBeLessThan(flying * 0.05);
+});

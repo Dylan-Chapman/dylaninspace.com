@@ -5,7 +5,7 @@
  */
 import type { Matrix, Point } from "@/utils/sky/chart";
 import type { TripSky } from "@/utils/sky/trip-sky";
-import { smoothstep } from "./ease";
+import { smoothstep } from "../shared/eased";
 import type { StageSize } from "./projection";
 
 // How far the hills rise above the horizon, in the view's units, at most.

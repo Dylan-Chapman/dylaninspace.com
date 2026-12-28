@@ -5,6 +5,7 @@ import { DRAG_PX, reachOf } from "../shared/pointer-reach";
 import { TRIP_NAME_TAPPED } from "../shared/viewer-gestures";
 import type { Motion } from "./motion";
 import type { Projection } from "./projection";
+import { scrollTakeover } from "./scroll-takeover";
 import type { Travel } from "./travel";
 
 // How far one pixel of scrolling travels, in the steps of `wholeWay`. Chosen
@@ -116,16 +117,22 @@ export function stageGestures(
     lookAgain();
   };
 
+  const scrollMoves = scrollTakeover();
   stage.addEventListener(
     "wheel",
     (event) => {
       event.preventDefault();
+      const unit = [1, PIXELS_PER_LINE, stage.clientHeight][event.deltaMode];
+      const pixels = event.deltaY * unit;
+      const moves = scrollMoves(pixels, event.timeStamp, motion.flying);
+      // A pinch is never a stray turn of the wheel.
+      if (!moves && !event.ctrlKey) return;
+      motion.stopFlying();
       if (event.deltaY)
         onTravel({ forward: event.deltaY < 0, at: stagePoint(event) });
-      const unit = [1, PIXELS_PER_LINE, stage.clientHeight][event.deltaMode];
       // As in the plain viewer, scrolling up goes closer.
       const sensitivity = event.ctrlKey ? TRACKPAD_PINCH : 1;
-      const zoom = event.deltaY * unit * ZOOM_PER_PIXEL * sensitivity;
+      const zoom = pixels * ZOOM_PER_PIXEL * sensitivity;
       motion.travelTo(wanted.along - zoom / travel.wholeWay, {
         anchor: stagePoint(event),
       });
@@ -197,6 +204,12 @@ export function stageGestures(
       if (Math.hypot(now.x - start.x, now.y - start.y) >= DRAG_PX)
         tapping = false;
       if (tapping) return;
+      // A flight went on while the pointer was pressed but still, so the drag
+      // starts from where it stops.
+      if (motion.flying) {
+        motion.stopFlying();
+        begin();
+      }
       if (pointers.size > 1 && start.spread > 0) {
         // The point of the photograph that was between the fingers stays
         // between them.

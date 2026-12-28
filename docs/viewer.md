@@ -178,7 +178,9 @@ In the 3D view, choosing one flies the reader there instead.
 They fly about two-thirds of the way to a star, so it brightens and stands out from the stars around it without rushing at them.
 A pair that only looks close from Earth pulls apart on the way, and one that belongs together stays together; the reader stops while both are well inside the stage.
 For a star about as far as the photographed object or behind it, they stop before the photograph blurs, and for an object, once it fills two-fifths of the view.
-The flight moves and closes in as one motion, pulling back a little between places far apart, as the photograph does; it sets off and arrives gently, and takes between about three and eight seconds, slow enough to be comfortable on a large monitor; scrolling, dragging or a key stops it.
+The flight moves and closes in as one motion, pulling back a little between places far apart, as the photograph does; it sets off and arrives gently, and takes between about three and eight seconds, slow enough to be comfortable on a large monitor.
+Scrolling, dragging, pinching, the slider or a key takes over from it, and the view slows to a stop rather than halting.
+A single turn of the wheel leaves the flight going, and so does what's left of a scroll that began before it, so only a second turn soon after takes over.
 Stars right beside the reader dim during a flight, so one doesn't flash as the reader backs away from it or passes it.
 "See all" and Escape fly back to Earth, where everything on the list is ringed on the whole photograph, and traveling back onto the trip in from the ground closes the list.
 The list is the same as the photograph's, places included, since a place lies on the flat photograph just as a galaxy does.
@@ -584,6 +586,6 @@ A star or an object chosen on the photograph is given the same way, such as `#ph
 What a link shows together adds `show` once for each of them: an object by its name, a star by its right ascension and declination, or `behind` for the galaxies behind, such as `#photograph?show=NGC%205474&show=NGC%205477`.
 The list of what's worth finding is `#photograph?worth-finding`, with the star or object chosen from it after that, as in `#photograph?worth-finding&object=NGC%205474`, and the 3D view's is `#3d?worth-finding` in the same way.
 Opening or reloading an address with one chosen shows it as closely as choosing it does, and in the 3D view the address says where a flight is going as soon as it sets off.
-What a link shows stays in the address while the labels are on, so turning the labels off brings them back after a reload too.
+What a link shows stays in the address while the labels are on, so turning the labels off brings it back after a reload too.
 With the objects labeled, either view's address ends in `labels`, such as `#photograph?labels` or `#3d?ly=3270&ra=98.0123&dec=4.9061&labels`.
 On the trip in from the ground, the address ends in `#3d?sky` on the ground, and says how far through the trip the reader is once they've started, such as `#3d?sky=0.4`, from 0 on the ground to 1 at Earth.

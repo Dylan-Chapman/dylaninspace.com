@@ -1,5 +1,5 @@
 /** How the trip in from the ground fades its parts in and out as it closes in. */
-import { smoothstep } from "./ease";
+import { smoothstep } from "../shared/eased";
 
 // The faintest stars the close-up shows.
 const FAINTEST = 6.5;

@@ -4,6 +4,7 @@ import type { ObjectInView } from "@/utils/other-objects";
 import type { PhotoFile } from "@/utils/photo-files";
 import { pixelToSky, skyToPixel } from "@/utils/stars";
 import type { DepthData } from "../shared/depth-data";
+import { pickGuide } from "../panel/pick-guide";
 import type { ThingToFind } from "../shared/pick";
 import type { View } from "../shared/view";
 import { offersTrip } from "../shared/offers-trip";
@@ -13,8 +14,7 @@ import { distanceScale } from "./distance-scale";
 import { choicesOf } from "./choices";
 import { chooseTrip, type Distances } from "./choose-trip";
 import { objectFinder } from "./find-object";
-import { depthPicks } from "./depth-picks";
-import { flightBetween } from "./flight";
+import { flightBetween, spotBeforeObject, spotBeforeStars } from "./flight";
 import { starFinder } from "./find-star";
 import { stageGestures, type Pressed } from "./gestures";
 import { goingOnFrom, type Keeping } from "./going-on";
@@ -265,20 +265,23 @@ export function openDepthView(
     signal,
   });
   const around = { travel, projection, stage: area };
-  const finding = depthPicks(viewer, scene.picks ?? [], {
-    choices,
-    objects: others,
-    choicesIn: (pick) =>
+  const listed = scene.picks ?? [];
+  const found = new Map(
+    listed.map((pick) => [
+      pick,
       [
         ...pick.objects.map(objects.named),
         ...pick.stars.map((star) => choices.ofStar(finder.on(star))),
       ].filter((choice) => choice >= 0),
-    placeOf,
-    around,
-    whole,
+    ]),
+  );
+  const finding = pickGuide(viewer, listed, {
+    choicesIn: (pick) => found.get(pick) ?? [],
+    offers: (pick) => !pick.photographOnly,
     chosen: () => chosen,
     choose,
-    flyTo,
+    travelTo: (choices) => flyTo(spotBefore(choices)),
+    seeWhole: () => flyTo(whole),
     highlight(lit) {
       marks.highlight(lit);
       motion.redraw();
@@ -468,6 +471,13 @@ export function openDepthView(
     motion.redraw();
   }
 
+  function spotBefore(picked: number[]) {
+    const object = others[choices.objectOf(picked[0])];
+    if (!object) return spotBeforeStars(picked.map(placeOf), around);
+    const { x, y, rx, ry } = object.outline;
+    return spotBeforeObject({ x, y, size: 2 * Math.max(rx, ry) }, around);
+  }
+
   // From where the view shows the reader, since choosing something can already
   // have moved where they want to be.
   function flyTo(spot: Spot) {
@@ -585,7 +595,7 @@ export function openDepthView(
     }
     if (jump) motion.jump();
     // A view that goes on from another already is where it should be.
-    if (!place && !(jump && departure)) finding.flyToChosen();
+    if (!place && !(jump && departure)) finding.goToChosen();
   }
 
   const resizes = new ResizeObserver(() => {

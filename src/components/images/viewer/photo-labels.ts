@@ -6,7 +6,7 @@ import type { View } from "../shared/view";
 import { canPointInside, ringAround, smallestAt } from "../shared/outline";
 import { stepThrough, type SkyPoint } from "../shared/group";
 import { labelChoices } from "../panel/label-choices";
-import { pickButtons } from "../panel/pick-buttons";
+import { pickGuide } from "../panel/pick-guide";
 import { pointOn } from "../shared/point-on";
 import { reachOf } from "../shared/pointer-reach";
 import { photoGroup } from "./photo-group";
@@ -49,21 +49,22 @@ export function photoLabels(
     },
   });
   const panel = photoPanel(dialog, () =>
-    findingWorth ? stopFinding() : choose(-1),
+    finding.active ? stopFinding() : choose(-1),
   );
 
   const { ofStar, starOf, objectOf } = choiceNumbers(objects.length);
   const picks = photoPicks(dialog, objects, stars, ofStar);
-  // Whether the reader is going through what's worth finding, and what stops
-  // the panel's buttons for it.
-  let findingWorth = false;
-  let stopButtons: AbortController | undefined;
-  const allPicks = Array.from({ length: picks.count }, (_, pick) => pick);
+  const finding = pickGuide(dialog, picks.listed, {
+    choicesIn: picks.choicesIn,
+    chosen: () => chosen,
+    choose,
+    travelTo: (choices) => zoom.travelTo(zoom.lookAt(choices.map(middleOf))),
+    seeWhole: () => zoom.travelTo(),
+    highlight,
+  });
   let chosen = -1;
   let hovered = -1;
-  // The pick pointed at in the list, and everything that's part of it or of the
-  // pick chosen, so both stars of a pair stay marked.
-  let pointedPick = -1;
+  // What's marked as if it were pointed at, for what's worth finding.
   let highlighted: number[] = [];
   // A star the address chose that's still being found, and a count of the
   // stars asked for, so one found after another was chosen is dropped.
@@ -156,10 +157,9 @@ export function photoLabels(
     return smallestAt(outlines, [point.x, point.y], reach, stage);
   }
 
-  function highlightPick() {
-    const chosenPick = findingWorth && chosen >= 0 ? picks.pickOf(chosen) : -1;
+  function highlight(choices: number[]) {
     for (const choice of highlighted) mark(choice, "data-hovered", false);
-    highlighted = picks.choicesOf(pointedPick >= 0 ? pointedPick : chosenPick);
+    highlighted = choices;
     for (const choice of [hovered, ...highlighted])
       mark(choice, "data-hovered", true);
     markStars();
@@ -233,7 +233,7 @@ export function photoLabels(
     );
     mark(hovered, "data-hovered", false);
     hovered = choice;
-    highlightPick();
+    finding.highlightNow();
     stage.style.cursor = choice >= 0 ? "pointer" : "";
     if (renaming) place();
   }
@@ -247,16 +247,16 @@ export function photoLabels(
     mark(chosen, "data-chosen", false);
     chosen = choice;
     mark(chosen, "data-chosen", true);
-    highlightPick();
+    finding.highlightNow();
     place();
     const object = objectOf(choice);
     labeling.offer(objects[object]?.place ? undefined : objects[object]);
     onChoose();
     const stillChosen = () => chosen === choice;
-    const pick = findingWorth ? picks.about(picks.pickOf(choice)) : undefined;
+    const pick = finding.about(choice);
     if (choice < 0) {
       // The panel waits, open, for a pick the address chose.
-      if (!findingWorth) panel.close();
+      if (!finding.active) panel.close();
       else if (!loadingStar) listPicks();
     } else if (object >= 0)
       panel.showObject(objects[object], stillChosen, pick);
@@ -270,53 +270,12 @@ export function photoLabels(
   }
 
   function listPicks() {
-    panel.showPicks(() => findingWorth && chosen < 0);
+    panel.showPicks(() => finding.active && chosen < 0);
     zoom.prepareFor(zoom.lookAt([{ x: 0, y: 0 }]).scale);
   }
 
-  function findWorth(on: boolean) {
-    findingWorth = on;
-    dialog.toggleAttribute("data-worth-finding", on);
-    stopButtons?.abort();
-    if (!on) return;
-    stopButtons = new AbortController();
-    pickButtons(
-      dialog,
-      allPicks,
-      {
-        onPick: goToPick,
-        onPoint: pointAtPick,
-        onStep: (step) => goToPick(picks.pickOf(chosen) + step),
-        onSeeAll: seeAll,
-      },
-      stopButtons.signal,
-    );
-  }
-
-  function pointAtPick(pick: number) {
-    pointedPick = pick;
-    highlightPick();
-  }
-
-  function goToPick(pick: number) {
-    const choices = picks.choicesOf(pick);
-    if (choices.length === 0) return;
-    pointAtPick(-1);
-    // The list's buttons are gone once the panel describes the pick, so the
-    // viewer's keys need the focus.
-    if (chosen < 0) dialog.focus();
-    choose(choices[0]);
-    zoom.travelTo(zoom.lookAt(choices.map(middleOf)));
-  }
-
-  function seeAll() {
-    dialog.focus();
-    choose(-1);
-    zoom.travelTo();
-  }
-
   function stopFinding() {
-    findWorth(false);
+    finding.use(false);
     group.show(undefined);
     if (chosen >= 0) return choose(-1);
     markStars();
@@ -363,13 +322,13 @@ export function photoLabels(
   return {
     /** Whether there's something to deselect or close: what's chosen, or the list of what's worth finding. */
     get chosen() {
-      return chosen >= 0 || findingWorth;
+      return chosen >= 0 || finding.active;
     },
 
     /** What the photograph shows: the group, and the object or star chosen. */
     view(): View {
       const view: View = {};
-      if (findingWorth) view.worthFinding = true;
+      if (finding.active) view.worthFinding = true;
       else if (group.group) view.group = group.group;
       const object = objectOf(chosen);
       const star = starOf(chosen);
@@ -393,16 +352,15 @@ export function photoLabels(
      */
     async showView(view: View) {
       const wanted = stars && !view.object ? view.star : undefined;
-      const finding = Boolean(view.worthFinding) && picks.count > 0;
-      findWorth(finding);
-      group.show(finding ? picks.group : view.group);
+      finding.use(Boolean(view.worthFinding));
+      group.show(finding.active ? finding.group : view.group);
       markStars();
       place();
       loadingStar = wanted;
       choose(objects.findIndex((object) => object.simbad === view.object));
       // Choosing the object counts as asking too, so this comes after it.
       const asked = ++starsAskedFor;
-      if (finding) {
+      if (finding.active) {
         if (chosen < 0 && !wanted) listPicks();
         await picks.find();
         if (asked !== starsAskedFor) return;
@@ -413,9 +371,7 @@ export function photoLabels(
         loadingStar = undefined;
         if (star >= 0) choose(ofStar(star));
       }
-      const pick = finding ? picks.pickOf(chosen) : -1;
-      if (pick >= 0)
-        zoom.travelTo(zoom.lookAt(picks.choicesOf(pick).map(middleOf)));
+      finding.goToChosen();
     },
 
     /**
@@ -424,10 +380,7 @@ export function photoLabels(
      * group, and otherwise every labeled object, then the group's stars.
      */
     next(step: 1 | -1) {
-      if (findingWorth) {
-        const pick = stepThrough(allPicks, picks.pickOf(chosen), step);
-        return pick < 0 ? seeAll() : goToPick(pick);
-      }
+      if (finding.active) return finding.step(step);
       const marked = showing()
         ? objects.flatMap(({ place }, object) => (place ? [] : [object]))
         : group.objects;
@@ -437,8 +390,8 @@ export function photoLabels(
 
     /** Goes back a step: from one worth finding to the list, or from anything else to nothing chosen. */
     deselect() {
-      if (!findingWorth) choose(-1);
-      else if (chosen >= 0) seeAll();
+      if (!finding.active) choose(-1);
+      else if (chosen >= 0) finding.seeAll();
       else stopFinding();
     },
 
@@ -455,8 +408,7 @@ export function photoLabels(
       mark(chosen, "data-chosen", false);
       chosen = -1;
       hover(-1);
-      pointAtPick(-1);
-      findWorth(false);
+      finding.use(false);
       group.show(undefined);
       markStars();
       place();

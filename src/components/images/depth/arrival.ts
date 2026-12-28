@@ -1,6 +1,6 @@
 /** Moves the view when the photograph is set at another distance, or opened on another trip's place. */
 import type { ObjectInView } from "@/utils/other-objects";
-import { smoothstep } from "./ease";
+import { smoothstep } from "../shared/eased";
 
 // How long the move takes, in milliseconds, and how long when the reader also
 // goes a long way past the stars. Chosen by eye.

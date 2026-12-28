@@ -73,6 +73,7 @@ export function viewKeys(
           ArrowDown: -1,
         });
       }
+      if (event.key in travelBy || event.key in across) motion.stopFlying();
       if (event.key in travelBy) {
         steering.stepTo(
           wanted.along + (travelBy[event.key] * KEY_ZOOM) / travel.wholeWay,

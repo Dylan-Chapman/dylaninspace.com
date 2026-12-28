@@ -6,6 +6,7 @@ import {
   type PhotographedStar,
   type Stars,
 } from "@/utils/stars";
+import { smoothstep } from "./eased";
 
 // Measured on the Rosette's processed photograph: a narrow core and a faint
 // wide halo, matched to each star's total light.
@@ -170,11 +171,8 @@ export function reachOf(
     position[2] - eye[2],
   );
   const closer = Math.hypot(...position) / fromEye;
-  const near = Math.min(
-    1,
-    Math.max(0, (1 / closer - BESIDE_GONE) / (BESIDE - BESIDE_GONE)),
-  );
-  const dimmed = 1 - dimsBeside * (1 - near * near * (3 - 2 * near));
+  const dimmed =
+    1 - dimsBeside * (1 - smoothstep(BESIDE_GONE, BESIDE, 1 / closer));
   const brightness = dimmed * vertices[at + 3] * closer ** 2;
   const width = vertices[at + 4];
   const gained = Math.max(1 - 1 / closer ** 2, 0);

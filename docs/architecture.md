@@ -35,22 +35,22 @@ src/components/images/     an image's page: the image card, the list of images (
                            the observation log.
                            finder-chart/ holds the finder chart's two panels and what they share.
                            viewer/ holds the viewer a photograph opens in, and switches to the 3D
-                           view, which loads only when it's opened. photo-picks.ts goes through
-                           what's worth finding, and photo-journey.ts works out how close
-                           the photograph goes to each and how long it takes.
+                           view, which loads only when it's opened. photo-journey.ts works out how
+                           close the photograph goes to something worth finding, and how long it takes.
                            depth/ holds the 3D view, including the trip in from the ground, with each
-                           part's markup in a component beside its script. depth-picks.ts goes through
-                           what's worth finding there, and flight.ts works out where the reader flies
-                           to see it.
+                           part's markup in a component beside its script. flight.ts works out where
+                           the reader flies to see something worth finding.
                            panel/ holds the panel that describes a chosen star or object.
+                           pick-guide.ts goes through what's worth finding, for either view.
                            side-view/ holds the viewer's side view, which the reader can turn.
                            shared/ holds what more than one of these folders uses: the viewer's
                            address and hints, the way from one look at the photograph to another, the
                            numbering and finding of what the reader can choose, rings and names, the
-                           stars and how they're drawn, and star-description/, which writes the panel's sentences and details about
-                           a star, one module for each thing it describes. kinds.ts holds all the
-                           wording for each kind of star, and summary.ts puts the sentences in order
-                           and leaves out what another one already says
+                           stars and how they're drawn, and star-description/, which writes the
+                           panel's sentences and details about a star, one module for
+                           each thing it describes. kinds.ts holds all the wording for each kind of
+                           star, and summary.ts puts the sentences in order and leaves out what
+                           another one already says
 src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
                            moments. landscape/ holds the recording drawn in 3D, which loads only
                            when the viewer opens, and the still drawing for the preview

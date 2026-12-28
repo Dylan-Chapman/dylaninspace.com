@@ -6,11 +6,12 @@
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 
-const STEPS = [
-  { step: -1, label: "Previous one worth finding", Icon: ChevronLeft },
-  { step: 1, label: "Next one worth finding", Icon: ChevronRight },
-];
-const [previous, next] = STEPS;
+const previous = {
+  step: -1,
+  label: "Previous one worth finding",
+  Icon: ChevronLeft,
+};
+const next = { step: 1, label: "Next one worth finding", Icon: ChevronRight };
 ---
 
 <div

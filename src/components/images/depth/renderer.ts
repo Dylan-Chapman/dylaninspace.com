@@ -211,19 +211,17 @@ export function createRenderer(
     // Seen from the photograph's own origin, a distant light is as bright as
     // from Earth wherever the reader is, and it grows with the photograph.
     function useDistantLights() {
-      gl.useProgram(starProgram.program);
-      gl.uniform1f(starProgram.uniforms("dimsBeside"), 0);
       useLights(
         distantLightShape,
         photoProjection,
         [0, 0, 0],
         canvas.width / canvas.clientWidth / photo.scale,
+        0,
       );
     }
 
     function useStars() {
-      useLights(starShape, viewProjection, eye, pixelsPerPixel);
-      gl.uniform1f(starProgram.uniforms("dimsBeside"), dimsBeside);
+      useLights(starShape, viewProjection, eye, pixelsPerPixel, dimsBeside);
     }
 
     function useLights(
@@ -231,6 +229,7 @@ export function createRenderer(
       projection: Float32Array,
       from: number[],
       canvasPixelsPerPixel: number,
+      dimmed: number,
     ) {
       // Each star brightens what's behind it by its share of the room left
       // before white, as the measured stars on the photograph do.
@@ -243,6 +242,7 @@ export function createRenderer(
       );
       gl.uniform3fv(starProgram.uniforms("eye"), from);
       gl.uniform1f(starProgram.uniforms("fade"), fade);
+      gl.uniform1f(starProgram.uniforms("dimsBeside"), dimmed);
       gl.uniform1f(
         starProgram.uniforms("pixelsPerPixel"),
         canvasPixelsPerPixel,

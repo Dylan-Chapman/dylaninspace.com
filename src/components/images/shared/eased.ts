@@ -1,4 +1,4 @@
-/** Paces a journey in either of the viewer's views, so it's comfortable to watch. */
+/** Turns even steps into ones that start and end gently. */
 
 // How much of a journey is spent speeding up, and as much slowing down.
 const RAMP = 0.25;
@@ -11,3 +11,9 @@ export function eased(time: number): number {
   const turn = Math.PI / RAMP;
   return (pace * (time - Math.sin(turn * time) / turn)) / 2;
 }
+
+/** Goes smoothly from 0 to 1 as `value` goes from `from` to `to`, starting and ending gently. */
+export const smoothstep = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
