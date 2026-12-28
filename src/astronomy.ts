@@ -358,6 +358,7 @@ export function sideViewOf(image: ImageEntry): SideViewData | undefined {
     hideStars,
     layers,
     photograph: depth?.starless ?? photograph,
+    withStars: photograph,
     file: photographFileOf(image),
     width: photograph.width,
     height: photograph.height,

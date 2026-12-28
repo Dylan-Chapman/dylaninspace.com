@@ -28,7 +28,7 @@ const {
   about,
   alt,
   turn = USUAL_TURN,
-  photograph,
+  withStars,
   width,
   height,
   angle,
@@ -43,7 +43,6 @@ const caption = sideCaption(data.kind);
 const imageHref = (name: string | number) => `${images}/${name}.webp`;
 const prints = printedObjects(
   objects.map((object, i) => ({ ...object, main: i === 0 })),
-  width,
 );
 const keys = "side-view-keys";
 ---
@@ -142,7 +141,7 @@ const keys = "side-view-keys";
     class="relative z-10 shrink-0 border-rule see-through beside-stage:w-max beside-stage:overflow-y-auto beside-stage:border-l under-stage:overflow-x-auto under-stage:border-t"
   >
     <Prints
-      photograph={photograph}
+      photograph={withStars}
       width={width}
       height={height}
       objects={prints}

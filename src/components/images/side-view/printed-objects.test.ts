@@ -29,8 +29,7 @@ describe("shareInside", () => {
 });
 
 describe("printedObjects", () => {
-  // As on the Flaming Star's photograph, 8,588 pixels wide.
-  const width = 8588;
+  // As on the Flaming Star's photograph.
   const main = {
     name: "Flaming Star Nebula",
     main: true,
@@ -53,29 +52,15 @@ describe("printedObjects", () => {
   };
 
   it("leaves out an object mostly inside a larger one's outline", () => {
-    expect(printedObjects([main, ic410, ngc1893, ngc1931], width)).toEqual([
+    expect(printedObjects([main, ic410, ngc1893, ngc1931])).toEqual([
       main,
       ic410,
       ngc1931,
     ]);
   });
 
-  it("leaves out an object too small to show in a print", () => {
-    const smudge = {
-      name: "NGC 5477",
-      main: false,
-      outline: circle(1178, 334, 13),
-    };
-    const pinwheel = {
-      name: "Pinwheel Galaxy",
-      main: true,
-      outline: circle(947, 733, 234),
-    };
-    expect(printedObjects([pinwheel, smudge], 2000)).toEqual([pinwheel]);
-  });
-
   it("always prints the photographed object", () => {
     const small = { ...ngc1893, main: true };
-    expect(printedObjects([small, ic410], width)).toEqual([small, ic410]);
+    expect(printedObjects([small, ic410])).toEqual([small, ic410]);
   });
 });

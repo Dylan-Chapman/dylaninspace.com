@@ -1,10 +1,7 @@
-/** Chooses which objects the side view prints: those large enough to show, and not mostly inside a larger one's outline. */
+/** Chooses which objects the side view prints: those not mostly inside a larger one's outline. */
 import { inRadians, isInside } from "../shared/outline";
 import type { Outline } from "./turned-view";
 
-// An outline narrower than this share of the photograph's width shows little
-// more than a smudge in a print. Matched to NGC 5477 beside the Pinwheel.
-const NARROWEST = 0.02;
 // An object with more than this share of its outline inside a larger one's
 // shows almost the same part of the photograph, as NGC 1893 does in IC 410.
 const MOSTLY_INSIDE = 0.5;
@@ -35,14 +32,11 @@ const areaOf = ({ rx, ry }: Outline) => rx * ry;
 
 /**
  * The objects that get a print, from those the side view cuts out of a
- * photograph `width` pixels wide. The photographed object always gets one.
+ * photograph. The photographed object always gets one.
  */
 export function printedObjects<T extends { outline: Outline; main: boolean }>(
   objects: T[],
-  width: number,
 ) {
-  const largeEnough = ({ outline }: T) =>
-    2 * Math.max(outline.rx, outline.ry) >= NARROWEST * width;
   const mostlyInsideAnother = ({ outline }: T) =>
     objects.some(
       (other) =>
@@ -50,7 +44,6 @@ export function printedObjects<T extends { outline: Outline; main: boolean }>(
         shareInside(outline, other.outline) > MOSTLY_INSIDE,
     );
   return objects.filter(
-    (object) =>
-      object.main || (largeEnough(object) && !mostlyInsideAnother(object)),
+    (object) => object.main || !mostlyInsideAnother(object),
   );
 }

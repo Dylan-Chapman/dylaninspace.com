@@ -7,6 +7,11 @@ const SKY_AROUND = 1.15;
 // A print is at most this much longer one way than the other, so a long,
 // thin object still gets a print that reads as a photograph.
 const LONGEST = 1.5;
+// A print shows at least this share of the photograph's width each way, so a
+// tiny object is shown small, with the sky around it, rather than enlarged
+// into a blur. Matched to NGC 5477 beside the Pinwheel, to show it at about
+// the same scale as the galaxies next to it.
+const SMALLEST = 0.0275;
 
 /**
  * The rectangle around an outline, in the photograph's pixels, trimmed where
@@ -32,7 +37,12 @@ export function printCrop(
     Math.max(middle - size / 2, 0),
     Math.min(middle + size / 2, length),
   ];
-  const [left, right] = span(x, Math.max(across, down / LONGEST), width);
-  const [top, bottom] = span(y, Math.max(down, across / LONGEST), height);
+  const least = SMALLEST * width;
+  const [left, right] = span(x, Math.max(across, down / LONGEST, least), width);
+  const [top, bottom] = span(
+    y,
+    Math.max(down, across / LONGEST, least),
+    height,
+  );
   return { x: left, y: top, width: right - left, height: bottom - top };
 }

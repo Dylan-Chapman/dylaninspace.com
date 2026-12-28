@@ -32,6 +32,16 @@ describe("printCrop", () => {
     expect(round(crop)).toEqual({ x: 655, y: 570, width: 690, height: 460 });
   });
 
+  it("shows a tiny object small, with more of the sky around it", () => {
+    const crop = printCrop(
+      { x: 1178, y: 334, rx: 13, ry: 9, rotation: 0 },
+      2000,
+      1508,
+    );
+    expect(crop.width).toBeGreaterThan(4 * 13);
+    expect(crop.height).toBe(crop.width);
+  });
+
   it("trims the print where the outline reaches an edge", () => {
     const crop = printCrop(
       { x: 50, y: 2980, rx: 100, ry: 100, rotation: 0 },
