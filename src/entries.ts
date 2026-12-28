@@ -111,6 +111,10 @@ export function neighborsOf<T extends Entry>(
   return { newer: link(list[i - 1]), older: link(list[i + 1]) };
 }
 
+/** The line about a recording in lists and shared links: its description, or else what it sounds like. */
+export const recordingSummary = ({ data }: Recording) =>
+  data.description ?? data.sound;
+
 const KINDS = {
   writing: "Writing",
   images: "Photograph",
@@ -166,7 +170,7 @@ export async function archive() {
       date: recording.data.date,
       kind: kindOf(recording),
       length: lengthOf(recording),
-      excerpt: recording.data.description,
+      excerpt: recordingSummary(recording),
       glyph: glyphOf(recording),
     })),
   ];

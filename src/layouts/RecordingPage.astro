@@ -25,8 +25,9 @@ interface Props {
   lede?: string;
   /** The entry's slug, which decides how its paper's deckled edges fall. */
   slug: string;
-  description?: string;
-  details: { recorded: Date; place: string; date: Date; length: string };
+  /** The line about it that shared links show. */
+  description: string;
+  details: { recorded: Date; place?: string; date: Date; length: string };
   preview: Omit<
     ComponentProps<typeof RecordingPreview>,
     "audio" | "spectrogram"
@@ -65,7 +66,7 @@ const text = (await Astro.slots.render("default")).trim();
 
 <Page
   title={title}
-  description={description ?? lede}
+  description={description}
   share={share}
   published={details.date}
 >

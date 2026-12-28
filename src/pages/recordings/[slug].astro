@@ -14,6 +14,7 @@ import {
   neighborsOf,
   recordingHref,
   recordings,
+  recordingSummary,
   relatedEntries,
   type Recording,
 } from "@/entries";
@@ -33,7 +34,6 @@ const { recording, newer, older } = Astro.props as {
 const {
   title,
   subtitle,
-  description,
   date,
   recorded,
   place,
@@ -52,7 +52,7 @@ Astro.locals.inRecording = { seconds };
   slug={recording.id}
   title={title}
   lede={subtitle}
-  description={description}
+  description={recordingSummary(recording)}
   details={{ recorded, place, date, length: lengthOf(recording) }}
   preview={{
     drawings: {

@@ -396,8 +396,11 @@ const recordings = defineCollection({
     /** The day it was recorded. */
     recorded: z.coerce.date(),
     /** Where it was recorded, no more exactly than a state, such as `Oklahoma`. */
-    place: z.string(),
-    /** What the recording sounds like, for someone who can't hear it. */
+    place: z.string().optional(),
+    /**
+     * What the recording sounds like, for someone who can't hear it. Lists and
+     * shared links show it too when there's no description.
+     */
     sound: z.string(),
     /**
      * A few moments worth pointing out, each by its time in seconds and what

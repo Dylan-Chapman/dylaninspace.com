@@ -3,7 +3,7 @@ import IndexPage from "@/layouts/IndexPage.astro";
 import Paper from "@/components/common/Paper.astro";
 import EmptyState from "@/components/common/EmptyState.astro";
 import EntryList from "@/components/entries/EntryList.astro";
-import { recordingHref, recordings, tagsOf } from "@/entries";
+import { recordingHref, recordings, recordingSummary, tagsOf } from "@/entries";
 import { lengthOf } from "@/recording-files";
 
 const entries = (await recordings()).map((recording) => ({
@@ -12,7 +12,7 @@ const entries = (await recordings()).map((recording) => ({
   kind: tagsOf(recording),
   date: recording.data.date,
   length: lengthOf(recording),
-  description: recording.data.description,
+  description: recordingSummary(recording),
 }));
 ---
 
