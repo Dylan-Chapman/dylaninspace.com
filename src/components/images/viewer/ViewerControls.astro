@@ -69,22 +69,22 @@ const SHOWN_ONLY = {
       <dt>
         <kbd>0</kbd>
       </dt>
-      <dd>Fit it to the screen</dd>
+      <dd>Fit to the screen</dd>
       <dt>
         <kbd>1</kbd>
       </dt>
-      <dd>Show it at actual size</dd>
+      <dd>Zoom to actual size</dd>
       {/* The photograph marks objects, and stars when it has the 3D view's data. */}
       {(objects || depth) && (
         <>
           <dt>
             <kbd>N</kbd>
           </dt>
-          <dd>Choose the next marked one</dd>
+          <dd>Next label</dd>
           <dt>
             <kbd>Shift</kbd> <kbd>N</kbd>
           </dt>
-          <dd>Choose the one before</dd>
+          <dd>Previous label</dd>
         </>
       )}
     </div>
@@ -103,11 +103,11 @@ const SHOWN_ONLY = {
         <dt>
           <kbd>N</kbd>
         </dt>
-        <dd>Choose the next {choosable(objects)}</dd>
+        <dd>Next {choosable(objects)}</dd>
         <dt>
           <kbd>Shift</kbd> <kbd>N</kbd>
         </dt>
-        <dd>Choose the one before</dd>
+        <dd>Previous {choosable(objects)}</dd>
         <dt>
           <kbd>Home</kbd>
         </dt>
@@ -115,7 +115,7 @@ const SHOWN_ONLY = {
         <dt>
           <kbd>End</kbd>
         </dt>
-        <dd>Travel all the way</dd>
+        <dd>Travel all the way in</dd>
       </div>
     )}
     {side && (
