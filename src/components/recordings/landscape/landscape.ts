@@ -163,7 +163,7 @@ function drawnWhileInView(view: HTMLElement, draw: () => boolean) {
   return drawSoon;
 }
 
-/** Puts the frame on the small drawing around the part the landscape shows. */
+/** Puts the frame on the timeline around the part the landscape shows. */
 function placeFrame(
   frame: HTMLElement,
   { edge, span, frequencies }: Moment,

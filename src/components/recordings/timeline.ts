@@ -1,12 +1,10 @@
-/** Lets the reader move through a recording on the slider over its small drawing. */
-import { isPlainKey } from "@/components/common/viewer/viewer-keys";
+/** Lets the reader move through a recording, on its timeline or with the arrow keys. */
+import { isForViewer } from "./arrow-keys";
 
 const SECONDS_PER_KEY = 5;
 const KEYS: Record<string, number> = {
   ArrowLeft: -SECONDS_PER_KEY,
-  ArrowDown: -SECONDS_PER_KEY,
   ArrowRight: SECONDS_PER_KEY,
-  ArrowUp: SECONDS_PER_KEY,
 };
 
 // A hand moves the mouse a little as it clicks.
@@ -17,7 +15,11 @@ const PIXELS_BEFORE_DRAG = 4;
  * recording is paused or playing as it was before, so a reader can look
  * through a paused one.
  */
-export function timeSlider(slider: HTMLInputElement, audio: HTMLAudioElement) {
+export function followTimeline(
+  viewer: HTMLElement,
+  slider: HTMLInputElement,
+  audio: HTMLAudioElement,
+) {
   let press: { x: number; dragged: boolean; resumes: boolean } | undefined;
 
   slider.addEventListener("input", () => {
@@ -46,9 +48,9 @@ export function timeSlider(slider: HTMLInputElement, audio: HTMLAudioElement) {
     if (!press?.dragged) void audio.play();
   });
 
-  slider.addEventListener("keydown", (event) => {
+  viewer.addEventListener("keydown", (event) => {
     const step = KEYS[event.key];
-    if (!step || !isPlainKey(event)) return;
+    if (!step || event.shiftKey || !isForViewer(event)) return;
     event.preventDefault();
     const time = audio.currentTime + step;
     audio.currentTime = Math.min(Number(slider.max), Math.max(0, time));

@@ -1,8 +1,8 @@
 ---
 /**
- * The controls along the bottom of a recording's viewer, with a small drawing
- * of the whole recording that's also its slider. On a narrow screen the
- * drawing has a row of its own.
+ * The controls along the bottom of a recording's viewer, with its timeline, a
+ * slider over a small drawing of the whole recording. On a narrow screen the
+ * timeline has a row of its own.
  */
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -14,7 +14,7 @@ interface Props {
   overview: string;
   /** How long the recording is. */
   seconds: number;
-  /** The moments to mark above the drawing, by their times in seconds. */
+  /** The moments to mark above the timeline, by their times in seconds. */
   moments: { at: number }[];
 }
 
@@ -63,7 +63,7 @@ const { overview, seconds, moments } = Astro.props;
       max={seconds}
       step="any"
       value="0"
-      aria-label="Time in the recording"
+      aria-label="Timeline"
       data-seek
     />
   </div>

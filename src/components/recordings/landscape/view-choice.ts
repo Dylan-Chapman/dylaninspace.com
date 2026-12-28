@@ -1,5 +1,5 @@
-/** Turns the landscape by its view buttons, by dragging it or with the arrow keys. */
-import { isViewerKey } from "@/components/common/viewer/viewer-keys";
+/** Turns the landscape by its view buttons, by dragging it or with Shift and the arrow keys. */
+import { isForViewer } from "../arrow-keys";
 import { turnedBy, VIEWS, type Angles } from "./camera";
 
 const RADIANS_PER_PIXEL = 0.006;
@@ -60,7 +60,7 @@ export function viewChoice(
 
   viewer.addEventListener("keydown", (event) => {
     const turn = KEYS[event.key];
-    if (!turn || !isViewerKey(event)) return;
+    if (!turn || !event.shiftKey || !isForViewer(event)) return;
     event.preventDefault();
     turnTo(turnedBy(anglesNow(), turn));
   });

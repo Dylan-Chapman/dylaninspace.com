@@ -27,18 +27,12 @@ const LANDSCAPE_ONLY = "contents group-data-flat/recording:hidden";
         </>
       )}
     </div>
-    <dt>Click the small drawing</dt>
+    <dt>Click the timeline</dt>
     <dd>Play from there</dd>
     <dt>Drag along it</dt>
     <dd>Move through the recording</dd>
   </Fragment>
   <Fragment slot="keyboard">
-    <div class={LANDSCAPE_ONLY}>
-      <dt>
-        <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
-      </dt>
-      <dd>Turn the landscape</dd>
-    </div>
     <dt>
       <kbd>Space</kbd>
     </dt>
@@ -46,6 +40,12 @@ const LANDSCAPE_ONLY = "contents group-data-flat/recording:hidden";
     <dt>
       <kbd>←</kbd> <kbd>→</kbd>
     </dt>
-    <dd>Move 5 seconds, once you’ve chosen the small drawing</dd>
+    <dd>Go back or forward 5 seconds</dd>
+    <div class={LANDSCAPE_ONLY}>
+      <dt>
+        <kbd>Shift</kbd> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
+      </dt>
+      <dd>Turn the landscape</dd>
+    </div>
   </Fragment>
 </ControlsCard>

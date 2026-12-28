@@ -537,7 +537,7 @@
 }
 
 /*
- * The slider laid over a recording's overview. Only its handle shows, as a
+ * The slider laid over a recording's timeline. Only its handle shows, as a
  * line as tall as the drawing. Each browser needs its own rule for the
  * handle, since one that doesn't know a selector drops the whole rule.
  */

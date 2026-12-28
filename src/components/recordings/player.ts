@@ -1,6 +1,6 @@
-/** Runs a recording's play button, its volume and the slider over the whole recording. */
+/** Runs a recording's play button, its volume and its timeline. */
 import { clockTime } from "@/utils/format";
-import { timeSlider } from "./time-slider";
+import { followTimeline } from "./timeline";
 
 /** Finds the controls in a recording's viewer. */
 export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
@@ -51,7 +51,7 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
     if (!event.repeat) playOrPause();
   });
 
-  timeSlider(slider, audio);
+  followTimeline(viewer, slider, audio);
 
   const volume = viewer.querySelector<HTMLElement>("[data-volume]")!;
   const volumeSlider = volume.querySelector("input")!;

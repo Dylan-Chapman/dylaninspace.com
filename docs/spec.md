@@ -117,16 +117,17 @@ Back, Escape and "Close" close it, stop the sound and return the reader to their
 Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.
 
 It opens on the whole recording.
-As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-It returns to the whole recording at the end, and "Whole recording" in the bar switches between the two.
-What the reader chooses there holds until the viewer closes.
+Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
+It returns to the whole recording at the end, and going back from there closes in again, so the reader steps back through what they just heard.
+During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
+"Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
 At the very start the whole recording always shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
-The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use the arrow keys.
+The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
-There's no view from above: a minute of sound takes up little of a wide screen there, and the small drawing shows the same thing much wider.
+There's no view from above: a minute of sound takes up little of a wide screen there, and the timeline shows the same thing much wider.
 A hint under it says that the reader can drag the landscape and slide its handles, and leaves each out once the reader has done it, then makes room for the landscape.
 Like the photographs' hints, it's remembered on later visits and shows on a few at most; the "Controls" card says the same for a returning reader.
 A phone held sideways has no room for the hint, so it's left out there.
@@ -134,7 +135,7 @@ A phone held sideways has no room for the hint, so it's left out there.
 Only the ends of the front edge are labeled, "Low" and "High frequency", with no numbers, so it reads as a drawing of the sound rather than an instrument's screen.
 At each end is a handle, which the reader can slide along the edge to choose a range of frequencies, such as the birds without the wind.
 The frequencies outside the range are filtered out of the sound, and their ridges and names stay in place but turn dim, so the reader sees what is being left out.
-Once a handle has moved, its label says its frequency, and "All frequencies", beside the small drawing, puts both handles back.
+Once a handle has moved, its label says its frequency, and "All frequencies", beside the timeline, puts both handles back.
 That button is dim while there's nothing to put back, rather than hidden, so nothing beside it moves.
 The quieter half of what was measured is left flat, so the stronger sounds stand out.
 The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
@@ -147,11 +148,12 @@ The card also says that the quieter half is drawn flat and that the lowest frequ
 On a screen with a mouse or trackpad, "Controls", or Shift and ?, opens a card that lists what the mouse and the keys do, like the photographs'.
 In a browser that can't draw the landscape, it leaves out the landscape's.
 
-The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a small, flat drawing of the whole recording, both what has played and what is still to come.
+The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a timeline, a small, flat drawing of the whole recording, both what has played and what is still to come.
 A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.
-It takes the place of a player's progress bar: choosing any point on it plays from there, and once it has focus, the arrow keys move its line 5 seconds, as in most video players.
+It takes the place of a player's progress bar: choosing any point on it plays from there.
+The left and right arrow keys go back and forward 5 seconds, as in most video players, wherever the reader last clicked; the handles and the volume keep the arrow keys only for a reader who reached them with the keyboard.
 Dragging along it moves through the recording in silence, and leaves it paused or playing as it was, so a reader can look through a paused one.
-Its line gets wider when it has focus, since an outline would look like a second frame.
+The timeline's line gets wider when it has focus, since an outline would look like a second frame.
 The front of the close view is always the sound at the line, rather than a part the reader can move on its own, so what they see there is what they hear.
 The space bar plays and pauses, even after the reader has clicked a button with the mouse.
 The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows them all.

@@ -17,8 +17,8 @@ What Dylan has said is under "Agreed".
   The depth is there for anyone curious.
 - The drawing of the recording and its controls are in the sky, and the reading is on paper.
   A drawing that moves feels natural in the sky and odd on paper.
-- The recording is drawn as a 3D landscape by default, over a small, flat drawing of the whole recording.
-  It replaced a flat close view, which mostly repeated the small drawing at a larger size.
+- The recording is drawn as a 3D landscape by default, over a timeline, a small, flat drawing of the whole recording.
+  It replaced a flat close view, which mostly repeated the timeline at a larger size.
 - The drawing stays in plain starlight.
   Color was tried on a real recording, and it took away from the drawing's elegance.
 - The spectrogram is drawn from the recorder's WAV rather than from the compressed copy.

@@ -46,6 +46,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **Moment:** A point in a recording that Dylan has marked, with a time and a few words on what is heard there.
   Choosing it plays the recording from there.
   Instead of: marker, cue, annotation, chapter.
+- **Timeline:** The small, flat drawing of a whole recording along the bottom of its viewer, where the reader chooses the time to hear.
 - **Astrophotography:** An image of the night sky.
   Its page adds where it is in the sky, under "In the sky", and an observation log.
   Instead of: astro, deep-sky post.

@@ -2,6 +2,7 @@
 import { setUpViewers } from "@/components/common/viewer/set-up-viewers";
 import { viewerInStep } from "@/components/common/viewer/viewer-in-step";
 import { openKeysCard } from "@/components/common/viewer/viewer-keys";
+import { leaveSlidersOnceMoved } from "./arrow-keys";
 import { VIEWS, type Angles } from "./landscape/camera";
 import { frequencyFilter } from "./landscape/frequency-filter";
 import { ALL_FREQUENCIES, isAllFrequencies } from "./landscape/frequency-range";
@@ -22,6 +23,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   const filterTo = frequencyFilter(audio);
   startPlayer(dialog, audio);
   openKeysCard(dialog);
+  leaveSlidersOnceMoved(dialog);
   const markDone = landscapeHint(dialog);
 
   let frequencies = ALL_FREQUENCIES;
