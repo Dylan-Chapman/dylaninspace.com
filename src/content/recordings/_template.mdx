@@ -1,8 +1,11 @@
 ---
-# A template for a new recording. Each recording gets its own folder named for
-# its slug, holding an index.mdx copied from this file and the audio file, such
-# as the-creek-at-dawn/index.mdx and the-creek-at-dawn/creek.mp3. Files whose
-# names start with an underscore never become recordings.
+# An example of everything a recording's entry can have. Start a new one from
+# the recorder's WAV, here using the part from 3 minutes to 4 and a half:
+#   npm run recording -- walk.wav the-creek-at-dawn --from 3:00 --to 4:30
+# That makes a folder named for its slug, holding a short index.mdx to fill in,
+# the audio and its spectrogram. Leave out --from and --to to use all of the
+# WAV, and run it again to choose another part; it keeps the index.mdx.
+# Files whose names start with an underscore never become recordings.
 title: The creek at dawn
 # A line under the title. Leave it out unless it adds something the title and
 # `sound` don't say.
@@ -22,11 +25,7 @@ tags: [birdsong, water]
 # so only one of the two needs to name the other.
 # related: [photography/the-rosette-nebula]
 # The audio file, as an .mp3. Listen to it for voices before publishing it.
-# This makes it from the recorder's WAV under the name given here, and draws
-# its spectrogram, using the 90 seconds that start 3 minutes in:
-#   npm run recording -- walk.wav src/content/recordings/the-creek-at-dawn --from 3:00 --for 1:30
-# Leave out --from and --for to use all of the WAV.
-audio: ./creek.mp3
+audio: ./the-creek-at-dawn.mp3
 # What the recording sounds like, for someone who can't hear it. Say what the
 # title can't, such as how fast, how rough or how far away a sound is.
 sound: >-

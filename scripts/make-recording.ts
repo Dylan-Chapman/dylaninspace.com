@@ -1,31 +1,35 @@
 /**
- * Makes a recording's files from the recorder's WAV: the audio the site plays,
- * under the name in the entry's `audio` frontmatter, and its spectrogram. Copy
- * the template to the entry's folder first, then run:
+ * Makes a recording's files from the recorder's WAV: the audio the site plays
+ * and its spectrogram. For a new recording, it also makes the entry's folder
+ * and a draft index.mdx to fill in:
  *
- *   npm run recording -- walk.wav <the entry's folder> --from 3:00 --for 1:30
+ *   npm run recording -- walk.wav the-creek-at-dawn --from 3:00 --to 4:30
  *
- * Leave out --from to start at the beginning, and --for to go on to the end.
- * Run it again to choose another part. The WAV itself is never changed. It
- * needs ffmpeg installed, but building the site doesn't.
+ * Leave out --from to start at the beginning, and --to to go on to the end.
+ * Run it again to choose another part; an index.mdx that exists is never
+ * changed, and neither is the WAV. A folder such as samples/recordings/creek
+ * works in place of the name. It needs ffmpeg installed, but building the site
+ * doesn't.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { clockTime } from "../src/utils/format.ts";
 import { secondsIn } from "./recording/clock.ts";
+import { newEntry } from "./recording/new-entry.ts";
 import { saveSpectrogram, SAMPLE_RATE } from "./recording/save-spectrogram.ts";
 import { readEntry } from "./shared/entry.ts";
 import { fail } from "./shared/fail.ts";
 import { run } from "./shared/ffmpeg.ts";
 
 const USAGE =
-  "Give the WAV and the entry's folder, such as npm run recording -- walk.wav src/content/recordings/the-creek-at-dawn --from 3:00 --for 1:30";
+  "Give the WAV and the recording's name, such as npm run recording -- walk.wav the-creek-at-dawn --from 3:00 --to 4:30";
 
 const { source, folder, part } = choicesFromArguments();
-const { frontmatter } = readEntry(folder);
-if (!frontmatter.audio) fail("The entry needs `audio` in its frontmatter.");
-const audio = path.join(folder, frontmatter.audio);
+const slug = path.basename(folder);
+const index = path.join(folder, "index.mdx");
+const isNew = !fs.existsSync(index);
+const audio = path.join(folder, isNew ? `${slug}.mp3` : audioNamed(folder));
 if (path.resolve(source) === path.resolve(audio)) {
   fail(`${source} is the copy the site plays. Give the original instead.`);
 }
@@ -43,6 +47,8 @@ const decoded = run("ffmpeg", [
 ]);
 const samples = new Float32Array(new Uint8Array(decoded).buffer);
 if (samples.length === 0) fail(`${source} ends before that part starts.`);
+
+fs.mkdirSync(folder, { recursive: true });
 
 // Recorders and phones can write details inside a file, such as the exact
 // place, so none of them are copied.
@@ -62,26 +68,62 @@ run("ffmpeg", [
 const seconds = await saveSpectrogram(folder, samples, audio);
 
 console.log(`Saved ${audio}, ${clockTime(seconds)} long, and its spectrogram.`);
+if (isNew) {
+  const recorded = fs.statSync(source).mtime;
+  fs.writeFileSync(index, newEntry({ slug, recorded, shared: new Date() }));
+  console.log(
+    `Started ${index} as a draft. Check the day it was recorded, which is the WAV's own date, and write what it sounds like.`,
+  );
+}
 console.log("Before publishing, listen for voices.");
+
+function audioNamed(folder: string): string {
+  const { audio } = readEntry(folder).frontmatter;
+  return audio ?? fail("The entry needs `audio` in its frontmatter.");
+}
+
+/** The entry's folder, from a recording's name or the folder itself. */
+function folderFor(entry: string) {
+  const folder = /[\\/]/.test(entry)
+    ? path.normalize(entry)
+    : path.join("src/content/recordings", entry);
+  const parent = path.dirname(path.resolve(folder));
+  if (path.basename(parent) !== "recordings" || !fs.existsSync(parent)) {
+    fail(`${entry} isn't in a recordings folder that exists.`);
+  }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(path.basename(folder))) {
+    fail(
+      "Name the recording in lowercase words joined by hyphens, such as the-creek-at-dawn.",
+    );
+  }
+  return folder;
+}
 
 /** The WAV, the entry's folder, and which part of the WAV to use, as ffmpeg's options. */
 function choicesFromArguments() {
   const { positionals, values } = readArguments();
-  const [source, folder] = positionals;
+  const [source, entry] = positionals;
   if (positionals.length !== 2) fail(USAGE);
   if (!fs.existsSync(source)) fail(`There's no file at ${source}.`);
-  const option = (name: string, time?: string) => {
-    if (time === undefined) return [];
+  const secondsOf = (time?: string) => {
+    if (time === undefined) return undefined;
     const seconds = secondsIn(time);
     if (seconds === undefined) {
       fail(`"${time}" isn't a time. Write it as 1:30, or as 90 for seconds.`);
     }
-    return [name, String(seconds)];
+    return seconds;
   };
+  const from = secondsOf(values.from) ?? 0;
+  const to = secondsOf(values.to) ?? Infinity;
+  if (to <= from) fail("--to has to be later in the WAV than --from.");
   return {
     source,
-    folder,
-    part: [...option("-ss", values.from), ...option("-t", values.for)],
+    folder: folderFor(entry),
+    part: [
+      "-ss",
+      String(from),
+      ...(to === Infinity ? [] : ["-to", String(to)]),
+    ],
   };
 }
 
@@ -89,7 +131,7 @@ function readArguments() {
   try {
     return parseArgs({
       allowPositionals: true,
-      options: { from: { type: "string" }, for: { type: "string" } },
+      options: { from: { type: "string" }, to: { type: "string" } },
     });
   } catch {
     return fail(USAGE);

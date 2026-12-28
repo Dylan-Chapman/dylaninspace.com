@@ -289,7 +289,9 @@ Its code loads only when a reader opens it.
 
 ## Spectrograms
 
-`npm run recording -- <the WAV> <the entry's folder> --from 3:00 --for 1:30` makes a recording's files from that part of the recorder's WAV, or from all of it without the times.
+`npm run recording -- <the WAV> <the recording's name> --from 3:00 --to 4:30` makes a recording's files from that part of the recorder's WAV, or from all of it without the times.
+For a new recording, it also makes the entry's folder in `src/content/recordings/` and a draft `index.mdx` to fill in; one that exists is never changed.
+A folder in place of the name, such as `samples/recordings/creek`, puts the entry there instead.
 It saves the compressed copy the site plays, and draws the spectrogram as `spectrogram.webp`, with the recording's length in `spectrogram.json`.
 The spectrogram comes from the WAV, since compression removes some of the highest and quietest sounds.
 The script needs ffmpeg installed; building the site needs only the saved files.
