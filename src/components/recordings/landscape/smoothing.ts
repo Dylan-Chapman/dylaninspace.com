@@ -2,14 +2,14 @@
 
 /** Loudness from 0 to 255 in a grid, row by row from the highest frequency down, with time across. */
 export interface Grid {
-  lines: number;
+  columns: number;
   rows: number;
   values: ArrayLike<number>;
 }
 
 /** How far to round, in columns of time and in rows of frequency. Either can be a fraction. */
 export interface Reach {
-  lines: number;
+  columns: number;
   rows: number;
 }
 
@@ -26,26 +26,26 @@ export const averaged = (grid: Grid, reach: Reach) =>
   combined(grid, reach, [averageAlong]);
 
 function combined(
-  { lines, rows, values }: Grid,
+  { columns, rows, values }: Grid,
   reach: Reach,
   ways: (typeof averageAlong)[],
 ): Grid {
   let latest: Float32Array = new Float32Array(values);
   for (const way of ways) {
-    latest = alongRuns(latest, reach.lines, way, {
+    latest = alongRuns(latest, reach.columns, way, {
       runs: rows,
-      length: lines,
+      length: columns,
       step: 1,
-      apart: lines,
+      apart: columns,
     });
     latest = alongRuns(latest, reach.rows, way, {
-      runs: lines,
+      runs: columns,
       length: rows,
-      step: lines,
+      step: columns,
       apart: 1,
     });
   }
-  return { lines, rows, values: latest };
+  return { columns, rows, values: latest };
 }
 
 /**
@@ -75,21 +75,21 @@ function alongRuns(
 }
 
 /** The grid with only every so many columns, each the loudest of those around it. */
-export function thinned({ lines, rows, values }: Grid, every: number): Grid {
-  if (every === 1) return { lines, rows, values };
-  const kept = Math.ceil((lines - 1) / every) + 1;
+export function thinned({ columns, rows, values }: Grid, every: number): Grid {
+  if (every === 1) return { columns, rows, values };
+  const kept = Math.ceil((columns - 1) / every) + 1;
   const result = new Float32Array(kept * rows);
   for (let row = 0; row < rows; row++) {
-    for (let line = 0; line < kept; line++) {
-      const from = Math.max(0, Math.ceil((line - 0.5) * every));
-      const to = Math.min(lines - 1, Math.floor((line + 0.5) * every));
+    for (let column = 0; column < kept; column++) {
+      const from = Math.max(0, Math.ceil((column - 0.5) * every));
+      const to = Math.min(columns - 1, Math.floor((column + 0.5) * every));
       let most = 0;
       for (let i = from; i <= to; i++)
-        most = Math.max(most, values[row * lines + i]);
-      result[row * kept + line] = most;
+        most = Math.max(most, values[row * columns + i]);
+      result[row * kept + column] = most;
     }
   }
-  return { lines: kept, rows, values: result };
+  return { columns: kept, rows, values: result };
 }
 
 /** The loudest within reach of each value in a run whose ends repeat. */

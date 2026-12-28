@@ -3,14 +3,18 @@ import { LOOK } from "./look";
 import { RISE_SECONDS } from "./rise";
 import {
   COOL_BETWEEN,
+  CREST_BESIDE,
   CREST_CONTRAST,
   DROP,
   EDGE_DIRECTIONS,
+  EDGE_STRENGTH,
   FULLY_HEARD,
   HIGHS_LIFT,
   LEVELS_OFF,
+  OVERHEAD_CURVE,
   QUIET_CURVE,
   RIM,
+  RIM_CURVE,
   SHINE_FROM_ABOVE,
 } from "./shading";
 import {
@@ -137,7 +141,7 @@ vec2 edgesAt() {
     float drop = (one + other - 2.0 * depth) * toDistance;
     edges += smoothstep(vec2(${float(DROP.faint)}), vec2(${float(DROP.full)}), vec2(drop, -drop));
   }
-  return min(vec2(1.0), 1.25 * edges / ${float(EDGE_DIRECTIONS)});
+  return min(vec2(1.0), ${float(EDGE_STRENGTH)} * edges / ${float(EDGE_DIRECTIONS)});
 }
 vec3 facingAt(vec2 at) {
   vec2 apart = vec2(1.0 / float(textureSize(finer, 0).y), columnSeconds.x);
@@ -161,13 +165,13 @@ void main() {
     * smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
   // Compared with how loud it is around it, a quiet sound stands out as much as
   // a loud one does.
-  float beside = min(1.0, sound.g * 1.5 + 0.15);
+  float beside = min(1.0, sound.g * ${float(CREST_BESIDE.share)} + ${float(CREST_BESIDE.least)});
   float crest = 1.0 - exp(-${float(CREST_CONTRAST)} * max(0.0, sound.r - sound.g) / beside);
   float shown = risen * bright * (${float(LOOK.glow)} + ${float(LOOK.crests)} * crest);
   vec3 facing = facingAt(here);
   float shine = max(0.0, (dot(facing, lampWay) - lampWay.y) / (1.0 - lampWay.y));
-  shine = mix(shine, ${float(SHINE_FROM_ABOVE)}, pow(readerWay.y, 4.0));
-  float rim = pow(1.0 - max(0.0, dot(facing, readerWay)), 3.0);
+  shine = mix(shine, ${float(SHINE_FROM_ABOVE)}, pow(readerWay.y, ${float(OVERHEAD_CURVE)}));
+  float rim = pow(1.0 - max(0.0, dot(facing, readerWay)), ${float(RIM_CURVE)});
   shown += ${float(LOOK.lamp)} * (bright * shine + ${float(RIM)} * rim);
   vec2 edges = edgesAt();
   float body = (1.0 - exp(-${float(LEVELS_OFF)} * shown)) * (1.0 - ${float(LOOK.gap)} * edges.y);

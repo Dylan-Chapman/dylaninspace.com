@@ -5,14 +5,18 @@ import type { Loudness } from "./loudness";
 import { outlineWidthIn } from "./outline-width";
 import {
   COOL_BETWEEN,
+  CREST_BESIDE,
   CREST_CONTRAST,
   DROP,
   EDGE_DIRECTIONS,
+  EDGE_STRENGTH,
   FULLY_HEARD,
   HIGHS_LIFT,
   LEVELS_OFF,
+  OVERHEAD_CURVE,
   QUIET_CURVE,
   RIM,
+  RIM_CURVE,
   SHINE_FROM_ABOVE,
   wayToLamp,
   wayToReader,
@@ -133,8 +137,8 @@ function edgeFinder(
         inFront += smoothstep(DROP.faint, DROP.full, -drop);
     }
     return {
-      behind: Math.min(1, (1.25 * behind) / EDGE_DIRECTIONS),
-      inFront: Math.min(1, (1.25 * inFront) / EDGE_DIRECTIONS),
+      behind: Math.min(1, (EDGE_STRENGTH * behind) / EDGE_DIRECTIONS),
+      inFront: Math.min(1, (EDGE_STRENGTH * inFront) / EDGE_DIRECTIONS),
     };
   };
 }
@@ -143,7 +147,7 @@ function edgeFinder(
 function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
   const [lampX, lampY, lampZ] = wayToLamp(VIEWS.front);
   const [readerX, readerY, readerZ] = wayToReader(VIEWS.front);
-  const fromAbove = readerY ** 4;
+  const fromAbove = readerY ** OVERHEAD_CURVE;
   const apart = { frequency: 1 / grid.rows, time: grid.step };
   const across = 4 * apart.frequency * size[0];
   const along = (4 * apart.time * size[2]) / seconds;
@@ -157,7 +161,10 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
     const bright =
       loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency)) *
       smoothstep(0, FULLY_HEARD, loud);
-    const beside = Math.min(1, around * 1.5 + 0.15);
+    const beside = Math.min(
+      1,
+      around * CREST_BESIDE.share + CREST_BESIDE.least,
+    );
     const above = Math.max(0, loud - around) / beside;
     const crest = 1 - Math.exp(-CREST_CONTRAST * above);
 
@@ -178,7 +185,7 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
       (facingX * readerX + facingY * readerY + facingZ * readerZ) / length;
     const slopeShine = Math.max(0, (toLamp - lampY) / (1 - lampY));
     const shine = slopeShine + (SHINE_FROM_ABOVE - slopeShine) * fromAbove;
-    const rim = (1 - Math.max(0, toReader)) ** 3;
+    const rim = (1 - Math.max(0, toReader)) ** RIM_CURVE;
 
     const shown =
       ends * bright * (LOOK.glow + LOOK.crests * crest) +

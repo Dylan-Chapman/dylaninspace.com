@@ -41,15 +41,15 @@ function soundTexture(
 ) {
   let every = 2 ** level;
   const widest = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  while (rounded.lines / every + 1 > widest) every *= 2;
-  const { lines, rows, step, values } = soundGrid(rounded, every);
+  while (rounded.columns / every + 1 > widest) every *= 2;
+  const { columns, rows, step, values } = soundGrid(rounded, every);
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
     gl.RG16F,
-    lines,
+    columns,
     rows,
     0,
     gl.RG,

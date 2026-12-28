@@ -1,6 +1,6 @@
 /** The numbers to adjust for how the landscape looks, moving and still alike. All were matched by eye. */
 export const LOOK = {
-  /** How rounded sounds are, from 0 for just as they were recorded to 1. */
+  /** How rounded sounds are, from 0 for just as they were recorded to 1. Even this little keeps ridges from breaking up into needles. */
   smoothness: 0.02,
   /** How bright quieter sounds are beside loud ones, from 0 to 1. */
   quietSounds: 1,
@@ -11,7 +11,7 @@ export const LOOK = {
   /** How much more sounds glow where they stand above those around them. */
   crests: 0.7,
   /** How far around a sound it's compared with to find the crests, in columns of time and rows of frequency. */
-  crestReach: { lines: 5, rows: 6 },
+  crestReach: { columns: 5, rows: 6 },
   /** How bright the line along the top of each ridge is, from 0 to 1. */
   outline: 1,
   /** How far the outline and the gap reach from a ridge's edge in a large view, in pixels. */

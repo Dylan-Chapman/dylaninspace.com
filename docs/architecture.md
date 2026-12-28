@@ -52,8 +52,8 @@ src/components/images/     an image's page: the image card, the list of images (
                            star, and summary.ts puts the sentences in order and leaves out what
                            another one already says
 src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
-                           moments. landscape/ holds the recording drawn in 3D, which loads only
-                           when the viewer opens, and the still drawing for the preview.
+                           moments. landscape/ holds the recording drawn in 3D, whose code loads
+                           once the page has, and the still drawing for the preview.
                            moment-picker/ is the dev server's tool for marking moments
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, a
@@ -310,9 +310,10 @@ A change to how the light is worked out has to be made both there and in `shader
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
-The moving landscape's code loads when the viewer opens.
+The moving landscape's code loads once the page has, and `play-once-ready.ts` makes the sound wait a moment for its first frame.
 It draws with WebGL2 and no library, one file for each job:
 
+- `landscape-files.ts` loads its code and the spectrogram, so they're ready when the reader presses play.
 - `landscape.ts` starts it and puts the rest together, frame by frame.
 - `loudness.ts` reads the spectrogram and works out the loudest sound around each column of time, so no short sound falls between two columns.
 - `look.ts` holds the numbers to adjust for how it looks, such as how bright quiet sounds are and how wide the outlines, for the moving landscape and the still one.

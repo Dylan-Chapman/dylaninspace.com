@@ -34,27 +34,27 @@ export function loudestByRow({ columns, rows, values }: Loudness) {
 }
 
 /**
- * The loudest each frequency gets around each of the times the landscape is
- * drawn from, its lines, so a sound shorter than the space between two still
- * stands at its full height on the nearer one. Lines are `step` seconds apart.
+ * The loudest each frequency gets around each of the landscape's own columns,
+ * `step` seconds apart, so a sound shorter than the time between two still
+ * stands at its full height on the nearer one.
  */
-export function loudestAtLines(
-  { columns, rows, columnsPerSecond, values }: Loudness,
+export function loudestAtColumns(
+  { columns: measured, rows, columnsPerSecond, values }: Loudness,
   step: number,
 ) {
-  const perLine = step * columnsPerSecond;
-  const lines = Math.ceil(columns / perLine) + 1;
-  const loudest = new Uint8Array(lines * rows);
-  for (let line = 0; line < lines; line++) {
-    const from = Math.max(0, Math.floor((line - 0.5) * perLine));
-    const to = Math.min(columns, Math.ceil((line + 0.5) * perLine));
+  const perColumn = step * columnsPerSecond;
+  const columns = Math.ceil(measured / perColumn) + 1;
+  const loudest = new Uint8Array(columns * rows);
+  for (let column = 0; column < columns; column++) {
+    const from = Math.max(0, Math.floor((column - 0.5) * perColumn));
+    const to = Math.min(measured, Math.ceil((column + 0.5) * perColumn));
     for (let row = 0; row < rows; row++) {
       let most = 0;
-      for (let column = from; column < to; column++) {
-        most = Math.max(most, values[row * columns + column]);
+      for (let i = from; i < to; i++) {
+        most = Math.max(most, values[row * measured + i]);
       }
-      loudest[row * lines + line] = most;
+      loudest[row * columns + column] = most;
     }
   }
-  return { lines, rows, values: loudest };
+  return { columns, rows, values: loudest };
 }
