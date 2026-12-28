@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   cameraFor,
   closestTo,
-  frontEdge,
   onScreen,
   frequencyNear,
+  onGround,
   roomIn,
   sizeFor,
   turnedBy,
@@ -94,7 +94,7 @@ it("leaves room for the labels under it, even on a phone held sideways", () => {
   const room = roomIn(height, true);
   const size = sizeFor(aspect, 0, room);
   const camera = cameraFor(VIEWS.front, aspect, size, room);
-  const { top } = frontEdge(camera, size, 0);
+  const { top } = onGround(camera, size, 0, 0);
   expect((1 - top) * height).toBeGreaterThan(34);
   expect(roomIn(700, true).below).toBe(roomIn(900, true).below);
 });
@@ -105,15 +105,16 @@ it("can't be tilted past overhead or below the ground", () => {
 });
 
 it.each(["front", "side"] as const)(
-  "finds the frequency under a place on the front edge, seen from the %s",
+  "finds the frequency under a place on the line being heard, seen from the %s",
   (view) => {
     const [width, height] = [1000, 640];
     const size = sizeFor(width / height, VIEWS[view].turn, ROOM);
     const camera = cameraFor(VIEWS[view], width / height, size, ROOM);
+    const age = 0.03;
     for (const frequency of [0, 0.3, 1]) {
-      const { left, top } = frontEdge(camera, size, frequency);
+      const { left, top } = onGround(camera, size, frequency, age);
       const place = { x: left * width, y: top * height, width, height };
-      expect(frequencyNear(camera, size, place)).toBeCloseTo(frequency, 2);
+      expect(frequencyNear(camera, size, age, place)).toBeCloseTo(frequency, 2);
     }
   },
 );

@@ -3,6 +3,7 @@ import { onScreen, type Point } from "../landscape/camera";
 import { loudestNear, type SoundPoint } from "../landscape/loudest-near";
 import { loudestAtLines, type Loudness } from "../landscape/loudness";
 import type { Moment } from "../landscape/renderer";
+import { RISE_SECONDS } from "../landscape/rise";
 import { endsAt, heightOf } from "../landscape/surface";
 
 /** A place in the view, in pixels from its top left. */
@@ -45,8 +46,7 @@ export function landscapeSurface(loudness: Loudness) {
       (loudAt(top + 1, left) * (1 - across) +
         loudAt(top + 1, left + 1) * across) *
         down;
-    // New sounds rise over a quarter of a second at the near edge.
-    const risen = Math.min(1, Math.max(0, (edge - time) / 0.25));
+    const risen = Math.min(1, Math.max(0, (edge - time) / RISE_SECONDS));
     return heightOf(loud) * endsAt(frequency) * risen * risen * (3 - 2 * risen);
   }
 

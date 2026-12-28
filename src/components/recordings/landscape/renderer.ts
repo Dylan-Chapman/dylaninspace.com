@@ -3,6 +3,7 @@ import { program, rgbOf } from "@/utils/webgl";
 import type { HalfSize } from "./camera";
 import type { FrequencyRange } from "./frequency-range";
 import { loudestAtLines, type Loudness } from "./loudness";
+import { RISE_SECONDS } from "./rise";
 import {
   FAINTEST_LINE,
   HEIGHT_CURVE,
@@ -95,7 +96,7 @@ float chosenAt(float frequency) {
 }
 
 vec4 placeOf(float frequency, float time, float loudHere) {
-  float rise = mix(1.0, smoothstep(0.0, 0.25, edge - time), running);
+  float rise = mix(1.0, smoothstep(0.0, ${RISE_SECONDS}, edge - time), running);
   float height = pow(loudHere, ${HEIGHT_CURVE}) * rise * endsAt(frequency);
   float age = (edge - time) / span;
   return camera * vec4((frequency * 2.0 - 1.0) * size.x, height * size.y,

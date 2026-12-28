@@ -168,25 +168,28 @@ export function onScreen(camera: Float32Array, [x, y, z]: Point) {
   return { left: 0.5 + row(0) / row(3) / 2, top: 0.5 - row(1) / row(3) / 2 };
 }
 
-/** Where a frequency, from 0 to 1, is on the landscape's front edge, in shares of the view. */
-export const frontEdge = (
+/** Where a frequency is on the ground, in shares of the view. `age` goes from 0 at the front edge to 1 at the back. */
+export const onGround = (
   camera: Float32Array,
   size: HalfSize,
   frequency: number,
-) => onScreen(camera, [(frequency * 2 - 1) * size[0], 0, size[2]]);
+  age: number,
+) =>
+  onScreen(camera, [(frequency * 2 - 1) * size[0], 0, (1 - 2 * age) * size[2]]);
 
 const FREQUENCIES_TRIED = 1000;
 
-/** The frequency on the front edge closest to a place in the view, both in pixels. */
+/** The frequency closest to a place in the view, in pixels, along the ground at one age. */
 export function frequencyNear(
   camera: Float32Array,
   size: HalfSize,
+  age: number,
   { x, y, width, height }: Record<"x" | "y" | "width" | "height", number>,
 ) {
   let nearest = { frequency: 0, distance: Infinity };
   for (let i = 0; i <= FREQUENCIES_TRIED; i++) {
     const frequency = i / FREQUENCIES_TRIED;
-    const { left, top } = frontEdge(camera, size, frequency);
+    const { left, top } = onGround(camera, size, frequency, age);
     const distance = Math.hypot(left * width - x, top * height - y);
     if (distance < nearest.distance) nearest = { frequency, distance };
   }

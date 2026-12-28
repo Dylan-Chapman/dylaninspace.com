@@ -16,6 +16,7 @@ import { loadSpectrogram, readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
+import { edgeAt, risenAge } from "./rise";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
 
@@ -91,7 +92,7 @@ export async function startLandscape(
     return {
       camera: cameraFor(angles, aspect, size, room),
       size,
-      edge: mix(seconds, audio.currentTime, running),
+      edge: edgeAt(audio.currentTime, seconds, running),
       span: seconds * (closest / seconds) ** running,
       playing: audio.currentTime,
       running,
@@ -191,15 +192,13 @@ function drawnWhileInView(view: HTMLElement, draw: () => boolean) {
   return drawSoon;
 }
 
-/** Puts the frame on the timeline around the part the landscape shows. */
-function placeFrame(
-  frame: HTMLElement,
-  { edge, span, frequencies }: Moment,
-  seconds: number,
-) {
+/** Puts the frame on the timeline around the part the landscape shows, up to the time being heard. */
+function placeFrame(frame: HTMLElement, moment: Moment, seconds: number) {
+  const { edge, span, frequencies } = moment;
+  const end = edge - risenAge(moment) * span;
   const start = Math.max(0, edge - span);
   frame.style.left = `${(start / seconds) * 100}%`;
-  frame.style.width = `${((edge - start) / seconds) * 100}%`;
+  frame.style.width = `${((end - start) / seconds) * 100}%`;
   frame.style.top = `${(1 - frequencies.high) * 100}%`;
   frame.style.bottom = `${frequencies.low * 100}%`;
 }

@@ -85,12 +85,7 @@ export function landscapeNames(
       name.element.style.setProperty("--named", String(named));
       if (opacity * shown * named < FAINTEST_NAME) leaveOut(name.text);
       else name.text.style.visibility = "";
-      const rise = 1 - running * (1 - shareBetween(0, 0.25, edge - peak.time));
-      const tip = pixelsAt([
-        peak.frequency * 2 - 1,
-        peak.height * rise,
-        1 - 2 * age,
-      ]);
+      const tip = pixelsAt([peak.frequency * 2 - 1, peak.height, 1 - 2 * age]);
       return [{ name, tip }];
     });
 

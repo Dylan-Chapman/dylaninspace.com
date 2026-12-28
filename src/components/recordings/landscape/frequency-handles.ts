@@ -1,9 +1,10 @@
-/** Two handles on the landscape's front edge, which the reader slides to choose the frequencies to hear. */
+/** Two handles at the front of the landscape, on the line for the time being heard, which the reader slides to choose the frequencies to hear. */
 import { formatFrequency } from "@/utils/format";
 import { frequencyAtHeight } from "@/utils/frequency-scale";
-import { frontEdge, frequencyNear } from "./camera";
+import { frequencyNear, onGround } from "./camera";
 import { movedEnd, type FrequencyRange } from "./frequency-range";
 import type { Moment } from "./renderer";
+import { risenAge } from "./rise";
 
 // In pixels.
 const EDGE_ROOM = 8;
@@ -36,7 +37,8 @@ export function frequencyHandles(
     };
     const frequencyUnder = (event: PointerEvent) => {
       const box = view.getBoundingClientRect();
-      return frequencyNear(shown!.camera, shown!.size, {
+      const { camera, size } = shown!;
+      return frequencyNear(camera, size, risenAge(shown!), {
         x: event.clientX - box.left,
         y: event.clientY - box.top,
         width: box.width,
@@ -61,6 +63,7 @@ export function frequencyHandles(
   return function place(moment: Moment, turn: number) {
     shown = moment;
     const { camera, size, frequencies } = moment;
+    const age = risenAge(moment);
     // Each name goes on the side away from the range, so the two stay apart
     // when the handles are close. Seen from the side, both are to the right of
     // the edge, clear of the drawing.
@@ -72,7 +75,7 @@ export function frequencyHandles(
     };
     for (const { end, element, slider, label, nameAtEdge } of handles) {
       const frequency = frequencies[end];
-      const { left, top } = frontEdge(camera, size, frequency);
+      const { left, top } = onGround(camera, size, frequency, age);
       const x = left * view.clientWidth;
       const y = top * view.clientHeight;
       element.style.left = `${x}px`;
