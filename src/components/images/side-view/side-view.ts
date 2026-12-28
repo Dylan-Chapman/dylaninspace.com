@@ -4,8 +4,6 @@ import type { DepthLayers } from "@/utils/depth-layers";
 export interface SideViewData {
   /** What the side view shows, for someone who can't see it. */
   alt: string;
-  /** A sentence or two under the drawing that says how to read it. */
-  caption: string;
   /** How many degrees to the side it's seen from. */
   turn?: number;
   /** Whether it opens with its stars hidden. */

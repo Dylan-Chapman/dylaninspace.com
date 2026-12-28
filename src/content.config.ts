@@ -326,8 +326,6 @@ const images = defineCollection({
           .object({
             /** What the side view shows, for someone who can't see it. */
             alt: z.string(),
-            /** A sentence or two under the drawing that says how to read it. */
-            caption: z.string(),
             /** How many degrees to the side it's seen from: farther for layers close together along the axis. */
             turn: z.number().optional(),
             /** Opens it with its stars hidden, for clouds they'd veil; the reader can turn them on. */

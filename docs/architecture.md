@@ -363,7 +363,7 @@ The image page passes it the outlines only in the dev server, and `npm run build
 
 What the side view shows and how the reader turns it is in [`viewer.md`](viewer.md).
 
-An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt` and its `caption`.
+An image's front matter adds a side view to its viewer with `side-view`, which gives its `alt`.
 Its `turn` sets how many degrees to the side it opens at, and its `hide-stars` opens it with the stars hidden.
 It needs the image's plate solve and its object's `distance`, and an image without them stops the build; the stars come from `stars.bin` when the image has one.
 Each object's place on the photograph is its catalog outline from the `catalog.json` that `npm run catalog` fetches, unless the entry gives an `outline`, which it should when the catalog's size is missing or wrong.
@@ -372,7 +372,7 @@ Each of the entry's `others` is placed at its own `distance` when it gives one, 
 An entry leaves out one that's part of another it lists with `hide-in-side-view`.
 An entry gives an object a 3D trip of its own with `trip-in-3d`; `depth/object-trip.ts` lists the objects whose distance the 3D view can set the photograph at, `depth/trip-choice.ts` works out which one the reader is headed to, and the side view's prints link to each.
 `utils/depth-layers.ts` collects the layers: the objects, the galaxies and quasars behind at the distance their light has traveled, and the stars under magnitude 16 at Gaia's distances.
-`utils/depth-scale.ts` chooses the axis, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
+`utils/depth-scale.ts` chooses the axis, `side-view/side-caption.ts` writes the caption that says how to read it, and `side-view/turned-view.ts` places the photograph's pixels on each layer as seen from the side.
 `side-view/side-data.ts` works out what the drawing shows, when the site is built, and sends it to the page.
 The side view's script loads the first time it's opened, through `viewer/side-switch.ts`, which also says when it's loading or didn't load.
 `side-view/side-drawing.ts` draws it in the page from a given turn, with `side-view/side-axis.ts` drawing the axis and its numbers and `side-view/side-names.ts` placing the names.

@@ -13,6 +13,7 @@ import { cutOutBox } from "./cut-out";
 import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
 import StageHint from "../shared/StageHint.astro";
 import { hintActions, viewerGestures } from "../shared/viewer-gestures";
+import { sideCaption } from "./side-caption";
 import { AREA, sideDrawingData } from "./side-data";
 import { printedObjects } from "./printed-objects";
 import type { SideViewData } from "./side-view";
@@ -25,7 +26,6 @@ interface Props extends SideViewData {
 
 const {
   about,
-  caption,
   alt,
   turn = USUAL_TURN,
   photograph,
@@ -39,6 +39,7 @@ const {
 const depthLayers = layers();
 const { objects, photographedStars } = depthLayers;
 const data = sideDrawingData(depthLayers, { width, height, angle });
+const caption = sideCaption(data.kind);
 const imageHref = (name: string | number) => `${images}/${name}.webp`;
 const prints = printedObjects(
   objects.map((object, i) => ({ ...object, main: i === 0 })),

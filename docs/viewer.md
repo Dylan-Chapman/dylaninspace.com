@@ -558,7 +558,8 @@ Opening the view again tries again to load whatever failed.
 The stars are drawn with WebGL2, and the drawing doesn't wait for them, so it fits and turns while they load; without WebGL2 it turns without stars, and the "Stars" switch is left out; if the stars fail to download, the switch is taken away at that point.
 It fills the stage under the bar, as the photograph does.
 Its axis runs the stage's width, and when the stage is taller than that leaves room for, the drawing grows taller to fill it and draws its layers larger, up to a farthest layer as wide as the axis is long.
-Its caption is under it, as wide as a long line of text, so it takes few lines from the drawing.
+Its caption says that each object is shown at its distance and how to read the axis, so it follows from the kind of axis rather than being written for each entry.
+It's under the drawing, as wide as a long line of text, so it takes few lines from the drawing.
 On a phone held either way, or any screen that's short or held upright, where it would take too much of the height, an "About" button in the bar opens it in a card.
 Since nearer objects are drawn smaller, a nearby cloud can be too small to make out in the drawing.
 So when it cuts out more than one object, a panel shows a small print of each, nearest first, with its name, its distance and a link to its trip if it has one.
