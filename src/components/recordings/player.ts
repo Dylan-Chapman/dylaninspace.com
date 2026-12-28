@@ -1,5 +1,6 @@
 /** Runs a recording's play button, its volume and the slider over the whole recording. */
 import { clockTime } from "@/utils/format";
+import { timeSlider } from "./time-slider";
 
 /** Finds the controls in a recording's viewer. */
 export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
@@ -50,11 +51,7 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
     if (!event.repeat) playOrPause();
   });
 
-  slider.addEventListener("input", () => {
-    audio.currentTime = slider.valueAsNumber;
-  });
-  // Only the pointer clicks a slider, so the arrow keys move through a paused recording without playing it.
-  slider.addEventListener("click", () => void audio.play());
+  timeSlider(slider, audio);
 
   const volume = viewer.querySelector<HTMLElement>("[data-volume]")!;
   const volumeSlider = volume.querySelector("input")!;

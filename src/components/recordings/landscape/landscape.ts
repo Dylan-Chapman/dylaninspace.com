@@ -123,7 +123,7 @@ export async function startLandscape(
     /** Starts from the whole recording, as the page's preview shows it. */
     open() {
       pose = { angles: choices.angles, running: 0 };
-      whole.followPlaying();
+      whole.startOver();
     },
     /** Follows a change in what the reader has chosen. */
     changed() {

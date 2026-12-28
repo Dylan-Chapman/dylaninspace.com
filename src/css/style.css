@@ -552,21 +552,26 @@
     background: none;
     touch-action: none;
 
+    --line-width: 1px;
+
+    /* A wider line shows it has focus, since an outline would look like a
+       second frame around the part in the landscape. */
     &:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      --line-width: 5px;
+
+      outline: none;
     }
     &::-webkit-slider-runnable-track {
       height: 100%;
     }
     &::-webkit-slider-thumb {
       appearance: none;
-      width: 1px;
+      width: var(--line-width);
       height: 100%;
       background: var(--accent);
     }
     &::-moz-range-thumb {
-      width: 1px;
+      width: var(--line-width);
       height: 100%;
       border: 0;
       border-radius: 0;

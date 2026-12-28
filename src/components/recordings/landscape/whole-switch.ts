@@ -13,32 +13,42 @@ export function wholeSwitch(
   changed: () => void,
 ) {
   const button = viewer.querySelector<HTMLElement>("[data-whole]")!;
-  let chosen = reducedMotion;
+  let chosen: boolean | undefined;
   let whole = true;
+  let wholeUnlessChosen = true;
 
-  function showWhole(next: boolean) {
-    whole = next;
+  /** Before anything has played, closing in would show nothing. */
+  const isAtStart = () => audio.paused && audio.currentTime === 0;
+
+  function update() {
+    whole = isAtStart() || (chosen ?? wholeUnlessChosen);
     button.setAttribute("aria-pressed", String(whole));
+    button.setAttribute("aria-disabled", String(isAtStart()));
     changed();
   }
 
-  /** Before anything has played, and once it's all over, closing in would show nothing. */
   function followPlaying() {
-    const atStart = audio.paused && audio.currentTime === 0;
-    if (!chosen) showWhole(atStart || audio.ended);
+    wholeUnlessChosen = reducedMotion || isAtStart() || audio.ended;
+    update();
   }
 
   button.addEventListener("click", () => {
-    chosen = true;
-    showWhole(!whole);
+    if (isAtStart()) return;
+    chosen = !whole;
+    update();
   });
   audio.addEventListener("play", followPlaying);
   audio.addEventListener("ended", followPlaying);
+  audio.addEventListener("seeking", update);
 
   return {
     get showsWhole() {
       return whole;
     },
-    followPlaying,
+    /** Forgets what the reader chose, for when the viewer opens again. */
+    startOver() {
+      chosen = undefined;
+      followPlaying();
+    },
   };
 }

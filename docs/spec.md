@@ -118,7 +118,9 @@ Opened again from the preview, it goes on from where it stopped, with every freq
 
 It opens on the whole recording.
 As the recording plays, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-It returns to the whole recording at the end, and "Whole recording" in the bar switches between the two at any time.
+It returns to the whole recording at the end, and "Whole recording" in the bar switches between the two.
+What the reader chooses there holds until the viewer closes.
+At the very start the whole recording always shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use the arrow keys.
@@ -147,7 +149,10 @@ In a browser that can't draw the landscape, it leaves out the landscape's.
 
 The controls are along the bottom: a play button, the time, "All frequencies" and the volume, with a small, flat drawing of the whole recording, both what has played and what is still to come.
 A frame on it marks the part in the landscape, both its time and its frequencies, and a tick over it marks each moment.
-It takes the place of a player's progress bar: choosing any point on it plays from there, and the arrow keys move its line once it has focus.
+It takes the place of a player's progress bar: choosing any point on it plays from there, and once it has focus, the arrow keys move its line 5 seconds, as in most video players.
+Dragging along it moves through the recording in silence, and leaves it paused or playing as it was, so a reader can look through a paused one.
+Its line gets wider when it has focus, since an outline would look like a second frame.
+The front of the close view is always the sound at the line, rather than a part the reader can move on its own, so what they see there is what they hear.
 The space bar plays and pauses, even after the reader has clicked a button with the mouse.
 The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows them all.
 If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
