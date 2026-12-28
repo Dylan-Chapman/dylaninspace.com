@@ -3,12 +3,13 @@
  * A moment's name in the sky, over a line down to its sound. A
  * script places it. Choosing it plays the recording from there.
  */
+import { momentStart } from "./moment-start";
+
 interface Props {
-  /** The moment's time in seconds. */
+  /** The time of the moment's sound in seconds, and its frequency in hertz. */
   at: number;
+  frequency: number;
   label: string;
-  /** About how high its sound is, in hertz, for one the script wouldn't find. */
-  frequency?: number;
 }
 
 const { at, label, frequency } = Astro.props;
@@ -17,14 +18,14 @@ const { at, label, frequency } = Astro.props;
 <div
   class="pointer-events-none invisible absolute w-0"
   data-at={at}
-  data-near={frequency}
+  data-hertz={frequency}
 >
   <span class="absolute top-[calc(var(--name-height)+0.25rem)] bottom-0 left-0 w-px origin-bottom -translate-x-1/2 scale-y-(--grown) bg-linear-to-t from-ink to-ink/30"></span>
   <button
     type="button"
     class="pointer-events-auto absolute top-0 left-(--aside) w-max max-w-40 -translate-x-1/2 cursor-pointer text-center font-serif text-sm leading-tight text-balance opacity-(--named) [text-shadow:0_0_3px_var(--color-night-950),0_0_6px_var(--color-night-950)] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:max-w-28 [@media(height<32rem)_and_(orientation:landscape)]:max-w-none"
     data-name
-    data-play-from={at}
+    data-play-from={momentStart(at)}
   >
     {label}
   </button>

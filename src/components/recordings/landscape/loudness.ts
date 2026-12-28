@@ -8,6 +8,16 @@ export interface Loudness {
   values: Uint8Array;
 }
 
+/** The spectrogram, or nothing if it can't be loaded. */
+export async function loadSpectrogram(src: string) {
+  try {
+    const file = await fetch(src);
+    return await createImageBitmap(await file.blob());
+  } catch {
+    return undefined;
+  }
+}
+
 /** Reads the spectrogram's opacity, half as fine as it was drawn, which evens out its grain. */
 export function readLoudness(
   spectrogram: ImageBitmap,

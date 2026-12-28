@@ -1,0 +1,19 @@
+---
+/** A small button on a dev server's card. */
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"button">;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<button
+  type="button"
+  {...attributes}
+  class:list={[
+    "label border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent",
+    className,
+  ]}
+>
+  <slot />
+</button>

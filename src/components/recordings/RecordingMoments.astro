@@ -1,11 +1,12 @@
 ---
 /**
  * The list of a recording's marked moments, when it has them. Choosing one
- * plays the recording from there, or without JavaScript opens the audio file
- * at its time.
+ * plays the recording from just before it, as does the audio file it opens
+ * without JavaScript.
  */
 import SectionLabel from "@/components/common/SectionLabel.astro";
 import { clockTime } from "@/utils/format";
+import { momentStart } from "./moment-start";
 
 interface Props {
   /** The address of the audio file. */
@@ -25,9 +26,9 @@ const { audio, moments, class: className } = Astro.props;
       {moments.map(({ at, label }, i) => (
         <li class="border-b border-rule last:border-b-0">
           <a
-            href={`${audio}#t=${at}`}
+            href={`${audio}#t=${momentStart(at)}`}
             class="group grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2 py-3"
-            data-play-from={at}
+            data-play-from={momentStart(at)}
           >
             <span class="caption text-accent">{i + 1}</span>
             <span class="font-serif text-lg leading-snug group-hover:text-accent">

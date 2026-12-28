@@ -8,9 +8,9 @@ import {
   type Angles,
 } from "./camera";
 import { frequencyHandles } from "./frequency-handles";
-import { isInRange, type FrequencyRange } from "./frequency-range";
+import type { FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
-import { readLoudness } from "./loudness";
+import { loadSpectrogram, readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
@@ -42,7 +42,7 @@ export async function startLandscape(
   const seconds = Number(viewer.dataset.seconds);
   const theme = getComputedStyle(view);
 
-  const spectrogram = await loadDrawing(view.dataset.landscape!);
+  const spectrogram = await loadSpectrogram(view.dataset.landscape!);
   const loudness = spectrogram && readLoudness(spectrogram, seconds);
   const render =
     loudness &&
@@ -138,13 +138,6 @@ export async function startLandscape(
       markView();
       drawSoon();
     },
-    /** Whether the reader has left out the sound of the moment at this time. */
-    leavesOut(at: number) {
-      const frequency = names.frequencyAt(at);
-      return (
-        frequency !== undefined && !isInRange(choices.frequencies, frequency)
-      );
-    },
   };
 }
 
@@ -190,16 +183,6 @@ function rendererFor(...drawing: Parameters<typeof createRenderer>) {
     return createRenderer(...drawing);
   } catch (error) {
     console.error(error);
-    return undefined;
-  }
-}
-
-/** The spectrogram, or nothing if it can't be loaded. */
-async function loadDrawing(src: string) {
-  try {
-    const file = await fetch(src);
-    return await createImageBitmap(await file.blob());
-  } catch {
     return undefined;
   }
 }

@@ -2,15 +2,16 @@
 /**
  * A recording drawn as a landscape, with its marked moments named over it and
  * two handles on its front edge that choose which frequencies to hear.
- * Choosing a name plays the recording from there.
+ * Choosing a name plays the recording from there. What's in the slot goes over
+ * it.
  */
 import MomentName from "../MomentName.astro";
 
 interface Props {
   /** The address of the spectrogram, whose opacity is the loudness of each sound. */
   spectrogram: string;
-  /** The moments worth pointing out, in order, each at a time in seconds and perhaps near a frequency in hertz. */
-  moments: { at: number; frequency?: number; label: string }[];
+  /** The moments worth pointing out, in order, each at a time in seconds and a frequency in hertz. */
+  moments: { at: number; frequency: number; label: string }[];
 }
 
 const { spectrogram, moments } = Astro.props;
@@ -66,6 +67,7 @@ const endName =
       <span class="size-3 rounded-full border border-accent bg-night-950 transition-colors group-hover/handle:bg-accent group-active/handle:bg-accent group-has-focus-visible/handle:outline-2 group-has-focus-visible/handle:outline-offset-3 group-has-focus-visible/handle:outline-accent"></span>
     </label>
   ))}
+  <slot />
 </div>
 
 {/* Below the landscape rather than over it, so it covers no names. A screen as short as a phone's held sideways has no room to spare for it. */}

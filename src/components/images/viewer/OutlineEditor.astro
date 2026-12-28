@@ -5,7 +5,8 @@
  * photograph, to drag, resize and turn, and the card gives the chosen one's
  * front matter to copy into the entry.
  */
-import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
+import DevButton from "@/components/common/viewer/dev/DevButton.astro";
+import DevCard from "@/components/common/viewer/dev/DevCard.astro";
 import type { OutlinesToEdit } from "./outline-edit";
 
 type Props = OutlinesToEdit & {
@@ -15,66 +16,47 @@ type Props = OutlinesToEdit & {
 };
 
 const { scale, objects, width, height } = Astro.props;
-const DEV_BUTTON =
-  "label border border-rule px-2.5 py-1 text-ink transition-colors hover:border-accent hover:text-accent";
 ---
 
-<div
+<DevCard
+  name="Outlines"
   data-outline-editor={JSON.stringify(objects)}
   data-scale={scale}
   data-width={width}
   data-height={height}
-  class="absolute top-3 left-3 z-10 max-w-[min(34rem,calc(100%-1.5rem))] border border-rule bg-night-950/90 text-ink data-right:right-3 data-right:left-auto"
+  class="absolute top-3 left-3 z-10 max-w-[min(34rem,calc(100%-1.5rem))] data-right:right-3 data-right:left-auto"
 >
-  <div class="flex items-center gap-2 px-3 py-2">
-    <span class="label text-ink-muted">Dev</span>
-    <SwitchButton data-outline-toggle class="label">
-      Outlines
-    </SwitchButton>
-    {/* The card covers the handles of an outline in its corner. */}
-    <button
-      type="button"
-      data-outline-side
-      hidden
-      class="viewer-button label ml-auto"
-    >
-      Other side
-    </button>
+  {/* The card covers the handles of an outline in its corner. */}
+  <button
+    type="button"
+    slot="beside-switch"
+    data-outline-side
+    class="viewer-button label"
+  >
+    Other side
+  </button>
+  <div class="flex flex-wrap gap-1.5">
+    {objects.map(({ name }, i) => (
+      <DevButton
+        data-outline-choose={i}
+        aria-pressed="false"
+        class="aria-pressed:border-accent aria-pressed:text-accent"
+      >
+        {name}
+      </DevButton>
+    ))}
   </div>
-  <div data-outline-card hidden class="border-t border-rule px-3 py-3">
-    <div class="flex flex-wrap gap-1.5">
-      {objects.map(({ name }, i) => (
-        <button
-          type="button"
-          data-outline-choose={i}
-          aria-pressed="false"
-          class={`${DEV_BUTTON} aria-pressed:border-accent aria-pressed:text-accent`}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
-    <p class="mt-3 text-sm text-ink-muted">
-      Drag the chosen outline's edge or middle to move it, or hold Shift and
-      drag anywhere inside it. Drag the dots at its side and bottom to resize
-      it, and the one above it to turn it. <span data-outline-paste></span>{" "}
-      <code data-outline-under class="text-ink"></code> in the entry.
-    </p>
-    <pre
-      data-outline-line
-      class="mt-2 border border-rule px-2.5 py-2 text-sm whitespace-pre-wrap select-text"
-    ></pre>
-    <div class="mt-2 flex items-center gap-2">
-      <button type="button" data-outline-copy class={DEV_BUTTON}>
-        Copy
-      </button>
-      <button type="button" data-outline-reset class={DEV_BUTTON}>
-        Reset
-      </button>
-      <span data-outline-from class="label text-ink-muted"></span>
-    </div>
-  </div>
-</div>
+  <p class="mt-3 text-sm text-ink-muted">
+    Drag the chosen outline's edge or middle to move it, or hold Shift and drag
+    anywhere inside it. Drag the dots at its side and bottom to resize it, and
+    the one above it to turn it. <span data-outline-paste></span>{" "}
+    <code data-outline-under class="text-ink"></code> in the entry.
+  </p>
+  <Fragment slot="beside-copy">
+    <DevButton data-outline-reset>Reset</DevButton>
+    <span data-outline-from class="label text-ink-muted"></span>
+  </Fragment>
+</DevCard>
 
 <script>
   import "./outline-editor";

@@ -25,11 +25,15 @@ interface Props {
   overview: string;
   /** How long the recording is. */
   seconds: number;
-  /** The moments worth pointing out, in order, each at a time in seconds and perhaps near a frequency in hertz. */
-  moments: { at: number; frequency?: number; label: string }[];
+  /** The moments worth pointing out, in order, each at a time in seconds and a frequency in hertz. */
+  moments: { at: number; frequency: number; label: string }[];
 }
 
 const { title, audio, spectrogram, overview, seconds, moments } = Astro.props;
+// Imported only in the dev server, so the built site has none of its script.
+const MomentPicker = import.meta.env.DEV
+  ? (await import("./moment-picker/MomentPicker.astro")).default
+  : undefined;
 const about = "about-landscape";
 const controls = "recording-controls";
 ---
@@ -63,7 +67,11 @@ const controls = "recording-controls";
     </button>
   </ViewerBar>
 
-  <Landscape spectrogram={spectrogram} moments={moments} />
+  <Landscape spectrogram={spectrogram} moments={moments}>
+    {MomentPicker && (
+      <MomentPicker spectrogram={spectrogram} moments={moments} />
+    )}
+  </Landscape>
   <FlatSpectrogram
     src={spectrogram}
     class="hidden min-h-0 flex-1 p-4 group-data-flat/recording:flex"

@@ -2,10 +2,15 @@
 import { setUpViewers } from "@/components/common/viewer/set-up-viewers";
 import { viewerInStep } from "@/components/common/viewer/viewer-in-step";
 import { openKeysCard } from "@/components/common/viewer/viewer-keys";
+import { heightOfFrequency } from "@/utils/frequency-scale";
 import { leaveSlidersOnceMoved } from "./arrow-keys";
 import { VIEWS, type Angles } from "./landscape/camera";
 import { frequencyFilter } from "./landscape/frequency-filter";
-import { ALL_FREQUENCIES, isAllFrequencies } from "./landscape/frequency-range";
+import {
+  ALL_FREQUENCIES,
+  isAllFrequencies,
+  isInRange,
+} from "./landscape/frequency-range";
 import { landscapeHint } from "./landscape/landscape-hint";
 import type { startLandscape } from "./landscape/landscape";
 import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
@@ -112,14 +117,13 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     choices.hearOnly(ALL_FREQUENCIES),
   );
 
-  for (const moment of dialog.querySelectorAll<HTMLElement>(
-    "[data-play-from]",
-  )) {
-    const at = Number(moment.dataset.playFrom);
-    moment.addEventListener("click", () => {
+  for (const name of dialog.querySelectorAll<HTMLElement>("[data-play-from]")) {
+    const { hertz } = name.closest<HTMLElement>("[data-hertz]")!.dataset;
+    const frequency = heightOfFrequency(Number(hertz));
+    name.addEventListener("click", () => {
       // A reader who chooses a moment means to hear it.
-      if (landscape?.leavesOut(at)) choices.hearOnly(ALL_FREQUENCIES);
-      audio.currentTime = at;
+      if (!isInRange(frequencies, frequency)) choices.hearOnly(ALL_FREQUENCIES);
+      audio.currentTime = Number(name.dataset.playFrom);
       void audio.play();
     });
   }

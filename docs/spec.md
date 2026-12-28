@@ -98,6 +98,7 @@ Nothing on the page moves; all playing and movement is in the viewer, as it is f
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
 A few moments, chosen by hand, are listed on the paper with a few words each.
+Choosing one plays from a second before its sound, so the reader hears it begin.
 
 The text can include pictures, such as of the animal or the woods it was recorded in, with captions as in a piece.
 They go on the paper, so the drawing of the sound is still what a reader sees first.
@@ -127,7 +128,13 @@ Each name is in the sky above the highest peak, centered over its line, and move
 The names are stacked, so none covers another.
 Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
 The names fade out while the landscape closes in or zooms out, since they would fly past.
-A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
+A name's line comes down to the exact time and frequency the entry gives.
+
+In the dev server, the viewer also has a "Moments" switch, which covers the landscape with ten seconds of the spectrogram, up close, to mark the moments on.
+A click marks a sound, and a mark can be dragged; either goes to the loudest point nearby, unless Shift is held.
+Its card has a box for each moment's words, plays each one when its number is chosen, and gives the entry's whole list of moments to copy.
+It uses a flat drawing because near ridges hide those behind them in the landscape.
+What's marked stays through a reload until the entry itself changes.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.

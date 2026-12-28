@@ -398,15 +398,15 @@ const recordings = defineCollection({
     /** Where it was recorded, no more exactly than a state, such as `Oklahoma`. */
     place: z.string().optional(),
     /**
-     * A few moments worth pointing out, each by its time in seconds and what
-     * is heard. Its name points to the loudest sound just after that time;
-     * give a frequency in hertz when a different one is meant.
+     * A few moments worth pointing out, each by where its sound is loudest, a
+     * time in seconds and a frequency in hertz, and what is heard. The dev
+     * server's "Moments" switch finds these.
      */
     moments: z
       .array(
         z.object({
           at: z.number().nonnegative(),
-          frequency: z.number().min(LOWEST_HERTZ).max(HIGHEST_HERTZ).optional(),
+          frequency: z.number().min(LOWEST_HERTZ).max(HIGHEST_HERTZ),
           label: z.string(),
         }),
       )

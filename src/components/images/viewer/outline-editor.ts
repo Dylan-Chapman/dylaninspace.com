@@ -1,4 +1,5 @@
 /** Draws the objects' outlines over the viewer's photograph in the dev server, to move, resize and turn by hand. */
+import { devCard } from "@/components/common/viewer/dev/dev-card";
 import {
   frontMatterOf,
   handlesOf,
@@ -39,14 +40,13 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     .querySelector<HTMLElement>("[data-photo-marks]")!;
   const outlines = objects.map(({ outline }) => ({ ...outline }));
   const edited = objects.map(() => false);
-  const remembered = `outline-editor:${location.pathname}`;
-  const chosenName = sessionStorage.getItem(`${remembered}:chosen`);
+  const dev = devCard(card, "outline-editor", () => update());
+  const chosenName = dev.recall("chosen");
   let chosen = Math.max(
     0,
     objects.findIndex(({ name }) => name === chosenName),
   );
-  let on = sessionStorage.getItem(remembered) === "on";
-  let right = sessionStorage.getItem(`${remembered}:side`) === "right";
+  let right = dev.recall("side") === "right";
 
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute(
@@ -63,7 +63,6 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
 
   const part = <T extends Element = HTMLElement>(name: string) =>
     card.querySelector<T>(`[data-outline-${name}]`)!;
-  const toggle = part<HTMLButtonElement>("toggle");
   const chooseButtons = [
     ...card.querySelectorAll<HTMLButtonElement>("[data-outline-choose]"),
   ];
@@ -107,8 +106,8 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
 
   function draw() {
     svg.replaceChildren();
-    svg.style.display = on ? "" : "none";
-    if (!on) return;
+    svg.style.display = dev.on ? "" : "none";
+    if (!dev.on) return;
     outlines.forEach((outline, i) => {
       const group = element("g", {});
       const isChosen = i === chosen;
@@ -151,10 +150,7 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
   }
 
   function describe() {
-    part("card").hidden = !on;
-    part("side").hidden = !on;
     card.toggleAttribute("data-right", right);
-    toggle.setAttribute("aria-pressed", String(on));
     chooseButtons.forEach((button, i) =>
       button.setAttribute("aria-pressed", String(i === chosen)),
     );
@@ -162,13 +158,13 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     if (!object) return;
     part("paste").textContent = PASTE[object.from];
     part("under").textContent = object.under;
-    part("line").textContent = frontMatterOf(outlines[chosen], scale);
+    dev.give(frontMatterOf(outlines[chosen], scale));
     part("from").textContent = edited[chosen] ? "Edited" : FROM[object.from];
   }
 
   function choose(object: number) {
     chosen = object;
-    sessionStorage.setItem(`${remembered}:chosen`, objects[object].name);
+    dev.remember("chosen", objects[object].name);
   }
 
   const update = () => {
@@ -240,7 +236,7 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     (event) => {
       const outline = outlines[chosen];
       const target = event.target;
-      if (!on || !outline || !event.shiftKey || event.button !== 0) return;
+      if (!dev.on || !outline || !event.shiftKey || event.button !== 0) return;
       if (!(target instanceof Element) || card.contains(target)) return;
       if (!target.closest("[data-stage]")) return;
       const { x, y } = pixelAt(event);
@@ -251,19 +247,9 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
     { capture: true, signal: leavingPage },
   );
 
-  for (const kind of ["pointerdown", "dblclick"]) {
-    card.addEventListener(kind, (event) => event.stopPropagation(), {
-      signal: leavingPage,
-    });
-  }
-  toggle.addEventListener("click", () => {
-    on = !on;
-    sessionStorage.setItem(remembered, on ? "on" : "off");
-    update();
-  });
   part("side").addEventListener("click", () => {
     right = !right;
-    sessionStorage.setItem(`${remembered}:side`, right ? "right" : "left");
+    dev.remember("side", right ? "right" : "left");
     describe();
   });
   chooseButtons.forEach((button, i) =>
@@ -272,25 +258,13 @@ function setUp(card: HTMLElement, leavingPage: AbortSignal) {
       update();
     }),
   );
-  part("copy").addEventListener("click", async () => {
-    const button = part("copy");
-    const line = part("line");
-    try {
-      await navigator.clipboard.writeText(line.textContent!);
-      button.textContent = "Copied";
-    } catch {
-      getSelection()?.selectAllChildren(line);
-      button.textContent = "Selected";
-    }
-    setTimeout(() => (button.textContent = "Copy"), 1500);
-  });
   part("reset").addEventListener("click", () => {
     outlines[chosen] = { ...objects[chosen].outline };
     edited[chosen] = false;
     update();
   });
   // The handles keep their size on the screen as the photograph zooms.
-  const zooms = new MutationObserver(() => on && draw());
+  const zooms = new MutationObserver(() => dev.on && draw());
   zooms.observe(marks, { attributeFilter: ["style"] });
   leavingPage.addEventListener("abort", () => zooms.disconnect());
   update();

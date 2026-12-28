@@ -53,7 +53,8 @@ src/components/images/     an image's page: the image card, the list of images (
                            another one already says
 src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
                            moments. landscape/ holds the recording drawn in 3D, which loads only
-                           when the viewer opens, and the still drawing for the preview
+                           when the viewer opens, and the still drawing for the preview.
+                           moment-picker/ is the dev server's tool for marking moments
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, a
                            card that opens from a button, and the line a list shows when it's empty.
@@ -319,13 +320,18 @@ It draws with WebGL2 and no library, one file for each job:
 - `glide.ts` moves it smoothly from one view to another.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
-- `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds.
+- `names.ts` puts the moments' names in the sky with lines down to their sounds, whose tops `loudest-near.ts` finds.
   `standing-names.ts` places names over their sounds, and `stacked-names.ts` keeps them apart.
 - `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.
 - `recording-address.ts` reads and writes the page's address, and `recording-link.ts` checks the links in a recording's text.
 
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 Recorders and phones can write details inside a file, such as the exact place, so the script copies none of them to the file the site plays.
+
+An entry gives each moment as the time and frequency where its sound is loudest.
+In the dev server, `components/recordings/moment-picker/` finds them on the spectrogram and gives the lines to paste.
+It and the photographs' outline editor share their card, in `components/common/viewer/dev/`: its switch, the lines to copy, and remembering how it was left.
+`npm run build:samples` checks that neither reaches the built site.
 
 ## Object sizes
 

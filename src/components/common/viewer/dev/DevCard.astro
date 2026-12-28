@@ -1,0 +1,48 @@
+---
+/**
+ * In the dev server, a card on a viewer for setting part of the entry by hand.
+ * A switch opens it, and it gives the lines to copy into the entry. The
+ * "beside-switch" slot shows only while it's open, and "beside-copy" is for
+ * more buttons.
+ */
+import type { HTMLAttributes } from "astro/types";
+import SwitchButton from "../SwitchButton.astro";
+import DevButton from "./DevButton.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** What the switch turns on, such as "Outlines". */
+  name: string;
+}
+
+const { name, class: className, ...attributes } = Astro.props;
+---
+
+<div
+  data-dev-card
+  {...attributes}
+  class:list={[
+    "group/dev border border-rule bg-night-950/90 text-ink",
+    className,
+  ]}
+>
+  <div class="flex items-center gap-2 px-3 py-2">
+    <span class="label text-ink-muted">Dev</span>
+    <SwitchButton data-dev-toggle class="label">
+      {name}
+    </SwitchButton>
+    <div class="ml-auto hidden group-data-on/dev:block">
+      <slot name="beside-switch" />
+    </div>
+  </div>
+  <div class="hidden border-t border-rule px-3 py-3 group-data-on/dev:block">
+    <slot />
+    <pre
+      data-dev-lines
+      class="mt-2 max-h-36 overflow-y-auto border border-rule px-2.5 py-2 text-sm whitespace-pre-wrap select-text"
+    ></pre>
+    <div class="mt-2 flex items-center gap-2">
+      <DevButton data-dev-copy>Copy</DevButton>
+      <slot name="beside-copy" />
+    </div>
+  </div>
+</div>

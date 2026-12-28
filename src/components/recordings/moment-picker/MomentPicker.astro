@@ -1,0 +1,68 @@
+---
+/**
+ * In the dev server, a card in a recording's viewer for marking moments by
+ * hand: turning on "Moments" covers the landscape with a close view of the
+ * spectrogram to click on, and the card gives the entry's list of moments to
+ * copy.
+ */
+import DevButton from "@/components/common/viewer/dev/DevButton.astro";
+import DevCard from "@/components/common/viewer/dev/DevCard.astro";
+import type { PickedMoment } from "./picked-moments";
+
+interface Props {
+  /** The address of the spectrogram. */
+  spectrogram: string;
+  /** The moments the entry has now. */
+  moments: PickedMoment[];
+}
+
+const { spectrogram, moments } = Astro.props;
+---
+
+<div
+  data-moment-picker={JSON.stringify(moments)}
+  data-spectrogram={spectrogram}
+  class="group/picker pointer-events-none absolute inset-0 z-10 flex cursor-auto gap-3 p-3 has-data-on:pointer-events-auto has-data-on:bg-night-950"
+>
+  <DevCard
+    name="Moments"
+    class="pointer-events-auto max-h-full self-start overflow-y-auto scheme-dark data-on:w-88 data-on:shrink-0"
+  >
+    <p class="text-sm text-ink-muted">
+      Click a sound to mark it, or drag a mark to move it. It goes to the
+      loudest point nearby unless you hold Shift. Scroll to move through time.
+    </p>
+    <ol data-picked class="mt-3 space-y-2"></ol>
+    <template data-picked-row>
+      <li class="flex items-center gap-2">
+        <DevButton data-hear title="Hear it">
+          1
+        </DevButton>
+        <input
+          type="text"
+          aria-label="What is heard"
+          placeholder="What is heard"
+          class="min-w-0 flex-1 border border-rule bg-transparent px-2 py-1 text-sm select-text focus:border-accent focus:outline-none"
+        />
+        <DevButton data-remove aria-label="Remove" title="Remove">
+          ×
+        </DevButton>
+      </li>
+    </template>
+    <p class="mt-3 text-sm text-ink-muted">
+      Paste this over the entry's <code class="text-ink">moments</code>, or add
+      it if it has none.
+    </p>
+    <DevButton slot="beside-copy" data-reset>
+      Reset
+    </DevButton>
+  </DevCard>
+  <canvas
+    data-close-view
+    class="hidden h-full min-w-0 flex-1 cursor-crosshair touch-none group-has-data-on/picker:block"
+  ></canvas>
+</div>
+
+<script>
+  import "./moment-picker";
+</script>

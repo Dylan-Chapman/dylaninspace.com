@@ -1,16 +1,20 @@
 /** Names a recording's moments in the sky above the landscape as it moves, each once it's been heard and with a line down to its sound. */
+import { heightOfFrequency } from "@/utils/frequency-scale";
 import { onScreen, type Point } from "./camera";
 import { isInRange } from "./frequency-range";
 import { loudestByRow, type Loudness } from "./loudness";
-import { peakAfter } from "./moment-peak";
+import { loudestNear } from "./loudest-near";
 import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { namesIn, standNames } from "./standing-names";
 import { endsAt, heightOf, tallestRidge } from "./surface";
 
+// How far rounding can put a moment from the top of its sound.
+const ROUNDING = { time: 0.03, frequency: 0.01 };
+
 /**
  * Finds the names in the view. Returns how to place them, which says whether a
- * name has farther to go, and how to find the frequency of a moment's sound.
- * Calls `passFocusOn` when the name that has focus is about to be hidden.
+ * name has farther to go. Calls `passFocusOn` when the name that has focus is
+ * about to be hidden.
  */
 export function landscapeNames(
   view: HTMLElement,
@@ -28,10 +32,6 @@ export function landscapeNames(
     );
   }
   const tallest = tallestRidge(loudestByRow(loudness));
-
-  const frequencyAt = (at: number) =>
-    names.find(({ name }) => Number(name.element.dataset.at) === at)?.peak
-      .frequency;
 
   /**
    * Moves each name a share of the way toward its new place in the stack.
@@ -84,7 +84,7 @@ export function landscapeNames(
     return standNames(standing, { width, peaksEnd, share });
   }
 
-  return { any: names.length > 0, place, frequencyAt };
+  return { any: names.length > 0, place };
 }
 
 /** How far a value has gone from one end to the other, from 0 to 1. */
@@ -94,16 +94,16 @@ const shareBetween = (from: number, to: number, value: number) =>
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */
 const fadeAt = (age: number) => shareBetween(0.6, 0.9, age);
 
-/** Where the sound a name points to stands in the landscape, from the time and frequency the name was given. */
+/** Where the top of a name's sound stands in the landscape. */
 function soundOf({ dataset }: HTMLElement, loudness: Loudness) {
-  const {
-    time,
-    frequency,
-    loudness: loud,
-  } = peakAfter(
-    loudness,
-    Number(dataset.at),
-    dataset.near ? Number(dataset.near) : undefined,
-  );
-  return { time, frequency, height: heightOf(loud) * endsAt(frequency) };
+  const point = {
+    time: Number(dataset.at),
+    frequency: heightOfFrequency(Number(dataset.hertz)),
+  };
+  const top = loudestNear(loudness, point, ROUNDING);
+  return {
+    time: top.time,
+    frequency: top.frequency,
+    height: heightOf(top.loudness) * endsAt(top.frequency),
+  };
 }
