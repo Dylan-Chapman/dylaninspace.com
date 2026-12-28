@@ -1,14 +1,13 @@
 ---
 /**
  * A recording on its page: the whole of it as a still landscape on the sky,
- * with its moments named and a play button. Choosing it opens the viewer and
- * plays the recording. Without JavaScript, the spectrogram stands in its
- * place over the browser's own player.
+ * with a play button. Choosing it opens the viewer and plays the recording.
+ * Without JavaScript, the spectrogram stands in its place over the browser's
+ * own player.
  */
 import Play from "@lucide/astro/icons/play";
 import { PREVIEW_SHAPES } from "./landscape/still-landscape";
 import FlatSpectrogram from "./FlatSpectrogram.astro";
-import MomentName from "./MomentName.astro";
 
 interface Props {
   /** The address of the audio file. */
@@ -17,18 +16,9 @@ interface Props {
   spectrogram: string;
   /** The addresses of the still landscape, in a shape for wide screens and one for screens held upright. */
   drawings: { wide: string; narrow: string };
-  /** Where the highest ridge ends in each drawing, as a share of its height from the top. */
-  ridgesEnd: Record<"wide" | "narrow", number>;
-  /** The moments to name, each at a time in seconds, with where its sound is in each drawing, in shares of the drawing's width and height. */
-  names: { at: number; label: string; tips: Record<"wide" | "narrow", Tip> }[];
 }
 
-interface Tip {
-  left: number;
-  top: number;
-}
-
-const { audio, spectrogram, drawings, ridgesEnd, names } = Astro.props;
+const { audio, spectrogram, drawings } = Astro.props;
 const { wide, narrow } = PREVIEW_SHAPES;
 ---
 
@@ -37,8 +27,6 @@ const { wide, narrow } = PREVIEW_SHAPES;
   <div
     class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
     style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
-    data-recording-preview
-    data-ridges-end={JSON.stringify(ridgesEnd)}
   >
     <button
       type="button"
@@ -66,12 +54,6 @@ const { wide, narrow } = PREVIEW_SHAPES;
         <Play class="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
       </span>
     </button>
-    {/* The list of moments on the page repeats these, so screen readers skip them. */}
-    <div aria-hidden="true">
-      {names.map(({ at, label, tips }) => (
-        <MomentName at={at} label={label} data-tips={JSON.stringify(tips)} />
-      ))}
-    </div>
   </div>
 
   <FlatSpectrogram src={spectrogram} class="hidden noscript:flex" />
@@ -84,7 +66,3 @@ const { wide, narrow } = PREVIEW_SHAPES;
     ></audio>
   </noscript>
 </section>
-
-<script>
-  import "./preview-names";
-</script>

@@ -91,17 +91,13 @@ When the photographed object has an article on English Wikipedia, a link on its 
 The ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
 The page shows the whole recording as a still landscape on the sky: fine lines with frequency from low on the left to high on the right, time going away from the reader, and louder sounds as taller, brighter ridges.
-A few moments, chosen by hand, are named over it, and a play button is on it.
+Only a play button is on it.
+It doesn't name the moments, so the reader can hear them before reading about them.
 It's short enough that the title shows under it on the first screen of a laptop or a phone.
 Nothing on the page moves; all playing and movement is in the viewer, as it is for a photograph.
 The still landscape is an image, so the page needs no WebGL, and the moving landscape's code loads only when the viewer opens.
 
-Each moment's name is in the sky above the highest peak, centered over a thin line down to its sound.
-A name moves to one side only to stay clear of another name's line or the edge of the screen.
-The names are stacked, so none covers another.
-Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
-A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
-The moments are also listed on the paper with a few words each.
+A few moments, chosen by hand, are listed on the paper with a few words each.
 
 The text can include pictures, such as of the animal or the woods it was recorded in, with captions as in a piece.
 They go on the paper, so the drawing of the sound is still what a reader sees first.
@@ -113,18 +109,25 @@ The recorder, the microphones and other details come last, since they matter to 
 ### A recording's viewer
 
 Choosing the preview opens the viewer over the whole screen and starts playing in the same tap, so hearing a recording takes one tap.
-Choosing a moment, by its name on the preview or from the list, opens the viewer and plays from there.
+Choosing a moment from the list opens the viewer and plays from there.
 Back, Escape and "Close" close it, stop the sound and return the reader to their place in the page.
 Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.
 
 It opens on the whole recording.
 Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-Once a moment's sound has risen, a line grows up from it and then its name fades in, so the name follows the sound rather than popping up beside it.
 It returns to the whole recording at the end, and going back from there closes in again, so the reader steps back through what they just heard.
 During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
 At the very start the whole recording always shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
+
+A moment is named over the landscape only once the reader has heard its sound.
+When the sound has risen, a line grows up from it, and then the name fades in.
+Each name is in the sky above the highest peak, centered over its line, and moves to one side only to stay clear of another name's line or the edge of the screen.
+The names are stacked, so none covers another.
+Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.
+The names fade out while the landscape closes in or zooms out, since they would fly past.
+A name points to the loudest sound just after its moment's time, unless the entry says about how high the sound is.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
@@ -158,7 +161,7 @@ Dragging along it moves through the recording in silence, and leaves it paused o
 The timeline's line gets wider when it has focus, since an outline would look like a second frame.
 The front of the close view is always the sound at the line, rather than a part the reader can move on its own, so what they see there is what they hear.
 The space bar plays and pauses, even after the reader has clicked a button with the mouse.
-The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows them all.
+The names over the landscape play their moments too, and they're buttons, so the keyboard and screen readers can reach every name that shows; "Whole recording" shows every one up to the time being played.
 If the reader has left out the moment's frequencies, choosing it brings all of them back, so it can be heard.
 The volume lights up for a second when the arrow keys change it, since the reader is likely looking at the landscape.
 The volume slider is left out on touch screens, since phones and tablets have buttons for it and little room.

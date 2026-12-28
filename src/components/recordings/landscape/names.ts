@@ -1,4 +1,4 @@
-/** Names a recording's moments in the sky above the landscape as it moves, each with a line down to its sound. */
+/** Names a recording's moments in the sky above the landscape as it moves, each once it's been heard and with a line down to its sound. */
 import { onScreen, type Point } from "./camera";
 import { isInRange } from "./frequency-range";
 import { loudestByRow, type Loudness } from "./loudness";
@@ -6,9 +6,6 @@ import { peakAfter } from "./moment-peak";
 import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { namesIn, standNames } from "./standing-names";
 import { endsAt, heightOf, tallestRidge } from "./surface";
-
-// In pixels.
-const TOP_ROOM = 8;
 
 /**
  * Finds the names in the view. Returns how to place them, which says whether a
@@ -22,7 +19,7 @@ export function landscapeNames(
 ) {
   const names = namesIn(view).map((name) => ({
     name,
-    peak: standing(name.element, loudness),
+    peak: soundOf(name.element, loudness),
   }));
   for (const { name } of names) {
     // The landscape around the name would turn.
@@ -36,21 +33,28 @@ export function landscapeNames(
     names.find(({ name }) => Number(name.element.dataset.at) === at)?.peak
       .frequency;
 
-  /** Moves each name a share of the way toward its new place in the stack. */
-  function place(moment: Moment, share: number) {
-    const { camera, size, edge, span, running, frequencies } = moment;
+  /**
+   * Moves each name a share of the way toward its new place in the stack.
+   * `shown` is how clearly to show them, from 0 to 1.
+   */
+  function place(
+    moment: Moment,
+    { share, shown }: { share: number; shown: number },
+  ) {
+    const { camera, size, edge, span, playing, running, frequencies } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
       const at = onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
       return { x: at.left * width, y: at.top * height };
     };
 
-    const shown = names.flatMap(({ name, peak }) => {
+    const standing = names.flatMap(({ name, peak }) => {
       const age = (edge - peak.time) / span;
       const light = isInRange(frequencies, peak.frequency) ? 1 : LEFT_OUT_LIGHT;
-      const opacity =
-        age < 0 || age > 1 ? 0 : light * (1 - running * fadeAt(age));
-      name.element.style.opacity = String(opacity);
+      const heard = playing - peak.time;
+      const isOut = heard < 0 || age < 0 || age > 1;
+      const opacity = isOut ? 0 : light * (1 - running * fadeAt(age));
+      name.element.style.opacity = String(opacity * shown);
       if (opacity === 0) {
         // Keys pressed while nothing has focus don't reach the viewer.
         if (name.text === document.activeElement) passFocusOn();
@@ -59,12 +63,11 @@ export function landscapeNames(
         return [];
       }
       name.element.style.visibility = "visible";
-      const heard = edge - peak.time;
-      const arrived = (from: number, to: number) =>
-        1 - running * (1 - shareBetween(from, to, heard));
-      const rise = arrived(0, 0.25);
-      name.element.style.setProperty("--grown", String(arrived(0.15, 0.7)));
-      name.element.style.setProperty("--named", String(arrived(0.5, 1.2)));
+      const grown = shareBetween(0.15, 0.7, heard);
+      const named = shareBetween(0.5, 1.2, heard);
+      name.element.style.setProperty("--grown", String(grown));
+      name.element.style.setProperty("--named", String(named));
+      const rise = 1 - running * (1 - shareBetween(0, 0.25, edge - peak.time));
       const tip = pixelsAt([
         peak.frequency * 2 - 1,
         peak.height * rise,
@@ -78,7 +81,7 @@ export function landscapeNames(
         [-1, 1].map((z) => pixelsAt([x, tallest, z]).y),
       ),
     );
-    return standNames(shown, { width, top: TOP_ROOM, peaksEnd }, share);
+    return standNames(standing, { width, peaksEnd, share });
   }
 
   return { any: names.length > 0, place, frequencyAt };
@@ -92,7 +95,7 @@ const shareBetween = (from: number, to: number, value: number) =>
 const fadeAt = (age: number) => shareBetween(0.6, 0.9, age);
 
 /** Where the sound a name points to stands in the landscape, from the time and frequency the name was given. */
-function standing({ dataset }: HTMLElement, loudness: Loudness) {
+function soundOf({ dataset }: HTMLElement, loudness: Loudness) {
   const {
     time,
     frequency,

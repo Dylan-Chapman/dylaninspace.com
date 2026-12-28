@@ -75,6 +75,7 @@ export async function startLandscape(
 
   let pose: Pose = { angles: VIEWS.front, running: 0 };
   let drawnAt = 0;
+  let namesShown = 0;
 
   function momentNow(): Moment {
     const { angles, running } = pose;
@@ -109,11 +110,17 @@ export async function startLandscape(
 
     const moment = momentNow();
     render!(moment);
-    const settling = names.place(moment, glideShare(elapsed, NAME_GLIDE_MS));
+    // Names would fly past while the landscape closes in or zooms out.
+    const isSettled = Math.abs(wanted.running - pose.running) < 0.05;
+    const wantedShown = isSettled ? 1 : 0;
+    const share = glideShare(elapsed, NAME_GLIDE_MS);
+    namesShown = mix(namesShown, wantedShown, share);
+    const fading = Math.abs(wantedShown - namesShown) > 0.01;
+    const settling = names.place(moment, { share, shown: namesShown });
     placeHandles(moment, pose.angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
-    return pose !== wanted || settling || !audio.paused;
+    return pose !== wanted || fading || settling || !audio.paused;
   }
 
   audio.addEventListener("seeking", drawSoon);
@@ -123,6 +130,7 @@ export async function startLandscape(
     /** Starts from the whole recording, as the page's preview shows it. */
     open() {
       pose = { angles: choices.angles, running: 0 };
+      namesShown = 0;
       whole.startOver();
     },
     /** Follows a change in what the reader has chosen. */

@@ -1,41 +1,37 @@
 /** Draws a whole recording as a still landscape, without a browser, for the preview on its page. */
 import { cameraFor, onScreen, sizeFor, VIEWS, type Point } from "./camera";
 import { loudestAtLines, type Loudness } from "./loudness";
-import { peakAfter } from "./moment-peak";
-import { endsAt, heightOf, lightOf, tallestRidge } from "./surface";
+import { endsAt, heightOf, lightOf } from "./surface";
 
 const LINES = 150;
 const MOST_POINTS_ACROSS = 720;
 // Lower than in the viewer, since nothing is under its front edge.
-const ROOM_BELOW = 0.015;
-const ROOM_ABOVE = 0.04;
+const ROOM = { above: 0.04, below: 0.015 };
 
-/** A drawing's size in pixels, how quickly its lines fade to their sides, and the share of its height to keep clear for any names. */
+/** A drawing's size in pixels, and how quickly its lines fade to their sides. */
 export interface Shape {
   width: number;
   height: number;
   softness: number;
-  nameRoom: number;
 }
 
 /**
  * The preview's shapes: one that fits a laptop's first screen with the title
- * under it, and one with room for names on a screen held upright. Its lines
- * are softer, since a phone shows it smaller.
+ * under it, and one for a screen held upright. Its lines are softer, since a
+ * phone shows it smaller.
  */
 export const PREVIEW_SHAPES = {
-  wide: { width: 2400, height: 940, softness: 1, nameRoom: 0.25 },
-  narrow: { width: 1200, height: 1200, softness: 1.6, nameRoom: 0.35 },
+  wide: { width: 2400, height: 940, softness: 1 },
+  narrow: { width: 1200, height: 1200, softness: 1.6 },
 } satisfies Record<string, Shape>;
 
 export type PreviewShape = keyof typeof PREVIEW_SHAPES;
 
 /** Where a sound lands in the drawing, as shares of its width and height from the top left. */
-function placeIn({ width, height, nameRoom }: Shape, named: boolean) {
+export function placeIn({ width, height }: Shape) {
   const aspect = width / height;
-  const room = { above: named ? nameRoom : ROOM_ABOVE, below: ROOM_BELOW };
-  const size = sizeFor(aspect, VIEWS.front.turn, room);
-  const camera = cameraFor(VIEWS.front, aspect, size, room);
+  const size = sizeFor(aspect, VIEWS.front.turn, ROOM);
+  const camera = cameraFor(VIEWS.front, aspect, size, ROOM);
   return ([x, y, z]: Point) =>
     onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
 }
@@ -50,12 +46,11 @@ export function stillLandscape(
   loudness: Loudness,
   seconds: number,
   shape: Shape,
-  named: boolean,
 ) {
   const { width, height, softness } = shape;
   const reach = softness * 3;
   const pointsAcross = Math.min(MOST_POINTS_ACROSS, width);
-  const place = placeIn(shape, named);
+  const place = placeIn(shape);
   const { lines, rows, values } = loudestAtLines(loudness, seconds / LINES);
   const light = new Float32Array(width * height);
   const horizon = new Float32Array(width).fill(height);
@@ -128,36 +123,4 @@ export function stillLandscape(
     reached.forEach((y, x) => (horizon[x] = Math.min(horizon[x], y)));
   }
   return Uint8Array.from(light, (amount) => Math.round(amount * 255));
-}
-
-/** Where a moment's sound stands in the drawing, for its name to point to. */
-export function momentTip(
-  loudness: Loudness,
-  seconds: number,
-  { at, frequency: near }: { at: number; frequency?: number },
-  shape: Shape,
-) {
-  const { time, frequency, loudness: loud } = peakAfter(loudness, at, near);
-  return placeIn(
-    shape,
-    true,
-  )([
-    frequency * 2 - 1,
-    heightOf(loud) * endsAt(frequency),
-    (time / seconds) * 2 - 1,
-  ]);
-}
-
-/** Where the highest ridge ends in a drawing with names, as a share of its height from the top, so the names can go above it. */
-export function ridgesEnd(loudness: Loudness, seconds: number, shape: Shape) {
-  const place = placeIn(shape, true);
-  const { lines, rows, values } = loudestAtLines(loudness, seconds / LINES);
-  const tops = Array.from({ length: LINES + 1 }, (_, line) => {
-    const loudest = Uint8Array.from(
-      { length: rows },
-      (_, row) => values[row * lines + line],
-    );
-    return place([0, tallestRidge(loudest), (line / LINES) * 2 - 1]).top;
-  });
-  return Math.min(...tops);
 }

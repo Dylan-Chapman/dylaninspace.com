@@ -37,7 +37,7 @@ const endName =
   {moments.length > 0 && (
     <div role="group" aria-label="Play from a moment">
       {moments.map(({ at, frequency, label }) => (
-        <MomentName as-button at={at} label={label} data-near={frequency} />
+        <MomentName at={at} label={label} frequency={frequency} />
       ))}
     </div>
   )}

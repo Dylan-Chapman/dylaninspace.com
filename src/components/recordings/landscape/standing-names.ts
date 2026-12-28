@@ -1,17 +1,10 @@
 /** Stands moments' names in the sky over their sounds, stacked so none covers another. */
 import { stackedNames } from "./stacked-names";
 
-// In pixels, to leave some of each line showing under its name.
+// In pixels.
+const TOP_ROOM = 8;
+// Leaves some of each line showing under its name.
 const ABOVE_PEAKS = 32;
-
-/** Where names can stand, in pixels. */
-interface Sky {
-  width: number;
-  /** The highest a name can go. */
-  top: number;
-  /** Where the highest peak ends. */
-  peaksEnd: number;
-}
 
 /** A moment's name on the page, and where it was last placed. */
 export interface StandingName {
@@ -49,8 +42,7 @@ export const namesIn = (view: HTMLElement): StandingName[] =>
  */
 export function standNames(
   names: { name: StandingName; tip: { x: number; y: number } }[],
-  { width, top: highest, peaksEnd }: Sky,
-  share = 1,
+  { width, peaksEnd, share }: Record<"width" | "peaksEnd" | "share", number>,
 ) {
   const sizes = names.map(({ name, tip }) => ({
     x: tip.x,
@@ -62,8 +54,8 @@ export function standNames(
     0,
     ...sizes.map(({ height }, i) => places[i].lift + height),
   );
-  // Where the landscape leaves too little sky, the names go over it.
-  const lowest = Math.max(highest + stackHeight, peaksEnd - ABOVE_PEAKS);
+  // Where the landscape reaches the top of the view, the names go over it.
+  const lowest = Math.max(stackHeight + TOP_ROOM, peaksEnd - ABOVE_PEAKS);
 
   let moving = false;
   names.forEach(({ name, tip }, i) => {

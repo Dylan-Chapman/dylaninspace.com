@@ -1,9 +1,10 @@
 import { expect, it } from "vitest";
 import type { Loudness } from "./loudness";
-import { momentTip, ridgesEnd, stillLandscape } from "./still-landscape";
+import { placeIn, stillLandscape } from "./still-landscape";
+import { endsAt, heightOf } from "./surface";
 
 const SECONDS = 10;
-const SHAPE = { width: 200, height: 160, softness: 0.6, nameRoom: 0.25 };
+const SHAPE = { width: 200, height: 160, softness: 0.6 };
 const [COLUMNS, ROWS] = [100, 100];
 
 interface Sound {
@@ -52,39 +53,31 @@ function lightNear(
 const early = { at: 5, frequency: 0.5, reach: 0.03, loud: 0.5 };
 const later = { at: 6, frequency: 0.5, reach: 0.15, loud: 1 };
 
-it("draws a sound as a bright ridge, where its moment's name points", () => {
-  const recording = recordingOf([early]);
-  const tip = momentTip(recording, SECONDS, { at: 4.8 }, SHAPE);
-  const ridge = lightNear(stillLandscape(recording, SECONDS, SHAPE, true), tip);
-  const silence = lightNear(
-    stillLandscape(recordingOf([]), SECONDS, SHAPE, true),
-    tip,
+/** Where the top of a sound's ridge is in the drawing. */
+const topOf = ({ at, frequency, loud }: Sound) =>
+  placeIn(SHAPE)([
+    frequency * 2 - 1,
+    heightOf(loud) * endsAt(frequency),
+    (at / SECONDS) * 2 - 1,
+  ]);
+
+const draw = (...sounds: Sound[]) =>
+  stillLandscape(recordingOf(sounds), SECONDS, SHAPE);
+
+it("draws a sound as a bright ridge", () => {
+  const top = topOf(early);
+  expect(lightNear(draw(early), top)).toBeGreaterThan(
+    2 * lightNear(draw(), top),
   );
-  expect(ridge).toBeGreaterThan(2 * silence);
 });
 
 it("hides a ridge behind a taller one nearer the front", () => {
-  const tip = momentTip(recordingOf([early]), SECONDS, { at: 4.8 }, SHAPE);
-  const shown = stillLandscape(recordingOf([early]), SECONDS, SHAPE, true);
-  const hidden = stillLandscape(
-    recordingOf([early, later]),
-    SECONDS,
-    SHAPE,
-    true,
+  const top = topOf(early);
+  expect(lightNear(draw(early, later), top)).toBeLessThan(
+    lightNear(draw(early), top) / 2,
   );
-  expect(lightNear(hidden, tip)).toBeLessThan(lightNear(shown, tip) / 2);
 });
 
 it("leaves the sky above the landscape empty", () => {
-  const light = stillLandscape(recordingOf([early]), SECONDS, SHAPE, true);
-  expect(Math.max(...light.subarray(0, SHAPE.width * 5))).toBe(0);
-});
-
-it("finds where the highest ridge ends, even one no moment points to", () => {
-  const recording = recordingOf([early, later]);
-  const named = momentTip(recording, SECONDS, { at: 4 }, SHAPE);
-  const tallest = momentTip(recording, SECONDS, { at: 5.5 }, SHAPE);
-  const end = ridgesEnd(recording, SECONDS, SHAPE);
-  expect(end).toBeCloseTo(tallest.top, 1);
-  expect(end).toBeLessThan(named.top);
+  expect(Math.max(...draw(early).subarray(0, SHAPE.width * 5))).toBe(0);
 });

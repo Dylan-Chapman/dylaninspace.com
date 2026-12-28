@@ -3,11 +3,6 @@ import { render } from "astro:content";
 import RecordingPage from "@/layouts/RecordingPage.astro";
 import { mdxComponents } from "@/components/pieces/mdx-components";
 import RecordingLink from "@/components/recordings/RecordingLink.astro";
-import {
-  momentTip,
-  PREVIEW_SHAPES,
-  ridgesEnd,
-} from "@/components/recordings/landscape/still-landscape";
 import { shareImageAlt } from "@/utils/glyphs/glyph-images";
 import {
   glyphOf,
@@ -17,7 +12,7 @@ import {
   relatedEntries,
   type Recording,
 } from "@/entries";
-import { filesOf, lengthOf, loudnessOf } from "@/recording-files";
+import { filesOf, lengthOf } from "@/recording-files";
 
 export async function getStaticPaths() {
   const all = await recordings();
@@ -41,7 +36,6 @@ const {
   log = {},
 } = recording.data;
 const { audio, format, seconds } = filesOf(recording);
-const loudness = await loudnessOf(recording);
 const { Content } = await render(recording);
 const href = recordingHref(recording);
 Astro.locals.inRecording = { seconds };
@@ -58,17 +52,6 @@ Astro.locals.inRecording = { seconds };
       wide: `${href}/landscape-wide.webp`,
       narrow: `${href}/landscape-narrow.webp`,
     },
-    ridgesEnd: {
-      wide: ridgesEnd(loudness, seconds, PREVIEW_SHAPES.wide),
-      narrow: ridgesEnd(loudness, seconds, PREVIEW_SHAPES.narrow),
-    },
-    names: moments.map((moment) => ({
-      ...moment,
-      tips: {
-        wide: momentTip(loudness, seconds, moment, PREVIEW_SHAPES.wide),
-        narrow: momentTip(loudness, seconds, moment, PREVIEW_SHAPES.narrow),
-      },
-    })),
   }}
   recording={{
     // The dev server can't play a page's file from the middle, so it plays the file in the entry's folder.

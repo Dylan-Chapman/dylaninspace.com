@@ -306,7 +306,6 @@ The page shows a still landscape, an image `still-landscape.ts` draws when the s
 It's about twice as many pixels across as the page is wide, so it stays sharp on high-density screens.
 It draws the nearest line first and keeps the highest place reached in each column of pixels, so near ridges hide those behind them without WebGL.
 That works only seen from the front, where every line runs straight across.
-`preview-names.ts` stands the moments' names over it.
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
@@ -321,7 +320,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, which `moment-peak.ts` finds.
-  `standing-names.ts` places names over their sounds, on the page too, and `stacked-names.ts` keeps them apart.
+  `standing-names.ts` places names over their sounds, and `stacked-names.ts` keeps them apart.
 - `frequency-handles.ts` places the two handles and follows the reader's drags, `frequency-range.ts` holds the rules for the range between them, and `frequency-filter.ts` filters the sound to that range with the browser's Web Audio.
 - `recording-address.ts` reads and writes the page's address, and `recording-link.ts` checks the links in a recording's text.
 
