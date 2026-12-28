@@ -1,9 +1,10 @@
 /** Finds the sound under the pointer in the landscape, and where a sound stands in the view. */
 import { onScreen, type Point } from "../landscape/camera";
 import { loudestNear, type SoundPoint } from "../landscape/loudest-near";
-import { loudestAtLines, type Loudness } from "../landscape/loudness";
+import type { Loudness } from "../landscape/loudness";
 import type { Moment } from "../landscape/renderer";
 import { RISE_SECONDS } from "../landscape/rise";
+import { drawnLoudness, roundedLoudness } from "../landscape/sound-grid";
 import { endsAt, heightOf } from "../landscape/surface";
 
 /** A place in the view, in pixels from its top left. */
@@ -17,8 +18,6 @@ export interface ViewSize {
   height: number;
 }
 
-// As far apart as the lines the landscape shows up close.
-const SECONDS_PER_LINE = 0.05;
 // How far apart to look along the line of sight, in the landscape's own units.
 const SIGHT_STEP = 0.012;
 const SNAP_PIXELS = 14;
@@ -27,25 +26,12 @@ const SNAP_STEP = 2;
 const TOP_REACH = { time: 0.1, frequency: 0.015 };
 
 export function landscapeSurface(loudness: Loudness) {
-  const { lines, rows, values } = loudestAtLines(loudness, SECONDS_PER_LINE);
-  const loudAt = (row: number, line: number) =>
-    values[
-      Math.min(rows - 1, Math.max(0, row)) * lines +
-        Math.min(lines - 1, Math.max(0, line))
-    ] / 255;
+  const rounded = roundedLoudness(loudness);
 
   /** How high the landscape is drawn at a point, from 0 to 1. */
-  function heightAt({ time, frequency }: SoundPoint, { edge }: Moment) {
-    const line = time / SECONDS_PER_LINE;
-    const row = (1 - frequency) * rows - 0.5;
-    const [left, top] = [Math.floor(line), Math.floor(row)];
-    const [across, down] = [line - left, row - top];
-    const loud =
-      (loudAt(top, left) * (1 - across) + loudAt(top, left + 1) * across) *
-        (1 - down) +
-      (loudAt(top + 1, left) * (1 - across) +
-        loudAt(top + 1, left + 1) * across) *
-        down;
+  function heightAt(point: SoundPoint, { edge }: Moment) {
+    const { time, frequency } = point;
+    const loud = drawnLoudness(rounded, point);
     const risen = Math.min(1, Math.max(0, (edge - time) / RISE_SECONDS));
     return heightOf(loud) * endsAt(frequency) * risen * risen * (3 - 2 * risen);
   }

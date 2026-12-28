@@ -32,13 +32,13 @@ function seenFrom(name: keyof typeof VIEWS): Moment {
   const room = roomIn(VIEW.height, true);
   const size = sizeFor(aspect, VIEWS[name].turn, room);
   return {
+    angles: VIEWS[name],
     camera: cameraFor(VIEWS[name], aspect, size, room),
     size,
     edge: 15,
     span: 9,
     playing: 15,
     running: 1,
-    alongTime: name === "side" ? 1 : 0,
     frequencies: { low: 0, high: 1 },
   };
 }

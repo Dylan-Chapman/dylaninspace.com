@@ -44,9 +44,9 @@ export function loudestByRow({ columns, rows, values }: Loudness) {
 }
 
 /**
- * The loudest each frequency gets around each line of the landscape, so a
- * sound shorter than the space between two lines still stands at its full
- * height on the nearer one. Lines are `step` seconds apart, from the start.
+ * The loudest each frequency gets around each of the times the landscape is
+ * drawn from, its lines, so a sound shorter than the space between two still
+ * stands at its full height on the nearer one. Lines are `step` seconds apart.
  */
 export function loudestAtLines(
   { columns, rows, columnsPerSecond, values }: Loudness,

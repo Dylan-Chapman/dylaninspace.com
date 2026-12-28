@@ -1,10 +1,13 @@
 import { expect, it } from "vitest";
 import type { Loudness } from "./loudness";
-import { placeIn, stillLandscape } from "./still-landscape";
+import { onScreen } from "./camera";
+import { stillLandscape } from "./still-landscape";
+import { stillView } from "./still-surface";
 import { endsAt, heightOf } from "./surface";
 
 const SECONDS = 10;
-const SHAPE = { width: 200, height: 160, softness: 0.6 };
+const SHAPE = { width: 200, height: 160, shownWidth: 200 };
+const INK = [1, 0.9, 0.8];
 const [COLUMNS, ROWS] = [100, 100];
 
 interface Sound {
@@ -34,9 +37,9 @@ function recordingOf(sounds: Sound[]) {
   return loudness;
 }
 
-/** The brightest pixel within a few of a place in the drawing. */
+/** The most opaque pixel within a few of a place in the drawing. */
 function lightNear(
-  light: Uint8Array,
+  drawing: Uint8Array,
   { left, top }: { left: number; top: number },
 ) {
   let brightest = 0;
@@ -44,7 +47,10 @@ function lightNear(
     for (let x = -3; x <= 3; x++) {
       const row = Math.round(top * SHAPE.height) + y;
       const column = Math.round(left * SHAPE.width) + x;
-      brightest = Math.max(brightest, light[row * SHAPE.width + column]);
+      brightest = Math.max(
+        brightest,
+        drawing[(row * SHAPE.width + column) * 4 + 3],
+      );
     }
   }
   return brightest;
@@ -54,15 +60,17 @@ const early = { at: 5, frequency: 0.5, reach: 0.03, loud: 0.5 };
 const later = { at: 6, frequency: 0.5, reach: 0.15, loud: 1 };
 
 /** Where the top of a sound's ridge is in the drawing. */
-const topOf = ({ at, frequency, loud }: Sound) =>
-  placeIn(SHAPE)([
-    frequency * 2 - 1,
-    heightOf(loud) * endsAt(frequency),
-    (at / SECONDS) * 2 - 1,
+function topOf({ at, frequency, loud }: Sound) {
+  const { size, camera } = stillView(SHAPE.width / SHAPE.height);
+  return onScreen(camera, [
+    (frequency * 2 - 1) * size[0],
+    heightOf(loud) * endsAt(frequency) * size[1],
+    ((at / SECONDS) * 2 - 1) * size[2],
   ]);
+}
 
 const draw = (...sounds: Sound[]) =>
-  stillLandscape(recordingOf(sounds), SECONDS, SHAPE);
+  stillLandscape(recordingOf(sounds), SECONDS, SHAPE, INK);
 
 it("draws a sound as a bright ridge", () => {
   const top = topOf(early);
@@ -73,11 +81,24 @@ it("draws a sound as a bright ridge", () => {
 
 it("hides a ridge behind a taller one nearer the front", () => {
   const top = topOf(early);
-  expect(lightNear(draw(early, later), top)).toBeLessThan(
-    lightNear(draw(early), top) / 2,
-  );
+  expect(lightNear(draw(early), top)).not.toBe(lightNear(draw(), top));
+  expect(lightNear(draw(early, later), top)).toBe(lightNear(draw(later), top));
 });
 
 it("leaves the sky above the landscape empty", () => {
-  expect(Math.max(...draw(early).subarray(0, SHAPE.width * 5))).toBe(0);
+  const rows = draw(early).subarray(0, SHAPE.width * 5 * 4);
+  expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);
+});
+
+it("draws loud sounds in the ink's color and quiet ones cooler", () => {
+  const blueShare = (sound: Sound) => {
+    const { left, top } = topOf(sound);
+    const [row, column] = [top * SHAPE.height + 3, left * SHAPE.width];
+    const pixel = Math.round(row) * SHAPE.width + Math.round(column);
+    const [red, , blue] = draw(sound).subarray(pixel * 4);
+    return blue / red;
+  };
+  const wide = { ...early, reach: 0.15 };
+  expect(blueShare({ ...wide, loud: 1 })).toBeCloseTo(INK[2] / INK[0], 1);
+  expect(blueShare({ ...wide, loud: 0.3 })).toBeGreaterThan(1);
 });

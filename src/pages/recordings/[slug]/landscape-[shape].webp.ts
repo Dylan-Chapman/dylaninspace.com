@@ -10,6 +10,10 @@ import { recordings } from "@/entries";
 import { filesOf, loudnessOf } from "@/recording-files";
 import { STARLIGHT } from "@/utils/site-colors";
 
+const INK = [1, 3, 5].map(
+  (at) => parseInt(STARLIGHT.slice(at, at + 2), 16) / 255,
+);
+
 export const getStaticPaths = (async () =>
   (await recordings()).flatMap((recording) =>
     Object.keys(PREVIEW_SHAPES).map((shape) => ({
@@ -22,20 +26,16 @@ export const GET: APIRoute = async ({ props }) => {
   const shape = PREVIEW_SHAPES[props.shape as PreviewShape];
   const { width, height } = shape;
   const { seconds } = filesOf(props.recording);
-  const light = stillLandscape(
+  const drawing = stillLandscape(
     await loudnessOf(props.recording),
     seconds,
     shape,
+    INK,
   );
-  const drawing = await sharp({
-    create: { width, height, channels: 3, background: STARLIGHT },
-  })
-    .joinChannel(Buffer.from(light), { raw: { width, height, channels: 1 } })
-    // The color is the same everywhere. Fewer steps of opacity would show as
-    // bands where the lines are close together.
-    .webp({ quality: 1, alphaQuality: 100 })
+  const image = await sharp(drawing, { raw: { width, height, channels: 4 } })
+    .webp({ quality: 80 })
     .toBuffer();
-  return new Response(new Uint8Array(drawing), {
+  return new Response(new Uint8Array(image), {
     headers: { "Content-Type": "image/webp" },
   });
 };

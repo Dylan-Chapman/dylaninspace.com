@@ -1,0 +1,179 @@
+/** The shaders that draw the landscape: its shape, and the light on it. */
+import { LOOK } from "./look";
+import { RISE_SECONDS } from "./rise";
+import {
+  COOL_BETWEEN,
+  CREST_CONTRAST,
+  DROP,
+  EDGE_DIRECTIONS,
+  FULLY_HEARD,
+  HIGHS_LIFT,
+  LEVELS_OFF,
+  QUIET_CURVE,
+  RIM,
+  SHINE_FROM_ABOVE,
+} from "./shading";
+import {
+  HEIGHT_CURVE,
+  LEFT_OUT_LIGHT,
+  LIGHT_AT_ENDS,
+  SLOPES_ABOVE,
+  SLOPES_BELOW,
+} from "./surface";
+
+export const POINTS_ACROSS = 401;
+export const CORNERS_PER_PIECE = 6;
+const PLAYING_LINE_NEARER = 0.0003;
+
+/** A number as a shader writes it, always with a decimal point. */
+const float = (value: number) => value.toFixed(5);
+
+const SHAPE = `
+vec2 soundIn(sampler2D grid, float columnTime, vec2 at) {
+  float across = (at.y / columnTime + 0.5) / float(textureSize(grid, 0).x);
+  return texture(grid, vec2(across, 1.0 - at.x)).rg;
+}
+// How loud it is at a frequency and time, and how loud it is around there.
+vec2 soundAt(vec2 at) {
+  return mix(soundIn(finer, columnSeconds.x, at),
+    soundIn(coarser, columnSeconds.y, at), fading);
+}
+float endsAt(float frequency) {
+  return smoothstep(0.0, ${float(SLOPES_BELOW)}, frequency)
+    * smoothstep(1.0, ${float(SLOPES_ABOVE)}, frequency);
+}
+// Sounds rise as they arrive, and slope to the ground at the two ends.
+float risenAt(vec2 at) {
+  return mix(1.0, smoothstep(0.0, ${float(RISE_SECONDS)}, edge - at.y), running)
+    * endsAt(at.x);
+}
+vec3 spotAt(vec2 at) {
+  float height = pow(soundAt(at).r, ${float(HEIGHT_CURVE)}) * risenAt(at) * size.y;
+  return vec3((at.x * 2.0 - 1.0) * size.x, height,
+    size.z * (1.0 - 2.0 * (edge - at.y) / span));
+}`;
+
+export const VERTEX = `#version 300 es
+precision highp float;
+uniform sampler2D finer, coarser;
+uniform vec2 columnSeconds, pixels;
+uniform mat4 camera;
+uniform vec3 size;
+uniform float seconds, edge, span, running, fading, playing, reach;
+uniform float columnStep, firstColumn;
+uniform highp int isPlayingLine;
+out vec2 here; // the frequency and the time
+out float fromLine;
+
+${SHAPE}
+vec4 placeOf(vec2 at) { return camera * vec4(spotAt(at), 1.0); }
+
+void main() {
+  fromLine = 0.0;
+  if (isPlayingLine == 0) {
+    float time = (firstColumn + float(gl_InstanceID + gl_VertexID % 2)) * columnStep;
+    here = vec2(float(gl_VertexID / 2) / ${float(POINTS_ACROSS - 1)},
+      clamp(time, max(0.0, edge - span), min(edge, seconds)));
+    gl_Position = placeOf(here);
+    return;
+  }
+  // Each piece of the line is two triangles between neighboring points.
+  int corner = gl_VertexID % ${CORNERS_PER_PIECE};
+  bool atEnd = corner == 1 || corner == 2 || corner == 4;
+  float point = float(gl_VertexID / ${CORNERS_PER_PIECE} + (atEnd ? 1 : 0));
+  float apart = 1.0 / ${float(POINTS_ACROSS - 1)};
+  here = vec2(point * apart, playing);
+  gl_Position = placeOf(here);
+  vec4 next = placeOf(here + vec2(atEnd ? -apart : apart, 0.0));
+  vec2 along = normalize((next.xy / next.w - gl_Position.xy / gl_Position.w) * pixels);
+  if (atEnd) along = -along;
+  fromLine = corner == 2 || corner == 4 || corner == 5 ? reach : -reach;
+  gl_Position.xy += vec2(-along.y, along.x) * fromLine * 2.0 / pixels * gl_Position.w;
+  // The line would otherwise break up where it goes over a crest.
+  gl_Position.z -= ${float(PLAYING_LINE_NEARER)} * gl_Position.w;
+}`;
+
+export const FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D finer, coarser;
+uniform highp sampler2D depths;
+uniform vec2 columnSeconds;
+uniform vec2 frequencies; // the lowest and highest chosen
+uniform vec3 size, color, lampWay, readerWay;
+uniform float edge, span, running, fading, softness, outlineWidth, depthScale;
+uniform highp int isPlayingLine;
+in vec2 here;
+in float fromLine;
+out vec4 result;
+
+${SHAPE}
+
+// Frequencies the reader has left out are dim, fading over a short way at each end.
+float chosenAt(float frequency) {
+  return smoothstep(frequencies.x - 0.012, frequencies.x, frequency)
+    * (1.0 - smoothstep(frequencies.y, frequencies.y + 0.012, frequency));
+}
+float lightAt(vec2 at) {
+  float age = (edge - at.y) / span;
+  return mix(1.0, smoothstep(1.0, 0.55, age), running)
+    * mix(${float(LEFT_OUT_LIGHT)}, 1.0, chosenAt(at.x));
+}
+// How much of what surrounds this pixel drops away behind it, and how much
+// stands in front of it, each from 0 to 1. On a flat slope, however steep, the
+// depths on opposite sides cancel out.
+vec2 edgesAt() {
+  ivec2 last = textureSize(depths, 0) - 1;
+  ivec2 middle = ivec2(gl_FragCoord.xy);
+  // A pixel only partly on a ridge would otherwise take the depth behind it.
+  float depth = min(texelFetch(depths, middle, 0).r, gl_FragCoord.z);
+  float toDistance = depthScale / (gl_FragCoord.w * gl_FragCoord.w);
+  vec2 edges = vec2(0.0);
+  for (int i = 0; i < ${EDGE_DIRECTIONS}; i++) {
+    float turn = float(i) * ${float(Math.PI / EDGE_DIRECTIONS)};
+    vec2 way = vec2(cos(turn), sin(turn)) * outlineWidth;
+    ivec2 away = ivec2(round(i % 2 == 0 ? way : way * 0.5));
+    float one = texelFetch(depths, clamp(middle + away, ivec2(0), last), 0).r;
+    float other = texelFetch(depths, clamp(middle - away, ivec2(0), last), 0).r;
+    float drop = (one + other - 2.0 * depth) * toDistance;
+    edges += smoothstep(vec2(${float(DROP.faint)}), vec2(${float(DROP.full)}), vec2(drop, -drop));
+  }
+  return min(vec2(1.0), 1.25 * edges / ${float(EDGE_DIRECTIONS)});
+}
+vec3 facingAt(vec2 at) {
+  vec2 apart = vec2(1.0 / float(textureSize(finer, 0).y), columnSeconds.x);
+  vec3 across = spotAt(at + vec2(apart.x, 0.0)) - spotAt(at - vec2(apart.x, 0.0));
+  vec3 along = spotAt(at + vec2(0.0, apart.y)) - spotAt(at - vec2(0.0, apart.y));
+  return normalize(cross(along, across));
+}
+
+void main() {
+  float light = lightAt(here);
+  if (isPlayingLine == 1) {
+    // A hard-edged line this thin would flicker as it moves between pixels.
+    float across = fromLine / softness;
+    float alpha = 0.9 * light * exp(-0.5 * across * across);
+    result = vec4(color * alpha, alpha);
+    return;
+  }
+  vec2 sound = soundAt(here);
+  float risen = risenAt(here);
+  float bright = pow(sound.r, ${float(QUIET_CURVE)} * (1.0 - ${float(HIGHS_LIFT)} * here.x))
+    * smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
+  // Compared with how loud it is around it, a quiet sound stands out as much as
+  // a loud one does.
+  float beside = min(1.0, sound.g * 1.5 + 0.15);
+  float crest = 1.0 - exp(-${float(CREST_CONTRAST)} * max(0.0, sound.r - sound.g) / beside);
+  float shown = risen * bright * (${float(LOOK.glow)} + ${float(LOOK.crests)} * crest);
+  vec3 facing = facingAt(here);
+  float shine = max(0.0, (dot(facing, lampWay) - lampWay.y) / (1.0 - lampWay.y));
+  shine = mix(shine, ${float(SHINE_FROM_ABOVE)}, pow(readerWay.y, 4.0));
+  float rim = pow(1.0 - max(0.0, dot(facing, readerWay)), 3.0);
+  shown += ${float(LOOK.lamp)} * (bright * shine + ${float(RIM)} * rim);
+  vec2 edges = edgesAt();
+  float body = (1.0 - exp(-${float(LEVELS_OFF)} * shown)) * (1.0 - ${float(LOOK.gap)} * edges.y);
+  float outline = min(1.0, edges.x * ${float(LOOK.outline)} * bright * risen);
+  float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, endsAt(here.x)) * mix(body, 1.0, outline);
+  float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
+  vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
+  result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha, alpha);
+}`;

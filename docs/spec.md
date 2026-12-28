@@ -90,7 +90,7 @@ When the photographed object has an article on English Wikipedia, a link on its 
 
 The ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
-The page shows the whole recording as a still landscape on the sky: fine lines with frequency from low on the left to high on the right, time going away from the reader, and louder sounds as taller, brighter ridges.
+The page shows the whole recording as a still landscape on the sky: one continuous surface with frequency from low on the left to high on the right, time going away from the reader, and louder sounds as taller, brighter ridges.
 Only a play button is on it.
 It doesn't name the moments, so the reader can hear them before reading about them.
 It's short enough that the title shows under it on the first screen of a laptop or a phone.
@@ -146,10 +146,11 @@ What's marked stays through a reload, and marks that aren't in the entry yet sta
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
-From the front, each line runs across the frequencies at one time.
-Past 60° around, the lines fade over a quarter of a second into ones that run along time, each at one frequency, so a long whistle is a ridge from the side too rather than a row of posts.
-They change back only within 52° of the front, so they don't flicker when the reader stops near the angle where they change, and the two kinds never stay on screen together, since they look like a wire mesh.
-The lines along time dim where they crowd together on the screen, so the steep sides of a loud, sudden sound don't fill in with solid light, and its crest stays bright.
+It's one continuous surface rather than separate lines, so it reads the same from every side.
+Each ridge has a thin bright line along its top and a dark gap just behind it, wherever the reader happens to be, so ridges in front of one another stay apart.
+Loud sounds are the text's cream and quieter ones a cooler blue.
+Quiet and high sounds are drawn brighter than their strength alone would make them, so they can be seen on a phone in a lit room, even where that shows some noise: a reader who hears it sees it too.
+A low lamp to the reader's left shows the shape of the ridges, and lights every slope alike from overhead, where its shadows would only hide sounds.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the timeline shows the same thing much wider.
 A hint under it says that the reader can drag the landscape and slide its handles, and leaves each out once the reader has done it, then makes room for the landscape.
 Like the photographs' hints, it's remembered on later visits and shows on a few at most; the "Controls" card says the same for a returning reader.

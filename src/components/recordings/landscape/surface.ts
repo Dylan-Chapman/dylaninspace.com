@@ -1,4 +1,4 @@
-/** How high and how bright a sound stands in the landscape, for the moving drawing and the still one. */
+/** How high a sound stands in the landscape, for the moving drawing and the still one. */
 
 // Keeps faint sounds near the ground.
 export const HEIGHT_CURVE = 1.3;
@@ -8,13 +8,13 @@ export const HEIGHT_CURVE = 1.3;
 export const SLOPES_BELOW = 0.14;
 export const SLOPES_ABOVE = 0.98;
 export const LIGHT_AT_ENDS = 0.25;
-export const FAINTEST_LINE = 0.08;
-export const LOUDEST_ADDS = 0.9;
+/** How bright the frequencies the reader has left out are, beside the rest. */
+export const LEFT_OUT_LIGHT = 0.2;
 
 /** How high a sound stands, from its loudness, both from 0 to 1. */
 export const heightOf = (loudness: number) => loudness ** HEIGHT_CURVE;
 
-function smoothstep(from: number, to: number, value: number) {
+export function smoothstep(from: number, to: number, value: number) {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return share * share * (3 - 2 * share);
 }
@@ -30,8 +30,3 @@ export const tallestRidge = (loudest: Uint8Array) =>
     const frequency = 1 - (row + 0.5) / loudest.length;
     return Math.max(tallest, heightOf(loud / 255) * endsAt(frequency));
   }, 0);
-
-/** How bright a line is through a sound, from 0 to 1. */
-export const lightOf = (loudness: number, frequency: number) =>
-  (FAINTEST_LINE + LOUDEST_ADDS * loudness) *
-  (LIGHT_AT_ENDS + (1 - LIGHT_AT_ENDS) * endsAt(frequency));

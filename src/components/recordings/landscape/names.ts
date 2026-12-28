@@ -4,9 +4,11 @@ import { onScreen, type Point } from "./camera";
 import { isInRange } from "./frequency-range";
 import { loudestByRow, type Loudness } from "./loudness";
 import { loudestNear } from "./loudest-near";
-import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
+import type { Moment } from "./renderer";
+import type { Grid } from "./smoothing";
+import { drawnLoudness } from "./sound-grid";
 import { namesIn, standNames } from "./standing-names";
-import { endsAt, heightOf, tallestRidge } from "./surface";
+import { endsAt, heightOf, LEFT_OUT_LIGHT, tallestRidge } from "./surface";
 
 /** How long after a sound its name has fully arrived. */
 export const ARRIVAL_SECONDS = 1.2;
@@ -23,12 +25,12 @@ const ROUNDING = { time: 0.03, frequency: 0.01 };
  */
 export function landscapeNames(
   view: HTMLElement,
-  loudness: Loudness,
+  { loudness, rounded }: { loudness: Loudness; rounded: Grid },
   passFocusOn: () => void,
 ) {
   const names = namesIn(view).map((name) => ({
     name,
-    peak: soundOf(name.element, loudness),
+    peak: soundOf(name.element, loudness, rounded),
   }));
   for (const { name } of names) {
     // The landscape around the name would turn.
@@ -108,7 +110,7 @@ const shareBetween = (from: number, to: number, value: number) =>
 const fadeAt = (age: number) => shareBetween(0.6, 0.9, age);
 
 /** Where the top of a name's sound stands in the landscape. */
-function soundOf({ dataset }: HTMLElement, loudness: Loudness) {
+function soundOf({ dataset }: HTMLElement, loudness: Loudness, rounded: Grid) {
   const point = {
     time: Number(dataset.at),
     frequency: heightOfFrequency(Number(dataset.hertz)),
@@ -117,6 +119,6 @@ function soundOf({ dataset }: HTMLElement, loudness: Loudness) {
   return {
     time: top.time,
     frequency: top.frequency,
-    height: heightOf(top.loudness) * endsAt(top.frequency),
+    height: heightOf(drawnLoudness(rounded, top)) * endsAt(top.frequency),
   };
 }

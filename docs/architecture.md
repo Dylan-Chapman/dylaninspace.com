@@ -300,13 +300,13 @@ The math is in `scripts/recording/`: `power-spectrum.ts` finds the strength of e
 The loudest sounds above 300 Hz set where 1 is, since wind across a microphone rumbles below that and can be much louder than everything else.
 `src/utils/frequency-scale.ts` spaces frequencies about as far apart as they sound, for both the script and the landscape's frequency handles.
 The loudness is the image's opacity, and the page fills it with its text color, so it shows as light on the sky.
-The image has 100 columns for each second, finer than the landscape's lines, and the build makes a small copy for the drawing of the whole recording.
+The image has 100 columns for each second, finer than the landscape, and the build makes a small copy for the drawing of the whole recording.
 The landscape in `src/components/recordings/landscape/` reads its heights from the same image.
 
 The page shows a still landscape, an image `still-landscape.ts` draws when the site is built, in one shape for wide screens and one for screens held upright.
 It's about twice as many pixels across as the page is wide, so it stays sharp on high-density screens.
-It draws the nearest line first and keeps the highest place reached in each column of pixels, so near ridges hide those behind them without WebGL.
-That works only seen from the front, where every line runs straight across.
+It does without WebGL what the moving landscape's shaders do, so opening the viewer shows the same drawing: `still-surface.ts` finds which sound shows at each pixel, and `still-landscape.ts` lights it.
+A change to how the light is worked out has to be made both there and in `shaders.ts`; the numbers themselves are shared.
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.
@@ -314,12 +314,14 @@ The moving landscape's code loads when the viewer opens.
 It draws with WebGL2 and no library, one file for each job:
 
 - `landscape.ts` starts it and puts the rest together, frame by frame.
-- `loudness.ts` reads the spectrogram and works out the loudest sound around each line, so no short sound falls between two lines and no phone gets an image too large to draw with.
-- `surface.ts` says how high and how bright a sound stands, for the moving landscape and the still one.
-- `renderer.ts` draws the lines, and `camera.ts` holds the views and fits the landscape to the screen.
+- `loudness.ts` reads the spectrogram and works out the loudest sound around each column of time, so no short sound falls between two columns.
+- `look.ts` holds the numbers to adjust for how it looks, such as how bright quiet sounds are and how wide the outlines, for the moving landscape and the still one.
+- `sound-grid.ts` readies the loudness for drawing, and `smoothing.ts` rounds it and finds how loud it is around each sound.
+- `surface.ts` says how high a sound stands, and `shading.ts` holds the fixed parts of the light on it.
+- `renderer.ts` draws the landscape with the shaders in `shaders.ts`, and `camera.ts` holds the views and fits the landscape to the screen.
+- `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` times each new sound to finish rising just as it's heard.
 - `glide.ts` moves it smoothly from one view to another.
-- `line-direction.ts` chooses whether the lines run across the frequencies or along time, and fades from one to the other.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, whose tops `loudest-near.ts` finds.

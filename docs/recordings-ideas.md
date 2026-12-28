@@ -60,13 +60,15 @@ What follows from that:
 3. **A spectrogram landscape in 3D**, of time, frequency and loudness.
    A first version of this is built, and is what a recording's page shows.
    - Dylan likes it seen straight on from the front: low to high frequency runs across nearly the full width, and new sounds come in at the near edge and drift away.
-     It's drawn in lines only; a version in points added nothing.
-     A shaded surface was considered but not tried, since it would show noise as crumpled foil and mix lighting with loudness.
+     It was drawn in fine lines at first, which were very readable from the front but faint on a phone, and needed a second set of lines for the side.
+     A version in points added nothing.
+     One in soft glowing light looked like a cloud, but its ridges ran together.
+     The surface it has now keeps the lines' best part, a bright edge along each ridge.
    - Side stays as a shortcut, though its angle may still change.
    - It opens on the whole recording, and closes in on the last nine seconds when it plays.
    - The lowest frequencies slope down to the ground, since wind stood as a bright wall along the edge.
      Very low sounds therefore look quieter than they are.
-   - Still to find out: how it looks with real hiss, wind and insects, and whether it's fast enough on a phone.
+   - Still to find out: how it looks with real hiss, wind and insects, and whether it's fast enough on an older phone.
    - The flat close view let the reader choose a sound to hear it from there.
      Choosing a ridge in the landscape could do the same.
 
