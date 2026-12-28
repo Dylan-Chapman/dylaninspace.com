@@ -5,7 +5,7 @@ const READING_THE_AXIS: Record<DepthScale["kind"], string> = {
   // On an even axis the layers grow in step with distance, so the objects'
   // sizes are in proportion to each other.
   even: "The ones that look larger here really are larger.",
-  powers: "Each mark on the axis is ten times farther than the last.",
+  powers: "Each mark is ten times farther than the last.",
 };
 
 export const sideCaption = (kind: DepthScale["kind"]) =>

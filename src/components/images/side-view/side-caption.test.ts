@@ -15,7 +15,7 @@ describe("the side view's caption", () => {
 
   it("explains the steps on an axis in powers of ten", () => {
     expect(sideCaption("powers")).toMatchInlineSnapshot(
-      `"Each object is shown at its distance from Earth. Each mark on the axis is ten times farther than the last."`,
+      `"Each object is shown at its distance from Earth. Each mark is ten times farther than the last."`,
     );
   });
 });
