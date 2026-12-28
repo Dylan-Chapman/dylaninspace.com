@@ -42,9 +42,9 @@ const sources = [
 ---
 
 {/*
-  Beside the stage, the closed panel's one row is an automatic one. An
-  explicit 1fr would animate down to the 0fr used under the stage when the
-  screen turns, and the closed panel would briefly push the stage away.
+  When the screen turns upright, a row of 1fr would animate down to 0fr, and
+  the closed panel would briefly push the stage away. An automatic row
+  doesn't animate.
 */}
 <div
   data-chosen-panel

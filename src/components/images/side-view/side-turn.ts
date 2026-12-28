@@ -132,8 +132,9 @@ export function sideTurn(
   // edges fall on whole pixels of the screen, since Chrome darkens a pixel
   // that a blended canvas only partly covers, which shows as a line.
   function draw() {
-    // It's drawn again once it's back at its own size, since the stars are
-    // placed by where the drawing is on the screen.
+    // With no room, there's nothing to fit the drawing to; it's drawn again
+    // when the stage grows. While it's zoomed, it waits until it's back at its
+    // own size, since the stars are placed by where it is on the screen.
     if (!svg.clientWidth || heightAboveCaption() <= 0 || gestures.zoomed)
       return;
     // The type's size depends on the area's, and the room around the drawing
