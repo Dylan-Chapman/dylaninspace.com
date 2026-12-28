@@ -16,12 +16,14 @@ import type { startLandscape } from "./landscape/landscape";
 import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
 import { openedFromPage } from "./opened-from-page";
 import { startPlayer } from "./player";
+import { isAtEnd } from "./recording-end";
 import { addressOnceSettled } from "./viewer-address";
 
 type Landscape = Awaited<ReturnType<typeof startLandscape>>;
 
 function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   const audio = dialog.querySelector("audio")!;
+  const seconds = Number(dialog.dataset.seconds);
   const allFrequencies = dialog.querySelector<HTMLElement>(
     "[data-all-frequencies]",
   )!;
@@ -42,7 +44,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
       angles,
       // While it plays the time keeps changing, so only a stopped one counts.
       at:
-        audio.paused && !audio.ended && audio.currentTime > 0
+        audio.paused && !isAtEnd(audio, seconds) && audio.currentTime > 0
           ? audio.currentTime
           : undefined,
     }),

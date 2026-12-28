@@ -7,12 +7,13 @@ import {
   VIEWS,
   type Angles,
 } from "./camera";
+import { isAtEnd } from "../recording-end";
 import { frequencyHandles } from "./frequency-handles";
 import type { FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix, type Pose } from "./glide";
 import { loadSpectrogram, readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
-import { landscapeNames } from "./names";
+import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
@@ -76,6 +77,7 @@ export async function startLandscape(
   let pose: Pose = { angles: VIEWS.front, running: 0 };
   let drawnAt = 0;
   let namesShown = 0;
+  let sinceEnd = 0;
 
   function momentNow(): Moment {
     const { angles, running } = pose;
@@ -116,7 +118,16 @@ export async function startLandscape(
     const share = glideShare(elapsed, NAME_GLIDE_MS);
     namesShown = mix(namesShown, wantedShown, share);
     const fading = Math.abs(wantedShown - namesShown) > 0.01;
-    const settling = names.place(moment, { share, shown: namesShown });
+    // The names of the last sounds go on arriving once the recording is over.
+    sinceEnd = isAtEnd(audio, seconds)
+      ? Math.min(ARRIVAL_SECONDS, sinceEnd + elapsed / 1000)
+      : 0;
+    const arriving = sinceEnd > 0 && sinceEnd < ARRIVAL_SECONDS;
+    const settling = names.place(moment, {
+      share,
+      shown: namesShown,
+      heardUntil: audio.currentTime + sinceEnd,
+    });
     placeHandles(moment, pose.angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
@@ -125,7 +136,8 @@ export async function startLandscape(
       view.dispatchEvent(
         new CustomEvent("landscape-drawn", { detail: moment }),
       );
-    return pose !== wanted || fading || settling || !audio.paused;
+    const moving = pose !== wanted || fading || settling || arriving;
+    return moving || !audio.paused;
   }
 
   audio.addEventListener("seeking", drawSoon);

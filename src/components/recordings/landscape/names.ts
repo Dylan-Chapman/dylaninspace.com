@@ -8,6 +8,11 @@ import { LEFT_OUT_LIGHT, type Moment } from "./renderer";
 import { namesIn, standNames } from "./standing-names";
 import { endsAt, heightOf, tallestRidge } from "./surface";
 
+/** How long after a sound its name has fully arrived. */
+export const ARRIVAL_SECONDS = 1.2;
+// A name fainter than this can't be seen, so it can't be chosen either.
+const FAINTEST_NAME = 0.05;
+
 // How far rounding can put a moment from the top of its sound.
 const ROUNDING = { time: 0.03, frequency: 0.01 };
 
@@ -33,15 +38,27 @@ export function landscapeNames(
   }
   const tallest = tallestRidge(loudestByRow(loudness));
 
+  /** Keeps a name that can't be seen from being chosen. */
+  function leaveOut(text: HTMLElement) {
+    // Keys pressed while nothing has focus don't reach the viewer.
+    if (text === document.activeElement) passFocusOn();
+    text.style.visibility = "hidden";
+  }
+
   /**
    * Moves each name a share of the way toward its new place in the stack.
-   * `shown` is how clearly to show them, from 0 to 1.
+   * `shown` is how clearly to show them, from 0 to 1, and `heardUntil` is the
+   * time the reader has heard up to, which goes on past the recording's end.
    */
   function place(
     moment: Moment,
-    { share, shown }: { share: number; shown: number },
+    {
+      share,
+      shown,
+      heardUntil,
+    }: Record<"share" | "shown" | "heardUntil", number>,
   ) {
-    const { camera, size, edge, span, playing, running, frequencies } = moment;
+    const { camera, size, edge, span, running, frequencies } = moment;
     const [width, height] = [view.clientWidth, view.clientHeight];
     const pixelsAt = ([x, y, z]: Point) => {
       const at = onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
@@ -51,22 +68,23 @@ export function landscapeNames(
     const standing = names.flatMap(({ name, peak }) => {
       const age = (edge - peak.time) / span;
       const light = isInRange(frequencies, peak.frequency) ? 1 : LEFT_OUT_LIGHT;
-      const heard = playing - peak.time;
+      const heard = heardUntil - peak.time;
       const isOut = heard < 0 || age < 0 || age > 1;
       const opacity = isOut ? 0 : light * (1 - running * fadeAt(age));
       name.element.style.opacity = String(opacity * shown);
       if (opacity === 0) {
-        // Keys pressed while nothing has focus don't reach the viewer.
-        if (name.text === document.activeElement) passFocusOn();
+        leaveOut(name.text);
         name.element.style.visibility = "hidden";
         name.place = undefined;
         return [];
       }
       name.element.style.visibility = "visible";
       const grown = shareBetween(0.15, 0.7, heard);
-      const named = shareBetween(0.5, 1.2, heard);
+      const named = shareBetween(0.5, ARRIVAL_SECONDS, heard);
       name.element.style.setProperty("--grown", String(grown));
       name.element.style.setProperty("--named", String(named));
+      if (opacity * shown * named < FAINTEST_NAME) leaveOut(name.text);
+      else name.text.style.visibility = "";
       const rise = 1 - running * (1 - shareBetween(0, 0.25, edge - peak.time));
       const tip = pixelsAt([
         peak.frequency * 2 - 1,

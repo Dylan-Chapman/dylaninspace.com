@@ -1,5 +1,6 @@
 /** Runs a recording's play button, its volume and its timeline. */
 import { clockTime } from "@/utils/format";
+import { isAtEnd } from "./recording-end";
 import { followTimeline } from "./timeline";
 import { followVolume } from "./volume";
 
@@ -8,7 +9,8 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   const button = viewer.querySelector<HTMLElement>("[data-play]")!;
   const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
   const elapsed = viewer.querySelector<HTMLElement>("[data-time]")!;
-  const length = clockTime(Number(viewer.dataset.seconds));
+  const seconds = Number(viewer.dataset.seconds);
+  const length = clockTime(seconds);
 
   function showTime() {
     const time = clockTime(audio.currentTime);
@@ -36,8 +38,12 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   audio.addEventListener("seeking", showTime);
 
   function playOrPause() {
-    if (audio.paused) void audio.play();
-    else audio.pause();
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    if (isAtEnd(audio, seconds)) audio.currentTime = 0;
+    void audio.play();
   }
   button.addEventListener("click", playOrPause);
   // A button clicked with the mouse would take focus, and then the space bar.

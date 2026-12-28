@@ -18,6 +18,7 @@ function setUp(picker: HTMLElement) {
   const seconds = Number(dialog.dataset.seconds);
   const view = picker.closest<HTMLElement>("[data-landscape]")!;
   const svg = picker.querySelector<SVGSVGElement>("[data-crosshair]")!;
+  const names = view.querySelector<HTMLElement>("[data-names]");
   const toCopy = picker.querySelector<HTMLElement>("[data-to-copy]")!;
   const tooFar = picker.querySelector<HTMLElement>("[data-too-far]")!;
   const card = devCard(
@@ -112,8 +113,11 @@ function setUp(picker: HTMLElement) {
     view.style.marginLeft = card.on ? CARD_ROOM : "";
     view.style.overflow = card.on ? "visible" : "";
     // The entry's own names would cover the marks, and go out of date.
-    for (const name of view.querySelectorAll<HTMLElement>("[data-at]"))
-      name.hidden = card.on;
+    // They're measured while they're hidden, so they have to keep their size.
+    if (names) {
+      names.inert = card.on;
+      names.style.opacity = card.on ? "0" : "";
+    }
     if (card.on && !surface) {
       const spectrogram = await loadSpectrogram(picker.dataset.spectrogram!);
       if (!spectrogram) return;

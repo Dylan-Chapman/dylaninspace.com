@@ -1,4 +1,5 @@
 /** Switches the landscape between the whole recording and the last few seconds played. */
+import { isAtEnd } from "../recording-end";
 
 /**
  * Until the reader chooses how much to see, the whole recording shows before
@@ -14,6 +15,7 @@ export function wholeSwitch(
 ) {
   const button = viewer.querySelector<HTMLElement>("[data-whole]")!;
   const timeline = viewer.querySelector<HTMLElement>("[data-seek]")!;
+  const seconds = Number(viewer.dataset.seconds);
   let chosen: boolean | undefined;
   let whole = true;
   let timelineHeld = false;
@@ -22,7 +24,8 @@ export function wholeSwitch(
   const isAtStart = () => audio.paused && audio.currentTime === 0;
 
   function update() {
-    const next = isAtStart() || (chosen ?? (reducedMotion || audio.ended));
+    const showsAll = reducedMotion || isAtEnd(audio, seconds);
+    const next = isAtStart() || (chosen ?? showsAll);
     // A drag can touch either end on its way, so it zooms out only once it's over.
     if (!next || !timelineHeld) whole = next;
     button.setAttribute("aria-pressed", String(whole));

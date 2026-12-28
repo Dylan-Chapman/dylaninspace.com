@@ -116,7 +116,7 @@ Opened again from the preview, it goes on from where it stopped, with every freq
 
 It opens on the whole recording.
 Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-It returns to the whole recording at the end, and going back from there closes in again, so the reader steps back through what they just heard.
+It returns to the whole recording at the end, whether the reader plays to it or moves there, and going back from there closes in again, so the reader steps back through what they just heard.
 During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
 At the very start the whole recording always shows and the switch is dim, since nothing has played yet to close in on.
@@ -124,6 +124,7 @@ For a reader who prefers less motion, the landscape stays on the whole recording
 
 A moment is named over the landscape only once the reader has heard its sound.
 When the sound has risen, a line grows up from it, and then the name fades in.
+The name of a sound right at the end goes on arriving after the recording stops.
 Each name is in the sky above the highest peak, centered over its line, and moves to one side only to stay clear of another name's line or the edge of the screen.
 The names are stacked, so none covers another.
 Where there isn't room for them all up there, as on a phone, the lower names go over the ridges.

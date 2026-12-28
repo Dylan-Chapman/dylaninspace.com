@@ -1,5 +1,6 @@
 /** Lets the reader move through a recording, on its timeline or with the arrow keys. */
 import { isForViewer } from "./arrow-keys";
+import { isAtEnd } from "./recording-end";
 
 const SECONDS_PER_KEY = 5;
 const KEYS: Record<string, number> = {
@@ -31,7 +32,10 @@ export function followTimeline(
     slider.setPointerCapture(event.pointerId);
     press = { x: event.clientX, dragged: false, resumes: false };
   });
-  slider.addEventListener("pointermove", ({ clientX }) => {
+  slider.addEventListener("pointermove", ({ buttons, clientX }) => {
+    // After a click, the mouse can go on moving over the timeline. Checking for
+    // pointer capture wouldn't do, since the browser's own slider takes it.
+    if (buttons === 0) return;
     if (!press || press.dragged) return;
     if (Math.abs(clientX - press.x) < PIXELS_BEFORE_DRAG) return;
     press.dragged = true;
@@ -40,7 +44,8 @@ export function followTimeline(
   });
   slider.addEventListener("lostpointercapture", () => {
     // Closing the viewer ends a drag too. Playing at the end would start over.
-    const canResume = slider.checkVisibility() && !audio.ended;
+    const canResume =
+      slider.checkVisibility() && !isAtEnd(audio, Number(slider.max));
     if (press?.resumes && canResume) void audio.play();
     if (press) press.resumes = false;
   });

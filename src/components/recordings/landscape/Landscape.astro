@@ -36,7 +36,7 @@ const endName =
     Drawing the landscape…
   </p>
   {moments.length > 0 && (
-    <div role="group" aria-label="Play from a moment">
+    <div role="group" aria-label="Play from a moment" data-names>
       {moments.map(({ at, frequency, label }) => (
         <MomentName at={at} label={label} frequency={frequency} />
       ))}
