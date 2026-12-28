@@ -35,7 +35,7 @@ function setUp(picker: HTMLElement) {
   let held: PickedMoment | undefined;
   /** The one whose lines are given to copy. */
   let chosen: PickedMoment | undefined;
-  /** Where the crosshair is locked. Its lines are given to copy before the chosen moment's. */
+  /** Where the crosshair is locked. Its lines are given instead, while it is. */
   let locked: Pick<PickedMoment, "at" | "frequency"> | undefined;
 
   const list = momentList(picker, {
@@ -104,12 +104,11 @@ function setUp(picker: HTMLElement) {
     },
   });
 
-  /** Makes room for the card, or gives it back, when the reader flips the switch. */
   async function switched() {
     locked = undefined;
     giveLines();
     view.style.cursor = card.on ? "crosshair" : "";
-    // The card goes beside the landscape, so it covers none of it.
+    // Room for the card beside the landscape.
     view.style.marginLeft = card.on ? CARD_ROOM : "";
     view.style.overflow = card.on ? "visible" : "";
     // The entry's own names would cover the marks, and go out of date.

@@ -1,4 +1,4 @@
-/** Opens and closes a dev server's card, copies its lines, and remembers how it was left until the tab closes. */
+/** Runs a dev server's card: its switch, its copy button, and what it remembers until the tab closes. */
 
 const COPIED_MS = 1500;
 

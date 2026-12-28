@@ -1,12 +1,11 @@
-/** Says whether a recording has reached its end, by playing to it or by being moved there, and plays it from the start again if so. */
+/** Tells when a recording is at its end, and starts it over from there. */
 
 // Browsers round the time they're given.
 const CLOSE_ENOUGH = 0.01;
 
 /**
- * `seconds` is the length the timeline shows. The browser can count the audio
- * file as slightly longer, and then doesn't say it has ended when a paused one
- * is moved as far as the timeline goes.
+ * `seconds` is the length the timeline shows. The browser can count the file as
+ * slightly longer, so one moved to the timeline's end may not have `ended`.
  */
 export function isAtEnd(
   audio: Pick<

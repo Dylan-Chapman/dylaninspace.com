@@ -105,7 +105,6 @@ export function landscapeSurface(loudness: Loudness) {
   return { placeOf, pointAt, soundNear };
 }
 
-/** A line of sight, from the reader's eye. */
 interface Sight {
   eye: Point;
   along: Point;

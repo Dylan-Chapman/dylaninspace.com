@@ -35,8 +35,7 @@ export function followTimeline(
     press = { x: event.clientX, held: true, dragged: false, resumes: false };
   });
   slider.addEventListener("pointermove", ({ clientX }) => {
-    // Asking for pointer capture wouldn't say whether it's held, since the
-    // browser's own slider takes it.
+    // `hasPointerCapture` is false here: the browser's own slider takes it.
     if (!press?.held || press.dragged) return;
     if (Math.abs(clientX - press.x) < PIXELS_BEFORE_DRAG) return;
     press.dragged = true;

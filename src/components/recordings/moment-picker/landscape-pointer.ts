@@ -1,4 +1,4 @@
-/** Tells what the pointer does on the landscape while moments are being marked: point, click, lock, drag a mark or scroll through time. */
+/** Follows what the pointer does on the landscape while moments are being marked. */
 
 const SECONDS_PER_PIXEL_SCROLLED = 0.01;
 // In pixels. Farther than this, a click is a drag that turns the landscape.

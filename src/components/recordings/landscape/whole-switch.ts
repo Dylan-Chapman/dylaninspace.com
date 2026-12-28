@@ -2,9 +2,8 @@
 import { isAtEnd } from "../recording-end";
 
 /**
- * Until the reader chooses how much to see, the whole recording shows before
- * it starts and once it has ended, and anywhere between shows the last few
- * seconds. A reader who prefers less motion always starts with the whole.
+ * Until the reader chooses, the whole recording shows at its start and end, and
+ * the last few seconds in between, or the whole throughout with reduced motion.
  * Calls `changed` when what it shows may have changed.
  */
 export function wholeSwitch(
