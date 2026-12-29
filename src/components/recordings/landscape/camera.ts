@@ -1,4 +1,5 @@
 /** Where the reader looks at the landscape from, and where its points land on the screen. */
+import { mix } from "./glide";
 import { SLOPES_BELOW } from "./surface";
 
 export type Point = [x: number, y: number, z: number];
@@ -39,16 +40,26 @@ export const closestTo = (goal: Angles, { turn, tilt }: Angles): Angles => ({
   tilt,
 });
 
+/** Whether the landscape is seen straight on, from the front, the back or a side. */
+export const isStraightOn = (turn: number) =>
+  Math.abs(Math.sin(2 * turn)) < 1e-6;
+
 /**
- * The landscape's size in a view of this shape. Whichever way runs across the
- * view is stretched or narrowed until the landscape fills both the width and
- * the height it has, so the size changes as the landscape turns.
+ * The landscape's size in a view of this shape. Seen straight on, whichever
+ * way runs across the view is stretched or narrowed until the landscape fills
+ * both the width and the height it has. As `spun` goes from 0 to 1, it takes a
+ * shape between the front's and the side's, which it keeps while it turns.
  */
-export function sizeFor(aspect: number, turn: number, room: Room): HalfSize {
+export function sizeFor(
+  aspect: number,
+  turn: number,
+  room: Room,
+  spun = 0,
+): HalfSize {
   const wideness = aspect / (1 - room.above - room.below);
   const across = Math.min(3.6, Math.max(0.6, WIDTH_TO_FILL * wideness));
   const away = 1.7;
-  const turned = Math.sin(turn) ** 2;
+  const turned = mix(Math.sin(turn) ** 2, 0.5, spun);
   return [
     across + (away - across) * turned,
     0.8,
@@ -86,76 +97,139 @@ export const roomIn = (height: number, named: boolean): Room => ({
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/**
- * The matrix, in WebGL's column order, that shows the whole landscape as large
- * as it can be in a view of this shape. It's centered across the view, and its
- * lowest corner rests just above the room kept below it.
- */
-export function cameraFor(
-  { turn, tilt }: Angles,
-  aspect: number,
-  size: HalfSize,
-  room: Room,
-) {
+/** Which ways are right, up and back for a reader looking from these angles. */
+function waysFrom({ turn, tilt }: Angles) {
   const [sinTurn, cosTurn] = [Math.sin(turn), Math.cos(turn)];
   const [sinTilt, cosTilt] = [Math.sin(tilt), Math.cos(tilt)];
-  const right: Point = [cosTurn, 0, -sinTurn];
-  const up: Point = [-sinTurn * sinTilt, cosTilt, -cosTurn * sinTilt];
-  const back: Point = [sinTurn * cosTilt, sinTilt, cosTurn * cosTilt];
-  const corners = [-1, 1].flatMap((x) =>
-    [0, 1].flatMap((y) =>
-      [-1, 1].map((z) => {
-        const within = y === 0 ? 1 : TALL_WITHIN;
-        const corner: Point = [x * within * size[0], y * size[1], z * size[2]];
-        return {
-          across: (dot(corner, right) * LENS) / aspect,
-          upward: dot(corner, up) * LENS,
-          nearer: dot(corner, back),
-        };
-      }),
-    ),
-  );
-  /** Where the landscape's edges are in the view, seen from this far away. */
-  const edgesFrom = (away: number) => {
-    const lefts = corners.map((c) => c.across / (away - c.nearer));
-    const heights = corners.map((c) => c.upward / (away - c.nearer));
-    return {
-      left: Math.min(...lefts),
-      right: Math.max(...lefts),
-      bottom: Math.min(...heights),
-      top: Math.max(...heights),
-    };
+  return {
+    right: [cosTurn, 0, -sinTurn] as Point,
+    up: [-sinTurn * sinTilt, cosTilt, -cosTurn * sinTilt] as Point,
+    back: [sinTurn * cosTilt, sinTilt, cosTurn * cosTilt] as Point,
+  };
+}
+
+/** How far away the reader is, and how high the middle of the landscape is in the view, which is 2 high with 0 at its center. */
+interface Fit {
+  away: number;
+  middle: number;
+}
+
+/** Shows all of these points as large as they can be, with the lowest just above the room kept below. The landscape's middle is centered across the view. */
+function closestFit(
+  points: Point[],
+  angles: Angles,
+  aspect: number,
+  room: Room,
+): Fit {
+  const { right, up, back } = waysFrom(angles);
+  const seen = points.map((point) => ({
+    across: (Math.abs(dot(point, right)) * LENS) / aspect,
+    upward: dot(point, up) * LENS,
+    nearer: dot(point, back),
+  }));
+  /** How far the points reach in the view, seen from this far away. */
+  const reachFrom = (away: number) => {
+    let [side, bottom, top] = [0, Infinity, -Infinity];
+    for (const { across, upward, nearer } of seen) {
+      side = Math.max(side, across / (away - nearer));
+      bottom = Math.min(bottom, upward / (away - nearer));
+      top = Math.max(top, upward / (away - nearer));
+    }
+    return { side, bottom, top };
   };
 
-  // The view is 2 across and 2 high. Halving the distances left to try each
-  // time finds the closest that fits.
-  let near = Math.max(...corners.map((c) => c.nearer)) + CLOSEST;
+  // Halving the distances left to try each time finds the closest that fits.
+  let near = Math.max(...seen.map(({ nearer }) => nearer)) + CLOSEST;
   let away = FARTHEST;
   for (let i = 0; i < 24; i++) {
-    const middle = (near + away) / 2;
-    const { left, right, bottom, top } = edgesFrom(middle);
+    const between = (near + away) / 2;
+    const { side, bottom, top } = reachFrom(between);
     const fits =
-      right - left <= 2 - 2 * SIDE_ROOM &&
+      side <= 1 - SIDE_ROOM &&
       top - bottom <= 2 - 2 * (room.above + room.below);
-    if (fits) away = middle;
-    else near = middle;
+    if (fits) away = between;
+    else near = between;
   }
-  const edges = edgesFrom(away);
-  const shift = -(edges.left + edges.right) / 2;
-  const drop = 2 * room.below - 1 - edges.bottom;
+  return { away, middle: 2 * room.below - 1 - reachFrom(away).bottom };
+}
 
+/** The corners of the landscape's ground, and of the tall part above it. */
+const cornersOf = ([x, y, z]: HalfSize): Point[] =>
+  [-1, 1].flatMap((right) =>
+    [-1, 1].flatMap((front): Point[] => [
+      [right * x, 0, front * z],
+      [right * x * TALL_WITHIN, y, front * z],
+    ]),
+  );
+
+/** The circles the landscape's corners go around as it turns. */
+const circlesOf = (size: HalfSize): Point[] =>
+  cornersOf(size)
+    .slice(0, 2)
+    .flatMap(([x, y, z]) =>
+      Array.from({ length: 32 }, (_, i): Point => {
+        const around = (i / 32) * 2 * Math.PI;
+        const reach = Math.hypot(x, z);
+        return [Math.sin(around) * reach, y, Math.cos(around) * reach];
+      }),
+    );
+
+const mixFits = (from: Fit, to: Fit, share: number): Fit => ({
+  away: mix(from.away, to.away, share),
+  middle: mix(from.middle, to.middle, share),
+});
+
+/**
+ * How to fit the landscape in the view. Fitting it closely at every turn would
+ * make it slide and swell as it turns, which is dizzying. So only the views
+ * straight on fit closely. Once `spun` is 1, there's room for the whole circle
+ * it turns in, and it only turns, around a middle that stays put.
+ */
+function fitFor(
+  { turn, tilt }: Angles,
+  aspect: number,
+  room: Room,
+  spun: number,
+) {
+  const straightOn = (at: number) =>
+    closestFit(
+      cornersOf(sizeFor(aspect, at, room)),
+      { turn: at, tilt },
+      aspect,
+      room,
+    );
+  const close = mixFits(
+    straightOn(0),
+    straightOn(Math.PI / 2),
+    Math.sin(turn) ** 2,
+  );
+  if (spun === 0) return close;
+  const circles = circlesOf(sizeFor(aspect, 0, room, 1));
+  const roomy = closestFit(circles, { turn: 0, tilt }, aspect, room);
+  return mixFits(close, roomy, spun);
+}
+
+/** The matrix, in WebGL's column order, that shows the whole landscape in a view of this shape. */
+export function cameraFor(
+  angles: Angles,
+  aspect: number,
+  room: Room,
+  spun = 0,
+) {
+  const { right, up, back } = waysFrom(angles);
+  const { away, middle } = fitFor(angles, aspect, room, spun);
   const depth = (FAR + NEAR) / (NEAR - FAR);
   const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);
   const columns = [0, 1, 2].flatMap((axis) => [
-    (right[axis] * LENS) / aspect - shift * back[axis],
-    up[axis] * LENS - drop * back[axis],
+    (right[axis] * LENS) / aspect,
+    up[axis] * LENS - middle * back[axis],
     back[axis] * depth,
     -back[axis],
   ]);
   return new Float32Array([
     ...columns,
-    shift * away,
-    drop * away,
+    0,
+    middle * away,
     depthShift - away * depth,
     away,
   ]);

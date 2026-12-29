@@ -153,7 +153,9 @@ A sound hidden behind another can be marked once time is moved back to when it w
 What's marked stays through a reload, and marks that aren't in the entry yet stay when it changes, so they can be pasted one at a time.
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
-It's stretched to fill the screen from the front and from the side, so its proportions change a little as it turns.
+From the front and from the side, it's stretched to fill the screen.
+Once the reader turns it by hand, the view pulls back a little, and then the landscape only turns, around a middle that stays put.
+Fitting it to the screen at every angle made it bob and swell as it turned, which was dizzying.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 It's one continuous surface rather than separate lines, so it reads the same from every side.
 Each ridge has a thin bright line along its top and a dark gap just behind it, wherever the reader happens to be, so ridges in front of one another stay apart.

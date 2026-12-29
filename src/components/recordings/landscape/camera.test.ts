@@ -20,7 +20,7 @@ const ROOM = roomIn(HEIGHT, true);
 
 function look(view: keyof typeof VIEWS, aspect: number) {
   const size = sizeFor(aspect, VIEWS[view].turn, ROOM);
-  const camera = cameraFor(VIEWS[view], aspect, size, ROOM);
+  const camera = cameraFor(VIEWS[view], aspect, ROOM);
   return ([x, y, z]: Point) =>
     onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
 }
@@ -93,7 +93,7 @@ it("leaves room for the labels under it, even on a phone held sideways", () => {
   const aspect = 812 / height;
   const room = roomIn(height, true);
   const size = sizeFor(aspect, 0, room);
-  const camera = cameraFor(VIEWS.front, aspect, size, room);
+  const camera = cameraFor(VIEWS.front, aspect, room);
   const { top } = onGround(camera, size, 0, 0);
   expect((1 - top) * height).toBeGreaterThan(34);
   expect(roomIn(700, true).below).toBe(roomIn(900, true).below);
@@ -109,7 +109,7 @@ it.each(["front", "side"] as const)(
   (view) => {
     const [width, height] = [1000, 640];
     const size = sizeFor(width / height, VIEWS[view].turn, ROOM);
-    const camera = cameraFor(VIEWS[view], width / height, size, ROOM);
+    const camera = cameraFor(VIEWS[view], width / height, ROOM);
     const age = 0.03;
     for (const frequency of [0, 0.3, 1]) {
       const { left, top } = onGround(camera, size, frequency, age);
@@ -126,4 +126,40 @@ it("goes the short way to a view, however many times it was turned around", () =
   expect(from(100)).toBeCloseTo(100);
   expect(from(3 * 360 + 20)).toBeCloseTo(20);
   expect(from(-350)).toBeCloseTo(10);
+});
+
+describe.each([
+  ["a phone", PHONE],
+  ["a desktop", DESKTOP],
+  ["a wide screen", WIDE],
+])("the landscape once it's turned by hand on %s", (_, aspect) => {
+  const turns = Array.from({ length: 36 }, (_, i) => (i * Math.PI) / 18);
+  const { tilt } = VIEWS.front;
+  const size = sizeFor(aspect, 0, ROOM, 1);
+
+  it("only turns, without sliding, swelling or changing shape", () => {
+    const still = cameraFor({ turn: 0, tilt }, aspect, ROOM, 1);
+    const middleTop = onScreen(still, [0, 0, 0]).top;
+    for (const turn of turns) {
+      const camera = cameraFor({ turn, tilt }, aspect, ROOM, 1);
+      const middle = onScreen(camera, [0, 0, 0]);
+      expect(middle.left).toBeCloseTo(0.5);
+      expect(middle.top).toBeCloseTo(middleTop);
+      expect(camera[15]).toBeCloseTo(still[15]);
+      expect(sizeFor(aspect, turn, ROOM, 1)).toEqual(size);
+    }
+  });
+
+  it("is all in view whichever way it's turned", () => {
+    for (const turn of turns) {
+      const camera = cameraFor({ turn, tilt }, aspect, ROOM, 1);
+      for (const x of [-size[0], size[0]]) {
+        for (const z of [-size[2], size[2]]) {
+          const { left, top } = onScreen(camera, [x, 0, z]);
+          expect(Math.min(left, top)).toBeGreaterThan(0);
+          expect(Math.max(left, top)).toBeLessThan(1);
+        }
+      }
+    }
+  });
 });

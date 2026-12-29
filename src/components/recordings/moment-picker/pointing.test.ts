@@ -33,7 +33,7 @@ function seenFrom(name: keyof typeof VIEWS): Moment {
   const size = sizeFor(aspect, VIEWS[name].turn, room);
   return {
     angles: VIEWS[name],
-    camera: cameraFor(VIEWS[name], aspect, size, room),
+    camera: cameraFor(VIEWS[name], aspect, room),
     size,
     edge: 15,
     span: 9,

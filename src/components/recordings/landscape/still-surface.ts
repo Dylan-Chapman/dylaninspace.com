@@ -34,7 +34,7 @@ export const wholeOf = (seconds: number) => ({
 /** The view a still landscape of this shape is drawn from. */
 export function stillView(aspect: number) {
   const size = sizeFor(aspect, VIEWS.front.turn, ROOM);
-  return { size, camera: cameraFor(VIEWS.front, aspect, size, ROOM) };
+  return { size, camera: cameraFor(VIEWS.front, aspect, ROOM) };
 }
 
 /** The nearest part of the landscape at each pixel of a drawing. */

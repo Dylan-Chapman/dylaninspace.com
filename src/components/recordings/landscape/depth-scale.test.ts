@@ -1,13 +1,12 @@
 import { expect, it } from "vitest";
-import { cameraFor, roomIn, sizeFor, VIEWS } from "./camera";
+import { cameraFor, roomIn, VIEWS } from "./camera";
 import { depthScaleOf } from "./depth-scale";
 
 it.each(["front", "side"] as const)(
   "gives the distance between two nearby places in the %s view",
   (view) => {
     const room = roomIn(720, true);
-    const size = sizeFor(2, VIEWS[view].turn, room);
-    const camera = cameraFor(VIEWS[view], 2, size, room);
+    const camera = cameraFor(VIEWS[view], 2, room);
     const seenAt = (z: number) => {
       const row = (i: number) => camera[8 + i] * z + camera[12 + i];
       return { depth: (row(2) / row(3) + 1) / 2, away: row(3) };
