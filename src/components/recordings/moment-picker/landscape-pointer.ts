@@ -37,7 +37,7 @@ export function landscapePointer(
   marks.addEventListener("pointerdown", (event) => {
     const mark = (event.target as SVGElement).dataset.mark;
     if (mark === undefined || event.button !== 0) return;
-    // The landscape under the mark would turn.
+    // Otherwise the landscape under the mark would turn too.
     event.stopPropagation();
     dragging = true;
     actions.grabMark(Number(mark));

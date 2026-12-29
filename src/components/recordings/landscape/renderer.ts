@@ -150,7 +150,7 @@ export function createRenderer(
     const drawSurface = () =>
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, POINTS_ACROSS * 2, columns);
     if (columns > 0 && width > 0 && height > 0) {
-      // Without the offset, since a pixel is compared with its own depth here.
+      // Before the offset is on, since a pixel is compared with its own depth.
       fillDepths(width, height, drawSurface);
       // Drawn once for its depth alone, so its light is only worked out where
       // nothing is in front of it.

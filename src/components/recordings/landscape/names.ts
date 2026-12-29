@@ -34,7 +34,7 @@ export function landscapeNames(
     peak: soundOf(name.element, loudness, rounded),
   }));
   for (const { name } of names) {
-    // The landscape around the name would turn.
+    // Otherwise the landscape around the name would turn too.
     name.text.addEventListener("pointerdown", (event) =>
       event.stopPropagation(),
     );

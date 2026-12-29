@@ -227,7 +227,7 @@ function drawnWhileInView(view: HTMLElement, draw: (now: number) => boolean) {
     asked = true;
     requestAnimationFrame((now) => {
       asked = false;
-      // The viewer may have closed since, and the names need measuring.
+      // The viewer may have closed since, and hidden names can't be measured.
       if (view.checkVisibility() && draw(now)) drawSoon();
     });
   }

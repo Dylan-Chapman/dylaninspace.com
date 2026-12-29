@@ -13,7 +13,8 @@ export function followVolume(viewer: HTMLElement, audio: HTMLAudioElement) {
   slider.value = String(audio.volume);
   slider.addEventListener("input", setVolume);
 
-  // The reader's eyes are likely on the landscape when they press a key.
+  // Draws the eye to the slider when a key moves it, since the reader is likely
+  // looking at the landscape.
   let highlightEnds: number | undefined;
   function highlight() {
     control.toggleAttribute("data-highlighted", true);
@@ -27,7 +28,7 @@ export function followVolume(viewer: HTMLElement, audio: HTMLAudioElement) {
   viewer.addEventListener("keydown", (event) => {
     const isArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
     if (!isArrow || event.shiftKey || !isForViewer(event)) return;
-    // The timeline would move by a step of its own.
+    // Otherwise the timeline would move by a step of its own.
     event.preventDefault();
     if (event.key === "ArrowUp") slider.stepUp();
     else slider.stepDown();

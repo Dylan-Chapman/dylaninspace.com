@@ -60,7 +60,7 @@ export function frequencyHandles(
     };
     let grabbedOff = 0;
     element.addEventListener("pointerdown", (event) => {
-      // The landscape around the handle would turn.
+      // Otherwise the landscape around the handle would turn too.
       event.stopPropagation();
       if (event.button !== 0 || !shown) return;
       element.setPointerCapture(event.pointerId);

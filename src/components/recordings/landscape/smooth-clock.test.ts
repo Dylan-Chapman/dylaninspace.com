@@ -3,7 +3,7 @@ import { smoothClock } from "./smooth-clock";
 
 const FRAME = 1000 / 240;
 
-/** The times shown while the browser's count goes on by these many frames' worth at a time. */
+/** The times shown as the browser's count moves on by each step in turn, where 1 is one frame's worth. */
 function follow(steps: number[]) {
   const timeAt = smoothClock();
   let heard = 5;

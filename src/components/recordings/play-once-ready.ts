@@ -20,7 +20,8 @@ export function playOnceReady(
     waiting = false;
     audio.removeEventListener("play", stopIfPlaying);
   }
-  // The start below is reported too, but only once it's paused again.
+  // The brief start below is reported too, but only once it's paused again, so
+  // it doesn't count.
   function stopIfPlaying() {
     if (!audio.paused) stopWaiting();
   }

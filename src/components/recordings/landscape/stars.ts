@@ -2,7 +2,7 @@
 import { r2, random, seedFrom } from "@/utils/random";
 
 // Each kind's share of the stars, how wide they are in pixels, and how bright.
-// Most are faint and only a few are bright, as in a real sky.
+// Most are faint and only a few are bright, as in a real night sky.
 const KINDS = [
   { share: 0.62, width: 1.3, opacity: 0.35 },
   { share: 0.27, width: 1.7, opacity: 0.55 },
@@ -21,8 +21,9 @@ interface Band {
 interface Night {
   width: number;
   height: number;
-  /** How many stars to scatter, though any that land above or below the picture are left out, and the share of them in the Milky Way. */
+  /** How many stars to scatter. Any that land above or below the picture are left out. */
   count: number;
+  /** The share of them in the Milky Way. */
   share: number;
   band: Band;
 }

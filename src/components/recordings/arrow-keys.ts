@@ -11,7 +11,8 @@ export const isForViewer = (event: KeyboardEvent) =>
 
 /** Gives the viewer its arrow keys back once the reader lets go of another slider. One reached with the keyboard keeps them. */
 export function leaveSlidersOnceMoved(viewer: HTMLElement) {
-  // Clicking a handle clicks the slider in it too. The keys never click one.
+  // Clicking a handle also clicks the slider in it. Moving a slider with the
+  // keys doesn't.
   viewer.addEventListener("click", ({ target }) => {
     if ((target as Element).matches("input:not([data-seek])")) viewer.focus();
   });

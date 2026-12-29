@@ -122,7 +122,7 @@ float chosenAt(float frequency) {
   return smoothstep(frequencies.x - 0.012, frequencies.x, frequency)
     * (1.0 - smoothstep(frequencies.y, frequencies.y + 0.012, frequency));
 }
-// Closed in, the landscape fades out toward its oldest sounds.
+// While closed in, the landscape fades out toward its oldest sounds.
 float reachAt(float time) {
   float age = (edge - time) / span;
   return mix(1.0, smoothstep(1.0, 0.55, age), running);
@@ -195,7 +195,7 @@ void main() {
   float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
   float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
   vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
-  // The dark parts hide the night sky behind them too, except where the
+  // Dark parts are solid, so no star shows through them, except where the
   // landscape fades out.
   float solid = max(alpha, reachAt(here.y) * smoothstep(0.0, 0.6, ends));
   result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha

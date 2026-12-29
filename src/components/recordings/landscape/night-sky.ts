@@ -28,7 +28,7 @@ function patches(name: string, count: number, breadth: number) {
 const stop = (offset: number, color: string, opacity: number) =>
   `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`;
 
-/** The night sky as an SVG, for making a picture of. A browser may draw all of it again in many frames, which takes too long to keep up with a drag. */
+/** The night sky as an SVG, which the build makes a picture of. Firefox would draw its many shapes again in many frames and fall behind a drag. */
 export function nightSky() {
   const { width, height } = NIGHT_SKY_SIZE;
   const angle = r2((Math.atan(band.slope) * 180) / Math.PI);

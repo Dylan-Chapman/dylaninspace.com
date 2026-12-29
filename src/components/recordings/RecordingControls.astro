@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { id, moments = false } = Astro.props;
-// Leaves out what the landscape does where the browser can't draw it.
+// Hides what only the landscape does, in a browser that can't draw it.
 const LANDSCAPE_ONLY = "contents group-data-flat/recording:hidden";
 ---
 
