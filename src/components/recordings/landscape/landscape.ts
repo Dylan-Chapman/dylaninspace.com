@@ -2,6 +2,7 @@
 import {
   cameraFor,
   closestTo,
+  isStraightOn,
   pullBackNeeded,
   roomIn,
   sizeFor,
@@ -19,11 +20,14 @@ import { createRenderer, type Moment } from "./renderer";
 import { heardAge } from "./rise";
 import { roomToTurn } from "./room-to-turn";
 import { roundedLoudness } from "./sound-grid";
+import { sprung, type Spring } from "./spring";
 import { timeShown } from "./time-shown";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
-import { CLOSE, WHOLE, zoomed } from "./zoom";
 
+// From the whole recording to the last few seconds played.
+const WHOLE: Spring = { at: 0, speed: 0 };
+const CLOSE: Spring = { at: 1, speed: 0 };
 const TURN_GLIDE_MS = 260;
 const NAME_GLIDE_MS = 260;
 const LONGEST_FRAME_MS = 100;
@@ -92,7 +96,7 @@ export async function startLandscape(
 
   let angles: Angles = VIEWS.front;
   let zoom = WHOLE;
-  let spin = { running: 0, speed: 0 };
+  let pullBack = 0;
   let drawnAt = 0;
   let resting = true;
   let namesShown = 0;
@@ -100,14 +104,21 @@ export async function startLandscape(
   let markDrawn = () => {};
   const firstDrawn = new Promise<void>((resolve) => (markDrawn = resolve));
 
+  function shapeNow() {
+    const { clientWidth, clientHeight } = view;
+    return {
+      aspect: clientWidth / clientHeight,
+      room: roomIn(clientHeight, names.any),
+    };
+  }
+
   function momentNow(): Moment {
-    const { running } = zoom;
-    const aspect = view.clientWidth / view.clientHeight;
-    const room = roomIn(view.clientHeight, names.any);
-    const size = sizeFor(aspect, angles.turn, room, spin.running);
+    const running = zoom.at;
+    const { aspect, room } = shapeNow();
+    const size = sizeFor(aspect, angles.turn, room, pullBack);
     return {
       angles,
-      camera: cameraFor(angles, aspect, room, spin.running),
+      camera: cameraFor(angles, aspect, room, pullBack),
       size,
       ...timeShown(audio.currentTime, seconds, running),
       playing: audio.currentTime,
@@ -116,10 +127,15 @@ export async function startLandscape(
     };
   }
 
-  function pullBackGoal() {
-    const aspect = view.clientWidth / view.clientHeight;
-    const room = roomIn(view.clientHeight, names.any);
-    return turnRoom.pullBack(pullBackNeeded(choices.angles, aspect, room));
+  /** Pulls back for the angle being drawn, but turns to the front or the side up close, since pulling back and in again so fast would be dizzying. */
+  function makeRoom(elapsed: number) {
+    const { aspect, room } = shapeNow();
+    const needed = isStraightOn(choices.angles.turn)
+      ? 0
+      : pullBackNeeded(angles, aspect, room);
+    const next = turnRoom.pullBack(needed, elapsed);
+    pullBack = next.pullBack;
+    return next.hasFartherToGo;
   }
 
   /** Draws the landscape as it is now, and says whether it's still moving. */
@@ -130,19 +146,18 @@ export async function startLandscape(
       : Math.min(now - drawnAt, resting ? FIRST_FRAME_MS : LONGEST_FRAME_MS);
     drawnAt = now;
     const goal = whole.showsWhole ? 0 : 1;
-    zoom = zoomed(zoom, goal, elapsed);
-    const pullBack = pullBackGoal();
-    spin = zoomed(spin, pullBack, elapsed);
+    zoom = sprung(zoom, goal, elapsed);
     angles = glided(
       closestTo(choices.angles, angles),
       choices.angles,
       glideShare(elapsed, TURN_GLIDE_MS),
     );
+    const makingRoom = makeRoom(elapsed);
 
     const moment = momentNow();
     render!(moment);
     // Names would fly past while the landscape closes in or zooms out.
-    const isSettled = Math.abs(goal - zoom.running) < 0.05;
+    const isSettled = Math.abs(goal - zoom.at) < 0.05;
     const wantedShown = isSettled ? 1 : 0;
     const share = glideShare(elapsed, NAME_GLIDE_MS);
     namesShown = mix(namesShown, wantedShown, share);
@@ -167,10 +182,9 @@ export async function startLandscape(
         new CustomEvent("landscape-drawn", { detail: moment }),
       );
     const turning = angles !== choices.angles;
-    const zooming = zoom.running !== goal || zoom.speed !== 0;
-    const pulling = spin.running !== pullBack || spin.speed !== 0;
+    const zooming = zoom.at !== goal || zoom.speed !== 0;
     const moving =
-      turning || zooming || pulling || fading || settling || arriving;
+      turning || zooming || makingRoom || fading || settling || arriving;
     resting = !moving && audio.paused;
     return !resting;
   }
@@ -184,7 +198,7 @@ export async function startLandscape(
     open() {
       angles = choices.angles;
       turnRoom.settle();
-      spin = { running: pullBackGoal(), speed: 0 };
+      makeRoom(Infinity);
       whole.startOver();
       zoom = whole.showsWhole ? WHOLE : CLOSE;
       namesShown = 0;

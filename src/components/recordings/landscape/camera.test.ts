@@ -11,11 +11,16 @@ import {
   turnedBy,
   VIEWS,
 } from "./camera";
-import type { Point } from "./camera";
+import type { Angles, Point, Room } from "./camera";
 
 const PHONE = 375 / 500;
 const DESKTOP = 1000 / 670;
 const WIDE = 1920 / 620;
+const SCREENS = [
+  ["a phone", PHONE],
+  ["a desktop", DESKTOP],
+  ["a wide screen", WIDE],
+] as const;
 const HEIGHT = 620;
 const ROOM = roomIn(HEIGHT, true);
 
@@ -26,11 +31,7 @@ function look(view: keyof typeof VIEWS, aspect: number) {
     onScreen(camera, [x * size[0], y * size[1], z * size[2]]);
 }
 
-describe.each([
-  ["a phone", PHONE],
-  ["a desktop", DESKTOP],
-  ["a wide screen", WIDE],
-])("the landscape on %s", (_, aspect) => {
+describe.each(SCREENS)("the landscape on %s", (_, aspect) => {
   it.each(["front", "side"] as const)("is all in view from the %s", (view) => {
     const place = look(view, aspect);
     // Sounds stand lower toward the ends, so none is this tall there.
@@ -129,77 +130,90 @@ it("goes the short way to a view, however many times it was turned around", () =
   expect(from(-350)).toBeCloseTo(10);
 });
 
+const TILTS = [0.12, VIEWS.front.tilt, 0.8, 1.2, Math.PI / 2];
+const degrees = (turn: number, tilt: number = VIEWS.front.tilt) => ({
+  turn: (turn * Math.PI) / 180,
+  tilt,
+});
+
+/** The places in the view that the landscape reaches farthest: the corners of its ground and of the tall part over it. */
+function reachIn(angles: Angles, aspect: number, room: Room, pullBack: number) {
+  const [x, y, z] = sizeFor(aspect, angles.turn, room, pullBack);
+  const camera = cameraFor(angles, aspect, room, pullBack);
+  const places = [-z, z].flatMap((front) =>
+    [-1, 1].flatMap((right) => [
+      onScreen(camera, [right * x, 0, front]),
+      onScreen(camera, [right * x * 0.72, y, front]),
+    ]),
+  );
+  const lefts = places.map(({ left }) => left);
+  const tops = places.map(({ top }) => top);
+  return {
+    left: Math.min(...lefts),
+    right: Math.max(...lefts),
+    top: Math.min(...tops),
+    bottom: Math.max(...tops),
+  };
+}
+
 describe.each([
-  ["a phone", PHONE],
-  ["a desktop", DESKTOP],
-  ["a wide screen", WIDE],
-])("pulling back on %s", (_, aspect) => {
-  const at = (degrees: number, tilt: number = VIEWS.front.tilt) => ({
-    turn: (degrees * Math.PI) / 180,
-    tilt,
-  });
+  ["a phone", 375, 580],
+  ["a phone held sideways", 812, 300],
+  ["a desktop", 1440, 800],
+  ["a wide screen", 1920, 620],
+])("pulling back on %s", (_, width, height) => {
+  const aspect = width / height;
+  const NEARLY = 0.002;
 
   it("isn't needed straight on, however far the view is tilted", () => {
-    for (const tilt of [0.12, 0.6, 1.2]) {
-      for (const degrees of [0, -90, 180]) {
-        expect(pullBackNeeded(at(degrees, tilt), aspect, ROOM)).toBe(0);
-      }
-    }
+    for (const tilt of TILTS)
+      for (const turn of [0, -90, 180])
+        expect(
+          pullBackNeeded(degrees(turn, tilt), aspect, roomIn(height, true)),
+        ).toBe(0);
   });
 
   it("is slight for a slight turn", () => {
-    expect(pullBackNeeded(at(1), aspect, ROOM)).toBeLessThan(0.15);
+    const room = roomIn(height, true);
+    expect(pullBackNeeded(degrees(1), aspect, room)).toBeLessThan(0.15);
   });
 
-  it("goes far enough to show all of the landscape's ground", () => {
-    for (let degrees = 1; degrees < 180; degrees += 4) {
-      const angles = at(degrees);
-      const spun = pullBackNeeded(angles, aspect, ROOM);
-      const size = sizeFor(aspect, angles.turn, ROOM, spun);
-      const camera = cameraFor(angles, aspect, ROOM, spun);
-      for (const x of [-size[0], size[0]]) {
-        for (const z of [-size[2], size[2]]) {
-          const { left, top } = onScreen(camera, [x, 0, z]);
-          expect(Math.min(left, top)).toBeGreaterThan(0);
-          expect(Math.max(left, top)).toBeLessThan(1);
+  it.each([
+    ["with names above it", true],
+    ["without names", false],
+  ])("shows the whole landscape at every angle, %s", (_, named) => {
+    const room = roomIn(height, named);
+    for (const tilt of TILTS) {
+      for (let turn = 1; turn < 180; turn += 4) {
+        const angles = degrees(turn, tilt);
+        const needed = pullBackNeeded(angles, aspect, room);
+        // The view may still be farther back, from turning past this angle.
+        for (const pullBack of [needed, 1]) {
+          const reach = reachIn(angles, aspect, room, pullBack);
+          expect(reach.left).toBeGreaterThan(0);
+          expect(reach.right).toBeLessThan(1);
+          expect(reach.top).toBeGreaterThan(room.above - NEARLY);
+          expect(reach.bottom).toBeLessThan(1 - room.below + NEARLY);
         }
       }
     }
   });
 });
 
-describe.each([
-  ["a phone", PHONE],
-  ["a desktop", DESKTOP],
-  ["a wide screen", WIDE],
-])("the landscape once it's turned by hand on %s", (_, aspect) => {
-  const turns = Array.from({ length: 36 }, (_, i) => (i * Math.PI) / 18);
-  const { tilt } = VIEWS.front;
-  const size = sizeFor(aspect, 0, ROOM, 1);
-
-  it("only turns, without sliding, swelling or changing shape", () => {
-    const still = cameraFor({ turn: 0, tilt }, aspect, ROOM, 1);
+it.each(SCREENS)(
+  "only turns once it's all the way back, without sliding, swelling or changing shape, on %s",
+  (_, aspect) => {
+    const size = sizeFor(aspect, 0, ROOM, 1);
+    const still = cameraFor(degrees(0), aspect, ROOM, 1);
     const middleTop = onScreen(still, [0, 0, 0]).top;
-    for (const turn of turns) {
-      const camera = cameraFor({ turn, tilt }, aspect, ROOM, 1);
+    for (let turn = 0; turn < 360; turn += 10) {
+      const angles = degrees(turn);
+      const camera = cameraFor(angles, aspect, ROOM, 1);
       const middle = onScreen(camera, [0, 0, 0]);
       expect(middle.left).toBeCloseTo(0.5);
       expect(middle.top).toBeCloseTo(middleTop);
       expect(camera[15]).toBeCloseTo(still[15]);
-      expect(sizeFor(aspect, turn, ROOM, 1)).toEqual(size);
+      expect(sizeFor(aspect, angles.turn, ROOM, 1)).toEqual(size);
     }
-  });
-
-  it("is all in view whichever way it's turned", () => {
-    for (const turn of turns) {
-      const camera = cameraFor({ turn, tilt }, aspect, ROOM, 1);
-      for (const x of [-size[0], size[0]]) {
-        for (const z of [-size[2], size[2]]) {
-          const { left, top } = onScreen(camera, [x, 0, z]);
-          expect(Math.min(left, top)).toBeGreaterThan(0);
-          expect(Math.max(left, top)).toBeLessThan(1);
-        }
-      }
-    }
-  });
-});
+  },
+);

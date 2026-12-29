@@ -322,7 +322,8 @@ It draws with WebGL2 and no library, one file for each job:
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` sets how sounds rise from the ground at the front edge and at a whole recording's start, and how far through its rise a new sound is heard.
 - `time-shown.ts` finds which stretch of the recording it shows, from the whole down to the last few seconds played.
-- `glide.ts` turns it smoothly from one view to another, and `zoom.ts` closes it in and zooms it out.
+- `glide.ts` turns it smoothly from one view to another, and `spring.ts` closes it in and zooms it out.
+- `room-to-turn.ts` pulls the view back as the reader turns the landscape, so its corners stay on the screen, and moves it closer again once they let go.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.
 - `names.ts` puts the moments' names in the sky with lines down to their sounds, whose tops `loudest-near.ts` finds.

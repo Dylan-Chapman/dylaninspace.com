@@ -46,6 +46,7 @@ export function viewChoice(
     if (event.button !== 0 || last) return;
     view.setPointerCapture(event.pointerId);
     last = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    room.hold();
   });
   view.addEventListener("pointermove", (event) => {
     if (event.pointerId !== last?.id) return;
@@ -53,7 +54,6 @@ export function viewChoice(
     const [across, down] = [x - last.x, y - last.y];
     if (!across && !down) return;
     last = { id, x, y };
-    room.turning();
     turnTo(
       turnedBy(anglesNow(), {
         turn: -across * RADIANS_PER_PIXEL,
@@ -71,7 +71,7 @@ export function viewChoice(
     const turn = KEYS[event.key];
     if (!turn || !event.shiftKey || !isForViewer(event)) return;
     event.preventDefault();
-    room.turning();
+    room.hold();
     turnTo(turnedBy(anglesNow(), turn));
     room.letGo();
   });
