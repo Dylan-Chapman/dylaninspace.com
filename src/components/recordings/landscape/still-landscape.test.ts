@@ -90,8 +90,10 @@ it("leaves the sky above the landscape empty", () => {
   expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);
 });
 
-it("leaves silent ground empty", () => {
-  expect(draw().every((value, i) => i % 4 !== 3 || value === 0)).toBe(true);
+it("shows silent ground faintly", () => {
+  const light = lightNear(draw(), topOf({ ...early, loud: 0 }));
+  expect(light).toBeGreaterThan(0);
+  expect(light).toBeLessThan(20);
 });
 
 it("draws loud sounds in the ink's color and quiet ones cooler", () => {

@@ -11,6 +11,7 @@ export const FULLY_HEARD = 0.07;
 export const SHINE_FROM_ABOVE = 0.8;
 /** How close to overhead that light comes in. Higher is closer. */
 export const OVERHEAD_CURVE = 4;
+/** Falls on silent ground too, so the reader sees how far the frequencies reach and what the ridges stand on. */
 export const RIM = 0.15;
 /** How narrow the rim of light is. Higher is narrower. */
 export const RIM_CURVE = 3;
