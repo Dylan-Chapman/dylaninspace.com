@@ -321,6 +321,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `renderer.ts` draws the landscape with the shaders in `shaders.ts`, and `camera.ts` holds the views and fits the landscape to the screen.
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` sets how sounds rise from the ground at the front edge and at a whole recording's start, and how far through its rise a new sound is heard.
+- `smooth-clock.ts` follows the time being heard evenly, since the browser's own count of it stands still in some frames and jumps in others.
 - `time-shown.ts` finds which stretch of the recording it shows, from the whole down to the last few seconds played.
 - `glide.ts` turns it smoothly from one view to another, and `spring.ts` closes it in and zooms it out.
 - `room-to-turn.ts` pulls the view back as the reader turns the landscape, so its corners stay on the screen, and moves it closer again once they let go.

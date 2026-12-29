@@ -21,7 +21,7 @@ const handles = [
   { end: "high", label: "Highest frequency", value: 1 },
 ];
 const endName =
-  "caption pointer-events-none invisible absolute whitespace-nowrap group-data-drawn/landscape:visible";
+  "caption pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap group-data-drawn/landscape:visible";
 ---
 
 <div
@@ -53,7 +53,7 @@ const endName =
   </div>
   {handles.map(({ end, label, value }) => (
     <label
-      class="group/handle invisible absolute grid group-data-drawn/landscape:visible size-11 -translate-1/2 cursor-grab touch-none place-items-center active:cursor-grabbing"
+      class="group/handle invisible absolute top-0 left-0 grid group-data-drawn/landscape:visible size-11 -translate-1/2 cursor-grab touch-none place-items-center active:cursor-grabbing"
       data-handle={end}
     >
       <input

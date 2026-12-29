@@ -31,6 +31,9 @@ export interface Moment {
 }
 
 const LINE_SOFTNESS = 0.55;
+// A phone with a finer screen would draw over twice as much for hardly any more
+// detail.
+const FINEST_PIXEL_RATIO = 2;
 const [FINER, COARSER, DEPTHS] = [0, 1, 2];
 
 /** How many times the columns are thinned out to half as many, to show this many seconds. */
@@ -97,7 +100,10 @@ export function createRenderer(
 
   return function draw(moment: Moment) {
     const { angles, camera, span, edge, frequencies } = moment;
-    const pixelRatio = Math.max(1, devicePixelRatio);
+    const pixelRatio = Math.min(
+      FINEST_PIXEL_RATIO,
+      Math.max(1, devicePixelRatio),
+    );
     const width = Math.round(canvas.clientWidth * pixelRatio);
     const height = Math.round(canvas.clientHeight * pixelRatio);
     if (canvas.width !== width) canvas.width = width;

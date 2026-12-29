@@ -18,6 +18,18 @@ export function frequencyHandles(
   choose: (frequencies: FrequencyRange) => void,
 ) {
   let shown: Moment | undefined;
+  // Measuring a label in every frame would make the browser lay out the page
+  // again each time.
+  const sizes = new Map<HTMLElement, { width: number; height: number }>();
+  const forgetSizes = new ResizeObserver(() => sizes.clear());
+  function sizeOf(label: HTMLElement) {
+    const known = sizes.get(label);
+    if (known) return known;
+    const size = { width: label.offsetWidth, height: label.offsetHeight };
+    sizes.set(label, size);
+    return size;
+  }
+
   const handles = (["low", "high"] as const).map((end) => {
     const element = view.querySelector<HTMLElement>(`[data-handle=${end}]`)!;
     return {
@@ -31,6 +43,7 @@ export function frequencyHandles(
     };
   });
 
+  for (const { label } of handles) forgetSizes.observe(label);
   for (const { end, element, slider } of handles) {
     const moveTo = (frequency: number) => {
       if (shown) choose(movedEnd(shown.frequencies, end, frequency));
@@ -78,39 +91,34 @@ export function frequencyHandles(
       const { left, top } = onGround(camera, size, frequency, age);
       const x = left * view.clientWidth;
       const y = top * view.clientHeight;
-      element.style.left = `${x}px`;
-      element.style.top = `${y}px`;
+      element.style.transform = `translate(${x}px, ${y}px)`;
 
       const atEdge = frequency === (end === "low" ? 0 : 1);
       const hertz = formatFrequency(frequencyAtHeight(frequency));
-      label.textContent = atEdge ? nameAtEdge : hertz;
-      slider.value = String(frequency);
-      slider.setAttribute("aria-valuetext", hertz);
-      const beside = y - label.offsetHeight / 2;
-      label.style.left = `${x + LABEL_GAP * (1 - under)}px`;
-      label.style.top = `${beside + (y + LABEL_DROP - beside) * under}px`;
-      const labelLeft = keepInside(label, shareToLeft[end]);
+      const text = atEdge ? nameAtEdge : hertz;
+      if (label.textContent !== text) {
+        label.textContent = text;
+        sizes.delete(label);
+      }
+      if (slider.value !== String(frequency)) slider.value = String(frequency);
+      if (slider.getAttribute("aria-valuetext") !== hertz)
+        slider.setAttribute("aria-valuetext", hertz);
+
+      const { width, height } = sizeOf(label);
+      const beside = y - height / 2;
+      let labelTop = beside + (y + LABEL_DROP - beside) * under;
+      const wanted = x + LABEL_GAP * (1 - under) - shareToLeft[end] * width;
+      const farthest = view.clientWidth - EDGE_ROOM - width;
+      const labelLeft = Math.max(EDGE_ROOM, Math.min(farthest, wanted));
       // Tilted to straight overhead on a phone, there's no room beside the
       // handle, so the labels go over the high one and under the low one.
       const coversHandle =
         labelLeft < x + HANDLE_RADIUS &&
-        labelLeft + label.offsetWidth > x - HANDLE_RADIUS &&
-        Math.abs(label.offsetTop + label.offsetHeight / 2 - y) <
-          label.offsetHeight / 2 + HANDLE_RADIUS;
-      if (coversHandle) {
-        const over = end === "high";
-        label.style.top = `${over ? y - LABEL_DROP - label.offsetHeight : y + LABEL_DROP}px`;
-      }
+        labelLeft + width > x - HANDLE_RADIUS &&
+        Math.abs(labelTop + height / 2 - y) < height / 2 + HANDLE_RADIUS;
+      if (coversHandle)
+        labelTop = end === "high" ? y - LABEL_DROP - height : y + LABEL_DROP;
+      label.style.transform = `translate(${labelLeft}px, ${labelTop}px)`;
     }
   };
-}
-
-/** Moves a label left by a share of its own width, keeping it inside the view. Returns where its left side ends up. */
-function keepInside(label: HTMLElement, share: number) {
-  const width = label.offsetWidth;
-  const farthest = label.offsetParent!.clientWidth - EDGE_ROOM - width;
-  const wanted = label.offsetLeft - share * width;
-  const left = Math.max(EDGE_ROOM, Math.min(farthest, wanted));
-  label.style.translate = `${left - label.offsetLeft}px`;
-  return left;
 }

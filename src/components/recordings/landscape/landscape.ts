@@ -19,6 +19,7 @@ import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
 import { heardAge } from "./rise";
 import { roomToTurn } from "./room-to-turn";
+import { smoothClock } from "./smooth-clock";
 import { roundedLoudness } from "./sound-grid";
 import { sprung, type Spring } from "./spring";
 import { timeShown } from "./time-shown";
@@ -94,6 +95,7 @@ export async function startLandscape(
     drawSoon,
   );
 
+  const timeAt = smoothClock();
   let angles: Angles = VIEWS.front;
   let zoom = WHOLE;
   let pullBack = 0;
@@ -112,7 +114,7 @@ export async function startLandscape(
     };
   }
 
-  function momentNow(): Moment {
+  function momentAt(playing: number): Moment {
     const running = zoom.at;
     const { aspect, room } = shapeNow();
     const size = sizeFor(aspect, angles.turn, room, pullBack);
@@ -120,8 +122,8 @@ export async function startLandscape(
       angles,
       camera: cameraFor(angles, aspect, room, pullBack),
       size,
-      ...timeShown(audio.currentTime, seconds, running),
-      playing: audio.currentTime,
+      ...timeShown(playing, seconds, running),
+      playing,
       running,
       frequencies: choices.frequencies,
     };
@@ -139,8 +141,7 @@ export async function startLandscape(
   }
 
   /** Draws the landscape as it is now, and says whether it's still moving. */
-  function draw() {
-    const now = performance.now();
+  function draw(now: number) {
     const elapsed = reducedMotion.matches
       ? Infinity
       : Math.min(now - drawnAt, resting ? FIRST_FRAME_MS : LONGEST_FRAME_MS);
@@ -154,7 +155,8 @@ export async function startLandscape(
     );
     const makingRoom = makeRoom(elapsed);
 
-    const moment = momentNow();
+    const playing = timeAt(audio.currentTime, now, !audio.paused);
+    const moment = momentAt(playing);
     render!(moment);
     // Names would fly past while the landscape closes in or zooms out.
     const isSettled = Math.abs(goal - zoom.at) < 0.05;
@@ -170,7 +172,7 @@ export async function startLandscape(
     const settling = names.place(moment, {
       share,
       shown: namesShown,
-      heardUntil: audio.currentTime + sinceEnd,
+      heardUntil: playing + sinceEnd,
     });
     placeHandles(moment, angles.turn);
     placeFrame(frame, moment, seconds);
@@ -216,16 +218,16 @@ export async function startLandscape(
  * Returns how to ask for a drawing in the next frame. It goes on drawing for
  * as long as `draw` says there's more, but only while the view can be seen.
  */
-function drawnWhileInView(view: HTMLElement, draw: () => boolean) {
+function drawnWhileInView(view: HTMLElement, draw: (now: number) => boolean) {
   let inView = false;
   let asked = false;
   function drawSoon() {
     if (asked || !inView) return;
     asked = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame((now) => {
       asked = false;
       // The viewer may have closed since, and the names need measuring.
-      if (view.checkVisibility() && draw()) drawSoon();
+      if (view.checkVisibility() && draw(now)) drawSoon();
     });
   }
   new IntersectionObserver((entries) => {

@@ -21,6 +21,7 @@ export function startPlayer(
   function showTime() {
     const time = clockTime(audio.currentTime);
     slider.value = String(audio.currentTime);
+    if (elapsed.textContent === time) return;
     slider.setAttribute("aria-valuetext", `${time} of ${length}`);
     elapsed.textContent = time;
   }
