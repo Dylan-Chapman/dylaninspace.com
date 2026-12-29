@@ -1,7 +1,7 @@
 /** The numbers to adjust for how the landscape looks, moving and still alike. All were matched by eye. */
 export const LOOK = {
   /** How rounded sounds are, from 0 for just as they were recorded to 1. Even this little keeps ridges from breaking up into needles. */
-  smoothness: 0.02,
+  smoothness: 0.05,
   /** How bright quieter sounds are beside loud ones, from 0 to 1. */
   quietSounds: 1,
   /** How much brighter higher frequencies are, since they're usually quieter, from 0 to 1. */
