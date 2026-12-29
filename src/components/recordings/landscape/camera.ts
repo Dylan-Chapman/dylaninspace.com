@@ -81,6 +81,7 @@ const FARTHEST = 40;
 
 // In pixels, for the labels under the front edge, and for the names above.
 const LABEL_ROOM = 38;
+const LABELS_NEED = 30;
 const NAME_ROOM = 104;
 const MOST_NAME_ROOM = 0.3;
 
@@ -88,12 +89,15 @@ const MOST_NAME_ROOM = 0.3;
 export interface Room {
   above: number;
   below: number;
+  /** The least space below that the labels fit in. A corner may dip this low as the landscape turns, so a slight turn needs less pulling back. */
+  belowCorners: number;
 }
 
 /** The space to keep clear in a view this many pixels high, for the labels under the landscape and any names above it. */
 export const roomIn = (height: number, named: boolean): Room => ({
   above: named ? Math.min(MOST_NAME_ROOM, NAME_ROOM / height) : ROOM_ABOVE,
   below: Math.max(RESTS_AT, LABEL_ROOM / height),
+  belowCorners: LABELS_NEED / height,
 });
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -215,7 +219,7 @@ export function pullBackNeeded(angles: Angles, aspect: number, room: Room) {
       const height = dot(corner, up) * scale + middle;
       return (
         across <= 1 - SIDE_ROOM &&
-        height >= 2 * room.below - 1 &&
+        height >= 2 * room.belowCorners - 1 &&
         height <= 1 - 2 * room.above
       );
     });

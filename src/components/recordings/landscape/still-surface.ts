@@ -6,7 +6,7 @@ import { endsAt, heightOf } from "./surface";
 
 const POINTS_ACROSS = 401;
 // Lower than in the viewer, since nothing is under its front edge.
-const ROOM = { above: 0.04, below: 0.015 };
+const ROOM = { above: 0.04, below: 0.015, belowCorners: 0.015 };
 
 /** What shows at each pixel, row by row. */
 export interface Surface {

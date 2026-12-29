@@ -193,11 +193,20 @@ describe.each([
           expect(reach.left).toBeGreaterThan(0);
           expect(reach.right).toBeLessThan(1);
           expect(reach.top).toBeGreaterThan(room.above - NEARLY);
-          expect(reach.bottom).toBeLessThan(1 - room.below + NEARLY);
+          expect(reach.bottom).toBeLessThan(1 - room.belowCorners + NEARLY);
         }
       }
     }
   });
+});
+
+it("still fills most of the width after a slight turn on a phone held sideways", () => {
+  const [width, height] = [812, 300];
+  const room = roomIn(height, true);
+  const angles = degrees(5);
+  const needed = pullBackNeeded(angles, width / height, room);
+  const { left, right } = reachIn(angles, width / height, room, needed);
+  expect(right - left).toBeGreaterThan(0.75);
 });
 
 it.each(SCREENS)(

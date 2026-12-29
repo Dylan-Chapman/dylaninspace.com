@@ -73,7 +73,8 @@ export function viewChoice(
     event.preventDefault();
     room.hold();
     turnTo(turnedBy(anglesNow(), turn));
-    room.letGo();
+    const isDragging = last !== undefined;
+    if (!isDragging) room.letGo();
   });
 
   return function markView() {
