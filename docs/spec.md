@@ -120,7 +120,8 @@ Opened again from the preview, it goes on from where it stopped, with every freq
 
 It opens on the whole recording.
 Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
-A sound starts to rise a quarter of a second early, so it reaches its full height just as the reader hears it, where the line for the time being played crosses the landscape.
+A sound starts to rise just before the reader hears it and reaches its full height just after, so what they see and hear feel like one event.
+The line for the time being played crosses the landscape at the sound being heard.
 It returns to the whole recording at the end, whether the reader plays to it or moves there, and going back from there closes in again, so the reader steps back through what they just heard.
 During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.

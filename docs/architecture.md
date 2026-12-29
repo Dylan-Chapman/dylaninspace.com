@@ -321,7 +321,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `surface.ts` says how high a sound stands, and `shading.ts` holds the fixed parts of the light on it.
 - `renderer.ts` draws the landscape with the shaders in `shaders.ts`, and `camera.ts` holds the views and fits the landscape to the screen.
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
-- `rise.ts` times each new sound to finish rising just as it's heard.
+- `rise.ts` sets how long each new sound takes to rise, and how far through that it's heard.
 - `glide.ts` moves it smoothly from one view to another.
 - `view-choice.ts` turns it by its buttons, by dragging and with the arrow keys, and `whole-switch.ts` switches between the whole recording and the last few seconds.
 - `landscape-hint.ts` leaves out of the hint under the landscape what the reader has done, and puts it away once nothing is left.

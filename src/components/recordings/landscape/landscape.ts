@@ -15,7 +15,7 @@ import { readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
-import { edgeAt, risenAge } from "./rise";
+import { edgeAt, heardAge } from "./rise";
 import { roundedLoudness } from "./sound-grid";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
@@ -190,7 +190,7 @@ function drawnWhileInView(view: HTMLElement, draw: () => boolean) {
 /** Puts the frame on the timeline around the part the landscape shows, up to the time being heard. */
 function placeFrame(frame: HTMLElement, moment: Moment, seconds: number) {
   const { edge, span, frequencies } = moment;
-  const end = edge - risenAge(moment) * span;
+  const end = edge - heardAge(moment) * span;
   const start = Math.max(0, edge - span);
   frame.style.left = `${(start / seconds) * 100}%`;
   frame.style.width = `${((end - start) / seconds) * 100}%`;

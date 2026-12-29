@@ -1,14 +1,20 @@
 import { expect, it } from "vitest";
-import { edgeAt, RISE_SECONDS, risenAge } from "./rise";
+import { edgeAt, heardAge, LEAD_SECONDS, RISE_SECONDS } from "./rise";
 
-it("lets a sound finish rising just as it's heard", () => {
+it("starts a sound's rise before it's heard, by no more than the rise takes", () => {
+  const playing = 12;
+  const edge = edgeAt(playing, 60, 1);
+  expect(edge - playing).toBeCloseTo(LEAD_SECONDS);
+  expect(LEAD_SECONDS).toBeLessThanOrEqual(RISE_SECONDS);
+});
+
+it("finds the sound being heard behind the front edge", () => {
   const [playing, span] = [12, 9];
   const edge = edgeAt(playing, 60, 1);
-  expect(edge - playing).toBeCloseTo(RISE_SECONDS);
-  expect(edge - risenAge({ running: 1, span }) * span).toBeCloseTo(playing);
+  expect(edge - heardAge({ running: 1, span }) * span).toBeCloseTo(playing);
 });
 
 it("ends at the recording's end when the whole recording shows", () => {
   expect(edgeAt(12, 60, 0)).toBe(60);
-  expect(risenAge({ running: 0, span: 60 })).toBe(0);
+  expect(heardAge({ running: 0, span: 60 })).toBe(0);
 });

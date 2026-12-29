@@ -4,7 +4,7 @@ import { frequencyAtHeight } from "@/utils/frequency-scale";
 import { frequencyNear, onGround } from "./camera";
 import { movedEnd, type FrequencyRange } from "./frequency-range";
 import type { Moment } from "./renderer";
-import { risenAge } from "./rise";
+import { heardAge } from "./rise";
 
 // In pixels.
 const EDGE_ROOM = 8;
@@ -38,7 +38,7 @@ export function frequencyHandles(
     const frequencyUnder = (event: PointerEvent) => {
       const box = view.getBoundingClientRect();
       const { camera, size } = shown!;
-      return frequencyNear(camera, size, risenAge(shown!), {
+      return frequencyNear(camera, size, heardAge(shown!), {
         x: event.clientX - box.left,
         y: event.clientY - box.top,
         width: box.width,
@@ -63,7 +63,7 @@ export function frequencyHandles(
   return function place(moment: Moment, turn: number) {
     shown = moment;
     const { camera, size, frequencies } = moment;
-    const age = risenAge(moment);
+    const age = heardAge(moment);
     // Each name goes on the side away from the range, so the two stay apart
     // when the handles are close. Seen from the side, both are to the right of
     // the edge, clear of the drawing.
