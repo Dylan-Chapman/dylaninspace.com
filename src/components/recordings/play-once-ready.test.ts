@@ -58,6 +58,14 @@ it("stays silent if the viewer closes first", async () => {
   expect(player.paused).toBe(true);
 });
 
+it("says whether it was still waiting when it's called off", async () => {
+  expect(opened().callOff()).toBe(true);
+  const { landscapeDrawn, callOff } = opened();
+  landscapeDrawn();
+  await aMoment();
+  expect(callOff()).toBe(false);
+});
+
 it("leaves it paused for a reader who plays and pauses it while it waits", async () => {
   const { player, landscapeDrawn } = opened();
   await aMoment();

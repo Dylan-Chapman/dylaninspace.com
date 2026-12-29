@@ -14,12 +14,14 @@ const PIXELS_BEFORE_DRAG = 4;
 /**
  * A click plays from where it is. A drag is silent, and afterwards the
  * recording is paused or playing as it was before, so a reader can look
- * through a paused one.
+ * through a paused one. One that was about to start plays afterwards too.
  */
 export function followTimeline(
   viewer: HTMLElement,
   slider: HTMLInputElement,
   audio: HTMLAudioElement,
+  /** Stops a start that's still waiting, and says whether there was one. */
+  callOffStart: () => boolean,
 ) {
   let press:
     | { x: number; held: boolean; dragged: boolean; resumes: boolean }
@@ -39,7 +41,7 @@ export function followTimeline(
     if (!press?.held || press.dragged) return;
     if (Math.abs(clientX - press.x) < PIXELS_BEFORE_DRAG) return;
     press.dragged = true;
-    press.resumes = !audio.paused;
+    press.resumes = callOffStart() || !audio.paused;
     audio.pause();
   });
   slider.addEventListener("lostpointercapture", () => {

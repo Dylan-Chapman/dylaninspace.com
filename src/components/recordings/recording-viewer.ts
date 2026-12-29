@@ -30,7 +30,8 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     "[data-all-frequencies]",
   )!;
   const filterTo = frequencyFilter(audio);
-  startPlayer(dialog, audio);
+  let stopWaiting: (() => boolean) | undefined;
+  startPlayer(dialog, audio, () => stopWaiting?.() ?? false);
   openKeysCard(dialog);
   leaveSlidersOnceMoved(dialog);
   const markDone = landscapeHint(dialog);
@@ -39,7 +40,6 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   let angles: Angles = VIEWS.front;
   let landscape: Landscape;
   let starting: Promise<void> | undefined;
-  let stopWaiting: (() => void) | undefined;
 
   const address = addressOnceSettled(
     () => ({

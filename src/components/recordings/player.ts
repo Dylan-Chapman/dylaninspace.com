@@ -5,7 +5,11 @@ import { followTimeline } from "./timeline";
 import { followVolume } from "./volume";
 
 /** Finds the controls in a recording's viewer. */
-export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
+export function startPlayer(
+  viewer: HTMLElement,
+  audio: HTMLAudioElement,
+  callOffStart: () => boolean,
+) {
   const button = viewer.querySelector<HTMLElement>("[data-play]")!;
   const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
   const elapsed = viewer.querySelector<HTMLElement>("[data-time]")!;
@@ -54,7 +58,7 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
     if (!event.repeat) playOrPause();
   });
 
-  followTimeline(viewer, slider, audio);
+  followTimeline(viewer, slider, audio, callOffStart);
   followVolume(viewer, audio);
 
   // A browser can bring back the slider's old place when the page is reloaded.
