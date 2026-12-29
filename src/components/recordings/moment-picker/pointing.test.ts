@@ -75,6 +75,17 @@ it("finds the sound in front rather than one it hides", () => {
   expect(found.time).toBeCloseTo(chirp.time, 1);
 });
 
+it.each([
+  { end: "start", time: 0, loudAt: 0.1 },
+  { end: "end", time: 20, loudAt: 19.9 },
+])("puts the $end of a whole recording on the ground, however loud", (at) => {
+  const moment = { ...seenFrom("front"), edge: 20, span: 20, running: 0 };
+  const surface = sounds({ ...chirp, time: at.loudAt });
+  const point = { time: at.time, frequency: chirp.frequency };
+  const place = surface.placeOf(point, moment, VIEW);
+  expect(place.y).toBeCloseTo(surface.placeOf(point, moment, VIEW, 0).y);
+});
+
 it("finds nothing in the sky", () => {
   const place = { x: 640, y: 10 };
   expect(sounds().soundNear(place, seenFrom("front"), VIEW)).toBeUndefined();

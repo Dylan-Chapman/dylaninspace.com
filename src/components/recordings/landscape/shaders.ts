@@ -47,16 +47,17 @@ float endsAt(float frequency) {
   return smoothstep(0.0, ${float(SLOPES_BELOW)}, frequency)
     * smoothstep(1.0, ${float(SLOPES_ABOVE)}, frequency);
 }
-// Sounds rise from the ground at the front edge, at the start of a whole
-// recording, and at the lowest and highest frequencies.
-float risenAt(vec2 at) {
+// Sounds rise from the ground at the front edge, and at the start of a whole
+// recording.
+float risenAt(float time) {
   float slope = ${float(WHOLE_SLOPE)} * span;
   float rise = mix(slope, ${float(RISE_SECONDS)}, running);
-  return smoothstep(0.0, rise, edge - at.y)
-    * mix(smoothstep(0.0, slope, at.y), 1.0, running) * endsAt(at.x);
+  return smoothstep(0.0, rise, edge - time)
+    * mix(smoothstep(0.0, slope, time), 1.0, running);
 }
 vec3 spotAt(vec2 at) {
-  float height = pow(soundAt(at).r, ${float(HEIGHT_CURVE)}) * risenAt(at) * size.y;
+  float risen = risenAt(at.y) * endsAt(at.x);
+  float height = pow(soundAt(at).r, ${float(HEIGHT_CURVE)}) * risen * size.y;
   return vec3((at.x * 2.0 - 1.0) * size.x, height,
     size.z * (1.0 - 2.0 * (edge - at.y) / span));
 }`;
@@ -168,7 +169,8 @@ void main() {
     return;
   }
   vec2 sound = soundAt(here);
-  float risen = risenAt(here);
+  float ends = endsAt(here.x);
+  float risen = risenAt(here.y) * ends;
   float heard = smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
   float bright = heard
     * pow(sound.r, ${float(QUIET_CURVE)} * (1.0 - ${float(HIGHS_LIFT)} * here.x));
@@ -186,7 +188,7 @@ void main() {
   vec2 edges = edgesAt();
   float body = (1.0 - exp(-${float(LEVELS_OFF)} * shown)) * (1.0 - ${float(LOOK.gap)} * edges.y);
   float outline = min(1.0, edges.x * ${float(LOOK.outline)} * bright * risen);
-  float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, endsAt(here.x)) * mix(body, 1.0, outline);
+  float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
   float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
   vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
   result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha, alpha);

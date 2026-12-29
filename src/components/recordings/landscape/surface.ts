@@ -19,7 +19,7 @@ export function smoothstep(from: number, to: number, value: number) {
   return share * share * (3 - 2 * share);
 }
 
-/** How much of its height a sound keeps, less toward the landscape's two ends. */
+/** How much of its height a sound keeps, less toward the lowest and highest frequencies. */
 export const endsAt = (frequency: number) =>
   smoothstep(0, SLOPES_BELOW, frequency) *
   smoothstep(1, SLOPES_ABOVE, frequency);

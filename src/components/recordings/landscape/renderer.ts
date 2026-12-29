@@ -24,7 +24,7 @@ export interface Moment {
   span: number;
   /** The time being played, marked across the landscape. */
   playing: number;
-  /** From 0, a landscape with crisp ends, to 1, one that rises at the near edge and fades in the distance. */
+  /** From 0, the whole recording, which slopes down at both ends, to 1, the last few seconds played, which rise at the near edge and fade in the distance. */
   running: number;
   /** The frequencies the reader has chosen. The rest are dim. */
   frequencies: FrequencyRange;
