@@ -4,8 +4,8 @@ import { loudestAtColumns, type Loudness } from "./loudness";
 import { averaged, smoothed, thinned, type Grid } from "./smoothing";
 
 export const SECONDS_PER_COLUMN = 0.05;
-/** The most columns of time to draw at once. More would only crowd together. */
-export const MOST_COLUMNS = 180;
+/** Many more columns of time than this would only crowd together, so they're thinned out. */
+export const COLUMNS_BEFORE_THINNING = 180;
 const MOST_SMOOTHING = { seconds: 0.35, share: 0.045 };
 
 export interface SoundGrid {

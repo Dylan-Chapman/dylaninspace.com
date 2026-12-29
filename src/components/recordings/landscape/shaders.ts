@@ -156,7 +156,8 @@ void main() {
   if (isPlayingLine == 1) {
     // A hard-edged line this thin would flicker as it moves between pixels.
     float across = fromLine / softness;
-    // While the view closes in, the landscape can briefly end before this time.
+    // While the view closes in, the landscape may not reach back as far as the
+    // time being played.
     float age = (edge - here.y) / span;
     float within = 1.0 - smoothstep(1.0, ${float(PLAYING_LINE_FADES_BY)}, age);
     float alpha = 0.9 * light * within * exp(-0.5 * across * across);
@@ -165,8 +166,9 @@ void main() {
   }
   vec2 sound = soundAt(here);
   float risen = risenAt(here);
-  float bright = pow(sound.r, ${float(QUIET_CURVE)} * (1.0 - ${float(HIGHS_LIFT)} * here.x))
-    * smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
+  float heard = smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
+  float bright = heard
+    * pow(sound.r, ${float(QUIET_CURVE)} * (1.0 - ${float(HIGHS_LIFT)} * here.x));
   // Compared with how loud it is around it, a quiet sound stands out as much as
   // a loud one does.
   float beside = min(1.0, sound.g * ${float(CREST_BESIDE.share)} + ${float(CREST_BESIDE.least)});
@@ -176,7 +178,7 @@ void main() {
   float shine = max(0.0, (dot(facing, lampWay) - lampWay.y) / (1.0 - lampWay.y));
   shine = mix(shine, ${float(SHINE_FROM_ABOVE)}, pow(readerWay.y, ${float(OVERHEAD_CURVE)}));
   float rim = pow(1.0 - max(0.0, dot(facing, readerWay)), ${float(RIM_CURVE)});
-  shown += ${float(LOOK.lamp)} * (bright * shine + ${float(RIM)} * rim);
+  shown += ${float(LOOK.lamp)} * (bright * shine + ${float(RIM)} * heard * rim);
   vec2 edges = edgesAt();
   float body = (1.0 - exp(-${float(LEVELS_OFF)} * shown)) * (1.0 - ${float(LOOK.gap)} * edges.y);
   float outline = min(1.0, edges.x * ${float(LOOK.outline)} * bright * risen);

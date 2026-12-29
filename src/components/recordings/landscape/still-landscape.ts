@@ -22,7 +22,7 @@ import {
   wayToReader,
 } from "./shading";
 import {
-  MOST_COLUMNS,
+  COLUMNS_BEFORE_THINNING,
   roundedLoudness,
   SECONDS_PER_COLUMN,
   soundGrid,
@@ -62,7 +62,9 @@ export function stillLandscape(
   ink: readonly number[],
 ) {
   const large = { width: width * FINER, height: height * FINER };
-  const every = Math.round(seconds / SECONDS_PER_COLUMN / MOST_COLUMNS);
+  const every = Math.round(
+    seconds / SECONDS_PER_COLUMN / COLUMNS_BEFORE_THINNING,
+  );
   const grid = soundGrid(roundedLoudness(loudness), Math.max(1, every));
   const surface = surfaceSeen(grid, seconds, large);
   const outlineWidth =
@@ -158,9 +160,8 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
     const loud = soundIn(grid, frequency, time);
     const around = soundIn(grid, frequency, time, 1);
     const ends = endsAt(frequency);
-    const bright =
-      loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency)) *
-      smoothstep(0, FULLY_HEARD, loud);
+    const heard = smoothstep(0, FULLY_HEARD, loud);
+    const bright = heard * loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency));
     const beside = Math.min(
       1,
       around * CREST_BESIDE.share + CREST_BESIDE.least,
@@ -189,7 +190,7 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
 
     const shown =
       ends * bright * (LOOK.glow + LOOK.crests * crest) +
-      LOOK.lamp * (bright * shine + RIM * rim);
+      LOOK.lamp * (bright * shine + RIM * heard * rim);
     const body =
       (1 - Math.exp(-LEVELS_OFF * shown)) * (1 - LOOK.gap * edges.inFront);
     const outline = Math.min(1, edges.behind * LOOK.outline * bright * ends);

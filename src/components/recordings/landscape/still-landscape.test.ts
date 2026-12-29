@@ -90,6 +90,10 @@ it("leaves the sky above the landscape empty", () => {
   expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);
 });
 
+it("leaves silent ground empty", () => {
+  expect(draw().every((value, i) => i % 4 !== 3 || value === 0)).toBe(true);
+});
+
 it("draws loud sounds in the ink's color and quiet ones cooler", () => {
   const blueShare = (sound: Sound) => {
     const { left, top } = topOf(sound);

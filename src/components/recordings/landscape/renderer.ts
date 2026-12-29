@@ -9,7 +9,11 @@ import { outlineWidthIn } from "./outline-width";
 import { CORNERS_PER_PIECE, FRAGMENT, POINTS_ACROSS, VERTEX } from "./shaders";
 import { wayToLamp, wayToReader } from "./shading";
 import type { Grid } from "./smoothing";
-import { MOST_COLUMNS, SECONDS_PER_COLUMN, soundGrid } from "./sound-grid";
+import {
+  COLUMNS_BEFORE_THINNING,
+  SECONDS_PER_COLUMN,
+  soundGrid,
+} from "./sound-grid";
 
 export interface Moment {
   angles: Angles;
@@ -31,7 +35,7 @@ const [FINER, COARSER, DEPTHS] = [0, 1, 2];
 
 /** How many times the columns are thinned out to half as many, to show this many seconds. */
 const levelFor = (span: number) =>
-  Math.max(0, Math.log2(span / SECONDS_PER_COLUMN / MOST_COLUMNS));
+  Math.max(0, Math.log2(span / SECONDS_PER_COLUMN / COLUMNS_BEFORE_THINNING));
 
 /** The sounds as a texture, with fewer columns if the graphics chip can't hold them all. */
 function soundTexture(
