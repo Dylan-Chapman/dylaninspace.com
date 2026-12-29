@@ -322,7 +322,8 @@ It draws with WebGL2 and no library, one file for each job:
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` sets how sounds rise from the ground at the front edge and at a whole recording's start, and how far through its rise a new sound is heard.
 - `smooth-clock.ts` follows the time being heard evenly, since the browser's own count of it stands still in some frames and jumps in others.
-- `NightSky.astro` draws the night sky behind it, with stars that `stars.ts` scatters.
+- `night-sky.ts` draws the night sky behind it, with stars that `stars.ts` scatters.
+  The build makes a picture of it, since Firefox draws its many shapes again in many frames and can't keep up with a drag.
 - `time-shown.ts` finds which stretch of the recording it shows, from the whole down to the last few seconds played.
 - `glide.ts` turns it smoothly from one view to another, and `spring.ts` closes it in and zooms it out.
 - `room-to-turn.ts` pulls the view back as the reader turns the landscape, so its corners stay on the screen, and moves it closer again once they let go.

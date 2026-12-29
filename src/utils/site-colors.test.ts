@@ -1,6 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CLAY, INK, NEUTRAL_SKY, ROSE, SKY, STARLIGHT } from "./site-colors";
+import {
+  CLAY,
+  DUSK,
+  INK,
+  NEUTRAL_SKY,
+  NIGHT_DARKEST,
+  ROSE,
+  SKY,
+  STARLIGHT,
+  STARLIGHT_MUTED,
+} from "./site-colors";
 
 const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
 
@@ -19,6 +29,9 @@ describe("the written-out colors match the stylesheet", () => {
     ["rose-200", ROSE],
     ["clay-400", CLAY],
     ["night-900", SKY],
+    ["night-950", NIGHT_DARKEST],
+    ["dusk-400", DUSK],
+    ["starlight-muted", STARLIGHT_MUTED],
   ])("--color-%s is %s", (name, color) => {
     expect(token(name)).toBe(color);
   });
