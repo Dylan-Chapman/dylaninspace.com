@@ -154,7 +154,8 @@ What's marked stays through a reload, and marks that aren't in the entry yet sta
 
 The landscape is seen from the front, and the reader can drag it to turn and tilt it, with a mouse or one finger, or use Shift and the arrow keys.
 From the front and from the side, it's stretched to fill the screen.
-Once the reader turns it by hand, the view pulls back a little, and then the landscape only turns, around a middle that stays put.
+As the reader turns it by hand, the view pulls back only as far as it has to for the whole landscape to show, so a slight turn still fills a phone's screen.
+It doesn't move closer again until a moment after they let go, so the landscape doesn't swell and shrink as it spins.
 Fitting it to the screen at every angle made it bob and swell as it turned, which was dizzying.
 "Front" and "Side" in the bar go straight to those views, and the one in use is filled in until the reader turns the landscape by hand.
 It's one continuous surface rather than separate lines, so it reads the same from every side.

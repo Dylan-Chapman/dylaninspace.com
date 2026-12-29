@@ -1,6 +1,7 @@
 /** Turns the landscape by its view buttons, by dragging it or with Shift and the arrow keys. */
 import { isForViewer } from "../arrow-keys";
 import { turnedBy, VIEWS, type Angles } from "./camera";
+import type { roomToTurn } from "./room-to-turn";
 
 const RADIANS_PER_PIXEL = 0.006;
 const RADIANS_PER_KEY = 0.1;
@@ -22,6 +23,8 @@ export function viewChoice(
   view: HTMLElement,
   anglesNow: () => Angles,
   turnTo: (angles: Angles) => void,
+  /** Told when the reader starts and stops turning. */
+  room: Omit<ReturnType<typeof roomToTurn>, "pullBack">,
 ) {
   const buttons = [...viewer.querySelectorAll<HTMLElement>("[data-view]")].map(
     (button) => ({
@@ -30,7 +33,10 @@ export function viewChoice(
     }),
   );
   for (const { button, angles } of buttons) {
-    button.addEventListener("click", () => turnTo(angles));
+    button.addEventListener("click", () => {
+      room.settle();
+      turnTo(angles);
+    });
   }
 
   // Where the finger or mouse was last. Phones report how far it moved since
@@ -47,6 +53,7 @@ export function viewChoice(
     const [across, down] = [x - last.x, y - last.y];
     if (!across && !down) return;
     last = { id, x, y };
+    room.turning();
     turnTo(
       turnedBy(anglesNow(), {
         turn: -across * RADIANS_PER_PIXEL,
@@ -55,14 +62,18 @@ export function viewChoice(
     );
   });
   view.addEventListener("lostpointercapture", (event) => {
-    if (event.pointerId === last?.id) last = undefined;
+    if (event.pointerId !== last?.id) return;
+    last = undefined;
+    room.letGo();
   });
 
   viewer.addEventListener("keydown", (event) => {
     const turn = KEYS[event.key];
     if (!turn || !event.shiftKey || !isForViewer(event)) return;
     event.preventDefault();
+    room.turning();
     turnTo(turnedBy(anglesNow(), turn));
+    room.letGo();
   });
 
   return function markView() {

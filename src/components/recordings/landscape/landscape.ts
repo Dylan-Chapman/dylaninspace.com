@@ -2,7 +2,7 @@
 import {
   cameraFor,
   closestTo,
-  isStraightOn,
+  pullBackNeeded,
   roomIn,
   sizeFor,
   VIEWS,
@@ -17,21 +17,18 @@ import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
 import { heardAge } from "./rise";
+import { roomToTurn } from "./room-to-turn";
 import { roundedLoudness } from "./sound-grid";
 import { timeShown } from "./time-shown";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
-import { CLOSE, WHOLE, zoomed, type Zoom } from "./zoom";
+import { CLOSE, WHOLE, zoomed } from "./zoom";
 
 const TURN_GLIDE_MS = 260;
 const NAME_GLIDE_MS = 260;
 const LONGEST_FRAME_MS = 100;
 // After a rest, the time since the last frame would skip the start of a move.
 const FIRST_FRAME_MS = 16;
-
-// The view pulls back once the reader turns it, so the landscape has room to.
-const STRAIGHT_ON: Zoom = { running: 0, speed: 0 };
-const SPUN: Zoom = { running: 1, speed: 0 };
 
 /** What the reader has chosen, and how the landscape changes it. */
 export interface Choices {
@@ -74,6 +71,7 @@ export async function startLandscape(
     markDone("choose-frequencies");
     choices.hearOnly(frequencies);
   });
+  const turnRoom = roomToTurn(drawSoon);
   const markView = viewChoice(
     viewer,
     view,
@@ -82,6 +80,7 @@ export async function startLandscape(
       markDone("turn-landscape");
       choices.turnTo(angles);
     },
+    turnRoom,
   );
   const whole = wholeSwitch(
     viewer,
@@ -93,7 +92,7 @@ export async function startLandscape(
 
   let angles: Angles = VIEWS.front;
   let zoom = WHOLE;
-  let spin = STRAIGHT_ON;
+  let spin = { running: 0, speed: 0 };
   let drawnAt = 0;
   let resting = true;
   let namesShown = 0;
@@ -117,8 +116,11 @@ export async function startLandscape(
     };
   }
 
-  const spinGoal = () =>
-    isStraightOn(choices.angles.turn) ? STRAIGHT_ON : SPUN;
+  function pullBackGoal() {
+    const aspect = view.clientWidth / view.clientHeight;
+    const room = roomIn(view.clientHeight, names.any);
+    return turnRoom.pullBack(pullBackNeeded(choices.angles, aspect, room));
+  }
 
   /** Draws the landscape as it is now, and says whether it's still moving. */
   function draw() {
@@ -129,7 +131,8 @@ export async function startLandscape(
     drawnAt = now;
     const goal = whole.showsWhole ? 0 : 1;
     zoom = zoomed(zoom, goal, elapsed);
-    spin = zoomed(spin, spinGoal().running, elapsed);
+    const pullBack = pullBackGoal();
+    spin = zoomed(spin, pullBack, elapsed);
     angles = glided(
       closestTo(choices.angles, angles),
       choices.angles,
@@ -165,7 +168,7 @@ export async function startLandscape(
       );
     const turning = angles !== choices.angles;
     const zooming = zoom.running !== goal || zoom.speed !== 0;
-    const pulling = spin.running !== spinGoal().running || spin.speed !== 0;
+    const pulling = spin.running !== pullBack || spin.speed !== 0;
     const moving =
       turning || zooming || pulling || fading || settling || arriving;
     resting = !moving && audio.paused;
@@ -180,7 +183,8 @@ export async function startLandscape(
     /** Starts where the reader is, without zooming there: close in if it's playing, or partway through. */
     open() {
       angles = choices.angles;
-      spin = spinGoal();
+      turnRoom.settle();
+      spin = { running: pullBackGoal(), speed: 0 };
       whole.startOver();
       zoom = whole.showsWhole ? WHOLE : CLOSE;
       namesShown = 0;

@@ -5,6 +5,7 @@ import {
   onScreen,
   frequencyNear,
   onGround,
+  pullBackNeeded,
   roomIn,
   sizeFor,
   turnedBy,
@@ -126,6 +127,45 @@ it("goes the short way to a view, however many times it was turned around", () =
   expect(from(100)).toBeCloseTo(100);
   expect(from(3 * 360 + 20)).toBeCloseTo(20);
   expect(from(-350)).toBeCloseTo(10);
+});
+
+describe.each([
+  ["a phone", PHONE],
+  ["a desktop", DESKTOP],
+  ["a wide screen", WIDE],
+])("pulling back on %s", (_, aspect) => {
+  const at = (degrees: number, tilt: number = VIEWS.front.tilt) => ({
+    turn: (degrees * Math.PI) / 180,
+    tilt,
+  });
+
+  it("isn't needed straight on, however far the view is tilted", () => {
+    for (const tilt of [0.12, 0.6, 1.2]) {
+      for (const degrees of [0, -90, 180]) {
+        expect(pullBackNeeded(at(degrees, tilt), aspect, ROOM)).toBe(0);
+      }
+    }
+  });
+
+  it("is slight for a slight turn", () => {
+    expect(pullBackNeeded(at(1), aspect, ROOM)).toBeLessThan(0.15);
+  });
+
+  it("goes far enough to show all of the landscape's ground", () => {
+    for (let degrees = 1; degrees < 180; degrees += 4) {
+      const angles = at(degrees);
+      const spun = pullBackNeeded(angles, aspect, ROOM);
+      const size = sizeFor(aspect, angles.turn, ROOM, spun);
+      const camera = cameraFor(angles, aspect, ROOM, spun);
+      for (const x of [-size[0], size[0]]) {
+        for (const z of [-size[2], size[2]]) {
+          const { left, top } = onScreen(camera, [x, 0, z]);
+          expect(Math.min(left, top)).toBeGreaterThan(0);
+          expect(Math.max(left, top)).toBeLessThan(1);
+        }
+      }
+    }
+  });
 });
 
 describe.each([

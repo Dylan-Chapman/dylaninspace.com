@@ -41,8 +41,7 @@ export const closestTo = (goal: Angles, { turn, tilt }: Angles): Angles => ({
 });
 
 /** Whether the landscape is seen straight on, from the front, the back or a side. */
-export const isStraightOn = (turn: number) =>
-  Math.abs(Math.sin(2 * turn)) < 1e-6;
+const isStraightOn = (turn: number) => Math.abs(Math.sin(2 * turn)) < 1e-6;
 
 /**
  * The landscape's size in a view of this shape. Seen straight on, whichever
@@ -180,33 +179,57 @@ const mixFits = (from: Fit, to: Fit, share: number): Fit => ({
 });
 
 /**
- * How to fit the landscape in the view. Fitting it closely at every turn would
- * make it slide and swell as it turns, which is dizzying. So only the views
- * straight on fit closely. Once `spun` is 1, there's room for the whole circle
- * it turns in, and it only turns, around a middle that stays put.
+ * How to fit the landscape in the view as it turns. Fitting it closely at every
+ * turn would make it slide and swell, which is dizzying. So only the views
+ * straight on fit closely, and with `spun` at 1 there's room for the whole
+ * circle it turns in, around a middle that stays put.
  */
-function fitFor(
-  { turn, tilt }: Angles,
-  aspect: number,
-  room: Room,
-  spun: number,
-) {
-  const straightOn = (at: number) =>
+function fitsFor(tilt: number, aspect: number, room: Room) {
+  const straightOn = (turn: number) =>
     closestFit(
-      cornersOf(sizeFor(aspect, at, room)),
-      { turn: at, tilt },
+      cornersOf(sizeFor(aspect, turn, room)),
+      { turn, tilt },
       aspect,
       room,
     );
-  const close = mixFits(
-    straightOn(0),
-    straightOn(Math.PI / 2),
-    Math.sin(turn) ** 2,
-  );
-  if (spun === 0) return close;
+  const [front, side] = [straightOn(0), straightOn(Math.PI / 2)];
   const circles = circlesOf(sizeFor(aspect, 0, room, 1));
   const roomy = closestFit(circles, { turn: 0, tilt }, aspect, room);
-  return mixFits(close, roomy, spun);
+  return (turn: number, spun: number) =>
+    mixFits(mixFits(front, side, Math.sin(turn) ** 2), roomy, spun);
+}
+
+// Keeps the handles at the corners from being cut in half.
+const CORNER_ROOM = 0.03;
+
+/** How far the view has to pull back, from 0 to 1, for the landscape's ground to be all in view from these angles. */
+export function pullBackNeeded(angles: Angles, aspect: number, room: Room) {
+  const { turn, tilt } = angles;
+  if (isStraightOn(turn)) return 0;
+  const { right, up, back } = waysFrom(angles);
+  const fitAt = fitsFor(tilt, aspect, room);
+  const isInView = (spun: number) => {
+    const { away, middle } = fitAt(turn, spun);
+    const [x, , z] = sizeFor(aspect, turn, room, spun);
+    return [-x, x].every((cornerX) =>
+      [-z, z].every((cornerZ) => {
+        const corner: Point = [cornerX, 0, cornerZ];
+        const scale = LENS / (away - dot(corner, back));
+        return (
+          Math.abs(dot(corner, right) * scale) / aspect <= 1 - CORNER_ROOM &&
+          dot(corner, up) * scale + middle >= CORNER_ROOM - 1
+        );
+      }),
+    );
+  };
+  if (isInView(0)) return 0;
+  let [tooClose, enough] = [0, 1];
+  for (let i = 0; i < 10; i++) {
+    const between = (tooClose + enough) / 2;
+    if (isInView(between)) enough = between;
+    else tooClose = between;
+  }
+  return enough;
 }
 
 /** The matrix, in WebGL's column order, that shows the whole landscape in a view of this shape. */
@@ -217,7 +240,11 @@ export function cameraFor(
   spun = 0,
 ) {
   const { right, up, back } = waysFrom(angles);
-  const { away, middle } = fitFor(angles, aspect, room, spun);
+  const { away, middle } = fitsFor(
+    angles.tilt,
+    aspect,
+    room,
+  )(angles.turn, spun);
   const depth = (FAR + NEAR) / (NEAR - FAR);
   const depthShift = (2 * FAR * NEAR) / (NEAR - FAR);
   const columns = [0, 1, 2].flatMap((axis) => [
