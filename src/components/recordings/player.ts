@@ -1,15 +1,12 @@
 /** Runs a recording's play button, its volume and its timeline. */
 import { clockTime } from "@/utils/format";
+import { playOnceReady } from "./play-once-ready";
 import { playOrStartOver } from "./recording-end";
 import { followTimeline } from "./timeline";
 import { followVolume } from "./volume";
 
-/** Finds the controls in a recording's viewer. */
-export function startPlayer(
-  viewer: HTMLElement,
-  audio: HTMLAudioElement,
-  callOffStart: () => boolean,
-) {
+/** Finds the controls in a recording's viewer. Returns how to play and pause it from elsewhere. */
+export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
   const button = viewer.querySelector<HTMLElement>("[data-play]")!;
   const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
   const elapsed = viewer.querySelector<HTMLElement>("[data-time]")!;
@@ -31,9 +28,22 @@ export function startPlayer(
     }
   }
 
+  let start: ReturnType<typeof playOnceReady> | undefined;
+  const isPlayingOrAboutTo = () => !audio.paused || !!start?.isWaiting();
+
   function showPlaying() {
-    button.toggleAttribute("data-playing", !audio.paused);
-    button.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+    const playing = isPlayingOrAboutTo();
+    button.toggleAttribute("data-playing", playing);
+    button.setAttribute("aria-label", playing ? "Pause" : "Play");
+  }
+
+  /** Says whether it was playing, or about to. */
+  function pause() {
+    const wasPlaying = isPlayingOrAboutTo();
+    start?.callOff();
+    audio.pause();
+    showPlaying();
+    return wasPlaying;
   }
 
   audio.addEventListener("play", showPlaying);
@@ -42,8 +52,7 @@ export function startPlayer(
   audio.addEventListener("seeking", showTime);
 
   function playOrPause() {
-    if (audio.paused) playOrStartOver(audio, seconds);
-    else audio.pause();
+    if (!pause()) playOrStartOver(audio, seconds);
   }
   button.addEventListener("click", playOrPause);
   // A button clicked with the mouse would take focus, and then the space bar.
@@ -58,9 +67,19 @@ export function startPlayer(
     if (!event.repeat) playOrPause();
   });
 
-  followTimeline(viewer, slider, audio, callOffStart);
+  followTimeline(viewer, slider, audio, pause);
   followVolume(viewer, audio);
 
   // A browser can bring back the slider's old place when the page is reloaded.
   showTime();
+
+  return {
+    pause,
+    /** Shows it as playing at once, though the sound waits for `ready`. */
+    playOnceReady(ready: Promise<unknown>) {
+      start?.callOff();
+      start = playOnceReady(audio, seconds, ready, showPlaying);
+      showPlaying();
+    },
+  };
 }

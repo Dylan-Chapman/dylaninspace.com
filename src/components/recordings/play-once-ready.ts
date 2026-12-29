@@ -6,20 +6,19 @@ export const LONGEST_WAIT_MS = 1500;
 
 /**
  * Plays once `ready` is over, or after the longest wait, unless the reader
- * starts it first. Call it within the reader's tap. Returns how to call it
- * off, which says whether it was still waiting.
+ * starts it first. Call it within the reader's tap. `refused` is told if the
+ * browser won't play it.
  */
 export function playOnceReady(
   audio: HTMLAudioElement,
   seconds: number,
   ready: Promise<unknown>,
+  refused: () => void,
 ) {
   let waiting = true;
   function stopWaiting() {
-    const wasWaiting = waiting;
     waiting = false;
     audio.removeEventListener("play", stopIfPlaying);
-    return wasWaiting;
   }
   // The start below is reported too, but only once it's paused again.
   function stopIfPlaying() {
@@ -37,7 +36,7 @@ export function playOnceReady(
   void Promise.race([ready, longestWait]).then(() => {
     if (!waiting) return;
     stopWaiting();
-    void audio.play();
+    audio.play().catch(refused);
   });
-  return stopWaiting;
+  return { isWaiting: () => waiting, callOff: stopWaiting };
 }

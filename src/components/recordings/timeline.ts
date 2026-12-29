@@ -20,8 +20,8 @@ export function followTimeline(
   viewer: HTMLElement,
   slider: HTMLInputElement,
   audio: HTMLAudioElement,
-  /** Stops a start that's still waiting, and says whether there was one. */
-  callOffStart: () => boolean,
+  /** Says whether it was playing, or about to. */
+  pause: () => boolean,
 ) {
   let press:
     | { x: number; held: boolean; dragged: boolean; resumes: boolean }
@@ -41,8 +41,7 @@ export function followTimeline(
     if (!press?.held || press.dragged) return;
     if (Math.abs(clientX - press.x) < PIXELS_BEFORE_DRAG) return;
     press.dragged = true;
-    press.resumes = callOffStart() || !audio.paused;
-    audio.pause();
+    press.resumes = pause();
   });
   slider.addEventListener("lostpointercapture", () => {
     // Closing the viewer ends a drag too. Playing at the end would start over.

@@ -27,8 +27,9 @@ function opened({ at = 0 } = {}) {
   let landscapeDrawn = () => {};
   const ready = new Promise<void>((drawn) => (landscapeDrawn = drawn));
   const audio = player as unknown as HTMLAudioElement;
-  const callOff = playOnceReady(audio, SECONDS, ready);
-  return { player, landscapeDrawn, callOff };
+  const refused = vi.fn();
+  const start = playOnceReady(audio, SECONDS, ready, refused);
+  return { player, landscapeDrawn, refused, ...start };
 }
 const aMoment = () => vi.advanceTimersByTimeAsync(10);
 
@@ -58,12 +59,26 @@ it("stays silent if the viewer closes first", async () => {
   expect(player.paused).toBe(true);
 });
 
-it("says whether it was still waiting when it's called off", async () => {
-  expect(opened().callOff()).toBe(true);
-  const { landscapeDrawn, callOff } = opened();
+it("is waiting until it plays or is called off", async () => {
+  const { landscapeDrawn, isWaiting } = opened();
+  await aMoment();
+  expect(isWaiting()).toBe(true);
   landscapeDrawn();
   await aMoment();
-  expect(callOff()).toBe(false);
+  expect(isWaiting()).toBe(false);
+
+  const calledOff = opened();
+  calledOff.callOff();
+  expect(calledOff.isWaiting()).toBe(false);
+});
+
+it("tells when the browser won't play it after the wait", async () => {
+  const { player, landscapeDrawn, isWaiting, refused } = opened();
+  player.play.mockRejectedValueOnce(new Error("Not allowed"));
+  landscapeDrawn();
+  await aMoment();
+  expect(refused).toHaveBeenCalledOnce();
+  expect(isWaiting()).toBe(false);
 });
 
 it("leaves it paused for a reader who plays and pauses it while it waits", async () => {

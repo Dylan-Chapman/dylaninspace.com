@@ -16,7 +16,6 @@ import type { startLandscape } from "./landscape/landscape";
 import { landscapeFiles } from "./landscape/landscape-files";
 import { isRecordingAddress, listeningIn } from "./landscape/recording-address";
 import { openedFromPage } from "./opened-from-page";
-import { playOnceReady } from "./play-once-ready";
 import { startPlayer } from "./player";
 import { isAtEnd, playOrStartOver } from "./recording-end";
 import { addressOnceSettled } from "./viewer-address";
@@ -30,8 +29,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     "[data-all-frequencies]",
   )!;
   const filterTo = frequencyFilter(audio);
-  let stopWaiting: (() => boolean) | undefined;
-  startPlayer(dialog, audio, () => stopWaiting?.() ?? false);
+  const player = startPlayer(dialog, audio);
   openKeysCard(dialog);
   leaveSlidersOnceMoved(dialog);
   const markDone = landscapeHint(dialog);
@@ -120,8 +118,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
         starting ??= drawLandscape();
       },
       onClose() {
-        stopWaiting?.();
-        audio.pause();
+        player.pause();
         address.stop();
       },
     },
@@ -148,9 +145,8 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   openedFromPage(dialog, (hash, { playing }) => {
     viewer.goTo(hash);
     if (!playing) return;
-    stopWaiting?.();
     if (landscape || !starting) playOrStartOver(audio, seconds);
-    else stopWaiting = playOnceReady(audio, seconds, starting);
+    else player.playOnceReady(starting);
   });
   viewer.followAddress();
 }

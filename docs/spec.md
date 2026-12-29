@@ -112,6 +112,7 @@ The recorder, the microphones and other details come last, since they matter to 
 
 Choosing the preview opens the viewer over the whole screen and starts playing in the same tap, so hearing a recording takes one tap.
 The sound starts together with the landscape, so the reader sees the beginning as they hear it, but it waits for the landscape no longer than a second and a half.
+While it waits, the button already says "Pause", and pressing it keeps the sound from starting.
 Choosing a moment from the list opens the viewer and plays from there.
 Back, Escape and "Close" close it, stop the sound and return the reader to their place in the page.
 Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.
