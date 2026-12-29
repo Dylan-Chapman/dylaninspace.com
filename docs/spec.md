@@ -91,6 +91,7 @@ When the photographed object has an article on English Wikipedia, a link on its 
 The ideas for what comes next are in [`recordings-ideas.md`](recordings-ideas.md).
 
 The page shows the whole recording as a still landscape on the sky: one continuous surface with frequency from low on the left to high on the right, time going away from the reader, and louder sounds as taller, brighter ridges.
+Silent ground is lit faintly but clearly, in the page's picture and in the viewer, so the reader sees how far the frequencies reach and sounds stand on something rather than float.
 Only a play button is on it.
 It doesn't name the moments, so the reader can hear them before reading about them.
 It's short enough that the title shows under it on the first screen of a laptop or a phone.

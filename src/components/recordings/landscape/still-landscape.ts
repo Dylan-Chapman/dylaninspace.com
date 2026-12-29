@@ -160,9 +160,8 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
     const loud = soundIn(grid, frequency, time);
     const around = soundIn(grid, frequency, time, 1);
     const ends = endsAt(frequency);
-    const bright =
-      loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency)) *
-      smoothstep(0, FULLY_HEARD, loud);
+    const heard = smoothstep(0, FULLY_HEARD, loud);
+    const bright = heard * loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency));
     const beside = Math.min(
       1,
       around * CREST_BESIDE.share + CREST_BESIDE.least,
@@ -191,7 +190,8 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
 
     const shown =
       ends * bright * (LOOK.glow + LOOK.crests * crest) +
-      LOOK.lamp * (bright * shine + RIM * rim);
+      LOOK.lamp * (bright * shine + RIM * rim) +
+      LOOK.ground * (1 - heard);
     const body =
       (1 - Math.exp(-LEVELS_OFF * shown)) * (1 - LOOK.gap * edges.inFront);
     const outline = Math.min(1, edges.behind * LOOK.outline * bright * ends);

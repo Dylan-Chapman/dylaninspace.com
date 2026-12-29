@@ -18,6 +18,8 @@ export const LOOK = {
   outlineWidth: 2.5,
   /** How dark the landscape is just behind each ridge, from 0 to 1. */
   gap: 0.8,
+  /** How bright silent ground is. It shows how far the frequencies reach and what the ridges stand on, but much fainter it looks like a smudge on the page. */
+  ground: 0.045,
   /** How strongly a low lamp shines across the landscape. */
   lamp: 0.4,
   /** Where the lamp is around the reader's view, in degrees: 0 is behind the landscape, -90 to the left and 180 behind the reader. */
