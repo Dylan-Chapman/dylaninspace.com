@@ -74,7 +74,7 @@ export function createRenderer(
   canvas: HTMLCanvasElement,
   rounded: Grid,
   seconds: number,
-  colors: { ink: string; accent: string },
+  colors: { ink: string; accent: string; background: string },
 ) {
   const gl = canvas.getContext("webgl2", { antialias: true });
   if (!gl) return undefined;
@@ -91,6 +91,7 @@ export function createRenderer(
   gl.uniform1i(at("coarser"), COARSER);
   gl.uniform1i(at("depths"), DEPTHS);
   gl.uniform1f(at("seconds"), seconds);
+  gl.uniform3fv(at("background"), rgbOf(colors.background));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.DEPTH_TEST);

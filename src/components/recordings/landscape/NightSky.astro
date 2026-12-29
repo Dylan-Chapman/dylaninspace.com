@@ -1,0 +1,99 @@
+---
+/**
+ * A night sky that stays still behind a recording's landscape: stars, and a
+ * soft stretch of the Milky Way. It's drawn at a fixed size around the middle
+ * of the top edge, so a wider screen shows more of it.
+ */
+import { random, seedFrom } from "@/utils/random";
+import { starsIn } from "./stars";
+
+const [width, height] = [3840, 1600];
+const band = { x: width / 2, y: 230, slope: -0.34, spread: 330 };
+const angle = (Math.atan(band.slope) * 180) / Math.PI;
+const stars = starsIn(
+  { width, height, count: 2400, share: 0.45, band },
+  "night",
+);
+
+// Uneven patches, so the Milky Way looks like clouds of stars and dust.
+const { range } = random(seedFrom("milky way"));
+const patches = (count: number, breadth: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    cx: (i + range(0.1, 0.9)) * (width / count) - width / 2,
+    cy: range(-0.25, 0.25) * band.spread,
+    rx: range(180, 420),
+    ry: range(0.5, 1) * breadth,
+  }));
+const clouds = patches(16, 150);
+const dust = patches(12, 42);
+---
+
+<svg
+  aria-hidden="true"
+  class="absolute top-0 left-1/2 max-w-none -translate-x-1/2"
+  width={width}
+  height={height}
+>
+  <defs>
+    <linearGradient id="milky-way" x2="0" y2="1">
+      <stop
+        offset="0"
+        stop-color="var(--color-dusk-400)"
+        stop-opacity="0"
+      ></stop>
+      <stop
+        offset="0.5"
+        stop-color="var(--color-dusk-400)"
+        stop-opacity="0.13"
+      ></stop>
+      <stop
+        offset="1"
+        stop-color="var(--color-dusk-400)"
+        stop-opacity="0"
+      ></stop>
+    </linearGradient>
+    <radialGradient id="star-cloud">
+      <stop
+        stop-color="var(--color-starlight-muted)"
+        stop-opacity="0.13"
+      ></stop>
+      <stop
+        offset="1"
+        stop-color="var(--color-dusk-400)"
+        stop-opacity="0"
+      ></stop>
+    </radialGradient>
+    <radialGradient id="star-dust">
+      <stop stop-color="var(--color-night-950)" stop-opacity="0.5"></stop>
+      <stop
+        offset="1"
+        stop-color="var(--color-night-950)"
+        stop-opacity="0"
+      ></stop>
+    </radialGradient>
+  </defs>
+  <g transform={`translate(${band.x} ${band.y}) rotate(${angle})`}>
+    <rect
+      x={-width}
+      y={-band.spread}
+      width={2 * width}
+      height={2 * band.spread}
+      fill="url(#milky-way)"
+    ></rect>
+    {clouds.map((cloud) => (
+      <ellipse {...cloud} fill="url(#star-cloud)" />
+    ))}
+    {dust.map((cloud) => (
+      <ellipse {...cloud} fill="url(#star-dust)" />
+    ))}
+  </g>
+  {stars.map(({ d, width, opacity }) => (
+    <path
+      d={d}
+      class="stroke-starlight"
+      stroke-linecap="round"
+      stroke-width={width}
+      opacity={opacity}
+    />
+  ))}
+</svg>

@@ -63,6 +63,7 @@ export async function startLandscape(
   const render = rendererFor(view.querySelector("canvas")!, rounded, seconds, {
     ink: theme.color,
     accent: theme.getPropertyValue("--accent"),
+    background: theme.getPropertyValue("--color-night-950"),
   });
   if (!render) return undefined;
 

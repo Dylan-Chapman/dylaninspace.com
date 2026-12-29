@@ -108,7 +108,7 @@ uniform sampler2D finer, coarser;
 uniform highp sampler2D depths;
 uniform vec2 columnSeconds;
 uniform vec2 frequencies; // the lowest and highest chosen
-uniform vec3 size, color, lampWay, readerWay;
+uniform vec3 size, color, background, lampWay, readerWay;
 uniform float edge, span, running, fading, softness, outlineWidth, depthScale;
 uniform highp int isPlayingLine;
 in vec2 here;
@@ -122,9 +122,13 @@ float chosenAt(float frequency) {
   return smoothstep(frequencies.x - 0.012, frequencies.x, frequency)
     * (1.0 - smoothstep(frequencies.y, frequencies.y + 0.012, frequency));
 }
+// Closed in, the landscape fades out toward its oldest sounds.
+float reachAt(float time) {
+  float age = (edge - time) / span;
+  return mix(1.0, smoothstep(1.0, 0.55, age), running);
+}
 float lightAt(vec2 at) {
-  float age = (edge - at.y) / span;
-  return mix(1.0, smoothstep(1.0, 0.55, age), running)
+  return reachAt(at.y)
     * mix(${float(LEFT_OUT_LIGHT)}, 1.0, chosenAt(at.x));
 }
 // How much of what surrounds this pixel drops away behind it, and how much
@@ -191,5 +195,9 @@ void main() {
   float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
   float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
   vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
-  result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha, alpha);
+  // The dark parts hide the sky behind them too, except where the landscape
+  // fades out.
+  float solid = max(alpha, reachAt(here.y) * smoothstep(0.0, 0.6, ends));
+  result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha
+    + background * (solid - alpha), solid);
 }`;

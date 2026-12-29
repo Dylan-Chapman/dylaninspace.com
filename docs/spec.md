@@ -132,6 +132,12 @@ The zoom starts gently, picks up speed and settles, so it looks like a deliberat
 At the very start, until the reader plays it, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
+An entry can put a night sky behind its landscape, with `sky: night`: stars and a soft stretch of the Milky Way.
+Without one the background is plain, since not every recording was made outside.
+The sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
+A sky with a horizon, which had to move as the view tilted, made turning feel unsteady.
+The landscape hides the sky behind it, so no star shows through a quiet part and looks like a sound.
+
 A moment is named over the landscape only once the reader has heard its sound.
 A line grows up from the sound, and then the name fades in.
 The name of a sound right at the end goes on arriving after the recording stops.
@@ -336,6 +342,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
   Lately has an engraving of tonight's moon beside it.
 - At most one atmospheric moment per page.
   On the home page it is the dusk sky ending in low hills, with a few reeds and tufts of grass standing on them in silhouette.
+  In a recording's viewer it is the night sky, for a recording that has one.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.

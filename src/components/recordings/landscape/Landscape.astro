@@ -7,15 +7,19 @@
  * it.
  */
 import MomentName from "../MomentName.astro";
+import type { Sky } from "@/utils/skies";
+import NightSky from "./NightSky.astro";
 
 interface Props {
   /** The address of the spectrogram, whose opacity is the loudness of each sound. */
   spectrogram: string;
   /** The moments worth pointing out, in order, each at a time in seconds and a frequency in hertz. */
   moments: { at: number; frequency: number; label: string }[];
+  /** The sky behind the landscape. Without one, the background is plain. */
+  sky?: Sky;
 }
 
-const { spectrogram, moments } = Astro.props;
+const { spectrogram, moments, sky } = Astro.props;
 const handles = [
   { end: "low", label: "Lowest frequency", value: 0 },
   { end: "high", label: "Highest frequency", value: 1 },
@@ -28,6 +32,7 @@ const endName =
   class="group/landscape relative min-h-0 flex-1 cursor-grab touch-none overflow-clip select-none group-data-flat/recording:hidden active:cursor-grabbing"
   data-landscape={spectrogram}
 >
+  {sky === "night" && <NightSky />}
   <canvas
     class="absolute inset-0 size-full"
     role="img"
