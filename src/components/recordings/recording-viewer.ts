@@ -91,6 +91,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
         spectrogram,
         audio,
         choices,
+        player.isPlayingOrAboutTo,
         markDone,
       );
     } catch (error) {
@@ -147,6 +148,8 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     if (!playing) return;
     if (landscape || !starting) playOrStartOver(audio, seconds);
     else player.playOnceReady(starting);
+    // Now that it's playing, the landscape opens close in.
+    landscape?.open();
   });
   viewer.followAddress();
 }

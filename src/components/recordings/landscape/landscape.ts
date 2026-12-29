@@ -10,20 +10,23 @@ import {
 import { isAtEnd } from "../recording-end";
 import { frequencyHandles } from "./frequency-handles";
 import type { FrequencyRange } from "./frequency-range";
-import { glided, glideShare, mix, type Pose } from "./glide";
+import { glided, glideShare, mix } from "./glide";
 import { readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
-import { edgeAt, heardAge } from "./rise";
+import { heardAge } from "./rise";
 import { roundedLoudness } from "./sound-grid";
+import { timeShown } from "./time-shown";
 import { viewChoice } from "./view-choice";
 import { wholeSwitch } from "./whole-switch";
+import { CLOSE, WHOLE, zoomed } from "./zoom";
 
-const RUNNING_SPAN = 9;
-const GLIDE_MS = 260;
+const TURN_GLIDE_MS = 260;
 const NAME_GLIDE_MS = 260;
 const LONGEST_FRAME_MS = 100;
+// After a rest, the time since the last frame would skip the start of a move.
+const FIRST_FRAME_MS = 16;
 
 /** What the reader has chosen, and how the landscape changes it. */
 export interface Choices {
@@ -39,6 +42,8 @@ export async function startLandscape(
   spectrogram: Blob,
   audio: HTMLAudioElement,
   choices: Choices,
+  /** Whether the sound is playing, or waiting for the landscape to play. */
+  isPlaying: () => boolean,
   /** Told what the reader does, so the hint can leave it out. */
   markDone: (action: LandscapeAction) => void,
 ) {
@@ -73,27 +78,33 @@ export async function startLandscape(
       choices.turnTo(angles);
     },
   );
-  const whole = wholeSwitch(viewer, audio, reducedMotion.matches, drawSoon);
+  const whole = wholeSwitch(
+    viewer,
+    audio,
+    isPlaying,
+    reducedMotion.matches,
+    drawSoon,
+  );
 
-  let pose: Pose = { angles: VIEWS.front, running: 0 };
+  let angles: Angles = VIEWS.front;
+  let zoom = WHOLE;
   let drawnAt = 0;
+  let resting = true;
   let namesShown = 0;
   let sinceEnd = 0;
   let markDrawn = () => {};
   const firstDrawn = new Promise<void>((resolve) => (markDrawn = resolve));
 
   function momentNow(): Moment {
-    const { angles, running } = pose;
+    const { running } = zoom;
     const aspect = view.clientWidth / view.clientHeight;
     const room = roomIn(view.clientHeight, names.any);
     const size = sizeFor(aspect, angles.turn, room);
-    const closest = Math.min(RUNNING_SPAN, seconds);
     return {
       angles,
       camera: cameraFor(angles, aspect, size, room),
       size,
-      edge: edgeAt(audio.currentTime, seconds, running),
-      span: seconds * (closest / seconds) ** running,
+      ...timeShown(audio.currentTime, seconds, running),
       playing: audio.currentTime,
       running,
       frequencies: choices.frequencies,
@@ -105,19 +116,20 @@ export async function startLandscape(
     const now = performance.now();
     const elapsed = reducedMotion.matches
       ? Infinity
-      : Math.min(now - drawnAt, LONGEST_FRAME_MS);
+      : Math.min(now - drawnAt, resting ? FIRST_FRAME_MS : LONGEST_FRAME_MS);
     drawnAt = now;
-    const wanted = {
-      angles: choices.angles,
-      running: whole.showsWhole ? 0 : 1,
-    };
-    const from = { ...pose, angles: closestTo(wanted.angles, pose.angles) };
-    pose = glided(from, wanted, glideShare(elapsed, GLIDE_MS));
+    const goal = whole.showsWhole ? 0 : 1;
+    zoom = zoomed(zoom, goal, elapsed);
+    angles = glided(
+      closestTo(choices.angles, angles),
+      choices.angles,
+      glideShare(elapsed, TURN_GLIDE_MS),
+    );
 
     const moment = momentNow();
     render!(moment);
     // Names would fly past while the landscape closes in or zooms out.
-    const isSettled = Math.abs(wanted.running - pose.running) < 0.05;
+    const isSettled = Math.abs(goal - zoom.running) < 0.05;
     const wantedShown = isSettled ? 1 : 0;
     const share = glideShare(elapsed, NAME_GLIDE_MS);
     namesShown = mix(namesShown, wantedShown, share);
@@ -132,7 +144,7 @@ export async function startLandscape(
       shown: namesShown,
       heardUntil: audio.currentTime + sinceEnd,
     });
-    placeHandles(moment, pose.angles.turn);
+    placeHandles(moment, angles.turn);
     placeFrame(frame, moment, seconds);
     view.toggleAttribute("data-drawn", true);
     markDrawn();
@@ -141,8 +153,11 @@ export async function startLandscape(
       view.dispatchEvent(
         new CustomEvent("landscape-drawn", { detail: moment }),
       );
-    const moving = pose !== wanted || fading || settling || arriving;
-    return moving || !audio.paused;
+    const turning = angles !== choices.angles;
+    const zooming = zoom.running !== goal || zoom.speed !== 0;
+    const moving = turning || zooming || fading || settling || arriving;
+    resting = !moving && audio.paused;
+    return !resting;
   }
 
   audio.addEventListener("seeking", drawSoon);
@@ -150,11 +165,12 @@ export async function startLandscape(
 
   return {
     firstDrawn,
-    /** Starts from the whole recording, as the page's preview shows it. */
+    /** Starts where the reader is, without zooming there: close in if it's playing, or partway through. */
     open() {
-      pose = { angles: choices.angles, running: 0 };
-      namesShown = 0;
+      angles = choices.angles;
       whole.startOver();
+      zoom = whole.showsWhole ? WHOLE : CLOSE;
+      namesShown = 0;
     },
     /** Follows a change in what the reader has chosen. */
     changed() {

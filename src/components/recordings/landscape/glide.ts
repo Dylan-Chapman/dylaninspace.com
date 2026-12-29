@@ -1,11 +1,5 @@
-/** Moves the landscape smoothly to where the reader looks at it from. */
+/** Turns the landscape smoothly to where the reader looks at it from. */
 import type { Angles } from "./camera";
-
-export interface Pose {
-  angles: Angles;
-  /** From 0, the whole recording, to 1, the last few seconds played. */
-  running: number;
-}
 
 const ARRIVED = 0.001;
 
@@ -16,18 +10,12 @@ export const mix = (from: number, to: number, share: number) =>
 export const glideShare = (elapsed: number, glideTime: number) =>
   1 - Math.exp(-elapsed / glideTime);
 
-/** The pose after going a share of the way to another, which it returns itself once there. */
-export function glided(from: Pose, to: Pose, share: number): Pose {
+/** The angles after going a share of the way to others, which it returns themselves once there. */
+export function glided(from: Angles, to: Angles, share: number): Angles {
   const next = {
-    angles: {
-      turn: mix(from.angles.turn, to.angles.turn, share),
-      tilt: mix(from.angles.tilt, to.angles.tilt, share),
-    },
-    running: mix(from.running, to.running, share),
+    turn: mix(from.turn, to.turn, share),
+    tilt: mix(from.tilt, to.tilt, share),
   };
-  const left =
-    Math.abs(to.running - next.running) +
-    Math.abs(to.angles.turn - next.angles.turn) +
-    Math.abs(to.angles.tilt - next.angles.tilt);
+  const left = Math.abs(to.turn - next.turn) + Math.abs(to.tilt - next.tilt);
   return left > ARRIVED ? next : to;
 }

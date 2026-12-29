@@ -9,6 +9,7 @@ import { isAtEnd } from "../recording-end";
 export function wholeSwitch(
   viewer: HTMLElement,
   audio: HTMLAudioElement,
+  isPlaying: () => boolean,
   reducedMotion: boolean,
   changed: () => void,
 ) {
@@ -20,7 +21,7 @@ export function wholeSwitch(
   let timelineHeld = false;
 
   /** Before anything has played, closing in would show nothing. */
-  const isAtStart = () => audio.paused && audio.currentTime === 0;
+  const isAtStart = () => !isPlaying() && audio.currentTime === 0;
 
   function update() {
     const showsAll = reducedMotion || isAtEnd(audio, seconds);

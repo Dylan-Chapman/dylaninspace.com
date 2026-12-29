@@ -118,14 +118,18 @@ Choosing a moment from the list opens the viewer and plays from there.
 Back, Escape and "Close" close it, stop the sound and return the reader to their place in the page.
 Opened again from the preview, it goes on from where it stopped, with every frequency and from the front.
 
-It opens on the whole recording.
-Once the reader plays it or moves to a time in it, the landscape closes in on the last nine seconds: each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
+Played from the page, it opens already close in, on the last nine seconds.
+The reader has just seen the whole recording there, and closing in from it would either rush past or cover the first sounds.
+Opened without playing, as from a link to the viewer, it shows the whole recording, and closes in once the reader plays it or moves to a time in it.
+Close in, each new sound rises at the front edge, straight ahead of the reader, then drifts away and fades.
 A sound starts to rise just before the reader hears it and reaches its full height just after, so what they see and hear feel like one event.
 The line for the time being played crosses the landscape at the sound being heard.
 It returns to the whole recording at the end, whether the reader plays to it or moves there, and going back from there closes in again, so the reader steps back through what they just heard.
 During a drag it waits to zoom out until the reader lets go, so the view doesn't jump when the drag touches either end.
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
-At the very start the whole recording always shows and the switch is dim, since nothing has played yet to close in on.
+Whenever it closes in or zooms out, the time being played stays in view the whole way, so a long recording doesn't rush past.
+The zoom starts gently, picks up speed and settles, so it looks like a deliberate move of the camera.
+Until the reader plays it from the very start, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
 A moment is named over the landscape only once the reader has heard its sound.

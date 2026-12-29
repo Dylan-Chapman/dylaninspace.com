@@ -75,6 +75,7 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
 
   return {
     pause,
+    isPlayingOrAboutTo,
     /** Shows it as playing at once, though the sound waits for `ready`. */
     playOnceReady(ready: Promise<unknown>) {
       start?.callOff();
