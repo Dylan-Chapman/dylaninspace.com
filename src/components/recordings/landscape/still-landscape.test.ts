@@ -85,6 +85,16 @@ it("hides a ridge behind a taller one nearer the front", () => {
   expect(lightNear(draw(early, later), top)).toBe(lightNear(draw(later), top));
 });
 
+it("brings a sound that lasts to the very end down to the ground", () => {
+  const lasting = Array.from({ length: 30 }, (_, i) => ({
+    ...later,
+    at: SECONDS - (i + 1) / 10,
+  }));
+  const { left, top } = topOf({ ...later, at: SECONDS, loud: 0 });
+  const justAbove = { left, top: top - 3 / SHAPE.height };
+  expect(lightNear(draw(...lasting), justAbove)).toBeGreaterThan(20);
+});
+
 it("leaves the sky above the landscape empty", () => {
   const rows = draw(early).subarray(0, SHAPE.width * 5 * 4);
   expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);

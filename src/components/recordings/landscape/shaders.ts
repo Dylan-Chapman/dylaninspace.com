@@ -1,6 +1,6 @@
 /** The shaders that draw the landscape: its shape, and the light on it. */
 import { LOOK } from "./look";
-import { RISE_SECONDS } from "./rise";
+import { RISE_SECONDS, WHOLE_SLOPE } from "./rise";
 import {
   COOL_BETWEEN,
   CREST_BESIDE,
@@ -47,10 +47,13 @@ float endsAt(float frequency) {
   return smoothstep(0.0, ${float(SLOPES_BELOW)}, frequency)
     * smoothstep(1.0, ${float(SLOPES_ABOVE)}, frequency);
 }
-// Sounds rise as they arrive, and slope to the ground at the two ends.
+// Sounds rise from the ground at the front edge, at the start of a whole
+// recording, and at the lowest and highest frequencies.
 float risenAt(vec2 at) {
-  return mix(1.0, smoothstep(0.0, ${float(RISE_SECONDS)}, edge - at.y), running)
-    * endsAt(at.x);
+  float slope = ${float(WHOLE_SLOPE)} * span;
+  float rise = mix(slope, ${float(RISE_SECONDS)}, running);
+  return smoothstep(0.0, rise, edge - at.y)
+    * mix(smoothstep(0.0, slope, at.y), 1.0, running) * endsAt(at.x);
 }
 vec3 spotAt(vec2 at) {
   float height = pow(soundAt(at).r, ${float(HEIGHT_CURVE)}) * risenAt(at) * size.y;

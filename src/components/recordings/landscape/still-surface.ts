@@ -1,5 +1,6 @@
 /** Finds which sound shows at each pixel of a still landscape, without a browser. */
 import { cameraFor, sizeFor, VIEWS } from "./camera";
+import { risenAt } from "./rise";
 import { soundIn, type SoundGrid } from "./sound-grid";
 import { endsAt, heightOf } from "./surface";
 
@@ -23,6 +24,13 @@ interface Corner {
   time: number;
 }
 
+/** The stretch of a recording a still landscape shows, which is all of it. */
+export const wholeOf = (seconds: number) => ({
+  edge: seconds,
+  span: seconds,
+  running: 0,
+});
+
 /** The view a still landscape of this shape is drawn from. */
 export function stillView(aspect: number) {
   const size = sizeFor(aspect, VIEWS.front.turn, ROOM);
@@ -36,12 +44,14 @@ export function surfaceSeen(
   { width, height }: { width: number; height: number },
 ): Surface {
   const { size, camera } = stillView(width / height);
+  const whole = wholeOf(seconds);
   const cornerAt = (point: number, column: number): Corner => {
     const frequency = point / (POINTS_ACROSS - 1);
     const time = Math.min(seconds, column * grid.step);
     const loud = soundIn(grid, frequency, time);
     const x = (frequency * 2 - 1) * size[0];
-    const y = heightOf(loud) * endsAt(frequency) * size[1];
+    const risen = risenAt(time, whole) * endsAt(frequency);
+    const y = heightOf(loud) * risen * size[1];
     const z = ((2 * time) / seconds - 1) * size[2];
     const row = (i: number) =>
       camera[i] * x + camera[4 + i] * y + camera[8 + i] * z + camera[12 + i];

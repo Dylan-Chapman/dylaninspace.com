@@ -5,6 +5,7 @@ import { isInRange } from "./frequency-range";
 import { loudestByRow, type Loudness } from "./loudness";
 import { loudestNear } from "./loudest-near";
 import type { Moment } from "./renderer";
+import { risenAt } from "./rise";
 import type { Grid } from "./smoothing";
 import { drawnLoudness } from "./sound-grid";
 import { namesIn, standNames } from "./standing-names";
@@ -87,7 +88,11 @@ export function landscapeNames(
       name.element.style.setProperty("--named", String(named));
       if (opacity * shown * named < FAINTEST_NAME) leaveOut(name.text);
       else name.text.style.visibility = "";
-      const tip = pixelsAt([peak.frequency * 2 - 1, peak.height, 1 - 2 * age]);
+      const tip = pixelsAt([
+        peak.frequency * 2 - 1,
+        peak.height * risenAt(peak.time, moment),
+        1 - 2 * age,
+      ]);
       return [{ name, tip }];
     });
 
@@ -109,7 +114,7 @@ const shareBetween = (from: number, to: number, value: number) =>
 /** How far a name has faded, from 0 to 1, as its sound drifts away. */
 const fadeAt = (age: number) => shareBetween(0.6, 0.9, age);
 
-/** Where the top of a name's sound stands in the landscape. */
+/** Where the top of a name's sound is, and how high it stands once it has risen. */
 function soundOf({ dataset }: HTMLElement, loudness: Loudness, rounded: Grid) {
   const point = {
     time: Number(dataset.at),

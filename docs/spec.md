@@ -173,11 +173,12 @@ That button is dim while there's nothing to put back, rather than hidden, so not
 The quieter half of what was measured is left flat, so the stronger sounds stand out.
 The strongest sounds above 300 Hz set the full height, since wind is mostly below that and can be so strong that everything else would look low beside it.
 The lowest frequencies slope down to the ground, since wind would otherwise stand as a bright wall along the edge.
+The start and end of a whole recording slope down to it too, over a very short stretch, since a sound cut off at its full height would look lifted off the ground, with nothing under it.
 
 "About" opens a short card, like the 3D view's, that says what the landscape measures and where it differs from what the reader hears.
 Frequencies are spaced by the mel scale, about as far apart as they sound, rather than evenly in hertz.
 Heights are compared only within one recording, and aren't adjusted for the ear being more sensitive to some frequencies than others.
-The card also says that the quieter half is drawn flat and that the lowest frequencies are drawn lower than they were measured.
+The card also says that the quieter half is drawn flat and that the lowest frequencies, and the very start and end of a whole recording, are drawn lower than they were measured.
 On a screen with a mouse or trackpad, "Controls", or Shift and ?, opens a card that lists what the mouse and the keys do, like the photographs'.
 In a browser that can't draw the landscape, it leaves out the landscape's.
 

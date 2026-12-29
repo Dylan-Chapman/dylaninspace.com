@@ -3,6 +3,7 @@ import { VIEWS } from "./camera";
 import { LOOK } from "./look";
 import type { Loudness } from "./loudness";
 import { outlineWidthIn } from "./outline-width";
+import { risenAt } from "./rise";
 import {
   COOL_BETWEEN,
   CREST_BESIDE,
@@ -29,7 +30,7 @@ import {
   soundIn,
   type SoundGrid,
 } from "./sound-grid";
-import { stillView, surfaceSeen, type Surface } from "./still-surface";
+import { stillView, surfaceSeen, wholeOf, type Surface } from "./still-surface";
 import { endsAt, heightOf, LIGHT_AT_ENDS, smoothstep } from "./surface";
 
 // Drawn this many times as large each way and then averaged, which smooths the
@@ -153,13 +154,18 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
   const apart = { frequency: 1 / grid.rows, time: grid.step };
   const across = 4 * apart.frequency * size[0];
   const along = (4 * apart.time * size[2]) / seconds;
+  const whole = wholeOf(seconds);
   const heightAt = (frequency: number, time: number) =>
-    heightOf(soundIn(grid, frequency, time)) * endsAt(frequency) * size[1];
+    heightOf(soundIn(grid, frequency, time)) *
+    risenAt(time, whole) *
+    endsAt(frequency) *
+    size[1];
 
   return function lightAt(frequency: number, time: number, edges: Edges) {
     const loud = soundIn(grid, frequency, time);
     const around = soundIn(grid, frequency, time, 1);
     const ends = endsAt(frequency);
+    const risen = risenAt(time, whole) * ends;
     const heard = smoothstep(0, FULLY_HEARD, loud);
     const bright = heard * loud ** (QUIET_CURVE * (1 - HIGHS_LIFT * frequency));
     const beside = Math.min(
@@ -189,12 +195,12 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
     const rim = (1 - Math.max(0, toReader)) ** RIM_CURVE;
 
     const shown =
-      ends * bright * (LOOK.glow + LOOK.crests * crest) +
+      risen * bright * (LOOK.glow + LOOK.crests * crest) +
       LOOK.lamp * (bright * shine + RIM * rim) +
       LOOK.ground * (1 - heard);
     const body =
       (1 - Math.exp(-LEVELS_OFF * shown)) * (1 - LOOK.gap * edges.inFront);
-    const outline = Math.min(1, edges.behind * LOOK.outline * bright * ends);
+    const outline = Math.min(1, edges.behind * LOOK.outline * bright * risen);
     const quiet = (1 - smoothstep(...COOL_BETWEEN, loud)) * (1 - outline);
     return {
       alpha:

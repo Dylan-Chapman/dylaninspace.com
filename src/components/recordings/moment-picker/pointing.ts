@@ -3,7 +3,7 @@ import { onScreen, type Point } from "../landscape/camera";
 import { loudestNear, type SoundPoint } from "../landscape/loudest-near";
 import type { Loudness } from "../landscape/loudness";
 import type { Moment } from "../landscape/renderer";
-import { RISE_SECONDS } from "../landscape/rise";
+import { risenAt } from "../landscape/rise";
 import { drawnLoudness, roundedLoudness } from "../landscape/sound-grid";
 import { endsAt, heightOf } from "../landscape/surface";
 
@@ -29,11 +29,9 @@ export function landscapeSurface(loudness: Loudness) {
   const rounded = roundedLoudness(loudness);
 
   /** How high the landscape is drawn at a point, from 0 to 1. */
-  function heightAt(point: SoundPoint, { edge }: Moment) {
-    const { time, frequency } = point;
-    const loud = drawnLoudness(rounded, point);
-    const risen = Math.min(1, Math.max(0, (edge - time) / RISE_SECONDS));
-    return heightOf(loud) * endsAt(frequency) * risen * risen * (3 - 2 * risen);
+  function heightAt(point: SoundPoint, moment: Moment) {
+    const height = heightOf(drawnLoudness(rounded, point));
+    return height * endsAt(point.frequency) * risenAt(point.time, moment);
   }
 
   /** Where a point on the landscape is in the view, or one at another height over it. */
