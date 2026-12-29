@@ -100,7 +100,7 @@ export function frequencyHandles(
         label.textContent = text;
         sizes.delete(label);
       }
-      if (slider.value !== String(frequency)) slider.value = String(frequency);
+      slider.value = String(frequency);
       if (slider.getAttribute("aria-valuetext") !== hertz)
         slider.setAttribute("aria-valuetext", hertz);
 

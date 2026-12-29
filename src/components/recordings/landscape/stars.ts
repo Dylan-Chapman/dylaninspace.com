@@ -21,7 +21,7 @@ interface Band {
 interface Night {
   width: number;
   height: number;
-  /** How many stars there are, and the share of them in the Milky Way. */
+  /** How many stars to scatter, though any that land above or below the picture are left out, and the share of them in the Milky Way. */
   count: number;
   share: number;
   band: Band;

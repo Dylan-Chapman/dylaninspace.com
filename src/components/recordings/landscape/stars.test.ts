@@ -13,7 +13,7 @@ const placesIn = (stars: ReturnType<typeof starsIn>) =>
     [...d.matchAll(/M(\S+) (\S+?)h0/g)].map(([, x, y]) => ({ x: +x!, y: +y! })),
   );
 
-it("draws the same sky from the same seed", () => {
+it("scatters the same stars from the same seed", () => {
   expect(starsIn(night, "a walk")).toEqual(starsIn(night, "a walk"));
   expect(starsIn(night, "a creek")).not.toEqual(starsIn(night, "a walk"));
 });

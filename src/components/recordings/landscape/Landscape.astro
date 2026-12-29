@@ -7,19 +7,18 @@
  * it.
  */
 import MomentName from "../MomentName.astro";
-import type { Sky } from "@/utils/skies";
-import { SKY_SIZE } from "./night-sky";
+import { NIGHT_SKY_SIZE } from "./night-sky";
 
 interface Props {
   /** The address of the spectrogram, whose opacity is the loudness of each sound. */
   spectrogram: string;
   /** The moments worth pointing out, in order, each at a time in seconds and a frequency in hertz. */
   moments: { at: number; frequency: number; label: string }[];
-  /** The sky behind the landscape. Without one, the background is plain. */
-  sky?: Sky;
+  /** Puts a night sky behind the landscape, in place of a plain background. */
+  "night-sky"?: boolean;
 }
 
-const { spectrogram, moments, sky } = Astro.props;
+const { spectrogram, moments, "night-sky": nightSky = false } = Astro.props;
 const handles = [
   { end: "low", label: "Lowest frequency", value: 0 },
   { end: "high", label: "Highest frequency", value: 1 },
@@ -32,16 +31,18 @@ const endName =
   class="group/landscape relative min-h-0 flex-1 cursor-grab touch-none overflow-clip select-none group-data-flat/recording:hidden active:cursor-grabbing"
   data-landscape={spectrogram}
 >
-  {sky && (
+  {/* Lazy, so the page doesn't wait for it before setting up the viewer, which then asks for it. */}
+  {nightSky && (
     <img
-      src={`/recordings/skies/${sky}.webp`}
+      src="/recordings/night-sky.webp"
       alt=""
-      {...SKY_SIZE}
+      {...NIGHT_SKY_SIZE}
       loading="lazy"
+      fetchpriority="low"
       decoding="async"
       draggable="false"
-      class="absolute top-0 left-1/2 max-w-none -translate-x-1/2"
-      data-sky
+      class="absolute top-0 left-1/2 min-h-full max-w-none min-w-full -translate-x-1/2 object-cover object-top"
+      data-night-sky
     />
   )}
   <canvas

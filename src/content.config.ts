@@ -13,7 +13,6 @@ import { z } from "astro/zod";
 import { forms, type Form } from "@/utils/glyphs/glyph";
 import { parseExposure } from "@/utils/exposures";
 import { HIGHEST_HERTZ, LOWEST_HERTZ } from "@/utils/frequency-scale";
-import { SKIES } from "@/utils/skies";
 
 /** Frames of one length, written as how many times how long, such as 33x10m. */
 const exposure = z
@@ -413,8 +412,8 @@ const recordings = defineCollection({
       )
       .default([])
       .transform((moments) => moments.toSorted((a, b) => a.at - b.at)),
-    /** The sky behind its landscape in the viewer. Leave it out for a plain background. */
-    sky: z.enum(SKIES).optional(),
+    /** Puts a night sky behind its landscape in the viewer, for a recording made in the dark. */
+    "night-sky": z.boolean().default(false),
     /** How it was recorded, in the order to show it, such as `Microphones: A stereo pair`. */
     log: z.record(z.string(), z.string()).optional(),
   }),

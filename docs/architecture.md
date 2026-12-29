@@ -12,11 +12,11 @@ Notes open without a script.
 src/pages/                 one file per route: the home page, writing/, photography/ and recordings/ (each a
                            list and a page per entry), the archive and the 404 page, and files made when
                            the site is built: the favicons, the share images, a recording's audio,
-                           spectrogram and still landscapes, an image's stars and star details for its
-                           3D view, the sky the trip in from the ground starts from, the sitemap and
-                           robots.txt. The design specimen, the page shells with sample content, the star
-                           check and the glyph explorer are built only by the dev server (npm run dev →
-                           /design, /design/home, /design/stars/<slug>, /glyphs/explore)
+                           spectrogram and still landscapes, the night sky behind recordings' landscapes,
+                           an image's stars and star details for its 3D view, the sky the trip in from
+                           the ground starts from, the sitemap and robots.txt. The design specimen, the
+                           page shells with sample content, the star check and the glyph explorer are
+                           built only by the dev server (npm run dev → /design, /design/home, /design/stars/<slug>, /glyphs/explore)
 src/layouts/               Base.astro is the HTML document: head, fonts, SEO tags and page transitions.
                            Page.astro puts the header, a page's heading, what it holds and the footer on
                            the sky. The page shells build on Page: HomePage, IndexPage (a section page, the

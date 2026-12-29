@@ -195,8 +195,8 @@ void main() {
   float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
   float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
   vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
-  // The dark parts hide the sky behind them too, except where the landscape
-  // fades out.
+  // The dark parts hide the night sky behind them too, except where the
+  // landscape fades out.
   float solid = max(alpha, reachAt(here.y) * smoothstep(0.0, 0.6, ends));
   result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha
     + background * (solid - alpha), solid);

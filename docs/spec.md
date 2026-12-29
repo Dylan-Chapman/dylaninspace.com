@@ -132,11 +132,11 @@ The zoom starts gently, picks up speed and settles, so it looks like a deliberat
 At the very start, until the reader plays it, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
-An entry can put a night sky behind its landscape, with `sky: night`: stars and a soft stretch of the Milky Way.
-Without one the background is plain, since not every recording was made outside.
-The sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
-A sky with a horizon, which had to move as the view tilted, made turning feel unsteady.
-The landscape hides the sky behind it, so no star shows through a quiet part and looks like a sound.
+An entry can put a night sky behind its landscape, with `night-sky: true`: stars and a soft stretch of the Milky Way.
+It suits a recording made in the dark, and without it the background is plain.
+The night sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
+A night sky with a horizon, which had to move as the view tilted, made turning feel unsteady.
+The landscape hides the night sky behind it, so no star shows through a quiet part and looks like a sound.
 
 A moment is named over the landscape only once the reader has heard its sound.
 A line grows up from the sound, and then the name fades in.

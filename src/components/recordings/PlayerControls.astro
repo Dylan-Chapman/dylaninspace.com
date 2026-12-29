@@ -64,6 +64,7 @@ const { overview, seconds, moments } = Astro.props;
       step="any"
       value="0"
       aria-label="Timeline"
+      aria-valuetext={`${clockTime(0)} of ${clockTime(seconds)}`}
       data-seek
     />
   </div>
