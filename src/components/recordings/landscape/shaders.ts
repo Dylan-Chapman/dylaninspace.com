@@ -28,6 +28,7 @@ import {
 export const POINTS_ACROSS = 401;
 export const CORNERS_PER_PIECE = 6;
 const PLAYING_LINE_NEARER = 0.0003;
+const PLAYING_LINE_FADES_BY = 1.02;
 
 /** A number as a shader writes it, always with a decimal point. */
 const float = (value: number) => value.toFixed(5);
@@ -155,7 +156,10 @@ void main() {
   if (isPlayingLine == 1) {
     // A hard-edged line this thin would flicker as it moves between pixels.
     float across = fromLine / softness;
-    float alpha = 0.9 * light * exp(-0.5 * across * across);
+    // While the view closes in, the landscape can briefly end before this time.
+    float age = (edge - here.y) / span;
+    float within = 1.0 - smoothstep(1.0, ${float(PLAYING_LINE_FADES_BY)}, age);
+    float alpha = 0.9 * light * within * exp(-0.5 * across * across);
     result = vec4(color * alpha, alpha);
     return;
   }
