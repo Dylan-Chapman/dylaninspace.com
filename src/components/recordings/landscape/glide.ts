@@ -10,7 +10,7 @@ export const mix = (from: number, to: number, share: number) =>
 export const glideShare = (elapsed: number, glideTime: number) =>
   1 - Math.exp(-elapsed / glideTime);
 
-/** The angles after going a share of the way to others, which it returns themselves once there. */
+/** The angles after going a share of the way from one view to another. Once there, returns `to` itself. */
 export function glided(from: Angles, to: Angles, share: number): Angles {
   const next = {
     turn: mix(from.turn, to.turn, share),

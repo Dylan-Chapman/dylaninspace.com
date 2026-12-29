@@ -29,7 +29,7 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
     "[data-all-frequencies]",
   )!;
   const filterTo = frequencyFilter(audio);
-  const player = startPlayer(dialog, audio);
+  const player = startPlayer(dialog, audio, () => landscape?.playingChanged());
   openKeysCard(dialog);
   leaveSlidersOnceMoved(dialog);
   const markDone = landscapeHint(dialog);

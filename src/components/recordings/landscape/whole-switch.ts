@@ -1,6 +1,9 @@
 /** Switches the landscape between the whole recording and the last few seconds played. */
 import { isAtEnd } from "../recording-end";
 
+// A sound paused as soon as it starts has already moved on a little from 0.
+const START_SECONDS = 0.1;
+
 /**
  * Until the reader chooses, the whole recording shows at its start and end, and
  * the last few seconds in between, or the whole throughout with reduced motion.
@@ -21,7 +24,7 @@ export function wholeSwitch(
   let timelineHeld = false;
 
   /** Before anything has played, closing in would show nothing. */
-  const isAtStart = () => !isPlaying() && audio.currentTime === 0;
+  const isAtStart = () => !isPlaying() && audio.currentTime < START_SECONDS;
 
   function update() {
     const showsAll = reducedMotion || isAtEnd(audio, seconds);
@@ -38,7 +41,7 @@ export function wholeSwitch(
     chosen = !whole;
     update();
   });
-  for (const event of ["play", "ended", "seeking"]) {
+  for (const event of ["ended", "seeking"]) {
     audio.addEventListener(event, update);
   }
   timeline.addEventListener("gotpointercapture", () => {
@@ -53,6 +56,8 @@ export function wholeSwitch(
     get showsWhole() {
       return whole;
     },
+    /** Call it when the sound plays or pauses, or is about to. */
+    update,
     /** Forgets what the reader chose, for when the viewer opens again. */
     startOver() {
       chosen = undefined;

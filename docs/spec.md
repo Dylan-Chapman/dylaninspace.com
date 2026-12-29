@@ -129,7 +129,7 @@ During a drag it waits to zoom out until the reader lets go, so the view doesn't
 "Whole recording" in the bar switches between the two, and what the reader chooses there holds until the viewer closes.
 Whenever it closes in or zooms out, the time being played stays in view the whole way, so a long recording doesn't rush past.
 The zoom starts gently, picks up speed and settles, so it looks like a deliberate move of the camera.
-Until the reader plays it from the very start, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
+At the very start, until the reader plays it, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
 A moment is named over the landscape only once the reader has heard its sound.

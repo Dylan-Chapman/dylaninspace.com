@@ -172,6 +172,7 @@ export async function startLandscape(
       zoom = whole.showsWhole ? WHOLE : CLOSE;
       namesShown = 0;
     },
+    playingChanged: whole.update,
     /** Follows a change in what the reader has chosen. */
     changed() {
       markView();

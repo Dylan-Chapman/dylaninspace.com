@@ -6,7 +6,12 @@ import { followTimeline } from "./timeline";
 import { followVolume } from "./volume";
 
 /** Finds the controls in a recording's viewer. Returns how to play and pause it from elsewhere. */
-export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
+export function startPlayer(
+  viewer: HTMLElement,
+  audio: HTMLAudioElement,
+  /** Told when it plays or pauses, or a start that was waiting is called off. */
+  playingChanged: () => void,
+) {
   const button = viewer.querySelector<HTMLElement>("[data-play]")!;
   const slider = viewer.querySelector<HTMLInputElement>("[data-seek]")!;
   const elapsed = viewer.querySelector<HTMLElement>("[data-time]")!;
@@ -35,6 +40,7 @@ export function startPlayer(viewer: HTMLElement, audio: HTMLAudioElement) {
     const playing = isPlayingOrAboutTo();
     button.toggleAttribute("data-playing", playing);
     button.setAttribute("aria-label", playing ? "Pause" : "Play");
+    playingChanged();
   }
 
   /** Says whether it was playing, or about to. */
