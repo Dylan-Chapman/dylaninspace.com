@@ -92,11 +92,10 @@ scripts/                   tools that aren't part of the site: make-grain.mjs (n
                            fetch-stars.ts (npm run stars), fetch-catalog.ts (npm run catalog),
                            fetch-sky-charts.ts (npm run sky-charts), make-recording.ts (npm run
                            recording), make-sample-recordings.ts (npm run sample-recordings), which
-                           makes the sample recordings' sounds, astro-beside-dev.ts, which runs the
-                           builds' Astro steps in a copy of the project while the dev server is
-                           running, check-samples.mjs, which checks the Pinwheel's Wikipedia link and
-                           that the draft stays out of the samples, and check-comments.ts, which finds
-                           lines of wrapped comments wider than Prettier wraps code.
+                           makes the sample recordings' sounds, check-samples.mjs, which checks the
+                           Pinwheel's Wikipedia link and that the draft stays out of the samples, and
+                           check-comments.ts, which finds lines of wrapped comments wider than Prettier
+                           wraps code.
                            shared/ holds what they share, such as asking the archives and saving their
                            answers; stars/ and catalog/ hold the parts of the two fetching scripts, grain/
                            the part of make-grain.mjs that makes the sky's haze repeat without a line,
