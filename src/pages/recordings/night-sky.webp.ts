@@ -2,12 +2,18 @@
 import type { APIRoute } from "astro";
 import sharp from "sharp";
 import { nightSky } from "@/components/recordings/landscape/night-sky";
+import { remembered } from "@/utils/remembered";
 
-export const GET: APIRoute = async () => {
-  const image = await sharp(Buffer.from(nightSky()))
+const draw = async () =>
+  sharp(Buffer.from(nightSky()))
     .webp({ quality: 90, smartSubsample: true })
     .toBuffer();
-  return new Response(new Uint8Array(image), {
+
+const picture = import.meta.env.DEV
+  ? remembered(draw, () => "night sky")
+  : draw;
+
+export const GET: APIRoute = async () =>
+  new Response(new Uint8Array(await picture()), {
     headers: { "Content-Type": "image/webp" },
   });
-};
