@@ -31,8 +31,7 @@ const endName =
   class="group/landscape relative min-h-0 flex-1 cursor-grab touch-none overflow-clip select-none group-data-flat/recording:hidden active:cursor-grabbing"
   data-landscape={spectrogram}
 >
-  {/* Lazy, since the viewer isn't set up until the page's other pictures have loaded. The viewer then loads this one before it opens. */}
-  {nightSky && <NightSky loading="lazy" fetchpriority="low" data-night-sky />}
+  {nightSky && <NightSky />}
   <canvas
     class="absolute inset-0 size-full"
     role="img"

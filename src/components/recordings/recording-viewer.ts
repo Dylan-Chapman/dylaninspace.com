@@ -82,8 +82,6 @@ function setUp(dialog: HTMLDialogElement, leavingPage: AbortSignal) {
   // Most readers on a recording's page came to hear it, so what the landscape
   // needs loads before they ask. A failure is reported when the viewer opens.
   loadFiles().catch(() => {});
-  const nightSky = dialog.querySelector<HTMLImageElement>("[data-night-sky]");
-  if (nightSky) nightSky.loading = "eager";
 
   async function drawLandscape() {
     try {

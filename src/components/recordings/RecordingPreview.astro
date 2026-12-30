@@ -33,7 +33,7 @@ const { wide, narrow } = PREVIEW_SHAPES;
 <section class="relative" aria-label="Recording">
   {/* It starts at the header, so no star sits beside its links, and ends behind the top of the paper. */}
   {nightSky && (
-    <div class="pointer-events-none absolute inset-x-0 -top-14 -bottom-48 -z-10 overflow-hidden mask-t-from-[calc(100%-10rem)] mask-b-from-[calc(100%-12rem)] noscript:hidden">
+    <div class="pointer-events-none absolute inset-x-0 -top-10 -bottom-48 md:-top-14 -z-10 overflow-hidden mask-t-from-[calc(100%-10rem)] mask-b-from-[calc(100%-12rem)] noscript:hidden">
       <NightSky />
     </div>
   )}
