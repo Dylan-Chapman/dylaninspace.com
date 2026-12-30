@@ -8,7 +8,7 @@ import type { Light } from "./light";
 import { LOOK } from "./look";
 import { outlineWidthIn } from "./outline-width";
 import { CORNERS_PER_PIECE, FRAGMENT, POINTS_ACROSS, VERTEX } from "./shaders";
-import { wayToLamp, wayToReader } from "./shading";
+import { thickestHaze, wayToLamp, wayToReader } from "./shading";
 import type { Grid } from "./smoothing";
 import {
   COLUMNS_BEFORE_THINNING,
@@ -96,7 +96,6 @@ export function createRenderer(
   gl.uniform3fv(at("quiet"), rgbOf(light.quiet));
   gl.uniform3fv(at("shadow"), rgbOf(light.shadow));
   gl.uniform3fv(at("haze"), rgbOf(light.haze.color));
-  gl.uniform1f(at("mostHaze"), light.haze.most);
   gl.uniform3fv(at("playingLine"), rgbOf(light.playingLine ?? accent));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -147,6 +146,7 @@ export function createRenderer(
     gl.uniform3fv(at("readerWay"), wayToReader(angles));
     const { nearest, farthest } = distancesOf(camera, moment.size);
     gl.uniform2f(at("distances"), nearest, farthest);
+    gl.uniform1f(at("mostHaze"), thickestHaze(light.haze.most, angles));
     gl.uniform1f(at("depthScale"), depthScaleOf(camera));
     gl.uniform1f(
       at("outlineWidth"),

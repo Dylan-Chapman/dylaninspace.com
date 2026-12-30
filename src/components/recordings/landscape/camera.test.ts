@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   cameraFor,
   closestTo,
+  distancesOf,
   onScreen,
   frequencyNear,
   onGround,
@@ -99,6 +100,20 @@ it("leaves room for the labels under it, even on a phone held sideways", () => {
   const { top } = onGround(camera, size, 0, 0);
   expect((1 - top) * height).toBeGreaterThan(34);
   expect(roomIn(700, true).below).toBe(roomIn(900, true).below);
+});
+
+it("measures how far the landscape's nearest and farthest corners are from the reader", () => {
+  const depthFrom = (angles: Angles) => {
+    const size = sizeFor(DESKTOP, angles.turn, ROOM);
+    const camera = cameraFor(angles, DESKTOP, ROOM);
+    const { nearest, farthest } = distancesOf(camera, size);
+    return { size, nearest, depth: farthest - nearest };
+  };
+  const level = depthFrom({ turn: 0, tilt: 0 });
+  expect(level.nearest).toBeGreaterThan(0);
+  expect(level.depth).toBeCloseTo(2 * level.size[2]);
+  const overhead = depthFrom({ turn: 0, tilt: Math.PI / 2 });
+  expect(overhead.depth).toBeCloseTo(overhead.size[1]);
 });
 
 it("can't be tilted past overhead or below the ground", () => {

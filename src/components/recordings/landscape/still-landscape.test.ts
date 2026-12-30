@@ -82,7 +82,7 @@ function topOf({ at, frequency, loud }: Sound) {
 const draw = (...sounds: Sound[]) =>
   stillLandscape(recordingOf(sounds), SECONDS, SHAPE, LIGHT);
 
-/** The colors and the opacity of the pixel a few below the top of a sound's ridge. */
+/** The color of the pixel a few below the top of a sound's ridge. */
 function colorOf(sound: Sound, light: Light) {
   const { left, top } = topOf(sound);
   const [row, column] = [top * SHAPE.height + 3, left * SHAPE.width];

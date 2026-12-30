@@ -1,14 +1,19 @@
-/** How to draw each sky, and how large its picture is. */
+/** How to draw each sky, how large its picture is and how it fits behind a landscape. */
 import type { SkyName } from "@/utils/recording-skies";
-import { duskSky, SOFT_SKY_SIZE } from "./dusk-sky";
+import { duskSky } from "./dusk-sky";
 import { mistSky } from "./mist-sky";
 import { NIGHT_SKY_SIZE, nightSky } from "./night-sky";
+import { SOFT_SKY_SIZE } from "./soft-sky-size";
 
-export const SKY_PICTURES: Record<
-  SkyName,
-  { draw: () => string; size: { width: number; height: number } }
-> = {
-  night: { draw: nightSky, size: NIGHT_SKY_SIZE },
-  dusk: { draw: duskSky, size: SOFT_SKY_SIZE },
-  mist: { draw: mistSky, size: SOFT_SKY_SIZE },
+interface SkyDrawing {
+  draw: () => string;
+  size: { width: number; height: number };
+  /** `own-size` keeps stars the same size on a recording's page as in its viewer. `fill` keeps a glow low in the sky behind the landscape, however large the space is. */
+  fit: "own-size" | "fill";
+}
+
+export const SKY_PICTURES: Record<SkyName, SkyDrawing> = {
+  night: { draw: nightSky, size: NIGHT_SKY_SIZE, fit: "own-size" },
+  dusk: { draw: duskSky, size: SOFT_SKY_SIZE, fit: "fill" },
+  mist: { draw: mistSky, size: SOFT_SKY_SIZE, fit: "fill" },
 };

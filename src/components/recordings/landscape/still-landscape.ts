@@ -22,6 +22,7 @@ import {
   RIM,
   RIM_CURVE,
   SHINE_FROM_ABOVE,
+  thickestHaze,
   wayToLamp,
   wayToReader,
 } from "./shading";
@@ -88,6 +89,7 @@ export function stillLandscape(
   const { size, camera } = stillView(width / height);
   const lightAt = soundLight(grid, seconds, size);
   const { nearest, farthest } = distancesOf(camera, size);
+  const mostHaze = thickestHaze(light.haze.most, VIEWS.front);
   const [bright, dim, quiet, shadow, haze] = [
     light.bright,
     light.dim,
@@ -112,7 +114,7 @@ export function stillLandscape(
       ? Math.max(lit, solidAt(surface.frequency[pixel]))
       : lit;
     const away = (1 / surface.nearness[pixel] - nearest) / (farthest - nearest);
-    const hazy = light.haze.most * smoothstep(...HAZE_BETWEEN, away);
+    const hazy = mostHaze * smoothstep(...HAZE_BETWEEN, away);
     for (let i = 0; i < 3; i++) {
       const tint = mix(mix(dim[i], bright[i], lit * lit), quiet[i], cool);
       const seen = tint * lit + shadow[i] * (opacity - lit);

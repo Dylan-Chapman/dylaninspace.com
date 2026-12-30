@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { VIEWS } from "./camera";
-import { wayToLamp, wayToReader } from "./shading";
+import { thickestHaze, wayToLamp, wayToReader } from "./shading";
 
 const flatDot = (a: number[], b: number[]) => a[0] * b[0] + a[2] * b[2];
 
@@ -15,4 +15,9 @@ it("points straight up to a reader overhead", () => {
   const [x, y, z] = wayToReader({ turn: 0.4, tilt: Math.PI / 2 });
   expect([x, z].map(Math.abs)).toEqual([expect.closeTo(0), expect.closeTo(0)]);
   expect(y).toBe(1);
+});
+
+it("keeps nearly all the haze from the front and has none from overhead", () => {
+  expect(thickestHaze(0.75, VIEWS.front)).toBeGreaterThan(0.7);
+  expect(thickestHaze(0.75, { turn: 0.4, tilt: Math.PI / 2 })).toBeCloseTo(0);
 });

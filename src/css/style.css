@@ -241,6 +241,13 @@
   color: var(--ink-muted);
 }
 
+/* A dark edge around light text, so it can be read over a bright sky or ridge. */
+@utility night-halo {
+  text-shadow:
+    0 0 3px var(--color-night-950),
+    0 0 6px var(--color-night-950);
+}
+
 /* The short accent line under a page's title. */
 @utility accent-rule {
   height: 2px;

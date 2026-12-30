@@ -177,7 +177,8 @@ Fitting it to the screen at every angle made it bob and swell as it turned, whic
 They turn the landscape up close, even though a corner leaves the screen for a moment on the way: pulling back and in again that fast would be dizzying.
 It's one continuous surface rather than separate lines, so it reads the same from every side.
 Each ridge has a thin bright line along its top and a dark gap just behind it, wherever the reader happens to be, so ridges in front of one another stay apart.
-Loud sounds are the text's cream and quieter ones a cooler blue.
+In starlight, loud sounds are the text's cream and quieter ones a cooler blue; dusk and mist have colors of their own.
+Haze thins out as the view tilts toward overhead, where only brightness shows how loud a sound is.
 Quiet and high sounds are drawn brighter than their strength alone would make them, so they can be seen on a phone in a lit room, even where that shows some noise: a reader who hears it sees it too.
 A low lamp to the reader's left shows the shape of the ridges, and lights every slope alike from overhead, where its shadows would only hide sounds.
 There's no view from above: a minute of sound takes up little of a wide screen there, and the timeline shows the same thing much wider.

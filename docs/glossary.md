@@ -107,10 +107,10 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **Horizon:** The low hills where the home page's dusk sky ends, with reeds and grass standing on them in silhouette.
   The nearest hills are the color of the page, so the sky has no hard edge.
   Instead of: divider, wave, banner.
-- **Night, dusk and mist:** The three skies a recording can have behind its landscape, on its page and in its viewer.
+- **A recording's sky:** The night, dusk or mist behind a recording's landscape, on its page and in its viewer.
   Each is a picture, and a light on the landscape to match it.
-  On its own, "sky" means the surface.
-  Instead of: sky (for this), starfield, backdrop.
+  Where it's clear that a recording is meant, "sky" is enough; anywhere else, "sky" is the surface, and "dusk" is the home page's sky.
+  Instead of: starfield, backdrop, theme.
 - **Glyph:** The small line drawing generated for each entry from its slug, in one of several forms.
   The same slug and form always give the same glyph.
   The site has one of its own, shown on the home page and drawn as its favicon.

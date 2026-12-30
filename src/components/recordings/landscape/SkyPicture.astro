@@ -1,9 +1,5 @@
 ---
-/**
- * The sky behind a landscape. The night's stars are the same size on a
- * recording's page as in its viewer. The other skies fit their whole height
- * in what they're in, so their glow stays behind the landscape.
- */
+/** The sky behind a landscape. */
 import type { SkyName } from "@/utils/recording-skies";
 import { SKY_PICTURES } from "./sky-pictures";
 
@@ -11,18 +7,18 @@ interface Props {
   sky: SkyName;
 }
 
-const { sky } = Astro.props;
+const { size, fit } = SKY_PICTURES[Astro.props.sky];
 ---
 
 <img
-  src={`/recordings/${sky}-sky.webp`}
+  src={`/recordings/${Astro.props.sky}-sky.webp`}
   alt=""
-  {...SKY_PICTURES[sky].size}
+  {...size}
   decoding="async"
   draggable="false"
   class:list={[
     "absolute top-0",
-    sky === "night"
+    fit === "own-size"
       ? "left-1/2 min-h-full max-w-none min-w-full -translate-x-1/2 object-cover object-top"
       : "left-0 size-full object-cover",
   ]}

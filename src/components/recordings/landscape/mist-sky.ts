@@ -1,8 +1,8 @@
 /** Draws the mist behind a recording's landscape: an overcast sky with banks of mist lying low in it. */
 import { r2, random, seedFrom } from "@/utils/random";
 import { NIGHT_DARKEST } from "@/utils/site-colors";
-import { SOFT_SKY_SIZE } from "./dusk-sky";
 import { stop } from "./gradient-stop";
+import { SOFT_SKY_SIZE } from "./soft-sky-size";
 
 const { width, height } = SOFT_SKY_SIZE;
 

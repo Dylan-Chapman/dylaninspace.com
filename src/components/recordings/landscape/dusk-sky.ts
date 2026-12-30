@@ -2,10 +2,9 @@
 import { r2, random, seedFrom } from "@/utils/random";
 import { NIGHT_DARKEST, STARLIGHT } from "@/utils/site-colors";
 import { stop } from "./gradient-stop";
+import { SOFT_SKY_SIZE } from "./soft-sky-size";
 import { starsIn } from "./stars";
 
-/** In pixels. */
-export const SOFT_SKY_SIZE = { width: 2880, height: 1440 };
 const { width, height } = SOFT_SKY_SIZE;
 
 /** Where the sun went down, to the left, where the light on the landscape comes from. */
