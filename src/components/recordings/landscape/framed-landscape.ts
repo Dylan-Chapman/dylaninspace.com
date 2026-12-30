@@ -2,68 +2,52 @@
 import sharp from "sharp";
 import type { SkyName } from "@/utils/recording-skies";
 import { remembered } from "@/utils/remembered";
-import { pictureKey } from "./landscape-picture";
-import { lightUnder } from "./light";
-import type { Loudness } from "./loudness";
+import { litLandscape, pictureKey, type Sound } from "./lit-landscape";
 import { SKY_PICTURES } from "./sky-pictures";
-import { stillLandscape } from "./still-landscape";
 
 /** In pixels, about three for each one it shows at, for sharp screens. */
 export const FRAMED_SIZE = { width: 960, height: 468 };
 
 const LANDSCAPE = { width: 960, height: 375, shownWidth: 304 };
 
-interface Picture {
-  loudness: Loudness;
-  seconds: number;
-  /** Without one, the picture is see-through around the landscape. */
-  sky?: SkyName;
+// Matched by eye, so the stars still show at the size of the list's pictures.
+const SKY_ENLARGED = 2.5;
+
+/** The top middle of a sky with stars, enlarged. */
+function enlarged(svg: string, skyWidth: number) {
+  const { width, height } = FRAMED_SIZE;
+  const [across, down] = [width / SKY_ENLARGED, height / SKY_ENLARGED];
+  const left = (skyWidth - across) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} 0 ${across} ${down}">${svg}</svg>`;
 }
 
 const skyBehind = remembered(
   async (sky: SkyName) => {
     const { draw, fit, size } = SKY_PICTURES[sky];
-    const whole = sharp(Buffer.from(draw()));
-    const cut =
-      fit === "own-size"
-        ? whole.extract({
-            left: Math.round((size.width - FRAMED_SIZE.width) / 2),
-            top: 0,
-            ...FRAMED_SIZE,
-          })
-        : whole.resize({ ...FRAMED_SIZE, fit: "cover" });
-    return cut.png().toBuffer();
+    const svg = fit === "own-size" ? enlarged(draw(), size.width) : draw();
+    return sharp(Buffer.from(svg))
+      .resize({ ...FRAMED_SIZE, fit: "cover" })
+      .png()
+      .toBuffer();
   },
   (sky) => sky,
 );
 
-async function draw({ loudness, seconds, sky }: Picture) {
-  const { width, height } = LANDSCAPE;
-  const drawing = stillLandscape(
-    loudness,
-    seconds,
-    LANDSCAPE,
-    lightUnder(sky),
-    sky !== undefined,
-  );
-  const behind = sky
-    ? sharp(await skyBehind(sky))
-    : sharp({
-        create: {
-          ...FRAMED_SIZE,
-          channels: 4,
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        },
-      });
+const CLEAR = {
+  create: {
+    ...FRAMED_SIZE,
+    channels: 4 as const,
+    background: { r: 0, g: 0, b: 0, alpha: 0 },
+  },
+};
+
+/** Without a sky, the picture is see-through around the landscape. */
+async function draw(sound: Sound) {
+  const landscape = await litLandscape(sound, LANDSCAPE).png().toBuffer();
+  const behind = sound.sky ? sharp(await skyBehind(sound.sky)) : sharp(CLEAR);
   return behind
-    .composite([
-      {
-        input: Buffer.from(drawing),
-        raw: { width, height, channels: 4 },
-        gravity: "south",
-      },
-    ])
-    .webp({ quality: 85, smartSubsample: true })
+    .composite([{ input: landscape, gravity: "south" }])
+    .webp({ quality: 85, alphaQuality: 60, smartSubsample: true })
     .toBuffer();
 }
 

@@ -309,9 +309,11 @@ It's about twice as many pixels across as the page is wide, so it stays sharp on
 It does without WebGL what the moving landscape's shaders do, so opening the viewer shows the same drawing: `still-surface.ts` finds which sound shows at each pixel, and `still-landscape.ts` lights it.
 For a recording with a sky, it also fills the landscape's dark parts, so no star shows through them.
 A change to how the light is worked out has to be made both there and in `shaders.ts`; the numbers themselves are shared.
-`landscape-picture.ts` turns the drawing into the image.
-Drawing it takes many seconds in the dev server, so there `src/utils/remembered.ts` keeps each finished picture in memory, and each sky's too, until the code that draws it changes or the server stops.
-The build doesn't use this, and draws every picture afresh.
+`lit-landscape.ts` draws it in the light of the recording's sky, and `landscape-picture.ts` makes the page's image from that.
+`framed-landscape.ts` makes the small picture for the list of recordings, with the sky drawn into it, so the list doesn't load the full-size skies.
+It enlarges the night sky, since its stars would be too small to see there.
+Drawing these takes many seconds in the dev server, so there `src/utils/remembered.ts` keeps each finished picture in memory, and each sky's too, until the code that draws it changes or the server stops.
+The build makes each picture only once anyway, so it remembers only the skies in the list's pictures, which several recordings can share.
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
 They load with the page, and so does the sound's filter, since a browser may let sound start only within the reader's tap.

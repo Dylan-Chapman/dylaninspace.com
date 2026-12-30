@@ -38,7 +38,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
   Instead of: track, clip, audio post.
 - **Spectrogram:** The flat drawing of a whole recording, with time from left to right, frequency from low to high, and brighter light for louder sound.
   Instead of: sonogram, waveform (which draws something else), visualizer.
-- **Landscape:** The drawing of a recording in 3D, still on its page and moving in its viewer, with frequency from left to right, time going away from the reader, and louder sounds as taller ridges.
+- **Landscape:** The drawing of a recording in 3D, still on its page and in the list of recordings, and moving in its viewer, with frequency from left to right, time going away from the reader, and louder sounds as taller ridges.
   Instead of: terrain, 3D spectrogram, waterfall.
 - **Frequency:** How fast a sound vibrates, in hertz, which is what the drawings and the handles measure.
   The drawings space frequencies on the mel scale, about as far apart as they sound.
@@ -107,7 +107,7 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **Horizon:** The low hills where the home page's dusk sky ends, with reeds and grass standing on them in silhouette.
   The nearest hills are the color of the page, so the sky has no hard edge.
   Instead of: divider, wave, banner.
-- **A recording's sky:** The night, dusk or mist behind a recording's landscape, on its page and in its viewer.
+- **A recording's sky:** The night, dusk or mist behind a recording's landscape, on its page, in its viewer and in the list of recordings.
   Each is a picture, and a light on the landscape to match it.
   Where it's clear that a recording is meant, "sky" is enough; anywhere else, "sky" is the surface, and "dusk" is the home page's sky.
   Instead of: starfield, backdrop, theme.

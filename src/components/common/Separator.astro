@@ -1,7 +1,9 @@
 ---
 /**
  * The dot between the parts of a line, such as an entry's kind and its date.
- * Screen readers hear a comma instead, since many read the dot aloud.
+ * Screen readers hear a comma instead, since many read the dot aloud. The space
+ * before the dot doesn't break, so a line can end with a dot but never start
+ * with one.
  */
 interface Props {
   /** Hide the dot on phones, where each part has a line of its own. */
@@ -13,5 +15,5 @@ const { "hide-on-phones": hideOnPhones = false } = Astro.props;
 
 <span class:list={[hideOnPhones && "max-sm:hidden"]}>
   <span class="sr-only">, </span>
-  <span aria-hidden="true"> · </span>
+  <span aria-hidden="true">&nbsp;· </span>
 </span>

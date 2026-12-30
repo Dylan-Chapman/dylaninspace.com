@@ -39,7 +39,7 @@ const { recordings } = Astro.props;
           loading={i < 4 ? "eager" : "lazy"}
           class="h-auto w-full bg-night-950/60 ring-1 ring-rule"
         />
-        <span>
+        <span class="max-w-136">
           <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
             {recording.title}
           </span>

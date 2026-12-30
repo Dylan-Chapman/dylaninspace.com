@@ -359,6 +359,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
 - At most one atmospheric moment per page.
   On the home page it is the dusk sky ending in low hills, with a few reeds and tufts of grass standing on them in silhouette.
   On a recording's page and in its viewer it is the sky behind the landscape, for a recording that has one.
+  The list of recordings can show several of these skies, since each is small and inside a frame, like a photograph of one.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.

@@ -12,8 +12,6 @@ interface Props {
     href: string;
     kind?: string;
     date: Date;
-    /** How long the entry is, such as "1:05". */
-    length?: string;
     description?: string;
   }[];
 }
@@ -32,12 +30,7 @@ const { entries } = Astro.props;
           <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
             {entry.title}
           </span>
-          <Details
-            kind={entry.kind}
-            date={entry.date}
-            length={entry.length}
-            class="mt-2"
-          />
+          <Details kind={entry.kind} date={entry.date} class="mt-2" />
           {entry.description && (
             <span class="mt-2 block font-serif text-ink-700">
               {entry.description}

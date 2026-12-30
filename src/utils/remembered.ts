@@ -1,4 +1,4 @@
-/** Remembers what a slow function has made, so the dev server makes each thing only once. */
+/** Remembers what a slow function has made, so it makes each thing only once. */
 
 /**
  * Makes something once for each key, and gives the same one back after that.
