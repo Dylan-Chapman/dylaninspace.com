@@ -1,4 +1,4 @@
-/** Makes the picture of a recording's still landscape. */
+/** Makes the picture of a recording's still landscape, for the preview on its page. */
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { remembered } from "@/utils/remembered";
@@ -33,7 +33,11 @@ function draw({ loudness, seconds, shape, sky }: Picture) {
     .toBuffer();
 }
 
-const keyOf = ({ loudness, ...rest }: Picture) =>
+/** Tells apart pictures of different recordings, or of one drawn another way. */
+export const pictureKey = <P extends { loudness: Loudness }>({
+  loudness,
+  ...rest
+}: P) =>
   JSON.stringify([
     createHash("sha256").update(loudness.values).digest("hex"),
     loudness.columns,
@@ -42,5 +46,5 @@ const keyOf = ({ loudness, ...rest }: Picture) =>
 
 // The dev server would otherwise take many seconds to draw it on every visit.
 export const landscapePicture = import.meta.env.DEV
-  ? remembered(async (picture: Picture) => draw(picture), keyOf)
+  ? remembered(async (picture: Picture) => draw(picture), pictureKey)
   : draw;

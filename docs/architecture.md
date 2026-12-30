@@ -52,9 +52,10 @@ src/components/images/     an image's page: the image card, the list of images (
                            each thing it describes. kinds.ts holds all the wording for each kind of
                            star, and summary.ts puts the sentences in order and leaves out what
                            another one already says
-src/components/recordings/ a recording's still preview, the viewer it opens in with the player, and its
-                           moments. landscape/ holds the recording drawn in 3D, whose code loads
-                           once the page has, and the still drawing for the preview.
+src/components/recordings/ the list of recordings, a recording's still preview, the viewer it opens in
+                           with the player, and its moments. landscape/ holds the recording drawn in 3D,
+                           whose code loads once the page has, and the still drawing for the preview and
+                           the list.
                            moment-picker/ is the dev server's tool for marking moments
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, a

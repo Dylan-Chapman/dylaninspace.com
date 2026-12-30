@@ -1,0 +1,61 @@
+---
+/**
+ * The list of recordings: a row for each one, with a small framed picture of
+ * its landscape beside its title, date, length and description, or above them
+ * on phones.
+ */
+import Details from "@/components/common/Details.astro";
+import { FRAMED_SIZE } from "./landscape/framed-landscape";
+
+interface Props {
+  recordings: {
+    title: string;
+    href: string;
+    /** The address of the framed picture of its landscape. */
+    landscape: string;
+    kind?: string;
+    /** When the recording was first shared, here or elsewhere. */
+    date: Date;
+    /** How long it is, such as "1:05". */
+    length: string;
+    description?: string;
+  }[];
+}
+
+const { recordings } = Astro.props;
+---
+
+<ol class="space-y-12 sm:space-y-8">
+  {recordings.map((recording, i) => (
+    <li>
+      <a
+        href={recording.href}
+        class="group grid items-center gap-x-10 gap-y-4 sm:grid-cols-[minmax(0,19rem)_1fr]"
+      >
+        <img
+          src={recording.landscape}
+          {...FRAMED_SIZE}
+          alt=""
+          loading={i < 4 ? "eager" : "lazy"}
+          class="h-auto w-full bg-night-950/60 ring-1 ring-rule"
+        />
+        <span>
+          <span class="block font-serif text-2xl leading-tight group-hover:text-accent">
+            {recording.title}
+          </span>
+          <Details
+            kind={recording.kind}
+            date={recording.date}
+            length={recording.length}
+            class="mt-2"
+          />
+          {recording.description && (
+            <span class="mt-2 block font-serif text-ink-muted">
+              {recording.description}
+            </span>
+          )}
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

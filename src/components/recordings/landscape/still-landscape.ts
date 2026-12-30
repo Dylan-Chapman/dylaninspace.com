@@ -1,4 +1,4 @@
-/** Draws a whole recording as a still landscape, without a browser, for the preview on its page. */
+/** Draws a whole recording as a still landscape, without a browser, for its page and the list of recordings. */
 import { distancesOf, VIEWS } from "./camera";
 import { mix } from "./glide";
 import type { Light } from "./light";

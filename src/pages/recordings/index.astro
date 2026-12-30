@@ -1,14 +1,14 @@
 ---
 import IndexPage from "@/layouts/IndexPage.astro";
-import Paper from "@/components/common/Paper.astro";
 import EmptyState from "@/components/common/EmptyState.astro";
-import EntryList from "@/components/entries/EntryList.astro";
+import RecordingList from "@/components/recordings/RecordingList.astro";
 import { recordingHref, recordings, tagsOf } from "@/entries";
 import { lengthOf } from "@/recording-files";
 
-const entries = (await recordings()).map((recording) => ({
+const listed = (await recordings()).map((recording) => ({
   title: recording.data.title,
   href: recordingHref(recording),
+  landscape: `${recordingHref(recording)}/framed-landscape.webp`,
   kind: tagsOf(recording),
   date: recording.data.date,
   length: lengthOf(recording),
@@ -20,10 +20,8 @@ const entries = (await recordings()).map((recording) => ({
   title="Recordings"
   lede="Short recordings of the world outside, newest first."
 >
-  {entries.length > 0 ? (
-    <Paper seed="all-recordings" class="max-w-4xl">
-      <EntryList entries={entries} />
-    </Paper>
+  {listed.length > 0 ? (
+    <RecordingList recordings={listed} />
   ) : (
     <EmptyState>No recordings here yet.</EmptyState>
   )}

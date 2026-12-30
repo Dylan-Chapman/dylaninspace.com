@@ -61,7 +61,12 @@ The concept images in `design/concepts/` were made with an image generator while
   An image's date is when its photograph was first shared anywhere, so photographs shared elsewhere before the site existed keep their own dates rather than all taking the site's first weeks.
   New photographs appear at the top, but an older one added to the site later takes its place by its old date, farther down, where a returning reader may not notice it.
 - **An image:** the photograph on the sky, which opens in the viewer, then on paper its heading, its text, "In the sky" and the observation log for astrophotography, then any related entries and links to the newer and older image.
-- **Recordings:** every recording, newest first by when it was shared, in a list on paper over the sky, with its length.
+- **Recordings:** every recording, newest first by when it was shared, in a list on the sky, with a small framed picture of its landscape beside its title, tags, date, length and description, or above them on phones.
+  The landscapes tell recordings apart at a glance.
+  Each recording has a row rather than a tile like the photographs, since a landscape needs its words beside it to say what was recorded.
+  The pictures have frames because a landscape has no edges of its own, and without them the landscapes looked scattered over the page.
+  A recording's night, dusk or mist is inside its frame, and one without a sky has plain dark blue there.
+  Behind a whole row, a sky made the text hard to read; kept small and framed, several can share the page.
   The section joins the navigation and the sitemap with the first published recording, so the site never shows an empty section.
 - **A recording:** a still landscape of it on the sky, which opens in the viewer and plays, then a sheet of paper with its heading, a short text, the moments and how it was recorded, then any related entries and links to the newer and older recording.
 - **Archive:** every entry under the year it was published, or for an image or a recording, the year it was first shared, on a sheet of paper for each year, with its date, whether it is writing, a photograph or a recording, a line of text and its glyph.
