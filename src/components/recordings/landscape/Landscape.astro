@@ -7,7 +7,7 @@
  * it.
  */
 import MomentName from "../MomentName.astro";
-import { NIGHT_SKY_SIZE } from "./night-sky";
+import NightSky from "./NightSky.astro";
 
 interface Props {
   /** The address of the spectrogram, whose opacity is the loudness of each sound. */
@@ -32,19 +32,7 @@ const endName =
   data-landscape={spectrogram}
 >
   {/* Lazy, since the viewer isn't set up until the page's other pictures have loaded. The viewer then loads this one before it opens. */}
-  {nightSky && (
-    <img
-      src="/recordings/night-sky.webp"
-      alt=""
-      {...NIGHT_SKY_SIZE}
-      loading="lazy"
-      fetchpriority="low"
-      decoding="async"
-      draggable="false"
-      class="absolute top-0 left-1/2 min-h-full max-w-none min-w-full -translate-x-1/2 object-cover object-top"
-      data-night-sky
-    />
-  )}
+  {nightSky && <NightSky loading="lazy" fetchpriority="low" data-night-sky />}
   <canvas
     class="absolute inset-0 size-full"
     role="img"

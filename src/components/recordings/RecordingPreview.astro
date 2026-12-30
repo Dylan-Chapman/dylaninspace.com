@@ -7,6 +7,7 @@
  */
 import Play from "@lucide/astro/icons/play";
 import { PREVIEW_SHAPES } from "./landscape/still-landscape";
+import NightSky from "./landscape/NightSky.astro";
 import FlatSpectrogram from "./FlatSpectrogram.astro";
 
 interface Props {
@@ -16,53 +17,71 @@ interface Props {
   spectrogram: string;
   /** The addresses of the still landscape, in a shape for wide screens and one for screens held upright. */
   drawings: { wide: string; narrow: string };
+  /** Puts a night sky behind the landscape, fading into the page above and below it. */
+  "night-sky"?: boolean;
 }
 
-const { audio, spectrogram, drawings } = Astro.props;
+const {
+  audio,
+  spectrogram,
+  drawings,
+  "night-sky": nightSky = false,
+} = Astro.props;
 const { wide, narrow } = PREVIEW_SHAPES;
 ---
 
-<section class="landscape:page-width" aria-label="Recording">
-  {/* As wide as the page, or as a screen held upright, unless that would push the title off the first screen. */}
-  <div
-    class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
-    style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
-  >
-    <button
-      type="button"
-      class="absolute inset-0 grid place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-      aria-label="Play the recording"
-      data-recording-open
+<section class="relative" aria-label="Recording">
+  {/* It starts at the header, so no star sits beside its links, and ends behind the top of the paper. */}
+  {nightSky && (
+    <div class="pointer-events-none absolute inset-x-0 -top-14 -bottom-48 -z-10 overflow-hidden mask-t-from-[calc(100%-10rem)] mask-b-from-[calc(100%-12rem)] noscript:hidden">
+      <NightSky />
+    </div>
+  )}
+  <div class="landscape:page-width">
+    {/* As wide as the page, or as a screen held upright, unless that would push the title off the first screen. */}
+    <div
+      class="group relative mx-auto overflow-x-clip aspect-(--wide) w-[min(100%,55dvh*var(--wide))] noscript:hidden portrait:aspect-(--narrow) portrait:w-[min(100%,50dvh*var(--narrow))]"
+      style={`--wide: ${wide.width / wide.height}; --narrow: ${narrow.width / narrow.height}`}
     >
-      <picture class="absolute inset-0">
-        <source
-          media="(orientation: portrait)"
-          srcset={drawings.narrow}
-          width={narrow.width}
-          height={narrow.height}
-        />
-        <img
-          src={drawings.wide}
-          width={wide.width}
-          height={wide.height}
-          alt=""
-          class="size-full object-contain"
-        />
-      </picture>
-      <span class="relative grid size-16 place-items-center rounded-full border border-ink bg-night-950/70 transition-colors group-hover:border-accent group-hover:text-accent">
-        {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
-        <Play class="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
-      </span>
-    </button>
-  </div>
+      <button
+        type="button"
+        class="absolute inset-0 grid place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        aria-label="Play the recording"
+        data-recording-open
+      >
+        <picture class="absolute inset-0">
+          <source
+            media="(orientation: portrait)"
+            srcset={drawings.narrow}
+            width={narrow.width}
+            height={narrow.height}
+          />
+          <img
+            src={drawings.wide}
+            width={wide.width}
+            height={wide.height}
+            alt=""
+            class="size-full object-contain"
+          />
+        </picture>
+        <span class="relative grid size-16 place-items-center rounded-full border border-ink bg-night-950/70 transition-colors group-hover:border-accent group-hover:text-accent">
+          {/* Set a little to the right, since a triangle centered by its box looks too far left. */}
+          <Play
+            class="size-6 translate-x-0.5 fill-current"
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+    </div>
 
-  <FlatSpectrogram src={spectrogram} class="hidden noscript:flex" />
-  <noscript>
-    <audio
-      class="mx-auto mt-4 block w-full max-w-160"
-      controls
-      preload="metadata"
-      src={audio}
-    ></audio>
-  </noscript>
+    <FlatSpectrogram src={spectrogram} class="hidden noscript:flex" />
+    <noscript>
+      <audio
+        class="mx-auto mt-4 block w-full max-w-160"
+        controls
+        preload="metadata"
+        src={audio}
+      ></audio>
+    </noscript>
+  </div>
 </section>

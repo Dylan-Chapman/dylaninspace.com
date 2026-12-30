@@ -30,7 +30,7 @@ interface Props {
   details: { recorded: Date; place?: string; date: Date; length: string };
   preview: Omit<
     ComponentProps<typeof RecordingPreview>,
-    "audio" | "spectrogram"
+    "audio" | "spectrogram" | "night-sky"
   >;
   recording: Omit<ComponentProps<typeof RecordingViewer>, "title">;
   /** How it was recorded, such as the recorder and the microphones. */
@@ -71,6 +71,7 @@ const text = (await Astro.slots.render("default")).trim();
     {...preview}
     audio={recording.audio}
     spectrogram={recording.spectrogram}
+    night-sky={recording["night-sky"]}
   />
   <RecordingViewer {...recording} title={title} />
   <div class="page-width">

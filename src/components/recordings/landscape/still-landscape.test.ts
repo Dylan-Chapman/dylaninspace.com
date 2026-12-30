@@ -100,6 +100,24 @@ it("leaves the sky above the landscape empty", () => {
   expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);
 });
 
+it("hides what's behind silent ground when given a background", () => {
+  const { left, top } = topOf({ ...early, loud: 0 });
+  const [row, column] = [top * SHAPE.height, left * SHAPE.width];
+  const ground = (Math.round(row) * SHAPE.width + Math.round(column)) * 4 + 3;
+  const background = [0, 0, 0.5];
+  const solid = stillLandscape(
+    recordingOf([]),
+    SECONDS,
+    SHAPE,
+    INK,
+    background,
+  );
+  expect(draw()[ground]).toBeLessThan(128);
+  expect(solid[ground]).toBe(255);
+  const aboveIt = 3;
+  expect(solid[aboveIt]).toBe(0);
+});
+
 it("shows silent ground clearly, but much fainter than a sound", () => {
   const ground = lightNear(draw(), topOf({ ...early, loud: 0 }));
   expect(ground).toBeGreaterThan(20);

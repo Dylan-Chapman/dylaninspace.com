@@ -8,6 +8,8 @@ export const HEIGHT_CURVE = 1.3;
 export const SLOPES_BELOW = 0.14;
 export const SLOPES_ABOVE = 0.98;
 export const LIGHT_AT_ENDS = 0.25;
+/** Over which part of the slopes at the ends the landscape goes from clear to hiding what's behind it. */
+export const SOLID_ENDS = [0, 0.6] as const;
 /** How bright the frequencies the reader has left out are, beside the rest. */
 export const LEFT_OUT_LIGHT = 0.2;
 

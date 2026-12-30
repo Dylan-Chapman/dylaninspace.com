@@ -8,11 +8,10 @@ import {
 } from "@/components/recordings/landscape/still-landscape";
 import { recordings } from "@/entries";
 import { filesOf, loudnessOf } from "@/recording-files";
-import { STARLIGHT } from "@/utils/site-colors";
+import { NIGHT_DARKEST, STARLIGHT } from "@/utils/site-colors";
 
-const INK = [1, 3, 5].map(
-  (at) => parseInt(STARLIGHT.slice(at, at + 2), 16) / 255,
-);
+const rgbOf = (color: string) =>
+  [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
 
 export const getStaticPaths = (async () =>
   (await recordings()).flatMap((recording) =>
@@ -30,7 +29,8 @@ export const GET: APIRoute = async ({ props }) => {
     await loudnessOf(props.recording),
     seconds,
     shape,
-    INK,
+    rgbOf(STARLIGHT),
+    props.recording.data["night-sky"] ? rgbOf(NIGHT_DARKEST) : undefined,
   );
   const image = await sharp(drawing, { raw: { width, height, channels: 4 } })
     .webp({ quality: 80 })

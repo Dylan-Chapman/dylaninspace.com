@@ -412,7 +412,7 @@ const recordings = defineCollection({
       )
       .default([])
       .transform((moments) => moments.toSorted((a, b) => a.at - b.at)),
-    /** Puts a night sky behind its landscape in the viewer, for a recording made in the dark. */
+    /** Puts a night sky behind its landscape, for a recording made in the dark. */
     "night-sky": z.boolean().default(false),
     /** How it was recorded, in the order to show it, such as `Microphones: A stereo pair`. */
     log: z.record(z.string(), z.string()).optional(),

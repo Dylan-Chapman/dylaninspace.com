@@ -306,6 +306,7 @@ The landscape in `src/components/recordings/landscape/` reads its heights from t
 The page shows a still landscape, an image `still-landscape.ts` draws when the site is built, in one shape for wide screens and one for screens held upright.
 It's about twice as many pixels across as the page is wide, so it stays sharp on high-density screens.
 It does without WebGL what the moving landscape's shaders do, so opening the viewer shows the same drawing: `still-surface.ts` finds which sound shows at each pixel, and `still-landscape.ts` lights it.
+For a recording with a night sky, it also fills the landscape's dark parts, so no star shows through them.
 A change to how the light is worked out has to be made both there and in `shaders.ts`; the numbers themselves are shared.
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
@@ -323,7 +324,7 @@ It draws with WebGL2 and no library, one file for each job:
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` sets how sounds rise from the ground at the front edge and at a whole recording's start, and how far through its rise a new sound is heard.
 - `smooth-clock.ts` follows the time being heard evenly, since the browser's own count of it stands still in some frames and jumps in others.
-- `night-sky.ts` draws the night sky behind it, with stars that `stars.ts` scatters.
+- `night-sky.ts` draws the night sky behind it, with stars that `stars.ts` scatters, and `NightSky.astro` shows it in the viewer and behind the preview.
   The build makes a picture of it, since Firefox draws its many shapes again in many frames and can't keep up with a drag.
 - `time-shown.ts` finds which stretch of the recording it shows, from the whole down to the last few seconds played.
 - `glide.ts` turns it smoothly from one view to another, and `spring.ts` closes it in and zooms it out.

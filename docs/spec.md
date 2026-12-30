@@ -133,6 +133,8 @@ At the very start, until the reader plays it, the whole recording shows and the 
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
 An entry can put a night sky behind its landscape, with `night-sky: true`: stars and a soft stretch of the Milky Way.
+It shows behind the preview on the page too, so opening the viewer feels like moving closer to the same scene.
+There it spans the whole width of the page and fades out at the top and bottom, since a box of darker sky around the landscape looked like a video waiting to be played.
 It suits a recording made in the dark, and without it the background is plain.
 The night sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
 A night sky with a horizon, which had to move as the view tilted, made turning feel unsteady.
@@ -342,7 +344,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
   Lately has an engraving of tonight's moon beside it.
 - At most one atmospheric moment per page.
   On the home page it is the dusk sky ending in low hills, with a few reeds and tufts of grass standing on them in silhouette.
-  In a recording's viewer it is the night sky, for a recording that has one.
+  On a recording's page and in its viewer it is the night sky, for a recording that has one.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.

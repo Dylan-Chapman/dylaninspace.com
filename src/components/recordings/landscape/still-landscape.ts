@@ -31,7 +31,13 @@ import {
   type SoundGrid,
 } from "./sound-grid";
 import { stillView, surfaceSeen, wholeOf, type Surface } from "./still-surface";
-import { endsAt, heightOf, LIGHT_AT_ENDS, smoothstep } from "./surface";
+import {
+  endsAt,
+  heightOf,
+  LIGHT_AT_ENDS,
+  smoothstep,
+  SOLID_ENDS,
+} from "./surface";
 
 // Drawn this many times as large each way and then averaged, which smooths the
 // edges of the ridges.
@@ -55,12 +61,17 @@ export const PREVIEW_SHAPES = {
 
 export type PreviewShape = keyof typeof PREVIEW_SHAPES;
 
-/** Red, green, blue and opacity for each pixel, from 0 to 255, row by row. `ink` is the color of loud sounds, from 0 to 1. */
+/**
+ * Red, green, blue and opacity for each pixel, from 0 to 255, row by row.
+ * `ink` is the color of loud sounds, from 0 to 1. `background` fills the dark
+ * parts, so nothing behind the drawing shows through them.
+ */
 export function stillLandscape(
   loudness: Loudness,
   seconds: number,
   { width, height, shownWidth }: Shape,
   ink: readonly number[],
+  background?: readonly number[],
 ) {
   const large = { width: width * FINER, height: height * FINER };
   const every = Math.round(
@@ -85,10 +96,15 @@ export function stillLandscape(
     );
     const into =
       (Math.floor(row / FINER) * width + Math.floor(column / FINER)) * 4;
+    const solid = background
+      ? Math.max(alpha, solidAt(surface.frequency[pixel]))
+      : alpha;
     for (let i = 0; i < 3; i++) {
-      total[into + i] += (ink[i] + (LOOK.coolColor[i] - ink[i]) * cool) * alpha;
+      total[into + i] +=
+        (ink[i] + (LOOK.coolColor[i] - ink[i]) * cool) * alpha +
+        (background?.[i] ?? 0) * (solid - alpha);
     }
-    total[into + 3] += alpha;
+    total[into + 3] += solid;
   }
 
   const drawing = new Uint8Array(total.length);
@@ -103,6 +119,9 @@ export function stillLandscape(
   }
   return drawing;
 }
+
+const solidAt = (frequency: number) =>
+  smoothstep(...SOLID_ENDS, endsAt(frequency));
 
 /** How much of what's around a pixel drops away behind it, and how much stands in front of it, each from 0 to 1. */
 interface Edges {

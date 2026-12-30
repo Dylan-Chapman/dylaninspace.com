@@ -23,6 +23,7 @@ import {
   LIGHT_AT_ENDS,
   SLOPES_ABOVE,
   SLOPES_BELOW,
+  SOLID_ENDS,
 } from "./surface";
 
 export const POINTS_ACROSS = 401;
@@ -197,7 +198,7 @@ void main() {
   vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
   // Dark parts are solid, so no star shows through them, except where the
   // landscape fades out.
-  float solid = max(alpha, reachAt(here.y) * smoothstep(0.0, 0.6, ends));
+  float solid = max(alpha, reachAt(here.y) * smoothstep(${SOLID_ENDS.map(float).join(", ")}, ends));
   result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha
     + background * (solid - alpha), solid);
 }`;

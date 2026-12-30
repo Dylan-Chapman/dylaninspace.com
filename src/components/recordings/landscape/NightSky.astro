@@ -1,0 +1,20 @@
+---
+/**
+ * The night sky behind a landscape, filling what it's in from the top. Its
+ * stars are the same size on a recording's page as in its viewer.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { NIGHT_SKY_SIZE } from "./night-sky";
+
+type Props = Omit<HTMLAttributes<"img">, "src" | "alt" | "class">;
+---
+
+<img
+  src="/recordings/night-sky.webp"
+  alt=""
+  {...NIGHT_SKY_SIZE}
+  decoding="async"
+  draggable="false"
+  class="absolute top-0 left-1/2 min-h-full max-w-none min-w-full -translate-x-1/2 object-cover object-top"
+  {...Astro.props}
+/>
