@@ -185,7 +185,7 @@ function edgeFinder(
   };
 }
 
-/** Works out the light on a sound, as the moving landscape's shader does: how brightly it's lit, and how far it turns to the color of quiet sounds. */
+/** Finds how brightly a sound is lit, and how far it turns to the color of quiet sounds. */
 function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
   const [lampX, lampY, lampZ] = wayToLamp(VIEWS.front);
   const [readerX, readerY, readerZ] = wayToReader(VIEWS.front);

@@ -140,7 +140,7 @@ An entry can put a sky behind its landscape, which lights the landscape too:
 
 Without one, the background is plain and the landscape is in starlight.
 They're named for the light rather than for places such as a desert or woods, since a place would suggest that the recording was made there.
-The color comes from the light and says nothing about the sound, so louder sounds are still the taller, brighter ridges.
+The color comes from the light and says nothing about the sound, so louder sounds are still the taller ridges, and the brighter ones at the same distance.
 In dusk the line for the time being played is starlight, since the accent color would be lost on the ridges.
 The sky shows behind the preview on the page too, so opening the viewer feels like moving closer to the same scene.
 There it spans the whole width of the page and fades out at the top and bottom, since a box of darker sky around the landscape looked like a video waiting to be played.

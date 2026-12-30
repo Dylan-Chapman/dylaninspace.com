@@ -7,7 +7,7 @@ import { starsIn } from "./stars";
 
 const { width, height } = SOFT_SKY_SIZE;
 
-/** Where the sun went down, to the left, where the light on the landscape comes from. */
+/** To the left, where the light on the landscape comes from. */
 const sunset = { x: 0.36 * width, y: 0.5 * height };
 
 /** Thin banks of cloud, each a few soft wisps lying close together. */

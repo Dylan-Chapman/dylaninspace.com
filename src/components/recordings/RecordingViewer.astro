@@ -83,7 +83,7 @@ const controls = "recording-controls";
 
   <PlayerControls overview={overview} seconds={seconds} moments={moments} />
   <audio preload="metadata" src={audio}></audio>
-  <AboutLandscape slot="cards" id={about} />
+  <AboutLandscape slot="cards" id={about} sky={sky} />
   <RecordingControls slot="cards" id={controls} moments={moments.length > 0} />
 </ViewerDialog>
 

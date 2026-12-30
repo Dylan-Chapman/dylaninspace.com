@@ -8,7 +8,7 @@ import { SOFT_SKY_SIZE } from "./soft-sky-size";
 interface SkyDrawing {
   draw: () => string;
   size: { width: number; height: number };
-  /** `own-size` keeps stars the same size on a recording's page as in its viewer. `fill` keeps a glow low in the sky behind the landscape, however large the space is. */
+  /** `own-size` keeps stars the same size on the page as in the viewer. `fill` keeps the brightest part of the sky behind the landscape. */
   fit: "own-size" | "fill";
 }
 

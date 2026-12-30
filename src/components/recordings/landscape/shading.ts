@@ -30,7 +30,7 @@ export const COOL_BETWEEN = [0.1, 0.8] as const;
 /** How far away haze begins and is thickest, from 0 at the landscape's nearest corner to 1 at its farthest. */
 export const HAZE_BETWEEN = [0.1, 1] as const;
 
-/** How thick the haze gets, from 0 to 1, for a light with this much at most. From overhead everything is about as far away, and haze would only hide how loud sounds are. */
+/** How thick the haze gets at this tilt. It thins out toward overhead, where everything is about as far away and haze would only hide how loud sounds are. */
 export const thickestHaze = (most: number, { tilt }: Angles) =>
   most * (1 - Math.sin(tilt) ** OVERHEAD_CURVE);
 

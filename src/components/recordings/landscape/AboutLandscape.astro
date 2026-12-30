@@ -4,12 +4,17 @@
  * differs from what the reader hears.
  */
 import ViewerCard from "@/components/common/viewer/ViewerCard.astro";
+import type { SkyName } from "@/utils/recording-skies";
+import { lightUnder } from "./light";
 
 interface Props {
   id: string;
+  /** The sky behind the landscape. */
+  sky?: SkyName;
 }
 
-const { id } = Astro.props;
+const { id, sky } = Astro.props;
+const isHazy = lightUnder(sky).haze.most > 0;
 ---
 
 <ViewerCard id={id} heading="About this drawing">
@@ -31,8 +36,8 @@ const { id } = Astro.props;
     <p>
       Color and brightness are only there to make the drawing easier to see and
       to match the sky behind it. Louder sounds are lighter, but quiet and high
-      sounds are drawn brighter than their strength alone would make them. Under
-      some skies, sounds farther away fade into haze, however loud they are.
+      sounds are drawn brighter than their strength alone would make them.{" "}
+      {isHazy && "Sounds farther away fade into haze, however loud they are."}
     </p>
     <p>
       The quieter half of what was measured is drawn flat, so the rest stands
