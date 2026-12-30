@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`draws the mist as in its snapshot 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="1440">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#1e2b33" stop-opacity="1"/><stop offset="0.2" stop-color="#34474c" stop-opacity="1"/><stop offset="0.42" stop-color="#71837f" stop-opacity="1"/><stop offset="0.56" stop-color="#6a7b77" stop-opacity="1"/><stop offset="0.78" stop-color="#2f3f42" stop-opacity="1"/><stop offset="1" stop-color="#141722" stop-opacity="1"/></linearGradient>
+<radialGradient id="bank"><stop offset="0" stop-color="#b9c4ba" stop-opacity="0.22"/><stop offset="1" stop-color="#b9c4ba" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="100%" height="100%" fill="url(#sky)"/>
+<ellipse cx="874.07" cy="717.89" rx="780.33" ry="72.89" fill="url(#bank)"/>
+<ellipse cx="450.63" cy="657.03" rx="469.45" ry="98.93" fill="url(#bank)"/>
+<ellipse cx="2222.69" cy="454.62" rx="404.64" ry="70.99" fill="url(#bank)"/>
+<ellipse cx="1936.65" cy="444.39" rx="741.27" ry="48.68" fill="url(#bank)"/>
+<ellipse cx="2327.04" cy="686.04" rx="782.9" ry="76.77" fill="url(#bank)"/>
+<ellipse cx="1239.47" cy="823.78" rx="719.42" ry="73.49" fill="url(#bank)"/>
+<ellipse cx="710.16" cy="765.08" rx="613.62" ry="89.66" fill="url(#bank)"/>
+<ellipse cx="2191.26" cy="837.75" rx="470.78" ry="92.11" fill="url(#bank)"/>
+<ellipse cx="2724.4" cy="542.05" rx="873.2" ry="68.71" fill="url(#bank)"/>
+<ellipse cx="1986.89" cy="684.98" rx="847.77" ry="98.26" fill="url(#bank)"/>
+<ellipse cx="1004.93" cy="852.99" rx="880.71" ry="60.9" fill="url(#bank)"/>
+<ellipse cx="532.09" cy="490.31" rx="664.57" ry="49.44" fill="url(#bank)"/>
+<ellipse cx="1832.77" cy="812.7" rx="819.05" ry="74.12" fill="url(#bank)"/>
+<ellipse cx="868.12" cy="745.04" rx="750.91" ry="38.03" fill="url(#bank)"/>
+<ellipse cx="1701.4" cy="630.7" rx="909.79" ry="44.48" fill="url(#bank)"/>
+<ellipse cx="1822.92" cy="694.63" rx="714.19" ry="104.6" fill="url(#bank)"/>
+<ellipse cx="533.24" cy="590.52" rx="722.27" ry="76.95" fill="url(#bank)"/>
+<ellipse cx="1681.22" cy="618.46" rx="618.79" ry="82.35" fill="url(#bank)"/>
+<ellipse cx="746.45" cy="699.01" rx="504.93" ry="93.39" fill="url(#bank)"/>
+<ellipse cx="839.09" cy="398.27" rx="536.52" ry="55.36" fill="url(#bank)"/>
+<ellipse cx="446.28" cy="523.3" rx="914.6" ry="77.02" fill="url(#bank)"/>
+<ellipse cx="297.49" cy="727.19" rx="445.33" ry="84.38" fill="url(#bank)"/>
+</svg>"
+`;

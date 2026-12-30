@@ -27,6 +27,9 @@ export const HIGHS_LIFT = 0.6 * LOOK.highs;
 /** Sounds are fully cool below the first loudness and not at all above the second. */
 export const COOL_BETWEEN = [0.1, 0.8] as const;
 
+/** How far away haze begins and is thickest, from 0 at the landscape's nearest corner to 1 at its farthest. */
+export const HAZE_BETWEEN = [0.1, 1] as const;
+
 /** Which way the lamp is from the landscape. It stays in place around the reader as the landscape turns. */
 export function wayToLamp({ turn }: Angles): Point {
   const around = turn + Math.PI - (LOOK.lampFrom * Math.PI) / 180;

@@ -2,8 +2,9 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { remembered } from "@/utils/remembered";
-import { NIGHT_DARKEST, STARLIGHT } from "@/utils/site-colors";
+import { lightUnder } from "./light";
 import type { Loudness } from "./loudness";
+import type { SkyName } from "@/utils/recording-skies";
 import {
   PREVIEW_SHAPES,
   stillLandscape,
@@ -14,21 +15,18 @@ interface Picture {
   loudness: Loudness;
   seconds: number;
   shape: PreviewShape;
-  /** Fills the landscape's dark parts, so the night sky behind it doesn't show through. */
-  nightSky: boolean;
+  /** The sky behind it, which lights it and doesn't show through its dark parts. */
+  sky?: SkyName;
 }
 
-const rgbOf = (color: string) =>
-  [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
-
-function draw({ loudness, seconds, shape, nightSky }: Picture) {
+function draw({ loudness, seconds, shape, sky }: Picture) {
   const { width, height } = PREVIEW_SHAPES[shape];
   const drawing = stillLandscape(
     loudness,
     seconds,
     PREVIEW_SHAPES[shape],
-    rgbOf(STARLIGHT),
-    nightSky ? rgbOf(NIGHT_DARKEST) : undefined,
+    lightUnder(sky),
+    sky !== undefined,
   );
   return sharp(drawing, { raw: { width, height, channels: 4 } })
     .webp({ quality: 80 })

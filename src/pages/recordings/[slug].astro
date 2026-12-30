@@ -33,7 +33,7 @@ const {
   recorded,
   place,
   moments,
-  "night-sky": nightSky,
+  sky,
   log = {},
 } = recording.data;
 const { audio, format, seconds } = filesOf(recording);
@@ -63,7 +63,7 @@ Astro.locals.inRecording = { seconds };
     overview: `${href}/overview.webp`,
     seconds,
     moments,
-    "night-sky": nightSky,
+    sky,
   }}
   log={Object.entries(log).map(([label, value]) => ({ label, value }))}
   newer={newer}

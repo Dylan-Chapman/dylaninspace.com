@@ -9,6 +9,7 @@ import {
   EDGE_DIRECTIONS,
   EDGE_STRENGTH,
   FULLY_HEARD,
+  HAZE_BETWEEN,
   HIGHS_LIFT,
   LEVELS_OFF,
   OVERHEAD_CURVE,
@@ -109,7 +110,10 @@ uniform sampler2D finer, coarser;
 uniform highp sampler2D depths;
 uniform vec2 columnSeconds;
 uniform vec2 frequencies; // the lowest and highest chosen
-uniform vec3 size, color, background, lampWay, readerWay;
+uniform vec3 size, bright, dim, quiet, shadow, haze, playingLine;
+uniform vec3 lampWay, readerWay;
+uniform float mostHaze;
+uniform vec2 distances; // to the landscape's nearest and farthest corner
 uniform float edge, span, running, fading, softness, outlineWidth, depthScale;
 uniform highp int isPlayingLine;
 in vec2 here;
@@ -153,6 +157,9 @@ vec2 edgesAt() {
   }
   return min(vec2(1.0), ${float(EDGE_STRENGTH)} * edges / ${float(EDGE_DIRECTIONS)});
 }
+float hazeAt(float away) {
+  return smoothstep(${HAZE_BETWEEN.map(float).join(", ")}, away);
+}
 vec3 facingAt(vec2 at) {
   vec2 apart = vec2(1.0 / float(textureSize(finer, 0).y), columnSeconds.x);
   vec3 across = spotAt(at + vec2(apart.x, 0.0)) - spotAt(at - vec2(apart.x, 0.0));
@@ -170,35 +177,37 @@ void main() {
     float age = (edge - here.y) / span;
     float within = 1.0 - smoothstep(1.0, ${float(PLAYING_LINE_FADES_BY)}, age);
     float alpha = 0.9 * light * within * exp(-0.5 * across * across);
-    result = vec4(color * alpha, alpha);
+    result = vec4(playingLine * alpha, alpha);
     return;
   }
   vec2 sound = soundAt(here);
   float ends = endsAt(here.x);
   float risen = risenAt(here.y) * ends;
   float heard = smoothstep(0.0, ${float(FULLY_HEARD)}, sound.r);
-  float bright = heard
+  float strength = heard
     * pow(sound.r, ${float(QUIET_CURVE)} * (1.0 - ${float(HIGHS_LIFT)} * here.x));
   // Compared with how loud it is around it, a quiet sound stands out as much as
   // a loud one does.
   float beside = min(1.0, sound.g * ${float(CREST_BESIDE.share)} + ${float(CREST_BESIDE.least)});
   float crest = 1.0 - exp(-${float(CREST_CONTRAST)} * max(0.0, sound.r - sound.g) / beside);
-  float shown = risen * bright * (${float(LOOK.glow)} + ${float(LOOK.crests)} * crest);
+  float shown = risen * strength * (${float(LOOK.glow)} + ${float(LOOK.crests)} * crest);
   vec3 facing = facingAt(here);
   float shine = max(0.0, (dot(facing, lampWay) - lampWay.y) / (1.0 - lampWay.y));
   shine = mix(shine, ${float(SHINE_FROM_ABOVE)}, pow(readerWay.y, ${float(OVERHEAD_CURVE)}));
   float rim = pow(1.0 - max(0.0, dot(facing, readerWay)), ${float(RIM_CURVE)});
-  shown += ${float(LOOK.lamp)} * (bright * shine + ${float(RIM)} * rim)
+  shown += ${float(LOOK.lamp)} * (strength * shine + ${float(RIM)} * rim)
     + ${float(LOOK.ground)} * (1.0 - heard);
   vec2 edges = edgesAt();
   float body = (1.0 - exp(-${float(LEVELS_OFF)} * shown)) * (1.0 - ${float(LOOK.gap)} * edges.y);
-  float outline = min(1.0, edges.x * ${float(LOOK.outline)} * bright * risen);
-  float alpha = light * mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
-  float quiet = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
-  vec3 cool = vec3(${LOOK.coolColor.map(float).join(", ")});
+  float outline = min(1.0, edges.x * ${float(LOOK.outline)} * strength * risen);
+  float lit = mix(${float(LIGHT_AT_ENDS)}, 1.0, ends) * mix(body, 1.0, outline);
+  float alpha = light * lit;
+  float quietness = (1.0 - smoothstep(${COOL_BETWEEN.map(float).join(", ")}, sound.r)) * (1.0 - outline);
   // Dark parts are solid, so no star shows through them, except where the
   // landscape fades out.
   float solid = max(alpha, reachAt(here.y) * smoothstep(${SOLID_ENDS.map(float).join(", ")}, ends));
-  result = vec4(mix(color, cool, ${float(LOOK.coolness)} * quiet) * alpha
-    + background * (solid - alpha), solid);
+  vec3 tint = mix(mix(dim, bright, lit * lit), quiet, ${float(LOOK.coolness)} * quietness);
+  vec3 seen = tint * alpha + shadow * (solid - alpha);
+  float away = (1.0 / gl_FragCoord.w - distances.x) / (distances.y - distances.x);
+  result = vec4(mix(seen, haze * solid, mostHaze * hazeAt(away)), solid);
 }`;

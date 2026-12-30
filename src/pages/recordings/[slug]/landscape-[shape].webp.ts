@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ props }) => {
     loudness: await loudnessOf(props.recording),
     seconds: filesOf(props.recording).seconds,
     shape: props.shape as PreviewShape,
-    nightSky: props.recording.data["night-sky"],
+    sky: props.recording.data.sky,
   });
   return new Response(new Uint8Array(image), {
     headers: { "Content-Type": "image/webp" },

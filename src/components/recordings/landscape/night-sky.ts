@@ -6,6 +6,7 @@ import {
   STARLIGHT,
   STARLIGHT_MUTED,
 } from "@/utils/site-colors";
+import { stop } from "./gradient-stop";
 import { starsIn } from "./stars";
 
 /** In pixels. */
@@ -24,9 +25,6 @@ function patches(name: string, count: number, breadth: number) {
     return `<ellipse cx="${r2(x)}" cy="${r2(y)}" rx="${r2(rx)}" ry="${r2(ry)}" fill="url(#${name})"/>`;
   }).join("");
 }
-
-const stop = (offset: number, color: string, opacity: number) =>
-  `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`;
 
 /** The night sky as an SVG, which the build makes a picture of. Firefox would draw its many shapes again in many frames and fall behind a drag. */
 export function nightSky() {

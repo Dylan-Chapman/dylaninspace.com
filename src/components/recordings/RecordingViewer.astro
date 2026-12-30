@@ -10,6 +10,7 @@ import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
 import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
+import type { SkyName } from "@/utils/recording-skies";
 import FlatSpectrogram from "./FlatSpectrogram.astro";
 import AboutLandscape from "./landscape/AboutLandscape.astro";
 import Landscape from "./landscape/Landscape.astro";
@@ -27,19 +28,12 @@ interface Props {
   seconds: number;
   /** The moments worth pointing out, in order, each at a time in seconds and a frequency in hertz. */
   moments: { at: number; frequency: number; label: string }[];
-  /** Puts a night sky behind the landscape, in place of a plain background. */
-  "night-sky"?: boolean;
+  /** The sky behind the landscape. Without one, the background is plain. */
+  sky?: SkyName;
 }
 
-const {
-  title,
-  audio,
-  spectrogram,
-  overview,
-  seconds,
-  moments,
-  "night-sky": nightSky,
-} = Astro.props;
+const { title, audio, spectrogram, overview, seconds, moments, sky } =
+  Astro.props;
 // Imported only in the dev server, so the built site has none of its script.
 const MomentPicker = import.meta.env.DEV
   ? (await import("./moment-picker/MomentPicker.astro")).default
@@ -77,7 +71,7 @@ const controls = "recording-controls";
     </button>
   </ViewerBar>
 
-  <Landscape spectrogram={spectrogram} moments={moments} night-sky={nightSky}>
+  <Landscape spectrogram={spectrogram} moments={moments} sky={sky}>
     {MomentPicker && (
       <MomentPicker spectrogram={spectrogram} moments={moments} />
     )}

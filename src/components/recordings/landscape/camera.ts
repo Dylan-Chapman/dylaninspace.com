@@ -270,6 +270,14 @@ export function onScreen(camera: Float32Array, [x, y, z]: Point) {
   return { left: 0.5 + row(0) / row(3) / 2, top: 0.5 - row(1) / row(3) / 2 };
 }
 
+/** How far the landscape's nearest and farthest corners are from the reader. */
+export function distancesOf(camera: Float32Array, size: HalfSize) {
+  const distances = cornersOf(size).map(
+    ([x, y, z]) => camera[3] * x + camera[7] * y + camera[11] * z + camera[15],
+  );
+  return { nearest: Math.min(...distances), farthest: Math.max(...distances) };
+}
+
 /** Where a frequency is on the ground, in shares of the view. `age` goes from 0 at the front edge to 1 at the back. */
 export const onGround = (
   camera: Float32Array,

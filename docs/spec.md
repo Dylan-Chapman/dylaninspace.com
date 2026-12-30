@@ -132,13 +132,21 @@ The zoom starts gently, picks up speed and settles, so it looks like a deliberat
 At the very start, until the reader plays it, the whole recording shows and the switch is dim, since nothing has played yet to close in on.
 For a reader who prefers less motion, the landscape stays on the whole recording and only the line for the time being played moves across it.
 
-An entry can put a night sky behind its landscape, with `night-sky: true`: stars and a soft stretch of the Milky Way.
-It shows behind the preview on the page too, so opening the viewer feels like moving closer to the same scene.
+An entry can put a sky behind its landscape, which lights the landscape too:
+
+- `sky: night` is stars and a soft stretch of the Milky Way, with the landscape in plain starlight.
+- `sky: dusk` is the last of a sunset, with thin clouds and the first stars, over ridges like warm sandstone with blue shadows.
+- `sky: mist` is an overcast sky with banks of mist, over gray-green ridges that fade into it with distance.
+
+Without one, the background is plain and the landscape is in starlight.
+They're named for the light rather than for places such as a desert or woods, since a place would suggest that the recording was made there.
+The color comes from the light and says nothing about the sound, so louder sounds are still the taller, brighter ridges.
+In dusk the line for the time being played is starlight, since the accent color would be lost on the ridges.
+The sky shows behind the preview on the page too, so opening the viewer feels like moving closer to the same scene.
 There it spans the whole width of the page and fades out at the top and bottom, since a box of darker sky around the landscape looked like a video waiting to be played.
-It suits a recording made in the dark, and without it the background is plain.
-The night sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
-A night sky with a horizon, which had to move as the view tilted, made turning feel unsteady.
-The landscape hides the night sky behind it, so no star shows through a quiet part and looks like a sound.
+The sky stays still however the landscape is turned, since the reader turns the landscape like something held in the hand rather than walking around it.
+A night sky with a horizon, which had to move as the view tilted, made turning feel unsteady, so dusk and mist have a soft glow and no horizon.
+The landscape hides the sky behind it, so no star shows through a quiet part and looks like a sound.
 
 A moment is named over the landscape only once the reader has heard its sound.
 A line grows up from the sound, and then the name fades in.
@@ -344,7 +352,7 @@ Every page has the same header (name, then WRITING / PHOTOGRAPHY in mono labels,
   Lately has an engraving of tonight's moon beside it.
 - At most one atmospheric moment per page.
   On the home page it is the dusk sky ending in low hills, with a few reeds and tufts of grass standing on them in silhouette.
-  On a recording's page and in its viewer it is the night sky, for a recording that has one.
+  On a recording's page and in its viewer it is the sky behind the landscape, for a recording that has one.
 - A generated glyph for each entry, drawn from its slug.
 - The moon's phases in the footer.
 - Notes in the right margin of a piece on wide screens, opened under the line on narrow ones.

@@ -1,4 +1,5 @@
 /** Draws a recording as a landscape that moves along with the sound, and lets the reader turn it and choose its frequencies. */
+import type { SkyName } from "@/utils/recording-skies";
 import {
   cameraFor,
   closestTo,
@@ -15,6 +16,7 @@ import type { FrequencyRange } from "./frequency-range";
 import { glided, glideShare, mix } from "./glide";
 import { readLoudness } from "./loudness";
 import type { LandscapeAction } from "./landscape-hint";
+import { lightUnder } from "./light";
 import { ARRIVAL_SECONDS, landscapeNames } from "./names";
 import { createRenderer, type Moment } from "./renderer";
 import { heardAge } from "./rise";
@@ -56,15 +58,16 @@ export async function startLandscape(
 ) {
   const view = viewer.querySelector<HTMLElement>("[data-landscape]")!;
   const seconds = Number(viewer.dataset.seconds);
-  const theme = getComputedStyle(view);
 
   const loudness = readLoudness(await createImageBitmap(spectrogram), seconds);
   const rounded = roundedLoudness(loudness);
-  const render = rendererFor(view.querySelector("canvas")!, rounded, seconds, {
-    ink: theme.color,
-    accent: theme.getPropertyValue("--accent"),
-    background: theme.getPropertyValue("--color-night-950"),
-  });
+  const render = rendererFor(
+    view.querySelector("canvas")!,
+    rounded,
+    seconds,
+    lightUnder(view.dataset.sky as SkyName | undefined),
+    getComputedStyle(view).getPropertyValue("--accent"),
+  );
   if (!render) return undefined;
 
   const frame = viewer.querySelector<HTMLElement>("[data-frame]")!;

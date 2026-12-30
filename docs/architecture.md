@@ -12,7 +12,7 @@ Notes open without a script.
 src/pages/                 one file per route: the home page, writing/, photography/ and recordings/ (each a
                            list and a page per entry), the archive and the 404 page, and files made when
                            the site is built: the favicons, the share images, a recording's audio,
-                           spectrogram and still landscapes, the night sky behind recordings' landscapes,
+                           spectrogram and still landscapes, the skies behind recordings' landscapes,
                            an image's stars and star details for its 3D view, the sky the trip in from
                            the ground starts from, the sitemap and robots.txt. The design specimen, the
                            page shells with sample content, the star check and the glyph explorer are
@@ -306,10 +306,10 @@ The landscape in `src/components/recordings/landscape/` reads its heights from t
 The page shows a still landscape, an image `still-landscape.ts` draws when the site is built, in one shape for wide screens and one for screens held upright.
 It's about twice as many pixels across as the page is wide, so it stays sharp on high-density screens.
 It does without WebGL what the moving landscape's shaders do, so opening the viewer shows the same drawing: `still-surface.ts` finds which sound shows at each pixel, and `still-landscape.ts` lights it.
-For a recording with a night sky, it also fills the landscape's dark parts, so no star shows through them.
+For a recording with a sky, it also fills the landscape's dark parts, so no star shows through them.
 A change to how the light is worked out has to be made both there and in `shaders.ts`; the numbers themselves are shared.
 `landscape-picture.ts` turns the drawing into the image.
-Drawing it takes many seconds in the dev server, so there `src/utils/remembered.ts` keeps each finished picture in memory, and the night sky's too, until the code that draws it changes or the server stops.
+Drawing it takes many seconds in the dev server, so there `src/utils/remembered.ts` keeps each finished picture in memory, and each sky's too, until the code that draws it changes or the server stops.
 The build doesn't use this, and draws every picture afresh.
 
 `recording-viewer.ts` shows what an address asks for and holds what the reader has chosen, `opened-from-page.ts` opens it from the preview, the moments and the links in the text, `player.ts` runs the controls, `timeline.ts` moves through the recording, `volume.ts` sets how loud it plays, and `viewer-address.ts` changes the page's address once the reader pauses.
@@ -327,8 +327,10 @@ It draws with WebGL2 and no library, one file for each job:
 - `depth-texture.ts` draws how far away everything is, which the shaders use to find the edges of the ridges; `depth-scale.ts` turns those depths into distances, and `outline-width.ts` narrows the outlines on small screens.
 - `rise.ts` sets how sounds rise from the ground at the front edge and at a whole recording's start, and how far through its rise a new sound is heard.
 - `smooth-clock.ts` follows the time being heard evenly, since the browser's own count of it stands still in some frames and jumps in others.
-- `night-sky.ts` draws the night sky behind it, with stars that `stars.ts` scatters, and `NightSky.astro` shows it in the viewer and behind the preview.
-  The build makes a picture of it, since Firefox draws its many shapes again in many frames and can't keep up with a drag.
+- `night-sky.ts`, `dusk-sky.ts` and `mist-sky.ts` draw the skies behind it, with stars that `stars.ts` scatters, and `SkyPicture.astro` shows one in the viewer and behind the preview.
+  `light.ts` holds the colors each sky lights the landscape with, and `sky-pictures.ts` lists how to draw each one.
+  To add a sky, name it in `src/utils/recording-skies.ts`, and the type check points to what else it needs.
+  The build makes a picture of each, since Firefox draws their many shapes again in many frames and can't keep up with a drag.
 - `time-shown.ts` finds which stretch of the recording it shows, from the whole down to the last few seconds played.
 - `glide.ts` turns it smoothly from one view to another, and `spring.ts` closes it in and zooms it out.
 - `room-to-turn.ts` pulls the view back as the reader turns the landscape, so its corners stay on the screen, and moves it closer again once they let go.

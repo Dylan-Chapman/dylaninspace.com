@@ -1,5 +1,7 @@
 /** Draws a whole recording as a still landscape, without a browser, for the preview on its page. */
-import { VIEWS } from "./camera";
+import { distancesOf, VIEWS } from "./camera";
+import { mix } from "./glide";
+import type { Light } from "./light";
 import { LOOK } from "./look";
 import type { Loudness } from "./loudness";
 import { outlineWidthIn } from "./outline-width";
@@ -12,6 +14,7 @@ import {
   EDGE_DIRECTIONS,
   EDGE_STRENGTH,
   FULLY_HEARD,
+  HAZE_BETWEEN,
   HIGHS_LIFT,
   LEVELS_OFF,
   OVERHEAD_CURVE,
@@ -63,15 +66,15 @@ export type PreviewShape = keyof typeof PREVIEW_SHAPES;
 
 /**
  * Red, green, blue and opacity for each pixel, from 0 to 255, row by row.
- * `ink` is the color of loud sounds, from 0 to 1. `background` fills the dark
- * parts, so nothing behind the drawing shows through them.
+ * With `solid`, the light's shadows fill the dark parts, so nothing behind the
+ * drawing shows through them.
  */
 export function stillLandscape(
   loudness: Loudness,
   seconds: number,
   { width, height, shownWidth }: Shape,
-  ink: readonly number[],
-  background?: readonly number[],
+  light: Light,
+  solid = false,
 ) {
   const large = { width: width * FINER, height: height * FINER };
   const every = Math.round(
@@ -82,29 +85,40 @@ export function stillLandscape(
   const outlineWidth =
     (outlineWidthIn(shownWidth, LOOK.outlineWidth) * large.width) / shownWidth;
   const edgesAt = edgeFinder(surface, large, outlineWidth);
-  const lightAt = soundLight(grid, seconds, stillView(width / height).size);
+  const { size, camera } = stillView(width / height);
+  const lightAt = soundLight(grid, seconds, size);
+  const { nearest, farthest } = distancesOf(camera, size);
+  const [bright, dim, quiet, shadow, haze] = [
+    light.bright,
+    light.dim,
+    light.quiet,
+    light.shadow,
+    light.haze.color,
+  ].map(rgbOf);
 
   const total = new Float32Array(width * height * 4);
   for (let pixel = 0; pixel < surface.nearness.length; pixel++) {
     if (surface.nearness[pixel] === 0) continue;
     const row = Math.floor(pixel / large.width);
     const column = pixel % large.width;
-    const { alpha, cool } = lightAt(
+    const { lit, cool } = lightAt(
       surface.frequency[pixel],
       surface.time[pixel],
       edgesAt(column, row),
     );
     const into =
       (Math.floor(row / FINER) * width + Math.floor(column / FINER)) * 4;
-    const solid = background
-      ? Math.max(alpha, solidAt(surface.frequency[pixel]))
-      : alpha;
+    const opacity = solid
+      ? Math.max(lit, solidAt(surface.frequency[pixel]))
+      : lit;
+    const away = (1 / surface.nearness[pixel] - nearest) / (farthest - nearest);
+    const hazy = light.haze.most * smoothstep(...HAZE_BETWEEN, away);
     for (let i = 0; i < 3; i++) {
-      total[into + i] +=
-        (ink[i] + (LOOK.coolColor[i] - ink[i]) * cool) * alpha +
-        (background?.[i] ?? 0) * (solid - alpha);
+      const tint = mix(mix(dim[i], bright[i], lit * lit), quiet[i], cool);
+      const seen = tint * lit + shadow[i] * (opacity - lit);
+      total[into + i] += mix(seen, haze[i] * opacity, hazy);
     }
-    total[into + 3] += solid;
+    total[into + 3] += opacity;
   }
 
   const drawing = new Uint8Array(total.length);
@@ -112,13 +126,17 @@ export function stillLandscape(
     const alpha = total[at + 3];
     for (let i = 0; i < 3; i++) {
       drawing[at + i] = Math.round(
-        (alpha ? total[at + i] / alpha : ink[i]) * 255,
+        (alpha ? total[at + i] / alpha : bright[i]) * 255,
       );
     }
     drawing[at + 3] = Math.round((alpha / FINER ** 2) * 255);
   }
   return drawing;
 }
+
+/** A color written like "#eee3d0" as its red, green and blue, from 0 to 1. */
+const rgbOf = (color: string) =>
+  [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
 
 const solidAt = (frequency: number) =>
   smoothstep(...SOLID_ENDS, endsAt(frequency));
@@ -165,7 +183,7 @@ function edgeFinder(
   };
 }
 
-/** Works out the light on a sound, as the moving landscape's shader does: how opaque it is, and how far it turns to the cool color. */
+/** Works out the light on a sound, as the moving landscape's shader does: how brightly it's lit, and how far it turns to the color of quiet sounds. */
 function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
   const [lampX, lampY, lampZ] = wayToLamp(VIEWS.front);
   const [readerX, readerY, readerZ] = wayToReader(VIEWS.front);
@@ -222,7 +240,7 @@ function soundLight(grid: SoundGrid, seconds: number, size: readonly number[]) {
     const outline = Math.min(1, edges.behind * LOOK.outline * bright * risen);
     const quiet = (1 - smoothstep(...COOL_BETWEEN, loud)) * (1 - outline);
     return {
-      alpha:
+      lit:
         (LIGHT_AT_ENDS + (1 - LIGHT_AT_ENDS) * ends) *
         (body + (1 - body) * outline),
       cool: LOOK.coolness * quiet,

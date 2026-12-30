@@ -1,9 +1,10 @@
 /** Draws a recording as a landscape with WebGL2: frequency across, time away from the reader, loudness as height. */
 import { program, rgbOf } from "@/utils/webgl";
-import type { Angles, HalfSize } from "./camera";
+import { distancesOf, type Angles, type HalfSize } from "./camera";
 import { depthScaleOf } from "./depth-scale";
 import { depthTexture } from "./depth-texture";
 import type { FrequencyRange } from "./frequency-range";
+import type { Light } from "./light";
 import { LOOK } from "./look";
 import { outlineWidthIn } from "./outline-width";
 import { CORNERS_PER_PIECE, FRAGMENT, POINTS_ACROSS, VERTEX } from "./shaders";
@@ -74,14 +75,13 @@ export function createRenderer(
   canvas: HTMLCanvasElement,
   rounded: Grid,
   seconds: number,
-  colors: { ink: string; accent: string; background: string },
+  light: Light,
+  accent: string,
 ) {
   const gl = canvas.getContext("webgl2", { antialias: true });
   if (!gl) return undefined;
   const { program: landscape, uniforms: at } = program(gl, VERTEX, FRAGMENT);
   gl.useProgram(landscape);
-  const ink = rgbOf(colors.ink);
-  const accent = rgbOf(colors.accent);
   const sounds = Array.from(
     { length: Math.floor(levelFor(seconds)) + 2 },
     (_, level) => soundTexture(gl, rounded, level),
@@ -91,7 +91,13 @@ export function createRenderer(
   gl.uniform1i(at("coarser"), COARSER);
   gl.uniform1i(at("depths"), DEPTHS);
   gl.uniform1f(at("seconds"), seconds);
-  gl.uniform3fv(at("background"), rgbOf(colors.background));
+  gl.uniform3fv(at("bright"), rgbOf(light.bright));
+  gl.uniform3fv(at("dim"), rgbOf(light.dim));
+  gl.uniform3fv(at("quiet"), rgbOf(light.quiet));
+  gl.uniform3fv(at("shadow"), rgbOf(light.shadow));
+  gl.uniform3fv(at("haze"), rgbOf(light.haze.color));
+  gl.uniform1f(at("mostHaze"), light.haze.most);
+  gl.uniform3fv(at("playingLine"), rgbOf(light.playingLine ?? accent));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.DEPTH_TEST);
@@ -139,6 +145,8 @@ export function createRenderer(
     gl.uniform1f(at("reach"), LINE_SOFTNESS * pixelRatio * 3);
     gl.uniform3fv(at("lampWay"), wayToLamp(angles));
     gl.uniform3fv(at("readerWay"), wayToReader(angles));
+    const { nearest, farthest } = distancesOf(camera, moment.size);
+    gl.uniform2f(at("distances"), nearest, farthest);
     gl.uniform1f(at("depthScale"), depthScaleOf(camera));
     gl.uniform1f(
       at("outlineWidth"),
@@ -146,7 +154,6 @@ export function createRenderer(
     );
 
     gl.uniform1i(at("isPlayingLine"), 0);
-    gl.uniform3fv(at("color"), ink);
     const drawSurface = () =>
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, POINTS_ACROSS * 2, columns);
     if (columns > 0 && width > 0 && height > 0) {
@@ -163,7 +170,6 @@ export function createRenderer(
     }
 
     gl.uniform1i(at("isPlayingLine"), 1);
-    gl.uniform3fv(at("color"), accent);
     gl.drawArrays(gl.TRIANGLES, 0, (POINTS_ACROSS - 1) * CORNERS_PER_PIECE);
   };
 }

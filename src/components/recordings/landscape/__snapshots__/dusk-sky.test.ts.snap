@@ -1,0 +1,160 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`draws the dusk as in its snapshot 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="1440">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#1a2036" stop-opacity="1"/><stop offset="0.2" stop-color="#262f4d" stop-opacity="1"/><stop offset="0.36" stop-color="#4a4a68" stop-opacity="1"/><stop offset="0.48" stop-color="#73586a" stop-opacity="1"/><stop offset="0.62" stop-color="#4d4158" stop-opacity="1"/><stop offset="0.8" stop-color="#262639" stop-opacity="1"/><stop offset="1" stop-color="#141722" stop-opacity="1"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#e39a6e" stop-opacity="0.75"/><stop offset="0.35" stop-color="#cf7f63" stop-opacity="0.45"/><stop offset="0.7" stop-color="#a8637a" stop-opacity="0.14"/><stop offset="1" stop-color="#a8637a" stop-opacity="0"/></radialGradient>
+<radialGradient id="cloud"><stop offset="0" stop-color="#8d7d95" stop-opacity="0.16"/><stop offset="1" stop-color="#8d7d95" stop-opacity="0"/></radialGradient>
+<radialGradient id="lit-cloud"><stop offset="0" stop-color="#e9a585" stop-opacity="0.22"/><stop offset="0.5" stop-color="#d98b6f" stop-opacity="0.1"/><stop offset="1" stop-color="#d98b6f" stop-opacity="0"/></radialGradient>
+<linearGradient id="star-fade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="high"><rect width="100%" height="489.6" fill="url(#star-fade)"/></mask>
+</defs>
+<rect width="100%" height="100%" fill="url(#sky)"/>
+<ellipse cx="1036.8" cy="720" rx="1785.6" ry="388.8" fill="url(#glow)"/>
+<g mask="url(#high)"><path d="
+M164.96 269.74h0
+M2125.01 165.09h0
+M79.66 113.59h0
+M1947.03 210.95h0
+M1928.01 274.43h0
+M388.46 484.12h0
+M1114.13 404.92h0
+M1281.8 409.74h0
+M418.41 245.77h0
+M2642.72 277.06h0
+M1029.9 286.93h0
+M1719.36 264.07h0
+M532.69 271.1h0
+M1680.37 52.03h0
+M1404.56 158.51h0
+M1205.58 303.49h0
+M2271.55 338.11h0
+M2840.6 127.42h0
+M2506.93 52.23h0
+M364.59 251.07h0
+M1691.18 420.37h0
+M1386.41 476.32h0
+M590.81 169.21h0
+M1453.34 233.87h0
+M1336.15 451.28h0
+M1009.31 21.14h0
+M2509.14 168.66h0
+M2398.5 435.86h0
+M1606.98 301.05h0
+M1882.46 308.34h0
+M1720.79 85.96h0
+M2066.4 153.87h0
+M1521.92 350.5h0
+M2702.97 478.77h0
+M2796.87 471.2h0
+M1616.16 237.16h0
+M2485.6 101.06h0
+M721.8 188.74h0
+M2749.64 461.69h0
+M2393.54 21.35h0
+M1705.63 269.81h0
+M2550.08 256.17h0
+M447.16 136.03h0
+M2522.28 401.46h0
+M484.72 172.25h0
+M1839.37 449.2h0
+M1992.99 74.19h0
+M663.21 16.14h0
+M1503.02 142.59h0
+M2307.28 422.9h0
+M485.26 281.14h0
+M1874.58 43.99h0
+M2772.65 124.76h0
+M831.83 333.29h0
+M2472.07 394.56h0
+M1247.15 93.69h0
+M1206.54 412.94h0
+M312.83 197.06h0
+M2879.57 473.36h0
+M49.64 16.85h0
+M1475.13 222.45h0
+M1384.61 79.06h0
+M1601.83 460.47h0
+M2319.18 220.19h0
+M2175.13 298.87h0
+M676.59 168.42h0
+M2855.68 69.3h0
+M2791.56 110.81h0
+M1962.04 264.15h0
+M2816.17 186.09h0
+M2346.08 179.84h0
+M1087 194.85h0
+M325.19 419.89h0
+M2680.17 4.36h0
+M467.82 433.3h0
+M359.92 155.35h0
+M2203.66 449.03h0
+M1298.74 395.69h0
+M691.08 72.96h0
+M2294.73 253.15h0
+M2576.11 436.89h0" stroke="#eee3d0" stroke-linecap="round" stroke-width="2.08" opacity="0.35"/>
+<path d="
+M1828.14 250.19h0
+M1752.02 294.22h0
+M189.73 266.24h0
+M2800.18 37.67h0
+M708.69 241.47h0
+M135.85 398.66h0
+M431.78 138.54h0
+M2639.24 244.32h0
+M303.25 273.64h0
+M546.28 220.39h0
+M330.61 170.37h0
+M1623.73 310.65h0
+M1997.26 71.83h0
+M836.62 72.23h0
+M2265.71 65.68h0
+M811.01 459.74h0
+M378.45 155.48h0
+M2821.21 382.4h0
+M877.18 111.5h0
+M2463.16 214.75h0
+M2450.1 232.74h0
+M2322.47 380.37h0
+M2159.17 414.26h0
+M2009.6 460.97h0
+M913.21 393.3h0
+M1097.99 360.31h0
+M2869.41 236.45h0
+M2011.34 425.02h0
+M1962.1 211.42h0
+M65.35 273.1h0
+M1342.13 59.53h0
+M1544.82 178.89h0
+M2813.41 79.24h0
+M2693.33 11.35h0
+M1515.19 213.25h0" stroke="#eee3d0" stroke-linecap="round" stroke-width="2.72" opacity="0.55"/>
+<path d="
+M2522.03 406.92h0
+M2346.89 306.75h0
+M79.72 176.49h0
+M2354.74 325.48h0
+M1165.15 438.02h0
+M1423.56 83.04h0
+M493.29 63.65h0
+M1208.23 316.53h0
+M413.33 145.83h0
+M2172.76 371.03h0
+M2080.44 370.78h0
+M468.25 259.84h0" stroke="#eee3d0" stroke-linecap="round" stroke-width="3.52" opacity="0.8"/>
+<path d="
+M224.03 122.3h0
+M1047.52 172.43h0
+M2219.06 128.59h0" stroke="#eee3d0" stroke-linecap="round" stroke-width="4.8" opacity="0.95"/></g>
+<ellipse cx="410.49" cy="576.72" rx="202.29" ry="17.78" fill="url(#lit-cloud)"/><ellipse cx="296.77" cy="574.51" rx="241.29" ry="31.43" fill="url(#lit-cloud)"/><ellipse cx="489.63" cy="572.55" rx="171.05" ry="18.26" fill="url(#lit-cloud)"/><ellipse cx="357.86" cy="592.28" rx="347.7" ry="22.45" fill="url(#lit-cloud)"/>
+<ellipse cx="789.13" cy="518.69" rx="218.51" ry="23.71" fill="url(#lit-cloud)"/><ellipse cx="322.06" cy="515.77" rx="151.42" ry="14.08" fill="url(#lit-cloud)"/><ellipse cx="512.39" cy="545.63" rx="181.11" ry="27.54" fill="url(#lit-cloud)"/><ellipse cx="523.25" cy="557.24" rx="322.79" ry="22.16" fill="url(#lit-cloud)"/><ellipse cx="693.79" cy="530.17" rx="298.06" ry="12.95" fill="url(#lit-cloud)"/><ellipse cx="652" cy="516.45" rx="247.34" ry="13.37" fill="url(#lit-cloud)"/>
+<ellipse cx="721.95" cy="463.65" rx="357.67" ry="26.21" fill="url(#lit-cloud)"/><ellipse cx="1049.97" cy="452.29" rx="162.53" ry="22.05" fill="url(#lit-cloud)"/><ellipse cx="870.64" cy="459.85" rx="238.34" ry="17.51" fill="url(#lit-cloud)"/><ellipse cx="599.99" cy="474.93" rx="175.52" ry="21.45" fill="url(#lit-cloud)"/><ellipse cx="749.7" cy="478.04" rx="336.18" ry="26.33" fill="url(#lit-cloud)"/>
+<ellipse cx="946.21" cy="471.11" rx="191.14" ry="13.05" fill="url(#lit-cloud)"/><ellipse cx="904.13" cy="478.93" rx="345.18" ry="22.57" fill="url(#lit-cloud)"/><ellipse cx="976.18" cy="498.25" rx="304.65" ry="29.59" fill="url(#lit-cloud)"/><ellipse cx="1229.29" cy="488.75" rx="219.66" ry="26.63" fill="url(#lit-cloud)"/><ellipse cx="906.25" cy="455.6" rx="282.79" ry="13.24" fill="url(#lit-cloud)"/>
+<ellipse cx="1336.55" cy="562.56" rx="210.94" ry="15.64" fill="url(#lit-cloud)"/><ellipse cx="1289.42" cy="596.44" rx="169.45" ry="27.05" fill="url(#lit-cloud)"/><ellipse cx="1337.97" cy="587.16" rx="308.85" ry="25.62" fill="url(#lit-cloud)"/><ellipse cx="1145.48" cy="587.92" rx="300.75" ry="27.5" fill="url(#lit-cloud)"/>
+<ellipse cx="2006.6" cy="338.53" rx="214.52" ry="30.41" fill="url(#cloud)"/><ellipse cx="1753.03" cy="300.16" rx="375.32" ry="21.33" fill="url(#cloud)"/><ellipse cx="1547.83" cy="297.65" rx="333.2" ry="27.45" fill="url(#cloud)"/><ellipse cx="1910.21" cy="303.94" rx="238.83" ry="30.04" fill="url(#cloud)"/>
+<ellipse cx="2427.13" cy="435.9" rx="342.77" ry="28.28" fill="url(#lit-cloud)"/><ellipse cx="2019.5" cy="437.82" rx="235.87" ry="23.11" fill="url(#lit-cloud)"/><ellipse cx="1988.81" cy="475.96" rx="297.14" ry="27.26" fill="url(#lit-cloud)"/><ellipse cx="2312.25" cy="442.9" rx="167.79" ry="25.43" fill="url(#lit-cloud)"/><ellipse cx="2069.6" cy="463.53" rx="143.32" ry="20.74" fill="url(#lit-cloud)"/><ellipse cx="2376.93" cy="433.41" rx="239.9" ry="17.85" fill="url(#lit-cloud)"/>
+<ellipse cx="2298.97" cy="610.89" rx="189.78" ry="16.89" fill="url(#lit-cloud)"/><ellipse cx="2403.97" cy="630.43" rx="354.7" ry="31.06" fill="url(#lit-cloud)"/><ellipse cx="2029.27" cy="623.24" rx="210.01" ry="28.52" fill="url(#lit-cloud)"/><ellipse cx="2187.36" cy="630.79" rx="304.62" ry="32.96" fill="url(#lit-cloud)"/><ellipse cx="2427.84" cy="593.68" rx="190.34" ry="30.38" fill="url(#lit-cloud)"/><ellipse cx="2112.62" cy="600.68" rx="280.42" ry="32.98" fill="url(#lit-cloud)"/><ellipse cx="2202.38" cy="614.16" rx="344.13" ry="29.27" fill="url(#lit-cloud)"/>
+<ellipse cx="2472.48" cy="336.62" rx="173.14" ry="21.62" fill="url(#cloud)"/><ellipse cx="2720.79" cy="326.04" rx="335.26" ry="18.26" fill="url(#cloud)"/><ellipse cx="2521.44" cy="349.97" rx="336.16" ry="19.92" fill="url(#cloud)"/><ellipse cx="2437.33" cy="331.89" rx="173.87" ry="18.74" fill="url(#cloud)"/><ellipse cx="2529.47" cy="363.12" rx="285.15" ry="27.82" fill="url(#cloud)"/><ellipse cx="2412.01" cy="353.7" rx="227.39" ry="19.31" fill="url(#cloud)"/>
+</svg>"
+`;

@@ -26,8 +26,6 @@ export const LOOK = {
   lampFrom: -110,
   /** How high the lamp is, from 0 at the ground to 1 straight overhead. */
   lampHeight: 0.3,
-  /** How far quieter sounds turn from the text's color to the cool one, from 0 to 1. */
+  /** How far quieter sounds turn to their own color, from 0 to 1. */
   coolness: 0.5,
-  /** Red, green and blue, from 0 to 1. */
-  coolColor: [0.6, 0.68, 0.92],
 } as const;

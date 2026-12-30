@@ -19,8 +19,9 @@ What Dylan has said is under "Agreed".
   A drawing that moves feels natural in the sky and odd on paper.
 - The recording is drawn as a 3D landscape by default, over a timeline, a small, flat drawing of the whole recording.
   It replaced a flat close view, which mostly repeated the timeline at a larger size.
-- The drawing stays in plain starlight.
-  Color was tried on a real recording, and it took away from the drawing's elegance.
+- Color never stands for something in the sound.
+  That was tried on a real recording, and it took away from the drawing's elegance.
+  The light of a dusk or misty sky can color the whole landscape, though.
 - The spectrogram is drawn from the recorder's WAV rather than from the compressed copy.
   Compression removes some of the highest and quietest sounds, and at a low bitrate it also blurs loud notes: the whistles in the sample have faint halos.
   One script makes the compressed copy and draws the spectrogram, so both come from the same part of the same file.

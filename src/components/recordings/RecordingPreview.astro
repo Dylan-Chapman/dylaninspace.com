@@ -6,8 +6,9 @@
  * own player.
  */
 import Play from "@lucide/astro/icons/play";
+import type { SkyName } from "@/utils/recording-skies";
 import { PREVIEW_SHAPES } from "./landscape/still-landscape";
-import NightSky from "./landscape/NightSky.astro";
+import SkyPicture from "./landscape/SkyPicture.astro";
 import FlatSpectrogram from "./FlatSpectrogram.astro";
 
 interface Props {
@@ -17,24 +18,19 @@ interface Props {
   spectrogram: string;
   /** The addresses of the still landscape, in a shape for wide screens and one for screens held upright. */
   drawings: { wide: string; narrow: string };
-  /** Puts a night sky behind the landscape, fading into the page above and below it. */
-  "night-sky"?: boolean;
+  /** The sky behind the landscape, fading into the page above and below it. */
+  sky?: SkyName;
 }
 
-const {
-  audio,
-  spectrogram,
-  drawings,
-  "night-sky": nightSky = false,
-} = Astro.props;
+const { audio, spectrogram, drawings, sky } = Astro.props;
 const { wide, narrow } = PREVIEW_SHAPES;
 ---
 
 <section class="relative" aria-label="Recording">
   {/* It starts at the header, so no star sits beside its links, and ends behind the top of the paper. */}
-  {nightSky && (
+  {sky && (
     <div class="pointer-events-none absolute inset-x-0 -top-10 -bottom-48 md:-top-14 -z-10 overflow-hidden mask-t-from-[calc(100%-10rem)] mask-b-from-[calc(100%-12rem)] noscript:hidden">
-      <NightSky />
+      <SkyPicture sky={sky} />
     </div>
   )}
   <div class="landscape:page-width">

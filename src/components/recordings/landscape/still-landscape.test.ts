@@ -1,13 +1,23 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { Loudness } from "./loudness";
 import { onScreen } from "./camera";
+import type { Light } from "./light";
 import { stillLandscape } from "./still-landscape";
 import { stillView } from "./still-surface";
 import { endsAt, heightOf } from "./surface";
 
+// Drawing is slow while every other test file runs too.
+vi.setConfig({ testTimeout: 30_000 });
+
 const SECONDS = 10;
 const SHAPE = { width: 200, height: 160, shownWidth: 200 };
-const INK = [1, 0.9, 0.8];
+const LIGHT: Light = {
+  bright: "#ffe6cc",
+  dim: "#ffe6cc",
+  quiet: "#99adeb",
+  shadow: "#000080",
+  haze: { color: "#00ff00", most: 0 },
+};
 const [COLUMNS, ROWS] = [100, 100];
 
 interface Sound {
@@ -70,7 +80,23 @@ function topOf({ at, frequency, loud }: Sound) {
 }
 
 const draw = (...sounds: Sound[]) =>
-  stillLandscape(recordingOf(sounds), SECONDS, SHAPE, INK);
+  stillLandscape(recordingOf(sounds), SECONDS, SHAPE, LIGHT);
+
+/** The colors and the opacity of the pixel a few below the top of a sound's ridge. */
+function colorOf(sound: Sound, light: Light) {
+  const { left, top } = topOf(sound);
+  const [row, column] = [top * SHAPE.height + 3, left * SHAPE.width];
+  const pixel = Math.round(row) * SHAPE.width + Math.round(column);
+  const drawing = stillLandscape(
+    recordingOf([sound]),
+    SECONDS,
+    SHAPE,
+    light,
+    true,
+  );
+  const [red, green, blue] = drawing.subarray(pixel * 4);
+  return { red, green, blue };
+}
 
 it("draws a sound as a bright ridge", () => {
   const top = topOf(early);
@@ -100,19 +126,12 @@ it("leaves the sky above the landscape empty", () => {
   expect(rows.filter((_, i) => i % 4 === 3).every((a) => a === 0)).toBe(true);
 });
 
-it("fills silent ground with the background, hiding what's behind it", () => {
+it("fills silent ground with the shadows' color, hiding what's behind it", () => {
   const { left, top } = topOf({ ...early, loud: 0 });
   const [row, column] = [top * SHAPE.height, left * SHAPE.width];
   const ground = (Math.round(row) * SHAPE.width + Math.round(column)) * 4;
   const [blue, opacity] = [ground + 2, ground + 3];
-  const background = [0, 0, 0.5];
-  const solid = stillLandscape(
-    recordingOf([]),
-    SECONDS,
-    SHAPE,
-    INK,
-    background,
-  );
+  const solid = stillLandscape(recordingOf([]), SECONDS, SHAPE, LIGHT, true);
   const ownLight = draw()[opacity];
   expect(ownLight).toBeLessThan(128);
   expect(solid[opacity]).toBe(255);
@@ -127,7 +146,7 @@ it("shows silent ground clearly, but much fainter than a sound", () => {
   expect(ground).toBeLessThan(lightNear(draw(early), topOf(early)) / 3);
 });
 
-it("draws loud sounds in the ink's color and quiet ones cooler", () => {
+it("draws loud sounds in the bright color and quiet ones cooler", () => {
   const blueShare = (sound: Sound) => {
     const { left, top } = topOf(sound);
     const [row, column] = [top * SHAPE.height + 3, left * SHAPE.width];
@@ -136,6 +155,25 @@ it("draws loud sounds in the ink's color and quiet ones cooler", () => {
     return blue / red;
   };
   const wide = { ...early, reach: 0.15 };
-  expect(blueShare({ ...wide, loud: 1 })).toBeCloseTo(INK[2] / INK[0], 1);
+  expect(blueShare({ ...wide, loud: 1 })).toBeCloseTo(0.8, 1);
   expect(blueShare({ ...wide, loud: 0.3 })).toBeGreaterThan(1);
+});
+
+it("fades what's far away into the haze, and leaves what's near clear", () => {
+  const hazy = { ...LIGHT, haze: { color: "#00ff00", most: 1 } };
+  const greener = (at: number) => {
+    const sound = { ...later, at };
+    const { red, green } = colorOf(sound, hazy);
+    return green - red;
+  };
+  expect(greener(1)).toBeGreaterThan(greener(5) + 40);
+  expect(greener(9)).toBeLessThan(20);
+});
+
+it("turns faintly lit parts to the dim color, and leaves the brightest alone", () => {
+  const dimRed = { ...LIGHT, dim: "#ff0000" };
+  const faint = { ...later, loud: 0.3 };
+  const greenLost = (sound: Sound) =>
+    1 - colorOf(sound, dimRed).green / colorOf(sound, LIGHT).green;
+  expect(greenLost(faint)).toBeGreaterThan(greenLost(later));
 });
