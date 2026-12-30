@@ -25,8 +25,11 @@ export function litLandscape({ loudness, seconds, sky }: Sound, shape: Shape) {
   return sharp(drawing, { raw: { width, height, channels: 4 } });
 }
 
-/** Tells apart pictures of different recordings, or of one drawn another way. */
-export const pictureKey = ({ loudness, ...rest }: Sound) =>
+/** Tells apart pictures of different recordings, and of one drawn another way, such as in another shape. */
+export const pictureKey = <Picture extends Sound>({
+  loudness,
+  ...rest
+}: Picture) =>
   JSON.stringify([
     createHash("sha256").update(loudness.values).digest("hex"),
     loudness.columns,

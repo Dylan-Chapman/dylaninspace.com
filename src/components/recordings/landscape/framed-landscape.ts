@@ -10,21 +10,21 @@ export const FRAMED_SIZE = { width: 960, height: 468 };
 
 const LANDSCAPE = { width: 960, height: 375, shownWidth: 304 };
 
-// Matched by eye, so the stars still show at the size of the list's pictures.
-const SKY_ENLARGED = 2.5;
+// Matched by eye, so the stars still show at the size of the list's pictures
+// and the Milky Way crosses the open sky above the ridges.
+const STARRY_PIECE = { left: 1960, enlarged: 2 };
 
-/** The top middle of a sky with stars, enlarged. */
-function enlarged(svg: string, skyWidth: number) {
+/** A piece from the top of a sky with stars, enlarged. */
+function starryPiece(svg: string) {
   const { width, height } = FRAMED_SIZE;
-  const [across, down] = [width / SKY_ENLARGED, height / SKY_ENLARGED];
-  const left = (skyWidth - across) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} 0 ${across} ${down}">${svg}</svg>`;
+  const { left, enlarged } = STARRY_PIECE;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} 0 ${width / enlarged} ${height / enlarged}">${svg}</svg>`;
 }
 
 const skyBehind = remembered(
   async (sky: SkyName) => {
-    const { draw, fit, size } = SKY_PICTURES[sky];
-    const svg = fit === "own-size" ? enlarged(draw(), size.width) : draw();
+    const { draw, fit } = SKY_PICTURES[sky];
+    const svg = fit === "own-size" ? starryPiece(draw()) : draw();
     return sharp(Buffer.from(svg))
       .resize({ ...FRAMED_SIZE, fit: "cover" })
       .png()
