@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { patchPastEnd } from "../src/utils/damping.ts";
 import { clockTime } from "../src/utils/format.ts";
 import { secondsIn } from "./recording/clock.ts";
 import { dampedWav } from "./recording/damped-wav.ts";
@@ -39,7 +40,8 @@ if (path.resolve(source) === path.resolve(audio)) {
 
 const patches = isNew ? [] : patchesIn(folder);
 const original = [...part, "-i", source, "-map", "0:a:0"];
-const damped = patches.length > 0 ? dampedWav(original, patches) : undefined;
+const damped =
+  patches.length > 0 ? dampedWav(source, original, patches) : undefined;
 const input = damped ? ["-i", "-"] : original;
 const decoded = run(
   "ffmpeg",
@@ -48,6 +50,12 @@ const decoded = run(
 );
 const samples = new Float32Array(new Uint8Array(decoded).buffer);
 if (samples.length === 0) fail(`${source} ends before that part starts.`);
+const late = patchPastEnd(patches, samples.length / SAMPLE_RATE);
+if (late) {
+  fail(
+    `The entry has a patch of damping from ${late.from} s, but this part is only ${(samples.length / SAMPLE_RATE).toFixed(1)} s long. Move the patch or take it out.`,
+  );
+}
 
 fs.mkdirSync(folder, { recursive: true });
 

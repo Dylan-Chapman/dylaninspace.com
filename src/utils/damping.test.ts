@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dampingNote, decibelsDown, type Patch } from "./damping";
+import { dampingNote, decibelsDown, patchPastEnd, type Patch } from "./damping";
 import { heightOfFrequency } from "./frequency-scale";
 
 const SECONDS = 46;
@@ -65,6 +65,13 @@ it("says what was turned down, how far and where", () => {
     noteOn(highway, truck),
     noteOn({ ...highway, low: 2000, high: 16_000 }),
     noteOn({ ...highway, high: 16_000 }),
+    noteOn({ ...highway, high: 100 }, { ...highway, low: 5000, high: 6000 }),
+    noteOn(
+      { ...truck, low: 300, high: 400 },
+      truck,
+      { ...truck, low: 1000, high: 2000 },
+      { ...truck, low: 9000, high: 16_000 },
+    ),
   ]).toMatchInlineSnapshot(`
     [
       "Distant highway turned down by up to 8 dB, below 1.1 kHz",
@@ -72,6 +79,20 @@ it("says what was turned down, how far and where", () => {
       "Distant highway turned down by up to 12 dB, below 1.1 kHz",
       "Distant highway turned down by up to 8 dB, above 2.0 kHz",
       "Distant highway turned down by up to 8 dB, at all frequencies",
+      "Distant highway turned down by up to 8 dB, below 100 Hz and from 5.0 kHz to 6.0 kHz",
+      "Distant highway turned down by up to 6 dB, from 100 Hz to 400 Hz, from 1.0 kHz to 2.0 kHz, and above 9.0 kHz",
     ]
   `);
+});
+
+it("finds a patch that starts once the recording is over", () => {
+  expect(patchPastEnd([highway, truck], SECONDS)).toBeUndefined();
+  expect(patchPastEnd([highway, truck], 30)).toBe(truck);
+});
+
+it("counts only the part of a patch that's in the recording", () => {
+  const lateFade = { ...highway, from: 40, to: 80, fade: 1 };
+  expect(
+    dampingNote({ sound: "Truck", patches: [lateFade] }, SECONDS),
+  ).toContain("up to 1.5 dB");
 });

@@ -89,15 +89,33 @@ export function decibelsDown(patches: Patch[], seconds: number) {
     );
 }
 
+/** The first patch that would do nothing, since the recording ends before it starts. */
+export const patchPastEnd = (patches: Patch[], seconds: number) =>
+  patches.find(({ from }) => from >= seconds);
+
 /** What the recording's page says about it, such as "Distant highway turned down by up to 8 dB, below 1.1 kHz". */
 export function dampingNote({ sound, patches }: Damping, seconds: number) {
   const most = Math.round(mostDecibels(patches, seconds) * 2) / 2;
-  const low = Math.min(...patches.map((patch) => patch.low));
-  const high = Math.max(...patches.map((patch) => patch.high));
-  return `${sound} turned down by up to ${most} dB, ${frequenciesBetween(low, high)}`;
+  const where = joined(patches).map(frequenciesIn);
+  return `${sound} turned down by up to ${most} dB, ${inWords.format(where)}`;
 }
 
-function frequenciesBetween(low: number, high: number) {
+const inWords = new Intl.ListFormat("en-US");
+
+type Range = Pick<Patch, "low" | "high">;
+
+/** The ranges of frequencies the patches cover, from the lowest up, with those that overlap or touch as one. */
+function joined(patches: Patch[]) {
+  const ranges: Range[] = [];
+  for (const { low, high } of patches.toSorted((a, b) => a.low - b.low)) {
+    const below = ranges.at(-1);
+    if (below && low <= below.high) below.high = Math.max(below.high, high);
+    else ranges.push({ low, high });
+  }
+  return ranges;
+}
+
+function frequenciesIn({ low, high }: Range) {
   const [fromLowest, toHighest] = [low <= LOWEST_HERTZ, high >= HIGHEST_HERTZ];
   if (fromLowest && toHighest) return "at all frequencies";
   if (fromLowest) return `below ${formatFrequency(high)}`;
@@ -112,7 +130,7 @@ function mostDecibels(patches: Patch[], seconds: number) {
   let most = Math.max(
     ...patches.map(({ from, to, low, high }) =>
       down(
-        (from + to) / 2,
+        (from + Math.min(to, seconds)) / 2,
         (heightOfFrequency(low) + heightOfFrequency(high)) / 2,
       ),
     ),

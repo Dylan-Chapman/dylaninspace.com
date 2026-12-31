@@ -96,8 +96,13 @@ export function patchBetween(
   reach: Spot,
   seconds: number,
 ): Patch {
-  const from = snapped(Math.min(a.across, b.across), reach.across);
-  const low = snapped(Math.min(a.up, b.up), reach.up);
+  // Leaves room for the smallest patch when both corners are at the far edge.
+  const farthest = 1 - SMALLEST;
+  const from = Math.min(
+    farthest,
+    snapped(Math.min(a.across, b.across), reach.across),
+  );
+  const low = Math.min(farthest, snapped(Math.min(a.up, b.up), reach.up));
   const to = snapped(Math.max(a.across, b.across), reach.across);
   const high = snapped(Math.max(a.up, b.up), reach.up);
   return withEdges({ from, to, low, high, ...NEW_PATCH }, seconds, {
@@ -117,8 +122,10 @@ function withEdges(
   seconds: number,
   { from, to, low, high }: Record<Edge, number>,
 ): Patch {
-  const time = (share: number) =>
-    Math.min(seconds, Math.round(share * seconds * 10) / 10);
+  // In tenths of a second, and at least one apart however short the recording.
+  const tenths = (share: number) => Math.round(share * seconds * 10);
+  const start = clamp(tenths(from), 0, Math.ceil(seconds * 10) - 1);
+  const end = Math.max(tenths(to), start + 1);
   const hertz = (height: number) =>
     clamp(
       Math.round(frequencyAtHeight(height) / 10) * 10,
@@ -127,8 +134,8 @@ function withEdges(
     );
   return {
     ...patch,
-    from: Math.max(0, time(from)),
-    to: Math.max(time(to), 0.1),
+    from: start / 10,
+    to: Math.min(seconds, end / 10),
     low: hertz(low),
     high: hertz(high),
   };

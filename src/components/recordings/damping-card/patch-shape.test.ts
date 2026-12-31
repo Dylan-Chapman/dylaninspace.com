@@ -69,6 +69,29 @@ describe("dragging a patch", () => {
   });
 });
 
+it.each([
+  ["right", spot(40, 1000), spot(39.9, 300)],
+  ["left", spot(0, 1000), spot(0.1, 300)],
+  ["top", spot(10, 16_000), spot(20, 15_800)],
+  ["bottom", spot(10, 50), spot(20, 55)],
+])(
+  "gives a patch drawn along the %s edge some length and height",
+  (_, a, b) => {
+    const { from, to, low, high } = patchBetween(a, b, REACH, SECONDS);
+    expect(from).toBeLessThan(to);
+    expect(low).toBeLessThan(high);
+  },
+);
+
+it("gives a patch some length in a recording of a few seconds", () => {
+  for (let across = 0; across <= 1; across += 0.01) {
+    const place = { across, up: 0.5 };
+    const { from, to } = patchBetween(place, place, REACH, 6.04);
+    expect(from).toBeLessThan(to);
+    expect(to).toBeLessThanOrEqual(6.04);
+  }
+});
+
 it("draws the same new patch from either corner", () => {
   const corners = [spot(5, 100), spot(12, 1000)] as const;
   const drawn = patchBetween(...corners, REACH, SECONDS);

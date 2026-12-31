@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
 import type { Loudness } from "@/components/recordings/landscape/loudness";
+import { patchPastEnd } from "@/utils/damping";
 import { clockTime } from "@/utils/format";
 import {
   audioFingerprint,
@@ -44,6 +45,12 @@ export function filesOf({ id, data, filePath }: Recording) {
   if (late) {
     throw new Error(
       `${id}: the moment "${late.label}" is at ${late.at} s, but the recording is ${saved.seconds} s long.`,
+    );
+  }
+  const latePatch = patchPastEnd(data.damping?.patches ?? [], saved.seconds);
+  if (latePatch) {
+    throw new Error(
+      `${id}: a patch of damping starts at ${latePatch.from} s, but the recording is ${saved.seconds} s long.`,
     );
   }
   return {
