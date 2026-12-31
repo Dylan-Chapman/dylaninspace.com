@@ -27,6 +27,7 @@ const devTools = {
   "The outline editor": "data-outline-editor",
   "The sky lookup": "data-sky-lookup",
   "The moment picker": "data-moment-picker",
+  "The damping card": "data-damping-card",
 };
 const pagesAndScripts = fs
   .readdirSync(built, { recursive: true, encoding: "utf-8" })

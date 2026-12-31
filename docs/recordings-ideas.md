@@ -134,6 +134,7 @@ What to borrow from each is a suggestion, not a decision.
   Two channels mostly give only left and right, and the difference in phase is ambiguous at high frequencies when the microphones are spaced apart.
 - **Selecting and removing regions of any shape**, left out.
   It leaves artifacts that can be heard, and it feels like an editor rather than a page.
+  Dylan can turn sounds down gently before publishing, though, with the dev server's "Damping" switch.
 
 ## Rules that apply
 

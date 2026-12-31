@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import type { Patch } from "../../src/utils/damping.ts";
 import { heightOfFrequency } from "../../src/utils/frequency-scale.ts";
 import {
   audioFingerprint,
@@ -25,13 +26,15 @@ const RUMBLE_HERTZ = 300;
 
 /**
  * Draws it from the sound before compression, in one channel of `SAMPLE_RATE`
- * samples a second. `audio` is the compressed copy the site plays. Returns how
- * long the recording is, in seconds.
+ * samples a second. `audio` is the compressed copy the site plays, and
+ * `patches` is what was turned down in both. Returns how long the recording is,
+ * in seconds.
  */
 export async function saveSpectrogram(
   folder: string,
   samples: Float32Array,
   audio: string,
+  patches: Patch[] = [],
 ) {
   const length = samples.length / SAMPLE_RATE;
   const columns = Math.min(
@@ -52,6 +55,7 @@ export async function saveSpectrogram(
   const details: SpectrogramDetails = {
     seconds: Math.round(length * 1000) / 1000,
     audio: audioFingerprint(fs.readFileSync(audio)),
+    ...(patches.length > 0 && { patches }),
   };
   fs.writeFileSync(
     path.join(folder, SPECTROGRAM_DETAILS_FILE),

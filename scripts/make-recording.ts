@@ -8,14 +8,17 @@
  * Leave out --from to start at the beginning, and --to to go on to the end.
  * Run it again to choose another part; an index.mdx that exists is never
  * changed, and neither is the WAV. A folder such as samples/recordings/creek
- * works in place of the name. It needs ffmpeg installed, but building the site
- * doesn't.
+ * works in place of the name. When the entry has `damping`, its patches are
+ * turned down in both the audio and the spectrogram. It needs ffmpeg
+ * installed, but building the site doesn't.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { clockTime } from "../src/utils/format.ts";
 import { secondsIn } from "./recording/clock.ts";
+import { dampedWav } from "./recording/damped-wav.ts";
+import { patchesIn } from "./recording/entry-damping.ts";
 import { newEntry } from "./recording/new-entry.ts";
 import { saveSpectrogram, SAMPLE_RATE } from "./recording/save-spectrogram.ts";
 import { readEntry } from "./shared/entry.ts";
@@ -34,17 +37,15 @@ if (path.resolve(source) === path.resolve(audio)) {
   fail(`${source} is the copy the site plays. Give the original instead.`);
 }
 
-const input = [...part, "-i", source, "-map", "0:a:0"];
-const decoded = run("ffmpeg", [
-  ...input,
-  "-ac",
-  "1",
-  "-ar",
-  String(SAMPLE_RATE),
-  "-f",
-  "f32le",
-  "-",
-]);
+const patches = isNew ? [] : patchesIn(folder);
+const original = [...part, "-i", source, "-map", "0:a:0"];
+const damped = patches.length > 0 ? dampedWav(original, patches) : undefined;
+const input = damped ? ["-i", "-"] : original;
+const decoded = run(
+  "ffmpeg",
+  [...input, "-ac", "1", "-ar", String(SAMPLE_RATE), "-f", "f32le", "-"],
+  damped,
+);
 const samples = new Float32Array(new Uint8Array(decoded).buffer);
 if (samples.length === 0) fail(`${source} ends before that part starts.`);
 
@@ -52,22 +53,27 @@ fs.mkdirSync(folder, { recursive: true });
 
 // Recorders and phones can write details inside a file, such as the exact
 // place, so none of them are copied.
-run("ffmpeg", [
-  ...input,
-  "-map_metadata",
-  "-1",
-  "-map_chapters",
-  "-1",
-  "-ar",
-  "48000",
-  "-b:a",
-  "160k",
-  "-y",
-  audio,
-]);
-const seconds = await saveSpectrogram(folder, samples, audio);
+run(
+  "ffmpeg",
+  [
+    ...input,
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-ar",
+    "48000",
+    "-b:a",
+    "160k",
+    "-y",
+    audio,
+  ],
+  damped,
+);
+const seconds = await saveSpectrogram(folder, samples, audio, patches);
 
 console.log(`Saved ${audio}, ${clockTime(seconds)} long, and its spectrogram.`);
+if (damped) console.log("Turned down what the entry's damping asks for.");
 if (isNew) {
   const recorded = fs.statSync(source).mtime;
   fs.writeFileSync(index, newEntry({ slug, recorded, shared: new Date() }));

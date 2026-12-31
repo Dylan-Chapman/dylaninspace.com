@@ -10,6 +10,7 @@ import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
 import ViewButtons from "@/components/common/viewer/ViewButtons.astro";
 import ViewerBar from "@/components/common/viewer/ViewerBar.astro";
 import ViewerDialog from "@/components/common/viewer/ViewerDialog.astro";
+import type { Damping } from "@/utils/damping";
 import type { SkyName } from "@/utils/recording-skies";
 import FlatSpectrogram from "./FlatSpectrogram.astro";
 import AboutLandscape from "./landscape/AboutLandscape.astro";
@@ -30,13 +31,18 @@ interface Props {
   moments: { at: number; frequency: number; label: string }[];
   /** The sky behind the landscape. Without one, the background is plain. */
   sky?: SkyName;
+  /** What was turned down in the audio, which only the dev server's card needs. */
+  damping?: Damping;
 }
 
-const { title, audio, spectrogram, overview, seconds, moments, sky } =
+const { title, audio, spectrogram, overview, seconds, moments, sky, damping } =
   Astro.props;
-// Imported only in the dev server, so the built site has none of its script.
+// Imported only in the dev server, so the built site has none of their scripts.
 const MomentPicker = import.meta.env.DEV
   ? (await import("./moment-picker/MomentPicker.astro")).default
+  : undefined;
+const DampingCard = import.meta.env.DEV
+  ? (await import("./damping-card/DampingCard.astro")).default
   : undefined;
 const about = "about-landscape";
 const controls = "recording-controls";
@@ -75,6 +81,7 @@ const controls = "recording-controls";
     {MomentPicker && (
       <MomentPicker spectrogram={spectrogram} moments={moments} />
     )}
+    {DampingCard && <DampingCard spectrogram={spectrogram} damping={damping} />}
   </Landscape>
   <FlatSpectrogram
     src={spectrogram}

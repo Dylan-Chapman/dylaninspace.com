@@ -46,6 +46,9 @@ Generated art      glyphs, deckled edges, the horizon, the moon
 - **Moment:** A point in a recording that Dylan has marked, with a time and a few words on what is heard there.
   Choosing it plays the recording from there.
   Instead of: marker, cue, annotation, chapter.
+- **Damping:** Turning down part of a recording by hand, such as the hum of a distant highway, which its page then mentions.
+  Each stretch of time and frequency it turns down is a **patch**.
+  Instead of: noise removal, denoising, cleaning, since the sound is still there.
 - **Timeline:** The small, flat drawing of a whole recording along the bottom of its viewer, where the reader chooses the time to hear.
 - **Astrophotography:** An image of the night sky.
   Its page adds where it is in the sky, under "In the sky", and an observation log.

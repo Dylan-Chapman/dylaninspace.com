@@ -13,6 +13,7 @@ import {
   type Recording,
 } from "@/entries";
 import { filesOf, lengthOf } from "@/recording-files";
+import { dampingNote } from "@/utils/damping";
 
 export async function getStaticPaths() {
   const all = await recordings();
@@ -34,11 +35,16 @@ const {
   place,
   moments,
   sky,
+  damping,
   log = {},
 } = recording.data;
 const { audio, format, seconds } = filesOf(recording);
 const { Content } = await render(recording);
 const href = recordingHref(recording);
+const made = {
+  ...log,
+  ...(damping && { Edited: dampingNote(damping, seconds) }),
+};
 Astro.locals.inRecording = { seconds };
 ---
 
@@ -64,8 +70,9 @@ Astro.locals.inRecording = { seconds };
     seconds,
     moments,
     sky,
+    damping,
   }}
-  log={Object.entries(log).map(([label, value]) => ({ label, value }))}
+  log={Object.entries(made).map(([label, value]) => ({ label, value }))}
   newer={newer}
   older={older}
   related={await relatedEntries(recording)}

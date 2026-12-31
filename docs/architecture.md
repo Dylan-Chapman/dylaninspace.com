@@ -56,7 +56,8 @@ src/components/recordings/ the list of recordings, a recording's still preview, 
                            with the player, and its moments. landscape/ holds the recording drawn in 3D,
                            whose code loads once the page has, and the still drawing for the preview and
                            the list.
-                           moment-picker/ is the dev server's tool for marking moments
+                           moment-picker/ is the dev server's tool for marking moments, and
+                           damping-card/ the one for turning down sounds such as a distant highway
 src/components/common/     small parts that any page uses: paper, the page heading, section labels,
                            an entry's details line, links with arrows, lists of details, notes, a
                            card that opens from a button, and the line a list shows when it's empty.
@@ -116,6 +117,7 @@ samples/                   sample entries that use every page and feature, inclu
                            long title, built in place of the site's own entries by npm run build:samples,
                            which the GitHub workflow runs on every push. They are never part of the site
 src/content.config.ts      the collections and the frontmatter each entry takes
+src/damping-schema.ts      the rules for a recording's damping, which the script that applies it checks too
 src/entries.ts             reading the collections for pages: published entries newest first, their
                            links, related entries, glyphs, tags and reading times. Drafts are shown by
                            the dev server only
@@ -347,9 +349,16 @@ It draws with WebGL2 and no library, one file for each job:
 `spectrogram.json` also keeps a fingerprint of the audio file, so a recording whose audio changed since, or whose spectrogram was never drawn, stops the build.
 Recorders and phones can write details inside a file, such as the exact place, so the script copies none of them to the file the site plays.
 
+An entry's `damping` lists patches of time and frequency to turn down.
+`npm run recording` applies them to the WAV before it makes the audio and the spectrogram, and never changes the WAV itself.
+`src/utils/damping.ts` says how far each place is turned down, and `damped-sound.ts` does it, leaving everything outside the patches exactly as it was.
+`spectrogram.json` keeps the patches that were applied, and the build stops if the entry's are different.
+In the dev server, `components/recordings/damping-card/` draws the patches on the spectrogram and plays the result, using the same code in a worker.
+It starts from the compressed copy and undoes the damping already in it, so what it plays is very close to what the script will make, but not identical.
+
 An entry gives each moment as the time and frequency where its sound is loudest.
 In the dev server, `components/recordings/moment-picker/` finds them on the landscape and gives the lines to paste.
-It and the photographs' outline editor share their card, in `components/common/viewer/dev/`: its switch, the lines to copy, and remembering how it was left.
+It, the damping card and the photographs' outline editor share their card, in `components/common/viewer/dev/`: its switch, the lines to copy, and remembering how it was left.
 `npm run build:samples` checks that neither reaches the built site.
 
 ## Object sizes

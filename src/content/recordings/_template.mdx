@@ -33,6 +33,14 @@ moments:
   - at: 12.52
     frequency: 3140
     label: The cardinal’s first whistle
+# Sounds to turn down, such as the hum of a distant highway, never to nothing.
+# To set these, open the recording in the dev server, turn on "Damping" and draw
+# on its spectrogram. Then run npm run recording again with the same WAV and
+# times. The page says what was turned down.
+# damping:
+#   sound: Distant highway
+#   patches:
+#     - { from: 0, to: 90, low: 50, high: 1100, decibels: 8, fade: 0.5 }
 # The sky behind its landscape, for the light it was recorded in: night, dusk or
 # mist. Leave it out for a plain background.
 # sky: dusk

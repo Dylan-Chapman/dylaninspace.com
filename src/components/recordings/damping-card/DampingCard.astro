@@ -1,0 +1,126 @@
+---
+/**
+ * In the dev server, a card in a recording's viewer for turning down part of
+ * the sound by hand, such as the hum of a distant highway. Turning on
+ * "Damping" shows the spectrogram to draw patches on, plays the recording with
+ * them turned down, and gives the lines to copy into the entry.
+ */
+import DevButton from "@/components/common/viewer/dev/DevButton.astro";
+import DevCard from "@/components/common/viewer/dev/DevCard.astro";
+import SwitchButton from "@/components/common/viewer/SwitchButton.astro";
+import { LEAST_FADE, MOST_DECIBELS, type Damping } from "@/utils/damping";
+import { formatFrequency } from "@/utils/format";
+import { heightOfFrequency } from "@/utils/frequency-scale";
+
+interface Props {
+  /** The address of the spectrogram. */
+  spectrogram: string;
+  /** The damping the entry has now, which its audio file has too. */
+  damping?: Damping;
+}
+
+const { spectrogram, damping = { sound: "", patches: [] } } = Astro.props;
+const marked = [100, 300, 1000, 3000, 10_000];
+---
+
+<div
+  data-damping-card={JSON.stringify(damping)}
+  class="pointer-events-none absolute inset-0 z-20"
+>
+  <DevCard
+    name="Damping"
+    class="pointer-events-auto absolute top-3 right-3 max-h-[calc(100%-1.5rem)] cursor-auto overflow-y-auto scheme-dark data-on:left-3 data-on:bg-night-950"
+  >
+    <div slot="beside-switch" class="flex items-center gap-4">
+      <span data-working class="text-sm text-ink-muted" hidden>
+        Working it out…
+      </span>
+      <SwitchButton data-heard pressed class="label">
+        Hear it damped
+      </SwitchButton>
+    </div>
+    <p class="text-sm text-ink-muted">
+      Drag to draw a patch, or drag one to move it and its edges to resize it.
+      Hold Ctrl to draw over another patch. Click elsewhere to hear from there.
+      An edge at the start, the end, the top or the bottom doesn’t fade.
+    </p>
+    <div
+      data-damping-map
+      class="relative mt-3 h-96 touch-none overflow-clip border border-rule select-none"
+    >
+      <div
+        class="absolute inset-0 bg-ink mask-size-[100%_100%]"
+        style={`mask-image: url("${spectrogram}")`}
+      ></div>
+      <canvas
+        width="460"
+        height="192"
+        class="absolute inset-0 size-full"
+      ></canvas>
+      {marked.map((hertz) => (
+        <span
+          class="absolute left-1 translate-y-1/2 font-mono text-xs text-ink-muted night-halo"
+          style={`bottom: ${heightOfFrequency(hertz) * 100}%`}
+        >
+          {formatFrequency(hertz)}
+        </span>
+      ))}
+      <div data-outlines></div>
+      <div data-now class="absolute inset-y-0 w-px bg-ink"></div>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+      <fieldset
+        data-chosen-patch
+        class="flex flex-wrap items-center gap-x-6 gap-y-2 disabled:opacity-50"
+      >
+        <label class="flex items-center gap-2">
+          Turn down
+          <input
+            data-decibels
+            type="range"
+            class="volume-slider w-40"
+            min="0.5"
+            max={MOST_DECIBELS}
+            step="0.5"
+          />
+        </label>
+        <label class="flex items-center gap-2">
+          Fade
+          <input
+            data-fade
+            type="range"
+            class="volume-slider w-40"
+            min={LEAST_FADE}
+            max="1"
+            step="0.05"
+          />
+        </label>
+        <DevButton data-remove>Remove</DevButton>
+      </fieldset>
+      <span data-values class="text-ink-muted"></span>
+    </div>
+    <label class="mt-3 flex items-center gap-2 text-sm">
+      What it turns down
+      <input
+        data-sound
+        type="text"
+        placeholder="Distant highway"
+        class="w-72 border border-rule bg-transparent px-2 py-1 select-text focus:border-accent focus:outline-none"
+      />
+    </label>
+    <p data-note class="mt-3 text-sm text-ink-muted"></p>
+    <p class="mt-1 text-sm text-ink-muted">
+      Put these lines in the entry in place of any{" "}
+      <code class="text-ink">damping</code> it has. Then run{" "}
+      <code class="text-ink">npm run recording</code> again with the same WAV
+      and times, since the page stops with an error until its audio matches.
+    </p>
+    <DevButton slot="beside-copy" data-reset>
+      Reset
+    </DevButton>
+  </DevCard>
+</div>
+
+<script>
+  import "./damping-card";
+</script>

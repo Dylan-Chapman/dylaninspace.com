@@ -114,6 +114,13 @@ For someone who can't hear it, there's the drawing, along with any text, picture
 The heading says when it was recorded and, when it matters, where; the place is only as exact as the photographs', such as "Oklahoma".
 The recorder, the microphones and other details come last, since they matter to the fewest readers.
 
+A sound that gets in the way, such as a distant highway, can be turned down by hand, the way light pollution is subtracted from a photograph of the sky.
+It's turned down by 12 decibels at most, so it can still be heard: the recording stays true to the place, and heavier removal leaves artifacts.
+Nothing is ever added.
+The details say what was turned down, how far and at which frequencies, and the text shouldn't call a place quieter than it was.
+The landscape is drawn from the same sound the reader hears.
+In the dev server, the viewer's "Damping" switch opens the spectrogram to draw patches on, and plays the recording with them turned down or as it was.
+
 ### A recording's viewer
 
 Choosing the preview opens the viewer over the whole screen and starts playing in the same tap, so hearing a recording takes one tap.

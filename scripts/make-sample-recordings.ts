@@ -6,7 +6,9 @@
  * Run it with `npm run sample-recordings`.
  */
 import path from "node:path";
+import { dampedSound } from "../src/utils/damped-sound.ts";
 import { random } from "../src/utils/random.ts";
+import { patchesIn } from "./recording/entry-damping.ts";
 import { saveSpectrogram, SAMPLE_RATE } from "./recording/save-spectrogram.ts";
 import { run } from "./shared/ffmpeg.ts";
 
@@ -31,9 +33,11 @@ function secondsOfSound(from: number, to: number) {
   return sound.slice(from * SAMPLE_RATE, to * SAMPLE_RATE);
 }
 
-/** Saves a sample recording's audio and spectrogram beside its entry. */
-async function save(slug: string, file: string, samples: Float32Array) {
+/** Saves a sample recording's audio and spectrogram beside its entry, turned down where the entry asks. */
+async function save(slug: string, file: string, sound: Float32Array) {
   const folder = path.join("samples/recordings", slug);
+  const patches = patchesIn(folder);
+  const [samples] = dampedSound([sound], SAMPLE_RATE, patches);
   const audio = path.join(folder, file);
   run(
     "ffmpeg",
@@ -55,7 +59,7 @@ async function save(slug: string, file: string, samples: Float32Array) {
     ],
     new Uint8Array(samples.buffer),
   );
-  await saveSpectrogram(folder, samples, audio);
+  await saveSpectrogram(folder, samples, audio, patches);
   console.log(`Saved ${audio} and its spectrogram.`);
 }
 

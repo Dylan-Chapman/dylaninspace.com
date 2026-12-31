@@ -1,4 +1,14 @@
 {
   "seconds": 60,
-  "audio": "6dc0999442e97deb"
+  "audio": "410dd3e178773fcf",
+  "patches": [
+    {
+      "from": 38,
+      "to": 60,
+      "low": 50,
+      "high": 400,
+      "decibels": 6,
+      "fade": 0.5
+    }
+  ]
 }

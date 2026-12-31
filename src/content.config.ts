@@ -14,6 +14,7 @@ import { forms, type Form } from "@/utils/glyphs/glyph";
 import { parseExposure } from "@/utils/exposures";
 import { HIGHEST_HERTZ, LOWEST_HERTZ } from "@/utils/frequency-scale";
 import { SKIES } from "@/utils/recording-skies";
+import { dampingSchema } from "./damping-schema";
 
 /** Frames of one length, written as how many times how long, such as 33x10m. */
 const exposure = z
@@ -413,6 +414,13 @@ const recordings = defineCollection({
       )
       .default([])
       .transform((moments) => moments.toSorted((a, b) => a.at - b.at)),
+    /**
+     * Parts of the sound to turn down, such as the hum of a distant highway,
+     * as patches of time and frequency. The dev server's "Damping" switch sets
+     * these, and `npm run recording` applies them to the WAV. The page says
+     * what was turned down, using `sound`.
+     */
+    damping: dampingSchema.optional(),
     /** The sky behind its landscape, for the light it was recorded in. Without one, the background is plain. */
     sky: z.enum(SKIES).optional(),
     /** How it was recorded, in the order to show it, such as `Microphones: A stereo pair`. */

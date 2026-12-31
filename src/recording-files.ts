@@ -1,6 +1,7 @@
 /** What a recording's page plays and draws, from the files in its folder. */
 import fs from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
 import type { Loudness } from "@/components/recordings/landscape/loudness";
@@ -32,6 +33,11 @@ export function filesOf({ id, data, filePath }: Recording) {
   if (saved?.audio !== audioFingerprint(fs.readFileSync(audio))) {
     throw new Error(
       `${id}: its spectrogram ${saved ? "was drawn for another audio file" : "hasn't been drawn"}. Make both again from the original: npm run recording -- <the WAV> ${folder}`,
+    );
+  }
+  if (!isDeepStrictEqual(saved.patches ?? [], data.damping?.patches ?? [])) {
+    throw new Error(
+      `${id}: its damping changed since its audio was made. Make the audio again from the original, with the same --from and --to: npm run recording -- <the WAV> ${folder}`,
     );
   }
   const late = data.moments.find(({ at }) => at >= saved.seconds);
